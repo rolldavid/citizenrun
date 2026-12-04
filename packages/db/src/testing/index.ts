@@ -49,6 +49,7 @@ export { idAt, uuidFloorAt } from './ids.ts';
 export { registerScanValue, registerScanSource, scanForLeaks, PrivacyLeakError } from './scan.ts';
 export { KEEP_TABLES } from './keep-tables.ts';
 export * from './factories/index.ts';
+export * from './factories-money.ts';
 export type { BucketKind } from './names.ts';
 export {
   TILE_WORLD_BOXES,

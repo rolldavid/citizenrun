@@ -119,6 +119,17 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   tile_versions: 'map tile versions with no user id',
   tile_mask_unions: 'covered-area shapes stored per tile version, with no user id',
   forms: 'official candidate forms from public sources',
+  entity_groups: 'public civic record; no user column',
+  donor_entities: 'public civic record; no user column',
+  donor_entity_names: 'public civic record; no user column',
+  entity_links: 'public civic record; no user column',
+  money_scopes: 'public civic record; no user column',
+  money_filers: 'public civic record; no user column',
+  money_filings: 'public civic record; no user column',
+  finance_filer_links: 'public civic record; no user column',
+  money_receipts: 'public civic record; no user column',
+  money_person_cycles: 'public civic record; no user column',
+  money_comparisons: 'public civic record; no user column',
 };
 
 function testKeys(): KeyRing {

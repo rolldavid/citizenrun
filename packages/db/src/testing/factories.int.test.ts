@@ -45,7 +45,30 @@ import {
   resetDb,
   setUserDistricts,
   setUserIssues,
+  insertDonorEntity,
+  insertDonorEntityName,
+  insertEntityGroup,
+  insertEntityLink,
+  insertFinanceFilerLink,
+  insertMoneyComparison,
+  insertMoneyFiler,
+  insertMoneyFiling,
+  insertMoneyPersonCycle,
+  insertMoneyReceipt,
+  insertMoneyScope,
+  makeDonorEntity,
+  makeDonorEntityName,
+  makeEntityGroup,
+  makeEntityLink,
+  makeFinanceFilerLink,
+  makeMoneyComparison,
+  makeMoneyFiler,
+  makeMoneyFiling,
+  makeMoneyPersonCycle,
+  makeMoneyReceipt,
+  makeMoneyScope,
 } from './index.ts';
+import { nextSequence } from './sequence.ts';
 
 const NOW = new Date('2026-06-15T12:00:00.000Z');
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -698,5 +721,211 @@ describe('the run and notification factories', () => {
     const firstRun = await body();
     await resetDb();
     expect(await body()).toEqual(firstRun);
+  });
+});
+
+const FUNDING_TABLES = [
+  'entity_groups',
+  'donor_entities',
+  'donor_entity_names',
+  'entity_links',
+  'money_scopes',
+  'money_filers',
+  'money_filings',
+  'finance_filer_links',
+  'money_receipts',
+  'money_person_cycles',
+  'money_comparisons',
+] as const;
+
+async function fundingRowCount(): Promise<number> {
+  let total = 0;
+  for (const table of FUNDING_TABLES) {
+    const [found] = await getTestDb().execute<{ n: number }>(
+      sql`select count(*)::int as n from ${sql.identifier(table)}`,
+      'objects',
+    );
+    total += found?.n ?? 0;
+  }
+  return total;
+}
+
+describe('the funding factories', () => {
+  it('each insert writes a complete row with only defaults', async () => {
+    const db = getTestDb();
+    const ctx = { now: NOW };
+    const group = await insertEntityGroup(db, {}, ctx);
+    expect(group).toMatchObject({ reviewedOn: '2026-06-15', retiredAt: null });
+    expect(group.sourceKey).toMatch(/^group:fixture-group-[0-9]+$/);
+    expect(group.name).toMatch(/^FIXTURE GROUP [0-9]+$/);
+    expect(group.id).toBe(civicId('entity_groups', group.sourceKey));
+
+    const entity = await insertDonorEntity(db);
+    expect(entity.fecCommitteeId).toMatch(/^C999999[0-9]{2}$/);
+    expect(entity).toMatchObject({
+      entityType: 'fec_committee',
+      scope: 'federal',
+      sourceKey: `fec:${entity.fecCommitteeId ?? ''}`,
+      fecCommitteeType: 'Q',
+      fecDesignation: 'U',
+      isLobbyistRegistrant: false,
+      isConduit: false,
+      isPlatform: false,
+      isMajor: false,
+      displayName: null,
+      groupId: null,
+      fieldMeta: {},
+    });
+    expect(entity.nameAsFiled).toMatch(/^FIXTURE COMMITTEE [0-9]+$/);
+    expect(entity.id).toBe(civicId('donor_entities', entity.sourceKey));
+
+    const organisation = await insertDonorEntity(db, { kind: 'organisation' });
+    expect(organisation).toMatchObject({
+      entityType: 'organisation',
+      fecCommitteeId: null,
+      fecCommitteeType: null,
+      isConduit: null,
+      isMajor: null,
+    });
+    expect(organisation.sourceKey).toMatch(/^org:fixture-org-[0-9]+$/);
+
+    const name = await insertDonorEntityName(db);
+    const [named] = await db.execute<{ name_as_filed: string }>(
+      sql`select name_as_filed from donor_entities where id = ${name.entityId}`,
+      'objects',
+    );
+    expect(name).toMatchObject({ spelling: named?.name_as_filed, source: 'fec_master' });
+
+    const link = await insertEntityLink(db, {}, ctx);
+    expect(link).toMatchObject({ linkType: 'connected_org', cycle: null, amountCents: null });
+    expect(link.sourceKey).toMatch(/^fec:C999999[0-9]{2}\|connected_org\|fec:C999999[0-9]{2}\|$/);
+    expect(link.sourceUrl).toMatch(/^https:\/\/www\.fec\.gov\/data\/committee\/C999999[0-9]{2}\/$/);
+
+    const scope = await insertMoneyScope(db, {}, ctx);
+    expect(scope).toMatchObject({
+      scope: 'federal',
+      sourceKey: 'federal',
+      topicLinesLive: false,
+      cycles: [2024, 2026],
+      currentCycle: 2026,
+      windowRule: 'fec_period',
+      officialHosts: null,
+      totalsAsFiled: false,
+      periods: [
+        { cycle: 2024, summary_through: null, spending_through: null },
+        { cycle: 2026, summary_through: null, spending_through: null },
+      ],
+      ruleM: {
+        direct_cents: 50000000,
+        independent_cents: 100000000,
+        earmarked_cents: 100000000,
+        window: 'current_or_previous_cycle',
+        kept_for: 'cycle_and_next',
+        excluded: ['party', 'candidate', 'leadership_pac', 'platform'],
+      },
+    });
+    expect(scope.checkedAt.getTime()).toBe(NOW.getTime());
+
+    const filer = await insertMoneyFiler(db);
+    expect(filer).toMatchObject({ cycle: 2026, line23Status: 'no_report', fileNumbers: [] });
+    expect(filer.sourceKey).toMatch(/^fec:C999999[0-9]{2}\|2026$/);
+
+    const filing = await insertMoneyFiling(db);
+    expect(filing).toMatchObject({ filerCommitteeId: 'C99999901', form: 'F3X', amends: null });
+    expect(filing.fileNumber).toBeGreaterThan(90000000);
+
+    const financeLink = await insertFinanceFilerLink(db);
+    expect(financeLink).toMatchObject({
+      scope: 'federal',
+      cycle: 2026,
+      filerKind: 'fec_candidate',
+      method: 'congress_legislators',
+      reviewedOn: null,
+    });
+    expect(financeLink.fecCandidateId).toMatch(/^H9ZZ[0-9]{5}$/);
+    expect(financeLink.sourceKey).toMatch(/^fixture:people:[0-9]+\|H9ZZ[0-9]{5}\|2026$/);
+
+    const receipt = await insertMoneyReceipt(db, {}, ctx);
+    expect(receipt).toMatchObject({
+      scope: 'federal',
+      cycle: 2026,
+      channel: 'direct',
+      recipientKind: 'campaign',
+      amountNetCents: 100000,
+      grossCents: 100000,
+      voidsCents: 0,
+      refundsCents: 0,
+      count: 1,
+      countKind: 'contributions',
+      smallGroup: false,
+      builtFrom: 'bulk_pas2',
+      earmarkText: false,
+      matchedByName: false,
+      through: '2026-06-15',
+      sourceFiles: [90000001],
+      filerStatus: 'complete',
+    });
+    expect(receipt.recipientCommitteeId).toMatch(/^C999998[0-9]{2}$/);
+    expect(receipt.sourceKey).toBe(
+      `fec:2026:${receipt.recipientCommitteeId ?? ''}:${receipt.committeeId ?? ''}:direct`,
+    );
+    expect(receipt.sourceUrl).toBe(
+      `https://www.fec.gov/data/committee/${receipt.committeeId ?? ''}/?cycle=2026`,
+    );
+    expect(receipt.id).toBe(civicId('money_receipts', receipt.sourceKey));
+
+    const personCycle = await insertMoneyPersonCycle(db);
+    expect(personCycle).toMatchObject({
+      scope: 'federal',
+      cycle: 2026,
+      windowFirstCycle: 2026,
+      role: 'officeholder',
+      linkedCommittees: [],
+      candidateIds: [],
+      candidateIdsChecked: false,
+      campaignReportFiled: false,
+      coverage: 'no_committee_link',
+      totalReceiptsCents: null,
+      platformTotals: [],
+    });
+    expect(personCycle.sourceKey).toMatch(/\|federal\|2026$/);
+
+    const comparison = await insertMoneyComparison(db);
+    expect(comparison).toMatchObject({
+      cycle: 2026,
+      channel: 'earmarked_through',
+      campaignGroup: 'house',
+      campaignsCount: 0,
+      medianCents: null,
+    });
+    expect(comparison.sourceKey).toMatch(/^fec:C999999[0-9]{2}\|2026\|earmarked_through\|house$/);
+  });
+
+  it('each make writes nothing', async () => {
+    const made = [
+      makeEntityGroup(),
+      makeDonorEntity(),
+      makeDonorEntity({ kind: 'organisation' }),
+      makeDonorEntityName(),
+      makeEntityLink(),
+      makeMoneyScope(),
+      makeMoneyFiler(),
+      makeMoneyFiling(),
+      makeFinanceFilerLink(),
+      makeMoneyReceipt(),
+      makeMoneyPersonCycle(),
+      makeMoneyComparison(),
+    ];
+    expect(made).toHaveLength(12);
+    expect(await fundingRowCount()).toBe(0);
+    expect(made[1]).toMatchObject({ entityType: 'fec_committee', fecDesignation: 'U' });
+  });
+
+  it('a committee id takes a two-digit sequence', () => {
+    while (nextSequence() < 98) {
+      // advance the factory sequence to 98
+    }
+    expect(makeDonorEntity().fecCommitteeId).toBe('C99999999');
+    expect(() => makeDonorEntity()).toThrow(RangeError);
   });
 });

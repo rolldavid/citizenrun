@@ -1,0 +1,4773 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d074179f-6bc6-4204-8b6d-7350794d705a",
+  "prevIds": [
+    "c4b1ee35-d2b3-450f-aa36-efcb1971033c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "finance_filer_links"
+      ],
+      "writes": [
+        "s|tbl|public.finance_filer_links",
+        "n|tbl|public.finance_filer_links",
+        "e|tbl|public.finance_filer_links",
+        "n|rel|public.finance_filer_links",
+        "n|type|public.finance_filer_links",
+        "n|rel|public.finance_filer_links_pkey",
+        "n|rel|public.finance_filer_links_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_comparisons"
+      ],
+      "writes": [
+        "s|tbl|public.money_comparisons",
+        "n|tbl|public.money_comparisons",
+        "e|tbl|public.money_comparisons",
+        "n|rel|public.money_comparisons",
+        "n|type|public.money_comparisons",
+        "n|rel|public.money_comparisons_pkey",
+        "n|rel|public.money_comparisons_source_key_key",
+        "n|rel|public.money_comparisons_row_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_filers"
+      ],
+      "writes": [
+        "s|tbl|public.money_filers",
+        "n|tbl|public.money_filers",
+        "e|tbl|public.money_filers",
+        "n|rel|public.money_filers",
+        "n|type|public.money_filers",
+        "n|rel|public.money_filers_pkey",
+        "n|rel|public.money_filers_source_key_key",
+        "n|rel|public.money_filers_entity_cycle_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_filings"
+      ],
+      "writes": [
+        "s|tbl|public.money_filings",
+        "n|tbl|public.money_filings",
+        "e|tbl|public.money_filings",
+        "n|rel|public.money_filings",
+        "n|type|public.money_filings",
+        "n|rel|public.money_filings_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|tbl|public.money_person_cycles",
+        "n|tbl|public.money_person_cycles",
+        "e|tbl|public.money_person_cycles",
+        "n|rel|public.money_person_cycles",
+        "n|type|public.money_person_cycles",
+        "n|rel|public.money_person_cycles_pkey",
+        "n|rel|public.money_person_cycles_source_key_key",
+        "n|rel|public.money_person_cycles_person_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_receipts"
+      ],
+      "writes": [
+        "s|tbl|public.money_receipts",
+        "n|tbl|public.money_receipts",
+        "e|tbl|public.money_receipts",
+        "n|rel|public.money_receipts",
+        "n|type|public.money_receipts",
+        "n|rel|public.money_receipts_pkey",
+        "n|rel|public.money_receipts_source_key_key",
+        "n|rel|public.money_receipts_row_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_scopes"
+      ],
+      "writes": [
+        "s|tbl|public.money_scopes",
+        "n|tbl|public.money_scopes",
+        "e|tbl|public.money_scopes",
+        "n|rel|public.money_scopes",
+        "n|type|public.money_scopes",
+        "n|rel|public.money_scopes_pkey",
+        "n|rel|public.money_scopes_source_key_key",
+        "n|rel|public.money_scopes_scope_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "finance_filer_links",
+        "finance_filer_links_person"
+      ],
+      "writes": [
+        "s|idx|public.finance_filer_links_person",
+        "n|idx|public.finance_filer_links_person",
+        "e|idx|public.finance_filer_links_person",
+        "n|rel|public.finance_filer_links_person"
+      ],
+      "reads": [
+        "n|tbl|public.finance_filer_links",
+        "n|sch|public",
+        "n|col|public.finance_filer_links.person_id",
+        "n|col|public.finance_filer_links.scope",
+        "n|col|public.finance_filer_links.cycle"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "finance_filer_links",
+        "finance_filer_links_committee"
+      ],
+      "writes": [
+        "s|idx|public.finance_filer_links_committee",
+        "n|idx|public.finance_filer_links_committee",
+        "e|idx|public.finance_filer_links_committee",
+        "n|rel|public.finance_filer_links_committee"
+      ],
+      "reads": [
+        "n|tbl|public.finance_filer_links",
+        "n|sch|public",
+        "n|col|public.finance_filer_links.fec_committee_id",
+        "n|col|public.finance_filer_links.cycle"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "finance_filer_links",
+        "finance_filer_links_candidate"
+      ],
+      "writes": [
+        "s|idx|public.finance_filer_links_candidate",
+        "n|idx|public.finance_filer_links_candidate",
+        "e|idx|public.finance_filer_links_candidate",
+        "n|rel|public.finance_filer_links_candidate"
+      ],
+      "reads": [
+        "n|tbl|public.finance_filer_links",
+        "n|sch|public",
+        "n|col|public.finance_filer_links.fec_candidate_id",
+        "n|col|public.finance_filer_links.cycle"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "finance_filer_links",
+        "finance_filer_links_state_filer"
+      ],
+      "writes": [
+        "s|idx|public.finance_filer_links_state_filer",
+        "n|idx|public.finance_filer_links_state_filer",
+        "e|idx|public.finance_filer_links_state_filer",
+        "n|rel|public.finance_filer_links_state_filer"
+      ],
+      "reads": [
+        "n|tbl|public.finance_filer_links",
+        "n|sch|public",
+        "n|col|public.finance_filer_links.scope",
+        "n|col|public.finance_filer_links.state_filer_id",
+        "n|col|public.finance_filer_links.cycle"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_filers",
+        "money_filers_status"
+      ],
+      "writes": [
+        "s|idx|public.money_filers_status",
+        "n|idx|public.money_filers_status",
+        "e|idx|public.money_filers_status",
+        "n|rel|public.money_filers_status"
+      ],
+      "reads": [
+        "n|tbl|public.money_filers",
+        "n|sch|public",
+        "n|col|public.money_filers.cycle",
+        "n|col|public.money_filers.line23_status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_filers",
+        "money_filers_spend_status"
+      ],
+      "writes": [
+        "s|idx|public.money_filers_spend_status",
+        "n|idx|public.money_filers_spend_status",
+        "e|idx|public.money_filers_spend_status",
+        "n|rel|public.money_filers_spend_status"
+      ],
+      "reads": [
+        "n|tbl|public.money_filers",
+        "n|sch|public",
+        "n|col|public.money_filers.cycle",
+        "n|col|public.money_filers.spend_status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_filings",
+        "money_filings_filer"
+      ],
+      "writes": [
+        "s|idx|public.money_filings_filer",
+        "n|idx|public.money_filings_filer",
+        "e|idx|public.money_filings_filer",
+        "n|rel|public.money_filings_filer"
+      ],
+      "reads": [
+        "n|tbl|public.money_filings",
+        "n|sch|public",
+        "n|col|public.money_filings.filer_committee_id",
+        "n|col|public.money_filings.coverage_through"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_person_cycles",
+        "money_person_cycles_election"
+      ],
+      "writes": [
+        "s|idx|public.money_person_cycles_election",
+        "n|idx|public.money_person_cycles_election",
+        "e|idx|public.money_person_cycles_election",
+        "n|rel|public.money_person_cycles_election"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.election_id",
+        "n|col|public.money_person_cycles.cycle"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_receipts",
+        "money_receipts_recipient"
+      ],
+      "writes": [
+        "s|idx|public.money_receipts_recipient",
+        "n|idx|public.money_receipts_recipient",
+        "e|idx|public.money_receipts_recipient",
+        "n|rel|public.money_receipts_recipient"
+      ],
+      "reads": [
+        "n|tbl|public.money_receipts",
+        "n|sch|public",
+        "n|col|public.money_receipts.recipient_committee_id",
+        "n|col|public.money_receipts.cycle",
+        "n|col|public.money_receipts.channel",
+        "n|col|public.money_receipts.committee_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_receipts",
+        "money_receipts_candidate"
+      ],
+      "writes": [
+        "s|idx|public.money_receipts_candidate",
+        "n|idx|public.money_receipts_candidate",
+        "e|idx|public.money_receipts_candidate",
+        "n|rel|public.money_receipts_candidate"
+      ],
+      "reads": [
+        "n|tbl|public.money_receipts",
+        "n|sch|public",
+        "n|col|public.money_receipts.candidate_id",
+        "n|col|public.money_receipts.cycle",
+        "n|col|public.money_receipts.channel",
+        "n|col|public.money_receipts.committee_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_receipts",
+        "money_receipts_state_filer"
+      ],
+      "writes": [
+        "s|idx|public.money_receipts_state_filer",
+        "n|idx|public.money_receipts_state_filer",
+        "e|idx|public.money_receipts_state_filer",
+        "n|rel|public.money_receipts_state_filer"
+      ],
+      "reads": [
+        "n|tbl|public.money_receipts",
+        "n|sch|public",
+        "n|col|public.money_receipts.scope",
+        "n|col|public.money_receipts.state_filer_id",
+        "n|col|public.money_receipts.cycle",
+        "n|col|public.money_receipts.channel"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_receipts",
+        "money_receipts_entity"
+      ],
+      "writes": [
+        "s|idx|public.money_receipts_entity",
+        "n|idx|public.money_receipts_entity",
+        "e|idx|public.money_receipts_entity",
+        "n|rel|public.money_receipts_entity"
+      ],
+      "reads": [
+        "n|tbl|public.money_receipts",
+        "n|sch|public",
+        "n|col|public.money_receipts.entity_id",
+        "n|col|public.money_receipts.cycle",
+        "n|col|public.money_receipts.channel"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "finance_filer_links"
+      ],
+      "writes": [
+        "s|fk|public.finance_filer_links.finance_filer_links_person_id_fkey",
+        "n|fk|public.finance_filer_links.finance_filer_links_person_id_fkey",
+        "e|fk|public.finance_filer_links.finance_filer_links_person_id_fkey",
+        "n|con|public.finance_filer_links.finance_filer_links_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.finance_filer_links",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.finance_filer_links.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_comparisons"
+      ],
+      "writes": [
+        "s|fk|public.money_comparisons.money_comparisons_entity_id_fkey",
+        "n|fk|public.money_comparisons.money_comparisons_entity_id_fkey",
+        "e|fk|public.money_comparisons.money_comparisons_entity_id_fkey",
+        "n|con|public.money_comparisons.money_comparisons_entity_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_comparisons",
+        "n|sch|public",
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.money_comparisons.entity_id",
+        "n|col|public.donor_entities.id",
+        "e|uniqueness|public.donor_entities.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_filers"
+      ],
+      "writes": [
+        "s|fk|public.money_filers.money_filers_entity_id_fkey",
+        "n|fk|public.money_filers.money_filers_entity_id_fkey",
+        "e|fk|public.money_filers.money_filers_entity_id_fkey",
+        "n|con|public.money_filers.money_filers_entity_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_filers",
+        "n|sch|public",
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.money_filers.entity_id",
+        "n|col|public.donor_entities.id",
+        "e|uniqueness|public.donor_entities.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|fk|public.money_person_cycles.money_person_cycles_person_id_fkey",
+        "n|fk|public.money_person_cycles.money_person_cycles_person_id_fkey",
+        "e|fk|public.money_person_cycles.money_person_cycles_person_id_fkey",
+        "n|con|public.money_person_cycles.money_person_cycles_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|fk|public.money_person_cycles.money_person_cycles_office_id_fkey",
+        "n|fk|public.money_person_cycles.money_person_cycles_office_id_fkey",
+        "e|fk|public.money_person_cycles.money_person_cycles_office_id_fkey",
+        "n|con|public.money_person_cycles.money_person_cycles_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|fk|public.money_person_cycles.money_person_cycles_election_id_fkey",
+        "n|fk|public.money_person_cycles.money_person_cycles_election_id_fkey",
+        "e|fk|public.money_person_cycles.money_person_cycles_election_id_fkey",
+        "n|con|public.money_person_cycles.money_person_cycles_election_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|tbl|public.elections",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.election_id",
+        "n|col|public.elections.id",
+        "e|uniqueness|public.elections.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_receipts"
+      ],
+      "writes": [
+        "s|fk|public.money_receipts.money_receipts_entity_id_fkey",
+        "n|fk|public.money_receipts.money_receipts_entity_id_fkey",
+        "e|fk|public.money_receipts.money_receipts_entity_id_fkey",
+        "n|con|public.money_receipts.money_receipts_entity_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_receipts",
+        "n|sch|public",
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.money_receipts.entity_id",
+        "n|col|public.donor_entities.id",
+        "e|uniqueness|public.donor_entities.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "finance_filer_links",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "money_comparisons",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "money_filers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "money_filings",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "money_person_cycles",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "money_receipts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "money_scopes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "filer_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "fec_candidate_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "fec_committee_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "state_filer_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "committee_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "fec_committee_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "fec_designation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "link_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "campaign_group",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "method",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "reviewed_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "channel",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "campaign_group",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "campaigns_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "median_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "officeholders_house",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "officeholders_senate",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "spender_total_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "spender_candidate_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "spender_through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "line23_summary_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "line23_summary_through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "line23_itemised_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "itemised_from",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "itemised_through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "line23_status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "ie_summary_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "ie_summary_through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "ie_itemised_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "ie_periodic_through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "ie_notice_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "ie_candidate_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "spend_status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "refunds_reported_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "receipts_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "receipts_individuals_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "receipts_orgs_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "receipts_individual_contributors",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "tolerance_bp",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "raw_filings",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "file_numbers",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "file_number",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "filer_committee_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "form",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "report_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "report_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "coverage_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "coverage_through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "amends",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "election_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "seat_class",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "seat_up_in_cycle",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "next_election_year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "window_first_cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "window_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "window_to",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "linked_committees",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "candidate_ids",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "candidate_ids_checked",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "campaign_report_filed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "elections_in_cycle",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "total_receipts_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "committee_money_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "type_breakdown",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "lobbyist_pac_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "individual_itemised_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "individual_unitemised_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "form3l_lobbyist_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "form3l_lobbyist_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "platform_totals",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "coverage",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "channel",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "election",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "election_year",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "position",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "committee_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "recipient_committee_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "candidate_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "state_filer_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "recipient_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "via_committee_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "via_committee_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "jfc_own_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "amount_net_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "gross_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "voids_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "refunds_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "refund_source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "voids_unloaded_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "count_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "small_group",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "built_from",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "earmark_text",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "notice_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "notices_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "max_single_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "matched_by_name",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "source_files",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "filer_status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "topic_lines_live",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "topics_matched_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "cycles",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "current_cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "periods",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "window_rule",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "rule_m",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "official_hosts",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "totals_as_filed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "state_site_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "scope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_committee",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "fec_committee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "fec_committee_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_candidate",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "fec_candidate_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "filer_kind = 'fec_candidate'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_state_filer",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "scope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "state_filer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "state_filer_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_status",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "line23_status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_spend_status",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "spend_status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "spend_status is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "money_filings_filer",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "filer_committee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "coverage_through",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": true,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_election",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "election_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "election_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_recipient",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "recipient_committee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "channel",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "committee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "recipient_committee_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_candidate",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "candidate_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "channel",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "committee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "candidate_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_state_filer",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "scope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "state_filer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "channel",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "state_filer_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_entity",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "entity_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "channel",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "money_comparisons_entity_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "entity_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "donor_entities",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_entity_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "entity_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "donor_entities",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_election_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "election_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "elections",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_entity_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "entity_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "donor_entities",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "money_comparisons_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "money_filings_pkey",
+        "columns": [
+          "file_number"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "money_comparisons_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "money_comparisons_row_key",
+        "nameExplicit": true,
+        "columns": [
+          "entity_id",
+          "cycle",
+          "channel",
+          "campaign_group"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_entity_cycle_key",
+        "nameExplicit": true,
+        "columns": [
+          "entity_id",
+          "cycle"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_person_key",
+        "nameExplicit": true,
+        "columns": [
+          "person_id",
+          "scope",
+          "cycle"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_row_key",
+        "nameExplicit": true,
+        "columns": [
+          "scope",
+          "cycle",
+          "recipient_committee_id",
+          "candidate_id",
+          "state_filer_id",
+          "entity_id",
+          "channel",
+          "election",
+          "via_committee_id",
+          "position"
+        ],
+        "nullsNotDistinct": true,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_scope_key",
+        "nameExplicit": true,
+        "columns": [
+          "scope"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_scope_check",
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_cycle_check",
+        "value": "cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_filer_kind_check",
+        "value": "filer_kind in ('fec_candidate', 'fec_committee', 'state_filer')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_shape_check",
+        "value": "(filer_kind = 'fec_candidate' and scope = 'federal' and fec_candidate_id is not null\n      and fec_committee_id is null and state_filer_id is null and committee_name is null\n      and fec_committee_type is null and fec_designation is null and link_kind is null and campaign_group is null)\n    or (filer_kind = 'fec_committee' and scope = 'federal' and fec_candidate_id is not null\n      and fec_committee_id is not null and state_filer_id is null and committee_name is not null\n      and fec_committee_type is not null and fec_designation is not null and link_kind is not null)\n    or (filer_kind = 'state_filer' and scope <> 'federal' and fec_candidate_id is null\n      and fec_committee_id is null and state_filer_id is not null and committee_name is not null\n      and fec_committee_type is null and fec_designation is null and link_kind is not distinct from 'campaign'\n      and campaign_group is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_fec_candidate_id_check",
+        "value": "fec_candidate_id ~ '^[HSP][0-9][A-Z0-9]{2}[0-9]{5}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_fec_committee_id_check",
+        "value": "fec_committee_id ~ '^C[0-9]{8}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_state_filer_id_check",
+        "value": "state_filer_id ~ '^[A-Za-z0-9._:-]{1,64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_designation_check",
+        "value": "fec_designation in ('P', 'A', 'D', 'J')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_no_party_check",
+        "value": "fec_committee_type not in ('X', 'Y', 'Z')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_link_kind_check",
+        "value": "link_kind is null\n    or (link_kind = 'campaign' and (fec_designation in ('P', 'A') or filer_kind = 'state_filer'))\n    or (link_kind = 'leadership_pac' and fec_designation = 'D')\n    or (link_kind = 'jfc' and fec_designation = 'J')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_campaign_group_check",
+        "value": "campaign_group is null\n    or (link_kind = 'campaign' and filer_kind = 'fec_committee'\n        and campaign_group ~ '^(house|senate_[0-9]{4}|senate_later)$')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_method_check",
+        "value": "method in (\n    'congress_legislators', 'candidate_master_match', 'linked_committee_match', 'state_rule', 'name_match', 'admin')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_name_match_check",
+        "value": "method <> 'name_match' or (filer_kind = 'state_filer' and scope = 'LA')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_reviewed_check",
+        "value": "method not in ('candidate_master_match', 'linked_committee_match', 'state_rule', 'admin')\n    or reviewed_on is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "money_comparisons_cycle_check",
+        "value": "cycle between 1976 and 2100 and cycle % 2 = 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "money_comparisons_channel_check",
+        "value": "channel in (\n    'direct', 'earmarked_through', 'ie_support', 'ie_oppose', 'comm_cost_support', 'comm_cost_oppose', 'ec',\n    'via_jfc', 'jfc_transfer', 'bundled_3l')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "money_comparisons_campaign_group_check",
+        "value": "campaign_group ~ '^(house|senate_[0-9]{4}|senate_later|all)$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "money_comparisons_shape_check",
+        "value": "(campaign_group <> 'all' and campaigns_count is not null and campaigns_count >= 0\n      and officeholders_house is null and officeholders_senate is null\n      and spender_total_cents is null and spender_candidate_count is null and spender_through is null)\n    or (campaign_group = 'all' and campaigns_count is null and median_cents is null\n      and officeholders_house is not null and officeholders_house >= 0\n      and officeholders_senate is not null and officeholders_senate >= 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "money_comparisons_median_check",
+        "value": "median_cents is null or campaigns_count >= 10",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_comparisons",
+        "name": "money_comparisons_spender_check",
+        "value": "(spender_total_cents is null) = (spender_candidate_count is null)\n    and (spender_total_cents is null or channel in ('ie_support', 'ie_oppose'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_cycle_check",
+        "value": "cycle between 1976 and 2100 and cycle % 2 = 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_line23_status_check",
+        "value": "line23_status in (\n    'reconciled', 'complete', 'lagging', 'over_itemised', 'no_report', 'not_yet_due', 'unreconciled')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_spend_status_check",
+        "value": "spend_status in (\n    'reconciled', 'complete', 'over_itemised', 'no_report', 'not_yet_due', 'unreconciled', 'held', 'partial')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_itemised_from_check",
+        "value": "itemised_from in ('bulk', 'raw')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_status_source_check",
+        "value": "(line23_status in ('reconciled', 'unreconciled') and itemised_from is not distinct from 'raw'\n      and raw_filings is not null)\n    or (line23_status in ('complete', 'lagging', 'over_itemised') and itemised_from is not distinct from 'bulk')\n    or (line23_status in ('no_report', 'not_yet_due'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_receipts_mix_check",
+        "value": "(receipts_individuals_cents is null or receipts_individual_contributors is not null)\n    and (receipts_individual_contributors is null or receipts_individual_contributors >= 5)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_tolerance_bp_check",
+        "value": "tolerance_bp between 1 and 1000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_notice_check",
+        "value": "(ie_notice_cents is null) or (ie_periodic_through is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filers",
+        "name": "money_filers_amounts_check",
+        "value": "coalesce(line23_itemised_cents, 0) >= 0 and coalesce(ie_itemised_cents, 0) >= 0\n    and coalesce(ie_notice_cents, 0) >= 0 and coalesce(receipts_cents, 0) >= 0\n    and coalesce(ie_candidate_count, 0) >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "money_filings_file_number_check",
+        "value": "file_number between 1 and 99999999",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "money_filings_filer_committee_id_check",
+        "value": "filer_committee_id ~ '^C[0-9]{8}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "money_filings_form_check",
+        "value": "form ~ '^F[0-9][0-9A-Z]{0,4}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "money_filings_report_code_check",
+        "value": "report_code ~ '^[0-9A-Z]{1,4}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "money_filings_report_name_check",
+        "value": "(report_code is null) = (report_name is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "money_filings_coverage_check",
+        "value": "coverage_from is null or coverage_through is null or coverage_from <= coverage_through",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_filings",
+        "name": "money_filings_amends_check",
+        "value": "amends is null or (amends > 0 and amends <> file_number)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_scope_check",
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_cycle_check",
+        "value": "cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)\n    and window_first_cycle <= cycle",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_role_check",
+        "value": "role in ('officeholder', 'candidate', 'both')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_seat_check",
+        "value": "(seat_class is null and seat_up_in_cycle is null)\n    or (seat_class is not null and seat_class between 1 and 3 and seat_up_in_cycle is not null\n        and next_election_year is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_window_check",
+        "value": "(scope = 'federal' and window_from is null and window_to is null)\n    or (scope <> 'federal' and window_from is not null and window_to is not null and window_from <= window_to)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_coverage_check",
+        "value": "coverage in (\n    'covered', 'no_committee_link', 'no_registration', 'race_pending', 'window_gap', 'not_covered', 'no_data_source')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_form3l_check",
+        "value": "(form3l_lobbyist_count is null and form3l_lobbyist_cents is null)\n    or (form3l_lobbyist_count >= 5 and form3l_lobbyist_cents >= 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_elections_check",
+        "value": "elections_in_cycle between 1 and 4",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_candidate_ids_check",
+        "value": "candidate_ids <@ array[]::text[] or scope = 'federal'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_scope_check",
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_cycle_check",
+        "value": "cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_channel_check",
+        "value": "channel in (\n    'direct', 'earmarked_through', 'ie_support', 'ie_oppose', 'comm_cost_support', 'comm_cost_oppose', 'ec',\n    'via_jfc', 'jfc_transfer', 'bundled_3l', 'state_direct', 'state_ie')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_election_check",
+        "value": "election in (\n    'primary', 'general', 'runoff', 'special', 'convention', 'other')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_position_check",
+        "value": "position in ('support', 'oppose')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_channel_shape_check",
+        "value": "(channel in ('direct', 'earmarked_through', 'via_jfc', 'jfc_transfer', 'bundled_3l')\n      and scope = 'federal' and committee_id is not null and recipient_committee_id is not null\n      and recipient_kind is not null and candidate_id is null and state_filer_id is null\n      and election is null and position is null)\n    or (channel in ('ie_support', 'ie_oppose', 'comm_cost_support', 'comm_cost_oppose', 'ec')\n      and scope = 'federal' and committee_id is not null and candidate_id is not null\n      and recipient_committee_id is null and recipient_kind is null and state_filer_id is null\n      and election is not null and position is null)\n    or (channel = 'state_direct' and scope <> 'federal' and committee_id is null and state_filer_id is not null\n      and recipient_kind is not distinct from 'campaign' and recipient_committee_id is null and candidate_id is null\n      and election is null and position is null)\n    or (channel = 'state_ie' and scope <> 'federal' and committee_id is null and state_filer_id is not null\n      and recipient_kind is null and recipient_committee_id is null and candidate_id is null\n      and position is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_committee_id_check",
+        "value": "committee_id ~ '^C[0-9]{8}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_recipient_committee_id_check",
+        "value": "recipient_committee_id ~ '^C[0-9]{8}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_candidate_id_check",
+        "value": "candidate_id ~ '^[HSP][0-9][A-Z0-9]{2}[0-9]{5}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_recipient_kind_check",
+        "value": "recipient_kind in ('campaign', 'leadership_pac', 'jfc')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_jfc_transfer_check",
+        "value": "channel <> 'jfc_transfer' or recipient_kind = 'campaign'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_via_check",
+        "value": "(channel = 'via_jfc' and via_committee_id is not null and via_committee_id ~ '^C[0-9]{8}$'\n      and via_committee_name is not null and jfc_own_cents is not null and jfc_own_cents > 0)\n    or (channel <> 'via_jfc' and via_committee_id is null and via_committee_name is null and jfc_own_cents is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_count_kind_check",
+        "value": "count_kind in ('contributions', 'none')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_count_check",
+        "value": "(count is not null) = (count_kind = 'contributions') and count >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_small_group_check",
+        "value": "(small_group and channel = 'earmarked_through'\n      and amount_net_cents is null and gross_cents is null and voids_cents is null and refunds_cents is null\n      and refund_source is null and voids_unloaded_cents is null and count is null and count_kind = 'none'\n      and source_files is null)\n    or (not small_group and amount_net_cents is not null and gross_cents is not null\n      and voids_cents is not null and refunds_cents is not null\n      and source_files is not null and cardinality(source_files) > 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_individuals_count_check",
+        "value": "channel <> 'earmarked_through' or count is null or count >= 5",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_net_check",
+        "value": "small_group or amount_net_cents = gross_cents - voids_cents - refunds_cents",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_parts_check",
+        "value": "coalesce(gross_cents, 0) >= 0 and coalesce(voids_cents, 0) >= 0 and coalesce(refunds_cents, 0) >= 0\n    and coalesce(voids_unloaded_cents, 0) >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_refund_source_check",
+        "value": "(refund_source is not null and refund_source in ('giver_line16', 'recipient_22z') and refunds_cents > 0)\n    or (refund_source is null and coalesce(refunds_cents, 0) = 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_built_from_check",
+        "value": "built_from in (\n    'raw_filing', 'bulk_pas2', 'bulk_oth', 'ie_file', 'comm_cost_file', 'ec_file', 'raw_form3l', 'state_file')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_source_rules_check",
+        "value": "(channel = 'earmarked_through' and built_from = 'raw_filing' and earmark_text)\n    or (channel in ('direct', 'via_jfc') and built_from in ('raw_filing', 'bulk_pas2', 'bulk_oth') and not earmark_text)\n    or (channel = 'jfc_transfer' and built_from = 'bulk_oth' and not earmark_text)\n    or (channel in ('ie_support', 'ie_oppose') and built_from in ('bulk_pas2', 'ie_file', 'raw_filing') and not earmark_text)\n    or (channel in ('comm_cost_support', 'comm_cost_oppose') and built_from in ('comm_cost_file', 'bulk_pas2')\n        and not earmark_text)\n    or (channel = 'ec' and built_from = 'ec_file' and not earmark_text)\n    or (channel = 'bundled_3l' and built_from = 'raw_form3l' and not earmark_text)\n    or (channel in ('state_direct', 'state_ie') and built_from = 'state_file' and not earmark_text)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_notice_check",
+        "value": "((notice_cents is null) = (notices_from is null))\n    and (notice_cents is null or (channel in ('ie_support', 'ie_oppose') and notice_cents >= 0))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_max_single_check",
+        "value": "max_single_cents between 0 and 5000000000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_election_year_check",
+        "value": "(channel in ('ie_support', 'ie_oppose', 'comm_cost_support', 'comm_cost_oppose', 'ec', 'state_ie'))\n      = (election_year is not null)\n    and (election_year is null or election_year between 1976 and 2100)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_matched_by_name_check",
+        "value": "not matched_by_name or (scope = 'LA' and channel in ('state_direct', 'state_ie'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_filer_status_check",
+        "value": "filer_status in (\n    'reconciled', 'complete', 'lagging', 'over_itemised', 'no_report', 'not_yet_due', 'partial')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_receipts",
+        "name": "money_receipts_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_scope_check",
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_key_check",
+        "value": "source_key = scope",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_window_rule_check",
+        "value": "window_rule in (\n    'fec_period', 'latest_campaign', 'two_year_dated', 'election_cycle_by_chamber')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_federal_check",
+        "value": "(scope = 'federal' and window_rule = 'fec_period' and rule_m is not null and topics_matched_on is null)\n    or (scope <> 'federal' and window_rule <> 'fec_period' and rule_m is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_state_fields_check",
+        "value": "(scope = 'federal' and official_hosts is null and totals_as_filed is false and state_site_url is null)\n    or (scope <> 'federal' and official_hosts is not null and cardinality(official_hosts) >= 1\n        and state_site_url is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_state_site_url_check",
+        "value": "state_site_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_state_topics_check",
+        "value": "scope = 'federal' or topic_lines_live is false or topics_matched_on is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_cycles_check",
+        "value": "cardinality(cycles) > 0 and current_cycle = any (cycles)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

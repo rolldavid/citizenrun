@@ -5,6 +5,7 @@ import { PgTable } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
 import * as schema from './schema/index.ts';
 import * as partitioned from './schema/partitioned.ts';
+import * as records from './records.ts';
 
 // CTL-23: the public data inventory names every table, storage location and outside host.
 
@@ -95,10 +96,17 @@ function tableUnder(text: string, heading: string): Row[] {
   });
 }
 
-/** The names of every Drizzle table the schema exports, the typing-only partitioned file included. */
+/**
+ * The names of every Drizzle table the schema exports, the typing-only partitioned file and the
+ * records entry's tables included.
+ */
 function schemaTableNames(): string[] {
   const names = new Set<string>();
-  for (const value of [...Object.values(schema), ...Object.values(partitioned)]) {
+  for (const value of [
+    ...Object.values(schema),
+    ...Object.values(partitioned),
+    ...Object.values(records),
+  ]) {
     if (is(value, PgTable)) {
       names.add(getTableName(value));
     }

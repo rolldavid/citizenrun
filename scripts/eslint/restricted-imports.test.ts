@@ -555,75 +555,195 @@ const CASES: Case[] = [
     fails: false,
   },
   {
-    row: 'record-interim',
-    file: 'apps/api/src/services/explore/list.ts',
-    code: "import '@citizenrun/shared/record';",
-    fails: true,
-  },
-  {
-    row: 'record-interim',
-    file: 'apps/worker/src/jobs/score/offices.ts',
+    row: 'records-shared',
+    file: 'apps/api/src/services/feed/rank.ts',
     code: "import '@citizenrun/shared/funding';",
     fails: true,
   },
   {
-    row: 'record-interim',
-    file: 'apps/mobile/src/features/explore/a.ts',
-    code: "import type { RenderedLine } from '@citizenrun/shared/record';\nexport type L = RenderedLine;",
+    row: 'records-db',
+    file: 'apps/worker/src/jobs/score/offices.ts',
+    code: "import '@citizenrun/db/records';",
     fails: true,
   },
   {
-    row: 'record-interim',
-    file: 'pipeline/spike/22/report.ts',
+    row: 'records-db',
+    file: 'apps/api/src/services/feed/rank.ts',
+    code: "import '@citizenrun/db/records';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
+    file: 'apps/worker/src/jobs/records/money-load.ts',
+    code: "import '@citizenrun/db/records';",
+    fails: false,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/worker/src/jobs/records/money-load.ts',
+    code: "import '@citizenrun/shared/funding';\nimport '@citizenrun/shared/record';",
+    fails: false,
+  },
+  {
+    row: 'records-db',
+    file: 'packages/db/src/seed/steps/090-money-records.ts',
+    code: "import '../../schema/money';",
+    fails: false,
+  },
+  {
+    row: 'records-db',
+    file: 'packages/db/src/seed/steps/080-candidates.ts',
+    code: "import '../../schema/money';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
+    file: 'packages/db/src/seed/steps/080-candidates.ts',
+    code: "import '../../schema/disputes.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
+    file: 'packages/db/src/bundle/load.ts',
+    code: "import '../sql/funding.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-shared',
+    file: 'packages/db/src/seed/steps/090-money-records.ts',
     code: "import '@citizenrun/shared/record';",
     fails: false,
   },
   {
-    row: 'record-interim',
-    file: 'apps/api/src/services/explore/list.test.ts',
+    row: 'records-shared',
+    file: 'packages/db/src/seed/steps/080-candidates.ts',
     code: "import '@citizenrun/shared/record';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
+    file: 'packages/db/src/testing/factories-money.ts',
+    code: "import '../schema/money';",
     fails: false,
   },
   {
-    row: 'record-interim',
-    file: 'apps/api/src/services/explore/list.ts',
-    code: "import '@citizenrun/shared';",
+    row: 'records-db',
+    file: 'apps/worker/src/jobs/account/export.ts',
+    code: "import '@citizenrun/db/records';",
     fails: false,
   },
   {
-    row: 'record-interim-relative',
+    row: 'records-shared-relative',
+    file: 'packages/shared/src/bundle/money-schemas.ts',
+    code: "import '../funding/keys';",
+    fails: false,
+  },
+  {
+    row: 'records-shared-relative',
     file: 'packages/shared/src/scoring/opportunity.ts',
     code: "import '../record';",
     fails: true,
   },
   {
-    row: 'record-interim-relative',
+    row: 'records-shared-relative',
     file: 'packages/shared/src/scoring/opportunity.ts',
     code: "import '../record/keys.ts';",
     fails: true,
   },
   {
-    row: 'record-interim-relative',
+    row: 'records-shared-relative',
     file: 'packages/shared/src/index.ts',
     code: "import './funding/index.ts';",
     fails: true,
   },
   {
-    row: 'record-interim-relative',
-    file: 'packages/shared/src/record/lines.test.ts',
-    code: "import './claim-rule';",
-    fails: false,
-  },
-  {
-    row: 'record-interim-relative',
+    row: 'records-shared-relative',
     file: 'packages/shared/src/record/lines.ts',
     code: "import '../funding/earmark-test.ts';",
     fails: false,
   },
   {
-    row: 'record-interim-relative',
+    row: 'records-shared-relative',
     file: 'packages/shared/src/scoring/opportunity.ts',
     code: "import '../records-fixture/a.ts';",
+    fails: false,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/mobile/src/features/explore/a.ts',
+    code: "import type { RenderedLine } from '@citizenrun/shared/record';\nexport type L = RenderedLine;",
+    fails: true,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/mobile/src/features/funding/view-models/a.ts',
+    code: "import '@citizenrun/shared/funding';",
+    fails: false,
+  },
+  {
+    row: 'records-shared',
+    file: 'pipeline/spike/22/report.ts',
+    code: "import '@citizenrun/shared/record';",
+    fails: false,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/api/src/services/explore/list.test.ts',
+    code: "import '@citizenrun/shared/record';",
+    fails: false,
+  },
+  {
+    row: 'records-db-civic',
+    file: 'packages/db/src/sql/civic.ts',
+    code: "import './record-surface';",
+    fails: false,
+  },
+  {
+    row: 'records-db-civic',
+    file: 'packages/db/src/sql/civic.ts',
+    code: "import './funding';",
+    fails: true,
+  },
+  {
+    row: 'records-db-civic',
+    file: 'packages/db/src/sql/civic.ts',
+    code: "import '../schema/money.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db-sql-folder',
+    file: 'packages/db/src/sql/tiles.ts',
+    code: "import './record-surface.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db-sql-folder',
+    file: 'packages/db/src/sql/records.ts',
+    code: "import './funding.ts';",
+    fails: false,
+  },
+  {
+    row: 'records-db-schema-folder',
+    file: 'packages/db/src/schema/index.ts',
+    code: "export * from './money.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db-schema-folder',
+    file: 'packages/db/src/schema/disputes.ts',
+    code: "import { donorEntities } from './money.ts';\nexport { donorEntities };",
+    fails: false,
+  },
+  {
+    row: 'records-db-entry',
+    file: 'packages/db/src/index.ts',
+    code: "export * from './records.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db-entry',
+    file: 'packages/db/src/testing/index.ts',
+    code: "export * from '../records.ts';",
     fails: false,
   },
 ];
@@ -687,13 +807,22 @@ describe('restricted imports', () => {
     expect(found).toContain(imports('shared'));
   });
 
-  it('an earlier row still applies to a file the interim record row covers', () => {
+  it('an earlier row still applies', () => {
+    const file = 'packages/shared/src/feed/score.ts';
+    expect(reports(restrictedImports, file, "import 'react-native';")).toContain(imports('shared'));
+    const funding = reports(restrictedImports, file, "import '@citizenrun/shared/funding';");
+    expect(funding).toContain(imports('records-shared'));
+    expect(funding).toContain(imports('shared'));
+  });
+
+  it('an earlier row still applies to a file the records rows cover', () => {
     const found = reports(
       restrictedImports,
       'apps/api/src/services/explore/list.ts',
-      "import '@citizenrun/shared/record';\nimport '@citizenrun/ai';",
+      "import '@citizenrun/shared/record';\nimport '@citizenrun/db/records';\nimport '@citizenrun/ai';",
     );
-    expect(found).toContain(imports('record-interim'));
+    expect(found).toContain(imports('records-shared'));
+    expect(found).toContain(imports('records-db'));
     expect(found).toContain(imports('api'));
   });
 
