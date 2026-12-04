@@ -87,12 +87,15 @@ describe('rosterHolders', () => {
         seat_label: null,
         since: null,
         until: null,
+        // A roster name carries no dates (O-D).
+        term_end: null,
         seat_up_next: null,
         term_limited: null,
         not_running: null,
         cash_on_hand_cents: null,
         cash_as_of: null,
         cash_source_url: null,
+        field_meta: {},
       },
       expect.objectContaining({
         source_key: `${COMMISSION}|roster:${COMMISSION}:fixture birch|`,

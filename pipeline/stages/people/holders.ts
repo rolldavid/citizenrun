@@ -1,7 +1,10 @@
 // The pure core of stage 9's holders (PIPE-people-photos): stage 2's people re-emitted, the
 // statewide holders of a template's statewide offices (D-315) from the Open States executive files
-// and Wikidata, the holders of stage 6's roster findings, every person's aliases, and the photo
+// and Wikidata, with the executives' `since` and `term_end` checked against the entry's cited term
+// start (A10), the holders of stage 6's roster findings, every person's aliases, and the photo
 // candidates.
+import { rulesFor } from '@citizenrun/rules';
+import type { StateRules } from '@citizenrun/rules';
 import {
   BOfficeholderSchema,
   BPersonAliasSchema,
@@ -12,6 +15,7 @@ import {
 } from '@citizenrun/shared';
 import type { BOfficeholder, BPerson, BPersonAlias } from '@citizenrun/shared';
 import type { HolderRow } from '../../extract/stage6-files.ts';
+import type { ConflictRow } from '../../lib/conflicts.ts';
 import type { PartiesFile, PhotoTermsEntry } from '../../lib/data-files.ts';
 import { normaliseParty } from '../../lib/party.ts';
 import { executiveOfficeType, isCurrentRole } from '../../sources/openstates-executive.ts';
@@ -20,6 +24,9 @@ import type { WikidataHolder } from '../../sources/wikidata.ts';
 import { wikipediaTitle } from '../../sources/wikimedia.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
+import { holderDates, successorYearOf } from '../s02-known.ts';
+import type { HolderDateRule, HolderDateSource, HolderDates } from '../s02-known.ts';
+import { contestsInWindow } from '../shared/contests.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { PersonSourceRow } from '../shared/person-source.ts';
 import type { PhotoCandidate } from './photos.ts';
@@ -39,6 +46,8 @@ export type PeopleInput = {
   readonly parties: PartiesFile; // data/parties.yaml, for normaliseParty
   readonly holderRows: readonly HolderRow[]; // stage-out/s06-extract/<ST>/holders
   readonly photoTerms: readonly PhotoTermsEntry[]; // data/photo_terms.yaml
+  /** The state's rules module, for the successor's election; absent: rulesFor(state). */
+  readonly rules?: StateRules | null;
 };
 
 export type HoldersOutput = {
@@ -47,7 +56,108 @@ export type HoldersOutput = {
   readonly officeholders: readonly BOfficeholder[];
   readonly candidates: readonly PhotoCandidate[];
   readonly counts: Record<string, number>;
+  /** The statewide term ends whose two sources disagree (`reports/conflicts/s09-people/<ST>`). */
+  readonly conflicts: readonly ConflictRow[];
 };
+
+/** A gap longer than this between one role's end and the next role's start breaks a run (A10). */
+const ROLE_GAP_DAYS = 31;
+const MS_PER_DAY = 86_400_000;
+
+const OPENSTATES_PEOPLE_TREE = 'https://github.com/openstates/people/tree/main/data';
+
+function dayNumber(date: string): number {
+  return Date.parse(`${date}T00:00:00.000Z`) / MS_PER_DAY;
+}
+
+/**
+ * The person's current holding of an executive role (PIPE-people-photos holders rule 2): `since`
+ * the earliest `start_date` of the unbroken run of that role ending with the current one, and
+ * `termEnd` the current role's `end_date`. Another role, or a gap of more than 31 days, breaks the
+ * run. Null when no role of that kind is current on `today`.
+ */
+export function executiveTerms(
+  person: ExecutivePerson,
+  role: ExecutiveOfficeType,
+  today: string,
+): { since: string | null; termEnd: string | null } | null {
+  const ordered = [...person.roles].sort((a, b) => {
+    const left = a.startDate ?? '';
+    const right = b.startDate ?? '';
+    return left < right ? -1 : left > right ? 1 : 0;
+  });
+  const holds = (r: ExecutivePerson['roles'][number]): boolean =>
+    executiveOfficeType(r.type) === role;
+  let at = -1;
+  ordered.forEach((r, i) => {
+    if (holds(r) && isCurrentRole(r, today)) {
+      at = i;
+    }
+  });
+  const current = ordered[at];
+  if (current === undefined) {
+    return null;
+  }
+  let first = current;
+  for (let i = at - 1; i >= 0; i -= 1) {
+    const previous = ordered[i];
+    if (
+      previous === undefined ||
+      !holds(previous) ||
+      previous.endDate === null ||
+      first.startDate === null ||
+      dayNumber(first.startDate) - dayNumber(previous.endDate) > ROLE_GAP_DAYS
+    ) {
+      break;
+    }
+    first = previous;
+  }
+  return { since: first.startDate, termEnd: current.endDate };
+}
+
+/** An executive's dates with the executive files' proof, or null when no role of the kind is current. */
+function executiveSource(
+  person: ExecutivePerson,
+  role: ExecutiveOfficeType,
+  input: PeopleInput,
+): HolderDateSource | null {
+  const terms = executiveTerms(person, role, input.today);
+  if (terms === null) {
+    return null;
+  }
+  return {
+    since: terms.since,
+    termEnd: terms.termEnd,
+    sourceUrl: `${OPENSTATES_PEOPLE_TREE}/${input.state.toLowerCase()}/executive`,
+    sinceQuote: `${person.id}, start_date ${terms.since ?? ''}`,
+    termEndQuote: `${person.id}, end_date ${terms.termEnd ?? ''}`,
+    checkedAt: input.now.toISOString(),
+  };
+}
+
+/** The statewide entry's cited term start and the year of its successor's election, or null. */
+function statewideRule(
+  input: PeopleInput,
+  entry: OfficeEntry,
+  ref: OfficeRefRow,
+): HolderDateRule | null {
+  const template = input.template;
+  const node = entry.term_start;
+  if (template === null || node === null) {
+    return null;
+  }
+  const index = template.template.statewide.indexOf(entry);
+  const rules = input.rules === undefined ? rulesFor(input.state) : input.rules;
+  const contests =
+    rules !== null && ref.schedule !== null && ref.track_set !== null
+      ? contestsInWindow(ref, input.state, rules, input.today)
+      : [];
+  const electionYear = successorYearOf(contests, node.value, input.today);
+  if (index < 0 || electionYear === null) {
+    return null;
+  }
+  return { node, mark: template.grounded[`statewide.${String(index)}.term_start`], electionYear };
+}
 
 const LIEUTENANT_GOVERNOR = /lieutenant governor/i;
 
@@ -167,20 +277,26 @@ function titlesOf(urls: readonly string[]): string[] {
   return titles;
 }
 
-function officeholder(ref: OfficeRefRow, personKey: string): BOfficeholder {
+function officeholder(
+  ref: OfficeRefRow,
+  personKey: string,
+  dates: HolderDates | null = null,
+): BOfficeholder {
   return BOfficeholderSchema.parse({
     source_key: `${ref.slug}|${personKey}|`,
     office_key: ref.slug,
     person_key: personKey,
     seat_label: null,
-    since: null,
+    since: dates?.since ?? null,
     until: null,
+    term_end: dates?.term_end ?? null,
     seat_up_next: null,
     term_limited: null,
     not_running: null,
     cash_on_hand_cents: null,
     cash_as_of: null,
     cash_source_url: null,
+    field_meta: dates?.field_meta ?? {},
   });
 }
 
@@ -197,7 +313,12 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     executive_ambiguous: 0,
     wikidata: 0,
     wikidata_ambiguous: 0,
+    holders_since_known: 0,
+    holders_term_end_known: 0,
+    holders_term_end_agree: 0,
+    holders_term_end_conflict: 0,
   };
+  const conflicts: ConflictRow[] = [];
   const people = new Map<string, BPerson>();
   for (const person of [...input.knownPeople, ...input.coopPeople]) {
     if (!people.has(person.source_key)) {
@@ -229,7 +350,11 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
   const officeholders = new Map<string, BOfficeholder>();
   for (const { entry, ref } of statewideOffices(input.state, input.template, input.officeRefs)) {
     const role = executiveRoleOf(entry);
-    const held: { person: BPerson; titles: readonly string[] }[] = [];
+    const held: {
+      person: BPerson;
+      titles: readonly string[];
+      source: HolderDateSource | null;
+    }[] = [];
     if (role !== null) {
       const holders = input.executives.filter((person) =>
         person.roles.some(
@@ -244,6 +369,7 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
         held.push({
           person: executivePerson(person, input.parties),
           titles: titlesOf([...person.links, ...person.sources]),
+          source: executiveSource(person, role, input),
         });
       }
       counts.executives = (counts.executives ?? 0) + holders.length;
@@ -260,17 +386,35 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
         held.push({
           person: wikidataPerson(holder),
           titles: holder.enwikiTitle === null ? [] : [holder.enwikiTitle],
+          source: null,
         });
       }
       counts.wikidata = (counts.wikidata ?? 0) + holders.length;
     }
-    for (const { person, titles } of held) {
+    const rule = role === null ? null : statewideRule(input, entry, ref);
+    for (const { person, titles, source } of held) {
       if (!people.has(person.source_key)) {
         people.set(person.source_key, person);
       }
       addCandidateTitles(person.source_key, titles);
-      const row = officeholder(ref, person.source_key);
+      const dates =
+        source === null
+          ? null
+          : holderDates(`${ref.slug}|${person.source_key}|`, source, rule, input.now);
+      const row = officeholder(ref, person.source_key, dates);
       if (!officeholders.has(row.source_key)) {
+        if (dates !== null) {
+          if (dates.since !== null)
+            counts.holders_since_known = (counts.holders_since_known ?? 0) + 1;
+          if (dates.term_end !== null) {
+            counts.holders_term_end_known = (counts.holders_term_end_known ?? 0) + 1;
+          }
+          if (dates.agree) counts.holders_term_end_agree = (counts.holders_term_end_agree ?? 0) + 1;
+          if (dates.conflict !== null) {
+            counts.holders_term_end_conflict = (counts.holders_term_end_conflict ?? 0) + 1;
+            conflicts.push(dates.conflict);
+          }
+        }
         officeholders.set(row.source_key, row);
         counts.statewide = (counts.statewide ?? 0) + 1;
       }
@@ -350,5 +494,6 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
         wikipediaTitles: titles,
       })),
     counts,
+    conflicts: [...conflicts].sort((a, b) => byteOrder(a.row_key, b.row_key)),
   };
 }

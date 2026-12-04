@@ -1,0 +1,198 @@
+// State legislators' roles from the openstates/people repository's `data/<st>/legislature/*.yml`
+// (PIPE-known-bodies step 5, O-D), read from the same tarball as the executive files
+// (`loadExecutives`'s dataset and download). Only `id` and each role's `type`, `district`,
+// `start_date` and `end_date` are read; names, contact details, offices and every other key are
+// dropped at parse (D-084).
+import { z } from 'zod';
+import type { RunContext } from '../lib/runner.ts';
+import { DataFileError, parseYaml } from '../lib/yaml.ts';
+import { openDatasetFile } from './dataset.ts';
+import {
+  LEGISLATURE_PATH,
+  isCurrentRole,
+  loadExecutives,
+  readTarGz,
+} from './openstates-executive.ts';
+
+/** A gap longer than this between one role's end and the next role's start breaks a run (A9). */
+export const ROLE_GAP_DAYS = 31;
+
+const MS_PER_DAY = 86_400_000;
+
+export type LegislatorRole = {
+  readonly type: string;
+  readonly district: string | null;
+  readonly startDate: string | null;
+  readonly endDate: string | null;
+};
+
+export type LegislatorRoles = {
+  readonly id: string;
+  /** The postal code of the folder the file was read from (`data/<st>/legislature/`). */
+  readonly state: string;
+  readonly roles: readonly LegislatorRole[];
+};
+
+const DateValue = z
+  .union([z.string(), z.date()])
+  .transform((value) => (typeof value === 'string' ? value : value.toISOString().slice(0, 10)))
+  .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/));
+
+// z.object, not strictObject: the keys this module does not read are dropped at parse.
+const LegislatorFileSchema = z.object({
+  id: z.string().regex(/^ocd-person\/[0-9a-f-]{36}$/),
+  roles: z
+    .array(
+      z.object({
+        type: z.string().min(1).max(100),
+        district: z
+          .union([z.string().max(100), z.int()])
+          .transform((value) => String(value).trim())
+          .optional(),
+        start_date: DateValue.optional(),
+        end_date: DateValue.optional(),
+      }),
+    )
+    .max(100)
+    .optional(),
+});
+
+/** One legislator file, read for the listed keys only; null when it does not parse or match. */
+export function parseLegislator(text: string, state: string): LegislatorRoles | null {
+  let raw: unknown;
+  try {
+    raw = parseYaml(text, 'legislature');
+  } catch (error) {
+    if (error instanceof DataFileError) {
+      return null;
+    }
+    throw error;
+  }
+  const parsed = LegislatorFileSchema.safeParse(raw);
+  if (!parsed.success) {
+    return null;
+  }
+  return {
+    id: parsed.data.id,
+    state: state.toUpperCase(),
+    roles: (parsed.data.roles ?? []).map((role) => ({
+      type: role.type.trim().toLowerCase(),
+      district: role.district === undefined || role.district === '' ? null : role.district,
+      startDate: role.start_date ?? null,
+      endDate: role.end_date ?? null,
+    })),
+  };
+}
+
+function dayNumber(date: string): number {
+  return Date.parse(`${date}T00:00:00.000Z`) / MS_PER_DAY;
+}
+
+function byStart(a: LegislatorRole, b: LegislatorRole): number {
+  const left = a.startDate ?? '';
+  const right = b.startDate ?? '';
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/**
+ * The legislator's current holding of the seat (PIPE-known-bodies step 5): the current role of
+ * that chamber (`upper`, `lower` or `legislature`) and district on `today`, `since` the earliest
+ * `start_date` of the unbroken run of roles in that chamber and district that ends with it, and
+ * `termEnd` the current role's `end_date`. A role in another chamber or district, or a gap of more
+ * than 31 days, breaks the run; a role in the run with no `start_date` leaves `since` null. Null
+ * when no role of that chamber and district is current.
+ */
+export function legislatorTerms(
+  person: LegislatorRoles,
+  chamber: string,
+  district: string,
+  today: string,
+): { since: string | null; termEnd: string | null; currentStart: string | null } | null {
+  const seat = (role: LegislatorRole): boolean =>
+    role.type === chamber && role.district === district.trim();
+  const ordered = [...person.roles].sort(byStart);
+  let at = -1;
+  for (let i = 0; i < ordered.length; i += 1) {
+    const role = ordered[i];
+    if (role !== undefined && seat(role) && isCurrentRole(role, today)) {
+      at = i;
+    }
+  }
+  const current = ordered[at];
+  if (current === undefined) {
+    return null;
+  }
+  let first = current;
+  for (let i = at - 1; i >= 0; i -= 1) {
+    const previous = ordered[i];
+    if (
+      previous === undefined ||
+      !seat(previous) ||
+      previous.endDate === null ||
+      first.startDate === null ||
+      dayNumber(first.startDate) - dayNumber(previous.endDate) > ROLE_GAP_DAYS
+    ) {
+      break;
+    }
+    first = previous;
+  }
+  return { since: first.startDate, termEnd: current.endDate, currentStart: current.startDate };
+}
+
+export type Legislature = {
+  /** The tarball's dataset key and the commit it holds, as `loadExecutives` read them. */
+  readonly key: string;
+  readonly edition: string;
+  readonly commit: string;
+  readonly people: ReadonlyMap<string, LegislatorRoles>;
+  /** Legislator files that did not parse or match. */
+  readonly invalid: number;
+};
+
+// Per bucket, so two test contexts with one run id never share a result.
+const memo = new WeakMap<object, Map<string, Promise<Legislature>>>();
+
+async function load(ctx: RunContext): Promise<Legislature> {
+  const executives = await loadExecutives(ctx);
+  const people = new Map<string, LegislatorRoles>();
+  let invalid = 0;
+  const entries = readTarGz(await openDatasetFile(ctx, executives.key), (path) =>
+    LEGISLATURE_PATH.test(path),
+  );
+  for await (const entry of entries) {
+    const state = LEGISLATURE_PATH.exec(entry.path)?.[1] ?? '';
+    const person = parseLegislator(Buffer.from(entry.bytes).toString('utf8'), state);
+    if (person === null || people.has(person.id)) {
+      invalid += 1;
+    } else {
+      people.set(person.id, person);
+    }
+  }
+  return {
+    key: executives.key,
+    edition: executives.edition,
+    commit: executives.commit,
+    people,
+    invalid,
+  };
+}
+
+/**
+ * Every legislator file of the repository at the commit `loadExecutives` read, once per run id.
+ * Throws DatasetUnavailableError when the tarball cannot be had.
+ */
+export function loadLegislature(ctx: RunContext): Promise<Legislature> {
+  let runs = memo.get(ctx.bucket);
+  if (runs === undefined) {
+    runs = new Map();
+    memo.set(ctx.bucket, runs);
+  }
+  let pending = runs.get(ctx.runId);
+  if (pending === undefined) {
+    const started = load(ctx);
+    runs.set(ctx.runId, started);
+    started.catch(() => runs.delete(ctx.runId));
+    pending = started;
+  }
+  return pending;
+}

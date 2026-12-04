@@ -1,0 +1,13 @@
+{
+  "url": "https://api.github.com/repos/openstates/people/tarball/main",
+  "fetchedAt": "2026-11-28T01:31:28.000Z",
+  "sha256": "1a72c9e8c80989160f7e14d359e16f119241c284aab39d5e55f5c9efb1f31ce7",
+  "contentType": "text/yaml",
+  "originalSha256": "80e7ae33829af64fc6682faa4f04182cf9be1f0f899bfd415b118e912076cfee",
+  "transformations": [
+    "read from the repository tarball of commit 6c96e49451833e745fb4f529bb631fa04ae1148a",
+    "kept only id and each role's start_date, end_date, type and district, values as written",
+    "dropped every other key: names, birth date, gender, image, party, offices, links, sources and the rest",
+    "saved under the id's UUID in place of the file name"
+  ]
+}
