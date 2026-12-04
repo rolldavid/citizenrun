@@ -1088,7 +1088,8 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   state: LA
-  list_format: html_table
+  list_format: csv_export
+  export_control: Export to CSV
   robots_decisions:
     - {
         url: 'https://voterportal.sos.la.gov/candidateinquiry',
@@ -1109,6 +1110,12 @@
         checked_on: 2026-12-04,
       }
     - {
+        url: 'https://voterportal.sos.la.gov/CandidateInquiry/StatewideCandidate/Export',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
         url: 'https://voterportal.sos.la.gov/CandidateInquiry/Statewide/',
         decision: disallowed,
         rule: 'Disallow: /CandidateInquiry/Statewide/',
@@ -1121,7 +1128,7 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: false, last_modified: false, checked_on: 2026-12-04 }
-  notes: 'Adapter class form_driven, read from the HTML view. Robots, voterportal.sos.la.gov (200): one User-agent * group with Disallow /ElectionResults/ElectionResults/Data*, /candidateinquiryhttps*, /SampleBallothttps*, /CandidateInquiry/Parish/, /CandidateInquiry/Statewide/ and /Parish/Print*; no line matches /candidateinquiry. Export: the page''s "Export to CSV" control is a button (id exportCSV) with no href and no enclosing form; the only form (popupForm) has an empty action that script sets, so the export URL is produced only by script and is treated as disallowed (not proven allowed). View: the page''s inline script names the statewide view''s URLs, /CandidateInquiry/StatewideCandidate/OfficeList and /CandidateInquiry/StatewideCandidate/CandidateList; neither matches a disallowed prefix, with letter case ignored too, because both continue "Statewide" with "Candidate" and not "/". The statewide tab ("Statewide/Multi-Parish") is the default tab; for 11/03/2026 it showed an office chooser (325 office checkboxes, a "Select All | Reset" row and a "View Candidates for Selected Race(s)" button), so the candidate table appears only after offices are checked and that button is pressed; its columns were not seen and its personal-data columns are not known yet. Election Date select (id ElectionId), labels MM/DD/YYYY, newest first, as shown on 2026-12-04 from 2026 on: 10/09/2027, 04/17/2027, 02/06/2027, 12/12/2026, 11/03/2026, 06/27/2026, 05/16/2026, 03/14/2026, 02/07/2026 (older dates back to 2014 follow). No snapshot entry: no recipe kind checks offices, so the adapter''s own fetch makes the copies.'
+  notes: 'Adapter class form_driven, read from the statewide view''s own export. Robots, voterportal.sos.la.gov (200): one User-agent * group with Disallow /ElectionResults/ElectionResults/Data*, /candidateinquiryhttps*, /SampleBallothttps*, /CandidateInquiry/Parish/, /CandidateInquiry/Statewide/ and /Parish/Print*; no line matches /candidateinquiry. The statewide tab ("Statewide/Multi-Parish", the default) lists, per Election Date (select id ElectionId, labels MM/DD/YYYY), the offices of statewide and multi-parish races as checkboxes with "Select All | Reset" and a "View Candidates for Selected Race(s)" button. The page script (Scripts/candidateInquiry.js) posts the checked office ids to /CandidateInquiry/StatewideCandidate/CandidateList for the view, and the "Export to CSV" button (id exportCSV) posts them through a form to /CandidateInquiry/StatewideCandidate/Export, which answers a CSV download (for 12/12/2026, CandidateInquiryStatewide_12_12_2026.csv). Neither path matches a disallowed prefix, with letter case ignored too, because both continue "Statewide" with "Candidate" and not "/". Read 2026-12-04: the export header is Election, OfficeTitle, OfficeTitleDescription, NumberToBeElected, BallotFirstName, BallotLastName, BallotSuffix, Address, City, State, Zip, Address Mismatch, Phone, Email Address, Party, Race, Gender, Filed Date, Outcome; the address, phone, email, race and gender columns are never read. 12/12/2026 had 13 offices and 26 candidates; 02/06/2027, 04/17/2027 and 10/09/2027 had offices and no candidates yet. A race within one parish is only on the "Races in a Parish" tab, which the adapter does not read. No snapshot entry: no recipe kind checks offices, so the adapter''s own fetch makes the copies.'
 
 - id: va-elections
   kind: adapter
