@@ -11,13 +11,15 @@ import { deferForCivicLock, withCivicLock } from '../../lib/civic-lock.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { TOUCH_EVERY_LINES, dataBucketClient } from '../bundle/io.ts';
 import { HEARTBEAT_TOUCH_MS } from '../bundle/load.ts';
+import { alertBundleRejected, emptyKindStats, rejectLoadFailed } from '../bundle/load-failed.ts';
+import { PermanentJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 
 // J-money.load: the job around the money load core (PIPE-money-loader). It settles the row, takes
 // the civic lock, rejects a superseded bundle, runs the core and sends the one alert of its
 // outcome. It sends nothing else after a load (INV-73).
 
-const ALERT_WINDOW_SECONDS = 86_400; // J-ops.alert: bundle_rejected, bundle_held
+const ALERT_WINDOW_SECONDS = 86_400; // J-ops.alert: bundle_held
 
 /** The manifest, relative to the folder bucketReader resolves against. */
 const ROOT_MANIFEST = 'manifest.json';
@@ -29,23 +31,8 @@ type RejectGate = 'superseded' | 'load_error';
 /** The stats of a money bundle rejected before or around the core: one failed gate, nothing else. */
 function rejectedStats(gate: RejectGate): KindBundleStats {
   return KindBundleStatsSchema.parse({
-    schema_version: null,
-    geometry_version: null,
-    counts: {},
+    ...emptyKindStats(),
     gates: [{ name: gate, passed: false, detail: null }],
-    holds: [],
-    datasets: {},
-    two_source_fields: null,
-    notices: { deadline_changed: 0, new_candidacies: 0 },
-    matched_at: null,
-    match: null,
-    files: null,
-    parts_loaded: null,
-    pending_filings: null,
-    race_downgrades: null,
-    overrides_retired: null,
-    report_resolutions: null,
-    holds_orphaned: null,
   } satisfies KindBundleStats);
 }
 
@@ -79,19 +66,6 @@ async function supersede(ctx: JobContext, row: BundleRow): Promise<boolean> {
   await markRejected(ctx, row.id, 'superseded');
   ctx.log.info('bundle.superseded', { kind: 'money', bundleId: row.id });
   return true;
-}
-
-async function alertRejected(ctx: JobContext, row: BundleRow, gate: string | null): Promise<void> {
-  // A throttled send returns null; that is success.
-  await ctx.enqueue(
-    'ops.alert',
-    {
-      kind: 'bundle_rejected',
-      values: { kind: 'money', bundleId: row.id, version: row.version, gate },
-    },
-    { throttle: { seconds: ALERT_WINDOW_SECONDS, key: `money:${row.id}` } },
-  );
-  ctx.log.warn('bundle.rejected', { kind: 'money', bundleId: row.id, gate });
 }
 
 /**
@@ -155,7 +129,7 @@ async function runCore(
   } catch (error) {
     if (ctx.job.isFinalAttempt) {
       await markRejected(ctx, row.id, 'load_error');
-      await alertRejected(ctx, row, 'load_error');
+      await alertBundleRejected(ctx, row, 'load_error');
     }
     throw error;
   } finally {
@@ -176,7 +150,11 @@ async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload):
   const result = await runCore(ctx, row, payload);
   switch (result.status) {
     case 'rejected':
-      await alertRejected(ctx, row, result.stats.gates.find((gate) => !gate.passed)?.name ?? null);
+      await alertBundleRejected(
+        ctx,
+        row,
+        result.stats.gates.find((gate) => !gate.passed)?.name ?? null,
+      );
       return;
     case 'held':
       await ctx.enqueue(
@@ -227,12 +205,21 @@ export const moneyLoad: JobDefinition<'money.load'> = {
       });
       return;
     }
-    if (payload.mode === 'reload' && (await supersede(ctx, row))) {
-      return;
-    }
-    const locked = await withCivicLock(ctx.db, () => loadUnderLock(ctx, row, payload));
-    if (!locked.ran) {
-      await deferForCivicLock(ctx, 'money.load', payload);
+    try {
+      if (payload.mode === 'reload' && (await supersede(ctx, row))) {
+        return;
+      }
+      const locked = await withCivicLock(ctx.db, () => loadUnderLock(ctx, row, payload));
+      if (!locked.ran) {
+        await deferForCivicLock(ctx, 'money.load', payload);
+      }
+    } catch (error) {
+      // No attempt is left to settle the row: a failure the core's own `load_error` did not
+      // settle ends it `rejected` with `load_failed`, so it never stays `loading`.
+      if (ctx.job.isFinalAttempt || error instanceof PermanentJobError) {
+        await rejectLoadFailed(ctx, row.id, errorClassOf(error));
+      }
+      throw error;
     }
   },
 };
