@@ -1,0 +1,271 @@
+# Mississippi: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ms/).
+schema_version: 1
+state: 'MS'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+      quote: 'Said county board of education shall consist of five (5) members, one (1) of which, subject to the further provisions of this chapter and except as is otherwise provided in Section 37-5-1(2), shall be elected by the qualified electors of each board of education district of the county.'
+      citation: 'Miss. Code Ann. § 37-5-1(1)'
+    offices:
+      - key: 'county-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(Chickasaw|Humphreys|Noxubee|Tishomingo) County ).* County (School District|Schools)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+            quote: 'The county board of education shall apportion the county school district into five (5) single member board of education districts.'
+            citation: 'Miss. Code Ann. § 37-5-1(2)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'Said county board of education shall consist of five (5) members, one (1) of which, subject to the further provisions of this chapter and except as is otherwise provided in Section 37-5-1(2), shall be elected by the qualified electors of each board of education district of the county.'
+          citation: 'Miss. Code Ann. § 37-5-1(1)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'all subsequent members of the board shall be elected for a term of six (6) years at the regular general election held on the first Monday in November next preceding the expiration of the term of office of the respective member or members of such board.'
+          citation: 'Miss. Code Ann. § 37-5-7(1)'
+        term_limit_terms: null
+        schedule: 'ms_school_board'
+        track_set: 'ms_school_county_board'
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+          quote: 'candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates'
+          citation: 'Mississippi Secretary of State, 2026 Candidate Qualifying Guide'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the board district for two years before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A resident of the county district for two (2) years preceding the day of the election and qualified elector (registered voter) of the district from which election is sought and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-5-1, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the board district'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A resident of the county district for two (2) years preceding the day of the election and qualified elector (registered voter) of the district from which election is sought and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-5-1, 23-15-300'
+          - kind: 'other'
+            value: 'high school diploma or its equivalent'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A resident of the county district for two (2) years preceding the day of the election and qualified elector (registered voter) of the district from which election is sought and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-5-1, 23-15-300'
+          - kind: 'other'
+            value: 'not a resident of a municipal separate or special municipal separate school district'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'No person who is a resident of the territory embraced within a municipal separate school district or a special municipal separate school district is eligible to be a member of the county board of education.'
+            citation: 'Miss. Code Ann. § 37-5-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'holmes-county-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Holmes County Consolidated School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+            quote: 'At the election, the members of the said county board of education shall be elected from single member board of education districts, which shall be consistent with the supervisors district lines in the county, and shall be elected for an initial term of six (6) years.'
+            citation: 'Miss. Code Ann. § 37-5-7(4)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'Said county board of education shall consist of five (5) members, one (1) of which, subject to the further provisions of this chapter and except as is otherwise provided in Section 37-5-1(2), shall be elected by the qualified electors of each board of education district of the county.'
+          citation: 'Miss. Code Ann. § 37-5-1(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'Subsequent elections for the Holmes County Board of Education shall be held on the first Tuesday after the first Monday in November 2023 and every four (4) years thereafter at the same time and manner as other general elections are held, and the member shall be elected for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 37-5-7(4)'
+        term_limit_terms: null
+        schedule: 'ms_school_board'
+        track_set: 'ms_school_county_board'
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+          quote: 'candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates'
+          citation: 'Mississippi Secretary of State, 2026 Candidate Qualifying Guide'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the board district for two years before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A resident of the county district for two (2) years preceding the day of the election and qualified elector (registered voter) of the district from which election is sought and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-5-1, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the board district'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A resident of the county district for two (2) years preceding the day of the election and qualified elector (registered voter) of the district from which election is sought and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-5-1, 23-15-300'
+          - kind: 'other'
+            value: 'high school diploma or its equivalent'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A resident of the county district for two (2) years preceding the day of the election and qualified elector (registered voter) of the district from which election is sought and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-5-1, 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'greenwood-leflore-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Greenwood-Leflore Consolidated School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+            quote: 'Said county board of education shall consist of five (5) members, one (1) of which, subject to the further provisions of this chapter and except as is otherwise provided in Section 37-5-1(2), shall be elected by the qualified electors of each board of education district of the county.'
+            citation: 'Miss. Code Ann. § 37-5-1(1)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'Said county board of education shall consist of five (5) members, one (1) of which, subject to the further provisions of this chapter and except as is otherwise provided in Section 37-5-1(2), shall be elected by the qualified electors of each board of education district of the county.'
+          citation: 'Miss. Code Ann. § 37-5-1(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'All subsequent members shall be elected for a term of four (4) years at the regular general election held on the first Monday in November next preceding the expiration of the term of office of the respective members, and shall take office on January 1 next succeeding the election.'
+          citation: 'Miss. Code Ann. § 37-5-7(3)(b)'
+        term_limit_terms: null
+        schedule: 'ms_school_board'
+        track_set: 'ms_school_county_board'
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+          quote: 'candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates'
+          citation: 'Mississippi Secretary of State, 2026 Candidate Qualifying Guide'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the board district for two years before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A resident of the county district for two (2) years preceding the day of the election and qualified elector (registered voter) of the district from which election is sought and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-5-1, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the board district'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A resident of the county district for two (2) years preceding the day of the election and qualified elector (registered voter) of the district from which election is sought and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-5-1, 23-15-300'
+          - kind: 'other'
+            value: 'high school diploma or its equivalent'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A resident of the county district for two (2) years preceding the day of the election and qualified elector (registered voter) of the district from which election is sought and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-5-1, 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'consolidated-board-of-trustees'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(Leland|Quitman|Coffeeville|Enterprise|Hollandale|(West|East) Jasper|Western Line|North Panola|(North|South) Pike|(East|West) Tallahatchie|North Tippah|Water Valley) School( District)?$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+            quote: 'The five (5) members of the board of trustees of such consolidated school district shall be elected from special trustee election districts by the qualified electors thereof, as herein provided.'
+            citation: 'Miss. Code Ann. § 37-7-207(1)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'shall be governed by a board of five (5) trustees.'
+          citation: 'Miss. Code Ann. § 37-7-207(1)'
+        stagger: []
+        term_years:
+          value: 5
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'with each trustee to be elected for a term of five (5) years.'
+          citation: 'Miss. Code Ann. § 37-7-207(1)'
+        term_limit_terms: null
+        schedule: 'ms_school_board'
+        track_set: 'ms_school_trustee'
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+          quote: 'candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates'
+          citation: 'Mississippi Secretary of State, 2026 Candidate Qualifying Guide'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A candidate shall be a qualified elector of the district in which election is sought, and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-7-306, 23-15-300'
+          - kind: 'other'
+            value: 'high school diploma or its equivalent'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'A candidate shall be a qualified elector of the district in which election is sought, and have a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. §§ 37-7-306, 23-15-300'
+          - kind: 'residency'
+            value: 'resident of the district for two years before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+            quote: 'Must be a resident of the district in which he/she seeks election for two (2) years preceding the day of election.'
+            citation: 'Miss. Code Ann. §§ 37-7-306, 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2019/html/HB/1200-1299/HB1247SG.htm'
+      quote: 'The board of supervisors shall elect the requisite number of discreet persons of good moral character, sufficient education and experience, and of proven interest in public education, who are qualified electors of the county, as trustees of the junior college'
+      citation: 'Miss. Code Ann. § 37-29-65(6)'
+    offices: []
+calendar_pages:
+  - url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+    scope: 'school_district'
+    notes: 'Candidate qualifying guide: the school district offices qualifying period, petition and filing office.'
