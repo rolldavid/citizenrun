@@ -1,0 +1,468 @@
+schema_version: 1
+state: 'UT'
+calendar_pages:
+  - url: 'https://vote.utah.gov/current-election-information/'
+    scope: 'state'
+    notes: "Lieutenant Governor: the current election page, linking the year's Utah election calendar"
+  - url: 'https://vote.utah.gov/resources-for-candidates-political-groups-parties/'
+    scope: 'state'
+    notes: 'Lieutenant Governor: candidate resources, the candidate manual and the election calendar'
+parties_with_primaries:
+  - 'constitution'
+  - 'democratic'
+  - 'forward'
+  - 'green'
+  - 'independent_american'
+  - 'libertarian'
+  - 'peoples_freedom'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Utah'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+        quote: 'The elective constitutional officers of the Executive Department shall consist of Governor, Lieutenant Governor, State Auditor, State Treasurer, and Attorney General.'
+        citation: 'Utah Const. art. VII, sec. 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'The elective constitutional officers of the Executive Department shall consist of Governor, Lieutenant Governor, State Auditor, State Treasurer, and Attorney General.'
+      citation: 'Utah Const. art. VII, sec. 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'hold office for four years beginning on the first Monday of January next after their election;'
+      citation: 'Utah Const. art. VII, sec. 1(2)(a)'
+    term_limit_terms: null
+    schedule: 'ut_state_executive'
+    track_set: 'ut_qpp'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S2_1800010118000101.html'
+      quote: 'In the election the names of the candidates for Governor and Lieutenant Governor for each political party shall appear together on the ballot and the votes cast for a candidate for Governor shall be considered as also cast for the candidate for Lieutenant Governor.'
+      citation: 'Utah Const. art. VII, sec. 2(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'To be eligible for the office of Governor or Lieutenant Governor a person shall be 30 years of age or older at the time of election.'
+        citation: 'Utah Const. art. VII, sec. 3(1)'
+      - kind: 'registered_voter'
+        value: 'qualified voter at the time of election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'No person is eligible to any of the offices provided for in Section 1 unless at the time of election that person is a qualified voter and has been a resident citizen of the state for five years next preceding the election.'
+        citation: 'Utah Const. art. VII, sec. 3(4)'
+      - kind: 'residency'
+        value: 'resident citizen of Utah for the five years before the election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'No person is eligible to any of the offices provided for in Section 1 unless at the time of election that person is a qualified voter and has been a resident citizen of the state for five years next preceding the election.'
+        citation: 'Utah Const. art. VII, sec. 3(4)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Utah'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+        quote: 'The elective constitutional officers of the Executive Department shall consist of Governor, Lieutenant Governor, State Auditor, State Treasurer, and Attorney General.'
+        citation: 'Utah Const. art. VII, sec. 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'The elective constitutional officers of the Executive Department shall consist of Governor, Lieutenant Governor, State Auditor, State Treasurer, and Attorney General.'
+      citation: 'Utah Const. art. VII, sec. 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'hold office for four years beginning on the first Monday of January next after their election;'
+      citation: 'Utah Const. art. VII, sec. 1(2)(a)'
+    term_limit_terms: null
+    schedule: 'ut_state_executive'
+    track_set: 'ut_qpp'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S2_1800010118000101.html'
+      quote: 'In the election the names of the candidates for Governor and Lieutenant Governor for each political party shall appear together on the ballot and the votes cast for a candidate for Governor shall be considered as also cast for the candidate for Lieutenant Governor.'
+      citation: 'Utah Const. art. VII, sec. 2(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'To be eligible for the office of Governor or Lieutenant Governor a person shall be 30 years of age or older at the time of election.'
+        citation: 'Utah Const. art. VII, sec. 3(1)'
+      - kind: 'registered_voter'
+        value: 'qualified voter at the time of election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'No person is eligible to any of the offices provided for in Section 1 unless at the time of election that person is a qualified voter and has been a resident citizen of the state for five years next preceding the election.'
+        citation: 'Utah Const. art. VII, sec. 3(4)'
+      - kind: 'residency'
+        value: 'resident citizen of Utah for the five years before the election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'No person is eligible to any of the offices provided for in Section 1 unless at the time of election that person is a qualified voter and has been a resident citizen of the state for five years next preceding the election.'
+        citation: 'Utah Const. art. VII, sec. 3(4)'
+      - kind: 'other'
+        value: "the governor candidate's joint-ticket running mate, on the ballot with the governor candidate"
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S2_1800010118000101.html'
+        quote: 'In the election the names of the candidates for Governor and Lieutenant Governor for each political party shall appear together on the ballot and the votes cast for a candidate for Governor shall be considered as also cast for the candidate for Lieutenant Governor.'
+        citation: 'Utah Const. art. VII, sec. 2(2)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Utah Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+        quote: 'The elective constitutional officers of the Executive Department shall consist of Governor, Lieutenant Governor, State Auditor, State Treasurer, and Attorney General.'
+        citation: 'Utah Const. art. VII, sec. 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'The elective constitutional officers of the Executive Department shall consist of Governor, Lieutenant Governor, State Auditor, State Treasurer, and Attorney General.'
+      citation: 'Utah Const. art. VII, sec. 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'hold office for four years beginning on the first Monday of January next after their election;'
+      citation: 'Utah Const. art. VII, sec. 1(2)(a)'
+    term_limit_terms: null
+    schedule: 'ut_state_executive'
+    track_set: 'ut_qpp'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
+      quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
+      citation: 'Utah Code 20A-9-403(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'To be eligible for the office of Attorney General a person shall be 25 years of age or older, at the time of election, admitted to practice before the Supreme Court of the State of Utah, and in good standing at the bar.'
+        citation: 'Utah Const. art. VII, sec. 3(2)'
+      - kind: 'other'
+        value: 'admitted to practice before the Utah Supreme Court and in good standing at the bar'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'To be eligible for the office of Attorney General a person shall be 25 years of age or older, at the time of election, admitted to practice before the Supreme Court of the State of Utah, and in good standing at the bar.'
+        citation: 'Utah Const. art. VII, sec. 3(2)'
+      - kind: 'registered_voter'
+        value: 'qualified voter at the time of election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'No person is eligible to any of the offices provided for in Section 1 unless at the time of election that person is a qualified voter and has been a resident citizen of the state for five years next preceding the election.'
+        citation: 'Utah Const. art. VII, sec. 3(4)'
+      - kind: 'residency'
+        value: 'resident citizen of Utah for the five years before the election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'No person is eligible to any of the offices provided for in Section 1 unless at the time of election that person is a qualified voter and has been a resident citizen of the state for five years next preceding the election.'
+        citation: 'Utah Const. art. VII, sec. 3(4)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-auditor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Utah State Auditor'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+        quote: 'The elective constitutional officers of the Executive Department shall consist of Governor, Lieutenant Governor, State Auditor, State Treasurer, and Attorney General.'
+        citation: 'Utah Const. art. VII, sec. 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'The elective constitutional officers of the Executive Department shall consist of Governor, Lieutenant Governor, State Auditor, State Treasurer, and Attorney General.'
+      citation: 'Utah Const. art. VII, sec. 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'hold office for four years beginning on the first Monday of January next after their election;'
+      citation: 'Utah Const. art. VII, sec. 1(2)(a)'
+    term_limit_terms: null
+    schedule: 'ut_state_executive'
+    track_set: 'ut_qpp'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
+      quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
+      citation: 'Utah Code 20A-9-403(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'To be eligible for the office of State Auditor or State Treasurer a person shall be 25 years of age or older at the time of election.'
+        citation: 'Utah Const. art. VII, sec. 3(3)'
+      - kind: 'registered_voter'
+        value: 'qualified voter at the time of election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'No person is eligible to any of the offices provided for in Section 1 unless at the time of election that person is a qualified voter and has been a resident citizen of the state for five years next preceding the election.'
+        citation: 'Utah Const. art. VII, sec. 3(4)'
+      - kind: 'residency'
+        value: 'resident citizen of Utah for the five years before the election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'No person is eligible to any of the offices provided for in Section 1 unless at the time of election that person is a qualified voter and has been a resident citizen of the state for five years next preceding the election.'
+        citation: 'Utah Const. art. VII, sec. 3(4)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q113757542'
+    roster_url: 'https://auditor.utah.gov/about-us/about-the-state-auditor/'
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Utah State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+        quote: 'The elective constitutional officers of the Executive Department shall consist of Governor, Lieutenant Governor, State Auditor, State Treasurer, and Attorney General.'
+        citation: 'Utah Const. art. VII, sec. 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'The elective constitutional officers of the Executive Department shall consist of Governor, Lieutenant Governor, State Auditor, State Treasurer, and Attorney General.'
+      citation: 'Utah Const. art. VII, sec. 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'hold office for four years beginning on the first Monday of January next after their election;'
+      citation: 'Utah Const. art. VII, sec. 1(2)(a)'
+    term_limit_terms: null
+    schedule: 'ut_state_executive'
+    track_set: 'ut_qpp'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
+      quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
+      citation: 'Utah Code 20A-9-403(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'To be eligible for the office of State Auditor or State Treasurer a person shall be 25 years of age or older at the time of election.'
+        citation: 'Utah Const. art. VII, sec. 3(3)'
+      - kind: 'registered_voter'
+        value: 'qualified voter at the time of election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'No person is eligible to any of the offices provided for in Section 1 unless at the time of election that person is a qualified voter and has been a resident citizen of the state for five years next preceding the election.'
+        citation: 'Utah Const. art. VII, sec. 3(4)'
+      - kind: 'residency'
+        value: 'resident citizen of Utah for the five years before the election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S3_1800010118000101.html'
+        quote: 'No person is eligible to any of the offices provided for in Section 1 unless at the time of election that person is a qualified voter and has been a resident citizen of the state for five years next preceding the election.'
+        citation: 'Utah Const. art. VII, sec. 3(4)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q28406900'
+    roster_url: 'https://treasurer.utah.gov/about/'
+legislature:
+  - office_type: 'state-senate'
+    title: 'Utah State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts:
+          ['1', '5', '6', '7', '9', '11', '12', '13', '14', '18', '19', '20', '21', '23', '28']
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts: ['2', '3', '4', '8', '10', '15', '16', '17', '22', '24', '25', '26', '27', '29']
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S4_1800010118000101.html'
+      quote: 'Their term of office shall be four years from the first day of January next after their election.'
+      citation: 'Utah Const. art. VI, sec. 4(2)'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
+      quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
+      citation: 'Utah Code 20A-9-403(1)(b)'
+    pay: null
+    schedule: 'ut_legislature'
+    track_set: 'ut_qpp'
+    powers: []
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen at the time of election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
+        quote: 'a citizen of the United States;'
+        citation: 'Utah Const. art. VI, sec. 5(1)(a)(i)'
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
+        quote: 'at least twenty-five years of age; and'
+        citation: 'Utah Const. art. VI, sec. 5(1)(a)(ii)'
+      - kind: 'registered_voter'
+        value: 'qualified voter in the district at the time of election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
+        quote: 'a qualified voter in the district from which the person is chosen;'
+        citation: 'Utah Const. art. VI, sec. 5(1)(a)(iii)'
+      - kind: 'residency'
+        value: 'resident of Utah for the three consecutive years before the last day for filing'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
+        quote: 'a resident of the state for three consecutive years immediately prior to: (i) the last date provided by statute for filing for the office, for a person seeking election to the office; or'
+        citation: 'Utah Const. art. VI, sec. 5(1)(b)'
+      - kind: 'residency'
+        value: 'resident of the district for the six consecutive months before the last day for filing'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
+        quote: 'a resident of the district from which the person is elected for six consecutive months immediately prior to the last date provided by statute for filing for the office; or'
+        citation: 'Utah Const. art. VI, sec. 5(1)(c)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold another public office of profit or trust under the United States or Utah, other than the offices the section excepts'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S6_1800010118000101.html'
+        quote: 'No person holding any public office of profit or trust under authority of the United States, or of this State, shall be a member of the Legislature:'
+        citation: 'Utah Const. art. VI, sec. 6'
+  - office_type: 'state-house'
+    title: 'Utah State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S3_1800010118000101.html'
+      quote: 'Their term of office shall be two years from the first day of January next after their election.'
+      citation: 'Utah Const. art. VI, sec. 3(2)'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
+      quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
+      citation: 'Utah Code 20A-9-403(1)(b)'
+    pay: null
+    schedule: 'ut_legislature'
+    track_set: 'ut_qpp'
+    powers: []
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen at the time of election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
+        quote: 'a citizen of the United States;'
+        citation: 'Utah Const. art. VI, sec. 5(1)(a)(i)'
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
+        quote: 'at least twenty-five years of age; and'
+        citation: 'Utah Const. art. VI, sec. 5(1)(a)(ii)'
+      - kind: 'registered_voter'
+        value: 'qualified voter in the district at the time of election'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
+        quote: 'a qualified voter in the district from which the person is chosen;'
+        citation: 'Utah Const. art. VI, sec. 5(1)(a)(iii)'
+      - kind: 'residency'
+        value: 'resident of Utah for the three consecutive years before the last day for filing'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
+        quote: 'a resident of the state for three consecutive years immediately prior to: (i) the last date provided by statute for filing for the office, for a person seeking election to the office; or'
+        citation: 'Utah Const. art. VI, sec. 5(1)(b)'
+      - kind: 'residency'
+        value: 'resident of the district for the six consecutive months before the last day for filing'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
+        quote: 'a resident of the district from which the person is elected for six consecutive months immediately prior to the last date provided by statute for filing for the office; or'
+        citation: 'Utah Const. art. VI, sec. 5(1)(c)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold another public office of profit or trust under the United States or Utah, other than the offices the section excepts'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S6_1800010118000101.html'
+        quote: 'No person holding any public office of profit or trust under authority of the United States, or of this State, shall be a member of the Legislature:'
+        citation: 'Utah Const. art. VI, sec. 6'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
+      quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
+      citation: 'Utah Code 20A-9-403(1)(b)'
+    schedule: 'ut_federal'
+    track_set: 'ut_qpp'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
+      quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
+      citation: 'Utah Code 20A-9-403(1)(b)'
+    schedule: 'ut_federal'
+    track_set: 'ut_qpp'
+eligibility_common:
+  - kind: 'other'
+    value: 'United States citizen'
+    source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S201_2026050620260506.html'
+    quote: 'Before filing a declaration of candidacy for election to any office, an individual shall: (a) be a United States citizen;'
+    citation: 'Utah Code 20A-9-201(1)(a)'
