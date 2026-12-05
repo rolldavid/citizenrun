@@ -9,7 +9,12 @@ import { SafeUrlSchema, createLogger } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
-import { buildInventory, emptyCategoryCounts, loadInventoryRegisters } from './crawl/inventory.ts';
+import {
+  buildInventory,
+  emptyCategoryCounts,
+  loadInventoryRegisters,
+  registeredSourceHosts,
+} from './crawl/inventory.ts';
 import type { InventoryCounts, InventoryRegisters } from './crawl/inventory.ts';
 import { SHARD_KEY } from './crawl/change-events.ts';
 import { dryRunShard, makeDayPlan, reportTotals, runShard, writeDayPlan } from './crawl/daily.ts';
@@ -1240,9 +1245,11 @@ const crawlDailyCommand: Command = {
       return 0;
     }
     let decisions: ReadonlyMap<string, 'allow' | 'refuse'>;
+    let registeredHosts: ReadonlySet<string>;
     try {
       const { termsDecisions } = await loadCrawlRegistries();
       decisions = new Map(termsDecisions.map((row) => [row.host, row.decision]));
+      registeredHosts = registeredSourceHosts(await loadSources());
     } catch (error) {
       if (error instanceof DataFileError) {
         for (const problem of error.problems) console.error(problem);
@@ -1255,6 +1262,7 @@ const crawlDailyCommand: Command = {
       clock: systemClock,
       budgetMinutes: shardBudget(args.flags.get(BUDGET_FLAG)) ?? SHARD_MINUTES,
       termsDecisions: decisions,
+      registeredHosts,
     });
     if (outcome === null) {
       console.error(`the day's plan has no shard ${key}`);
