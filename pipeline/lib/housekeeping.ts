@@ -14,7 +14,7 @@ const KEEP_DAYS = 400;
 const KEEP_EDITIONS = 2;
 const AI_BATCH_DAYS = 60;
 const AI_LEDGER_MONTHS = 24;
-/** Raw `.fec` filings are deleted by the run that parsed them; this is the backstop (PC12B-02). */
+/** Raw `.fec` filings are deleted by the run that parsed them; this is the backstop. */
 const RAW_FEC_FILING_DAYS = 7;
 /** An unnamed saved page is kept 400 days after its last naming (PIPE-housekeeping). */
 const PAGE_KEEP_DAYS = 400;
