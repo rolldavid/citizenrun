@@ -31,6 +31,7 @@ import {
   loadScreenKeywords,
 } from './data-files-records.ts';
 import { validateFundingDir } from './data-files-funding.ts';
+import { API_KEY_VARIABLES } from './fetch/hosts.ts';
 import type { SourceHostRules } from './fetch/hosts.ts';
 import type { FetchClass } from './fetch/types.ts';
 import { normaliseParty } from './party.ts';
@@ -176,6 +177,23 @@ export const PublicationSchema = z.strictObject({
 });
 export type Publication = z.infer<typeof PublicationSchema>;
 
+/**
+ * A public API that issued the project a key (D-981): the pipeline variable that holds the key,
+ * the request header it travels in (never a URL), and the API's published limit per key and hour.
+ */
+export const KeyedApiSchema = z.strictObject({
+  key_variable: z.enum(API_KEY_VARIABLES),
+  key_header: z
+    .string()
+    .regex(/^[A-Za-z][A-Za-z0-9-]{0,63}$/, 'not a header name')
+    .refine(
+      (name) => !['cookie', 'authorization'].includes(name.toLowerCase()),
+      'a key header is neither Cookie nor Authorization',
+    ),
+  limit_per_hour: z.int().min(1).max(1_000_000),
+});
+export type KeyedApi = z.infer<typeof KeyedApiSchema>;
+
 export const SourceEntrySchema = z.strictObject({
   id: RegisterIdSchema,
   kind: z.enum(SOURCE_KINDS),
@@ -211,6 +229,8 @@ export const SourceEntrySchema = z.strictObject({
   schedule: ScheduleSchema.optional(),
   publication: PublicationSchema.optional(),
   fetch_class: z.enum(FETCH_CLASSES).optional(),
+  /** A keyed public API, governed by its terms and published limit, not robots.txt (D-981). */
+  keyed_api: KeyedApiSchema.optional(),
   /** The header, field list or element paths the first build verified, in order. */
   fields: FieldsSchema.optional(),
   /** A dataset whose data no screen shows yet is left out of the credits (B-attribution; CTL-81). */
@@ -225,6 +245,8 @@ export const SourcesFileSchema = z
   .max(2000)
   .superRefine((entries, ctx) => {
     const seen = new Set<string>();
+    const keyedHosts = new Set<string>();
+    const keyVariables = new Set<string>();
     entries.forEach((entry, i) => {
       if (seen.has(entry.id)) {
         ctx.addIssue({ code: 'custom', path: [i, 'id'], message: 'duplicate source id' });
@@ -267,6 +289,42 @@ export const SourcesFileSchema = z
           path: [i, 'fetch_class'],
           message: 'a dataset entry needs fetch_class',
         });
+      }
+      // A keyed API is an `api` source that is read, on one host, and its key serves no other
+      // entry, so the per-key hourly limit is kept on that one host (D-981).
+      if (entry.keyed_api !== undefined) {
+        if (entry.fetch_class !== 'api' || !isReadSource(entry)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [i, 'keyed_api'],
+            message: 'a keyed_api entry is read and has fetch_class api',
+          });
+        }
+        if (sourceHosts(entry).length !== 1) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [i, 'keyed_api'],
+            message: 'a keyed_api entry has one host',
+          });
+        }
+        if (keyVariables.has(entry.keyed_api.key_variable)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [i, 'keyed_api'],
+            message: 'a key variable serves one keyed_api entry',
+          });
+        }
+        keyVariables.add(entry.keyed_api.key_variable);
+        for (const host of sourceHosts(entry)) {
+          if (keyedHosts.has(host)) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [i, 'keyed_api'],
+              message: 'a host has at most one keyed_api entry',
+            });
+          }
+          keyedHosts.add(host);
+        }
       }
       if (entry.credit === false && entry.kind !== 'dataset') {
         ctx.addIssue({
@@ -339,13 +397,32 @@ export function sourceHosts(entry: SourceEntry): readonly string[] {
   return entry.hosts ?? [new URL(entry.url).hostname.toLowerCase()];
 }
 
-/** The fetcher's host rules from the register: forbidden and link-only hosts, and results hosts. */
+/**
+ * The fetcher's host rules from the register: forbidden and link-only hosts, results hosts, and
+ * the hosts of keyed public APIs that are read (D-981).
+ */
 export function sourceHostRules(entries: readonly SourceEntry[]): SourceHostRules {
   const collect = (keep: (entry: SourceEntry) => boolean): readonly string[] =>
     Object.freeze([...new Set(entries.filter(keep).flatMap(sourceHosts))]);
   return Object.freeze({
     forbiddenHosts: collect((entry) => entry.forbidden || entry.link_only === true),
     resultsHosts: collect((entry) => entry.results_host),
+    keyedApis: Object.freeze(
+      entries.flatMap((entry) => {
+        const keyed = entry.keyed_api;
+        if (keyed === undefined || entry.fetch_class !== 'api' || !isReadSource(entry)) {
+          return [];
+        }
+        return sourceHosts(entry).map((host) =>
+          Object.freeze({
+            host,
+            keyVariable: keyed.key_variable,
+            keyHeader: keyed.key_header,
+            limitPerHour: keyed.limit_per_hour,
+          }),
+        );
+      }),
+    ),
   });
 }
 

@@ -15,10 +15,12 @@ import {
   assertPathAllowed,
   hostIsOrUnder,
   isForbiddenHost,
+  keyedApiFor,
+  keyedApiGapMs,
   queueForLocalFetch,
 } from './hosts.ts';
-import type { BlockReason, SourceHostRules } from './hosts.ts';
-import { DailyCapError, HostLimiter } from './rate.ts';
+import type { ApiKeyVariable, BlockReason, SourceHostRules } from './hosts.ts';
+import { DailyCapError, HostLimiter, MIN_GAP_MS } from './rate.ts';
 import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision, robotsDecisionForUrl } from './robots.ts';
 import type { RobotsRecord, RobotsVerdict } from './robots.ts';
 import type { Transport, TransportResponse } from './transport.ts';
@@ -68,6 +70,8 @@ export type FetcherDeps = {
   userAgent: string;
   repoRoot: string;
   hostRules: SourceHostRules;
+  /** The keys of the keyed APIs of `hostRules` (D-981), by variable; null or absent when unset. */
+  apiKeys: Readonly<Partial<Record<ApiKeyVariable, string | null>>>;
   zoneForState: (state: string) => string | null;
   electionDatesForState: (state: string) => readonly string[];
   stateDir: string;
@@ -115,7 +119,7 @@ type Attempt =
 type Trace = {
   host: string | null;
   status: number | null;
-  robots: 'allowed' | 'disallowed' | 'absent' | 'excepted' | null;
+  robots: 'allowed' | 'disallowed' | 'absent' | 'excepted' | 'keyed_api' | null;
   bytes: number;
   cached: boolean;
 };
@@ -242,7 +246,17 @@ function isoAt(ms: number): string {
 export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   assertFetcherMayStart(deps.repoRoot);
   const { transport, clock, bucket, log } = deps;
-  const limiter = new HostLimiter(clock, new HostLock(deps.stateDir, clock));
+  // A keyed API's host keeps the gap its published hourly limit needs (D-981); every other host
+  // keeps MIN_GAP_MS.
+  const gapFor = (host: string): number => {
+    const keyed = keyedApiFor(host, deps.hostRules);
+    return keyed === null ? MIN_GAP_MS : keyedApiGapMs(keyed.limitPerHour, MIN_GAP_MS);
+  };
+  const limiter = new HostLimiter(clock, new HostLock(deps.stateDir, clock), gapFor);
+  // The keys that are set; a request whose URL holds one is refused before it is sent (D-981).
+  const keyValues = Object.values(deps.apiKeys).filter(
+    (value): value is string => typeof value === 'string' && value !== '',
+  );
   const token = productToken();
   const stopped = new Set<string>();
   // Hosts a crawl request may not contact before the instant a long Retry-After named (D-884).
@@ -261,6 +275,25 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   };
 
   const isForbidden = (host: string): boolean => isForbiddenHost(host, deps.hostRules);
+
+  /**
+   * True when `host` is a registered keyed API and the request carries its key, set and equal,
+   * in the key's header (D-981): robots.txt does not govern that request.
+   */
+  const carriesApiKey = (host: string, headers: Readonly<Record<string, string>>): boolean => {
+    const keyed = keyedApiFor(host, deps.hostRules);
+    if (keyed === null) {
+      return false;
+    }
+    const key = deps.apiKeys[keyed.keyVariable] ?? null;
+    if (key === null || key === '') {
+      return false;
+    }
+    const wanted = keyed.keyHeader.toLowerCase();
+    return Object.entries(headers).some(
+      ([name, value]) => name.toLowerCase() === wanted && value === key,
+    );
+  };
 
   const baseHeaders = (): Record<string, string> => ({ 'User-Agent': deps.userAgent });
 
@@ -688,6 +721,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       assertHostClass(host, req.class);
       assertPathAllowed(host, target.url.pathname);
       checkHeaders(extraHeaders, host);
+      if (keyValues.some((key) => target.url.href.includes(key))) {
+        throw new FetchRequestError('an API key travels only in its header, never in a URL');
+      }
       if (isForbidden(host)) {
         throw new ForbiddenHostError(host);
       }
@@ -719,35 +755,44 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         return { kind: 'disallowed', reason: 'election_night' };
       }
 
-      let verdict: RobotsVerdict;
-      try {
-        verdict = await robots.verdict(host);
-      } catch (error) {
-        if (error instanceof DailyCapError) {
-          return { kind: 'disallowed', reason: 'daily_cap' };
-        }
-        throw error;
-      }
-      switch (verdict.kind) {
-        case 'unavailable':
-          return { kind: 'disallowed', reason: 'robots_unavailable' };
-        case 'challenge': {
-          const status = verdict.status ?? 0;
-          trace.status = status;
-          await block(host, status, 'challenge', entry);
-          return { kind: 'challenge', status };
-        }
-        case 'absent':
-          trace.robots = 'absent';
-          break;
-        case 'rules': {
-          // An excepted endpoint (D-871) passes a `*`-group disallow, never one for our token.
-          const decision = robotsDecisionForUrl(verdict.rules ?? { groups: [] }, token, target.url);
-          trace.robots = decision;
-          if (decision === 'disallowed') {
-            return { kind: 'disallowed', reason: 'robots' };
+      if (carriesApiKey(host, extraHeaders)) {
+        // A keyed public API is governed by its own terms and rate limit, not robots.txt (D-981).
+        trace.robots = 'keyed_api';
+      } else {
+        let verdict: RobotsVerdict;
+        try {
+          verdict = await robots.verdict(host);
+        } catch (error) {
+          if (error instanceof DailyCapError) {
+            return { kind: 'disallowed', reason: 'daily_cap' };
           }
-          break;
+          throw error;
+        }
+        switch (verdict.kind) {
+          case 'unavailable':
+            return { kind: 'disallowed', reason: 'robots_unavailable' };
+          case 'challenge': {
+            const status = verdict.status ?? 0;
+            trace.status = status;
+            await block(host, status, 'challenge', entry);
+            return { kind: 'challenge', status };
+          }
+          case 'absent':
+            trace.robots = 'absent';
+            break;
+          case 'rules': {
+            // An excepted endpoint (D-871) passes a `*`-group disallow, never one for our token.
+            const decision = robotsDecisionForUrl(
+              verdict.rules ?? { groups: [] },
+              token,
+              target.url,
+            );
+            trace.robots = decision;
+            if (decision === 'disallowed') {
+              return { kind: 'disallowed', reason: 'robots' };
+            }
+            break;
+          }
         }
       }
 

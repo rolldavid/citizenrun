@@ -27,9 +27,13 @@ export class HostLimiter {
   readonly #waiting: (() => void)[] = [];
   readonly #hostTail = new Map<string, Promise<void>>();
 
-  constructor(clock: Clock, lock: HostLock) {
+  readonly #gapFor: (host: string) => number;
+
+  /** `gapFor` gives a host's gap between request starts: MIN_GAP_MS unless a longer one applies. */
+  constructor(clock: Clock, lock: HostLock, gapFor: (host: string) => number = () => MIN_GAP_MS) {
     this.clock = clock;
     this.#lock = lock;
+    this.#gapFor = gapFor;
   }
 
   /** Waits for the host's turn, then takes its lock; the returned function gives both back. */
@@ -39,7 +43,7 @@ export class HostLimiter {
     await this.#slot();
     let taken: Awaited<ReturnType<HostLock['take']>>;
     try {
-      taken = await this.#lock.take(name, today);
+      taken = await this.#lock.take(name, today, this.#gapFor(name));
     } catch (error) {
       this.#freeSlot();
       releaseTurn();

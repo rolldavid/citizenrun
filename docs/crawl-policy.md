@@ -33,7 +33,7 @@ Disallow: /
 
 ### Named exceptions
 
-We make one exception to robots.txt, for a short list of named endpoints: documented public APIs whose operators publish them for programs to use, and the pages of one state's code of laws, which we quote when we describe that state's rules. We call these endpoints even where the `*` group of the host's robots.txt disallows their path:
+Besides the keyed APIs below, we make one exception to robots.txt, for a short list of named endpoints: documented public APIs whose operators publish them for programs to use, and the pages of one state's code of laws, which we quote when we describe that state's rules. We call these endpoints even where the `*` group of the host's robots.txt disallows their path:
 
 - The MediaWiki Action API on English Wikipedia: `https://en.wikipedia.org/w/api.php`
 - The MediaWiki Action API on Wikimedia Commons: `https://commons.wikimedia.org/w/api.php`
@@ -41,7 +41,19 @@ We make one exception to robots.txt, for a short list of named endpoints: docume
 - GitHub's repository archive endpoint, for the Open States people repository only: `https://api.github.com/repos/openstates/people/tarball/`, and the address it redirects to, `https://codeload.github.com/openstates/people/legacy.tar.gz/`
 - The Revised Code of Washington on the Washington State Legislature's site: `https://app.leg.wa.gov/RCW/`, every page under it, the section pages and their PDF copies included
 
-The list is exact. Every other path on these hosts, and every other host, follows robots.txt as described above. Every pace rule below still applies to these endpoints. We still stop when one of them blocks us or shows a challenge page, and a robots.txt group that names `CitizenRunBot` still stops us there.
+The list is exact. Every other path on these hosts, and every other host except the keyed APIs below, follows robots.txt as described above. Every pace rule below still applies to these endpoints. We still stop when one of them blocks us or shows a challenge page, and a robots.txt group that names `CitizenRunBot` still stops us there.
+
+### Public APIs that issued us a key
+
+Some public APIs issue CitizenRun a key for programs to use. A request to one of these APIs that carries our key follows the API's published terms and rate limit, not robots.txt, which is written for crawlers of web pages. A request to the same host without our key follows robots.txt as described above. For these requests:
+
+- We send the key only in the request header the API documents, never in an address.
+- We keep to 90 percent of the API's published hourly limit, and to the daily cap below.
+- Every request carries our user agent, and we still stop when the API blocks us or shows a challenge page.
+
+The APIs:
+
+- The Federal Election Commission's OpenFEC API: `https://api.open.fec.gov/`, at most 900 requests an hour against its published limit of 1,000 an hour per key
 
 ## Pace
 

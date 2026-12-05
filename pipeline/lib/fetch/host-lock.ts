@@ -80,9 +80,14 @@ export class HostLock {
 
   /**
    * Takes the host's lock and adds one to the day's count; `'daily_cap'` (with the lock given
-   * back) when the count has reached DAILY_CAP.
+   * back) when the count has reached DAILY_CAP. The lock is given back `gapMs` after the request
+   * ends: MIN_GAP_MS, or a keyed API's longer gap (D-981).
    */
-  async take(host: string, today: string): Promise<{ release(): void } | 'daily_cap'> {
+  async take(
+    host: string,
+    today: string,
+    gapMs: number = MIN_GAP_MS,
+  ): Promise<{ release(): void } | 'daily_cap'> {
     if (!DATE.test(today)) {
       throw new Error('not a UTC date');
     }
@@ -108,10 +113,10 @@ export class HostLock {
           return;
         }
         released = true;
-        // The folder goes MIN_GAP_MS after the request ends; this timer keeps the process alive
+        // The folder goes the gap after the request ends; this timer keeps the process alive
         // until then, so no other process starts a request to the host inside the gap.
         void clock
-          .sleep(MIN_GAP_MS)
+          .sleep(Math.max(MIN_GAP_MS, gapMs))
           .then(() => rm(lockDir, { recursive: true, force: true }))
           .catch(() => undefined);
       },

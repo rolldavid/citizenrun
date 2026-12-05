@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../../lib/fetch/test-fakes.ts';
+import { loadSources, sourceHostRules } from '../../lib/data-files.ts';
 import { createRunContext } from '../../lib/runner.ts';
 import {
   FIXTURE_ENV,
@@ -100,6 +101,36 @@ describe('the OpenFEC filing list', () => {
     expect(await listF3xFilings(ctx, KEY, 'C00797670', 2026, state)).toBeNull();
     expect(state.rateLimited).toBe(false);
     expect(transport.pages('api.open.fec.gov')).toEqual([]);
+  });
+
+  it('with the register marking OpenFEC a keyed API, the keyed lookup passes the robots disallow (D-981)', async () => {
+    const pages = [await page(1), await page(2)];
+    const { log, lines } = captureLogger();
+    const { fetcher, transport, bucket } = await makeFetcher({
+      log,
+      hostRules: sourceHostRules(await loadSources()),
+      apiKeys: { FEC_API_KEY: KEY },
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? {
+              status: 200,
+              headers: { 'content-type': 'text/plain' },
+              body: 'User-agent: *\nDisallow: /v1/*\n',
+            }
+          : {
+              status: 200,
+              headers: { 'content-type': 'application/json' },
+              body: pages[Number(url.searchParams.get('page')) - 1] ?? '{}',
+            },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW, log });
+    const state = { rateLimited: false };
+    const filings = await listF3xFilings(ctx, KEY, 'C00797670', 2026, state);
+    expect(filings).toHaveLength(3);
+    expect(transport.robots('api.open.fec.gov')).toEqual([]);
+    expect(transport.pages('api.open.fec.gov')).toHaveLength(2);
+    expect(lines.some((line) => line.parsed.event === 'openfec.skipped')).toBe(false);
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain(KEY);
   });
 });
 

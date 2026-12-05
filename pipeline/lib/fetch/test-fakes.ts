@@ -173,7 +173,7 @@ export async function removeStateDirs(): Promise<void> {
   }
 }
 
-export const EMPTY_RULES: SourceHostRules = { forbiddenHosts: [], resultsHosts: [] };
+export const EMPTY_RULES: SourceHostRules = { forbiddenHosts: [], resultsHosts: [], keyedApis: [] };
 
 export type TestFetcher = {
   fetcher: PipelineFetcher;
@@ -193,6 +193,7 @@ export async function makeFetcher(opts: {
   log?: Logger;
   isCi?: boolean;
   hostRules?: SourceHostRules;
+  apiKeys?: FetcherDeps['apiKeys'];
   zoneForState?: FetcherDeps['zoneForState'];
   electionDatesForState?: FetcherDeps['electionDatesForState'];
 }): Promise<TestFetcher> {
@@ -209,6 +210,7 @@ export async function makeFetcher(opts: {
     userAgent: userAgent('0.0.0'),
     repoRoot: repoRoot(),
     hostRules: opts.hostRules ?? EMPTY_RULES,
+    apiKeys: opts.apiKeys ?? {},
     zoneForState: opts.zoneForState ?? (() => null),
     electionDatesForState: opts.electionDatesForState ?? (() => []),
     stateDir,

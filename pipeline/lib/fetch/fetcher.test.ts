@@ -7,7 +7,8 @@ import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { bucketKeys } from '../bucket.ts';
 import { ForbiddenHostError } from './fetcher.ts';
-import { FetchQueueSchema, HostRegistrySchema } from './hosts.ts';
+import { FetchQueueSchema, HostRegistrySchema, KEYED_API_LIMIT_SHARE } from './hosts.ts';
+import type { SourceHostRules } from './hosts.ts';
 import { DAILY_CAP, MIN_GAP_MS } from './rate.ts';
 import {
   FakeTransport,
@@ -316,6 +317,193 @@ describe('the Washington code exception', () => {
       'https://app.leg.wa.gov/robots.txt',
       SECTION,
     ]);
+  });
+});
+
+describe('keyed public APIs (D-981)', () => {
+  const API = 'api.open.fec.gov';
+  const API_URL = `https://${API}/v1/committee/C00401224/`;
+  // A made-up key: never a real one.
+  const KEY = 'fixture-keyed-api-key-0123456789abcdef';
+  const RULES: SourceHostRules = {
+    forbiddenHosts: [],
+    resultsHosts: [],
+    keyedApis: [
+      { host: API, keyVariable: 'FEC_API_KEY', keyHeader: 'X-Api-Key', limitPerHour: 1000 },
+    ],
+  };
+  const DISALLOW_ALL: Scripted = { status: 200, body: 'User-agent: *\nDisallow: /v1/*\n' };
+  const ROBOTS = {
+    [API]: DISALLOW_ALL,
+    [`sub.${API}`]: DISALLOW_ALL,
+    [HOST]: { status: 200, body: 'User-agent: *\nDisallow: /\n' },
+  };
+  const json = () => ok('{"results":[]}', { 'content-type': 'application/json' });
+
+  it('a request carrying the key proceeds despite a robots disallow, logged as keyed_api', async () => {
+    const { log, lines } = captureLogger();
+    const { fetcher, transport } = await makeFetcher({
+      log,
+      handler: site(json, ROBOTS),
+      hostRules: RULES,
+      apiKeys: { FEC_API_KEY: KEY },
+    });
+    const result = await fetcher.fetch({
+      url: API_URL,
+      class: 'api',
+      headers: { 'X-Api-Key': KEY },
+    });
+    expect(result.kind).toBe('ok');
+    // robots.txt is not read for the keyed request; the user agent is ours as always.
+    expect(transport.robots(API)).toHaveLength(0);
+    expect(transport.pages(API)).toHaveLength(1);
+    expect(transport.pages(API)[0]?.headers['User-Agent']).toBe(userAgent('0.0.0'));
+    const done = lines.find((line) => line.parsed.event === 'fetch.done');
+    expect(done?.parsed).toMatchObject({
+      host: API,
+      class: 'api',
+      status: 200,
+      result: 'ok',
+      robots: 'keyed_api',
+    });
+  });
+
+  it('the header name is matched in any case', async () => {
+    const { fetcher } = await makeFetcher({
+      handler: site(json, ROBOTS),
+      hostRules: RULES,
+      apiKeys: { FEC_API_KEY: KEY },
+    });
+    const result = await fetcher.fetch({
+      url: API_URL,
+      class: 'api',
+      headers: { 'x-api-key': KEY },
+    });
+    expect(result.kind).toBe('ok');
+  });
+
+  it('the same host without the key, or with another value, is refused by robots', async () => {
+    const { fetcher, transport } = await makeFetcher({
+      handler: site(json, ROBOTS),
+      hostRules: RULES,
+      apiKeys: { FEC_API_KEY: KEY },
+    });
+    expect(await fetcher.fetch({ url: API_URL, class: 'api' })).toEqual({
+      kind: 'disallowed',
+      reason: 'robots',
+    });
+    expect(
+      await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Api-Key': 'DEMO_KEY' } }),
+    ).toEqual({ kind: 'disallowed', reason: 'robots' });
+    // The key in another header is not the key.
+    expect(
+      await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Other': KEY } }),
+    ).toEqual({ kind: 'disallowed', reason: 'robots' });
+    expect(transport.pages(API)).toHaveLength(0);
+  });
+
+  it('a registered host is refused by robots while its key is not set', async () => {
+    for (const apiKeys of [{}, { FEC_API_KEY: null }, { FEC_API_KEY: '' }]) {
+      const { fetcher, transport } = await makeFetcher({
+        handler: site(json, ROBOTS),
+        hostRules: RULES,
+        apiKeys,
+      });
+      expect(
+        await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Api-Key': KEY } }),
+      ).toEqual({ kind: 'disallowed', reason: 'robots' });
+      expect(transport.pages(API)).toHaveLength(0);
+    }
+  });
+
+  it('an unregistered host with a disallow is still refused, key or not', async () => {
+    const { fetcher, transport } = await makeFetcher({
+      handler: site(json, ROBOTS),
+      hostRules: RULES,
+      apiKeys: { FEC_API_KEY: KEY },
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'api', headers: { 'X-Api-Key': KEY } })).toEqual(
+      { kind: 'disallowed', reason: 'robots' },
+    );
+    // A subdomain of a keyed host is not the keyed host.
+    expect(
+      await fetcher.fetch({
+        url: `https://sub.${API}/v1/`,
+        class: 'api',
+        headers: { 'X-Api-Key': KEY },
+      }),
+    ).toEqual({ kind: 'disallowed', reason: 'robots' });
+    expect(transport.pages()).toHaveLength(0);
+  });
+
+  it('keeps to 900 requests an hour: starts at least 4,000 ms apart, also when sent at once', async () => {
+    expect(Math.floor(1000 * KEYED_API_LIMIT_SHARE)).toBe(900);
+    const { fetcher, transport } = await makeFetcher({
+      handler: site(json, ROBOTS),
+      hostRules: RULES,
+      apiKeys: { FEC_API_KEY: KEY },
+    });
+    const req = (i: number) => ({
+      url: `${API_URL}?page=${String(i)}`,
+      class: 'api' as const,
+      headers: { 'X-Api-Key': KEY },
+    });
+    for (let i = 0; i < 5; i += 1) {
+      expect((await fetcher.fetch(req(i))).kind).toBe('ok');
+    }
+    const results = await Promise.all([5, 6, 7, 8].map((i) => fetcher.fetch(req(i))));
+    expect(results.map((r) => r.kind)).toEqual(['ok', 'ok', 'ok', 'ok']);
+    const times = starts(transport, API);
+    expect(times).toHaveLength(9);
+    const gaps = times.slice(1).map((at, i) => at - (times[i] ?? 0));
+    const least = Math.min(...gaps);
+    expect(least).toBeGreaterThanOrEqual(4000);
+    // Starts that far apart put at most 900 in any hour: under OpenFEC's 1,000.
+    expect(Math.ceil(3_600_000 / least)).toBeLessThanOrEqual(900);
+    // One connection to the host at a time.
+    expect(transport.maxOpenPerHost.get(API)).toBe(1);
+  });
+
+  it('a URL that holds a key is refused before anything is sent', async () => {
+    const { fetcher, transport } = await makeFetcher({
+      handler: site(json, ROBOTS),
+      hostRules: RULES,
+      apiKeys: { FEC_API_KEY: KEY },
+    });
+    let thrown: unknown = null;
+    try {
+      await fetcher.fetch({ url: `${API_URL}?api_key=${KEY}`, class: 'api' });
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(Error);
+    expect((thrown as Error).message).not.toContain(KEY);
+    expect(transport.requests).toHaveLength(0);
+  });
+
+  it('the key never appears in a log line, whatever the answer', async () => {
+    const { log, lines } = captureLogger();
+    let answer: Scripted = { status: 200, body: '{}' };
+    const { fetcher } = await makeFetcher({
+      log,
+      handler: site(() => answer, ROBOTS),
+      hostRules: RULES,
+      apiKeys: { FEC_API_KEY: KEY },
+    });
+    const keyed = { url: API_URL, class: 'api' as const, headers: { 'X-Api-Key': KEY } };
+    expect((await fetcher.fetch(keyed)).kind).toBe('ok');
+    answer = { status: 500, body: KEY };
+    expect((await fetcher.fetch(keyed)).kind).toBe('error');
+    answer = { status: 302, headers: { location: `https://${HOST}/elsewhere` } };
+    expect((await fetcher.fetch(keyed)).kind).toBe('disallowed');
+    answer = { status: 429, headers: { 'retry-after': '1' }, body: KEY };
+    expect((await fetcher.fetch(keyed)).kind).toBe('challenge');
+    await expect(fetcher.fetch({ ...keyed, url: `${API_URL}?api_key=${KEY}` })).rejects.toThrow();
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.some((line) => line.parsed.event === 'fetch.done')).toBe(true);
+    for (const line of lines) {
+      expect(line.raw).not.toContain(KEY);
+    }
   });
 });
 
@@ -681,7 +869,7 @@ describe('forbidden sources', () => {
     const hosts = ['ballotpedia.org', 'ballotready.org', 'cicerodata.com', 'ncsl.org', 'csg.org'];
     const { fetcher, transport } = await makeFetcher({
       handler: site(() => ok()),
-      hostRules: { forbiddenHosts: hosts, resultsHosts: [] },
+      hostRules: { forbiddenHosts: hosts, resultsHosts: [], keyedApis: [] },
     });
     for (const host of hosts) {
       for (const name of [host, `www.${host}`]) {
@@ -704,7 +892,7 @@ describe('forbidden sources', () => {
   it('a redirect to a forbidden host is never followed', async () => {
     const { fetcher, transport } = await makeFetcher({
       handler: site(() => ({ status: 302, headers: { location: 'https://www.ncsl.org/table' } })),
-      hostRules: { forbiddenHosts: ['ncsl.org'], resultsHosts: [] },
+      hostRules: { forbiddenHosts: ['ncsl.org'], resultsHosts: [], keyedApis: [] },
     });
     await expect(fetcher.fetch({ url: PAGE, class: 'adapter' })).rejects.toThrow(
       ForbiddenHostError,
@@ -875,7 +1063,7 @@ describe('the request path', () => {
       makeFetcher({
         clock: new TestClock(at),
         handler: site(() => ok()),
-        hostRules: { forbiddenHosts: [], resultsHosts: [HOST] },
+        hostRules: { forbiddenHosts: [], resultsHosts: [HOST], keyedApis: [] },
         zoneForState: (state) => (state === 'WA' ? 'America/Los_Angeles' : null),
         electionDatesForState: (state) => (state === 'WA' ? ['2026-11-03'] : []),
       });
