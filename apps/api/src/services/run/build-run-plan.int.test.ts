@@ -93,6 +93,28 @@ describe('buildRunPlan', () => {
     expect(both.incumbentTrack?.track).toBe('incumbent');
   });
 
+  it('a top-two office shows its nonpartisan track for every line but write-in', async () => {
+    // D-959: TOP_TWO's primary and general carry only a nonpartisan track.
+    const undecided = await shapeWithDeclaration('TOP_TWO');
+    const plan = await planOf(undecided.declaration);
+    expect(plan.election?.id).toBe(electionIdOf(undecided.ids, 'primary'));
+    expect(plan.track?.track).toBe('nonpartisan');
+    const filing = plan.steps.find((step) => step.id === 'file_paperwork');
+    expect(filing?.deadline?.date).toBe(plan.track?.closesOn);
+
+    const independent = await shapeWithDeclaration('TOP_TWO', 'independent');
+    const general = await planOf(independent.declaration);
+    expect(general.election?.id).toBe(electionIdOf(independent.ids, 'general'));
+    expect(general.track?.track).toBe('nonpartisan');
+    expect(general.ballotLineOptions).toEqual([
+      {
+        line: 'independent',
+        electionId: electionIdOf(independent.ids, 'general'),
+        available: true,
+      },
+    ]);
+  });
+
   it('a partisan declaration with no line', async () => {
     const { declaration, ids } = await shapeWithDeclaration('PARTY_PRIMARIES');
     const plan = await planOf(declaration);

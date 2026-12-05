@@ -1,5 +1,10 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { ApiError, localDateTimeIn } from '@citizenrun/shared';
+import {
+  ApiError,
+  localDateTimeIn,
+  nonpartisanTrackServesLine,
+  onlyNonpartisanTrack,
+} from '@citizenrun/shared';
 import type { BallotLine, ElectionKind, TrackKind } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 
@@ -209,7 +214,9 @@ export function ballotOptions(ctx: BallotContext): BallotOption[] {
       {
         line: 'independent',
         electionId: general?.id ?? null,
-        available: hasTrack(general, 'independent'),
+        // A general whose only filing track is nonpartisan serves the line with it (D-959).
+        available:
+          hasTrack(general, 'independent') || onlyNonpartisanTrack(general?.trackKinds ?? []),
       },
       ...writeInOption(ctx),
     ];
@@ -249,11 +256,19 @@ function selectionOf(election: UpcomingElection | null, kind: TrackKind | null):
   };
 }
 
-/** The election and track a line selects (rules 3 and 4); a line that is no longer an option selects nothing. Never throws. */
+/**
+ * The election and track a line selects (rules 3 and 4, as amended by D-959: on an election whose
+ * only filing track is nonpartisan, a null line, `party:<k>` and `independent` select that track); a
+ * line that is no longer an option selects nothing. Never throws.
+ */
 export function selectBallot(ctx: BallotContext, line: BallotLine | null): BallotSelection {
   if (line === null) {
+    const election = nullLineElection(ctx);
+    if (election !== null && nonpartisanTrackServesLine(line, election.trackKinds)) {
+      return selectionOf(election, 'nonpartisan');
+    }
     // Null on a partisan office: the line is not chosen yet, so no track.
-    return selectionOf(nullLineElection(ctx), ctx.partisan === true ? null : 'nonpartisan');
+    return selectionOf(election, ctx.partisan === true ? null : 'nonpartisan');
   }
   const option = ballotOptions(ctx).find((item) => item.line === line);
   if (option === undefined || option.electionId === null) {
@@ -261,7 +276,9 @@ export function selectBallot(ctx: BallotContext, line: BallotLine | null): Ballo
   }
   const election = ctx.upcoming.find((item) => item.id === option.electionId) ?? null;
   let kind: TrackKind;
-  if (line === 'independent') {
+  if (election !== null && nonpartisanTrackServesLine(line, election.trackKinds)) {
+    kind = 'nonpartisan';
+  } else if (line === 'independent') {
     kind = 'independent';
   } else if (line === 'write_in') {
     kind = 'write_in';

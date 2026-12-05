@@ -1,3 +1,4 @@
+import { BALLOT_TRACK_CASES } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { diffDeclaration, selectedTrackKinds } from './change-diff.ts';
 import type {
@@ -59,20 +60,45 @@ function side(
 
 const PLAIN = { overridden: new Set<never>(), compareForms: true };
 
+/** An election with every track kind, where the ballot line keeps its own track. */
+const MIXED = ['party_primary', 'independent', 'write_in', 'nonpartisan', 'incumbent'];
+
 describe('the change diff', () => {
   it('selected track kinds by ballot line', () => {
-    expect(selectedTrackKinds('party:zz', null)).toEqual(['party_primary']);
-    expect(selectedTrackKinds('independent', true)).toEqual(['independent']);
-    expect(selectedTrackKinds('write_in', false)).toEqual(['write_in']);
-    expect(selectedTrackKinds(null, true)).toEqual([
+    expect(selectedTrackKinds('party:zz', null, MIXED)).toEqual(['party_primary']);
+    expect(selectedTrackKinds('independent', true, MIXED)).toEqual(['independent']);
+    expect(selectedTrackKinds('write_in', false, MIXED)).toEqual(['write_in']);
+    expect(selectedTrackKinds(null, true, MIXED)).toEqual([
       'party_primary',
       'independent',
       'write_in',
       'nonpartisan',
       'incumbent',
     ]);
-    expect(selectedTrackKinds(null, false)).toEqual(['nonpartisan']);
-    expect(selectedTrackKinds(null, null)).toEqual(['nonpartisan']);
+    expect(selectedTrackKinds(null, false, MIXED)).toEqual(['nonpartisan']);
+    expect(selectedTrackKinds(null, null, MIXED)).toEqual(['nonpartisan']);
+  });
+
+  it('an election whose only track is nonpartisan serves every line but write-in (D-959)', () => {
+    const topTwo = ['incumbent', 'nonpartisan'];
+    expect(selectedTrackKinds('party:zz', true, topTwo)).toEqual(['nonpartisan']);
+    expect(selectedTrackKinds('independent', true, topTwo)).toEqual(['nonpartisan']);
+    expect(selectedTrackKinds(null, true, topTwo)).toContain('nonpartisan');
+    expect(selectedTrackKinds('write_in', true, topTwo)).toEqual(['write_in']);
+    // The compared election is not yet known: the line keeps its own track.
+    expect(selectedTrackKinds('independent', true, [])).toEqual(['independent']);
+  });
+
+  it('agrees with the shared ballot-track cases on a partisan office (D-959)', () => {
+    for (const { name, line, trackKinds, selects } of BALLOT_TRACK_CASES) {
+      if (line === null) {
+        continue; // a null line on a partisan office compares every track
+      }
+      const kinds = selectedTrackKinds(line, true, trackKinds).filter((kind) =>
+        trackKinds.includes(kind),
+      );
+      expect(kinds, name).toEqual(selects === null ? [] : [selects]);
+    }
   });
 
   it('no change gives an empty list', () => {

@@ -23,7 +23,7 @@ import {
 } from '@citizenrun/shared';
 import type { DeclarationDetail, NotificationsPage, RunPlan } from '@citizenrun/shared';
 import { copySampleWithMovedTrack } from './bundle-copy.ts';
-import { compareEvents, expectedEvents, parseIcs } from './ics.ts';
+import { compareEvents, expectedEvents, parseIcs, unfoldIcs } from './ics.ts';
 import type { ExpectedEvent } from './ics.ts';
 import {
   LOCAL_BASE_URL,
@@ -461,6 +461,19 @@ export const SQL = {
       and t.closes_on >= (now() at time zone coalesce(j.timezone, 'America/New_York'))::date
     order by t.closes_on, o.slug
     limit 1`,
+  // A partisan office whose next election's only filing track is nonpartisan (a top-two primary),
+  // declared with a null line, which selects that track (D-959).
+  topTwoOffice: `select o.id as office_id, o.slug, e.id as election_id, t.track, 'null' as line
+    from offices o
+    join jurisdictions j on j.id = o.jurisdiction_id
+    join elections e on e.id = o.next_election_id and e.retired_at is null
+    join filing_tracks t on t.election_id = e.id and t.track = 'nonpartisan'
+    where o.state = :'st' and o.retired_at is null and o.placeholder = false and o.partisan = true
+      and not exists (select 1 from filing_tracks x
+                      where x.election_id = e.id and x.track not in ('nonpartisan', 'incumbent'))
+      and t.closes_on >= (now() at time zone coalesce(j.timezone, 'America/New_York'))::date
+    order by t.closes_on, o.slug
+    limit 1`,
   // A partisan office's earliest upcoming general, on its independent track.
   partisanOffice: `select o.id as office_id, o.slug, e.id as election_id, t.track, 'independent' as line
     from offices o
@@ -498,6 +511,7 @@ export const SQL = {
       select o.id as office_id, o.slug, coalesce(o.partisan, false) as partisan,
              coalesce(j.timezone, 'America/New_York') as tz,
              e.id as election_id, e.election_date, t.track, t.source_key, t.opens_on, t.closes_on,
+             case when t.track = 'independent' then 'independent' end as line,
              ((now() at time zone coalesce(j.timezone, 'America/New_York'))::date + 13) as target
       from offices o
       join jurisdictions j on j.id = o.jurisdiction_id
@@ -506,6 +520,9 @@ export const SQL = {
       where o.retired_at is null and o.placeholder = false
         and not exists (select 1 from declarations d where d.office_id = o.id and d.ended_at is null)
         and ((coalesce(o.partisan, false) = false and e.id = o.next_election_id and t.track = 'nonpartisan')
+          or (o.partisan = true and e.id = o.next_election_id and t.track = 'nonpartisan'
+            and not exists (select 1 from filing_tracks x
+                            where x.election_id = e.id and x.track not in ('nonpartisan', 'incumbent')))
           or (o.partisan = true and t.track = 'independent' and e.id = (
                 select e2.id from elections e2
                 where e2.office_id = o.id and e2.retired_at is null and e2.kind = 'general'
@@ -522,8 +539,10 @@ export const SQL = {
   deadlineChangedJobsSince: `select count(*)::int as n from pgboss.job
     where name = 'notify.event' and data->>'event' = 'deadline_changed' and created_on >= :'since'::timestamptz`,
   jobState: `select state from pgboss.job where id = :'job'`,
-  emailDay: `select coalesce(sum(count), 0)::int as n from usage_counters
-    where name = 'email.day' and period = :'today'::date`,
+  // The email.day counters from the day a check started to today (UTC), so a run that crosses
+  // 00:00 UTC still counts the sends of both days.
+  emailDays: `select coalesce(sum(count), 0)::int as n from usage_counters
+    where name = 'email.day' and period between :'day_from'::date and :'day_to'::date`,
   reminderRows: `select id, target, pushed_at, created_at from notifications
     where user_id = :'d' and type = 'deadline_reminder' and dedupe_key like 'deadline:%:filing:14'`,
   notificationPushed: `select pushed_at from notifications where id = :'nid'`,
@@ -640,6 +659,8 @@ type OfficeChoice = {
   opens_on: string | null;
   closes_on: string | null;
   target: string;
+  /** The ballot line declared: null, or `independent` on a partisan office's independent track. */
+  line: string | null;
 };
 
 async function logLinesAfter(path: string, offset: number): Promise<string[]> {
@@ -657,11 +678,37 @@ async function logLinesAfter(path: string, offset: number): Promise<string[]> {
   }
 }
 
-function countEmailSkipped(lines: readonly string[]): number {
+/**
+ * The `email.skipped` `no_postal_address` lines among the stack log's lines; with `jobIds`, only
+ * those of these `notify.email` jobs (each job's lines carry its `jobId`), so another account's skip
+ * is never taken for the declarer's.
+ */
+export function countEmailSkipped(lines: readonly string[], jobIds?: readonly string[]): number {
   return lines.filter(
     (line) =>
-      line.includes('"event":"email.skipped"') && line.includes('"reason":"no_postal_address"'),
+      line.includes('"event":"email.skipped"') &&
+      line.includes('"reason":"no_postal_address"') &&
+      (jobIds === undefined || jobIds.some((id) => line.includes(`"jobId":"${id}"`))),
   ).length;
+}
+
+/**
+ * Whether a calendar file names a ballot line: `party:` anywhere in a property value, or the chosen
+ * line as a word of its own in a value with its links left out. Office names such as "Independent
+ * School District" are capitalized and links may hold an office slug, so neither counts.
+ */
+export function icsNamesBallotLine(text: string, line: string | null): boolean {
+  for (const unfolded of unfoldIcs(text)) {
+    const colon = unfolded.indexOf(':');
+    const value = colon === -1 ? '' : unfolded.slice(colon + 1).replace(/https?:\/\/\S+/g, ' ');
+    if (value.includes('party:')) {
+      return true;
+    }
+    if (line !== null && new RegExp(`(^|[^a-z_])${line}([^a-z_]|$)`).test(value)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function utcToday(now: Date): string {
@@ -703,11 +750,13 @@ function seededChecks(
   let choice: OfficeChoice | null = null;
   let declarationId: string | null = null;
   let loaded: { bundleId: string; at: Date; moved: readonly string[] } | null = null;
-  let reminder: { logOffset: number; emailDay: number } | null = null;
+  let reminder: { logOffset: number; emailFrom: string; emailDay: number } | null = null;
   const sends: { ticket: string; job: string | null; sentAt: Date }[] = [];
 
   const stackLogSize = async (): Promise<number> => (await stat(args.stackLog)).size;
-  const emailDay = async (): Promise<number> => one(SQL.emailDay, { today: utcToday(deps.now()) });
+  // The sends counted since `from`, the UTC day a check started on.
+  const emailSince = async (from: string): Promise<number> =>
+    one(SQL.emailDays, { day_from: from, day_to: utcToday(deps.now()) });
 
   const loadMovedCopy = async (
     r: Recorder,
@@ -881,7 +930,7 @@ function seededChecks(
       }
       choice = row;
       r.fact('slug', row.slug);
-      r.fact('line', row.partisan ? 'independent' : null);
+      r.fact('line', row.line);
       r.fact('oldClosesOn', row.closes_on);
       r.fact('target', row.target);
     },
@@ -907,7 +956,7 @@ function seededChecks(
       }
       const run = await d.api.request<unknown>('POST', `/v1/offices/${c.office_id}/run`, {
         token: d.token,
-        body: { ballotLine: c.partisan ? 'independent' : null },
+        body: { ballotLine: c.line },
         expect: [201],
       });
       const detail: DeclarationDetail = DeclarationDetailSchema.parse(run.json);
@@ -960,7 +1009,12 @@ function seededChecks(
       const c = need(choice, 'office-choice');
       const decl = need(declarationId, 'declare');
       const d = need(declarer, 'accounts');
-      const reminderStart = { logOffset: await stackLogSize(), emailDay: await emailDay() };
+      const reminderFrom = utcToday(deps.now());
+      const reminderStart = {
+        logOffset: await stackLogSize(),
+        emailFrom: reminderFrom,
+        emailDay: await emailSince(reminderFrom),
+      };
       reminder = reminderStart;
       const jobId = await sendDeadlines(r);
       if (jobId === null) {
@@ -1021,8 +1075,11 @@ function seededChecks(
               await query<TicketRow>(SQL.ticketsForZone, { nid, uid: u.d, zone: z.quiet })
             ).length,
             emailState: emails.length === 1 ? (emails[0]?.state ?? null) : null,
-            skipped: countEmailSkipped(await logLinesAfter(args.stackLog, start.logOffset)),
-            emailDelta: (await emailDay()) - start.emailDay,
+            skipped: countEmailSkipped(
+              await logLinesAfter(args.stackLog, start.logOffset),
+              emails.map((job) => job.id),
+            ),
+            emailDelta: (await emailSince(start.emailFrom)) - start.emailDay,
           };
         },
         (s) =>
@@ -1250,7 +1307,8 @@ function seededChecks(
       const d = need(declarer, 'accounts');
       const load = need(loaded, 'load');
       const logOffset = await stackLogSize();
-      const emailDayStart = await emailDay();
+      const emailFrom = utcToday(deps.now());
+      const emailDayStart = await emailSince(emailFrom);
       type Row = {
         id: string;
         pinned: boolean;
@@ -1310,7 +1368,10 @@ function seededChecks(
                 ?.pushed_at,
             ),
             email: emails.length === 1 ? (emails[0] ?? null) : null,
-            skipped: countEmailSkipped(await logLinesAfter(args.stackLog, logOffset)),
+            skipped: countEmailSkipped(
+              await logLinesAfter(args.stackLog, logOffset),
+              emails.map((job) => job.id),
+            ),
           };
         },
         (s) =>
@@ -1351,7 +1412,7 @@ function seededChecks(
       if (skipped === 0) {
         r.fail('no new email.skipped no_postal_address line in the stack log');
       }
-      if ((await emailDay()) !== emailDayStart) {
+      if ((await emailSince(emailFrom)) !== emailDayStart) {
         r.fail('the email.day counter moved');
       }
       const activity = await notifications(d);
@@ -1456,7 +1517,7 @@ function seededChecks(
       check.facts.emailSkippedNoPostalAddress = countEmailSkipped(
         await logLinesAfter(args.stackLog, reminder.logOffset),
       );
-      check.facts.emailDayDelta = (await emailDay()) - reminder.emailDay;
+      check.facts.emailDayDelta = (await emailSince(reminder.emailFrom)) - reminder.emailDay;
     },
   };
 }
@@ -1578,7 +1639,9 @@ function standinChecks(
             track: string;
             line: string;
           };
+          // A top-two office first, so a top-two state declares on a partisan office (D-959).
           const row =
+            (await query<Row>(SQL.topTwoOffice, { st: state }))[0] ??
             (await query<Row>(SQL.nonpartisanOffice, { st: state }))[0] ??
             (await query<Row>(SQL.partisanOffice, { st: state }))[0];
           office =
@@ -1784,10 +1847,7 @@ function standinChecks(
         )) {
           fail(failure);
         }
-        if (
-          answer.text.includes('party:') ||
-          (item.office.line !== null && answer.text.includes(item.office.line))
-        ) {
+        if (icsNamesBallotLine(answer.text, item.office.line)) {
           fail('the file names the ballot line');
         }
         item.uids = calendar.events.flatMap((event) =>

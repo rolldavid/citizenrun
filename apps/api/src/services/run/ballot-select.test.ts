@@ -1,4 +1,5 @@
 import { ApiError } from '@citizenrun/shared';
+import { BALLOT_TRACK_CASES } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import {
   ballotContextOf,
@@ -43,8 +44,21 @@ describe('ballotOptions', () => {
     expect(democratic?.electionId).not.toBe(electionIdOf(PARTY, 'dem2'));
   });
 
-  it('independent without an independent track', () => {
+  it('independent on a general whose only track is nonpartisan is available (D-959)', () => {
     expect(ballotOptions(topTwo())).toEqual([
+      { line: 'independent', electionId: electionIdOf(TOP_TWO, 'general'), available: true },
+    ]);
+  });
+
+  it('independent without an independent track', () => {
+    const base = topTwo();
+    const ctx: BallotContext = {
+      ...base,
+      upcoming: base.upcoming.map((election) =>
+        election.kind === 'general' ? { ...election, trackKinds: ['party_primary'] } : election,
+      ),
+    };
+    expect(ballotOptions(ctx)).toEqual([
       { line: 'independent', electionId: electionIdOf(TOP_TWO, 'general'), available: false },
     ]);
   });
@@ -154,21 +168,63 @@ describe('selectBallot', () => {
     });
   });
 
-  it('independent on an election with no independent track selects the election and no track', () => {
+  it('independent on an election whose only track is nonpartisan selects that track (D-959)', () => {
     expect(selectBallot(topTwo(), 'independent')).toEqual({
+      electionId: electionIdOf(TOP_TWO, 'general'),
+      trackKind: 'nonpartisan',
+      hasIncumbentTrack: false,
+    });
+  });
+
+  it('independent on an election with no independent track selects the election and no track', () => {
+    const base = topTwo();
+    const ctx: BallotContext = {
+      ...base,
+      upcoming: base.upcoming.map((election) =>
+        election.kind === 'general' ? { ...election, trackKinds: ['party_primary'] } : election,
+      ),
+    };
+    expect(selectBallot(ctx, 'independent')).toEqual({
       electionId: electionIdOf(TOP_TWO, 'general'),
       trackKind: null,
       hasIncumbentTrack: false,
     });
   });
 
+  it('the shared ballot-track cases on a partisan office (D-959)', () => {
+    for (const { name, line, trackKinds, selects } of BALLOT_TRACK_CASES) {
+      const party = line?.startsWith('party:') === true ? line.slice('party:'.length) : null;
+      const ctx: BallotContext = {
+        officeId: 'office',
+        partisan: true,
+        nextElectionId: 'election',
+        timezone: 'America/Los_Angeles',
+        upcoming: [
+          {
+            id: 'election',
+            kind: party === null ? 'general' : 'primary',
+            party,
+            electionDate: '2027-11-02',
+            trackKinds,
+          },
+        ],
+      };
+      expect(selectBallot(ctx, line), name).toEqual({
+        electionId: 'election',
+        trackKind: selects,
+        hasIncumbentTrack: trackKinds.includes('incumbent'),
+      });
+    }
+  });
+
   it('null on a partisan office whose next election is not upcoming takes the first upcoming', () => {
     const ctx: BallotContext = { ...party(), nextElectionId: electionIdOf(PARTY, 'green') };
     expect(selectBallot(ctx, null).electionId).toBe(electionIdOf(PARTY, 'dem1'));
-    // TOP_TWO stores no next election: the first upcoming is its primary.
+    // TOP_TWO stores no next election: the first upcoming is its primary, whose only track is
+    // nonpartisan, so the null line selects it (D-959).
     expect(selectBallot(topTwo(), null)).toEqual({
       electionId: electionIdOf(TOP_TWO, 'primary'),
-      trackKind: null,
+      trackKind: 'nonpartisan',
       hasIncumbentTrack: false,
     });
   });

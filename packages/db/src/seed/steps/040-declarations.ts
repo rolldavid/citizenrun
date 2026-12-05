@@ -3,6 +3,7 @@ import {
   FALLBACK_TIME_ZONE,
   PlanStateSchema,
   localDateTimeIn,
+  nonpartisanTrackServesLine,
 } from '@citizenrun/shared';
 import type { PlanState, RunPlanTemplateStep } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -198,7 +199,26 @@ async function trackOf(
   return row;
 }
 
-/** The line, election and track (L-ballot-select rules 1, 3 and 5; L-ballot-line). */
+/**
+ * The election's nonpartisan track when it is the election's only filing track and so serves the
+ * line (D-959); undefined otherwise.
+ */
+async function servingNonpartisanTrack(
+  tx: Tx,
+  electionId: string,
+  line: string | null,
+): Promise<TrackRow | undefined> {
+  const [row] = await tx.execute<{ kinds: string[] | null }>(
+    sql`select array_agg(t.track) as kinds from filing_tracks t
+        where t.election_id = ${electionId}::uuid`,
+    'objects',
+  );
+  return nonpartisanTrackServesLine(line, row?.kinds ?? [])
+    ? trackOf(tx, electionId, 'nonpartisan')
+    : undefined;
+}
+
+/** The line, election and track (L-ballot-select rules 1, 3 and 5 as amended by D-959; L-ballot-line). */
 async function chooseLine(
   tx: Tx,
   n: number,
@@ -214,11 +234,14 @@ async function chooseLine(
         track: (await trackOf(tx, primary.id, 'party_primary')) ?? null,
       };
     }
-    // No party primary (a top-two state): the party line is not offered.
+    // No party primary (a top-two state): the party line is not offered. The null line selects the
+    // election's nonpartisan track when that is its only track (D-959).
+    const election = (await nextFileable(tx, office.id, today)) ?? null;
     return {
       line: null,
-      election: (await nextFileable(tx, office.id, today)) ?? null,
-      track: null,
+      election,
+      track:
+        election === null ? null : ((await servingNonpartisanTrack(tx, election.id, null)) ?? null),
     };
   }
   if (office.partisan === true) {
@@ -227,7 +250,11 @@ async function chooseLine(
       line: 'independent',
       election: general ?? null,
       track:
-        general === undefined ? null : ((await trackOf(tx, general.id, 'independent')) ?? null),
+        general === undefined
+          ? null
+          : ((await servingNonpartisanTrack(tx, general.id, 'independent')) ??
+            (await trackOf(tx, general.id, 'independent')) ??
+            null),
     };
   }
   const election = (await nextFileable(tx, office.id, today)) ?? null;
