@@ -69,4 +69,11 @@ export const errors = {
   declaration_ended: 'This run has ended.',
   ballot_line_invalid: "That ballot line isn't open for this office.",
   source_not_official: 'That link is not on an official site for this item.',
+  already_decided: 'This was already decided. Refresh to see the decision.',
+  already_held: 'This item already has a legal hold.',
+  already_active: 'This version is already active.',
+  already_withdrawn: 'This strike was already withdrawn.',
+  value_invalid: "That value doesn't fit this office. Check it and try again.",
+  action_not_allowed: 'That decision does not fit this row.',
+  use_report_decision: 'Decide this item from its report or removal request.',
 } as const;

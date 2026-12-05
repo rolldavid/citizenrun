@@ -76,6 +76,16 @@ export const ERROR_CODES = {
     message: 'The ballot line is not available for this office.',
   },
   source_not_official: { status: 422, message: 'The cited link is not on an allowed host.' },
+  already_decided: { status: 409, message: 'The item was already decided.' },
+  already_held: { status: 409, message: 'A legal hold exists for this item.' },
+  already_active: { status: 409, message: 'The version is already active.' },
+  already_withdrawn: { status: 409, message: 'The strike was already withdrawn.' },
+  value_invalid: { status: 422, message: 'The value does not fit this office.' },
+  action_not_allowed: { status: 422, message: 'The decision does not fit this row.' },
+  use_report_decision: {
+    status: 409,
+    message: 'Decide this item with its report or request.',
+  },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

@@ -92,6 +92,17 @@ const RECORD_CODE_STATUSES: Record<string, number> = {
   source_not_official: 422,
 };
 
+// The admin codes the records routes answer with, registered early (D-980), and their statuses.
+const RECORD_ADMIN_CODE_STATUSES: Record<string, number> = {
+  already_decided: 409,
+  already_held: 409,
+  already_active: 409,
+  already_withdrawn: 409,
+  value_invalid: 422,
+  action_not_allowed: 422,
+  use_report_decision: 409,
+};
+
 describe('error registry', () => {
   it('every error code maps to one status', () => {
     const entries = Object.entries(ERROR_CODES);
@@ -114,6 +125,7 @@ describe('error registry', () => {
         ...Object.keys(CIVIC_CODE_STATUSES),
         ...Object.keys(RUN_CODE_STATUSES),
         ...Object.keys(RECORD_CODE_STATUSES),
+        ...Object.keys(RECORD_ADMIN_CODE_STATUSES),
       ].sort(),
     );
   });
@@ -149,6 +161,27 @@ describe('error registry', () => {
       message: 'The cited link is not on an allowed host.',
     });
     expect(errors.source_not_official).toBe('That link is not on an official site for this item.');
+  });
+
+  it('the records admin codes have their statuses and catalog text', () => {
+    const registered = Object.fromEntries(
+      Object.keys(RECORD_ADMIN_CODE_STATUSES).map((code) => [
+        code,
+        Object.hasOwn(ERROR_CODES, code)
+          ? ERROR_CODES[code as ErrorCode].status // narrowed by the hasOwn check above
+          : null,
+      ]),
+    );
+    expect(registered).toEqual(RECORD_ADMIN_CODE_STATUSES);
+    expect(errors.already_decided).toBe('This was already decided. Refresh to see the decision.');
+    expect(errors.already_held).toBe('This item already has a legal hold.');
+    expect(errors.already_active).toBe('This version is already active.');
+    expect(errors.already_withdrawn).toBe('This strike was already withdrawn.');
+    expect(errors.value_invalid).toBe(
+      "That value doesn't fit this office. Check it and try again.",
+    );
+    expect(errors.action_not_allowed).toBe('That decision does not fit this row.');
+    expect(errors.use_report_decision).toBe('Decide this item from its report or removal request.');
   });
 
   it('the civic codes have their statuses', () => {
