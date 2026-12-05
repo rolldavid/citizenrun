@@ -318,9 +318,21 @@ describe('040-declarations', () => {
         choice.trackKind === null ? null : await firstTrack(db, d.election_id, choice.trackKind);
       const signatures = track?.signatures ?? d.signatures_required;
       const fee = track?.fee_cents ?? d.filing_fee_cents;
+      // A nonpartisan-only election (D-959) leaves a partisan office no line to choose.
+      const kinds =
+        d.election_id === null
+          ? []
+          : (
+              await rows<{ track: string }>(
+                db,
+                sql`select track from filing_tracks
+                    where election_id = ${d.election_id}::uuid and track <> 'incumbent'`,
+              )
+            ).map((row) => row.track);
+      const nonpartisanOnly = kinds.length > 0 && kinds.every((kind) => kind === 'nonpartisan');
       const holds = (when: string) =>
         when === 'always' ||
-        (when === 'partisan' && d.partisan === true) ||
+        (when === 'partisan' && d.partisan === true && !nonpartisanOnly) ||
         (when === 'signatures' && signatures !== null && signatures > 0) ||
         (when === 'fee' && fee !== null && Number(fee) > 0);
       const firstTwo = GENERIC_RUN_PLAN_STEPS.filter((step) => holds(step.when))
