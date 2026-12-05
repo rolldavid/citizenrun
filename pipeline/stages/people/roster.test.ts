@@ -190,6 +190,7 @@ describe('rosterHolders', () => {
         photo: null,
         website: null,
         roster_only: false,
+        field_meta: {},
         origin: { created_by: 'bundle', key, datasets: [ROSTER_DATASET] },
       },
     ]);

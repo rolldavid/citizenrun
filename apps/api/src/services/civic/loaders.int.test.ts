@@ -1,4 +1,4 @@
-import { issues, people } from '@citizenrun/db';
+import { candidacyFilings, issues, parties, people } from '@citizenrun/db';
 import {
   insertBookmark,
   insertCandidacy,
@@ -20,12 +20,13 @@ import {
   ElectionViewSchema,
   OfficeDetailSchema,
   OfficeSummarySchema,
+  PersonDetailSchema,
   PersonSummarySchema,
   ResultViewSchema,
 } from '@citizenrun/shared';
 import { civicPhotoKey } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, inArray } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -37,6 +38,7 @@ import {
   loadCandidacyViews,
   loadElectionViews,
   loadOfficeSummaries,
+  loadPartyNames,
   loadPersonSummaries,
   loadResultViews,
 } from './loaders.ts';
@@ -995,6 +997,314 @@ describe('loadCandidacyViews', () => {
       ],
       filedOn: '2027-02-10',
     });
+  });
+});
+
+describe('party labels', () => {
+  // The holder's party read on a fixture roster six hours before the read, a second publisher agreeing (D-944).
+  const PARTY_PROOF = {
+    source_url: 'https://example.test/fixture-roster',
+    quote: 'Fixture roster party quote.',
+    confidence: 'high',
+    checked_at: '2027-03-05T12:00:00.000Z',
+    second_source_url: 'https://example.test/fixture-results',
+  } as const;
+  // The proof of a nonpartisan office: its fixture charter.
+  const CHARTER_PROOF = {
+    source_url: 'https://example.test/fixture-charter',
+    quote: 'Fixture charter quote.',
+    confidence: 'high',
+    checked_at: '2027-03-04T20:00:00.000Z',
+  } as const;
+  const UNKNOWN = {
+    kind: 'unknown',
+    key: null,
+    name: null,
+    lines: [],
+    sourceUrl: null,
+    asOf: null,
+    stale: false,
+    conflict: false,
+  } as const;
+  const NONPARTISAN = {
+    kind: 'nonpartisan',
+    key: null,
+    name: null,
+    lines: [],
+    sourceUrl: 'https://example.test/fixture-charter',
+    asOf: '2027-03-04',
+    stale: false,
+    conflict: false,
+  } as const;
+
+  async function addParties() {
+    await testApp.deps.db
+      .insert(parties)
+      .values([
+        {
+          key: 'democratic',
+          name: 'Fixture Democratic Party',
+          sourceUrl: 'https://example.test/fixture-party-list',
+          checkedAt: new Date('2027-03-01T00:00:00.000Z'),
+        },
+        {
+          key: 'working_families',
+          name: 'Fixture Working Families Party',
+          sourceUrl: 'https://example.test/fixture-party-list',
+          checkedAt: new Date('2027-03-01T00:00:00.000Z'),
+        },
+      ])
+      .onConflictDoNothing();
+  }
+
+  /** An office with one current holder; the office summary, the holder on the office page and the person page. */
+  async function heldOffice(
+    office: Parameters<typeof insertOffice>[1],
+    holder: Parameters<typeof insertPerson>[1],
+  ) {
+    const db = testApp.deps.db;
+    const row = await chicagoOffice(office);
+    const person = await insertPerson(db, holder);
+    await insertOfficeholder(db, { officeId: row.id, personId: person.id, since: '2023-01-02' });
+    const detail = await loadOfficeDetail(testApp.deps, {
+      idOrSlug: row.slug,
+      viewerId: null,
+      singleIssueId: null,
+      now: NOW,
+    });
+    const page = await loadPersonDetail(testApp.deps, {
+      idOrSlug: person.id,
+      viewerId: null,
+      now: NOW,
+    });
+    return {
+      summary: await summaryOf(row.id),
+      holder: OfficeDetailSchema.parse(detail).officeholders[0],
+      page: PersonDetailSchema.parse(page),
+    };
+  }
+
+  it("a nonpartisan office's holder is nonpartisan", async () => {
+    await addParties();
+    const { summary, holder, page } = await heldOffice(
+      { partisan: false, fieldMeta: { partisan: CHARTER_PROOF } },
+      { party: 'democratic', fieldMeta: { party: PARTY_PROOF } },
+    );
+    expect(holder?.partyLabel).toEqual(NONPARTISAN);
+    expect(summary.featuredHolderParty).toEqual(NONPARTISAN);
+    expect(page.seats[0]?.partyLabel).toEqual(NONPARTISAN);
+    // The person keeps their own party (R2): a person's own label is never nonpartisan.
+    expect(holder?.person.partyLabel).toMatchObject({ kind: 'party', key: 'democratic' });
+    expect(page.partyLabel).toMatchObject({ kind: 'party', key: 'democratic' });
+  });
+
+  it("a partisan office's holder carries the party, its name and source", async () => {
+    await addParties();
+    const { summary, holder, page } = await heldOffice(
+      { partisan: true },
+      { party: 'democratic', fieldMeta: { party: PARTY_PROOF } },
+    );
+    const label = {
+      kind: 'party',
+      key: 'democratic',
+      name: 'Fixture Democratic Party',
+      lines: [],
+      sourceUrl: 'https://example.test/fixture-roster',
+      asOf: '2027-03-05',
+      stale: false,
+      conflict: false,
+    };
+    expect(holder?.partyLabel).toEqual(label);
+    expect(holder?.person.partyLabel).toEqual(label);
+    expect(summary.featuredHolderParty).toEqual(label);
+    expect(summary.featuredOfficeholder?.partyLabel).toEqual(label);
+    expect(page.partyLabel).toEqual(label);
+    expect(page.seats[0]?.partyLabel).toEqual(label);
+    expect(page.fieldMeta).toEqual({
+      party: {
+        sourceUrl: 'https://example.test/fixture-roster',
+        quote: 'Fixture roster party quote.',
+        confidence: 'high',
+        checkedAt: '2027-03-05T12:00:00.000Z',
+        ruleCitation: null,
+        asOf: '2027-03-05',
+        stale: false,
+        secondSourceUrl: 'https://example.test/fixture-results',
+        conflict: null,
+      },
+    });
+    const names = await loadPartyNames(testApp.deps.db, ['democratic', 'democratic', 'absent']);
+    expect([...names]).toEqual([
+      [
+        'democratic',
+        { name: 'Fixture Democratic Party', sourceUrl: 'https://example.test/fixture-party-list' },
+      ],
+    ]);
+  });
+
+  it('a party no list names keeps its key with a null name', async () => {
+    const { holder } = await heldOffice(
+      { partisan: true },
+      { party: 'fixture_minor', fieldMeta: { party: PARTY_PROOF } },
+    );
+    expect(holder?.partyLabel).toMatchObject({ kind: 'party', key: 'fixture_minor', name: null });
+  });
+
+  it('an independent holder', async () => {
+    const { holder, summary, page } = await heldOffice(
+      { partisan: true },
+      { party: 'independent', fieldMeta: { party: PARTY_PROOF } },
+    );
+    const label = {
+      kind: 'independent',
+      key: null,
+      name: null,
+      lines: [],
+      sourceUrl: 'https://example.test/fixture-roster',
+      asOf: '2027-03-05',
+      stale: false,
+      conflict: false,
+    };
+    expect(holder?.partyLabel).toEqual(label);
+    expect(summary.featuredHolderParty).toEqual(label);
+    expect(page.partyLabel).toEqual(label);
+  });
+
+  it('unknown reads null key', async () => {
+    const { holder, summary, page } = await heldOffice({ partisan: null }, { party: null });
+    expect(holder?.partyLabel).toEqual(UNKNOWN);
+    expect(summary.featuredHolderParty).toEqual(UNKNOWN);
+    expect(page.partyLabel).toEqual(UNKNOWN);
+    expect(page.seats[0]?.partyLabel).toEqual(UNKNOWN);
+    expect(page.fieldMeta).toEqual({});
+  });
+
+  it('a conflict sets the flag', async () => {
+    // Two days old, past the holders family's target, and disagreeing with the results.
+    const conflicted = {
+      source_url: 'https://example.test/fixture-roster',
+      quote: 'Fixture roster party quote.',
+      confidence: 'medium',
+      checked_at: '2027-03-03T12:00:00.000Z',
+      conflict: [
+        {
+          value: 'working_families',
+          source_url: 'https://example.test/fixture-results',
+          quote: 'Fixture results quote.',
+          checked_at: '2027-03-01T12:00:00.000Z',
+        },
+      ],
+    };
+    const { holder, page } = await heldOffice(
+      { partisan: true },
+      { party: 'democratic', fieldMeta: { party: conflicted } },
+    );
+    expect(holder?.partyLabel).toMatchObject({ kind: 'party', conflict: true, stale: true });
+    expect(page.partyLabel).toMatchObject({ conflict: true });
+    expect(page.fieldMeta.party?.conflict).toEqual([
+      {
+        value: 'working_families',
+        sourceUrl: 'https://example.test/fixture-results',
+        checkedAt: '2027-03-01T12:00:00.000Z',
+      },
+    ]);
+  });
+
+  it('an invalid stored party proof is dropped and logged', async () => {
+    const before = testApp.logs.length;
+    const { holder } = await heldOffice(
+      { partisan: true },
+      { party: 'democratic', fieldMeta: { party: { bad: 1 } } },
+    );
+    expect(holder?.partyLabel).toMatchObject({ kind: 'party', sourceUrl: null, asOf: null });
+    const lines = testApp.logs
+      .slice(before)
+      .filter((line) => line.parsed.event === 'civic.field_meta_invalid');
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) {
+      expect(line.parsed).toMatchObject({ level: 'warn', column: 'party' });
+    }
+  });
+
+  it("a fusion candidate's lines", async () => {
+    await addParties();
+    const db = testApp.deps.db;
+    const office = await chicagoOffice({ partisan: true });
+    const election = await insertElection(db, { officeId: office.id, electionDate: '2027-06-01' });
+    const candidate = await insertPerson(db, { party: 'democratic' });
+    // The working families line was filed later, so the democratic line is the main line.
+    const later = await insertCandidacy(db, {
+      electionId: election.id,
+      personId: candidate.id,
+      party: 'working_families',
+      filedOn: '2027-02-12',
+      sourceUrl: 'https://example.test/fixture-list',
+    });
+    const earlier = await insertCandidacy(db, {
+      electionId: election.id,
+      personId: candidate.id,
+      party: 'democratic',
+      filedOn: '2027-02-10',
+      sourceUrl: 'https://example.test/fixture-list',
+    });
+    const alone = await insertCandidacy(db, {
+      electionId: election.id,
+      party: 'democratic',
+      sourceUrl: 'https://example.test/fixture-list',
+    });
+    // Each list was last read twelve hours before the read.
+    await db
+      .update(candidacyFilings)
+      .set({ lastSeenAt: new Date('2027-03-05T06:00:00.000Z') })
+      .where(inArray(candidacyFilings.candidacyId, [later.id, earlier.id, alone.id]));
+    const views = await loadCandidacyViews(db, {
+      ids: [later.id, earlier.id, alone.id],
+      viewerId: null,
+      now: NOW,
+      ctx: ctx(),
+    });
+    const lines = [
+      { key: 'democratic', name: 'Fixture Democratic Party' },
+      { key: 'working_families', name: 'Fixture Working Families Party' },
+    ];
+    expect(CandidacyViewSchema.parse(views.get(earlier.id)).partyLabel).toEqual({
+      kind: 'party',
+      key: 'democratic',
+      name: 'Fixture Democratic Party',
+      lines,
+      sourceUrl: 'https://example.test/fixture-list',
+      asOf: '2027-03-05',
+      stale: false,
+      conflict: false,
+    });
+    expect(views.get(later.id)?.partyLabel).toMatchObject({
+      kind: 'party',
+      key: 'working_families',
+      name: 'Fixture Working Families Party',
+      lines,
+    });
+    expect(views.get(alone.id)?.partyLabel).toMatchObject({ kind: 'party', lines: [] });
+  });
+
+  it('a candidacy in a nonpartisan race is nonpartisan; one with no party is unknown', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice({ partisan: false, fieldMeta: { partisan: CHARTER_PROOF } });
+    const election = await insertElection(db, { officeId: office.id, electionDate: '2027-06-01' });
+    const filer = await insertCandidacy(db, { electionId: election.id, party: 'democratic' });
+    const other = await chicagoOffice({ partisan: true });
+    const otherElection = await insertElection(db, {
+      officeId: other.id,
+      electionDate: '2027-06-01',
+    });
+    const unstated = await insertCandidacy(db, { electionId: otherElection.id });
+    const views = await loadCandidacyViews(db, {
+      ids: [filer.id, unstated.id],
+      viewerId: null,
+      now: NOW,
+      ctx: ctx(),
+    });
+    expect(views.get(filer.id)?.partyLabel).toEqual(NONPARTISAN);
+    expect(views.get(unstated.id)?.partyLabel).toEqual(UNKNOWN);
   });
 });
 

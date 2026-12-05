@@ -16,6 +16,7 @@ import {
   buildResult,
   dropDuplicateContests,
   dropSpecialsWonByRegularWinner,
+  medslCandidateParty,
   medslKind,
   retentionResult,
 } from './s07-results-aggregate.ts';
@@ -86,7 +87,7 @@ function tallyOf(
       votes: row.votes,
       writein: row.writein,
       magnitude: row.magnitude,
-      party: partyOf(row.partySimplified),
+      party: medslCandidateParty(row, parties),
     });
   }
   return tally;
@@ -310,7 +311,7 @@ describe('values', () => {
     const row = built(tallyOf(rows, 'zz-state-representative-district-4').input());
     expect(row.candidates).toEqual([
       { name: 'Fixture Papa', party: 'democratic', votes: 500, winner: true },
-      { name: 'Fixture Romeo', party: null, votes: 400, winner: true },
+      { name: 'Fixture Romeo', party: 'working_families', votes: 400, winner: true },
       { name: 'Fixture Quebec', party: 'republican', votes: 300, winner: false },
     ]);
     expect(row).toMatchObject({ winner_votes: 400, margin_votes: 100, contested: false });
@@ -701,5 +702,102 @@ describe('retention results', () => {
       null,
       null,
     ]);
+  });
+});
+
+describe('the candidate party', () => {
+  const MEDSL_FIXTURES = join(import.meta.dirname, '..', 'sources', '__fixtures__', 'medsl');
+
+  it('party_detailed beats party_simplified', () => {
+    expect(
+      medslCandidateParty({ partyDetailed: 'WORKING FAMILIES', partySimplified: 'OTHER' }, parties),
+    ).toBe('working_families');
+    expect(
+      medslCandidateParty(
+        { partyDetailed: 'CONSTITUTION', partySimplified: 'REPUBLICAN' },
+        parties,
+      ),
+    ).toBe('constitution');
+  });
+
+  it('OTHER alone gives null', () => {
+    expect(
+      medslCandidateParty({ partyDetailed: '', partySimplified: 'OTHER' }, parties),
+    ).toBeNull();
+    expect(
+      medslCandidateParty({ partyDetailed: null, partySimplified: 'OTHER' }, parties),
+    ).toBeNull();
+    expect(
+      medslCandidateParty({ partyDetailed: 'OTHER', partySimplified: 'OTHER' }, parties),
+    ).toBeNull();
+    expect(medslCandidateParty({ partyDetailed: null, partySimplified: '' }, parties)).toBeNull();
+  });
+
+  it('LIBERTARIAN gives libertarian', () => {
+    expect(
+      medslCandidateParty(
+        { partyDetailed: 'LIBERTARIAN', partySimplified: 'LIBERTARIAN' },
+        parties,
+      ),
+    ).toBe('libertarian');
+    expect(
+      medslCandidateParty({ partyDetailed: null, partySimplified: 'LIBERTARIAN' }, parties),
+    ).toBe('libertarian');
+  });
+
+  it('an empty party_detailed falls back to party_simplified and NONPARTISAN gives null', () => {
+    expect(medslCandidateParty({ partyDetailed: '', partySimplified: 'REPUBLICAN' }, parties)).toBe(
+      'republican',
+    );
+    expect(
+      medslCandidateParty(
+        { partyDetailed: 'NONPARTISAN', partySimplified: 'NONPARTISAN' },
+        parties,
+      ),
+    ).toBeNull();
+  });
+
+  it('a fusion label of several party lines gives null, never a joined key', () => {
+    expect(
+      medslCandidateParty(
+        { partyDetailed: 'DEMOCRAT / WORKING FAMILIES', partySimplified: 'DEMOCRAT' },
+        parties,
+      ),
+    ).toBeNull();
+  });
+
+  it('a contest of the fixture file lists each candidate with the exact party', async () => {
+    const text = await readFile(join(MEDSL_FIXTURES, 'zz-party-detailed.fixtures.csv'), 'utf8');
+    const row = built(tallyOf(await rowsOf(text, 'ZZ'), 'zz-state-senator-district-7').input());
+    expect(row.candidates?.map((c) => [c.name, c.party])).toEqual([
+      ['Fixture Hotel', 'working_families'],
+      ['Fixture India', 'libertarian'],
+      ['Fixture Juliet', null],
+      ['Fixture Kilo', null],
+      ['Fixture Lima', 'republican'],
+    ]);
+  });
+
+  it('an older file without party_detailed keeps party_simplified, OTHER still null', async () => {
+    const text = await readFile(join(MEDSL_FIXTURES, 'zz-2018-layout.fixtures.csv'), 'utf8');
+    const row = built(tallyOf(await rowsOf(text, 'ZZ'), 'zz-state-senator-district-7').input());
+    expect(row.candidates?.map((c) => [c.name, c.party])).toEqual([
+      ['Fixture Hotel', null],
+      ['Fixture India', 'libertarian'],
+    ]);
+  });
+
+  it('the saved 2022 excerpt names the minor parties party_simplified folds into OTHER', async () => {
+    const rows = await rowsOf(await excerpt('medsl-2022-nj-house-1-excerpt.csv'), 'NJ');
+    const byName = new Map(
+      rows.map((r) => [r.candidate, medslCandidateParty(r, parties)] as const),
+    );
+    expect(Object.fromEntries(byName)).toEqual({
+      'DONALD W NORCROSS': 'democratic',
+      'CLAIRE GUSTAFSON': 'republican',
+      'PATRICIA KLINE': 'for_the_people',
+      'ISAIAH FLETCHER': 'libertarian',
+      'ALLEN J CANNON': 'cannon_fire',
+    });
   });
 });

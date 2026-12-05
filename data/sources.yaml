@@ -434,8 +434,97 @@
   ci_status: unknown
   notes: 'The url is the bulk file pattern the readers download (checked 2026-12-04); the description page is https://www.fec.gov/campaign-finance-data/all-candidates-file-description/. Verified on 2026-11-29 against the description page: pipe-delimited, no header, line feed line ends, 30 columns in this order: 1 CAND_ID, 2 CAND_NAME, 3 CAND_ICI, 4 PTY_CD, 5 CAND_PTY_AFFILIATION, 6 TTL_RECEIPTS, 7 TRANS_FROM_AUTH, 8 TTL_DISB, 9 TRANS_TO_AUTH, 10 COH_BOP, 11 COH_COP, 12 CAND_CONTRIB, 13 CAND_LOANS, 14 OTHER_LOANS, 15 CAND_LOAN_REPAY, 16 OTHER_LOAN_REPAY, 17 DEBTS_OWED_BY, 18 TTL_INDIV_CONTRIB, 19 CAND_OFFICE_ST, 20 CAND_OFFICE_DISTRICT, 21 SPEC_ELECTION, 22 PRIM_ELECTION, 23 RUN_ELECTION, 24 GEN_ELECTION, 25 GEN_ELECTION_PRECENT, 26 OTHER_POL_CMTE_CONTRIB, 27 POL_PTY_CONTRIB, 28 CVG_END_DT (MM/DD/YYYY), 29 INDIV_REFUNDS, 30 CMTE_REFUNDS. The bulk-data page links one file per two-year cycle at https://www.fec.gov/files/bulk-downloads/<cycle>/weball<yy>.zip; weball26.zip holds one member, weball26.txt. Only CAND_ID, CAND_ICI, COH_COP, CAND_OFFICE_ST, CAND_OFFICE_DISTRICT and CVG_END_DT are kept. No key is needed. robots.txt of www.fec.gov allows both pages and the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
   cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
   fetch_class: dataset
-  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 11 * * *' }
+
+- id: fec-party-codes
+  kind: crawl_host
+  name: Party code descriptions
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The table lists the FEC's party codes and the party each names; it holds no contributor information.
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'The official names of data/parties.yaml (D-944) are read on this table, one row per code: "Party code", "Party code description", "Notes". Read on 2026-12-05 through the fetcher: 200, no Last-Modified. robots.txt of www.fec.gov (200) allows the page. The host is fetched with class dataset (RECORD_HOST_CLASSES).'
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
+  fetch_class: dataset
+
+- id: nc-sbe-parties
+  kind: crawl_host
+  name: North Carolina recognised political parties
+  publisher: North Carolina State Board of Elections
+  url: https://www.ncsbe.gov/registering/choosing-your-party-affiliation
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-05
+  basis: 'Public government information, quoted with a link to the page. The State terms grant permission to copy and distribute non-image information for non-commercial use, unaltered and cited to the source.'
+  licence_spdx: null
+  attribution: North Carolina State Board of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  state: NC
+  notes: 'The State Board''s list of recognised parties, under "4 Political Parties": "North Carolina recognizes four political parties: The Democratic Party, The Green Party, The Libertarian Party, The Republican Party". Read on 2026-12-05 through the fetcher: 200, Last-Modified Fri, 04 Dec 2026 13:45:42 GMT. robots.txt of www.ncsbe.gov (200): its User-agent * group has no line that matches the page. The crawl registries also read this list (2026-12-05) for the party websites it links; the daily crawl checks those sites, not the list.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
+  fetch_class: crawl
+
+- id: tx-sos-parties
+  kind: crawl_host
+  name: Texas candidate's guide to nomination and general election
+  publisher: Texas Secretary of State
+  url: https://www.sos.texas.gov/elections/candidates-guide-2026
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-05
+  basis: 'Public government information, quoted with a link to the page; the site disclaimer states no reuse restriction.'
+  licence_spdx: null
+  attribution: Texas Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  state: TX
+  notes: 'The parties with ballot access, under "How to get on the 2026 ballot": "Republican or Democratic primary" and "Libertarian or Green Party convention" ("Candidates seeking the nomination of the Libertarian Party or Green Party must file ..."). Read on 2026-12-05 through the fetcher: 200, Last-Modified Sat, 05 Dec 2026 00:26:50 GMT. robots.txt of www.sos.texas.gov (200): its User-agent * group has no line that matches the page.'
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
+  fetch_class: crawl
+
+- id: wa-sos-parties
+  kind: crawl_host
+  name: Washington major political parties
+  publisher: Washington Secretary of State
+  url: https://www.sos.wa.gov/elections/candidates/filing-resources/running-president-united-states
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-05
+  basis: 'Public government information, quoted with a link to the page. The policy page states that this is a public domain web site under the Public Disclosure Act.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  state: WA
+  notes: 'The major parties, under "Major Political Party Candidates": "In 2028, only the Republican and Democratic parties qualify as major political parties." The page names no minor party. Read on 2026-12-05 through the fetcher: 200, Last-Modified Sat, 05 Dec 2026 02:16:16 GMT. robots.txt of www.sos.wa.gov (200): its User-agent * group has no line that matches the page.'
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
+  fetch_class: crawl
+
+- id: va-elections-parties
+  kind: crawl_host
+  name: Virginia political party committees
+  publisher: Virginia Department of Elections
+  url: https://www.elections.virginia.gov/candidatepac-info/political-committees/political-party-committees/
+  terms_url: https://www.elections.virginia.gov/about-us/policies-and-guidelines/
+  terms_read_on: 2026-12-05
+  basis: 'Public government information, quoted with a link to the page; the policies page states no reuse terms.'
+  licence_spdx: null
+  attribution: Virginia Department of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  state: VA
+  notes: 'The recognised parties: "Virginia recognizes only two political parties: Democrats and Republicans. All other party organizations are required to register as Political Action Committees." Read on 2026-12-05 through the fetcher: 200, Last-Modified Tue, 10 Nov 2026 14:48:23 GMT. robots.txt of www.elections.virginia.gov (200): its one User-agent * group has no line that matches the page.'
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
+  fetch_class: crawl
 
 - id: fec-oth
   kind: dataset
@@ -3874,23 +3963,6 @@
   robots_checked_on: 2026-12-05
   ci_status: unknown
   notes: 'Read on 2026-12-05 through the fetcher; robots.txt allowed it. The host links the portal terms at https://portal.ehawaii.gov/terms-of-use.html, whose text the HTML reader could not extract on 2026-12-05; a person should read them.'
-  cadence: weekly
-  schedule:
-    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
-
-- id: nc-sbe-parties
-  kind: crawl_host
-  name: North Carolina party affiliation
-  publisher: North Carolina State Board of Elections
-  url: https://www.ncsbe.gov/registering/choosing-your-party-affiliation
-  terms_url: https://www.nc.gov/disclaimer-terms-use
-  terms_read_on: 2026-12-05
-  basis: The state election office's public list of recognised parties; only the parties' names and the websites the list links are taken.
-  licence_spdx: null
-  attribution: North Carolina State Board of Elections
-  robots_checked_on: 2026-12-05
-  ci_status: unknown
-  notes: 'Read on 2026-12-05 through the fetcher; robots.txt allowed it.'
   cadence: weekly
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'

@@ -331,25 +331,48 @@ export const PhotoRecordSchema = z.strictObject({
 });
 export type PhotoRecord = z.infer<typeof PhotoRecordSchema>;
 
-export const BPersonSchema = z.strictObject({
-  source_key: SourceKeySchema,
-  slug: SlugSchema,
-  name: text(200),
-  first_name: text(100).nullable(),
-  middle_name: text(100).nullable(),
-  last_name: text(100).nullable(),
-  suffix: text(20).nullable(),
-  party: PartySchema.nullable(),
-  photo: PhotoRecordSchema.nullable(),
-  website: SafeUrlSchema.nullable(),
-  roster_only: z.boolean(),
-  origin: z.strictObject({
-    created_by: z.literal('bundle'),
-    key: SourceKeySchema,
-    datasets: z.array(text(60)).min(1).max(10),
-  }),
-});
-export type BPerson = z.infer<typeof BPersonSchema>;
+/** The people columns whose proof `field_meta` holds (D-944). */
+const PERSON_META_KEYS: ReadonlySet<string> = new Set(['party']);
+
+export const BPersonSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    slug: SlugSchema,
+    name: text(200),
+    first_name: text(100).nullable(),
+    middle_name: text(100).nullable(),
+    last_name: text(100).nullable(),
+    suffix: text(20).nullable(),
+    party: PartySchema.nullable(),
+    photo: PhotoRecordSchema.nullable(),
+    website: SafeUrlSchema.nullable(),
+    roster_only: z.boolean(),
+    origin: z.strictObject({
+      created_by: z.literal('bundle'),
+      key: SourceKeySchema,
+      datasets: z.array(text(60)).min(1).max(10),
+    }),
+    // The proof of party only (D-944); defaulted so a row of an earlier revision still parses.
+    field_meta: FieldMetaMapSchema.refine(
+      (m) => Object.keys(m).every((key) => PERSON_META_KEYS.has(key)),
+      'person field_meta holds party only',
+    ).default({}),
+  })
+  .refine((p) => p.party !== null || p.field_meta.party === undefined, 'no proof of a null party');
+/** A person row as a writer builds it: `field_meta` may be left out (the schema defaults it), so an earlier stage's rows still type-check. */
+export type BPerson = z.input<typeof BPersonSchema>;
+
+/** One party key's display name and where it was read (B-parties, D-944): a full bundle only. */
+export const BPartySchema = z
+  .strictObject({
+    source_key: PartySchema, // equals key
+    key: PartySchema,
+    name: text(120),
+    source_url: SafeUrlSchema,
+    checked_at: IsoInstantSchema,
+  })
+  .refine((p) => p.source_key === p.key, 'source_key equals key');
+export type BParty = z.infer<typeof BPartySchema>;
 
 export const BPersonAliasSchema = z.strictObject({
   source_key: SourceKeySchema,

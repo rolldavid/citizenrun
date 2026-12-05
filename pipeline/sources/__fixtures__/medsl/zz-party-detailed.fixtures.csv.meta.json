@@ -1,0 +1,5 @@
+{
+  "url": "https://example.test/zz/medsl-precinct",
+  "fixture": true,
+  "synthetic": "Hand-written ZZ rows in the 2024 MEDSL precinct column layout with party_detailed; every name is a fixture name."
+}

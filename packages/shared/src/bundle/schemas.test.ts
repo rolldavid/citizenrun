@@ -14,6 +14,7 @@ import {
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
+  BPartySchema,
   BPersonAliasSchema,
   BPersonSchema,
   BPowerPhrasesSchema,
@@ -44,6 +45,7 @@ const SCHEMAS: Record<FileKind, z.ZodType> = {
   power_phrases: BPowerPhrasesSchema,
   search_synonyms: BSearchSynonymSchema,
   field_report_resolutions: BFieldReportResolutionSchema,
+  parties: BPartySchema,
 };
 
 const KINDS = Object.keys(SCHEMAS) as FileKind[]; // Object.keys widens to string[]
@@ -105,7 +107,7 @@ const URL_FIELDS: readonly [FileKind, readonly (string | number)[]][] = [
 
 describe('bundle row schemas', () => {
   it('accepts a valid row of every file kind', () => {
-    expect(KINDS).toHaveLength(17);
+    expect(KINDS).toHaveLength(18);
     for (const kind of KINDS) {
       const result = SCHEMAS[kind].safeParse(ROW_FIXTURES[kind]);
       expect(result.success, kind).toBe(true);
@@ -395,9 +397,57 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 7 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(7);
-    expect(LOADER_SCHEMA_REVISION).toBe(7);
+  it('the schema revision is 8 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(8);
+    expect(LOADER_SCHEMA_REVISION).toBe(8);
+  });
+
+  it('a person carries the proof of party', () => {
+    const proof = {
+      source_url: 'https://example.test/fixture-roster',
+      quote: 'Fixture Party',
+      confidence: 'high',
+      checked_at: '2026-11-16T03:00:00.000Z',
+      second_source_url: 'https://example.test/fixture-candidates',
+    };
+    const person = { ...ROW_FIXTURES.people, party: 'fixture_party', field_meta: { party: proof } };
+    const parsed = BPersonSchema.parse(person);
+    expect(parsed.field_meta.party?.second_source_url).toBe(
+      'https://example.test/fixture-candidates',
+    );
+    expect(BPersonSchema.safeParse({ ...person, field_meta: { since: proof } }).success).toBe(
+      false,
+    );
+    expect(
+      BPersonSchema.safeParse({ ...person, field_meta: { party: proof, since: proof } }).success,
+    ).toBe(false);
+    // A null party has no proof (a null column has no entry).
+    expect(BPersonSchema.safeParse({ ...person, party: null }).success).toBe(false);
+    expect(BPersonSchema.safeParse({ ...person, party: null, field_meta: {} }).success).toBe(true);
+  });
+
+  it('a person row of an earlier revision parses with no proof', () => {
+    const earlier: Record<string, unknown> = { ...ROW_FIXTURES.people };
+    delete earlier.field_meta;
+    expect(BPersonSchema.parse(earlier).field_meta).toEqual({});
+  });
+
+  it('a party row names its key with an https source', () => {
+    const row = BPartySchema.parse(ROW_FIXTURES.parties);
+    expect(row).toMatchObject({ key: 'fixture_party', name: 'Fixture Party' });
+    expect(passes('parties', rowWith('parties', ['source_key'], 'other_party'))).toBe(false);
+    expect(passes('parties', rowWith('parties', ['source_url'], 'http://example.test/x'))).toBe(
+      false,
+    );
+    expect(passes('parties', rowWith('parties', ['key'], 'Fixture Party'))).toBe(false);
+    expect(passes('parties', rowWith('parties', ['name'], 'x'.repeat(121)))).toBe(false);
+    expect(passes('parties', rowWith('parties', ['checked_at'], null))).toBe(false);
+  });
+
+  it('the parties file first appears in revision 8', () => {
+    expect(FILE_FIRST_REVISION.parties).toBe(8);
+    expect(filesOfRevision(8)).toContain('parties');
+    expect(filesOfRevision(7)).not.toContain('parties');
   });
 
   it('filesOfRevision(1) adds results, power_phrases and search_synonyms to revision 0', () => {

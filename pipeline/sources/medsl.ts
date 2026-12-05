@@ -42,6 +42,12 @@ export const MEDSL_COLUMNS = [
   'date',
   'dataverse',
 ] as const;
+/**
+ * The candidate's exact party label (D-944). Every file from MEDSL_PARTY_DETAILED_FROM on must carry
+ * it; an older file without it falls back to `party_simplified`.
+ */
+export const MEDSL_PARTY_DETAILED = 'party_detailed';
+export const MEDSL_PARTY_DETAILED_FROM = 2024;
 /** LOCAL is never used (D-322). */
 export const MEDSL_READ_DATAVERSES = ['SENATE', 'HOUSE', 'STATE'] as const;
 
@@ -53,6 +59,8 @@ export type MedslRow = {
   office: string;
   district: string;
   candidate: string;
+  /** `party_detailed` as written, spaces collapsed; null when the file has no such column. */
+  partyDetailed: string | null;
   partySimplified: string;
   writein: boolean;
   votes: number;
@@ -111,10 +119,32 @@ export class MedslFormatError extends Error {
   }
 }
 
-/** Missing columns of MEDSL_COLUMNS in a header line (empty when complete). */
-export function missingMedslColumns(header: readonly string[]): readonly string[] {
+/**
+ * Missing columns of MEDSL_COLUMNS in a header line (empty when complete); with a `year` from
+ * MEDSL_PARTY_DETAILED_FROM on, `party_detailed` is required too.
+ */
+export function missingMedslColumns(
+  header: readonly string[],
+  year: number | null = null,
+): readonly string[] {
   const names = new Set(header.map((name) => name.trim()));
-  return MEDSL_COLUMNS.filter((column) => !names.has(column));
+  const required: readonly string[] =
+    year !== null && year >= MEDSL_PARTY_DETAILED_FROM
+      ? [...MEDSL_COLUMNS, MEDSL_PARTY_DETAILED]
+      : MEDSL_COLUMNS;
+  return required.filter((column) => !names.has(column));
+}
+
+/** The header line's delimiter and column names; MedslFormatError when the line cannot be read. */
+function parseHeader(line: string): { delimiter: string; header: string[] } {
+  const headerLine = line.replace(/^\uFEFF/, '');
+  const delimiter = headerLine.includes('\t') ? '\t' : ',';
+  try {
+    const records: string[][] = parseSync(headerLine, { delimiter, relax_quotes: false });
+    return { delimiter, header: (records[0] ?? []).map((name) => name.trim()) };
+  } catch {
+    throw new MedslFormatError(1);
+  }
 }
 
 function collapse(value: string): string {
@@ -145,6 +175,7 @@ function toRow(
   state: string,
   precinctColumns: boolean,
   modeColumn: boolean,
+  detailedColumn: boolean,
 ): MedslRow | MedslSkip {
   const field = (name: string): string => record[name] ?? '';
   const statePo = field('state_po').trim().toUpperCase();
@@ -175,6 +206,7 @@ function toRow(
     office: collapse(field('office')).toUpperCase(),
     district: collapse(field('district')),
     candidate: collapse(field('candidate')),
+    partyDetailed: detailedColumn ? collapse(field(MEDSL_PARTY_DETAILED)) : null,
     partySimplified: collapse(field('party_simplified')),
     writein,
     votes,
@@ -190,32 +222,27 @@ function toRow(
 
 /**
  * Streams the rows of one state-year file, comma or tab separated (decided from the header line).
- * Throws MedslHeaderError when a column of MEDSL_COLUMNS is missing and MedslFormatError on a line
- * the parser cannot read. Every column outside MedslRow is dropped here.
+ * Throws MedslHeaderError when a column of MEDSL_COLUMNS is missing (with a `year` from
+ * MEDSL_PARTY_DETAILED_FROM on, also `party_detailed`) and MedslFormatError on a line the parser
+ * cannot read. Every column outside MedslRow is dropped here.
  */
 export async function* readMedslRows(
   lines: AsyncIterable<string>,
   state: string,
+  year: number | null = null,
 ): AsyncIterable<MedslRow | MedslSkip> {
   const iterator = lines[Symbol.asyncIterator]();
   const first = await iterator.next();
   if (first.done === true) {
-    throw new MedslHeaderError([...MEDSL_COLUMNS]);
+    throw new MedslHeaderError(missingMedslColumns([], year));
   }
-  const headerLine = first.value.replace(/^\uFEFF/, '');
-  const delimiter = headerLine.includes('\t') ? '\t' : ',';
-  let header: string[];
-  try {
-    const records: string[][] = parseSync(headerLine, { delimiter, relax_quotes: false });
-    header = (records[0] ?? []).map((name) => name.trim());
-  } catch {
-    throw new MedslFormatError(1);
-  }
-  const missing = missingMedslColumns(header);
+  const { delimiter, header } = parseHeader(first.value);
+  const missing = missingMedslColumns(header, year);
   if (missing.length > 0) {
     throw new MedslHeaderError(missing);
   }
   const names = new Set(header);
+  const detailedColumn = names.has(MEDSL_PARTY_DETAILED);
   const precinctColumns = ['county_fips', 'jurisdiction_fips', 'precinct'].every((name) =>
     names.has(name),
   );
@@ -241,7 +268,7 @@ export async function* readMedslRows(
   source.pipe(parser);
   try {
     for await (const record of parser as AsyncIterable<Record<string, string>>) {
-      yield toRow(record, state, precinctColumns, modeColumn);
+      yield toRow(record, state, precinctColumns, modeColumn, detailedColumn);
     }
   } catch (error) {
     const code = (error as Partial<CsvError> | null)?.code;
@@ -557,6 +584,29 @@ function storedLines(ctx: RunContext, key: string, name: string): () => AsyncIte
   };
 }
 
+/**
+ * A year's lines whose header is checked against that year's columns first (MedslHeaderError), so
+ * a file from MEDSL_PARTY_DETAILED_FROM on without `party_detailed` fails its year for the state.
+ */
+function yearChecked(
+  lines: () => AsyncIterable<string>,
+  year: MedslYear,
+): () => AsyncIterable<string> {
+  return async function* checked(): AsyncIterable<string> {
+    let first = true;
+    for await (const line of lines()) {
+      if (first) {
+        first = false;
+        const missing = missingMedslColumns(parseHeader(line).header, year);
+        if (missing.length > 0) {
+          throw new MedslHeaderError(missing);
+        }
+      }
+      yield line;
+    }
+  };
+}
+
 type Downloaded = { key: string } | { status: 'needs_seed' | 'failed'; detail: string };
 
 type StatusRecorder = {
@@ -712,7 +762,13 @@ async function loadDataverse(
       return { status: 'needs_seed', datasetId, detail: `not_the_file;${where}` };
     }
   }
-  return { status: 'ok', datasetId, edition, sourceUrl, lines: storedLines(ctx, key, fileName) };
+  return {
+    status: 'ok',
+    datasetId,
+    edition,
+    sourceUrl,
+    lines: yearChecked(storedLines(ctx, key, fileName), year),
+  };
 }
 
 /**

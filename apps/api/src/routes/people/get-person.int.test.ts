@@ -112,6 +112,17 @@ describe('GET /v1/people/:idOrSlug', () => {
         until: null,
         termEnd: null,
         current: true,
+        // The office's partisan is not known, so the seat keeps the person's own party (D-944).
+        partyLabel: {
+          kind: 'party',
+          key: 'democratic',
+          name: null,
+          lines: [],
+          sourceUrl: null,
+          asOf: null,
+          stale: false,
+          conflict: false,
+        },
       },
     ]);
   });

@@ -28,6 +28,7 @@ import type {
   BOffice,
   BOfficePower,
   BOfficeholder,
+  BParty,
   BPerson,
   BPersonAlias,
   BPowerPhrases,
@@ -236,6 +237,15 @@ const people: BPerson = {
   website: 'https://example.test/fixture-person',
   roster_only: true,
   origin: { created_by: 'bundle', key: PERSON_KEY, datasets: ['fixture-roster'] },
+  field_meta: {},
+};
+
+const parties: BParty = {
+  source_key: 'fixture_party',
+  key: 'fixture_party',
+  name: 'Fixture Party',
+  source_url: 'https://example.test/fixture-party-list',
+  checked_at: FIXTURE_CHECKED_AT,
 };
 
 const personAliases: BPersonAlias = {
@@ -357,7 +367,7 @@ const fieldReportResolutions: BFieldReportResolution = {
   field: 'filing_fee_cents',
 };
 
-/** One valid row per file kind of bundle schema revisions 0 and 1, and the resolutions row of revision 5. */
+/** One valid row per file kind of bundle schema revisions 0 and 1, the resolutions row of revision 5 and the parties row of revision 8. */
 export const ROW_FIXTURES = {
   jurisdictions,
   districts,
@@ -376,6 +386,7 @@ export const ROW_FIXTURES = {
   power_phrases: powerPhrases,
   search_synonyms: searchSynonyms,
   field_report_resolutions: fieldReportResolutions,
+  parties,
 };
 
 const file = (

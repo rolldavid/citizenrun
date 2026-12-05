@@ -22,8 +22,10 @@ import type { BundleInputs, StateInputs } from './inputs.ts';
 import {
   district,
   election,
+  holder,
   jurisdiction,
   office,
+  person,
   proof,
   stageMeta,
   stateInputs,
@@ -327,6 +329,63 @@ describe('coverageStats', () => {
       units_extracted: 12,
       units_queued: 30,
       budget_exhausted: true,
+    });
+  });
+
+  it('the party counters count current holders by label kind, agreement and conflict', () => {
+    const second = 'https://example.test/zz/second-source';
+    const conflict = [
+      {
+        value: 'republican',
+        source_url: second,
+        quote: null,
+        checked_at: '2026-10-01T00:00:00.000Z',
+      },
+    ];
+    const state = stateInputs({
+      known: {
+        meta: stageMeta('s02-known', 'ZZ', {
+          // A stage count of the same name gives way to the bundle's own.
+          checks: [{ name: 'party', passed: true, detail: 'party_known=99' }],
+        }),
+        offices: [
+          office('zz-partisan', { partisan: true }),
+          office('zz-unknown-partisan', { partisan: null }),
+          office('zz-nonpartisan', { partisan: false }),
+        ],
+        people: [
+          person('openstates:zz-1', {
+            party: 'democratic',
+            field_meta: { party: proof({ confidence: 'high', second_source_url: second }) },
+          }),
+          person('openstates:zz-2', {
+            party: 'independent',
+            field_meta: { party: proof({ conflict }) },
+          }),
+          person('openstates:zz-3'),
+          person('openstates:zz-4', { party: 'republican', field_meta: { party: proof() } }),
+          person('openstates:zz-5', { party: 'green', field_meta: { party: proof() } }),
+        ],
+        officeholders: [
+          holder('zz-partisan', 'openstates:zz-1'),
+          holder('zz-unknown-partisan', 'openstates:zz-2'),
+          holder('zz-partisan', 'openstates:zz-3'),
+          // The person's own party does not count in a nonpartisan office's context.
+          holder('zz-nonpartisan', 'openstates:zz-4'),
+          // A former holder is not counted.
+          holder('zz-partisan', 'openstates:zz-5', { until: '2025-01-01' }),
+        ],
+      },
+    });
+    const reported = coverageStats(input(bundleInputs([state]))).states['ZZ']?.reported ?? {};
+    expect(
+      Object.fromEntries(Object.entries(reported).filter(([name]) => name.startsWith('party_'))),
+    ).toEqual({
+      party_known: 2,
+      party_nonpartisan_office: 1,
+      party_two_sources: 1,
+      party_conflict: 1,
+      party_unknown: 1,
     });
   });
 

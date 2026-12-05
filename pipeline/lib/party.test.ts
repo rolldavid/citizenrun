@@ -1,8 +1,10 @@
 import { PartySchema } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { FEC_PARTY_CODES } from '../filings/adapters/fec/status-map.ts';
 import { loadParties } from './data-files.ts';
 import type { PartiesFile } from './data-files.ts';
-import { normaliseParty } from './party.ts';
+import { PARTY_LABEL_RANK, normaliseParty, partyName } from './party.ts';
+import type { PrintedPartyLabel } from './party.ts';
 
 let parties: PartiesFile;
 
@@ -20,6 +22,7 @@ describe('normaliseParty', () => {
     ['', null],
     ['  GOP ', 'republican'],
     ['Working Families', 'working_families'],
+    ['Working Families Party', 'working_families'],
     ['1st Choice', 'st_choice'],
     ['Green   Party', 'green'],
     ['   ', null],
@@ -41,5 +44,111 @@ describe('normaliseParty', () => {
   it('never maps a label to a party it does not name', () => {
     expect(normaliseParty('Democratic Socialists', parties)).toBe('democratic_socialists');
     expect(normaliseParty('Independent American', parties)).toBe('independent_american');
+  });
+
+  it.each([
+    ['DFL', 'democratic_farmer_labor'],
+    ['CON', 'constitution'],
+    ['WTP', 'we_the_people'],
+    ['UN', 'independent'],
+    ['NOP', 'independent'],
+    ['UNK', null],
+    ['NNE', null],
+    ['OTH', null],
+    ['W', null],
+    ['NPA', null],
+  ])('reads the FEC party code %j as %j', (code, expected) => {
+    expect(normaliseParty(code, parties)).toBe(expected);
+  });
+
+  it('reads every FEC party code as the FEC adapter does, but NPP and D/C', () => {
+    const differ = Object.entries(FEC_PARTY_CODES)
+      .filter(([code, key]) => normaliseParty(code, parties) !== key)
+      .map(([code]) => code);
+    // NPP is California's "no party preference" in the register; D/C is not a label it can hold.
+    expect(differ.sort()).toEqual(['D/C', 'NPP']);
+  });
+});
+
+describe('partyName', () => {
+  const printed = (
+    key: string,
+    label: string,
+    rank: number,
+    source_url: string | null = `https://example.org/${String(rank)}`,
+  ): PrintedPartyLabel => ({ key, label, rank, source_url });
+
+  it("returns the register's official name and its source", () => {
+    expect(
+      partyName('democratic', parties, [printed('democratic', 'DEM', PARTY_LABEL_RANK.filings)]),
+    ).toEqual({
+      name: 'Democratic Party',
+      source_url: 'https://www.fec.gov/campaign-finance-data/party-code-descriptions/',
+    });
+  });
+
+  it('with no register entry, the filings label beats a results label', () => {
+    expect(Object.hasOwn(parties.names, 'working_families')).toBe(false);
+    const labels = [
+      printed('working_families', 'WORKING FAMILIES', PARTY_LABEL_RANK.results),
+      printed('working_families', 'Working Families Party', PARTY_LABEL_RANK.filings),
+      printed('working_families', 'Working Families', PARTY_LABEL_RANK.datasets),
+    ];
+    expect(partyName('working_families', parties, labels)).toEqual({
+      name: 'Working Families Party',
+      source_url: 'https://example.org/0',
+    });
+    expect(partyName('working_families', parties, [...labels].reverse())).toEqual({
+      name: 'Working Families Party',
+      source_url: 'https://example.org/0',
+    });
+  });
+
+  it('a results label beats a dataset label', () => {
+    expect(
+      partyName('justice_for_all', parties, [
+        printed('justice_for_all', 'Justice for All', PARTY_LABEL_RANK.datasets),
+        printed('justice_for_all', 'JUSTICE FOR ALL', PARTY_LABEL_RANK.results),
+      ]),
+    ).toEqual({ name: 'JUSTICE FOR ALL', source_url: 'https://example.org/1' });
+  });
+
+  it('on a tie of rank the choice does not depend on the order of the labels', () => {
+    const a = printed('forward', 'Forward', PARTY_LABEL_RANK.filings, 'https://example.org/b');
+    const b = printed(
+      'forward',
+      'Forward Party',
+      PARTY_LABEL_RANK.filings,
+      'https://example.org/a',
+    );
+    const c = printed('forward', 'Forward', PARTY_LABEL_RANK.filings, null);
+    expect(partyName('forward', parties, [a, b, c])).toEqual(
+      partyName('forward', parties, [c, b, a]),
+    );
+    expect(partyName('forward', parties, [b, c, a])).toEqual({
+      name: 'Forward',
+      source_url: 'https://example.org/b',
+    });
+  });
+
+  it("ignores another key's labels and blank labels", () => {
+    expect(
+      partyName('forward', parties, [
+        printed('reform', 'Reform', PARTY_LABEL_RANK.filings),
+        printed('forward', '  ', PARTY_LABEL_RANK.filings),
+      ]),
+    ).toBeNull();
+  });
+
+  it('with neither a register entry nor a printed label, null', () => {
+    expect(partyName('working_families', parties, [])).toBeNull();
+  });
+
+  it('never names independent', () => {
+    expect(Object.hasOwn(parties.names, 'independent')).toBe(false);
+  });
+
+  it('a name read from a prototype key is not a register entry', () => {
+    expect(partyName('constructor', parties, [])).toBeNull();
   });
 });

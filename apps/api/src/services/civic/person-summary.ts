@@ -1,5 +1,6 @@
 import type { Db, Tx } from '@citizenrun/db';
-import type { PersonSummary } from '@citizenrun/shared';
+import { fieldFamily, toFieldMeta, toPartyLabel } from '@citizenrun/shared';
+import type { FieldMeta, PartyLabel, PartyProof, PersonSummary } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { toPersonPhoto } from '../../lib/media.ts';
 import type { CivicReadContext } from './loaders.ts';
@@ -12,6 +13,10 @@ type PersonDbRow = {
   slug: string;
   name: string;
   party: string | null;
+  /** people.field_meta.party as stored: the proof of party (D-944). */
+  partyMeta: unknown;
+  /** parties.name of party; null when no row names the key. */
+  partyName: string | null;
   photoKey: string | null;
   photoWidth: number | null;
   photoHeight: number | null;
@@ -29,15 +34,18 @@ type Walk =
   | { kind: 'unresolvable' };
 
 async function readPeople(db: Db | Tx, ids: readonly string[]): Promise<PersonDbRow[]> {
-  // index: people_pkey
+  // index: people_pkey, parties_pkey
   return db.execute<PersonDbRow>(
-    sql`select id, slug, name, party,
-               photo_key as "photoKey", photo_width as "photoWidth", photo_height as "photoHeight",
-               photo_credit as "photoCredit", claimed_by as "claimedBy", roster_only as "rosterOnly",
-               to_char(retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
-               merged_into as "mergedInto"
-        from people
-        where id = any(${sql.param(ids)}::uuid[])`,
+    sql`select p.id, p.slug, p.name, p.party,
+               p.field_meta -> 'party' as "partyMeta", pa.name as "partyName",
+               p.photo_key as "photoKey", p.photo_width as "photoWidth",
+               p.photo_height as "photoHeight", p.photo_credit as "photoCredit",
+               p.claimed_by as "claimedBy", p.roster_only as "rosterOnly",
+               to_char(p.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
+               p.merged_into as "mergedInto"
+        from people p
+        left join parties pa on pa.key = p.party
+        where p.id = any(${sql.param(ids)}::uuid[])`,
     'objects',
   );
 }
@@ -126,6 +134,7 @@ export async function personSummaryRows(
       slug: row.slug,
       name: row.name,
       party: row.party,
+      partyLabel: ownPartyLabel(row, input.now, input.ctx),
       photo: await toPersonPhoto(row, input.ctx.media, input.now),
       photoCredit: row.photoCredit,
       claimed: row.claimedBy !== null,
@@ -139,6 +148,38 @@ export async function personSummaryRows(
     });
   }
   return result;
+}
+
+/** A proof with no source: a key no field_meta entry proves. */
+export const NO_PARTY_PROOF: PartyProof = { sourceUrl: null, checkedAt: null, conflict: false };
+
+/** The PartyProof of a parsed field_meta entry: its source and check time, and whether another source disagrees. */
+export function partyProofOf(meta: FieldMeta | null): PartyProof {
+  if (meta === null) {
+    return NO_PARTY_PROOF;
+  }
+  return { sourceUrl: meta.sourceUrl, checkedAt: meta.checkedAt, conflict: meta.conflict !== null };
+}
+
+/** The person's own PartyLabel (L-party-label without an office, so never `nonpartisan`). */
+function ownPartyLabel(row: PersonDbRow, now: Date, ctx: CivicReadContext): PartyLabel {
+  let meta: FieldMeta | null = null;
+  if (row.party !== null && row.partyMeta !== null && row.partyMeta !== undefined) {
+    meta = toFieldMeta(row.partyMeta, { family: fieldFamily('people', 'party'), now });
+    if (meta === null) {
+      ctx.log.warn('civic.field_meta_invalid', { column: 'party' });
+    }
+  }
+  return toPartyLabel({
+    partyKey: row.party,
+    officePartisan: undefined,
+    names:
+      row.party === null || row.partyName === null
+        ? new Map<string, string>()
+        : new Map([[row.party, row.partyName]]),
+    proof: partyProofOf(meta),
+    now,
+  });
 }
 
 // The viewer's follows of these people and of the users who claimed them, as `<type>:<id>`.

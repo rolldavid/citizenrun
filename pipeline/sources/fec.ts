@@ -1,6 +1,7 @@
 // The FEC all-candidates summary files, one per two-year cycle (PIPE-results-money, D-324): ending
-// cash and its coverage date per candidate. The bulk file needs no key. Only the columns named
-// below are kept; the candidate's name and every other column are dropped as each line is parsed.
+// cash and its coverage date per candidate, and the candidate's party code (D-944). The bulk file
+// needs no key. Only the columns named below are kept; the candidate's name and every other column
+// are dropped as each line is parsed.
 import { parse } from 'csv-parse/sync';
 import type { RunContext } from '../lib/runner.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
@@ -16,6 +17,8 @@ export const WEBALL_FIELDS = 30;
 export type WeballRow = {
   candId: string;
   ici: string;
+  /** CAND_PTY_AFFILIATION, the three-letter party code as printed (`DEM`, `UNK`); null when blank. */
+  party: string | null;
   cohCopText: string;
   cohCopCents: number | null;
   officeState: string;
@@ -109,12 +112,16 @@ export class FecIdsHeaderError extends Error {
 // 0-based positions of the 1-based columns of the description.
 const CAND_ID = 0;
 const CAND_ICI = 2;
+const CAND_PTY_AFFILIATION = 4;
 const COH_COP = 10;
 const CAND_OFFICE_ST = 18;
 const CAND_OFFICE_DISTRICT = 19;
 const CVG_END_DT = 27;
 
-/** Column 1 CAND_ID, 3 CAND_ICI, 11 COH_COP, 19 CAND_OFFICE_ST, 20 CAND_OFFICE_DISTRICT, 28 CVG_END_DT (1-based). */
+/**
+ * Column 1 CAND_ID, 3 CAND_ICI, 5 CAND_PTY_AFFILIATION (D-944), 11 COH_COP, 19 CAND_OFFICE_ST,
+ * 20 CAND_OFFICE_DISTRICT, 28 CVG_END_DT (1-based).
+ */
 export function parseWeballLine(line: string, lineNumber: number, cycle: number): WeballRow {
   const fields = line.split('|');
   if (fields.length !== WEBALL_FIELDS) {
@@ -126,6 +133,7 @@ export function parseWeballLine(line: string, lineNumber: number, cycle: number)
   return {
     candId: at(CAND_ID),
     ici: at(CAND_ICI),
+    party: at(CAND_PTY_AFFILIATION) === '' ? null : at(CAND_PTY_AFFILIATION),
     cohCopText,
     cohCopCents: dollarsToCents(cohCopText),
     officeState: at(CAND_OFFICE_ST),

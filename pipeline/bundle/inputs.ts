@@ -16,6 +16,7 @@ import {
   BResultSchema,
   BZipCentroidSchema,
   Hex64Schema,
+  PartySchema,
 } from '@citizenrun/shared';
 import type {
   BDistrict,
@@ -39,11 +40,22 @@ import { ledgerMonth, readStopped } from '../extract/ledger.ts';
 import { NoticeRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
-import { loadBoundarySources, loadPowerPhrases, loadSearchSynonyms } from '../lib/data-files.ts';
-import type { BoundarySource, PowerPhrasesRow, SearchSynonymRow } from '../lib/data-files.ts';
+import {
+  loadBoundarySources,
+  loadParties,
+  loadPowerPhrases,
+  loadSearchSynonyms,
+} from '../lib/data-files.ts';
+import type {
+  BoundarySource,
+  PartiesFile,
+  PowerPhrasesRow,
+  SearchSynonymRow,
+} from '../lib/data-files.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { HostRegistry, readQueue } from '../lib/fetch/hosts.ts';
+import type { PrintedPartyLabel } from '../lib/party.ts';
 import { readStageMeta, verifyStageOutput } from '../lib/runner.ts';
 import type { RunContext, StageId, StageMeta } from '../lib/runner.ts';
 import { LISTING_DATASET, PARSED_LISTING_FILE, readParsedListing } from '../sources/census-gus.ts';
@@ -71,6 +83,17 @@ export const AssetRowSchema = z.strictObject({
   content_type: z.literal('image/jpeg'),
 });
 export type AssetRow = z.infer<typeof AssetRowSchema>;
+
+/** Stage 9's stage-internal file of the party labels its sources printed (PIPE-people-photos, D-944). */
+export const PARTY_LABELS_FILE = 'party_labels';
+
+/** One row of stage 9's `party_labels` file: a printed label, the key it normalises to, where it was read and its rank. */
+export const PartyLabelRowSchema = z.strictObject({
+  key: PartySchema,
+  label: z.string().min(1).max(500),
+  source_url: z.string().min(1).max(2048).nullable(),
+  rank: z.int().min(0).max(100),
+});
 
 export type StageFailure = NonNullable<Awaited<ReturnType<typeof newestFailure>>>;
 
@@ -140,6 +163,8 @@ export type StateInputs = {
     readonly person_aliases: readonly BPersonAlias[];
     readonly officeholders: readonly BOfficeholder[];
     readonly assets: readonly AssetRow[];
+    /** The party labels the people's sources printed; absent or empty without the file. */
+    readonly party_labels?: readonly PrintedPartyLabel[];
   };
   /** Hosts marked `blocked_from_ci` whose queue names the state, and challenged quote hosts. */
   readonly blockedHosts: readonly string[];
@@ -181,6 +206,8 @@ export type BundleInputs = {
   /** data/power-phrases.yaml and data/search-synonyms.yaml, the national lists of revision 1. */
   readonly powerPhrases?: readonly PowerPhrasesRow[];
   readonly searchSynonyms?: readonly SearchSynonymRow[];
+  /** data/parties.yaml: the official party names and the aliases (B-parties, D-944). */
+  readonly parties?: PartiesFile;
 };
 
 const EXTRACTION_CHECK = 'extraction';
@@ -365,6 +392,7 @@ async function readState(
       person_aliases: await people.rows('person_aliases', BPersonAliasSchema),
       officeholders: await people.rows('officeholders', BOfficeholderSchema),
       assets: await people.rows('assets', AssetRowSchema),
+      party_labels: await people.rows(PARTY_LABELS_FILE, PartyLabelRowSchema),
     },
     blockedHosts: [...hosts].sort(byteOrder),
     extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),
@@ -420,5 +448,6 @@ export async function readInputs(
     aiStopped: (await readStopped(ctx.bucket, ledgerMonth(ctx.now))) !== null,
     powerPhrases: await loadPowerPhrases(),
     searchSynonyms: await loadSearchSynonyms(),
+    parties: await loadParties(),
   };
 }

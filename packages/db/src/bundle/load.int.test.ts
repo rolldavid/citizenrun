@@ -1655,3 +1655,217 @@ describe('loadBundle with term ends and retention', () => {
     expect(row?.n).toBe(20);
   });
 });
+
+describe('loadBundle with party proof and parties', () => {
+  const ROSTER_PROOF = {
+    source_url: 'https://example.test/fixture-roster',
+    quote: 'Fixture Party',
+    confidence: 'high',
+    checked_at: '2027-01-15T05:00:00.000Z',
+    second_source_url: 'https://example.test/fixture-candidates',
+  };
+  const NEWER_PROOF = {
+    source_url: 'https://example.test/fixture-filings',
+    quote: 'Fixture Other Party',
+    confidence: 'medium',
+    checked_at: '2027-01-16T05:00:00.000Z',
+    conflict: [
+      {
+        value: 'fixture_party',
+        source_url: 'https://example.test/fixture-roster',
+        quote: 'Fixture Party',
+        checked_at: '2027-01-15T05:00:00.000Z',
+      },
+    ],
+  };
+  const FIXTURE_PARTY = {
+    source_key: 'fixture_party',
+    key: 'fixture_party',
+    name: 'Fixture Party',
+    source_url: 'https://example.test/fixture-party-list',
+    checked_at: '2027-01-15T05:00:00.000Z',
+  };
+  const OTHER_PARTY = {
+    source_key: 'fixture_other',
+    key: 'fixture_other',
+    name: 'Fixture Other Party',
+    source_url: 'https://example.test/fixture-party-list',
+    checked_at: '2027-01-15T05:00:00.000Z',
+  };
+
+  /** The ZZ bundle with every person in `party` with `proof`, and the parties rows given. */
+  function partyBundle(
+    party: string,
+    proof: Record<string, unknown>,
+    parties: Record<string, unknown>[],
+  ): FixtureRows {
+    const files = zzBundle({ today: TODAY });
+    for (const person of rowsOf(files, 'people')) {
+      person.party = party;
+      person.field_meta = { party: proof };
+    }
+    files.parties = parties;
+    return files;
+  }
+
+  type PartyRow = { key: string; name: string; source_url: string | null; checked_at: string };
+
+  async function partyRows(): Promise<PartyRow[]> {
+    return query<PartyRow>(
+      sql`select key, name, source_url, ${iso('checked_at')} as checked_at from parties order by key`,
+    );
+  }
+
+  async function personBySlug(slug: string): Promise<{ party: string; field_meta: unknown }> {
+    return only(
+      await query<{ party: string; field_meta: unknown }>(
+        sql`select party, field_meta from people where slug = ${slug}`,
+      ),
+    );
+  }
+
+  it('a bundle with parties and people proofs loads', async () => {
+    const db = getTestDb();
+    const files = partyBundle('fixture_party', ROSTER_PROOF, [FIXTURE_PARTY, OTHER_PARTY]);
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+    const people = await query<{ party: string; field_meta: unknown }>(
+      sql`select party, field_meta from people`,
+    );
+    expect(people).toHaveLength(20);
+    for (const person of people) {
+      expect(person).toEqual({ party: 'fixture_party', field_meta: { party: ROSTER_PROOF } });
+    }
+    expect(await partyRows()).toEqual([
+      {
+        key: 'fixture_other',
+        name: 'Fixture Other Party',
+        source_url: 'https://example.test/fixture-party-list',
+        checked_at: '2027-01-15T05:00:00.000Z',
+      },
+      {
+        key: 'fixture_party',
+        name: 'Fixture Party',
+        source_url: 'https://example.test/fixture-party-list',
+        checked_at: '2027-01-15T05:00:00.000Z',
+      },
+    ]);
+    expect(result.stats.counts.parties).toEqual({ rows: 2, inserted: 2, updated: 0, retired: 0 });
+
+    // The same rows again write nothing.
+    const again = await loadFixture(db, input(1, files), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+    expect(again.result.stats.counts.parties).toEqual({
+      rows: 2,
+      inserted: 0,
+      updated: 0,
+      retired: 0,
+    });
+  });
+
+  it('a second bundle without one party keeps it', async () => {
+    const db = getTestDb();
+    await loadFixture(
+      db,
+      input(0, partyBundle('fixture_party', ROSTER_PROOF, [FIXTURE_PARTY, OTHER_PARTY])),
+      { now: NOW },
+    );
+    const renamed = {
+      ...FIXTURE_PARTY,
+      name: 'Fixture Party of ZZ',
+      checked_at: '2027-01-16T05:00:00.000Z',
+    };
+    const second = await loadFixture(
+      db,
+      input(1, partyBundle('fixture_party', ROSTER_PROOF, [renamed])),
+      { now: LATER },
+    );
+    expect(second.result.status).toBe('loaded');
+    expect(second.result.stats.counts.parties).toEqual({
+      rows: 1,
+      inserted: 0,
+      updated: 1,
+      retired: 0,
+    });
+    expect((await partyRows()).map((row) => [row.key, row.name, row.checked_at])).toEqual([
+      ['fixture_other', 'Fixture Other Party', '2027-01-15T05:00:00.000Z'],
+      ['fixture_party', 'Fixture Party of ZZ', '2027-01-16T05:00:00.000Z'],
+    ]);
+    // No bundle change names a party, so a revert never removes a name.
+    expect(
+      (await changesOf(second.bundleId)).filter((change) => change.table_name === 'parties'),
+    ).toEqual([]);
+
+    // A bundle with no parties file leaves the table untouched.
+    const third = await loadFixture(db, input(2, zzBundle({ today: TODAY })), { now: THIRD });
+    expect(third.result.status).toBe('loaded');
+    expect(third.result.stats.counts.parties).toBeUndefined();
+    expect(await partyRows()).toHaveLength(2);
+  });
+
+  it('an overridden party keeps its proof', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, partyBundle('fixture_party', ROSTER_PROOF, [FIXTURE_PARTY])), {
+      now: NOW,
+    });
+    const admin = newId();
+    const at = NOW.toISOString();
+    const adminProof = { ...ROSTER_PROOF, source_url: 'https://example.test/fixture-admin-check' };
+    await db.execute(
+      sql`update people set party = 'fixture_admin',
+            field_meta = jsonb_build_object('party', ${JSON.stringify(adminProof)}::jsonb),
+            overrides = jsonb_build_object('party', jsonb_build_object('value', 'fixture_admin',
+              'suppressed', false, 'by', ${admin}::text, 'role', 'admin', 'at', ${at}::text))
+          where slug = 'fixture-holder-001'`,
+    );
+
+    const second = await loadFixture(
+      db,
+      input(1, partyBundle('fixture_other', NEWER_PROOF, [OTHER_PARTY])),
+      { now: LATER },
+    );
+    expect(second.result.status).toBe('loaded');
+    expect(await personBySlug('fixture-holder-001')).toEqual({
+      party: 'fixture_admin',
+      field_meta: { party: adminProof },
+    });
+    expect(await personBySlug('fixture-holder-002')).toEqual({
+      party: 'fixture_other',
+      field_meta: { party: NEWER_PROOF },
+    });
+    const updates = (await changesOf(second.bundleId)).filter(
+      (change) => change.table_name === 'people',
+    );
+    expect(updates).toHaveLength(19);
+    expect(updates[0]?.before).toMatchObject({
+      party: 'fixture_party',
+      field_meta: { party: ROSTER_PROOF },
+    });
+
+    // A revert puts the earlier proof back and leaves the overridden person as the admin set it.
+    await revertBundle(db, second.bundleId, THIRD);
+    expect(await personBySlug('fixture-holder-002')).toEqual({
+      party: 'fixture_party',
+      field_meta: { party: ROSTER_PROOF },
+    });
+    expect(await personBySlug('fixture-holder-001')).toEqual({
+      party: 'fixture_admin',
+      field_meta: { party: adminProof },
+    });
+  });
+
+  it('a person of an earlier revision loads with empty proof', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    for (const person of rowsOf(files, 'people')) {
+      expect('field_meta' in person).toBe(false);
+    }
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+    const [row] = await query<{ n: number }>(
+      sql`select count(*)::int as n from people where field_meta = '{}'::jsonb`,
+    );
+    expect(row?.n).toBe(20);
+  });
+});

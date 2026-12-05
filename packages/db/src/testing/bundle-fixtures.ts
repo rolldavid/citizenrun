@@ -662,6 +662,7 @@ export function zzBundle(
     power_phrases: [],
     search_synonyms: [],
     forms: [],
+    parties: [],
   };
   if (options.cd === true) {
     rows.districts.push(
@@ -771,10 +772,18 @@ export function zzBundle(
       expands_to: [...expands_to],
     }));
   }
-  const { results, power_phrases: powerPhrases, search_synonyms: synonyms, forms, ...r0 } = rows;
+  const {
+    results,
+    power_phrases: powerPhrases,
+    search_synonyms: synonyms,
+    forms,
+    parties,
+    ...r0
+  } = rows;
   return {
     ...r0,
     ...(forms.length === 0 ? {} : { forms }),
+    ...(parties.length === 0 ? {} : { parties }),
     ...(options.results === undefined ? {} : { results }),
     ...(options.powerPhrases === true ? { power_phrases: powerPhrases } : {}),
     ...(options.searchSynonyms === true ? { search_synonyms: synonyms } : {}),

@@ -23,7 +23,8 @@ import { elections, offices } from './civic.ts';
 
 /**
  * A candidate or officeholder found in public records (T-people). `name_key` is computed by the
- * database (D-291); a claimed profile's owner column is cleared by its foreign key.
+ * database (D-291); a claimed profile's owner column is cleared by its foreign key. `field_meta`
+ * holds the proof of `party` (D-944).
  */
 export const people = pgTable(
   'people',
@@ -51,6 +52,7 @@ export const people = pgTable(
     pendingLinks: jsonb('pending_links').$type<Record<string, unknown>>(),
     claimedBy: uuid('claimed_by'),
     origin: jsonb('origin').$type<Record<string, unknown>>(),
+    fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
     rosterOnly: boolean('roster_only').notNull().default(false),
     overrides: jsonb('overrides').$type<Record<string, unknown>>().notNull().default({}),
     mergedInto: uuid('merged_into'),
