@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { storedZip } from '../lib/zip.fixtures.ts';
@@ -20,6 +21,7 @@ import {
 } from './fec.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
+const FEC_FIXTURES = join(import.meta.dirname, '__fixtures__', 'fec');
 
 async function sample(name: string): Promise<string> {
   const { bytes } = await readSavedSample(join(FIXTURES, name));
@@ -33,6 +35,7 @@ describe('the FEC all-candidates file', () => {
       {
         candId: 'H2NC02287',
         ici: 'I',
+        party: 'DEM',
         cohCopText: '825817.73',
         cohCopCents: 82581773,
         officeState: 'NC',
@@ -44,6 +47,7 @@ describe('the FEC all-candidates file', () => {
       {
         candId: 'H2NC02238',
         ici: 'C',
+        party: 'DEM',
         cohCopText: '4894.23',
         cohCopCents: 489423,
         officeState: 'NC',
@@ -55,6 +59,7 @@ describe('the FEC all-candidates file', () => {
       {
         candId: 'H0NC03248',
         ici: 'O',
+        party: 'DEM',
         cohCopText: '0',
         cohCopCents: 0,
         officeState: 'NC',
@@ -69,6 +74,28 @@ describe('the FEC all-candidates file', () => {
     const name = (line ?? '').split('|')[1] ?? '';
     expect(name.length).toBeGreaterThan(0);
     expect(JSON.stringify(rows)).not.toContain(name);
+  });
+
+  it('CAND_PTY_AFFILIATION is column 5 of the description and is read as printed', async () => {
+    expect(WEBALL_COLUMNS[4]).toBe('CAND_PTY_AFFILIATION');
+    const [line] = (await sample('weball26-excerpt.txt')).split('\n');
+    expect(parseWeballLine(line ?? '', 1, 2026).party).toBe('DEM');
+  });
+
+  it('a blank party field gives null and other codes are kept as printed', async () => {
+    const text = await readFile(join(FEC_FIXTURES, 'weball-zz.fixtures.txt'), 'utf8');
+    const rows = parseWeballText(text, 2026);
+    expect(rows.map((row) => [row.candId, row.party])).toEqual([
+      ['H0ZZ01001', 'DEM'],
+      ['H0ZZ02002', null],
+      ['S0ZZ00003', 'LIB'],
+      ['H0ZZ03004', 'UNK'],
+    ]);
+    // The name column is never kept.
+    expect(JSON.stringify(rows)).not.toContain('FIXTURE');
+    const padded = (text.split('\n')[0] ?? '').replace('|DEM|', '| DEM |');
+    expect(parseWeballLine(padded, 1, 2026).party).toBe('DEM');
+    expect(parseWeballLine(padded.replace('| DEM |', '|  |'), 1, 2026).party).toBeNull();
   });
 
   it('a 29-field line fails the file', async () => {

@@ -46,6 +46,7 @@ function row(over: Partial<WeballRow>): WeballRow {
   return {
     candId: INCUMBENT,
     ici: 'I',
+    party: 'DEM',
     cohCopText: '100.00',
     cohCopCents: 10000,
     officeState: 'NC',
