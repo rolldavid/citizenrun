@@ -8,10 +8,14 @@ import {
   CRAWL_DAILY_HOST_BUDGET,
   CRAWL_START_MINUTE,
   CRAWL_WINDOW_END_MINUTE,
+  DISCOVERY_DAY_REQUESTS,
   MAX_PARALLEL_CAP,
+  NON_SITE_SHARE,
   PLAN_JOB_MINUTES,
   SCHEDULED_JOBS,
+  RAW_BODY_BYTES,
   SHARD_BUDGET_MINUTES,
+  TEXT_BYTES,
   chooseSchedule,
   daysToCover,
   lptMakespan,
@@ -68,8 +72,21 @@ describe('sizeCrawl', () => {
     const report = sizeCrawl(input(thousandSites()));
     expect(report.inputs.sites).toBe(1000);
     expect(report.inputs.hosts).toBe(900);
-    expect(report.requests.per_day).toBe(Math.ceil(1000 * (12 + 30 / 7) + 900));
-    expect(report.requests.per_day).toBe(17186);
+    // Each site's discovery day, a week apart, costs the measured walk of 25 requests.
+    expect(report.requests.per_day).toBe(Math.ceil(1000 * (12 + DISCOVERY_DAY_REQUESTS / 7) + 900));
+    expect(report.requests.per_day).toBe(16472);
+  });
+
+  it('measured bytes size the bucket growth', () => {
+    const report = sizeCrawl({
+      ...input(thousandSites()),
+      watchedPagesPerSite: 2,
+      measuredBytes: { raw: RAW_BODY_BYTES, text: TEXT_BYTES },
+    });
+    // 2,000 watched pages a day at k = 1, 5% changed: 100 changed pages.
+    expect(report.bucket.changed_pages_per_day).toBe(100);
+    expect(report.bucket.raw_bytes_per_day).toBe(Math.round(100 * NON_SITE_SHARE * RAW_BODY_BYTES));
+    expect(report.bucket.text_bytes_per_day).toBe(100 * TEXT_BYTES);
   });
 
   it('a host over the budget', () => {
