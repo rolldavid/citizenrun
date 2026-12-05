@@ -15,6 +15,7 @@ import {
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
+  BPartySchema,
   BPersonAliasSchema,
   BPersonSchema,
   BPowerPhrasesSchema,
@@ -58,7 +59,14 @@ import { s11Lean } from '../stages/s11-lean.ts';
 import { loadReferenceIds } from '../stages/shared/reference.ts';
 import { rulesFixtureInfo } from '../stages/shared/rules-fixtures.ts';
 import { defaultTemplatesDir, listTemplateFiles } from '../templates/load.ts';
-import { FULL_FILES, assemble, combineRows } from './assemble.ts';
+import {
+  FULL_FILES,
+  assemble,
+  combineRows,
+  partyKeys,
+  partyRows,
+  statePartyLabels,
+} from './assemble.ts';
 import type { AssembledRows, FullFileName } from './assemble.ts';
 import { renderBundleAttribution, usedHosts, usedRegisterDatasets } from './attribution.ts';
 import {
@@ -154,6 +162,10 @@ const FILE_SCHEMAS: Readonly<Record<FullFileName, z.ZodType>> = {
 };
 
 const RESULTS_WITHOUT_OFFICE = 'results_without_office';
+/** The writer's count of the party keys a state's rows name that have no sourced name (B-parties). */
+const PARTY_NAME_MISSING = 'party_name_missing';
+/** A register with no entry: the parties file is then built from the printed labels alone. */
+const NO_PARTIES = { aliases: {}, nonpartisan: [], names: {} } as const;
 
 /**
  * A state's results kept for this bundle (PIPE-bundle-writer): only those whose office is
@@ -520,6 +532,31 @@ export async function runBundle(
   // The files this writer's revision declares.
   const fullFiles = FULL_FILES.filter((name) => FILE_FIRST_REVISION[name] <= deps.writerRevision);
 
+  // From revision 8, one parties row per key the people, results and filings name (B-parties);
+  // each state counts the keys of its rows left out for want of a sourced name.
+  const withParties = opts.kind === 'full' && FILE_FIRST_REVISION.parties <= deps.writerRevision;
+  const parties = withParties
+    ? partyRows(
+        partyKeys(rows, filingRows),
+        inputs.parties ?? NO_PARTIES,
+        inputs.states.flatMap((state) => statePartyLabels(state, inputs.parties ?? NO_PARTIES)),
+      )
+    : { parties: [], missing: [] };
+  if (withParties) {
+    const missing = new Set(parties.missing);
+    for (const state of states) {
+      const keys = partyKeys(
+        state.rows,
+        filingRows.filter((row) => row.state === state.state),
+      );
+      state.counts[PARTY_NAME_MISSING] = [...keys].filter((key) => missing.has(key)).length;
+    }
+    ctx.log.info('bundle.party_names', {
+      named: parties.parties.length,
+      missing: parties.missing.length,
+    });
+  }
+
   // 5. Personal data, integrity and stage 1's checks.
   const geometryIndex = new Map<string, BGeometry>();
   for (const list of assembled.geometry.values()) {
@@ -681,6 +718,21 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows['field_report_resolutions'] = encoded.rows;
+    }
+    // From revision 8, the party names (B-parties), after the resolutions.
+    if (withParties) {
+      const encoded = encodeFile(parties.parties, BPartySchema, 'parties');
+      const path = 'parties.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name: 'parties',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['parties'] = encoded.rows;
     }
     const rules = new Map<
       string,

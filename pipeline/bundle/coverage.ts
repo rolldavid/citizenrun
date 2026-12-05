@@ -454,6 +454,46 @@ function reportChecks(
   }
 }
 
+/** The party counters of PIPE-coverage-stats (D-944), each written to `reported` under its own name. */
+export const PARTY_COUNTERS = [
+  'party_known',
+  'party_nonpartisan_office',
+  'party_two_sources',
+  'party_conflict',
+  'party_unknown',
+] as const;
+type PartyCounter = (typeof PARTY_COUNTERS)[number];
+
+/**
+ * The party counters over a state's current holders (`until` null), one count per holder row: a
+ * holder of an office whose `partisan` is false counts `party_nonpartisan_office`; any other holder
+ * counts `party_known` when the person's party is set and `party_unknown` otherwise. Every holder
+ * whose person's party proof names a second source counts `party_two_sources`, and one whose proof
+ * keeps another source's value counts `party_conflict`.
+ */
+export function partyCounts(
+  rows: Pick<AssembledRows, 'offices' | 'people' | 'officeholders'>,
+): Record<PartyCounter, number> {
+  const counts = Object.fromEntries(PARTY_COUNTERS.map((name) => [name, 0])) as Record<
+    PartyCounter,
+    number
+  >;
+  const offices = new Map(rows.offices.map((office) => [office.source_key, office]));
+  const people = new Map(rows.people.map((person) => [person.source_key, person]));
+  for (const holder of rows.officeholders) {
+    if (holder.until !== null) continue;
+    const person = people.get(holder.person_key);
+    const party = person?.party ?? null;
+    if (offices.get(holder.office_key)?.partisan === false) counts.party_nonpartisan_office += 1;
+    else if (party !== null) counts.party_known += 1;
+    else counts.party_unknown += 1;
+    const proof = party === null ? undefined : person?.field_meta?.party;
+    if (proof?.second_source_url !== undefined) counts.party_two_sources += 1;
+    if ((proof?.conflict?.length ?? 0) > 0) counts.party_conflict += 1;
+  }
+  return counts;
+}
+
 function templateStatus(input: StateInputs, hasFile: boolean): StateStats['template'] {
   if (!hasFile) return 'none';
   const { meta, failure, output } = input.templates;
@@ -555,6 +595,8 @@ function stateStats(
     if (!STAGE1_FIELDS.test(row.name)) keep(reported, row.name, row.value);
   }
   for (const [name, value] of Object.entries(counts)) keep(reported, name, value);
+  // The bundle's own party counters replace any stage count of the same name.
+  Object.assign(reported, partyCounts(rows));
 
   return {
     units,
