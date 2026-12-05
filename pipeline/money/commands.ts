@@ -153,20 +153,27 @@ export async function moneyRawCommand(
   let links;
   try {
     await requiredMeta(ctx, BULK_STAGE);
+    // A bulk file holds hundreds of thousands of kept rows; spreading them as call arguments
+    // overflows the stack, so they are appended one by one.
     for (const cycle of cycles) {
-      cmRows.push(
-        ...(await requiredFile(ctx, BULK_STAGE, bulkFileName('fec-cm', cycle), CmRowSchema)),
-      );
+      for (const row of await requiredFile(
+        ctx,
+        BULK_STAGE,
+        bulkFileName('fec-cm', cycle),
+        CmRowSchema,
+      )) {
+        cmRows.push(row);
+      }
       for (const dataset of ['fec-pas2', 'fec-oth'] as const) {
-        txns.push(
-          ...(await requiredFile(
-            ctx,
-            BULK_STAGE,
-            bulkFileName(dataset, cycle),
-            CommitteeTxnRowSchema,
-            keep,
-          )),
-        );
+        for (const row of await requiredFile(
+          ctx,
+          BULK_STAGE,
+          bulkFileName(dataset, cycle),
+          CommitteeTxnRowSchema,
+          keep,
+        )) {
+          txns.push(row);
+        }
       }
       const rows = await requiredFile(
         ctx,
@@ -196,18 +203,18 @@ export async function moneyRawCommand(
         )) ?? []
       ).map((item) => item.committeeId ?? ''),
     );
-    weekly.push(
-      ...weeklyConduitTests({
-        cycle,
-        txns: txns.filter((row) => row.cycle === cycle),
-        summaries: summaries.get(cycle) ?? new Map(),
-        excluded: excludedFromConduits(
-          cmRows.filter((row) => row.cycle === cycle),
-          platforms,
-          candidates,
-        ),
-      }),
-    );
+    for (const test of weeklyConduitTests({
+      cycle,
+      txns: txns.filter((row) => row.cycle === cycle),
+      summaries: summaries.get(cycle) ?? new Map(),
+      excluded: excludedFromConduits(
+        cmRows.filter((row) => row.cycle === cycle),
+        platforms,
+        candidates,
+      ),
+    })) {
+      weekly.push(test);
+    }
   }
   const disputes = await loadDisputeFilings(ctx);
   const selection = composeSelection({

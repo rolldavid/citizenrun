@@ -100,6 +100,13 @@ async function expected(state: string): Promise<string> {
 
 const dirs: string[] = [];
 
+/** An empty templates folder: these fixture states have no template. */
+async function emptyDir(): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), 'crawl-templates-'));
+  dirs.push(dir);
+  return dir;
+}
+
 /** The fixture registries under the file names the loader reads, in a temporary folder. */
 async function registriesDir(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'crawl-inventory-'));
@@ -130,6 +137,7 @@ describe('buildInventory', () => {
     const registers = await loadInventoryRegisters({
       registriesDir: await registriesDir(),
       sources: SOURCES,
+      templatesDir: await emptyDir(),
     });
 
     const counts = [];
@@ -154,6 +162,10 @@ describe('buildInventory', () => {
         droppedExcluded: 0,
         droppedRefused: 0,
         merged: 1,
+        templatePages: 0,
+        templatePagesScreened: 0,
+        templatePagesExcluded: 0,
+        templatePagesUnplaced: 0,
       },
       {
         state: 'VA',
@@ -172,6 +184,10 @@ describe('buildInventory', () => {
         droppedExcluded: 1,
         droppedRefused: 2,
         merged: 0,
+        templatePages: 0,
+        templatePagesScreened: 0,
+        templatePagesExcluded: 0,
+        templatePagesUnplaced: 0,
       },
       {
         state: 'US',
@@ -190,6 +206,10 @@ describe('buildInventory', () => {
         droppedExcluded: 0,
         droppedRefused: 0,
         merged: 0,
+        templatePages: 0,
+        templatePagesScreened: 0,
+        templatePagesExcluded: 0,
+        templatePagesUnplaced: 0,
       },
     ]);
     for (const state of ['NC', 'VA', 'US']) {
@@ -209,6 +229,7 @@ describe('buildInventory', () => {
     const registers = await loadInventoryRegisters({
       registriesDir: await registriesDir(),
       sources: SOURCES,
+      templatesDir: await emptyDir(),
     });
     const counts = await buildInventory(ctx, 'WA', registers);
     expect(counts).toMatchObject({ unitsKnown: false, sites: 0 });
@@ -226,6 +247,7 @@ describe('buildInventory', () => {
     const registers = await loadInventoryRegisters({
       registriesDir: await registriesDir(),
       sources: SOURCES,
+      templatesDir: await emptyDir(),
     });
     const counts = await buildInventory(ctx, 'NC', registers);
     expect(counts.byCategory.unit).toBe(1);

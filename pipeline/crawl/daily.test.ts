@@ -6,7 +6,7 @@ import type { DataBucket } from '../lib/bucket.ts';
 import { TestClock, makeFetcher, removeStateDirs } from '../lib/fetch/test-fakes.ts';
 import type { Handler } from '../lib/fetch/test-fakes.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
-import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { changeHash } from './change.ts';
@@ -20,6 +20,8 @@ import {
   readStateIndex,
   runShard,
 } from './daily.ts';
+import { DiscoveredPageSchema, crawlDiscoveryKey } from './discovery.ts';
+import type { DiscoveredPage } from './discovery.ts';
 import { crawlSitesKey } from './inventory.ts';
 import type { CrawlSite } from './inventory.ts';
 import { crawlReportKey } from './report.ts';
@@ -391,5 +393,237 @@ describe('runShard', () => {
     });
     expect(outcome).toBeNull();
     expect(h.transport.requests).toEqual([]);
+  });
+});
+
+/** A key whose weekly discovery falls on DAY, so a site with a watch list is discovered again a week on. */
+function keyDue(prefix: string): string {
+  for (let i = 0; ; i += 1) {
+    const key = `${prefix}-${String(i)}`;
+    if (discoveryDue(key, DAY, true)) return key;
+  }
+}
+
+async function discoveryRows(bucket: DataBucket): Promise<Map<string, DiscoveredPage>> {
+  const found = await bucket.getStream(crawlDiscoveryKey('NC-0'));
+  const out = new Map<string, DiscoveredPage>();
+  if (found === null) return out;
+  for await (const entry of readNdjsonGz(found.body, DiscoveredPageSchema))
+    out.set(entry.url, entry);
+  return out;
+}
+
+async function rawKeys(bucket: DataBucket): Promise<string[]> {
+  const out: string[] = [];
+  for await (const info of bucket.list(bucketKeys.rawCachePrefix())) out.push(info.key);
+  return out;
+}
+
+const LISTED_HOST = 'docs.zz-fixture-listed.example.org';
+const OFF_HOST = 'www.zz-elsewhere.example.org';
+const SIGN_IN_HOST = 'login.zz-fixture-board.example.gov';
+
+function html(body: string): { status: number; headers: Record<string, string>; body: string } {
+  return { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, body };
+}
+
+describe('discovery', () => {
+  it('stays on the site and the hosts the inventory lists, and never follows a sign-in link', async () => {
+    const h = await harness({
+      handler: (_req, url) => {
+        if (url.hostname === HOST && url.pathname === '/') {
+          return html(
+            page(
+              'Town notices.',
+              [
+                '<a href="/filing">Candidate filing</a>',
+                '<a href="/about">About</a>',
+                '<a href="/MyAccount">Sign in</a>',
+                '<a href="/Account/Login.aspx">Log in</a>',
+                '<a href="/forgot-password">Forgot password</a>',
+                `<a href="https://${SIGN_IN_HOST}/">Staff portal</a>`,
+                `<a href="https://${OFF_HOST}/candidates">Candidates elsewhere</a>`,
+                `<a href="https://${LISTED_HOST}/filing-guide">Filing guide</a>`,
+                '<a href="/leaves">Clerk links</a>',
+              ].join(''),
+            ),
+          );
+        }
+        if (url.hostname === HOST && url.pathname === '/leaves') {
+          // An on-site link whose answer redirects off the site, and one that redirects to sign in.
+          return { status: 302, headers: { location: `https://${OFF_HOST}/clerk` } };
+        }
+        if (url.hostname === HOST && url.pathname === '/filing') {
+          return html(page('Filing closes on March 6.', '<a href="/portal">Clerk portal</a>'));
+        }
+        if (url.hostname === HOST && url.pathname === '/portal') {
+          return { status: 302, headers: { location: `https://${HOST}/user/login?next=/clerk` } };
+        }
+        return html(page(`Page ${url.pathname}.`));
+      },
+      sites: [
+        site({
+          pages: [
+            { url: `${BASE}/`, page_kind: 'site' },
+            { url: `https://${LISTED_HOST}/notice`, page_kind: 'notice' },
+          ],
+        }),
+      ],
+    });
+    const outcome = await run(h);
+    const hosts = new Set(h.transport.requests.map((req) => req.host));
+    expect([...hosts].sort()).toEqual([HOST, LISTED_HOST].sort());
+    const paths = h.transport.pages(HOST).map((req) => req.path);
+    expect(paths).toEqual(expect.arrayContaining(['/', '/filing', '/about', '/leaves', '/portal']));
+    for (const path of paths) {
+      expect(path).not.toMatch(/myaccount|login|password/i);
+    }
+    // The inventory's listed host is in the site's bounds: its link was followed.
+    expect(h.transport.pages(LISTED_HOST).map((req) => req.path)).toEqual(
+      expect.arrayContaining(['/filing-guide', '/notice']),
+    );
+    expect(outcome.report.states.NC?.sites_discovered).toBe(1);
+  });
+
+  it('keeps a hash and links for a page it only walks through, and a raw body only for a watched non-site page', async () => {
+    const key = keyDue('election_authority:zz-fixture-keep');
+    const handler: Handler = (req, url) => {
+      const etag = `"${url.pathname}"`;
+      if (req.headers['If-None-Match'] === etag) return { status: 304 };
+      const bodies: Record<string, string> = {
+        '/': page('Board home.', '<a href="/filing">Filing</a><a href="/about">About</a>'),
+        '/filing': page(
+          'Filing closes on March 6.',
+          '<a href="/filing/fees">Filing fees</a><a href="/minutes">Board minutes</a>',
+        ),
+        '/filing/fees': page('The filing fee is 1% of the salary.'),
+        '/minutes': page('Minutes of the regular meeting.'),
+        '/about': page('About the board.'),
+      };
+      const body = bodies[url.pathname];
+      if (body === undefined) return { status: 404 };
+      return { status: 200, headers: { 'content-type': 'text/html', etag }, body };
+    };
+    const h = await harness({ handler, sites: [site({ site_key: key })] });
+    await run(h);
+
+    const rows = await discoveryRows(h.bucket);
+    expect([...rows.keys()].sort()).toEqual(
+      [`${BASE}/`, `${BASE}/about`, `${BASE}/filing`, `${BASE}/filing/fees`].sort(),
+    );
+    const home = rows.get(`${BASE}/`);
+    expect(home?.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(home?.links?.map((link) => link.url)).toEqual([
+      `${BASE}/`,
+      `${BASE}/filing`,
+      `${BASE}/about`,
+    ]);
+    expect(rows.get(`${BASE}/filing`)?.links?.map((link) => link.url)).toContain(
+      `${BASE}/filing/fees`,
+    );
+    // A page discovery only walks through keeps no links of its own.
+    expect(rows.get(`${BASE}/about`)?.links).toBeNull();
+    expect(rows.get(`${BASE}/about`)?.etag).toBe('"/about"');
+
+    // The watch list: the home page, the filing pages (notices) and none of the rest; only the
+    // watched non-site pages keep their raw body, each once.
+    const index = await rowsByUrl(h.bucket);
+    expect(index.has(`${BASE}/about`)).toBe(false);
+    const watchedNonSite = [...index.values()].filter((entry) => entry.page_kind !== 'site');
+    expect(watchedNonSite.length).toBeGreaterThan(0);
+    expect(await rawKeys(h.bucket)).toHaveLength(watchedNonSite.length);
+    const rawBefore = await rawKeys(h.bucket);
+
+    // A week later: the walk asks for the pages it only walked through with their validators, and a
+    // `304` to a page whose links it follows reuses the stored links.
+    h.transport.requests.length = 0;
+    const later = '2026-12-09T05:00:00.000Z';
+    h.clock.set(later);
+    const ctx = fixtureContext({ bucket: h.bucket, fetcher: h.ctx.fetcher, now: new Date(later) });
+    const again = await runShard(ctx, 'NC-0', {
+      clock: h.clock,
+      budgetMinutes: 105,
+      termsDecisions: new Map(),
+      domainsInFlight: 1,
+    });
+    expect(again?.report.states.NC?.sites_discovered).toBe(1);
+    const asked = h.transport.pages(HOST);
+    const about = asked.find((req) => req.path === '/about');
+    expect(about?.headers['If-None-Match']).toBe('"/about"');
+    expect(asked.map((req) => req.path)).toContain('/filing/fees');
+    expect((await discoveryRows(h.bucket)).get(`${BASE}/about`)?.checked_at).toBe(later);
+    // Nothing changed, so no raw body was added.
+    expect(await rawKeys(h.bucket)).toEqual(rawBefore);
+  });
+});
+
+describe('template pages', () => {
+  it('a cited page of the state template is checked daily and its change is an event', async () => {
+    const statute = 'https://www.zz-fixture-leg.example.gov/statutes/163-106';
+    const h = await harness({
+      handler: (_req, url) =>
+        url.hostname === 'www.zz-fixture-leg.example.gov'
+          ? html(page('Notice of candidacy is filed by noon on the first Friday.'))
+          : conditional(() => page('Filing closes on March 6.'))(_req, url),
+      sites: [site({ template_pages: [{ url: statute, page_kind: 'statute' }] })],
+      rows: [row(`${BASE}/`)],
+    });
+    const outcome = await run(h, new Map([['www.zz-fixture-leg.example.gov', 'allow']]));
+    const found = await events(h.ctx);
+    expect(found.map((event) => [event.url, event.page_kind, event.kind])).toEqual([
+      [statute, 'statute', 'new'],
+    ]);
+    expect((await rowsByUrl(h.bucket)).get(statute)?.checked_at).toBe(NOW);
+    // The statute page's original is kept for grounding; the home page answered 304.
+    expect(await rawKeys(h.bucket)).toHaveLength(1);
+    expect(outcome.report.states.NC?.pages_checked).toBe(2);
+  });
+
+  it('a template page on a host no source lists waits for its terms screen', async () => {
+    const statute = 'https://www.zz-fixture-leg.example.gov/statutes/163-106';
+    const h = await harness({
+      handler: (_req, url) => {
+        if (url.hostname !== 'www.zz-fixture-leg.example.gov') {
+          return conditional(() => page('Filing closes on March 6.'))(_req, url);
+        }
+        if (url.pathname === '/') {
+          return html(page('Statutes.', '<a href="/terms">Terms of use</a>'));
+        }
+        if (url.pathname === '/terms') {
+          return html(page('Automated scraping of this site is prohibited.'));
+        }
+        return html(page('Notice of candidacy.'));
+      },
+      sites: [site({ template_pages: [{ url: statute, page_kind: 'statute' }] })],
+      rows: [row(`${BASE}/`)],
+    });
+    const outcome = await run(h);
+    expect(outcome.report.held_hosts).toEqual(['www.zz-fixture-leg.example.gov']);
+    expect(h.transport.pages('www.zz-fixture-leg.example.gov').map((req) => req.path)).toEqual([
+      '/',
+      '/terms',
+    ]);
+    expect(await events(h.ctx)).toEqual([]);
+
+    // A host a source lists is not screened: its terms were read when it was registered.
+    const listed = await harness({
+      handler: (_req, url) =>
+        url.hostname === 'www.zz-fixture-leg.example.gov'
+          ? html(page('Notice of candidacy.'))
+          : conditional(() => page('Filing closes on March 6.'))(_req, url),
+      sites: [site({ template_pages: [{ url: statute, page_kind: 'statute' }] })],
+      rows: [row(`${BASE}/`)],
+    });
+    const done = await runShard(listed.ctx, 'NC-0', {
+      clock: listed.clock,
+      budgetMinutes: 105,
+      termsDecisions: new Map(),
+      domainsInFlight: 1,
+      registeredHosts: new Set(['www.zz-fixture-leg.example.gov']),
+    });
+    expect(done?.report.held_hosts).toEqual([]);
+    expect(listed.transport.pages('www.zz-fixture-leg.example.gov').map((req) => req.path)).toEqual(
+      ['/statutes/163-106'],
+    );
   });
 });

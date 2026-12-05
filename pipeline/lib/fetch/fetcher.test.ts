@@ -756,6 +756,32 @@ describe('the request path', () => {
     ]);
   });
 
+  it('a redirect the request refuses is not followed and its host is never contacted', async () => {
+    const { fetcher, transport } = await makeFetcher({
+      handler: site((url) =>
+        url.hostname === HOST && url.pathname === '/page'
+          ? { status: 302, headers: { location: 'https://login.b.example.test/sign-in' } }
+          : url.pathname === '/old'
+            ? { status: 301, headers: { location: '/moved' } }
+            : ok(),
+      ),
+    });
+    const sameHost = (url: string): boolean => new URL(url).hostname === HOST;
+    expect(await fetcher.fetch({ url: PAGE, class: 'crawl', followRedirect: sameHost })).toEqual({
+      kind: 'error',
+      status: 302,
+      reason: 'redirect_refused',
+    });
+    expect(transport.requests.every((req) => req.host === HOST)).toBe(true);
+    // A redirect the request accepts is followed as before.
+    const moved = await fetcher.fetch({
+      url: `https://${HOST}/old`,
+      class: 'crawl',
+      followRedirect: sameHost,
+    });
+    expect(moved.kind === 'ok' ? moved.finalUrl : moved.kind).toBe(`https://${HOST}/moved`);
+  });
+
   it('six redirects is too_many_redirects', async () => {
     const chain = (hopsToPage: number): Handler =>
       site((url) => {

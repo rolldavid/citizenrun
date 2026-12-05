@@ -23,6 +23,27 @@ export const DISCOVERY_PERIOD_DAYS = 7;
 /** 08 7.1 rule 3: hosts in flight per process and the spacing between request starts. */
 export const HOSTS_IN_FLIGHT = 8;
 export const HOST_SPACING_SECONDS = 2;
+/**
+ * Measured: a request holds its host's lane this long beyond the 2 s spacing (rule 3(d) frees the
+ * lock 2 s after the request ends). Three states' discovery day: 21,530 requests in 116.1
+ * shard-minutes, 3.09 requests a second at 8 hosts in flight, so 2.59 s a request.
+ */
+export const REQUEST_LATENCY_SECONDS = 0.59;
+/** The seconds one request holds its host's lane. */
+export const REQUEST_SECONDS = HOST_SPACING_SECONDS + REQUEST_LATENCY_SECONDS;
+/**
+ * Measured: the requests a site takes on its discovery day besides robots.txt (the walk of at most
+ * 30 pages, its redirects, the yearly terms screen and the checks discovery does not answer):
+ * 20,694 for 830 sites, 24.9 a site, rounded up. Links that leave the site's bounds are no longer
+ * followed, which takes about 3% off that count.
+ */
+export const DISCOVERY_DAY_REQUESTS = 25;
+/** Measured: watched pages a site after its first discovery, 1,520 for 830 sites (median 1). */
+export const WATCHED_PAGES_PER_SITE = 1.83;
+/** Measured: the mean body of a page the crawl fetched, 5.10 GB for 19,142 bodies. */
+export const RAW_BODY_BYTES = 266_000;
+/** Measured: the mean stored text (gzip) of a new page, 2.0 MB for 1,261 texts. */
+export const TEXT_BYTES = 1_600;
 /** The time budget of one shard inside the job's 345-minute limit (11.2). */
 export const SHARD_BUDGET_MINUTES = 330;
 export const SHARD_JOB_TIMEOUT_MINUTES = 345;
@@ -45,11 +66,11 @@ export const DEFAULT_CHANGED_SHARE = 0.05;
 /** One gzipped `ChangeEvent` line (a planning bound: about 600 bytes of JSON before gzip). */
 export const CHANGE_EVENT_BYTES = 300;
 /**
- * PIPE-page-selection's watch list keeps up to two minutes or agenda pages, the template's calendar pages and the
- * roster page beside the home page and the selected pages: 4 of 12 pages a planning bound for the
- * share whose raw body is kept (PIPE-bucket-layout).
+ * The share of watched pages whose raw body is kept (PIPE-bucket-layout: a non-`site` page, when its
+ * text is new or changed). Measured: 452 of 1,520 watched pages are minutes, agendas, notices,
+ * calendars, rosters, candidate lists, finance or roll-call pages.
  */
-export const NON_SITE_SHARE = 4 / 12;
+export const NON_SITE_SHARE = 452 / 1520;
 /** Stage 6 (PIPE-wf-crawl) crawls each state once a week and leaves 500 of a host's day. */
 export const STAGE6_HOST_SHARE = HOST_DAILY_CAP - CRAWL_DAILY_HOST_BUDGET;
 
@@ -344,6 +365,8 @@ export type SizingInput = {
   readonly pages: PageMeasure | null;
   /** Stage 6's measured share of changed texts between runs; null takes 5%. */
   readonly changedShare: number | null;
+  /** The daily crawl's measured body and text sizes; absent takes stage 6's page sizes. */
+  readonly measuredBytes?: { readonly raw: number; readonly text: number } | null;
 };
 
 export type HostLoad = {
@@ -543,7 +566,7 @@ export function daysToCover(
 
 /** Requests one host takes in a day: its watched pages, its sites' discovery share and robots.txt. */
 export function hostRequests(watchedPages: number, sites: number): number {
-  return watchedPages + (sites * DISCOVERY_FETCHES) / DISCOVERY_PERIOD_DAYS + 1;
+  return watchedPages + (sites * DISCOVERY_DAY_REQUESTS) / DISCOVERY_PERIOD_DAYS + 1;
 }
 
 /** The longest lane when `times` run on `lanes` lanes, longest first (LPT). */
@@ -794,7 +817,7 @@ export function sizeCrawl(input: SizingInput): SizingReport {
     sitesByCategory[category] = input.sites.filter((site) => site.category === category).length;
   }
   const pagesWatched = hosts.reduce((sum, host) => sum + host.watched, 0);
-  const discovery = (input.sites.length * DISCOVERY_FETCHES) / DISCOVERY_PERIOD_DAYS;
+  const discovery = (input.sites.length * DISCOVERY_DAY_REQUESTS) / DISCOVERY_PERIOD_DAYS;
   const perDay = Math.ceil(pagesWatched + discovery + hosts.length - 1e-9);
   const within = hosts.reduce(
     (sum, host) => sum + Math.min(CRAWL_DAILY_HOST_BUDGET, host.requests),
@@ -871,8 +894,8 @@ export function sizeCrawl(input: SizingInput): SizingReport {
   const changedShare = input.changedShare ?? DEFAULT_CHANGED_SHARE;
   const pagesChecked = days > 0 ? Math.ceil(pagesWatched / days) : 0;
   const changed = Math.ceil(pagesChecked * changedShare);
-  const textMean = input.pages?.textBytes?.mean ?? null;
-  const rawMean = input.pages?.bodyBytes?.mean ?? null;
+  const textMean = input.measuredBytes?.text ?? input.pages?.textBytes?.mean ?? null;
+  const rawMean = input.measuredBytes?.raw ?? input.pages?.bodyBytes?.mean ?? null;
   const textPerDay = textMean === null ? null : changed * textMean;
   const rawPerDay = rawMean === null ? null : Math.round(changed * NON_SITE_SHARE * rawMean);
   const eventPerDay = changed * CHANGE_EVENT_BYTES;
@@ -1139,12 +1162,13 @@ export async function gatherSizingInput(ctx: RunContext): Promise<SizingInput> {
     unitsTotal: statesWithUnits === 0 ? null : unitsTotal,
     statesWithUnits,
     registrableDomains: statesWithUnits === 0 ? null : domains.size,
-    watchedPagesPerSite: WATCH_LIST_CAP,
+    watchedPagesPerSite: WATCHED_PAGES_PER_SITE,
     shardBudgetMinutes: SHARD_BUDGET_MINUTES,
-    requestLatencySeconds: 0,
+    requestLatencySeconds: REQUEST_LATENCY_SECONDS,
     concurrencyLimit: ACTIONS_CONCURRENT_JOBS_FREE,
     scheduledJobs: SCHEDULED_JOBS,
     pages,
     changedShare: null,
+    measuredBytes: { raw: RAW_BODY_BYTES, text: TEXT_BYTES },
   };
 }

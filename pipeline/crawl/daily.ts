@@ -2,30 +2,41 @@
 // plan, and one shard's run. A shard checks every watched page of its hosts once with conditional
 // requests through the pipeline's fetcher (D-331), writes a change event only when a page's change
 // hash differs (D-945), and keeps each host within `CRAWL_DAILY_HOST_BUDGET` requests
-// (08 7.1 rule 3) and the shard within its time budget. Logs and the report carry counts only.
-import { createHash } from 'node:crypto';
+// (08 7.1 rule 3) and the shard within its time budget. Every page is read into memory: a raw
+// body is kept in `cache/raw/`, by its content hash, only for a non-`site` page whose text is new or
+// changed, and discovery keeps a page's hash and links in the discovery index, not its body
+// (PIPE-bucket-layout). Logs and the report carry counts only.
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { Hex64Schema, IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
-import { discoverSite, registrableDomain } from '../crawlers/discover.ts';
+import { registrableDomain } from '../crawlers/discover.ts';
 import type { FetchedPage } from '../crawlers/discover.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { BucketJsonError, BucketKeyError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
-import { FetchRequestError, ForbiddenHostError, PAGE_MAX_BYTES } from '../lib/fetch/fetcher.ts';
+import { storeRawBody } from '../lib/fetch/cache.ts';
+import { FetchRequestError, ForbiddenHostError } from '../lib/fetch/fetcher.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
-import type { FetchClass, FetchRequest, FetchResult } from '../lib/fetch/types.ts';
+import type { FetchClass, FetchResult } from '../lib/fetch/types.ts';
 import { NdjsonLineError, encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { learnBoilerplate } from './boilerplate.ts';
+import { isSignInUrl } from './bounds.ts';
 import { CrawlPageSchema, changeHash, classify } from './change.ts';
 import type { CheckResult, CrawlPage } from './change.ts';
 import { writeChangeEvents } from './change-events.ts';
 import type { ChangeEvent, WatchedPageKind } from './change-events.ts';
+import {
+  DiscoveredPageSchema,
+  crawlDiscoveryKey,
+  discoverWithin,
+  fetchInMemory,
+} from './discovery.ts';
+import type { DiscoveredPage } from './discovery.ts';
 import { readInventory } from './inventory.ts';
 import type { CrawlSite } from './inventory.ts';
 import {
@@ -64,6 +75,7 @@ export const TERMS_SCREEN_DAYS = 365;
 
 const INDEX_PREFIX = 'pipeline-state/crawl/index/';
 const HOST_STATE_PREFIX = 'pipeline-state/crawl/boilerplate/';
+const DISCOVERY_PREFIX = 'pipeline-state/crawl/discovery/';
 const NDJSON_GZ = '.ndjson.gz';
 const JSON_GZ = '.json.gz';
 const GZIP_TYPE = 'application/gzip';
@@ -159,6 +171,28 @@ export async function readStateIndex(bucket: DataBucket, state: string): Promise
     }
   }
   return [...byUrl.values()];
+}
+
+/** Every discovery index row stored under `state`'s shard keys, by URL; a row seen twice keeps its latest. */
+async function readStateDiscovery(
+  bucket: DataBucket,
+  state: string,
+): Promise<Map<string, DiscoveredPage>> {
+  const byUrl = new Map<string, DiscoveredPage>();
+  for (const { key } of await stateFiles(bucket, DISCOVERY_PREFIX, state, NDJSON_GZ)) {
+    const found = await bucket.getStream(key);
+    if (found === null) continue;
+    try {
+      for await (const row of readNdjsonGz(found.body, DiscoveredPageSchema)) {
+        const seen = byUrl.get(row.url);
+        if (seen === undefined || row.checked_at > seen.checked_at) byUrl.set(row.url, row);
+      }
+    } catch (error) {
+      if (error instanceof NdjsonLineError) continue;
+      throw error;
+    }
+  }
+  return byUrl;
 }
 
 /** Every index row of every shard key. */
@@ -281,6 +315,11 @@ export type ShardDeps = {
   readonly termsDecisions: ReadonlyMap<string, 'allow' | 'refuse'>;
   /** Domains worked at once; eight hosts in flight by default (08 7.1 rule 3). */
   readonly domainsInFlight?: number;
+  /**
+   * Hosts a `data/sources.yaml` entry lists (their terms were read, D-331 rule 5). A template page's
+   * host that is not one of them, nor a site's, is screened like a unit host (D-331 rule 6) before any request.
+   */
+  readonly registeredHosts?: ReadonlySet<string>;
 };
 
 type Entry = {
@@ -291,9 +330,21 @@ type Entry = {
   pageKind: WatchedPageKind;
   readonly previous: CrawlPage | null;
   row: CrawlPage | null;
+  /** A page of the state template (the inventory's `template_pages`). */
+  readonly template: boolean;
 };
 
 type Answer = { readonly result: FetchResult; readonly body: Uint8Array | null };
+
+/** A site's named pages and its template pages: watched every day, whatever its watch list holds. */
+export function fixedPages(
+  site: Pick<CrawlSite, 'pages' | 'template_pages'>,
+): { readonly url: string; readonly page_kind: WatchedPageKind; readonly template: boolean }[] {
+  return [
+    ...site.pages.map((page) => ({ ...page, template: false })),
+    ...(site.template_pages ?? []).map((page) => ({ ...page, template: true })),
+  ];
+}
 
 type StateTemplatePages = {
   readonly calendar: readonly string[];
@@ -331,10 +382,6 @@ function hostOf(url: string): string {
 
 function classFor(host: string): FetchClass {
   return RECORD_HOST_CLASSES[host] ?? 'crawl';
-}
-
-function sha256(bytes: Uint8Array): string {
-  return createHash('sha256').update(bytes).digest('hex');
 }
 
 /** By population, largest first, unknown last; the site key breaks a tie (D-320). */
@@ -375,9 +422,9 @@ export async function mainText(
 }
 
 /**
- * One watched page through the fetcher with the stored conditional values (7.1 rule 4). A `site`
- * page is read through `stream`, which keeps no raw body; any other page through `fetch`, whose
- * raw body stays in `cache/raw/` for extraction and grounding (PIPE-bucket-layout).
+ * One watched page through the fetcher with the stored conditional values (7.1 rule 4), read into
+ * memory; a redirect to a sign-in page is not followed (D-331 rule 2). The body reaches the bucket
+ * only through `apply`, for a non-`site` page whose text is new or changed (PIPE-bucket-layout).
  */
 async function fetchWatched(
   ctx: RunContext,
@@ -391,63 +438,14 @@ async function fetchWatched(
     (previous.etag !== null || previous.last_modified !== null)
       ? { etag: previous.etag, lastModified: previous.last_modified }
       : undefined;
-  const req: FetchRequest = {
+  const { result, body } = await fetchInMemory(ctx, {
     url: entry.url,
     class: classFor(entry.host),
+    followRedirect: (url) => !isSignInUrl(url),
     ...(state === 'US' ? {} : { state }),
     ...(conditional === undefined ? {} : { conditional }),
-  };
-  if (entry.pageKind !== 'site') {
-    const result = await ctx.fetcher.fetch(req);
-    if (result.kind !== 'ok') return { result, body: null };
-    return { result, body: await ctx.bucket.getBytes(result.cacheKey) };
-  }
-  let read: {
-    body: Uint8Array;
-    contentType: string | null;
-    etag: string | null;
-    last: string | null;
-  } | null = null;
-  const streamed = await ctx.fetcher.stream(
-    { ...req, maxBytes: PAGE_MAX_BYTES },
-    async (body, meta) => {
-      const chunks: Buffer[] = [];
-      for await (const chunk of body) {
-        chunks.push(Buffer.from(chunk as Uint8Array));
-      }
-      read = {
-        body: new Uint8Array(Buffer.concat(chunks)),
-        contentType: meta.contentType,
-        etag: meta.etag,
-        last: meta.lastModified,
-      };
-      return 'done';
-    },
-  );
-  if (streamed.kind !== 'streamed') return { result: streamed, body: null };
-  const got = read as {
-    body: Uint8Array;
-    contentType: string | null;
-    etag: string | null;
-    last: string | null;
-  } | null;
-  if (got === null || streamed.aborted) {
-    return { result: { kind: 'error', status: streamed.status, reason: 'network' }, body: null };
-  }
-  return {
-    result: {
-      kind: 'ok',
-      finalUrl: streamed.finalUrl,
-      status: streamed.status,
-      contentType: got.contentType,
-      etag: got.etag,
-      lastModified: got.last,
-      sha256: sha256(got.body),
-      bytes: got.body.byteLength,
-      cacheKey: '', // read through stream: no raw body is kept for a `site` page
-    },
-    body: got.body,
-  };
+  });
+  return { result, body: body?.bytes ?? null };
 }
 
 /** The refusal a result stands for, or null for an answer. */
@@ -550,7 +548,9 @@ async function membership(
       if (deferred.has(site.site_key)) continue;
       const home = inShard(registrableDomain(site.host));
       if (home) homed.add(site.site_key);
-      if (home || site.pages.some((page) => inShard(domainOfUrl(page.url)))) sites.push(site);
+      if (home || fixedPages(site).some((page) => inShard(domainOfUrl(page.url)))) {
+        sites.push(site);
+      }
     }
   }
   return { owner, shard, inShard, sites, homed, registryHosts };
@@ -593,7 +593,7 @@ export async function dryRunShard(ctx: RunContext, key: string): Promise<ShardDr
   const urls = new Set(rows.map((row) => row.url));
   const hosts = new Set(rows.map((row) => row.host));
   for (const site of member.sites) {
-    for (const page of site.pages) {
+    for (const page of fixedPages(site)) {
       if (member.inShard(domainOfUrl(page.url))) {
         urls.add(page.url);
         hosts.add(hostOf(page.url));
@@ -641,9 +641,23 @@ class ShardRun {
   readonly retries: Entry[] = [];
   readonly pending = new Map<
     string,
-    { readonly entry: Entry; readonly result: FetchResult; readonly text: string | null }[]
+    {
+      readonly entry: Entry;
+      readonly result: FetchResult;
+      readonly text: string | null;
+      readonly body: Uint8Array | null;
+    }[]
   >();
   readonly discovered = new Map<string, FetchedPage>();
+  /** Bodies discovery read today of pages on a watch list, until their check (never stored). */
+  readonly bodies = new Map<string, Uint8Array>();
+  /** The discovery index of the shard's sites: per site key, its rows by URL (PIPE-bucket-layout). */
+  readonly discoveryRows = new Map<string, Map<string, DiscoveredPage>>();
+  /** The URLs with a crawl index row: discovery asks for them without validators. */
+  readonly indexed = new Set<string>();
+  /** Raw bodies the run kept in `cache/raw/`, and those already there under their hash. */
+  rawStored = 0;
+  rawDeduplicated = 0;
   readonly templates = new Map<string, StateTemplatePages>();
   readonly started: number;
   deferredPages = new Map<string, number>();
@@ -720,7 +734,13 @@ class ShardRun {
     this.bump(this.deferredPages, entry.site.state);
   }
 
-  addEntry(url: string, site: CrawlSite, pageKind: WatchedPageKind, previous: CrawlPage | null) {
+  addEntry(
+    url: string,
+    site: CrawlSite,
+    pageKind: WatchedPageKind,
+    previous: CrawlPage | null,
+    template = false,
+  ) {
     if (this.entries.has(url)) return;
     let host: string;
     try {
@@ -736,6 +756,7 @@ class ShardRun {
       pageKind,
       previous,
       row: previous,
+      template,
     });
   }
 
@@ -747,6 +768,13 @@ class ShardRun {
     for (const [host, state] of await readHostStates(this.ctx.bucket, member.owner)) {
       if (member.inShard(registrableDomain(host))) this.hostStates.set(host, state);
     }
+    for (const [url, row] of await readStateDiscovery(this.ctx.bucket, member.owner)) {
+      if (!member.homed.has(row.site_key)) continue;
+      const bySite = this.discoveryRows.get(row.site_key) ?? new Map<string, DiscoveredPage>();
+      bySite.set(url, row);
+      this.discoveryRows.set(row.site_key, bySite);
+    }
+    for (const row of rows) this.indexed.add(row.url);
     const byUrl = new Map(rows.map((row) => [row.url, row]));
     const bySite = new Map<string, CrawlPage[]>();
     for (const row of rows) {
@@ -761,9 +789,9 @@ class ShardRun {
         if (listed.length > 0) this.listedSites.add(site.site_key);
         for (const row of listed) this.addEntry(row.url, site, row.page_kind, row);
       }
-      for (const page of site.pages) {
+      for (const page of fixedPages(site)) {
         if (member.inShard(domainOfUrl(page.url))) {
-          this.addEntry(page.url, site, page.page_kind, byUrl.get(page.url) ?? null);
+          this.addEntry(page.url, site, page.page_kind, byUrl.get(page.url) ?? null, page.template);
         }
       }
     }
@@ -807,13 +835,29 @@ class ShardRun {
 
   screenDue(site: CrawlSite): boolean {
     if (site.category !== 'unit' || this.member.registryHosts.has(site.host)) return false;
-    if (this.deps.termsDecisions.has(site.host)) return false;
-    const terms = this.hostStates.get(site.host)?.terms ?? null;
+    return this.hostScreenDue(site.host);
+  }
+
+  /** True when the host has no recorded decision and no screen in the last year. */
+  hostScreenDue(host: string): boolean {
+    if (this.deps.termsDecisions.has(host)) return false;
+    const terms = this.hostStates.get(host)?.terms ?? null;
     if (terms === null) return true;
     const age =
       Date.parse(`${this.ctx.today}T00:00:00.000Z`) -
       Date.parse(`${terms.screened_on}T00:00:00.000Z`);
     return age >= TERMS_SCREEN_DAYS * DAY_MS;
+  }
+
+  /**
+   * True when a template page's host needs the automatic terms screen (D-331 rule 6): no source lists it,
+   * it is no registry site's host and no unit site's (whose own screen covers it).
+   */
+  templateScreenDue(host: string): boolean {
+    if (this.deps.registeredHosts?.has(host) === true) return false;
+    if (this.member.registryHosts.has(host)) return false;
+    if (this.member.sites.some((site) => site.host === host)) return false;
+    return this.hostScreenDue(host);
   }
 
   /** Stops the host for the run on a refusal that ends it; true when it did. */
@@ -823,18 +867,25 @@ class ShardRun {
     return true;
   }
 
-  /** Fetches a page outside the watch list (the terms screen), counted against the host. */
-  async fetchPlain(url: string, state: string): Promise<Answer | 'forbidden'> {
+  /**
+   * Fetches a page outside the watch list (the terms screen) into memory, counted against the host;
+   * a redirect it does not accept is not followed.
+   */
+  async fetchPlain(
+    url: string,
+    state: string,
+    follow: (url: string) => boolean,
+  ): Promise<Answer | 'forbidden'> {
     const host = hostOf(url);
     try {
-      const result = await this.ctx.fetcher.fetch({
+      const { result, body } = await fetchInMemory(this.ctx, {
         url,
         class: classFor(host),
+        followRedirect: follow,
         ...(state === 'US' ? {} : { state }),
       });
       this.count(host, result.kind === 'disallowed' ? 0 : 1);
-      if (result.kind !== 'ok') return { result, body: null };
-      return { result, body: await this.ctx.bucket.getBytes(result.cacheKey) };
+      return { result, body: body?.bytes ?? null };
     } catch (error) {
       if (error instanceof ForbiddenHostError) return 'forbidden';
       throw error;
@@ -843,7 +894,13 @@ class ShardRun {
 
   /** The automatic terms screen of a unit host (D-331 rule 6, D-945); its result is kept a year. */
   async screen(site: CrawlSite): Promise<void> {
-    const home = await this.fetchPlain(site.site, site.state);
+    await this.screenHost(site.site, site.host, site.state);
+  }
+
+  /** The automatic terms screen of the host whose home page is `homeUrl` (D-331 rule 6, D-945). */
+  async screenHost(homeUrl: string, hostName: string, state: string): Promise<void> {
+    const site = { site: homeUrl, host: hostName, state };
+    const home = await this.fetchPlain(site.site, site.state, (url) => !isSignInUrl(url));
     if (home === 'forbidden') {
       this.host(site.host).stopped ??= 'forbidden_host';
       return;
@@ -866,7 +923,11 @@ class ShardRun {
       return;
     }
     if (this.left(hostOf(link)) < 1 || !this.member.inShard(domainOfUrl(link))) return;
-    const terms = await this.fetchPlain(link, site.state);
+    const terms = await this.fetchPlain(
+      link,
+      site.state,
+      (url) => !isSignInUrl(url) && this.member.inShard(domainOfUrl(url)),
+    );
     if (terms === 'forbidden' || terms.result.kind !== 'ok' || terms.body === null) return;
     const text = await mainText(terms.result.contentType, link, terms.body);
     if (text === null) return;
@@ -880,13 +941,22 @@ class ShardRun {
   /** Weekly discovery (PIPE-page-selection): the site's new watch list replaces its old one on its domain. */
   async discover(site: CrawlSite): Promise<void> {
     const host = this.host(site.host);
+    const inShard = (page: { readonly url: string }): boolean =>
+      this.member.inShard(domainOfUrl(page.url));
+    const previous = this.discoveryRows.get(site.site_key) ?? new Map<string, DiscoveredPage>();
     let found;
     try {
-      found = await discoverSite(
-        this.ctx,
-        { jurisdictionKey: site.site_key, website: site.site, state: site.state },
-        new Map(),
-      );
+      // The inventory's other hosts join the site's bounds only where this shard owns them (D-945).
+      found = await discoverWithin(this.ctx, {
+        site: {
+          ...site,
+          pages: site.pages.filter(inShard),
+          template_pages: (site.template_pages ?? []).filter(inShard),
+        },
+        previous,
+        watched: this.indexed,
+        now: this.ctx.now.toISOString(),
+      });
     } catch (error) {
       if (error instanceof ForbiddenHostError) {
         host.stopped ??= 'forbidden_host';
@@ -913,12 +983,15 @@ class ShardRun {
     for (const page of found.pages) {
       if (!this.discovered.has(page.url)) this.discovered.set(page.url, page);
     }
+    this.discoveryRows.set(site.site_key, new Map(found.rows));
     const domain = registrableDomain(site.host);
-    const list = buildWatchList(site, found.pages, await this.templateFor(site)).filter((page) =>
-      this.member.inShard(domainOfUrl(page.url)),
-    );
+    const list = buildWatchList(site, found.pages, await this.templateFor(site)).filter(inShard);
     const keep = new Set(list.map((page) => page.url));
-    const named = new Set(site.pages.map((page) => page.url));
+    const named = new Set(fixedPages(site).map((page) => page.url));
+    // Only a body whose page is watched waits for its check; the rest are dropped now.
+    for (const [url, body] of found.bodies) {
+      if (keep.has(url) || named.has(url)) this.bodies.set(url, body.bytes);
+    }
     for (const [url, entry] of this.entries) {
       if (entry.site === site && entry.domain === domain && !keep.has(url) && !named.has(url)) {
         this.entries.delete(url);
@@ -935,17 +1008,25 @@ class ShardRun {
     this.listedSites.add(site.site_key);
   }
 
-  /** The page's answer: discovery's of today when it fetched the page, else one request. */
+  /**
+   * Discovery's answer of today for the page, when it serves the check: a body read into memory, or
+   * a refusal or error. A `304` to discovery's own validators does not (the check asks with the
+   * page's), nor an `ok` answer whose body was not kept.
+   */
+  reusable(url: string): Answer | null {
+    const found = this.discovered.get(url);
+    if (found === undefined) return null;
+    const result = found.result;
+    if (result.kind === 'not_modified') return null;
+    if (result.kind !== 'ok') return { result, body: null };
+    const body = this.bodies.get(url);
+    return body === undefined ? null : { result, body };
+  }
+
+  /** The page's answer: discovery's of today when it serves, else one request. */
   async answer(entry: Entry, retry: boolean): Promise<Answer | 'forbidden' | 'request_error'> {
-    const found = retry ? undefined : this.discovered.get(entry.url);
-    if (found !== undefined) {
-      const result = found.result;
-      if (result.kind !== 'ok') return { result, body: null };
-      return {
-        result,
-        body: found.bodyKey === null ? null : await this.ctx.bucket.getBytes(found.bodyKey),
-      };
-    }
+    const found = retry ? null : this.reusable(entry.url);
+    if (found !== null) return found;
     try {
       const answer = await fetchWatched(this.ctx, entry, entry.site.state);
       this.count(entry.host, answer.result.kind === 'disallowed' ? 0 : 1);
@@ -982,7 +1063,7 @@ class ShardRun {
       this.defer(entry);
       return;
     }
-    if (!this.discovered.has(entry.url) || retry) {
+    if (retry || this.reusable(entry.url) === null) {
       if (this.left(entry.host) < 1) {
         host.stopped = 'budget';
         this.defer(entry);
@@ -1023,12 +1104,14 @@ class ShardRun {
       answer.result.kind === 'ok' && answer.body !== null
         ? await mainText(answer.result.contentType, entry.url, answer.body)
         : null;
+    // A raw body waits for its classification only where it may be kept (PIPE-bucket-layout).
+    const body = entry.pageKind === 'site' ? null : answer.body;
     if (retry) {
-      await this.apply(entry, answer.result, text, this.boilerplateOf(entry.host));
+      await this.apply(entry, answer.result, text, this.boilerplateOf(entry.host), undefined, body);
       return;
     }
     const list = this.pending.get(entry.host) ?? [];
-    list.push({ entry, result: answer.result, text });
+    list.push({ entry, result: answer.result, text, body });
     this.pending.set(entry.host, list);
   }
 
@@ -1069,7 +1152,7 @@ class ShardRun {
     const answered = new Set(pending.map((item) => item.entry.url));
     for (const item of pending) {
       const prevHash = grown ? await this.storedHash(item.entry.row, set) : undefined;
-      await this.apply(item.entry, item.result, item.text, set, prevHash);
+      await this.apply(item.entry, item.result, item.text, set, prevHash, item.body);
     }
     if (!grown) return;
     for (const entry of this.entries.values()) {
@@ -1085,6 +1168,7 @@ class ShardRun {
     text: string | null,
     boilerplate: ReadonlySet<string>,
     previousHash?: string | null,
+    body: Uint8Array | null = null,
   ): Promise<void> {
     const hash = text === null ? null : changeHash(text, boilerplate);
     const previous =
@@ -1109,6 +1193,12 @@ class ShardRun {
       case 'new':
       case 'changed': {
         const textSha = await storeText(this.ctx.bucket, text ?? '');
+        // A non-`site` page's original is kept for extraction and grounding, once per content hash.
+        if (entry.pageKind !== 'site' && body !== null && result.kind === 'ok') {
+          const stored = await storeRawBody(this.ctx.bucket, body, result.contentType);
+          if (stored.cached) this.rawDeduplicated += 1;
+          else this.rawStored += 1;
+        }
         if (result.kind === 'ok') {
           row.etag = result.etag;
           row.last_modified = result.lastModified;
@@ -1199,6 +1289,19 @@ class ShardRun {
         await this.discover(site);
       }
     }
+    // A template page's host no one has read the terms of is screened first (D-331 rule 6).
+    const screens = new Map<string, Entry>();
+    for (const entry of this.entries.values()) {
+      if (entry.domain === domain && entry.template && !screens.has(entry.host)) {
+        screens.set(entry.host, entry);
+      }
+    }
+    for (const [hostName, entry] of screens) {
+      if (this.timeUp() || this.host(hostName).stopped !== null) continue;
+      if (this.templateScreenDue(hostName)) {
+        await this.screenHost(`https://${hostName}/`, hostName, entry.site.state);
+      }
+    }
     for (const entry of this.entries.values()) {
       if (entry.domain !== domain) continue;
       const host = this.host(entry.host);
@@ -1214,6 +1317,9 @@ class ShardRun {
     }
     for (const host of new Set(pages.map(({ entry }) => entry.host))) {
       await this.settle(host);
+    }
+    for (const { entry } of pages) {
+      this.bodies.delete(entry.url);
     }
   }
 
@@ -1325,6 +1431,12 @@ class ShardRun {
     for (const [host, state] of [...this.hostStates].sort(([a], [b]) => byString(a, b))) {
       if (this.member.inShard(registrableDomain(host))) hosts[host] = state;
     }
+    const discovery = [...this.discoveryRows.values()]
+      .flatMap((bySite) => [...bySite.values()])
+      .filter((row) => this.member.homed.has(row.site_key))
+      .map((row) => DiscoveredPageSchema.parse(row))
+      .sort((a, b) => byString(a.url, b.url));
+    await writeFinal(ctx, crawlDiscoveryKey(this.key), encodeNdjsonGz(discovery), GZIP_TYPE);
     const hostFile = HostStateFileSchema.parse({ version: 1, hosts });
     await writeFinal(
       ctx,
@@ -1337,6 +1449,7 @@ class ShardRun {
     const stale = [
       ...(await stateFiles(ctx.bucket, INDEX_PREFIX, this.member.owner, NDJSON_GZ)),
       ...(await stateFiles(ctx.bucket, HOST_STATE_PREFIX, this.member.owner, JSON_GZ)),
+      ...(await stateFiles(ctx.bucket, DISCOVERY_PREFIX, this.member.owner, NDJSON_GZ)),
     ]
       .filter((file) => file.part >= parts)
       .map((file) => file.key);
@@ -1383,6 +1496,9 @@ class ShardRun {
       requests: this.requests,
       held: held.length,
       retried: this.retried,
+      discovered: discovery.length,
+      rawStored: this.rawStored,
+      rawDeduplicated: this.rawDeduplicated,
     });
     return { report, events: this.events.length, rows: rows.length };
   }

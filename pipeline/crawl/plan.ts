@@ -3,7 +3,9 @@
 // in exactly one shard of the plan: a host's pages, on whichever state's sites they appear, go to
 // the first state in code order whose inventory names the host (D-945). Hosts are
 // grouped by registrable domain, so a site's discovery, which follows links on its domain, stays
-// inside its shard.
+// inside its shard. A shard's minutes are estimated from the measured cost of a day: a site due
+// for discovery that day takes its walk, every other site its watched pages, each request holding
+// its host's lane for the measured seconds.
 import { IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { registrableDomain } from '../crawlers/discover.ts';
@@ -11,14 +13,8 @@ import { BucketKeyError } from '../lib/bucket.ts';
 import { SHARD_KEY } from './change-events.ts';
 import type { CrawlSite } from './inventory.ts';
 import { RegistryStateSchema } from './registry-schema.ts';
-import {
-  DISCOVERY_FETCHES,
-  DISCOVERY_PERIOD_DAYS,
-  HOSTS_IN_FLIGHT,
-  HOST_SPACING_SECONDS,
-  WATCH_LIST_CAP,
-} from './sizing.ts';
-import { fnv1a32 } from './watch.ts';
+import { DISCOVERY_DAY_REQUESTS, HOSTS_IN_FLIGHT, REQUEST_SECONDS } from './sizing.ts';
+import { discoveryDue, fnv1a32 } from './watch.ts';
 
 /** The matrix's `max-parallel` on the Free plan's 20 concurrent jobs (OI-crawl-capacity). */
 export const MAX_SHARDS = 12;
@@ -90,10 +86,17 @@ export function domainOfUrl(url: string): string | null {
   }
 }
 
+/** A site's inventory pages: its named pages and its template pages. */
+function inventoryPages(
+  site: Pick<CrawlSite, 'pages' | 'template_pages'>,
+): readonly { readonly url: string }[] {
+  return [...site.pages, ...(site.template_pages ?? [])];
+}
+
 /** The domains a site names: its own host's and each of its inventory pages'. */
-export function siteDomains(site: Pick<CrawlSite, 'host' | 'pages'>): string[] {
+export function siteDomains(site: Pick<CrawlSite, 'host' | 'pages' | 'template_pages'>): string[] {
   const out = new Set([registrableDomain(site.host)]);
-  for (const page of site.pages) {
+  for (const page of inventoryPages(site)) {
     const domain = domainOfUrl(page.url);
     if (domain !== null) {
       out.add(domain);
@@ -138,9 +141,18 @@ export function parseShardKey(key: string): { readonly state: string; readonly p
   return { state: key.slice(0, dash), part: Number(key.slice(dash + 1)) };
 }
 
-/** Requests a site takes from its own domain in a day: its watch list and its discovery share. */
-export function siteRequests(watched: number | undefined): number {
-  return (watched ?? WATCH_LIST_CAP) + DISCOVERY_FETCHES / DISCOVERY_PERIOD_DAYS;
+/**
+ * Requests a site takes from its own domain on the plan's day, robots.txt aside: on its discovery
+ * day the walk's measured cost and its inventory pages discovery does not fetch (all but the home
+ * page); on another day its watched pages, or its inventory pages before it has a watch list.
+ */
+export function siteRequests(
+  watched: number | undefined,
+  due: boolean,
+  inventoryOwn: number,
+): number {
+  if (due) return DISCOVERY_DAY_REQUESTS + Math.max(0, inventoryOwn - 1);
+  return watched ?? inventoryOwn;
 }
 
 /**
@@ -165,11 +177,14 @@ type SiteLoad = {
   readonly hosts: ReadonlyMap<string, ReadonlySet<string>>;
 };
 
-function loadOf(site: CrawlSite, watched: number | undefined): SiteLoad {
+function loadOf(site: CrawlSite, watched: number | undefined, day: string): SiteLoad {
   const home = registrableDomain(site.host);
-  const requests = new Map<string, number>([[home, siteRequests(watched)]]);
+  const pages = inventoryPages(site);
+  const own = pages.filter((page) => domainOfUrl(page.url) === home).length;
+  const due = discoveryDue(site.site_key, day, watched !== undefined);
+  const requests = new Map<string, number>([[home, siteRequests(watched, due, own)]]);
   const hosts = new Map<string, Set<string>>([[home, new Set([site.host])]]);
-  for (const page of site.pages) {
+  for (const page of pages) {
     const domain = domainOfUrl(page.url);
     if (domain === null || domain === home) {
       continue;
@@ -210,7 +225,7 @@ function lanesOf(loads: readonly SiteLoad[]): Map<string, DomainLane> {
 }
 
 function laneSeconds(lane: DomainLane): number {
-  return (lane.requests + lane.hosts.size) * HOST_SPACING_SECONDS;
+  return (lane.requests + lane.hosts.size) * REQUEST_SECONDS;
 }
 
 /** Never checked first, then the oldest check; the site key breaks a tie. */
@@ -230,9 +245,10 @@ function oldestFirst(
 }
 
 /**
- * The day's plan. Each domain goes to its owner state; a state's estimate is its domains'
- * lanes at eight hosts in flight and two seconds a request. When the states together need more
- * than `maxShards × windowMinutes`, each state keeps the same share of its estimate for its sites
+ * The day's plan. Each domain goes to its owner state; a state's estimate is its domains' lanes at
+ * eight hosts in flight and the measured seconds a request (`REQUEST_SECONDS`). When the states
+ * together need more than `maxShards × windowMinutes`, each state keeps the same share of its
+ * estimate for its sites
  * checked longest ago (never-checked first) and lists the rest as deferred (OI-crawl-capacity's
  * fallback). A state over `shardMinutes` splits into `n` host groups by FNV-1a of the domain modulo
  * `n` (keys `<ST>-0` to `<ST>-(n-1)`, stable while `n` is); small states share no shard.
@@ -251,7 +267,7 @@ export function planShards(
   const homed = new Map<string, SiteLoad[]>();
   for (const state of scope) {
     for (const site of inventories.get(state) ?? []) {
-      const load = loadOf(site, watched.get(site.site_key));
+      const load = loadOf(site, watched.get(site.site_key), opts.day);
       const owner = owners.get(load.home) ?? state;
       const list = homed.get(owner) ?? [];
       list.push(load);
