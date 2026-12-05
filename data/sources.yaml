@@ -197,6 +197,7 @@
   ci_status: unknown
   notes: The terms of every President and Vice President. unitedstates.github.io has no robots.txt (404). Downloaded through the fetcher on 2026-12-05 as text/yaml, 29,850 bytes, 80 people, Last-Modified Wed, 02 Dec 2026 19:24:02 GMT. Only the keys below are read; the other ids, the other name parts and the biography are dropped at parse.
   cadence: daily
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
   fields:
     - id.bioguide
@@ -227,6 +228,7 @@
   notes: One page per presidential election year, https://www.archives.gov/electoral-college/<year>, each with a table of electoral votes by State for President and for Vice-President by candidate (2004, 2016, 2020 and 2024 read through the fetcher on 2026-12-05, text/html). robots.txt of www.archives.gov allows /electoral-college/ and asks for a crawl delay of 10 seconds.
   url_template: https://www.archives.gov/electoral-college/{yyyy}
   cadence: on_publication
+  fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
   publication:
     {
@@ -249,6 +251,7 @@
   ci_status: unknown
   notes: Linked from https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html. Read through the fetcher on 2026-12-05 as application/pdf, 59,074 bytes, with a text layer; its House seats per State are copied by hand into data/electoral-votes.yaml. robots.txt of www2.census.gov allows the file.
   cadence: on_publication
+  fetch_class: dataset
   schedule:
     by_hand: 'Read through the fetcher when an apportionment is published, to write data/electoral-votes.yaml; no scheduled command fetches it.'
   publication:
