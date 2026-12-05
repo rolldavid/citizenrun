@@ -16,6 +16,8 @@ export type FetchRequest = {
   readonly maxBytes?: number; // default: 20 MB pages, 200 MB datasets (streamed to the bucket)
   readonly state?: string; // the state the request serves, for election night
   readonly purpose?: string; // 'cache' (the default), 'snapshot:<source id>' or 'fec_raw:<committee id>': how a queued URL is finished by the local fetch (PIPE-host-registry)
+  /** A redirect is followed only to a URL this accepts; otherwise the answer is `redirect_refused` and the target is never contacted. Every redirect is followed when absent. */
+  readonly followRedirect?: (url: string) => boolean;
 };
 
 export type FetchResult =
@@ -46,7 +48,13 @@ export type FetchResult =
   | {
       readonly kind: 'error';
       readonly status: number | null;
-      readonly reason: 'timeout' | 'too_large' | 'network' | 'http_status' | 'too_many_redirects';
+      readonly reason:
+        | 'timeout'
+        | 'too_large'
+        | 'network'
+        | 'http_status'
+        | 'too_many_redirects'
+        | 'redirect_refused'; // the request's `followRedirect` refused the target
     };
 
 /** What `stream()` came to: the body was handed to the consumer, or any result but `ok`. */

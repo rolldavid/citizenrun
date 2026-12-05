@@ -839,6 +839,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           if (next.protocol !== 'https:') {
             return { kind: 'error', status: outcome.status, reason: 'http_status' };
           }
+          if (req.followRedirect !== undefined && !req.followRedirect(next.href)) {
+            return { kind: 'error', status: outcome.status, reason: 'redirect_refused' };
+          }
           if (
             outcome.status === 303 ||
             (outcome.status !== 307 && outcome.status !== 308 && method === 'POST')
