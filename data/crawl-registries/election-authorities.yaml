@@ -1882,16 +1882,20 @@
   state: IL
   name: 'Illinois state election office'
   site: 'https://www.elections.il.gov/'
-  pages: []
+  pages:
+    - url: 'https://www.elections.il.gov/Main/CalendarEventsAll.aspx'
+      page_kind: calendar
+    - url: 'https://www.elections.il.gov/CampaignDisclosure/DownloadCDDataFiles.aspx'
+      page_kind: finance
   listed_by:
     source: usagov-election-offices
     page: 'https://www.usa.gov/state-election-office'
   read_on: '2026-12-05'
   terms:
-    url: null
+    url: 'https://www.elections.il.gov/abouttheboard/privacy.aspx'
     read_on: '2026-12-05'
-    decision: no_terms_found
-  notes: "The host's robots.txt disallows every path, so the pipeline never requests it; the office page and its terms were not read."
+    decision: allow
+  notes: "robots.txt disallows every path; it no longer limits a request (D-982). The site's Privacy Notice, with its Disclaimer, is the only policy page found and places no limit on automated reading. Read through the fetcher on 2026-12-05 with no challenge. The home page carries a hidden link to /zInformationFolder/InformationForCrawlers.aspx, an empty page: it is not a watched page."
 - key: in-state-election-office
   state: IN
   name: 'Indiana state election office'

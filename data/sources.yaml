@@ -4331,16 +4331,17 @@
   name: Illinois State Board of Elections
   publisher: Illinois State Board of Elections
   url: https://www.elections.il.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: Never fetched.
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-05
+  basis: Public records of the State Board of Elections; its Privacy Notice says information on the site is public record open to inspection and copying (5 ILCS 140) and places no limit on automated reading.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: Illinois State Board of Elections
+  robots_checked_on: 2026-12-05
   ci_status: unknown
-  notes: 'Not fetched: robots.txt disallows every path.'
+  notes: 'robots.txt (User-agent * Disallow /) is read and recorded but no longer limits a request (D-982). Read through the fetcher on 2026-12-05: the home page, the Privacy Notice, the campaign disclosure page and its Downloadable Campaign Disclosure Data page answered 200 with no challenge. The home page holds a hidden link to /zInformationFolder/InformationForCrawlers.aspx, an empty page, which no entry watches.'
   hosts: [elections.il.gov, www.elections.il.gov]
-  forbidden: true
+  cadence: daily
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
 
 - id: lda-gov
   kind: crawl_host

@@ -1132,12 +1132,7 @@ describe('forbidden sources', () => {
         ).rejects.toThrow(ForbiddenHostError);
       }
     }
-    const empty = await makeFetcher({ handler: site(() => ok()) });
-    await expect(
-      empty.fetcher.fetch({ url: 'https://elections.il.gov/x', class: 'adapter' }),
-    ).rejects.toThrow(ForbiddenHostError);
     expect(transport.requests).toHaveLength(0);
-    expect(empty.transport.requests).toHaveLength(0);
   });
 
   it('a redirect to a forbidden host is never followed', async () => {

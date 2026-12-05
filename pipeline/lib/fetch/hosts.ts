@@ -6,8 +6,11 @@ import type { DataBucket } from '../bucket.ts';
 import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import type { FetchClass } from './types.ts';
 
-/** Never requested, whatever the registers say (D-325: robots.txt disallows everything). */
-export const NEVER_FETCHED_HOSTS = ['elections.il.gov'] as const;
+/**
+ * Never requested, whatever the registers say. Empty: elections.il.gov was listed only because its
+ * robots.txt disallows everything (D-325), which no longer limits a request (D-982).
+ */
+export const NEVER_FETCHED_HOSTS: readonly string[] = [];
 
 /**
  * The fetch class of each host of the records and funding sources (PIPE-host-registry). A
