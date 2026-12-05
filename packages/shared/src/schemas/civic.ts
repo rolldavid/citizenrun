@@ -285,6 +285,19 @@ export const CandidacyViewSchema = z
 
 export type CandidacyView = z.infer<typeof CandidacyViewSchema>;
 
+/**
+ * The one Funding pointer of a person listed on an office page, and a person's own Funding key:
+ * the default period shared, or null; the whole value is null while Funding does not show.
+ */
+const FundingPointerSchema = z.object({ cycle: z.number().int().nullable() }).nullable();
+
+/** A candidacy as an office page lists it: with the Funding pointer every listed person shares (PC12C-13). */
+export const OfficeCandidateViewSchema = CandidacyViewSchema.extend({
+  fundingPointer: FundingPointerSchema,
+}).meta({ id: 'OfficeCandidateView' });
+
+export type OfficeCandidateView = z.infer<typeof OfficeCandidateViewSchema>;
+
 /** What others see of a public declaration: no ballot line, election, plan or progress (D-482). */
 export const PublicDeclarationViewSchema = z
   .object({
@@ -733,6 +746,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       cashOnHandCents: nullableInt,
       cashAsOf: nullableDate,
       cashSourceUrl: nullableText,
+      fundingPointer: FundingPointerSchema,
     }),
   ),
   boardControl: z
@@ -746,7 +760,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
         .nullable(),
     })
     .nullable(),
-  candidates: z.array(CandidacyViewSchema),
+  candidates: z.array(OfficeCandidateViewSchema),
   candidatesCount: z.number().int().min(0),
   declaredRunners: z.array(PublicDeclarationViewSchema),
   declaredRunnersCount: z.number().int().min(0),
@@ -822,6 +836,9 @@ export type SearchResult = z.infer<typeof SearchResultSchema>;
 
 /** The keys of OfficeDetail that hold user-written or user-identifying content (D-480). */
 export const OFFICE_USER_CONTENT_KEYS = ['declaredRunners', 'declaredRunnersCount'] as const;
+
+/** The item keys of OfficeDetail's listed people that the Funding feature adds (D-575). */
+export const OFFICE_RECORD_KEYS = ['fundingPointer'] as const;
 
 /** A page of offices, as the viewer's bookmarks are listed (E-OFF-11). */
 export const OfficeSummaryPageSchema = pageSchema(OfficeSummarySchema, 'OfficeSummaryPage');
@@ -1054,6 +1071,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
     }),
   ),
   candidacies: z.array(CandidacyViewSchema),
+  /** The person's Funding: the default period when it is covered; null while Funding does not show. */
+  funding: FundingPointerSchema,
   // The owner's UserSummary arrives with claims; until then no profile is claimed in a response.
   claimedBy: z.null(),
   followerCount: z.number().int().min(0),
@@ -1074,6 +1093,9 @@ export type PersonDetail = z.infer<typeof PersonDetailSchema>;
 
 /** The keys of PersonDetail that hold user-identifying content (D-480). */
 export const PERSON_USER_CONTENT_KEYS = ['claimedBy'] as const;
+
+/** The keys of PersonDetail that the Funding feature adds (D-575). */
+export const PERSON_RECORD_KEYS = ['funding'] as const;
 
 // ---------------------------------------------------------------------------------------------------
 // Field reports

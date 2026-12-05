@@ -212,6 +212,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     holderParties: [],
     candidates: [],
     candidatesCount: 0,
+    fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
     ...overrides,
@@ -493,7 +494,7 @@ describe('buildOfficeDetail', () => {
     ];
     const detail = buildOfficeDetail(input({ officeholders }));
     expect(OfficeDetailSchema.parse(detail).officeholders).toEqual(
-      officeholders.map((item) => ({ ...item, partyLabel: UNKNOWN_PARTY })),
+      officeholders.map((item) => ({ ...item, partyLabel: UNKNOWN_PARTY, fundingPointer: null })),
     );
   });
 
@@ -626,5 +627,25 @@ describe('party labels in the office context', () => {
       ...UNKNOWN_PARTY,
       kind: 'nonpartisan',
     });
+  });
+});
+
+describe('buildOfficeDetail funding pointer', () => {
+  it('every officeholder carries the one pointer it is given', () => {
+    const detail = buildOfficeDetail(
+      input({
+        officeholders: [holder(person(DEMOCRATIC)), holder(person())],
+        fundingPointer: { cycle: 2026 },
+      }),
+    );
+    expect(OfficeDetailSchema.safeParse(detail).success).toBe(true);
+    expect(detail.officeholders.map((h) => h.fundingPointer)).toEqual([
+      { cycle: 2026 },
+      { cycle: 2026 },
+    ]);
+    expect(
+      buildOfficeDetail(input({ officeholders: [holder(person())] })).officeholders[0]
+        ?.fundingPointer,
+    ).toBeNull();
   });
 });

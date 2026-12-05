@@ -1,10 +1,15 @@
-import { jurisdictions, offices } from '@citizenrun/db';
+import { jurisdictions, offices, officeTypes } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { eq } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
-/** An office as the office routes resolve it: a retired one resolves too. */
-export type ResolvedOffice = { id: string; retiredAt: Date | null; timezone: string | null };
+/** An office as the office routes resolve it, with its office type's level: a retired one resolves too. */
+export type ResolvedOffice = {
+  id: string;
+  retiredAt: Date | null;
+  timezone: string | null;
+  level: string;
+};
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // The slug rule of offices_slug_check.
@@ -13,16 +18,22 @@ const SLUG_MAX = 120;
 
 async function readOffice(db: Db | Tx, where: SQL): Promise<ResolvedOffice | null> {
   const [row] = await db
-    .select({ id: offices.id, retiredAt: offices.retiredAt, timezone: jurisdictions.timezone })
+    .select({
+      id: offices.id,
+      retiredAt: offices.retiredAt,
+      timezone: jurisdictions.timezone,
+      level: officeTypes.level,
+    })
     .from(offices)
     .innerJoin(jurisdictions, eq(jurisdictions.id, offices.jurisdictionId))
+    .innerJoin(officeTypes, eq(officeTypes.id, offices.officeTypeId))
     .where(where);
   return row ?? null;
 }
 
 /** The office a path names by primary key; null when there is none. */
 export function resolveOfficeById(db: Db | Tx, id: string): Promise<ResolvedOffice | null> {
-  // index: offices_pkey
+  // index: offices_pkey, jurisdictions_pkey, office_types_pkey
   return readOffice(db, eq(offices.id, id));
 }
 

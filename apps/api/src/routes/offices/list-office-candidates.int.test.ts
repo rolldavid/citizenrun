@@ -11,6 +11,11 @@ import {
 import { CandidacyViewPageSchema, ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { CandidacyStatus, CandidacyViewPage, ErrorCode } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  insertCoveredCycle,
+  insertFederalScope,
+  turnFundingOn,
+} from '../../services/funding/testing/worked-examples.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -347,6 +352,65 @@ describe('GET /v1/offices/:id/candidates', () => {
     expect((await pageOf(one.id, { auth })).items).toHaveLength(1);
     const forOne = testApp.statementCount();
     expect((await pageOf(many.id, { auth })).items).toHaveLength(20);
+    expect(testApp.statementCount()).toBe(forOne);
+  });
+});
+
+describe('GET /v1/offices/:id/candidates funding pointer', () => {
+  async function federalElection() {
+    const office = await insertOffice(testApp.deps.db, { officeTypeId: 'us-house' });
+    const election = await insertElection(testApp.deps.db, {
+      officeId: office.id,
+      electionDate: day(60),
+    });
+    return { office, election };
+  }
+
+  async function coveredCandidate(electionId: string, name: string) {
+    const person = await insertPerson(testApp.deps.db, { name, lastName: name });
+    await insertCandidacy(testApp.deps.db, { electionId, personId: person.id });
+    await insertCoveredCycle(testApp.deps.db, { id: person.id, sourceKey: person.sourceKey });
+  }
+
+  it('every listed person carries the pointer', async () => {
+    await insertFederalScope(testApp.deps.db);
+    const { office, election } = await federalElection();
+    await coveredCandidate(election.id, 'Fixture Alpha');
+    await coveredCandidate(election.id, 'Fixture Beta');
+    expect((await pageOf(office.id)).items.map((item) => item.fundingPointer)).toEqual([
+      null,
+      null,
+    ]);
+    await turnFundingOn(testApp);
+    expect((await pageOf(office.id)).items.map((item) => item.fundingPointer)).toEqual([
+      { cycle: 2026 },
+      { cycle: 2026 },
+    ]);
+    const city = await cityOffice();
+    const cityElection = await insertElection(testApp.deps.db, {
+      officeId: city.id,
+      electionDate: day(60),
+    });
+    await coveredCandidate(cityElection.id, 'Fixture Gamma');
+    expect((await pageOf(city.id)).items.map((item) => item.fundingPointer)).toEqual([null]);
+  });
+
+  it('a page of 20 candidates loads in the same number of statements as a page of 1', async () => {
+    await insertFederalScope(testApp.deps.db);
+    await turnFundingOn(testApp);
+    const one = await federalElection();
+    const many = await federalElection();
+    await coveredCandidate(one.election.id, 'Fixture Solo');
+    for (let index = 0; index < 20; index += 1) {
+      await coveredCandidate(many.election.id, `Fixture Many ${String(index).padStart(2, '0')}`);
+    }
+    // The first request reads the record context, which the next ones take from its cache.
+    await pageOf(one.office.id);
+    expect((await pageOf(one.office.id)).items).toHaveLength(1);
+    const forOne = testApp.statementCount();
+    const page = await pageOf(many.office.id);
+    expect(page.items).toHaveLength(20);
+    expect(page.items.every((item) => item.fundingPointer?.cycle === 2026)).toBe(true);
     expect(testApp.statementCount()).toBe(forOne);
   });
 });
