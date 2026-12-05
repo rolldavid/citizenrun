@@ -464,7 +464,7 @@ government_types:
       - key: city-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:columbus|cleveland|cincinnati|toledo|akron) city$).* city$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Council, At Large'
@@ -984,7 +984,7 @@ government_types:
       - key: city-council-14-wards
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:columbus|cleveland|cincinnati|toledo|akron) city$).* city$'
           population_min: 145000
           population_max: null
         title: '{jurisdiction} Council, {label}'
@@ -1201,6 +1201,759 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: columbus-council-district-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Each member of council shall be elected from one of nine districts'
+            citation: Columbus City Charter sec. 4
+          label_pattern: 'District 1'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'All council members shall serve for a term of four years.'
+          citation: Columbus City Charter sec. 4
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'Candidates for the office of city council member and for mayor, city attorney, and auditor, shall be nominated by a nonpartisan primary election.'
+          citation: Columbus City Charter sec. 41-3(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council shall be electors of the city'
+            citation: Columbus City Charter sec. 6
+          - kind: residency
+            value: resided in the district for at least one year before the regular primary election
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council representing a district shall have resided within the district for not less than one year preceding the date of the regular primary election for such office'
+            citation: Columbus City Charter sec. 6
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other public office except notary public or member of the state militia or a reserve unit of the armed forces
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Council members shall not hold any other public office except that of notary public, or member of the state militia or any reserve unit of the Armed Forces of the United States of America.'
+            citation: Columbus City Charter sec. 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: columbus-council-district-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Each member of council shall be elected from one of nine districts'
+            citation: Columbus City Charter sec. 4
+          label_pattern: 'District 2'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'All council members shall serve for a term of four years.'
+          citation: Columbus City Charter sec. 4
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'Candidates for the office of city council member and for mayor, city attorney, and auditor, shall be nominated by a nonpartisan primary election.'
+          citation: Columbus City Charter sec. 41-3(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council shall be electors of the city'
+            citation: Columbus City Charter sec. 6
+          - kind: residency
+            value: resided in the district for at least one year before the regular primary election
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council representing a district shall have resided within the district for not less than one year preceding the date of the regular primary election for such office'
+            citation: Columbus City Charter sec. 6
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other public office except notary public or member of the state militia or a reserve unit of the armed forces
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Council members shall not hold any other public office except that of notary public, or member of the state militia or any reserve unit of the Armed Forces of the United States of America.'
+            citation: Columbus City Charter sec. 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: columbus-council-district-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Each member of council shall be elected from one of nine districts'
+            citation: Columbus City Charter sec. 4
+          label_pattern: 'District 3'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'All council members shall serve for a term of four years.'
+          citation: Columbus City Charter sec. 4
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'Candidates for the office of city council member and for mayor, city attorney, and auditor, shall be nominated by a nonpartisan primary election.'
+          citation: Columbus City Charter sec. 41-3(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council shall be electors of the city'
+            citation: Columbus City Charter sec. 6
+          - kind: residency
+            value: resided in the district for at least one year before the regular primary election
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council representing a district shall have resided within the district for not less than one year preceding the date of the regular primary election for such office'
+            citation: Columbus City Charter sec. 6
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other public office except notary public or member of the state militia or a reserve unit of the armed forces
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Council members shall not hold any other public office except that of notary public, or member of the state militia or any reserve unit of the Armed Forces of the United States of America.'
+            citation: Columbus City Charter sec. 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: columbus-council-district-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Each member of council shall be elected from one of nine districts'
+            citation: Columbus City Charter sec. 4
+          label_pattern: 'District 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'All council members shall serve for a term of four years.'
+          citation: Columbus City Charter sec. 4
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'Candidates for the office of city council member and for mayor, city attorney, and auditor, shall be nominated by a nonpartisan primary election.'
+          citation: Columbus City Charter sec. 41-3(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council shall be electors of the city'
+            citation: Columbus City Charter sec. 6
+          - kind: residency
+            value: resided in the district for at least one year before the regular primary election
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council representing a district shall have resided within the district for not less than one year preceding the date of the regular primary election for such office'
+            citation: Columbus City Charter sec. 6
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other public office except notary public or member of the state militia or a reserve unit of the armed forces
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Council members shall not hold any other public office except that of notary public, or member of the state militia or any reserve unit of the Armed Forces of the United States of America.'
+            citation: Columbus City Charter sec. 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: columbus-council-district-5
+        office_type: city-council
+        applies_to:
+          name_pattern: '^columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Each member of council shall be elected from one of nine districts'
+            citation: Columbus City Charter sec. 4
+          label_pattern: 'District 5'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'All council members shall serve for a term of four years.'
+          citation: Columbus City Charter sec. 4
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'Candidates for the office of city council member and for mayor, city attorney, and auditor, shall be nominated by a nonpartisan primary election.'
+          citation: Columbus City Charter sec. 41-3(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council shall be electors of the city'
+            citation: Columbus City Charter sec. 6
+          - kind: residency
+            value: resided in the district for at least one year before the regular primary election
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council representing a district shall have resided within the district for not less than one year preceding the date of the regular primary election for such office'
+            citation: Columbus City Charter sec. 6
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other public office except notary public or member of the state militia or a reserve unit of the armed forces
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Council members shall not hold any other public office except that of notary public, or member of the state militia or any reserve unit of the Armed Forces of the United States of America.'
+            citation: Columbus City Charter sec. 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: columbus-council-district-6
+        office_type: city-council
+        applies_to:
+          name_pattern: '^columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Each member of council shall be elected from one of nine districts'
+            citation: Columbus City Charter sec. 4
+          label_pattern: 'District 6'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'All council members shall serve for a term of four years.'
+          citation: Columbus City Charter sec. 4
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'Candidates for the office of city council member and for mayor, city attorney, and auditor, shall be nominated by a nonpartisan primary election.'
+          citation: Columbus City Charter sec. 41-3(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council shall be electors of the city'
+            citation: Columbus City Charter sec. 6
+          - kind: residency
+            value: resided in the district for at least one year before the regular primary election
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council representing a district shall have resided within the district for not less than one year preceding the date of the regular primary election for such office'
+            citation: Columbus City Charter sec. 6
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other public office except notary public or member of the state militia or a reserve unit of the armed forces
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Council members shall not hold any other public office except that of notary public, or member of the state militia or any reserve unit of the Armed Forces of the United States of America.'
+            citation: Columbus City Charter sec. 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: columbus-council-district-7
+        office_type: city-council
+        applies_to:
+          name_pattern: '^columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Each member of council shall be elected from one of nine districts'
+            citation: Columbus City Charter sec. 4
+          label_pattern: 'District 7'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'All council members shall serve for a term of four years.'
+          citation: Columbus City Charter sec. 4
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'Candidates for the office of city council member and for mayor, city attorney, and auditor, shall be nominated by a nonpartisan primary election.'
+          citation: Columbus City Charter sec. 41-3(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council shall be electors of the city'
+            citation: Columbus City Charter sec. 6
+          - kind: residency
+            value: resided in the district for at least one year before the regular primary election
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council representing a district shall have resided within the district for not less than one year preceding the date of the regular primary election for such office'
+            citation: Columbus City Charter sec. 6
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other public office except notary public or member of the state militia or a reserve unit of the armed forces
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Council members shall not hold any other public office except that of notary public, or member of the state militia or any reserve unit of the Armed Forces of the United States of America.'
+            citation: Columbus City Charter sec. 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: columbus-council-district-8
+        office_type: city-council
+        applies_to:
+          name_pattern: '^columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Each member of council shall be elected from one of nine districts'
+            citation: Columbus City Charter sec. 4
+          label_pattern: 'District 8'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'All council members shall serve for a term of four years.'
+          citation: Columbus City Charter sec. 4
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'Candidates for the office of city council member and for mayor, city attorney, and auditor, shall be nominated by a nonpartisan primary election.'
+          citation: Columbus City Charter sec. 41-3(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council shall be electors of the city'
+            citation: Columbus City Charter sec. 6
+          - kind: residency
+            value: resided in the district for at least one year before the regular primary election
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council representing a district shall have resided within the district for not less than one year preceding the date of the regular primary election for such office'
+            citation: Columbus City Charter sec. 6
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other public office except notary public or member of the state militia or a reserve unit of the armed forces
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Council members shall not hold any other public office except that of notary public, or member of the state militia or any reserve unit of the Armed Forces of the United States of America.'
+            citation: Columbus City Charter sec. 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: columbus-council-district-9
+        office_type: city-council
+        applies_to:
+          name_pattern: '^columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Each member of council shall be elected from one of nine districts'
+            citation: Columbus City Charter sec. 4
+          label_pattern: 'District 9'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'All council members shall serve for a term of four years.'
+          citation: Columbus City Charter sec. 4
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'Candidates for the office of city council member and for mayor, city attorney, and auditor, shall be nominated by a nonpartisan primary election.'
+          citation: Columbus City Charter sec. 41-3(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council shall be electors of the city'
+            citation: Columbus City Charter sec. 6
+          - kind: residency
+            value: resided in the district for at least one year before the regular primary election
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council representing a district shall have resided within the district for not less than one year preceding the date of the regular primary election for such office'
+            citation: Columbus City Charter sec. 6
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other public office except notary public or member of the state militia or a reserve unit of the armed forces
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Council members shall not hold any other public office except that of notary public, or member of the state militia or any reserve unit of the Armed Forces of the United States of America.'
+            citation: Columbus City Charter sec. 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: columbus-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'four (4) members representing the city at large elected by electors of the city.'
+            citation: Columbus City Charter sec. 3-2
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'four (4) members representing the city at large elected by electors of the city.'
+          citation: Columbus City Charter sec. 3-2
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2027
+          - group: B
+            seats: 2
+            every: 4
+            first: 2029
+        term_years:
+          value: 4
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'After January 1, 2028, each member of council elected at-large shall serve for a term of four years.'
+          citation: Columbus City Charter sec. 4-1
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+          quote: 'Candidates for the office of city council member and for mayor, city attorney, and auditor, shall be nominated by a nonpartisan primary election.'
+          citation: Columbus City Charter sec. 41-3(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the city
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Members of council shall be electors of the city'
+            citation: Columbus City Charter sec. 6
+          - kind: residency
+            value: resided in the city for at least one consecutive year before the regular primary election
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'shall have resided within the corporate limits of the city of Columbus and the district the member represents for not less than one consecutive year preceding the date of the regular primary election for such office'
+            citation: Columbus City Charter sec. 6
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other public office except notary public or member of the state militia or a reserve unit of the armed forces
+            source_url: https://vote.franklincountyohio.gov/getmedia/6ea104b7-9ca4-4f85-8712-40ca51d2d4e9/9-Full-Charter-Amendment-No-2
+            quote: 'Council members shall not hold any other public office except that of notary public, or member of the state militia or any reserve unit of the Armed Forces of the United States of America.'
+            citation: Columbus City Charter sec. 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cleveland-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^cleveland city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 15
+            source_url: https://www.clevelandcitycouncil.gov/council/council-members
+            quote: 'Cleveland City Council is comprised of fifteen members who are each elected to a 4-year term.'
+            citation: Cleveland City Council, council members
+          label_pattern: 'Ward {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.clevelandcitycouncil.gov/council/council-members
+          quote: 'Cleveland City Council is comprised of fifteen members who are each elected to a 4-year term.'
+          citation: Cleveland City Council, council members
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cincinnati-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^cincinnati city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.cincinnati-oh.gov/law/cincinnati-elections-commission/cec-charter/charter-article-ix-nominations-and-elections/
+            quote: 'The nine candidates receiving the highest number of votes cast shall be declared elected to the council.'
+            citation: Cincinnati City Charter art. IX, sec. 8
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cincinnati-oh.gov/law/cincinnati-elections-commission/cec-charter/charter-article-ix-nominations-and-elections/
+          quote: 'no person shall hold the office of member of council for a period longer than four successive two-year terms of the council.'
+          citation: Cincinnati City Charter art. IX, sec. 2a
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_city_charter
+        partisan:
+          value: false
+          source_url: https://www.cincinnati-oh.gov/law/cincinnati-elections-commission/cec-charter/charter-article-ix-nominations-and-elections/
+          quote: 'Ballots used in electing members of the council and the mayor shall be without party mark or designation'
+          citation: Cincinnati City Charter art. IX, sec. 5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: toledo-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^toledo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://toledo.oh.gov/government/city-council
+            quote: 'Six members of the Council are elected at-large and six from districts; all for four-year terms'
+            citation: City of Toledo, City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://toledo.oh.gov/government/city-council
+          quote: 'Six members of the Council are elected at-large and six from districts; all for four-year terms'
+          citation: City of Toledo, City Council
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: toledo-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^toledo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://toledo.oh.gov/government/city-council
+            quote: 'Six members of the Council are elected at-large and six from districts; all for four-year terms'
+            citation: City of Toledo, City Council
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://toledo.oh.gov/government/city-council
+          quote: 'Six members of the Council are elected at-large and six from districts; all for four-year terms'
+          citation: City of Toledo, City Council
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: akron-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^akron city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: oh_city_charter
+        track_set: oh_city_charter
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: township
     kind: township
     unit_type_codes:
@@ -1262,7 +2015,7 @@ government_types:
         wikidata_position: null
         roster_url: null
       - key: township-fiscal-officer
-        office_type: city-officer
+        office_type: township-officer
         applies_to: null
         title: '{jurisdiction} Fiscal Officer'
         seats:
