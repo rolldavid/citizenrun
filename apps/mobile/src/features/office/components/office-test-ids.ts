@@ -45,6 +45,8 @@ export const OFFICE_TEST_IDS = {
   runningShowAll: 'office.running-show-all',
   /** Around the people who say they are running: their head, their rows and "Show all". */
   declaredRunners: 'office.declared-runners',
+  /** The funding line under a person's row; every such line on the page has this id. */
+  fundingPointer: 'office.funding-pointer',
   /** Base: one id per declared runner, by its place in the list. */
   declaredRunner: 'office.declared-runner',
   declaredShowAll: 'office.declared-show-all',

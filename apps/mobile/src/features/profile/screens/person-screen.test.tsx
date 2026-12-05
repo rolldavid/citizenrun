@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import * as sections from '@/features/profile/view-models/person-sections.fixtures';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -261,5 +262,168 @@ describe('PersonScreenView', () => {
     expect(screen.queryByTestId('person.header')).toBeNull();
     // One busy indicator is announced; the other blocks are out of a screen reader's way.
     expect(within(root).getAllByRole('progressbar')).toHaveLength(1);
+  });
+});
+
+describe('Funding on the person page', () => {
+  const SECTION_FIXTURES: Readonly<Record<string, PersonViewModel>> = sections;
+  const ENTRY_TITLE = 'Funding';
+  const ENTRY_SUBTITLE = 'Committee money as filed, each row with its filing.';
+
+  /** True when `after` stands later on the page than `before`. */
+  function follows(before: Element, after: Element): boolean {
+    return (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
+  /** The last office the page lists. */
+  function lastSeat(): HTMLElement {
+    const seat = screen.getAllByTestId(/^person\.seat-/u).at(-1);
+    if (seat === undefined) {
+      throw new Error('the page lists no office');
+    }
+    return seat;
+  }
+
+  it('renders every fixture', () => {
+    expect(Object.keys(SECTION_FIXTURES)).toHaveLength(5);
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      for (const [name, vm] of Object.entries(SECTION_FIXTURES)) {
+        draw(vm);
+        const root = screen.getByTestId('person.screen');
+        for (const leak of ['{{', 'profile:', 'funding:', 'record:', 'errors:', 'money.']) {
+          expect(root.textContent, `${name}: ${leak}`).not.toContain(leak);
+        }
+        expect(screen.getByTestId('person.header'), name).toBeTruthy();
+        for (const control of controls()) {
+          expect(nameOf(control), name).not.toBe('');
+          expect(control.getAttribute('data-testid') ?? '', `${name}: ${nameOf(control)}`).not.toBe(
+            '',
+          );
+        }
+        // The section and the entry row never stand together.
+        const inline = screen.queryAllByTestId('funding.section');
+        const entry = screen.queryAllByTestId('person.funding-entry');
+        expect(inline.length + entry.length, name).toBeLessThanOrEqual(1);
+      }
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('the section stands inline after the offices held', () => {
+    setViewport(...COMPACT);
+    draw(sections.personFundingInline);
+    const section = screen.getByTestId('funding.section');
+    expect(screen.getByTestId('person.screen').contains(section)).toBe(true);
+    expect(follows(screen.getByTestId('person.header'), section)).toBe(true);
+    expect(follows(lastSeat(), section)).toBe(true);
+    // Its heading is one more level 2 heading of the page, after "Offices held".
+    expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
+      'Carol Wynn',
+      'Offices held',
+      'Funding',
+    ]);
+    expect(screen.queryByTestId('person.funding-entry')).toBeNull();
+    // The whole section: its rows, the way to the method and the fixed footer.
+    expect(screen.getAllByTestId(/^funding\.group-campaign-row-\d+$/u).length).toBeGreaterThan(0);
+    expect(screen.getByTestId('funding.method-link')).toBeTruthy();
+    expect(screen.getByTestId('funding.footer')).toBeTruthy();
+    // A column of text at the page's left, no wider than a column of long-form text.
+    setViewport(...EXPANDED);
+    draw(sections.personFundingInline);
+    expect(screen.getByTestId('funding.section').style.maxWidth).toBe('640px');
+    setViewport(...COMPACT);
+  });
+
+  it('the entry row stands in for the section where the page asks for help', () => {
+    setViewport(...COMPACT);
+    draw(sections.personFundingEntry);
+    expect(dataOf(sections.personFundingEntry).soliciting).toBe(true);
+    const entry = screen.getByTestId('person.funding-entry');
+    expect(follows(lastSeat(), entry)).toBe(true);
+    expect(within(entry).getByText(ENTRY_TITLE)).toBeTruthy();
+    expect(within(entry).getByText(ENTRY_SUBTITLE)).toBeTruthy();
+    expect(nameOf(entry)).toBe(`${ENTRY_TITLE}. ${ENTRY_SUBTITLE}`);
+    expect(screen.getAllByRole('link')).toContain(entry);
+    expect(entry.getAttribute('href')).toBe('/c/carol-wynn/funding');
+    // No section, and no amount anywhere on the page.
+    expect(screen.queryByTestId('funding.section')).toBeNull();
+    expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
+    expect(screen.getByTestId('person.screen').textContent).not.toMatch(/\$\s?\d/u);
+  });
+
+  it("the campaign's own links leave the section inline", () => {
+    setViewport(...COMPACT);
+    draw(sections.personFundingDonate);
+    const data = dataOf(sections.personFundingDonate);
+    expect(data.soliciting).toBe(false);
+    expect(data.person.donateUrl).not.toBeNull();
+    expect(screen.getByTestId('funding.section')).toBeTruthy();
+    expect(screen.queryByTestId('person.funding-entry')).toBeNull();
+  });
+
+  it('switched off', () => {
+    setViewport(...COMPACT);
+    draw(sections.personSectionsOff);
+    expect(dataOf(sections.personSectionsOff).funding).toBeNull();
+    expect(screen.queryByTestId('funding.section')).toBeNull();
+    expect(screen.queryByTestId('person.funding-entry')).toBeNull();
+    expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
+    // Nothing is kept for it: the page ends with the offices held, as before.
+    expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
+      'Carol Wynn',
+      'Offices held',
+    ]);
+    // A page whose Funding is on with no section to draw keeps no room for one either.
+    const data = dataOf(sections.personFundingInline);
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: { ...data, funding: { href: '/c/carol-wynn/funding', section: null } },
+    });
+    expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('an office that is not covered says so and shows no row', () => {
+    setViewport(...COMPACT);
+    draw(sections.personFundingNotCovered);
+    const section = screen.getByTestId('funding.section');
+    expect(within(section).getByText('Funding for this office is not covered yet.')).toBeTruthy();
+    expect(within(section).getByTestId('funding.footer')).toBeTruthy();
+    expect(screen.queryAllByTestId(/^funding\.group-/u)).toEqual([]);
+    expect(section.textContent).not.toMatch(/\$\s?\d/u);
+  });
+
+  it('entry row is the same for everyone', () => {
+    setViewport(...COMPACT);
+    draw(sections.personFundingEntry);
+    const first = screen.getByTestId('person.funding-entry').outerHTML;
+    const data = dataOf(sections.personFundingEntry);
+    // Another person, another party, another office, and a page that asks for nothing more.
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: {
+        ...data,
+        person: { ...data.person, name: 'Morgan Sample', party: 'republican', slug: 'carol-wynn' },
+        seats: data.seats.slice(0, 1),
+      },
+    });
+    expect(screen.getByTestId('person.funding-entry').outerHTML).toBe(first);
+    // Only the address differs between two people.
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: { ...data, funding: { href: '/c/morgan-sample/funding', section: null } },
+    });
+    expect(
+      screen
+        .getByTestId('person.funding-entry')
+        .outerHTML.replaceAll('/c/morgan-sample/funding', '/c/carol-wynn/funding'),
+    ).toBe(first);
   });
 });

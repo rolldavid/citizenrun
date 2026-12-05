@@ -1,32 +1,312 @@
+import { assertNever } from '@citizenrun/shared';
+import type { ErrorCode, MoneyGroupName, MoneyRow } from '@citizenrun/shared';
+import { cycleLabel } from '@citizenrun/shared/funding';
+import type { RenderedLine } from '@citizenrun/shared/record';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 
+import { EmptyState } from '@/ui/components/empty-state';
+import { FundingSection } from '@/ui/components/funding-section';
+import { MoneyRowDetail } from '@/ui/components/money-row-detail';
+import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
+import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
+import { presentFundingPeriod, presentMoneyRowDetail } from '@/ui/present/present-funding';
+import type { FundingT, ReportControl, ShowAllState } from '@/ui/present/present-funding';
+import { presentLine } from '@/ui/present/present-line';
+import { reportControl } from '@/ui/present/present-report-sheet';
+import { size, space } from '@/ui/tokens';
 
-import type { FundingSectionModel } from '../view-models/funding-section.types';
+import { FUNDING_TEST_IDS, REPORT_SHEET_TEST_ID } from '../components/funding-ids';
+import { errorSentence, useFundingWords } from '../components/funding-words';
+import { LANDING, LANDING_STYLE, useLandOnce } from '../components/land-once';
+import { ReportSheetHost } from '../components/report-sheet-host';
+import { FUNDING_GROUPS } from '../view-models/constants';
+import { allKey } from '../view-models/funding-section.build';
+import type { FundingSectionData, FundingSectionModel } from '../view-models/funding-section.types';
 
-/** A typed shell of the Funding section inside a host screen; nothing for a null model. */
-export function FundingSectionBlock({ model }: { model: FundingSectionModel }): JSX.Element | null {
-  if (model === null) {
-    return null;
-  }
+/** The groups of rows the section shows while it loads. */
+const LOADING_GROUPS = 3;
+
+// One column, no wider than a column of long-form text: the width the ready section keeps.
+const SECTION: ViewStyle = { alignSelf: 'stretch', width: '100%', maxWidth: size.longForm };
+const AFTER_HEADER: ViewStyle = { marginTop: space.x3 };
+const LOADING_GROUP: ViewStyle = { paddingVertical: space.x3 };
+const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
+
+/** Out of a screen reader's way: every loading block after the first, which says nothing new. */
+const QUIET = {
+  'aria-hidden': true,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
+
+const PART_TEST_IDS = {
+  method: FUNDING_TEST_IDS.methodLink,
+  period: FUNDING_TEST_IDS.period,
+  notShown: FUNDING_TEST_IDS.notShown,
+  footer: FUNDING_TEST_IDS.footer,
+} as const;
+
+/** The section while it loads: its heading, one line, then three groups of lines split by soft rules. */
+function FundingLoading(): JSX.Element {
+  const { t } = useFundingWords();
+  const title = t('funding:ui.section.title');
   return (
-    <View testID="funding.typed-shell">
-      <Skeleton shape="line" lines={3} />
-      <Skeleton shape="line" lines={3} />
-      <Skeleton shape="line" lines={3} />
+    <View
+      role="region"
+      aria-label={title}
+      aria-busy={true}
+      style={SECTION}
+      testID={FUNDING_TEST_IDS.section}
+    >
+      <SectionHeader label={title} level={2} />
+      <View style={AFTER_HEADER}>
+        <Skeleton shape="line" />
+      </View>
+      <View {...QUIET}>
+        {Array.from({ length: LOADING_GROUPS }, (_each, index) => (
+          <View key={index}>
+            {index === 0 ? null : <Rule variant="soft" />}
+            <View style={LOADING_GROUP}>
+              <Skeleton shape="line" lines={3} />
+            </View>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
 
-/** The pseudo-screen funding-section: the section alone in a page-wide frame. */
-export function FundingSectionScreenView(_props: { vm: FundingSectionModel }): JSX.Element {
+/** The section when its answer failed: its heading, the code's sentence and another try. */
+function FundingFailed({ code, onRetry }: { code: ErrorCode; onRetry: () => void }): JSX.Element {
+  const { t } = useFundingWords();
+  const title = t('funding:ui.section.title');
   return (
-    <Screen appBar={null} width="page" testID="funding.typed-shell">
-      <Skeleton shape="line" lines={3} />
-      <Skeleton shape="line" lines={3} />
-      <Skeleton shape="line" lines={3} />
+    <View role="region" aria-label={title} style={SECTION} testID={FUNDING_TEST_IDS.section}>
+      <SectionHeader label={title} level={2} />
+      <EmptyState
+        kind="error"
+        art="none"
+        title={errorSentence(code, t)}
+        action={{
+          label: t('common:ui.retry'),
+          onPress: onRetry,
+          testID: FUNDING_TEST_IDS.sectionRetry,
+        }}
+      />
+    </View>
+  );
+}
+
+/** A line as text, and whether it was left out because this build has no words for it. */
+function worded(line: RenderedLine | null, t: FundingT): { text: string | null; dropped: number } {
+  if (line === null) {
+    return { text: null, dropped: 0 };
+  }
+  const text = presentLine(line, t);
+  return { text, dropped: text === null ? 1 : 0 };
+}
+
+/** The row with this key among the rows the section holds: a short list, or a group's loaded pages. */
+function findRow(data: FundingSectionData, key: string): MoneyRow | null {
+  for (const period of data.money.periods) {
+    for (const group of period.groups) {
+      const row = group.rows.find((each) => each.key === key);
+      if (row !== undefined) return row;
+    }
+  }
+  for (const entry of Object.values(data.all)) {
+    const row = entry.rows.find((each) => each.key === key);
+    if (row !== undefined) return row;
+  }
+  return null;
+}
+
+/** The row a link into the page names, once it is among the rows held and has a detail to open. */
+function focusedRow(data: FundingSectionData): MoneyRow | null {
+  if (data.focus?.param !== 'row') {
+    return null;
+  }
+  const row = findRow(data, data.focus.value);
+  return row === null || row.underReview ? null : row;
+}
+
+/** A report control that closes the row's detail before it opens the sheet: one overlay at a time. */
+function afterClosing(control: ReportControl, close: () => void): ReportControl {
+  if (control === null || 'href' in control) {
+    return control;
+  }
+  return {
+    label: control.label,
+    onPress: () => {
+      close();
+      control.onPress();
+    },
+  };
+}
+
+/**
+ * The section with its answer: every line as the server sent it, in its order. The screen holds
+ * what is visual only: which groups stand open and which row's detail is shown.
+ */
+function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
+  const { t, funding, report: reportT, ctx } = useFundingWords();
+  const { money, selectedCycle, focus } = data;
+
+  // The groups whose "Show all" stands open, each as '<cycle>:<group>'. A group whose pages are
+  // held when the section first draws starts open; "Show fewer" closes one and keeps its pages.
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(
+    () => new Set(Object.keys(data.all)),
+  );
+  // The row whose detail is shown; `open` false while the sheet leaves.
+  const landing = focusedRow(data);
+  const [detail, setDetail] = useState<{ key: string; open: boolean } | null>(() =>
+    landing === null ? null : { key: landing.key, open: true },
+  );
+  // A link into the page lands once: its row's detail opens when the row first arrives, and a later
+  // answer never opens it again.
+  const landed = useRef(landing !== null);
+  const landingKey = landing?.key ?? null;
+  useEffect(() => {
+    if (landingKey === null || landed.current) return;
+    landed.current = true;
+    setDetail({ key: landingKey, open: true });
+  }, [landingKey]);
+  // A link to a line with no row of its own lands on the section.
+  const frame = useRef<ViewInstance>(null);
+  const landsOnSection = focus?.param === 'link' || focus?.param === 'none';
+  useLandOnce(frame, landsOnSection);
+
+  const closeDetail = (): void => {
+    setDetail((current) => (current === null ? null : { ...current, open: false }));
+  };
+
+  const period = money.periods.find((each) => each.cycle === selectedCycle) ?? null;
+  let periodProps = null;
+  let periodDropped = 0;
+  if (period !== null) {
+    const { cycle } = period;
+    const showAll: Record<string, ShowAllState<MoneyRow> | undefined> = {};
+    const open = new Set<string>();
+    for (const group of FUNDING_GROUPS) {
+      const key = allKey(cycle, group);
+      showAll[group] = data.all[key];
+      if (expanded.has(key)) open.add(group);
+    }
+    const presented = presentFundingPeriod<MoneyRow, MoneyGroupName>(period, funding, ctx, {
+      testID: FUNDING_TEST_IDS.sectionPeriod,
+      focusedRowKey: focus?.param === 'row' ? focus.value : null,
+      onOpenRow: (row) => {
+        setDetail({ key: row.key, open: true });
+      },
+      showAll,
+      expanded: open,
+      onShowAll: (group) => {
+        const key = allKey(cycle, group);
+        setExpanded((current) => new Set([...current, key]));
+        // Pages already held open again with no request.
+        if (data.all[key] === undefined) data.onShowAll(cycle, group);
+      },
+      onShowFewer: (group) => {
+        const key = allKey(cycle, group);
+        setExpanded((current) => new Set([...current].filter((each) => each !== key)));
+      },
+      noneReport: (which) =>
+        reportControl(data.report, period.noneReportTargets[which], money.name, reportT),
+    });
+    periodDropped = presented.dropped;
+    periodProps = presented.props;
+  }
+
+  const periods = money.periods.map((each) => ({
+    cycle: each.cycle,
+    // A period still open is named by the line sent for it.
+    label: (each.soFar ? worded(each.heading, funding).text : null) ?? cycleLabel(each.cycle),
+  }));
+  const coverage = worded(money.coverageLine, funding);
+  const seat = worded(money.seat?.line ?? null, funding);
+  const notShown = worded(money.notShown, funding);
+  const footer = worded(money.footer, funding);
+  const dropped =
+    periodDropped + coverage.dropped + seat.dropped + notShown.dropped + footer.dropped;
+
+  const row = detail === null ? null : findRow(data, detail.key);
+  const detailProps =
+    row === null || row.underReview || detail === null
+      ? null
+      : presentMoneyRowDetail(row, funding, ctx, {
+          open: detail.open,
+          onClose: closeDetail,
+          onOpenLink: data.onOpenLink,
+          report: afterClosing(
+            reportControl(data.report, row.reportTarget, row.committee.name, reportT),
+            closeDetail,
+          ),
+          // No share control: the app has no share menu to offer the row's link from.
+          share: null,
+          testID: FUNDING_TEST_IDS.detail,
+        });
+
+  return (
+    <View
+      ref={frame}
+      style={landsOnSection ? [SECTION, LANDING_STYLE] : SECTION}
+      {...(landsOnSection ? LANDING : {})}
+    >
+      <FundingSection
+        title={t('funding:ui.section.title')}
+        method={{ label: t('funding:ui.section.method'), href: data.methodHref }}
+        coverageLine={coverage.text}
+        seatLine={seat.text}
+        periods={periods}
+        periodsLabel={t('funding:ui.screen.title')}
+        selectedCycle={selectedCycle}
+        onSelectCycle={data.onSelectCycle}
+        period={periodProps}
+        notShown={notShown.text === null ? null : { text: notShown.text, href: data.notShownHref }}
+        footer={footer.text ?? ''}
+        newerLines={dropped > 0 ? t('funding:ui.newerLines') : null}
+        partTestIDs={PART_TEST_IDS}
+        headingLevel={2}
+        testID={FUNDING_TEST_IDS.section}
+      />
+      {detailProps === null ? null : <MoneyRowDetail {...detailProps} />}
+      <ReportSheetHost flow={data.report} testID={REPORT_SHEET_TEST_ID} />
+    </View>
+  );
+}
+
+/**
+ * The Funding section inside a host screen, the same on a person's page and on its own screen.
+ * Nothing is drawn for a null model: a section that is switched off leaves no trace.
+ */
+export function FundingSectionBlock({ model }: { model: FundingSectionModel }): JSX.Element | null {
+  if (model === null) {
+    return null;
+  }
+  switch (model.status) {
+    case 'loading':
+      return <FundingLoading />;
+    case 'error':
+      return <FundingFailed code={model.code} onRetry={model.onRetry} />;
+    case 'ready':
+      return <FundingReady data={model.data} />;
+    default:
+      return assertNever(model);
+  }
+}
+
+/** The pseudo-screen funding-section: the section alone in a page-wide frame. */
+export function FundingSectionScreenView({ vm }: { vm: FundingSectionModel }): JSX.Element {
+  return (
+    <Screen appBar={null} width="page" testID={FUNDING_TEST_IDS.sectionScreen}>
+      <View style={PAGE}>
+        <FundingSectionBlock model={vm} />
+      </View>
     </Screen>
   );
 }

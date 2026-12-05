@@ -9,6 +9,7 @@ import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
 import { FactGrid, ROWS } from './office-facts';
+import { OfficeFundingPointer } from './office-funding-pointer';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentHolders } from './present-office';
@@ -20,8 +21,9 @@ const ENTRENCHED: ViewStyle = { marginTop: space.x2 };
 
 /**
  * Block 10: who holds the office now, every person the same row card. Under a holder with campaign
- * cash on record, the cash and the day it was reported, which opens the report. Under them all,
- * the one line that says nobody has run against the holder in years, when that is so.
+ * cash on record, the cash and the day it was reported, which opens the report; under a holder
+ * with a funding line, that line, the same words for each. Under them all, the one line that says
+ * nobody has run against the holder in years, when that is so.
  */
 export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const holders = presentHolders(data.office, data.officeholders, t, ctx);
@@ -53,9 +55,11 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         <View style={ROWS}>
           {holders.rows.map((row, index) => {
             const reported = cash[index] ?? null;
+            const holder = data.officeholders[index]?.holder;
             return (
               <Fragment key={row.testID}>
                 <PersonRow {...row} />
+                <OfficeFundingPointer item={holder} slug={holder?.person.slug} t={t} />
                 {reported === null ? null : <FactGrid rows={[reported]} />}
               </Fragment>
             );
