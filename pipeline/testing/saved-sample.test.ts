@@ -103,6 +103,11 @@ describe('saved samples', () => {
         if (base.startsWith('zz-')) {
           continue;
         }
+        // A test that sits beside its fixtures (the crawl registries' checks) is source code, not
+        // a fetched document, so it has no sidecar.
+        if (base.endsWith('.test.ts')) {
+          continue;
+        }
         try {
           const { bytes } = await readSavedSample(file);
           // The repository stores text files with LF (`* text=auto eol=lf`), so a text sample
