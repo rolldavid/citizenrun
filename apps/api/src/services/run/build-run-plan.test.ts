@@ -37,8 +37,12 @@ function step(result: RunPlan, id: string): RunPlanStep {
 const ids = (result: RunPlan): string[] => result.steps.map((item) => item.id);
 
 /** A partisan office whose plan offers two party primaries beside its general: a line to choose. */
-function partisanPlan(): RunPlan {
-  const context = runPlanContext({ office: { partisan: true }, track: { track: 'party_primary' } });
+function partisanPlan(overrides: RunPlanContextOverrides = {}): RunPlan {
+  const context = runPlanContext({
+    office: { partisan: true },
+    track: { track: 'party_primary' },
+    ...overrides,
+  });
   const primaries = ['democratic', 'republican'].map((party) => ({
     id: `00000000-0000-7000-8000-0000000000${party === 'democratic' ? 'e1' : 'e2'}`,
     kind: 'primary' as const,
@@ -118,14 +122,19 @@ describe('assembleRunPlan', () => {
       expect(
         ids(plan({ office: { partisan: true }, incumbentTrack: { closesOn: '2027-03-25' } })),
       ).not.toContain('choose_ballot_line');
-      // A line still to choose: a party or independent track, or no track or election selected.
-      expect(ids(plan({ office: { partisan: true }, track: { track: 'independent' } }))).toContain(
+      // A line still to choose where the picker offers more than one: a party or independent
+      // track, or no track or election selected.
+      expect(ids(partisanPlan({ track: { track: 'independent' } }))).toContain(
         'choose_ballot_line',
       );
-      expect(ids(plan({ office: { partisan: true }, track: null }))).toContain(
-        'choose_ballot_line',
-      );
-      expect(ids(plan({ office: { partisan: true }, election: null }))).toContain(
+      expect(ids(partisanPlan({ track: null }))).toContain('choose_ballot_line');
+      expect(ids(partisanPlan({ election: null }))).toContain('choose_ballot_line');
+      // One line only: no picker is drawn (06b block 3), so the step asks nothing and is left out,
+      // even on an election that is not nonpartisan-only.
+      const oneLine = plan({ office: { partisan: true }, track: { track: 'independent' } });
+      expect(oneLine.ballotLineOptions).toHaveLength(1);
+      expect(ids(oneLine)).not.toContain('choose_ballot_line');
+      expect(ids(plan({ office: { partisan: true }, track: null }))).not.toContain(
         'choose_ballot_line',
       );
       // The office's count keeps the step when the track has none.
