@@ -12,7 +12,12 @@
   illustration: congress
   electorate: public
   aliases:
-    ['united states representative', 'u.s. house of representatives', 'representative in congress']
+    [
+      'united states representative',
+      'u.s. house of representatives',
+      'representative in congress',
+      'us house',
+    ]
 - id: governor
   name: 'Governor'
   level: state
@@ -30,6 +35,8 @@
       'state auditor',
       'agriculture commissioner',
       'commissioner of agriculture',
+      'board of equalization member',
+      'auditor of state',
     ]
 - id: attorney-general
   name: 'State attorney general'
@@ -48,7 +55,8 @@
   level: state
   illustration: state-treasurer
   electorate: public
-  aliases: ['state treasurer', 'comptroller', 'controller']
+  aliases:
+    ['state treasurer', 'comptroller', 'controller', 'state controller', 'treasurer of state']
 - id: state-senate
   name: 'State senator'
   level: state
@@ -61,7 +69,13 @@
   illustration: legislature
   electorate: public
   aliases:
-    ['state representative', 'house of representatives', 'house of delegates', 'state assembly']
+    [
+      'state representative',
+      'house of representatives',
+      'house of delegates',
+      'state assembly',
+      'state assembly member',
+    ]
 - id: utility-commission
   name: 'Public utility or public service commissioner'
   level: state
