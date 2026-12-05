@@ -7,6 +7,8 @@ export const common = {
   ok: 'OK',
   save: 'Save',
   cancel: 'Cancel',
+  yes: 'Yes',
+  no: 'No',
   confirmBeforeFiling: 'Confirm with your election office.',
   notVerifiedTag: 'Not verified',
   impact: {

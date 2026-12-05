@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { z } from 'zod';
 import { ERROR_CODES } from '@citizenrun/shared';
+import { FUNDING_TEMPLATE_IDS, RECORD_TEMPLATE_IDS } from '@citizenrun/shared/record';
 import {
   FEATURE_NAMESPACES,
   SCANNED_NAMESPACES,
@@ -38,7 +39,8 @@ export type ProblemKind =
   | 'brand'
   | 'advocacy'
   | 'caution'
-  | 'wording';
+  | 'wording'
+  | 'missing-locale-key';
 
 export type Problem = { kind: ProblemKind; detail: string };
 
@@ -76,9 +78,10 @@ const FIXED_NAMESPACES: ReadonlySet<string> = new Set([
   'forms',
   'native',
 ]);
-/** Catalogs the web shells read before the app has a feature folder of that name (E-RWEB-01 to E-RWEB-04). */
-export const PENDING_FEATURE_NAMESPACES = ['funding', 'method', 'record'] as const;
-const PENDING_SET: ReadonlySet<string> = new Set(PENDING_FEATURE_NAMESPACES);
+/** The namespaces a second locale reads in English: exempt from its completeness rule. */
+// OI-records-spanish
+export const FALLBACK_TO_ENGLISH = ['funding', 'method', 'record'] as const;
+const FALLBACK_SET: ReadonlySet<string> = new Set(FALLBACK_TO_ENGLISH);
 /** Option names that are not interpolated into the text. */
 const NON_INTERPOLATED: ReadonlySet<string> = new Set([
   'count',
@@ -422,6 +425,77 @@ function isScannedNamespace(namespace: string): namespace is ScannedNamespace {
   return SCANNED_SET.has(namespace);
 }
 
+/** A key base in template-id form, by namespace (CTL-108). */
+const TEMPLATE_FORM: Readonly<Record<string, RegExp>> = {
+  record: /^record\.[a-z0-9]+(_[a-z0-9]+)*$/,
+  funding: /^money\.[a-z0-9]+(_[a-z0-9]+)*$/,
+};
+const TEMPLATE_IDS: Readonly<Record<string, ReadonlySet<string>>> = {
+  record: new Set(RECORD_TEMPLATE_IDS),
+  funding: new Set(FUNDING_TEMPLATE_IDS),
+};
+/** The one context key of the catalogs and the id it is a form of. */
+const CONTEXT_FORMS: ReadonlyMap<string, string> = new Map([
+  ['money.not_shown_item_no_total', 'money.not_shown_item'],
+]);
+
+/** Null when a key base in template-id form names a template id, else the problem's detail. */
+function templateIdProblem(namespace: string, base: string): string | null {
+  const form = TEMPLATE_FORM[namespace];
+  const ids = TEMPLATE_IDS[namespace];
+  if (form === undefined || ids === undefined || !form.test(base)) {
+    return null;
+  }
+  return ids.has(CONTEXT_FORMS.get(base) ?? base)
+    ? null
+    : `${namespace}:${base} is not a template id`;
+}
+
+/** The nested-phrase families: whole phrases with no count, so no key of theirs is a plural form. */
+const NESTED_PHRASE_FAMILIES: readonly string[] = [
+  'fecKind.',
+  'committeeKind.',
+  'electionIn.',
+  'electionYear.',
+  'changeReason.',
+  'labelValue.',
+];
+
+/**
+ * A key's plural base. A whole template id that ends in `_one` or `_other` (`money.limit_other`) and
+ * a nested-phrase key (`committeeKind.pac_other`) are not plural forms; every other key splits as
+ * featurePluralBase splits it.
+ */
+function pluralBaseOf(
+  namespace: string,
+  key: string,
+): { base: string; plural: 'one' | 'other' | null } {
+  if (
+    TEMPLATE_IDS[namespace]?.has(key) === true ||
+    NESTED_PHRASE_FAMILIES.some((family) => key.startsWith(family))
+  ) {
+    return { base: key, plural: null };
+  }
+  return featurePluralBase(key);
+}
+
+/** An FEC code of one capital letter, the spelling of an enumerated value the API sends. */
+const FEC_CODE_SEGMENT = /^[A-Z]$/;
+
+/**
+ * Whether a `ui.` label's last segment is a one-letter FEC code (a designation or an organization
+ * type), which keeps the code's spelling as any enumerated last segment does.
+ */
+function isFecCodeLabel(namespace: FeatureNamespace, base: string): boolean {
+  const segments = base.split('.');
+  const last = segments.pop() ?? '';
+  return (
+    segments[0] === 'ui' &&
+    FEC_CODE_SEGMENT.test(last) &&
+    featureKeyFormProblem(namespace, `${segments.join('.')}.other`) === null
+  );
+}
+
 /**
  * The key forms, the plural pairs and the wording scan of the record, funding and method
  * catalogs of one locale (CTL-108). Pure.
@@ -433,7 +507,7 @@ export function checkFeatureCatalogs(locale: Locale, catalogs: Catalogs): Proble
     if (isFeatureNamespace(namespace)) {
       for (const key of catalog.keys()) {
         const id = `${namespace}:${key}`;
-        const { base, plural } = featurePluralBase(key);
+        const { base, plural } = pluralBaseOf(namespace, key);
         if (plural === 'one' && !catalog.has(`${base}_other`)) {
           problems.push({ kind: 'plural-pair', detail: `${id}${where} has no ${base}_other` });
         }
@@ -441,8 +515,12 @@ export function checkFeatureCatalogs(locale: Locale, catalogs: Catalogs): Proble
           problems.push({ kind: 'plural-pair', detail: `${id}${where} has no ${base}_one` });
         }
         const reason = featureKeyFormProblem(namespace, key);
-        if (reason !== null) {
+        if (reason !== null && !isFecCodeLabel(namespace, base)) {
           problems.push({ kind: 'key-shape', detail: `${id}${where} ${reason}` });
+        }
+        const notTemplate = templateIdProblem(namespace, base);
+        if (notTemplate !== null) {
+          problems.push({ kind: 'key-shape', detail: `${notTemplate}${where}` });
         }
       }
     }
@@ -502,11 +580,7 @@ export function checkCatalogs(
   }
 
   for (const [namespace, catalog] of catalogs) {
-    if (
-      !FIXED_NAMESPACES.has(namespace) &&
-      !features.has(namespace) &&
-      !PENDING_SET.has(namespace)
-    ) {
+    if (!FIXED_NAMESPACES.has(namespace) && !features.has(namespace)) {
       problems.push({
         kind: 'namespace',
         detail: `catalog ${namespace} matches no feature folder and no fixed namespace`,
@@ -558,6 +632,29 @@ export function checkCatalogs(
   return problems;
 }
 
+/**
+ * A second locale's catalogs hold every key of the English ones, except the namespaces that read
+ * English there (FALLBACK_TO_ENGLISH). Pure.
+ */
+export function missingLocaleKeys(locale: Locale, english: Catalogs, other: Catalogs): Problem[] {
+  const problems: Problem[] = [];
+  for (const [namespace, catalog] of english) {
+    if (FALLBACK_SET.has(namespace)) {
+      continue;
+    }
+    const translated = other.get(namespace);
+    for (const key of catalog.keys()) {
+      if (translated?.has(key) !== true) {
+        problems.push({
+          kind: 'missing-locale-key',
+          detail: `${namespace}:${key} is missing from the ${locale} catalogs`,
+        });
+      }
+    }
+  }
+  return problems;
+}
+
 /** Every catalog problem in the repository. */
 export async function findProblems(root: string): Promise<Problem[]> {
   const catalogs = await loadCatalogs(root);
@@ -575,11 +672,16 @@ export async function findProblems(root: string): Promise<Problem[]> {
       dynamicKeys: await loadDynamicKeys(root),
     },
   );
-  // A second locale's record, funding and method catalogs pass the same key forms and scan.
+  // A second locale holds every key but those of FALLBACK_TO_ENGLISH, and its record, funding and
+  // method catalogs pass the same key forms and scan.
   const present = new Set(folders(join(root, I18N_DIR)));
   for (const locale of LOCALES) {
     if (locale !== 'en' && present.has(locale)) {
-      problems.push(...checkFeatureCatalogs(locale, await loadCatalogs(root, locale)));
+      const other = await loadCatalogs(root, locale);
+      problems.push(
+        ...missingLocaleKeys(locale, catalogs, other),
+        ...checkFeatureCatalogs(locale, other),
+      );
     }
   }
   return problems;
