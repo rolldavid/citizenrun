@@ -109,6 +109,8 @@ function liveKindsOf(rows: ReadonlyMap<string, TrackRow>, electionKey: string | 
   );
 }
 
+const PARTY_PREFIX = 'party:';
+
 /** L-target-election rules 1 and 2: the next fileable election, never a runoff; null when none. */
 function nextFileable(elections: readonly ElectionRow[], today: string): ElectionRow | null {
   const open = elections.filter(
@@ -127,6 +129,33 @@ function nextFileable(elections: readonly ElectionRow[], today: string): Electio
       compareText(a.id, b.id),
   );
   return open[0] ?? null;
+}
+
+/**
+ * L-ballot-select rule 3's election for a line, which rule 5 stores on the declaration's next read
+ * when its stored election is null or retired: `party:<k>` that party's earliest upcoming primary,
+ * `independent` and `write_in` the earliest upcoming general (J-notify.deadlines step 2), a null
+ * line the next fileable election.
+ */
+function lineElection(
+  elections: readonly ElectionRow[],
+  line: string | null,
+  today: string,
+): ElectionRow | null {
+  if (line === null) {
+    return nextFileable(elections, today);
+  }
+  const upcoming = elections
+    .filter((e) => !e.retired && e.election_date >= today)
+    .sort((a, b) => compareText(a.election_date, b.election_date) || compareText(a.id, b.id));
+  if (line.startsWith(PARTY_PREFIX)) {
+    const party = line.slice(PARTY_PREFIX.length);
+    return upcoming.find((e) => e.kind === 'primary' && e.party === party) ?? null;
+  }
+  if (line === 'independent' || line === 'write_in') {
+    return upcoming.find((e) => e.kind === 'general') ?? null;
+  }
+  return null;
 }
 
 function overriddenOf(overrides: unknown): Set<OverridableColumn> {
@@ -412,12 +441,12 @@ export async function detectDeadlineChanges(
       const today = localDateTimeIn(d.timezone ?? FALLBACK_ZONE, now).date;
       const stored = d.election_id === null ? null : (byId.get(d.election_id) ?? null);
       // A stored election an earlier load retired is no longer the plan's: the declaration moves to
-      // the next fileable election when it is next read (L-ballot-select rule 5), so that is the one
-      // compared, and the retirement is not announced again by every later load.
+      // the election its ballot line selects when it is next read (L-ballot-select rule 5), so that
+      // is the one compared, and the retirement is not announced again by every later load.
       chosen.set(
         d.id,
         d.election_id === null || stored?.retired === true
-          ? nextFileable(byOffice.get(d.office_id) ?? [], today)
+          ? lineElection(byOffice.get(d.office_id) ?? [], d.ballot_line, today)
           : stored,
       );
     }

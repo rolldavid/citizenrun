@@ -275,6 +275,55 @@ describe('deadline-change detection', () => {
     expect(notices).toHaveLength(2);
   });
 
+  it('a declaration with no stored election compares the election its ballot line selects', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db, { partisan: true });
+    // The primary closes first, so it is the office's next fileable election; the independent
+    // line selects the general.
+    await insertElection(
+      db,
+      {
+        officeId: office.id,
+        kind: 'primary',
+        party: 'zz',
+        electionDate: '2027-05-04',
+        filingDeadline: '2027-02-15',
+      },
+      CTX,
+    );
+    const general = await insertElection(
+      db,
+      {
+        officeId: office.id,
+        kind: 'general',
+        electionDate: '2027-11-02',
+        filingDeadline: '2027-08-01',
+      },
+      CTX,
+    );
+    const independent = await insertFilingTrack(
+      db,
+      { electionId: general.id, track: 'independent', petitionDue: '2027-06-01' },
+      CTX,
+    );
+    const declaration = await insertDeclaration(
+      db,
+      { officeId: office.id, ballotLine: 'independent' },
+      CTX,
+    );
+    const bundleId = newId();
+    await stageLive(bundleId);
+    await move(bundleId, 'filing_tracks', independent.sourceKey, 'petition_due', '2027-06-15');
+    expect(await detectDeadlineChanges(db, bundleId, FULL, NOW)).toEqual([
+      {
+        declarationId: declaration.id,
+        officeId: office.id,
+        electionId: general.id,
+        changes: [{ field: 'petition_due', old: '2027-06-01', new: '2027-06-15', formId: null }],
+      },
+    ]);
+  });
+
   it('a declaration with no stored election uses the next fileable election', async () => {
     const db = getTestDb();
     const office = await insertOffice(db);
