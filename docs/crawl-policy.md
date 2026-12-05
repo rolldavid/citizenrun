@@ -32,6 +32,7 @@ If you want us to read less of your site, or to stop, open an issue at the addre
 Some public APIs issue CitizenRun a key for programs to use. A request to one of these APIs that carries our key follows the API's published terms and rate limit. For these requests:
 
 - We send the key only in the request header the API documents, never in an address.
+- If the API redirects us to another host, the key goes on only to a host that takes the same key. We leave it off a request to any other host.
 - We keep to 90 percent of the API's published hourly limit. That hourly limit replaces the daily cap of 2,000 requests below for these requests; requests without our key keep the daily cap.
 - Every request carries our user agent, and we still stop when the API blocks us or shows a challenge page.
 

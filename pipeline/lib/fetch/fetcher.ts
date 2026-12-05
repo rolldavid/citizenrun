@@ -11,12 +11,14 @@ import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import { HostLock } from './host-lock.ts';
 import { FALLBACK_ZONE, isElectionNight } from './hours.ts';
 import {
+  API_KEY_VARIABLES,
   HostRegistry,
   assertHostClass,
   assertPathAllowed,
   hostIsOrUnder,
   isForbiddenHost,
   keyedApiFor,
+  keyRegisteredHosts,
   keyedApiGapMs,
   queueForLocalFetch,
 } from './hosts.ts';
@@ -57,6 +59,8 @@ export const RETRY_AFTER_CAP_MS = 3_600_000;
 export const CRAWL_DEFER_AFTER_MS = 60_000;
 /** The bytes of a 403, 429 or 503 body read for the challenge scan. */
 export const CHALLENGE_SCAN_BYTES = 65_536;
+/** The header an API key travels in when no keyed_api entry names another (D-981). */
+export const DEFAULT_KEY_HEADER = 'x-api-key';
 /** The only hosts an Authorization header may go to: those of the api.data.gov key (PIPE-fetch). */
 export const AUTHORIZATION_HOSTS: readonly string[] = ['api.data.gov', 'api.congress.gov'];
 
@@ -305,6 +309,53 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     return Object.entries(headers).some(
       ([name, value]) => name.toLowerCase() === wanted && value === key,
     );
+  };
+
+  // The header names a key travels in, and every host some key is registered for (D-981).
+  const keyHeaderNames = new Set([
+    DEFAULT_KEY_HEADER,
+    ...deps.hostRules.keyedApis.map((entry) => entry.keyHeader.toLowerCase()),
+  ]);
+  const anyKeyHosts: ReadonlySet<string> = new Set(
+    API_KEY_VARIABLES.flatMap((variable) => keyRegisteredHosts(variable, deps.hostRules)),
+  );
+
+  /**
+   * The hosts a header may carry its value to, or null when it carries no key: a set key's value,
+   * in any header, goes only to the hosts that key is registered for; any value in a key header
+   * goes only to a host some key is registered for.
+   */
+  const keyHostsOf = (name: string, value: string): ReadonlySet<string> | null => {
+    for (const variable of API_KEY_VARIABLES) {
+      const key = deps.apiKeys[variable] ?? null;
+      if (key !== null && key !== '' && value === key) {
+        return new Set(keyRegisteredHosts(variable, deps.hostRules));
+      }
+    }
+    return keyHeaderNames.has(name.toLowerCase()) ? anyKeyHosts : null;
+  };
+
+  /**
+   * The caller's headers for a redirect from `fromHost` to `toHost` (D-981): a key goes on to
+   * another host only when that host is registered for the same key, and is withheld otherwise.
+   */
+  const headersForRedirect = (
+    headers: Readonly<Record<string, string>>,
+    fromHost: string,
+    toHost: string,
+  ): Readonly<Record<string, string>> => {
+    if (toHost === fromHost) {
+      return headers;
+    }
+    const kept = Object.entries(headers).filter(([name, value]) => {
+      const hosts = keyHostsOf(name, value);
+      return hosts === null || hosts.has(toHost);
+    });
+    if (kept.length === Object.keys(headers).length) {
+      return headers;
+    }
+    log.warn('fetch.key_withheld', { from: fromHost, to: toHost });
+    return Object.fromEntries(kept);
   };
 
   const baseHeaders = (): Record<string, string> => ({ 'User-Agent': deps.userAgent });
@@ -726,7 +777,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     let target = parseTarget(req.url);
     let method = req.method ?? 'GET';
     let body = req.body;
-    const extraHeaders = req.headers ?? {};
+    let extraHeaders: Readonly<Record<string, string>> = req.headers ?? {};
     for (let hops = 0; ;) {
       const host = target.url.hostname.toLowerCase();
       trace.host = host;
@@ -907,6 +958,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             method = method === 'HEAD' ? 'HEAD' : 'GET';
             body = undefined;
           }
+          extraHeaders = headersForRedirect(extraHeaders, host, next.hostname.toLowerCase());
           target = { url: next, upgraded };
           continue;
         }

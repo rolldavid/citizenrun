@@ -95,6 +95,26 @@ export function keyedApiFor(host: string, rules: SourceHostRules): KeyedApiHost 
   return rules.keyedApis.find((entry) => entry.host === lower) ?? null;
 }
 
+/**
+ * The hosts beyond its keyed_api entry that a key is sent to on purpose: the api.data.gov key that
+ * OpenFEC takes is also the key of api.congress.gov, which congress-photos reads (D-981).
+ */
+export const KEY_ALSO_REGISTERED_HOSTS: Readonly<Record<ApiKeyVariable, readonly string[]>> = {
+  FEC_API_KEY: ['api.congress.gov'],
+};
+
+/** Every host the key in `variable` is registered for: its keyed_api hosts and the pairs above. */
+export function keyRegisteredHosts(
+  variable: ApiKeyVariable,
+  rules: SourceHostRules,
+): readonly string[] {
+  const listed = new Map<ApiKeyVariable, readonly string[]>();
+  for (const entry of rules.keyedApis) {
+    listed.set(entry.keyVariable, [...(listed.get(entry.keyVariable) ?? []), entry.host]);
+  }
+  return [...(listed.get(variable) ?? []), ...KEY_ALSO_REGISTERED_HOSTS[variable]];
+}
+
 /** True when `host` is `listed` or a subdomain of it. */
 export function hostIsOrUnder(host: string, listed: string): boolean {
   const h = host.toLowerCase();

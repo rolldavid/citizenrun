@@ -570,6 +570,168 @@ describe('keyed public APIs (D-981)', () => {
     expect(transport.requests).toHaveLength(0);
   });
 
+  describe('a key on a redirect', () => {
+    const CONGRESS = 'api.congress.gov';
+    /** API_URL answers a redirect to `location`; every other URL answers JSON. */
+    const redirecting = (location: string) =>
+      site(
+        (url) => (url.href === API_URL ? { status: 302, headers: { location } } : json()),
+        ROBOTS,
+      );
+    const carriesKey = (headers: Readonly<Record<string, string>>): boolean =>
+      Object.entries(headers).some(
+        ([name, value]) => value === KEY || name.toLowerCase() === 'x-api-key',
+      );
+
+    it('never reaches a host the key is not registered for', async () => {
+      const { log, lines } = captureLogger();
+      const { fetcher, transport } = await makeFetcher({
+        log,
+        handler: redirecting(`https://${HOST}/elsewhere`),
+        hostRules: RULES,
+        apiKeys: { FEC_API_KEY: KEY },
+      });
+      const result = await fetcher.fetch({
+        url: API_URL,
+        class: 'api',
+        headers: { 'X-Api-Key': KEY, Accept: 'application/json' },
+      });
+      expect(result).toMatchObject({ kind: 'ok', finalUrl: `https://${HOST}/elsewhere` });
+      expect(carriesKey(transport.pages(API)[0]?.headers ?? {})).toBe(true);
+      const elsewhere = transport.pages(HOST);
+      expect(elsewhere).toHaveLength(1);
+      expect(carriesKey(elsewhere[0]?.headers ?? {})).toBe(false);
+      // Headers that carry no key still go on.
+      expect(elsewhere[0]?.headers.Accept).toBe('application/json');
+      // Nor does the key reach that host's robots.txt.
+      for (const request of transport.requests) {
+        if (request.host !== API) {
+          expect(carriesKey(request.headers)).toBe(false);
+        }
+      }
+      const withheld = lines.find((line) => line.parsed.event === 'fetch.key_withheld');
+      expect(withheld?.parsed).toMatchObject({ from: API, to: HOST });
+      for (const line of lines) {
+        expect(line.raw).not.toContain(KEY);
+      }
+    });
+
+    it('is withheld from a subdomain of the keyed host and in a header of another name', async () => {
+      const { fetcher, transport } = await makeFetcher({
+        handler: redirecting(`https://sub.${API}/v1/x`),
+        hostRules: RULES,
+        apiKeys: { FEC_API_KEY: KEY },
+      });
+      expect(
+        (await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Other': KEY } })).kind,
+      ).toBe('ok');
+      const sub = transport.pages(`sub.${API}`);
+      expect(sub).toHaveLength(1);
+      expect(carriesKey(sub[0]?.headers ?? {})).toBe(false);
+    });
+
+    it('is withheld while its variable is not set, by the header it travels in', async () => {
+      const { fetcher, transport } = await makeFetcher({
+        handler: redirecting(`https://${HOST}/elsewhere`),
+        hostRules: RULES,
+        apiKeys: {},
+      });
+      expect(
+        (await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'x-api-key': KEY } })).kind,
+      ).toBe('ok');
+      expect(carriesKey(transport.pages(HOST)[0]?.headers ?? {})).toBe(false);
+    });
+
+    it('is withheld after a redirect to an http URL upgraded to https', async () => {
+      const { fetcher, transport } = await makeFetcher({
+        handler: redirecting(`http://${HOST}/elsewhere`),
+        hostRules: RULES,
+        apiKeys: { FEC_API_KEY: KEY },
+      });
+      expect(
+        (await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Api-Key': KEY } })).kind,
+      ).toBe('ok');
+      expect(carriesKey(transport.pages(HOST)[0]?.headers ?? {})).toBe(false);
+    });
+
+    it('stays withheld when a later redirect returns to a registered host', async () => {
+      const { fetcher, transport } = await makeFetcher({
+        handler: site((url) => {
+          if (url.href === API_URL) {
+            return { status: 302, headers: { location: `https://${HOST}/bounce` } };
+          }
+          if (url.hostname === HOST) {
+            return { status: 302, headers: { location: `https://${API}/v1/after/` } };
+          }
+          return json();
+        }, ROBOTS),
+        hostRules: RULES,
+        apiKeys: { FEC_API_KEY: KEY },
+      });
+      expect(
+        (await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Api-Key': KEY } })).kind,
+      ).toBe('ok');
+      const pages = transport.pages(API);
+      expect(pages).toHaveLength(2);
+      expect(carriesKey(pages[1]?.headers ?? {})).toBe(false);
+      expect(carriesKey(transport.pages(HOST)[0]?.headers ?? {})).toBe(false);
+    });
+
+    it('goes on within the same host', async () => {
+      const { fetcher, transport } = await makeFetcher({
+        handler: redirecting(`https://${API}/v1/moved/`),
+        hostRules: RULES,
+        apiKeys: { FEC_API_KEY: KEY },
+      });
+      expect(
+        (await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Api-Key': KEY } })).kind,
+      ).toBe('ok');
+      const pages = transport.pages(API);
+      expect(pages).toHaveLength(2);
+      expect(pages[1]?.headers['X-Api-Key']).toBe(KEY);
+    });
+
+    it('goes on to api.congress.gov, registered for the same key', async () => {
+      const { log, lines } = captureLogger();
+      const { fetcher, transport } = await makeFetcher({
+        log,
+        handler: redirecting(`https://${CONGRESS}/v3/member/Z000001?format=json`),
+        hostRules: RULES,
+        apiKeys: { FEC_API_KEY: KEY },
+      });
+      expect(
+        (await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Api-Key': KEY } })).kind,
+      ).toBe('ok');
+      expect(transport.pages(CONGRESS)[0]?.headers['X-Api-Key']).toBe(KEY);
+      expect(lines.some((line) => line.parsed.event === 'fetch.key_withheld')).toBe(false);
+    });
+
+    it('a key api.congress.gov was sent goes back to OpenFEC but not elsewhere', async () => {
+      const { fetcher, transport } = await makeFetcher({
+        handler: site((url) => {
+          if (url.hostname === CONGRESS && url.pathname === '/v3/a') {
+            return { status: 302, headers: { location: API_URL.replace('/v1/', '/v1/b/') } };
+          }
+          if (url.hostname === CONGRESS && url.pathname === '/v3/c') {
+            return { status: 302, headers: { location: `https://${HOST}/d` } };
+          }
+          return json();
+        }, ROBOTS),
+        hostRules: RULES,
+        apiKeys: { FEC_API_KEY: KEY },
+      });
+      const headers = { 'X-Api-Key': KEY };
+      expect(
+        (await fetcher.fetch({ url: `https://${CONGRESS}/v3/a`, class: 'api', headers })).kind,
+      ).toBe('ok');
+      expect(transport.pages(API)[0]?.headers['X-Api-Key']).toBe(KEY);
+      expect(
+        (await fetcher.fetch({ url: `https://${CONGRESS}/v3/c`, class: 'api', headers })).kind,
+      ).toBe('ok');
+      expect(carriesKey(transport.pages(HOST)[0]?.headers ?? {})).toBe(false);
+    });
+  });
+
   it('the key never appears in a log line, whatever the answer', async () => {
     const { log, lines } = captureLogger();
     let answer: Scripted = { status: 200, body: '{}' };

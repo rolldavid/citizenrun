@@ -10,6 +10,7 @@ import {
   assertHostClass,
   assertPathAllowed,
   HostRegistrySchema,
+  keyRegisteredHosts,
   isForbiddenHost,
   keyedApiFor,
   keyedApiGapMs,
@@ -242,6 +243,16 @@ describe('keyed API hosts (D-981)', () => {
     expect(keyedApiFor('API.open.fec.gov', rules)?.limitPerHour).toBe(1000);
     expect(keyedApiFor('sub.api.open.fec.gov', rules)).toBeNull();
     expect(keyedApiFor('open.fec.gov', rules)).toBeNull();
+  });
+
+  it('keyRegisteredHosts gives the keyed_api hosts of a key and the hosts paired with it', () => {
+    expect(keyRegisteredHosts('FEC_API_KEY', rules)).toEqual([
+      'api.open.fec.gov',
+      'api.congress.gov',
+    ]);
+    expect(
+      keyRegisteredHosts('FEC_API_KEY', { forbiddenHosts: [], resultsHosts: [], keyedApis: [] }),
+    ).toEqual(['api.congress.gov']);
   });
 
   it('keyedApiGapMs spaces starts for 90 percent of the hourly limit, never under the floor', () => {
