@@ -83,7 +83,7 @@ describe('the FEC all-candidates file', () => {
   });
 
   it('a blank party field gives null and other codes are kept as printed', async () => {
-    const text = await readFile(join(FEC_FIXTURES, 'weball-zz.fixtures.txt'), 'utf8');
+    const text = await readFile(join(FEC_FIXTURES, 'zz-weball.fixtures.txt'), 'utf8');
     const rows = parseWeballText(text, 2026);
     expect(rows.map((row) => [row.candId, row.party])).toEqual([
       ['H0ZZ01001', 'DEM'],
