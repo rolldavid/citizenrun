@@ -34,6 +34,8 @@ export const JOB_NAMES = [
   // m14
   'money.poll',
   'money.load',
+  'record-reports.export',
+  'record-overrides.export',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -71,6 +73,8 @@ export const JOB_POLICIES = {
   'notify.deadlines': 'stately',
   'money.poll': 'singleton',
   'money.load': 'singleton',
+  'record-reports.export': 'stately',
+  'record-overrides.export': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -127,6 +131,8 @@ export const AdminAlertKindSchema = z.enum([
   'removal_due',
   'removal_overdue',
   'cybertip_task',
+  'record_report_due',
+  'record_report_overdue',
 ]);
 export type AdminAlertKind = z.infer<typeof AdminAlertKindSchema>;
 
@@ -278,6 +284,8 @@ export const JOB_PAYLOADS = {
   'notify.deadlines': Empty,
   'money.poll': Empty,
   'money.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
+  'record-reports.export': Empty,
+  'record-overrides.export': Empty,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

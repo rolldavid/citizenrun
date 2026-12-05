@@ -700,6 +700,8 @@ describe('the worker smoke', () => {
       'db.size-check',
       'field-reports.export',
       'notify.deadlines',
+      'record-reports.export',
+      'record-overrides.export',
     ]);
     expect(workerQueuesFailure(rows)).toBeNull();
     const clock = { name: '__pgboss__send-it', policy: 'standard', scheduled: false };

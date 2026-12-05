@@ -6,14 +6,16 @@ import {
   getTestDb,
   getTestObject,
   insertDataExport,
+  insertRecordReport,
+  insertUser,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { BRAND, EXPORT_FILE_TTL_MS, ExportFileSchema, newId } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { exportKey } from '@citizenrun/shared/storage';
-import { FakeClock } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
+import { FakeClock, marker } from '@citizenrun/shared/testing';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
 import { insertEveryKind } from '../../testing/every-kind.ts';
@@ -81,6 +83,7 @@ describe('J-account.export', () => {
       'formatVersion',
       'generatedAt',
       'issues',
+      'recordReportsFiled',
       'signInMethods',
     ]);
     expect(file.account.id).toBe(kind.user.id);
@@ -156,6 +159,97 @@ describe('J-account.export', () => {
     for (const key of ['threshold', 'closes_on', 'dedupe', 'office_id', 'declaration_id']) {
       expect(text).not.toContain(key);
     }
+  });
+
+  it("the export holds the user's record reports", async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const exportId = await queuedExport(kind.user.id);
+
+    expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+
+    const text = (await objectText(exportKey(kind.user.id, exportId))) ?? '';
+    const file = ExportFileSchema.parse(JSON.parse(text));
+    // The user's own report, with its note; the report the user decided as an admin is another's.
+    expect(file.recordReportsFiled).toEqual([
+      {
+        targetType: 'money_row',
+        targetKey: expect.stringMatching(/^fixture:every-kind-\d+:reported$/),
+        sourceUrl: expect.stringMatching(/^https:\/\/www\.fec\.gov\//),
+        reason: 'wrong_value',
+        note: expect.stringContaining(marker()),
+        status: 'open',
+        resolution: null,
+        createdAt: clock.now().toISOString(),
+        decidedAt: null,
+      },
+    ]);
+    expect(text).not.toContain(kind.civic.decidedRecordReportId);
+  });
+
+  it("it never holds the admin's id or note", async () => {
+    const clock = new FakeClock();
+    const user = await insertUser(getTestDb());
+    const admin = await insertUser(getTestDb(), { role: 'admin' });
+    const report = await insertRecordReport(getTestDb(), { reporterId: user.id });
+    const decidedAt = new Date(clock.now().getTime() - HOUR_MS);
+    await getTestDb().execute(
+      sql`update record_reports
+          set status = 'rejected', decided_at = ${decidedAt.toISOString()}::timestamptz,
+              decided_by = ${admin.id}::uuid, decision_note = 'Fixture decision note'
+          where id = ${report.id}::uuid`,
+    );
+    const exportId = await queuedExport(user.id);
+
+    expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+
+    const text = (await objectText(exportKey(user.id, exportId))) ?? '';
+    const file = ExportFileSchema.parse(JSON.parse(text));
+    expect(file.recordReportsFiled).toEqual([
+      expect.objectContaining({
+        status: 'rejected',
+        resolution: null,
+        decidedAt: decidedAt.toISOString(),
+        note: report.note,
+      }),
+    ]);
+    expect(Object.keys(file.recordReportsFiled[0] ?? {}).sort()).toEqual([
+      'createdAt',
+      'decidedAt',
+      'note',
+      'reason',
+      'resolution',
+      'sourceUrl',
+      'status',
+      'targetKey',
+      'targetType',
+    ]);
+    expect(text).not.toContain(admin.id);
+    expect(text).not.toContain('Fixture decision note');
+    expect(text).not.toContain('decidedBy');
+    expect(text).not.toContain('decisionNote');
+  });
+
+  it("a /support report is in no user's export", async () => {
+    const clock = new FakeClock();
+    const user = await insertUser(getTestDb());
+    await insertRecordReport(getTestDb(), {
+      reporterId: null,
+      channel: 'support_form',
+      note: 'Fixture support note',
+    });
+    const own = await insertRecordReport(getTestDb(), {
+      reporterId: user.id,
+      targetKey: 'fec:2026:C99999801:C99999902:direct',
+    });
+    const exportId = await queuedExport(user.id);
+
+    expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+
+    const text = (await objectText(exportKey(user.id, exportId))) ?? '';
+    const file = ExportFileSchema.parse(JSON.parse(text));
+    expect(file.recordReportsFiled.map((entry) => entry.targetKey)).toEqual([own.targetKey]);
+    expect(text).not.toContain('Fixture support note');
   });
 
   it('holds the declarations and the resolved settings', async () => {

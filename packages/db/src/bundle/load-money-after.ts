@@ -148,6 +148,9 @@ export async function applyResolutions(
   );
   const overridesRetired = overrides?.retired ?? 0;
   const ignoredOverrides = (overrides?.repository ?? 0) - overridesRetired;
+  if (overridesRetired > 0) {
+    await input.enqueue('record-overrides.export', {}, { tx, singletonKey: 'record-overrides' }); // J-record-overrides.export
+  }
 
   const staged = await tx.execute<StagedReportResolution>(
     sql`select s.line, s.data ->> 'report_id' as report_id, s.data ->> 'target_key' as target_key,
