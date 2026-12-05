@@ -32,7 +32,7 @@ import { loadMoneyChanges } from './changes.ts';
 import { asFilerStatus } from './rows.ts';
 import type { FundingReadContext } from './rows.ts';
 
-// E-FND-03, milestone 14: the page of a committee that has one (rule M, L-39). Facts about the
+// E-FND-03: the page of a committee that has one (rule M, L-39). Facts about the
 // committee only: no field lists recipients, ranks people, carries a vote or names a lobbyist.
 
 const FEDERAL = 'federal';
