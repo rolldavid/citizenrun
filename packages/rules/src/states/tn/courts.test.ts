@@ -1,13 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { TN_COURTS_FIXTURES } from '../../__fixtures__/tn/courts/index.ts';
-import { SHELBY_CIRCUIT_JUDGE } from '../../__fixtures__/tn/courts/offices.ts';
+import {
+  COURT_OF_APPEALS_JUDGE,
+  COURT_OF_CRIMINAL_APPEALS_JUDGE,
+  SHELBY_CIRCUIT_JUDGE,
+  SUPREME_COURT_JUSTICE,
+} from '../../__fixtures__/tn/courts/offices.ts';
 import { federalHolidays } from '../../dates.ts';
 import { fixtureOffice, runStateRulesSuite } from '../../testing/check-fixtures.ts';
 import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import { federalHolidayCalendar, partRulesForTest } from '../../testing/part.ts';
 import type { OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
-import { PUBLISHED_AUGUST, TN_COURT_SHELBY, TN_COURT_UNSCHEDULED, tnCourtsPart } from './courts.ts';
+import {
+  PUBLISHED_AUGUST,
+  TN_COURT_RETENTION,
+  TN_COURT_SHELBY,
+  TN_COURT_UNSCHEDULED,
+  tnCourtsPart,
+} from './courts.ts';
 
 /** The part alone, with the federal holidays (a family other than the statewide one gives none). */
 const rules = partRulesForTest('TN', tnCourtsPart);
@@ -80,8 +91,12 @@ describe('Tennessee courts part', () => {
 
   it('ids carry the family prefix', () => {
     expect(tnCourtsPart.family).toBe('courts');
-    expect(tnCourtsPart.schedules).toEqual(['tn_court_shelby', 'tn_court_unscheduled']);
-    expect(tnCourtsPart.trackSets).toEqual(['tn_court_shelby']);
+    expect(tnCourtsPart.schedules).toEqual([
+      'tn_court_shelby',
+      'tn_court_unscheduled',
+      'tn_court_retention',
+    ]);
+    expect(tnCourtsPart.trackSets).toEqual(['tn_court_shelby', 'tn_court_retention']);
     for (const id of [...tnCourtsPart.schedules, ...tnCourtsPart.trackSets]) {
       expect(id.startsWith('tn_court_')).toBe(true);
       // The fixtures run on each id of the part that gives a contest or a track.
@@ -89,9 +104,12 @@ describe('Tennessee courts part', () => {
         continue;
       }
       expect(
-        TN_COURTS_FIXTURES.some((f) =>
-          f.cases.some((c) => c.office.schedule === id || c.office.trackSet === id),
+        TN_COURTS_FIXTURES.some(
+          (f) =>
+            f.cases.some((c) => c.office.schedule === id || c.office.trackSet === id) ||
+            f.contests.some((c) => c.office.schedule === id || c.office.trackSet === id),
         ),
+        id,
       ).toBe(true);
     }
   });
@@ -121,6 +139,47 @@ describe('Tennessee courts part', () => {
         contest: { date: '2030-08-01', kind: 'general', party: null },
       }),
     ).toBeNull();
+  });
+
+  it('appellate judges stand for retention', () => {
+    // The three appellate courts' retention questions on the August 4, 2022 ballot (the Shelby
+    // County Election Commission's list), and in no other year a list read names them: a judge
+    // appointed to a vacancy stands at another August, which arrives as a notice.
+    for (const [appellate, label] of [
+      [SUPREME_COURT_JUSTICE, 'supreme'],
+      [COURT_OF_APPEALS_JUDGE, 'appeals'],
+      [COURT_OF_CRIMINAL_APPEALS_JUDGE, 'criminal appeals'],
+    ] as const) {
+      const office = fixtureOffice('TN', appellate, label);
+      const [contest, ...more] = rules.contests({ office, year: 2022 });
+      expect(more, label).toEqual([]);
+      expect([contest?.date, contest?.kind, contest?.party], label).toEqual([
+        '2022-08-04',
+        'general',
+        null,
+      ]);
+      expect(contest?.dateCitation.quote, label).toContain('Judicial Retention Question');
+      expect(contest?.dateCitation.sourceUrl.startsWith('https://www.electionsshelbytn.gov/')).toBe(
+        true,
+      );
+      for (const year of [2020, 2024, 2026, 2028, 2030]) {
+        expect(rules.contests({ office, year }), `${label} ${String(year)}`).toEqual([]);
+      }
+      // No filing track: the judge files nothing the part can cite.
+      expect(
+        rules.filingTracks({
+          office,
+          contest: { date: '2022-08-04', kind: 'general', party: null },
+        }),
+      ).toEqual([]);
+      expect(
+        rules.certificationDate({
+          office,
+          contest: { date: '2022-08-04', kind: 'general', party: null },
+        }),
+      ).toBeNull();
+      expect(office.schedule).toBe(TN_COURT_RETENTION);
+    }
   });
 
   it('one track of each kind', () => {

@@ -1,9 +1,12 @@
 // Tennessee's courts (D-950): the courts of Shelby County, whose judges the county's election
-// commission lists on the ballot of the August county general election. Each date the part gives is
-// the date the election commission's published calendar states for that election, cited to that
-// calendar; a year with no published calendar read gives no contest and no track, and reads "not
-// known yet" (D-380). An office elected by judicial district whose election years no source read
-// gives stands on the unscheduled schedule, which gives no contest in any year.
+// commission lists on the ballot of the August county general election, and the three appellate
+// courts, whose judges stand in a retention election by the voters of the state (Tenn. Const. art.
+// VI, sec. 3). Each date the part gives is the date the election commission's published calendar
+// states for that election, cited to that calendar; a year with no published calendar read gives no
+// contest and no track, and reads "not known yet" (D-380). A retention question gives no filing
+// track: the statute on how a judge seeks retention is not read. An office elected by judicial
+// district whose election years no source read gives stands on the unscheduled schedule, which
+// gives no contest in any year.
 import type { StateRulesPart } from '../../compose.ts';
 import type {
   Citation,
@@ -17,6 +20,8 @@ import type {
 export const TN_COURT_SHELBY = 'tn_court_shelby';
 /** An office whose election years no source read gives: no contest, "not known yet" (D-380). */
 export const TN_COURT_UNSCHEDULED = 'tn_court_unscheduled';
+/** The appellate courts' retention questions: schedule and track set (no filing track). */
+export const TN_COURT_RETENTION = 'tn_court_retention';
 
 const NOON = '12:00';
 
@@ -94,6 +99,24 @@ export const PUBLISHED_AUGUST: readonly PublishedAugust[] = [
   },
 ];
 
+/**
+ * The retention question of each appellate court on a published August ballot, by template key:
+ * the line of the Shelby County Election Commission's list that names it.
+ */
+export const RETENTION_LINES: Readonly<Record<string, string>> = {
+  'supreme-court-justice': 'Judicial Retention Questions, Supreme Court',
+  'court-of-appeals-judge':
+    'Judicial Retention Question, Court of Appeals, Eastern Division Judicial Retention Question, Court of Appeals, Middle Division Judicial Retention Question, Court of Appeals, Western Division',
+  'court-of-criminal-appeals-judge':
+    'Judicial Retention Question, Court of Criminal Appeals, Eastern Division Judicial Retention Question, Court of Criminal Appeals, Middle Division Judicial Retention Question, Court of Criminal Appeals, Western Division',
+};
+
+/** The published Augusts whose ballot lists the appellate courts' retention questions. */
+export const RETENTION_YEARS: readonly number[] = [2022];
+
+/** The line of the 2022 list that opens the page the retention questions are on. */
+const RETENTION_PAGE = 'Thursday, August 4, 2022 Offices on the Ballot, Continued';
+
 function cite(election: PublishedAugust, quote: string): Citation {
   return {
     citation: election.title,
@@ -109,15 +132,41 @@ function publishedFor(year: number): PublishedAugust | undefined {
 }
 
 function assertTrackSet(office: OfficeRef): void {
-  if (office.trackSet !== TN_COURT_SHELBY) {
+  if (office.trackSet !== TN_COURT_SHELBY && office.trackSet !== TN_COURT_RETENTION) {
     throw new RangeError(`TN courts: unknown track set ${office.trackSet}`);
   }
 }
 
 function assertSchedule(office: OfficeRef): void {
-  if (office.schedule !== TN_COURT_SHELBY && office.schedule !== TN_COURT_UNSCHEDULED) {
+  if (
+    office.schedule !== TN_COURT_SHELBY &&
+    office.schedule !== TN_COURT_UNSCHEDULED &&
+    office.schedule !== TN_COURT_RETENTION
+  ) {
     throw new RangeError(`TN courts: unknown schedule ${office.schedule}`);
   }
+}
+
+/**
+ * The appellate court's retention question on the August general of a year whose published list
+ * names it. Retention questions of other years (a judge appointed to a vacancy) arrive as notices
+ * (D-330).
+ */
+function retentionContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  const line = RETENTION_LINES[office.templateKey];
+  const election = publishedFor(year);
+  if (line === undefined || election === undefined || !RETENTION_YEARS.includes(year)) {
+    return [];
+  }
+  return [
+    {
+      date: election.electionDate,
+      kind: 'general',
+      party: null,
+      electsOutright: false,
+      dateCitation: cite(election, `${RETENTION_PAGE} … ${line}`),
+    },
+  ];
 }
 
 /**
@@ -128,6 +177,9 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertSchedule(office);
   if (office.schedule === TN_COURT_UNSCHEDULED) {
     return [];
+  }
+  if (office.schedule === TN_COURT_RETENTION) {
+    return retentionContests(office, year);
   }
   const election = publishedFor(year);
   if (election === undefined || !election.courtsOnTheBallot) {
@@ -150,6 +202,9 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
  */
 function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
   assertTrackSet(office);
+  if (office.trackSet === TN_COURT_RETENTION) {
+    return [];
+  }
   const election = publishedFor(Number(contest.date.slice(0, 4)));
   if (
     election === undefined ||
@@ -184,8 +239,8 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
 
 export const tnCourtsPart: StateRulesPart = {
   family: 'courts',
-  schedules: [TN_COURT_SHELBY, TN_COURT_UNSCHEDULED],
-  trackSets: [TN_COURT_SHELBY],
+  schedules: [TN_COURT_SHELBY, TN_COURT_UNSCHEDULED, TN_COURT_RETENTION],
+  trackSets: [TN_COURT_SHELBY, TN_COURT_RETENTION],
   // No run plan of its own: the generic template serves the courts' office types.
   runPlanOfficeTypes: [],
   contests: ({ office, year }) => contests(office, year),

@@ -225,8 +225,13 @@ describe('Tennessee, the merged template', () => {
     // The Governor is the only executive officer the voters elect (art. III, sec. 2); the
     // Secretary of State, Treasurer and Comptroller are chosen by the General Assembly and the
     // Attorney General by the Supreme Court (art. III, sec. 17; art. VII, sec. 3; art. VI, sec. 5).
+    // The appellate courts' judges stand in a retention election by the voters of the state (art.
+    // VI, sec. 3).
     expect(template.statewide.filter((e) => e.district === null).map((e) => e.key)).toEqual([
       'governor',
+      'supreme-court-justice',
+      'court-of-appeals-judge',
+      'court-of-criminal-appeals-judge',
     ]);
     // On the judicial districts: a district attorney general in each (art. VI, sec. 5) and the 4th
     // district's public defender (Jefferson County's 2022 list).

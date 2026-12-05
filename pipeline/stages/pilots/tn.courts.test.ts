@@ -1,9 +1,11 @@
-// Tennessee's courts family (D-950): its fragment checked alone, its judicial districts with the
-// district attorneys general and public defenders elected on them, and its offices expanded over the
-// captured county rows of Shelby (47157) and Pickett (47137) with the family's part (and the counties
-// part, whose county primary those district officers file on). Every expected value is written by
-// hand from data/templates/tn/courts.yaml, the Shelby County Election Commission calendars the part
-// cites, the Comptroller of the Treasury's judicial district map and the counties part's rules.
+// Tennessee's courts family (D-950): its fragment checked alone, the appellate courts' retention, its
+// judicial districts with the district attorneys general and public defenders elected on them, and
+// its offices expanded over the captured county rows of Shelby (47157) and Pickett (47137) and the
+// state's own row with the family's part (and the counties part, whose county primary those district
+// officers file on). Every expected value is written by hand from data/templates/tn/courts.yaml, the
+// Shelby County Election Commission calendars the part cites, the constitution, the courts' own
+// pages, the Comptroller of the Treasury's judicial district map, Tenn. Code Ann. 16-2-506 and the
+// counties part's rules.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -181,6 +183,9 @@ describe('Tennessee courts family', () => {
       'shelby-general-sessions-criminal-judge',
       'shelby-environmental-court-judge',
       'shelby-juvenile-court-judge',
+      'supreme-court-justice',
+      'court-of-appeals-judge',
+      'court-of-criminal-appeals-judge',
     ]);
     for (const entry of courts) {
       expect(tnCourtsPart.schedules).toContain(entry.schedule);
@@ -193,7 +198,37 @@ describe('Tennessee courts family', () => {
     }
     // The 2022 ballot lists 40 judgeships of Shelby County's courts (9 + 3 + 2 + 10 + 6 + 8 + 1 + 1);
     // 2024 Pub. Ch. 977 eliminated one circuit and one criminal division: 8 + 3 + 2 + 9 + 6 + 8 + 1 + 1.
-    expect(courts.reduce((sum, e) => sum + (e.seats.count?.value ?? 0), 0)).toBe(38);
+    const shelby = courts.filter((e) => e.key.startsWith('shelby-'));
+    expect(shelby.reduce((sum, e) => sum + (e.seats.count?.value ?? 0), 0)).toBe(38);
+    // The appellate courts: five justices (art. VI, sec. 2), twelve judges of each intermediate court
+    // (the courts' own pages).
+    expect(
+      courts
+        .filter((e) => e.office_type === 'state-appellate-judge')
+        .map((e) => [e.key, e.seats.count?.value, e.term_years?.value, e.schedule, e.roster_url]),
+    ).toEqual([
+      [
+        'supreme-court-justice',
+        5,
+        8,
+        'tn_court_retention',
+        'https://tncourts.gov/courts/supreme-court',
+      ],
+      [
+        'court-of-appeals-judge',
+        12,
+        8,
+        'tn_court_retention',
+        'https://tncourts.gov/courts/court-appeals',
+      ],
+      [
+        'court-of-criminal-appeals-judge',
+        12,
+        8,
+        'tn_court_retention',
+        'https://tncourts.gov/courts/court-criminal-appeals',
+      ],
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -223,8 +258,33 @@ describe('Tennessee courts family', () => {
     ]);
     // Pickett County: no court of this fragment names it.
     expect(courtOffices(PICKETT)).toEqual([]);
-    // No statewide court yet.
-    expect(courtOffices('state:TN')).toEqual([]);
+    // The appellate courts, on the state's district.
+    expect(courtOffices('state:TN')).toEqual([
+      [
+        'Judge of the Tennessee Court of Appeals',
+        'state-appellate-judge',
+        12,
+        8,
+        null,
+        'tiger:state:47',
+      ],
+      [
+        'Judge of the Tennessee Court of Criminal Appeals',
+        'state-appellate-judge',
+        12,
+        8,
+        null,
+        'tiger:state:47',
+      ],
+      [
+        'Justice of the Tennessee Supreme Court',
+        'state-appellate-judge',
+        5,
+        8,
+        null,
+        'tiger:state:47',
+      ],
+    ]);
     // The district attorneys general of the two districts the capture holds a county of: District 30
     // (Shelby County) and District 13 (Pickett County, its other six counties not captured). The 4th
     // district's public defender stands on a district the capture does not reach.
@@ -274,17 +334,19 @@ describe('Tennessee courts family', () => {
         entry.key,
       ).toEqual([1, 1, 8, 'Tenn. Const. art. VI, sec. 5', true, 'tn_county_partisan', null, null]);
     }
-    // Only Jefferson County's (4th district) and Shelby County's (30th) 2022 lists show the year of
-    // an election: those two are elected in 2022 and every eighth year after on the county primary
-    // and August election; every other district's years are not known yet.
+    // Jefferson County's (4th district) and Shelby County's (30th) 2022 lists show the year of an
+    // election, and Tenn. Code Ann. 16-2-506(31)(B)(i) and (32)(B)(i) the first election of the 31st
+    // (the regular August election in 1990) and the 32nd (2022), each for a full eight-year term:
+    // those four are elected in those years and every eighth year after on the county primary and
+    // August election; every other district's years are not known yet.
     const scheduled = entries.filter((e) => e.schedule !== 'tn_court_unscheduled');
-    expect(scheduled.map((e) => [e.key, e.schedule, e.stagger])).toEqual(
-      ['district-attorney-general-4', 'district-attorney-general-30'].map((key) => [
-        key,
-        'tn_county_partisan',
-        [{ group: 'A', seats: 1, every: 8, first: 2022 }],
-      ]),
-    );
+    const every8 = (first: number) => [{ group: 'A', seats: 1, every: 8, first }];
+    expect(scheduled.map((e) => [e.key, e.schedule, e.stagger])).toEqual([
+      ['district-attorney-general-4', 'tn_county_partisan', every8(2022)],
+      ['district-attorney-general-30', 'tn_county_partisan', every8(2022)],
+      ['district-attorney-general-31', 'tn_county_partisan', every8(1990)],
+      ['district-attorney-general-32', 'tn_county_partisan', every8(2022)],
+    ]);
     // The public defender: the 4th district's, on Jefferson County's 2022 list; its term and its
     // next election are not known yet.
     const defender = only(entries.filter((e) => e.office_type === 'county-row-other'));
@@ -350,6 +412,25 @@ describe('Tennessee courts family', () => {
       ['county_union:TN:court-judicial-district-13', 'state:TN', 'Judicial District 13', 'exact'],
       ['county_union:TN:court-judicial-district-30', 'state:TN', 'Judicial District 30', 'exact'],
     ]);
+  });
+
+  it('appellate judges stand for retention', () => {
+    // The retention questions of the three courts on the August 4, 2022 ballot, the only year a
+    // read list names them.
+    for (const title of [
+      'Justice of the Tennessee Supreme Court',
+      'Judge of the Tennessee Court of Appeals',
+      'Judge of the Tennessee Court of Criminal Appeals',
+    ]) {
+      const slug = officeSlug('state:TN', title);
+      const elections = electionsOf(run, slug);
+      expect(
+        elections.map((e) => [e.election_date, e.kind, e.party]),
+        title,
+      ).toEqual([['2022-08-04', 'general', null]]);
+      // No filing track.
+      expect(tracksOf(run, only(elections).source_key), title).toEqual([]);
+    }
   });
 
   it('elections follow the schedules', () => {

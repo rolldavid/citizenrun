@@ -1,7 +1,7 @@
-# Tennessee courts family (D-950): the courts of Shelby County that its election commission lists
-# on the ballot, the 32 judicial districts as county unions, and the district attorneys general and
-# public defenders elected on them. The appellate courts and the other districts' courts wait on the
-# code's own text.
+# Tennessee courts family (D-950): the three appellate courts, whose judges stand for retention, the
+# courts of Shelby County that its election commission lists on the ballot, the 32 judicial districts
+# as county unions, and the district attorneys general and public defenders elected on them. The
+# other districts' trial courts wait on the code's own text.
 schema_version: 1
 state: TN
 calendar_pages:
@@ -9,6 +9,127 @@ calendar_pages:
     scope: county
     notes: "Shelby County Election Commission: key dates and offices of each election, the county's judicial offices among them"
 statewide:
+  - key: 'supreme-court-justice'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Justice of the Tennessee Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+        quote: 'The Supreme Court shall consist of five Judges, of whom not more than two shall reside in any one of the grand divisions of the State.'
+        citation: 'Tenn. Const. art. VI, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+      quote: 'The Supreme Court shall consist of five Judges, of whom not more than two shall reside in any one of the grand divisions of the State.'
+      citation: 'Tenn. Const. art. VI, sec. 2'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+      quote: 'Every judge of the Supreme Court shall be thirty-five years of age, and shall before his election have been a resident of the state for five years. His term of service shall be eight years.'
+      citation: 'Tenn. Const. art. VI, sec. 3'
+    term_limit_terms: null
+    schedule: 'tn_court_retention'
+    track_set: 'tn_court_retention'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '35'
+        source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+        quote: 'Every judge of the Supreme Court shall be thirty-five years of age, and shall before his election have been a resident of the state for five years.'
+        citation: 'Tenn. Const. art. VI, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years before the election'
+        source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+        quote: 'Every judge of the Supreme Court shall be thirty-five years of age, and shall before his election have been a resident of the state for five years.'
+        citation: 'Tenn. Const. art. VI, sec. 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://tncourts.gov/courts/supreme-court'
+  - key: 'court-of-appeals-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge of the Tennessee Court of Appeals'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 12
+        source_url: 'https://tncourts.gov/courts/court-appeals'
+        quote: 'The court has 12 members who sit in panels of three.'
+        citation: 'Tennessee Administrative Office of the Courts, Court of Appeals'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 12
+      source_url: 'https://tncourts.gov/courts/court-appeals'
+      quote: 'The court has 12 members who sit in panels of three.'
+      citation: 'Tennessee Administrative Office of the Courts, Court of Appeals'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://tncourts.gov/courts/court-appeals'
+      quote: 'Judges of the Court of Appeals are elected on a “retain-replace” ballot every eight years.'
+      citation: 'Tennessee Administrative Office of the Courts, Court of Appeals'
+    term_limit_terms: null
+    schedule: 'tn_court_retention'
+    track_set: 'tn_court_retention'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://tncourts.gov/courts/court-appeals'
+  - key: 'court-of-criminal-appeals-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge of the Tennessee Court of Criminal Appeals'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 12
+        source_url: 'https://tncourts.gov/courts/court-criminal-appeals'
+        quote: 'The Tennessee General Assembly increased the membership of the court from nine to 12 on Sept. 1, 1996.'
+        citation: 'Tennessee Administrative Office of the Courts, Court of Criminal Appeals'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 12
+      source_url: 'https://tncourts.gov/courts/court-criminal-appeals'
+      quote: 'The Tennessee General Assembly increased the membership of the court from nine to 12 on Sept. 1, 1996.'
+      citation: 'Tennessee Administrative Office of the Courts, Court of Criminal Appeals'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://tncourts.gov/courts/court-criminal-appeals'
+      quote: 'Court of Criminal Appeals judges are elected on a “retain-replace” ballot every eight years.'
+      citation: 'Tennessee Administrative Office of the Courts, Court of Criminal Appeals'
+    term_limit_terms: null
+    schedule: 'tn_court_retention'
+    track_set: 'tn_court_retention'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://tncourts.gov/courts/court-criminal-appeals'
   - key: 'district-attorney-general-1'
     office_type: 'district-attorney'
     applies_to: null
@@ -1565,14 +1686,18 @@ statewide:
       source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
-    stagger: []
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 8
+        first: 1990
     term_years:
       value: 8
       source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
-    schedule: 'tn_court_unscheduled'
+    schedule: 'tn_county_partisan'
     track_set: 'tn_county_partisan'
     partisan:
       value: true
@@ -1616,14 +1741,18 @@ statewide:
       source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
-    stagger: []
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 8
+        first: 2022
     term_years:
       value: 8
       source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
-    schedule: 'tn_court_unscheduled'
+    schedule: 'tn_county_partisan'
     track_set: 'tn_county_partisan'
     partisan:
       value: true
@@ -2011,8 +2140,8 @@ government_types:
         stagger: []
         term_years:
           value: 8
-          source_url: https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf
-          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other Inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
         schedule: tn_court_shelby
@@ -2066,8 +2195,8 @@ government_types:
         stagger: []
         term_years:
           value: 8
-          source_url: https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf
-          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other Inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
         schedule: tn_court_shelby
@@ -2121,8 +2250,8 @@ government_types:
         stagger: []
         term_years:
           value: 8
-          source_url: https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf
-          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other Inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
         schedule: tn_court_shelby
@@ -2161,8 +2290,8 @@ government_types:
         stagger: []
         term_years:
           value: 8
-          source_url: https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf
-          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other Inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
         schedule: tn_court_shelby
@@ -2216,8 +2345,8 @@ government_types:
         stagger: []
         term_years:
           value: 8
-          source_url: https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf
-          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other Inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
         schedule: tn_court_shelby
@@ -2271,8 +2400,8 @@ government_types:
         stagger: []
         term_years:
           value: 8
-          source_url: https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf
-          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other Inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
         schedule: tn_court_shelby
@@ -2326,8 +2455,8 @@ government_types:
         stagger: []
         term_years:
           value: 8
-          source_url: https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf
-          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other Inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
         schedule: tn_court_shelby
@@ -2366,8 +2495,8 @@ government_types:
         stagger: []
         term_years:
           value: 8
-          source_url: https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf
-          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other Inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
         schedule: tn_court_shelby
