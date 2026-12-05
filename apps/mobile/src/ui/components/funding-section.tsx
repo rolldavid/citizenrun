@@ -1,0 +1,180 @@
+import { useState } from 'react';
+import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import { playHaptic } from '@/ui/haptic';
+import { rule, size, space } from '@/ui/tokens';
+
+import { Button } from './button';
+import { FundingFooter } from './funding-footer';
+import { FundingPeriod } from './funding-period';
+import type { FundingPeriodProps } from './funding-period';
+import { Link } from './link';
+import { SectionHeader } from './section-header';
+import { SegmentedControl } from './segmented-control';
+import { Select } from './select';
+import { Text } from './text';
+
+export type FundingSectionProps = {
+  /** The section's heading. */
+  title: string;
+  /** The link to how the section is counted. */
+  method: { label: string; href: string };
+  /** The one line of a person with no covered period; then no period is drawn. */
+  coverageLine: string | null;
+  /** The line that says when the seat is next elected. */
+  seatLine: string | null;
+  /** The periods, newest first, each with its label. */
+  periods: readonly { cycle: number; label: string }[];
+  /** The accessible name of the period control. */
+  periodsLabel: string;
+  selectedCycle: number | null;
+  onSelectCycle: (cycle: number) => void;
+  /** The selected period. */
+  period: FundingPeriodProps | null;
+  notShown: { text: string; href: string } | null;
+  /** The fixed footer line. */
+  footer: string;
+  /** The note that stands when a line was left out. */
+  newerLines: string | null;
+  /** The ids of the parts that are siblings of the section's own id. */
+  partTestIDs: { method: string; period: string; notShown: string; footer: string };
+  headingLevel: 2;
+  testID: string;
+};
+
+/** Up to this many periods stand side by side in a segmented control; more open as a list. */
+const MOST_CELLS = 4;
+
+// One column, no wider than a column of long-form text.
+const SECTION: ViewStyle = { alignSelf: 'stretch', width: '100%', maxWidth: size.longForm };
+const AFTER_HEADER: ViewStyle = { marginTop: space.x3 };
+const BLOCK: ViewStyle = { marginTop: space.x4 };
+// At its own width, at the start of the column.
+const CONTROL: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
+const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
+// What a change of period says is heard, not seen: one point of room, with nothing drawn outside it.
+const SAID: ViewStyle = {
+  position: 'absolute',
+  width: rule.hairline,
+  height: rule.hairline,
+  overflow: 'hidden',
+};
+
+/**
+ * C-FundingSection: the frame of a person's Funding section. The heading with the link to how it is
+ * counted, the coverage line or the seat line, the period control, the selected period, the
+ * not-shown line and the fixed footer, in one column. The period control is nothing for one period,
+ * cells side by side for two to four, and a list for five or more. Choosing a period moves no focus
+ * and is said as a status. The section has no total of its own and never picks a period.
+ */
+export function FundingSection({
+  title,
+  method,
+  coverageLine,
+  seatLine,
+  periods,
+  periodsLabel,
+  selectedCycle,
+  onSelectCycle,
+  period,
+  notShown,
+  footer,
+  newerLines,
+  partTestIDs,
+  headingLevel,
+  testID,
+}: FundingSectionProps): JSX.Element {
+  // The label of the period last chosen here, for the status below.
+  const [said, setSaid] = useState<string | null>(null);
+  const options = periods.map(({ cycle, label }) => ({ value: String(cycle), label }));
+  const choose = (value: string): void => {
+    const chosen = periods.find(({ cycle }) => String(cycle) === value);
+    if (chosen === undefined) {
+      return;
+    }
+    setSaid(chosen.label);
+    onSelectCycle(chosen.cycle);
+  };
+
+  return (
+    <View role="region" aria-label={title} style={SECTION} testID={testID}>
+      <SectionHeader
+        label={title}
+        level={headingLevel}
+        trailing={
+          <Button
+            variant="quiet"
+            size="sm"
+            label={method.label}
+            href={method.href}
+            testID={partTestIDs.method}
+          />
+        }
+      />
+      {coverageLine !== null ? (
+        <View style={AFTER_HEADER}>
+          <Text role="body" selectable={true}>
+            {coverageLine}
+          </Text>
+        </View>
+      ) : seatLine !== null ? (
+        <View style={AFTER_HEADER}>
+          <Text role="caption" tone="secondary">
+            {seatLine}
+          </Text>
+        </View>
+      ) : null}
+      {periods.length < 2 ? null : periods.length <= MOST_CELLS ? (
+        <View style={CONTROL}>
+          <SegmentedControl
+            label={periodsLabel}
+            value={selectedCycle === null ? '' : String(selectedCycle)}
+            options={options}
+            onChange={choose}
+            testID={partTestIDs.period}
+          />
+        </View>
+      ) : (
+        <View style={CONTROL}>
+          <View style={SELECT}>
+            <Select
+              label={periodsLabel}
+              value={selectedCycle === null ? null : String(selectedCycle)}
+              options={options}
+              placeholder={periodsLabel}
+              onChange={(value) => {
+                // The cells play this themselves; a list does not.
+                playHaptic('selection');
+                choose(value);
+              }}
+              testID={partTestIDs.period}
+            />
+          </View>
+        </View>
+      )}
+      {period === null ? null : (
+        <View style={BLOCK}>
+          <FundingPeriod {...period} />
+        </View>
+      )}
+      {notShown === null ? null : (
+        <View style={BLOCK}>
+          <Text role="caption" tone="secondary">
+            <Link href={notShown.href} testID={partTestIDs.notShown}>
+              {notShown.text}
+            </Link>
+          </Text>
+        </View>
+      )}
+      <View style={BLOCK}>
+        <FundingFooter text={footer} note={newerLines} testID={partTestIDs.footer} />
+      </View>
+      {/* A change of period is said to a screen reader as a status that waits its turn. */}
+      <View style={SAID} role="status" aria-live="polite" pointerEvents="none">
+        {said === null ? null : <Text role="caption">{said}</Text>}
+      </View>
+    </View>
+  );
+}

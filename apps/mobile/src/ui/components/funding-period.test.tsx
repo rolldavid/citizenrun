@@ -1,0 +1,693 @@
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import type { JSX } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithProviders } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+import { motion } from '@/ui/motion';
+import { color, rule, size, space } from '@/ui/tokens';
+
+import { FundingPeriod } from './funding-period';
+import type { FundingPeriodProps } from './funding-period';
+import { GROUND, PREVIEW, STATES } from './funding-period.fixtures';
+import { InteractionPreview } from './pressable';
+import type { InteractionPreviewState } from './pressable';
+
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// An interface icon loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('an interface icon loads no asset');
+  },
+}));
+
+type StateName = keyof typeof STATES;
+type Group = FundingPeriodProps['groups'][number];
+
+const STATE_NAMES = [
+  'covered',
+  'notCovered',
+  'typeBreakdown',
+  'noneHeld',
+  'groupShort',
+  'groupAll',
+  'groupLoadingMore',
+  'groupMoreFailed',
+  'groupUnchecked',
+] as const;
+
+const ALL: Readonly<Record<StateName, FundingPeriodProps>> = STATES;
+
+const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
+const PRESSABLE = '[role="button"], [role="link"], a, button';
+const MOVED = 'scale(0.96)';
+/** A transform that moves nothing, as the page writes it. */
+const AT_REST = ['', 'scale(1)'];
+// The two sentences the component says itself, when a page of rows did not load.
+const FAILED = "This didn't load.";
+const RETRY = 'Try again';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+/** A color as the page writes it back, so a token and a rendered color compare. */
+function written(value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  return probe.style.color;
+}
+
+function kebab(name: string): string {
+  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+/** Renders one period in place of whatever was drawn before, and gives back its root. */
+function draw(
+  props: FundingPeriodProps,
+  options: RenderWithProvidersOptions = {},
+  preview?: InteractionPreviewState,
+): HTMLElement {
+  cleanup();
+  const element = <FundingPeriod {...props} />;
+  renderWithProviders(
+    preview === undefined ? (
+      element
+    ) : (
+      <InteractionPreview state={preview}>{element}</InteractionPreview>
+    ),
+    options,
+  );
+  return screen.getByTestId(props.testID);
+}
+
+/** Every element that draws words. */
+function words(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>('[dir="auto"]')];
+}
+
+/** Every string a period was given to draw. */
+function given(props: FundingPeriodProps): Set<string> {
+  const strings = new Set<string>();
+  const add = (text: string | null | undefined): void => {
+    if (typeof text === 'string') {
+      strings.add(text);
+    }
+  };
+  for (const total of props.totals) {
+    add(total.text);
+    add(total.report?.label);
+  }
+  add(props.coverageLine);
+  for (const group of props.groups) {
+    add(group.heading.text);
+    for (const row of group.rows) {
+      add(row.line);
+      add(row.sideLine);
+      row.notes.forEach(add);
+      add(row.receipt?.label);
+    }
+    add(group.noneLine?.text);
+    add(group.noneLine?.report?.label);
+    add(group.uncheckedLine);
+    add(group.showAll?.label);
+    add(group.more?.moreLabel);
+    add(group.more?.fewerLabel);
+  }
+  return strings;
+}
+
+/** How high a control can be pressed: its drawing and the reach above and below it. */
+function targetHeight(control: HTMLElement): number {
+  const drawn = control.querySelector<HTMLElement>('[style*="min-height"]');
+  const reach = control.firstElementChild;
+  const slop =
+    reach instanceof HTMLElement && reach.style.position === 'absolute'
+      ? -parseFloat(reach.style.top) - parseFloat(reach.style.bottom)
+      : 0;
+  return parseFloat(drawn?.style.minHeight ?? '0') + slop;
+}
+
+/** The node that says a change to a screen reader. */
+function said(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>('[aria-live="polite"]')];
+}
+
+/** The one group of a state that has one. */
+function onlyGroup(state: StateName): Group {
+  const group = ALL[state].groups[0];
+  if (group === undefined) {
+    throw new Error(`${state} has no group`);
+  }
+  return group;
+}
+
+/** A period whose first group opens and closes as a screen would hold it. */
+function Held({ onShowAll }: { onShowAll: () => void }): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const short = onlyGroup('groupShort');
+  const all = onlyGroup('groupAll');
+  const group: Group = open
+    ? {
+        ...all,
+        testID: short.testID,
+        partTestIDs: short.partTestIDs,
+        more:
+          all.more === null
+            ? null
+            : {
+                ...all.more,
+                onFewer: () => {
+                  setOpen(false);
+                },
+              },
+      }
+    : {
+        ...short,
+        showAll:
+          short.showAll === null
+            ? null
+            : {
+                label: short.showAll.label,
+                onPress: () => {
+                  onShowAll();
+                  setOpen(true);
+                },
+              },
+      };
+  return <FundingPeriod {...STATES.groupShort} groups={[group]} />;
+}
+
+describe('FundingPeriod', () => {
+  it('renders every state', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    for (const theme of ['light', 'dark'] as const) {
+      for (const scale of [1, 1.3]) {
+        for (const state of STATE_NAMES) {
+          const fixture = ALL[state];
+          const root = draw(fixture, { theme, textScale: scale });
+          const name = `${state} ${theme} ${String(scale)}`;
+          // The totals and the groups stand the same room apart.
+          expect(root.style.gap, name).toBe(`${String(space.x6)}px`);
+          // Each total is a sentence in body, or a quiet one in the secondary caption.
+          for (const total of fixture.totals) {
+            if (total.underReview) {
+              // A held total is the notice in the total's place.
+              const notice = within(root).getAllByText(total.text)[0];
+              expect(notice?.closest('[role="status"]'), name).not.toBeNull();
+              continue;
+            }
+            const line = within(root).getByText(total.text);
+            expect(parseFloat(line.style.fontSize), name).toBeCloseTo(
+              (total.quiet ? 13 : 16) * scale,
+            );
+            expect(line.style.color, name).toBe(
+              written(total.quiet ? color[theme].textSecondary : color[theme].text),
+            );
+          }
+          // A group: its heading at level 3, then its rows as a list named by the heading.
+          for (const group of fixture.groups) {
+            const block = within(root).getByTestId(group.testID);
+            const heading = within(block).getByRole('heading', { level: 3 });
+            expect(heading.textContent, name).toBe(group.heading.text);
+            const lists = within(block).queryAllByRole('list');
+            expect(lists, name).toHaveLength(group.rows.length === 0 ? 0 : 1);
+            if (group.rows.length > 0) {
+              const items = within(block).getAllByRole('listitem');
+              expect(items, name).toHaveLength(group.rows.length);
+              // A soft rule splits two rows, inside the later row's item.
+              items.forEach((item, index) => {
+                const first = item.firstElementChild as HTMLElement;
+                const ruled =
+                  first.getAttribute('aria-hidden') === 'true' &&
+                  first.style.height === `${String(rule.hairline)}px`;
+                expect(ruled, `${name} ${String(index)}`).toBe(index > 0);
+                if (ruled) {
+                  expect(first.style.backgroundColor, name).toBe(written(color[theme].ruleSoft));
+                }
+              });
+            }
+          }
+        }
+      }
+    }
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
+  });
+
+  it('the fixtures hold the states', () => {
+    expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
+    for (const state of STATE_NAMES) {
+      expect(ALL[state].testID, state).toBe(`gallery.funding-period-${kebab(state)}`);
+    }
+    expect(STATES.notCovered.groups).toHaveLength(0);
+    expect(STATES.notCovered.totals).toHaveLength(0);
+    expect(STATES.typeBreakdown.totals.map((total) => total.id)).toEqual([
+      'raised',
+      'typeBreakdown',
+      'typeBreakdownRow',
+      'typeBreakdownRow',
+      'typeBreakdownRow',
+      'registrantTotal',
+      'individualsTotal',
+    ]);
+    expect(onlyGroup('groupShort').showAll?.label).toBe('Show all 147 rows');
+    expect(onlyGroup('groupAll').more?.status).toBe('idle');
+    expect(onlyGroup('groupLoadingMore').more?.status).toBe('loading');
+    expect(onlyGroup('groupMoreFailed').more?.status).toBe('failed');
+    // No id stands twice on a page that draws every state, but the one every held item shares.
+    const ids = STATE_NAMES.flatMap((state) =>
+      [draw(ALL[state]), ...draw(ALL[state]).querySelectorAll('[data-testid]')].map(
+        (part) => part.getAttribute('data-testid') ?? '',
+      ),
+    ).filter((id) => id !== 'funding.under-review');
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(id).toMatch(TEST_ID);
+    }
+    expect(PREVIEW).toEqual({});
+    expect(GROUND).toEqual({});
+  });
+
+  it('has a label and a role', () => {
+    for (const state of STATE_NAMES) {
+      const fixture = ALL[state];
+      const root = draw(fixture);
+      const inside = within(root);
+      for (const group of fixture.groups) {
+        if (group.rows.length > 0) {
+          // The rows are a list named by the group's heading.
+          const list = inside.getByRole('list', { name: group.heading.text });
+          expect(within(list).getAllByRole('group'), state).toHaveLength(
+            group.rows.filter((row) => !row.underReview).length,
+          );
+        }
+        // "Show all", "Show more" and "Show fewer" are buttons named by their words.
+        if (group.showAll !== null && group.more === null) {
+          expect(inside.getByRole('button', { name: group.showAll.label }), state).toBeDefined();
+        }
+        if (group.more !== null) {
+          expect(inside.getByRole('button', { name: group.more.fewerLabel }), state).toBeDefined();
+          expect(inside.queryByRole('button', { name: group.more.moreLabel }) !== null, state).toBe(
+            group.more.status === 'idle',
+          );
+        }
+        if (group.noneLine?.report != null) {
+          expect(
+            within(inside.getByTestId(group.partTestIDs.noneLine)).getByRole('button', {
+              name: group.noneLine.report.label,
+            }),
+            state,
+          ).toBeDefined();
+        }
+      }
+      for (const total of fixture.totals) {
+        if (total.report !== null && total.reportTestID !== null) {
+          const control = inside.getByTestId(total.reportTestID);
+          expect(control.getAttribute('role'), state).toBe('button');
+          expect(control.getAttribute('aria-label'), state).toBe(total.report.label);
+        }
+      }
+      // Each receipt row is a button named in words.
+      const receipts = fixture.groups.flatMap((group) =>
+        group.rows.filter((row) => row.receipt !== null),
+      );
+      expect(inside.queryAllByRole('button', { name: 'Filings for this row' }), state).toHaveLength(
+        receipts.length,
+      );
+    }
+  });
+
+  it('has a testID', () => {
+    for (const state of STATE_NAMES) {
+      const fixture = ALL[state];
+      const root = draw(fixture);
+      const inside = within(root);
+      expect(root.getAttribute('data-testid'), state).toBe(fixture.testID);
+      // The ids come from the props: a total's, a group's, a row's and each control's.
+      for (const total of fixture.totals) {
+        if (total.testID !== null) {
+          expect(inside.getByTestId(total.testID).textContent, state).toContain(total.text);
+        }
+      }
+      for (const group of fixture.groups) {
+        const block = within(inside.getByTestId(group.testID));
+        for (const row of group.rows) {
+          expect(block.getByTestId(row.testID), state).toBeDefined();
+        }
+        const parts = group.partTestIDs;
+        expect(block.queryByTestId(parts.showAll) !== null, state).toBe(
+          group.showAll !== null && group.more === null,
+        );
+        expect(block.queryByTestId(parts.showMore) !== null, state).toBe(
+          group.more?.status === 'idle',
+        );
+        expect(block.queryByTestId(parts.showFewer) !== null, state).toBe(group.more !== null);
+        expect(block.queryByTestId(parts.noneLine) !== null, state).toBe(group.noneLine !== null);
+        expect(block.queryByTestId(parts.noneReport) !== null, state).toBe(
+          group.noneLine != null && !group.noneLine.underReview && group.noneLine.report !== null,
+        );
+        expect(block.queryByTestId(parts.unchecked) !== null, state).toBe(
+          group.uncheckedLine !== null,
+        );
+      }
+      // Everything a person can press carries an id.
+      for (const element of root.querySelectorAll(PRESSABLE)) {
+        expect(element.getAttribute('data-testid') ?? '', state).toMatch(TEST_ID);
+      }
+    }
+  });
+
+  it('respects reduced motion', () => {
+    vi.useFakeTimers();
+    for (const state of STATE_NAMES) {
+      const root = draw(ALL[state], { reducedMotion: true }, { pressed: true });
+      for (const part of [root, ...root.querySelectorAll<HTMLElement>('*')]) {
+        expect(AT_REST, state).toContain(part.style.transform);
+        expect(part.style.transition, state).toBe('');
+        expect(part.style.animationName, state).toBe('');
+      }
+    }
+    // The bars of a loading page hold still.
+    const waiting = draw(STATES.groupLoadingMore, { reducedMotion: true });
+    const bars = within(waiting).getAllByRole('progressbar');
+    for (const moment of [0, motion.duration.pulse / 2, motion.duration.pulse / 2]) {
+      act(() => {
+        vi.advanceTimersByTime(moment);
+      });
+      for (const bar of bars) {
+        expect(['', '1']).toContain(bar.style.opacity);
+      }
+    }
+    vi.useRealTimers();
+    // Where motion is allowed, a press moves a receipt row, and nothing moves by itself.
+    const row = onlyGroup('groupShort').rows[0];
+    draw(STATES.groupShort, {}, { pressed: true });
+    const receipt = screen.getByTestId(`${row?.testID ?? ''}-receipt`);
+    expect(receipt.querySelector<HTMLElement>('[style*="transform"]')?.style.transform).toBe(MOVED);
+    const still = draw(STATES.covered);
+    for (const part of still.querySelectorAll<HTMLElement>('*')) {
+      expect(AT_REST).toContain(part.style.transform);
+      expect(part.style.animationName).toBe('');
+    }
+  });
+
+  it('44-point targets', () => {
+    for (const state of STATE_NAMES) {
+      const root = draw(ALL[state]);
+      const controls = [...root.querySelectorAll<HTMLElement>(PRESSABLE)];
+      for (const control of controls) {
+        // A receipt row is a target high; a small button is pressed past its drawing up to one.
+        expect(
+          targetHeight(control),
+          `${state} ${control.getAttribute('data-testid') ?? ''}`,
+        ).toBeGreaterThanOrEqual(size.target);
+      }
+    }
+    expect(size.target).toBeGreaterThanOrEqual(44);
+  });
+
+  it('130% text', () => {
+    for (const state of STATE_NAMES) {
+      const root = draw(ALL[state], { textScale: 1.3 });
+      // The words the period draws itself: a button's label is the button's own.
+      const own = words(root).filter((node) => node.closest('[aria-busy]') === null);
+      for (const node of own) {
+        expect(node.style.height, state).toBe('');
+        expect(node.style.maxHeight, state).toBe('');
+        expect(node.style.cssText, state).not.toContain('line-clamp');
+      }
+    }
+  });
+
+  it('no group total', () => {
+    for (const state of STATE_NAMES) {
+      const fixture = ALL[state];
+      const root = draw(fixture);
+      const allowed = given(fixture);
+      if (fixture.groups.some((group) => group.more?.status === 'failed')) {
+        allowed.add(FAILED);
+        allowed.add(RETRY);
+      }
+      // Every word on the page is one it was given: nothing is summed, counted or added.
+      for (const node of words(root)) {
+        expect(allowed.has(node.textContent), `${state}: ${node.textContent}`).toBe(true);
+      }
+      // A group holds its heading, its rows, its one line and its controls, and nothing between.
+      for (const group of fixture.groups) {
+        const block = within(root).getByTestId(group.testID);
+        const drawn = words(block).map((node) => node.textContent);
+        expect(drawn[0], state).toBe(group.heading.text);
+        expect(drawn[1], state).toBe(
+          group.rows[0]?.line ?? group.noneLine?.text ?? group.uncheckedLine,
+        );
+      }
+    }
+  });
+
+  it('keeps the order it is given', () => {
+    const root = draw(STATES.covered);
+    // The totals, then the groups, in the order sent.
+    const sentences = words(root).map((node) => node.textContent);
+    const places = [
+      ...STATES.covered.totals.map((total) => total.text),
+      ...STATES.covered.groups.map((group) => group.heading.text),
+    ].map((text) => sentences.indexOf(text));
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(places).not.toContain(-1);
+    // The rows of a group in the order sent: here neither by amount nor by name.
+    const campaign = STATES.covered.groups[0] as Group;
+    const drawn = within(screen.getByTestId(campaign.testID))
+      .getAllByRole('group')
+      .map((row) => row.getAttribute('data-testid'));
+    expect(drawn).toEqual(campaign.rows.map((row) => row.testID));
+    expect(campaign.rows.map((row) => row.line.slice(0, 23))).toEqual([
+      'Fixture Committee C PAC',
+      'Fixture Committee A PAC',
+      'Fixture Committee B PAC',
+    ]);
+  });
+
+  it('a period that is not covered draws its one line and no group', () => {
+    const root = draw(STATES.notCovered);
+    expect(root.textContent).toBe('Funding for this office is not covered yet.');
+    expect(within(root).queryByRole('heading')).toBeNull();
+    expect(within(root).queryByRole('list')).toBeNull();
+    // The line decides: groups sent beside it are not drawn.
+    const both = draw({ ...STATES.covered, coverageLine: 'Funding is not covered yet.' });
+    expect(within(both).queryAllByRole('heading')).toHaveLength(0);
+    expect(within(both).queryAllByRole('list')).toHaveLength(0);
+  });
+
+  it('a held line is the notice and nothing else', () => {
+    const root = draw(STATES.noneHeld);
+    // One in the totals and one under the heading of spending by others, under the section's id.
+    const held = within(root).getAllByTestId('funding.under-review');
+    expect(held).toHaveLength(2);
+    for (const notice of held) {
+      expect(notice.textContent).toBe('Under review');
+      expect(notice.querySelector('[role="status"]')).not.toBeNull();
+    }
+    const group = onlyGroup('noneHeld');
+    expect(
+      within(root)
+        .getByTestId(group.partTestIDs.noneLine)
+        .contains(held[1] ?? null),
+    ).toBe(true);
+    // A held line cannot be reported, and nothing in the period can be pressed.
+    expect(within(root).queryByTestId(group.partTestIDs.noneReport)).toBeNull();
+    expect(root.querySelectorAll(PRESSABLE)).toHaveLength(0);
+    // A report control sent with a held line is not drawn either.
+    const report = { label: 'Report a problem', onPress: (): void => undefined };
+    const forced = draw({
+      ...STATES.noneHeld,
+      totals: STATES.noneHeld.totals.map((total) =>
+        total.underReview ? { ...total, report } : total,
+      ),
+      groups: STATES.noneHeld.groups.map((each) => ({
+        ...each,
+        noneLine: each.noneLine === null ? null : { ...each.noneLine, report },
+      })),
+    });
+    expect(within(forced).queryAllByRole('button')).toHaveLength(0);
+    expect(within(forced).getAllByTestId('funding.under-review')).toHaveLength(2);
+  });
+
+  it('the none line carries its report, and an unchecked line carries none', () => {
+    const onReport = vi.fn<() => void>();
+    const short = onlyGroup('groupShort');
+    const others = STATES.groupShort.groups[1] as Group;
+    draw({
+      ...STATES.groupShort,
+      groups: [
+        short,
+        {
+          ...others,
+          noneLine:
+            others.noneLine === null
+              ? null
+              : { ...others.noneLine, report: { label: 'Report a problem', onPress: onReport } },
+        },
+      ],
+    });
+    const none = screen.getByTestId(others.partTestIDs.noneLine);
+    expect(none.textContent).toContain('No independent spending naming Dana Fixture');
+    fireEvent.click(within(none).getByTestId(others.partTestIDs.noneReport));
+    expect(onReport).toHaveBeenCalledTimes(1);
+
+    // A check that could not be made is a line with no control; the zero in the totals has one.
+    const root = draw(STATES.groupUnchecked);
+    const group = onlyGroup('groupUnchecked');
+    const unchecked = within(root).getByTestId(group.partTestIDs.unchecked);
+    expect(unchecked.textContent).toBe(
+      'Spending by others for this period could not be checked yet.',
+    );
+    expect(within(root).getByTestId(group.testID).querySelectorAll(PRESSABLE)).toHaveLength(0);
+    expect(within(root).queryByTestId(group.partTestIDs.noneLine)).toBeNull();
+    const zero = STATES.groupUnchecked.totals[1];
+    expect(
+      within(root)
+        .getByTestId(zero?.reportTestID ?? '')
+        .getAttribute('aria-label'),
+    ).toBe('Report a problem');
+  });
+
+  it('a report control may be a link to the correction form', () => {
+    const others = STATES.groupShort.groups[1] as Group;
+    const form = { label: 'Report a problem with the correction form', href: '/support' };
+    const root = draw({
+      ...STATES.groupUnchecked,
+      totals: STATES.groupUnchecked.totals.map((total) =>
+        total.report === null ? total : { ...total, report: form },
+      ),
+      groups: [
+        {
+          ...others,
+          noneLine: others.noneLine === null ? null : { ...others.noneLine, report: form },
+        },
+      ],
+    });
+    const links = within(root).getAllByRole('link', { name: form.label });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/support', '/support']);
+    expect(links.map((link) => link.getAttribute('data-testid'))).toEqual([
+      STATES.groupUnchecked.totals[1]?.reportTestID,
+      others.partTestIDs.noneReport,
+    ]);
+  });
+
+  it('show all opens the group and says so; show fewer closes it', () => {
+    const onShowAll = vi.fn<() => void>();
+    cleanup();
+    renderWithProviders(<Held onShowAll={onShowAll} />);
+    const root = screen.getByTestId(STATES.groupShort.testID);
+    const parts = onlyGroup('groupShort').partTestIDs;
+    const voice = (): string =>
+      said(root)
+        .map((node) => node.textContent)
+        .join('');
+    // Each group has one polite status, hidden from the eye, that says nothing at rest.
+    expect(said(root)).toHaveLength(1);
+    expect(said(root)[0]?.getAttribute('role')).toBe('status');
+    expect(said(root)[0]?.style.overflow).toBe('hidden');
+    expect(voice()).toBe('');
+    expect(within(root).getAllByRole('listitem')).toHaveLength(3);
+
+    fireEvent.click(within(root).getByTestId(parts.showAll));
+    expect(onShowAll).toHaveBeenCalledTimes(1);
+    // The rows behind it are drawn, and the status says the sentence of the control.
+    expect(within(root).getAllByRole('listitem')).toHaveLength(5);
+    expect(voice()).toBe('Show all 147 rows');
+    expect(within(root).queryByTestId(parts.showAll)).toBeNull();
+    expect(within(root).getByTestId(parts.showMore)).toBeDefined();
+
+    fireEvent.click(within(root).getByTestId(parts.showFewer));
+    expect(within(root).getAllByRole('listitem')).toHaveLength(3);
+    expect(voice()).toBe('');
+    expect(within(root).getByTestId(parts.showAll)).toBeDefined();
+  });
+
+  it('paging: more, loading, failed and the end', () => {
+    const calls = {
+      onMore: vi.fn<() => void>(),
+      onFewer: vi.fn<() => void>(),
+      onRetry: vi.fn<() => void>(),
+    };
+    const at = (status: NonNullable<Group['more']>['status']): HTMLElement => {
+      const group = onlyGroup('groupAll');
+      return draw({
+        ...STATES.groupAll,
+        groups: [
+          { ...group, more: group.more === null ? null : { ...group.more, ...calls, status } },
+        ],
+      });
+    };
+    const parts = onlyGroup('groupAll').partTestIDs;
+
+    // More to load: "Show more" and "Show fewer", and nothing waiting.
+    let root = at('idle');
+    fireEvent.click(within(root).getByTestId(parts.showMore));
+    expect(calls.onMore).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(root).getByTestId(parts.showFewer));
+    expect(calls.onFewer).toHaveBeenCalledTimes(1);
+    expect(within(root).queryAllByRole('progressbar')).toHaveLength(0);
+
+    // A page on its way: two groups of bars after the last row, and no "Show more".
+    root = at('loading');
+    const bars = within(root).getAllByRole('progressbar');
+    expect(bars).toHaveLength(2);
+    const lastRow = within(root).getAllByRole('listitem').at(-1) as HTMLElement;
+    expect(
+      lastRow.compareDocumentPosition(bars[0] as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(within(root).queryByTestId(parts.showMore)).toBeNull();
+    expect(within(root).getByTestId(parts.showFewer)).toBeDefined();
+
+    // A page that did not load: an error notice with one way to try again.
+    root = at('failed');
+    expect(within(root).getByRole('alert').textContent).toContain(FAILED);
+    fireEvent.click(within(root).getByTestId(`${parts.showMore}-retry`));
+    expect(calls.onRetry).toHaveBeenCalledTimes(1);
+    expect(within(root).queryByTestId(parts.showMore)).toBeNull();
+    expect(within(root).getByTestId(parts.showFewer)).toBeDefined();
+
+    // The end: only "Show fewer".
+    root = at('end');
+    expect(within(root).queryByTestId(parts.showMore)).toBeNull();
+    expect(within(root).queryAllByRole('progressbar')).toHaveLength(0);
+    expect(within(root).queryByRole('alert')).toBeNull();
+    expect(within(root).getByTestId(parts.showFewer)).toBeDefined();
+  });
+
+  it('nothing is colored and no figure is set apart', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const state of STATE_NAMES) {
+        if (state === 'groupMoreFailed') {
+          // The error notice is the one place a failure is marked, and it is no money line.
+          continue;
+        }
+        const root = draw(ALL[state], { theme });
+        const marks = [color[theme].success, color[theme].danger].map(written);
+        for (const part of [root, ...root.querySelectorAll<HTMLElement>('*')]) {
+          expect(marks, state).not.toContain(part.style.color);
+          expect(marks, state).not.toContain(part.style.backgroundColor);
+        }
+        // Outside the headings, no line is in a bold weight, and no figure is its own element.
+        for (const node of words(root)) {
+          if (node.getAttribute('role') === 'heading') {
+            continue;
+          }
+          expect(node.style.fontFamily, state).not.toMatch(/-(?:Bold|ExtraBold)$/);
+          expect(node.children, state).toHaveLength(0);
+        }
+      }
+    }
+  });
+});
