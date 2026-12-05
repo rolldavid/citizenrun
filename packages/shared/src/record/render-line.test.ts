@@ -76,7 +76,7 @@ describe('renderLine', () => {
       through: '2026-10-14',
     };
     expect(render('money.ie_context', { ...values, count: 1 })).toBe(
-      'Fixture Committee C PAC reported $10,000 of independent spending in 2025-26 through October 14, 2026, for or against 1 federal candidate.',
+      'Fixture Committee C PAC reported $10,000 of independent spending in 2025-26 through Wednesday, October 14, 2026, for or against 1 federal candidate.',
     );
     expect(render('money.ie_context', { ...values, count: 2 })).toContain(
       'for or against 2 federal candidates.',
@@ -150,10 +150,10 @@ describe('renderLine', () => {
       newName: null,
     };
     expect(render('record.label_changed', values)).toBe(
-      'Label changed on October 1, 2026: a payment platform to not a payment platform, reason: an upheld report.',
+      'Label changed on Thursday, October 1, 2026: a payment platform to not a payment platform, reason: an upheld report.',
     );
     expect(render('record.label_changed', { ...values, oldForm: null })).toBe(
-      'Label changed on October 1, 2026: no label to not a payment platform, reason: an upheld report.',
+      'Label changed on Thursday, October 1, 2026: no label to not a payment platform, reason: an upheld report.',
     );
     expect(
       render('record.label_changed', {
@@ -164,7 +164,7 @@ describe('renderLine', () => {
         newName: 'Fixture Display Name',
       }),
     ).toBe(
-      'Label changed on October 1, 2026: on the list for Fixture topic to Fixture Display Name, reason: an upheld report.',
+      'Label changed on Thursday, October 1, 2026: on the list for Fixture topic to Fixture Display Name, reason: an upheld report.',
     );
   });
 
@@ -271,12 +271,12 @@ const EXPECTED: Readonly<Record<keyof typeof WORKED_EXAMPLES, readonly string[]>
   ],
   MASSIE_UDP_OPPOSE: [
     'United Democracy Project, a super PAC, reported spending $3,576,966 opposing Thomas Massie in the 2026 primary. Independent spending is not a contribution to any candidate.',
-    'United Democracy Project reported $53,603,927 of independent spending in 2025-26 through October 14, 2026, for or against 12 federal candidates, plus $638,685 in 24- and 48-hour notices since October 14, 2026.',
+    'United Democracy Project reported $53,603,927 of independent spending in 2025-26 through Wednesday, October 14, 2026, for or against 12 federal candidates, plus $638,685 in 24- and 48-hour notices since Wednesday, October 14, 2026.',
     "From United Democracy Project's notices and the reports the FEC has itemized so far. Its latest reports are not itemized yet, so this may change.",
   ],
   GALLREIN_UDP_SUPPORT: [
     'United Democracy Project, a super PAC, reported spending $579,316 supporting Ed Gallrein in the 2026 primary. Independent spending is not a contribution to any candidate.',
-    'United Democracy Project reported $53,603,927 of independent spending in 2025-26 through October 14, 2026, for or against 12 federal candidates, plus $638,685 in 24- and 48-hour notices since October 14, 2026.',
+    'United Democracy Project reported $53,603,927 of independent spending in 2025-26 through Wednesday, October 14, 2026, for or against 12 federal candidates, plus $638,685 in 24- and 48-hour notices since Wednesday, October 14, 2026.',
     "From United Democracy Project's notices and the reports the FEC has itemized so far. Its latest reports are not itemized yet, so this may change.",
   ],
   WAHAB_JSTREETPAC_EARMARKED: [

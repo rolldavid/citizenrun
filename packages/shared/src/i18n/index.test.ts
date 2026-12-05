@@ -91,8 +91,8 @@ describe('the money, date, cycle and percent formatters', () => {
   });
 
   it('date formats a calendar date as formatDate does', () => {
-    expect(formatted('date', '2026-11-27')).toBe(`[${formatDate('2026-11-27', 'en', 'long')}]`);
-    expect(formatted('date', '2026-11-27')).toBe('[November 27, 2026]');
+    expect(formatted('date', '2026-11-27')).toBe(`[${formatDate('2026-11-27', 'en', 'weekday')}]`);
+    expect(formatted('date', '2026-11-27')).toBe('[Friday, November 27, 2026]');
   });
 
   it('cycle formats the two-year period', () => {

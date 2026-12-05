@@ -61,19 +61,19 @@ describe('presentCorrection', () => {
   it('a label change and a correction render their lines', () => {
     const change = presentCorrection(LABEL_CHANGE, t, ctx);
     expect(change).toEqual({
-      date: 'November 18, 2026',
+      date: 'Wednesday, November 18, 2026',
       subject: { label: 'Fixture Platform One', href: '/committees/C00000005' },
-      line: 'Label changed on November 18, 2026: a payment platform to not a payment platform, reason: a correction in the official source.',
+      line: 'Label changed on Wednesday, November 18, 2026: a payment platform to not a payment platform, reason: a correction in the official source.',
     });
 
     const correction = presentCorrection(CORRECTION, t, ctx);
-    expect(correction?.date).toBe('December 1, 2026');
+    expect(correction?.date).toBe('Tuesday, December 1, 2026');
     expect(correction?.subject).toEqual({
       label: 'Fixture Committee A PAC',
       href: '/committees/C00000001',
     });
     expect(correction?.line).toBe(
-      'Corrected on December 1, 2026 after a report. The next data update will carry the correction.',
+      'Corrected on Tuesday, December 1, 2026 after a report. The next data update will carry the correction.',
     );
     // The row holds the day, the subject and the sentence, and nothing else of the item.
     expect(Object.keys(correction ?? {})).toEqual(['date', 'subject', 'line']);

@@ -6,22 +6,22 @@ import type { InteractionPreviewState } from './pressable';
 // Every committee and every change here is invented.
 export const STATES = {
   labelChange: {
-    date: 'December 1, 2026',
+    date: 'Tuesday, December 1, 2026',
     subject: { label: 'Fixture Platform One', href: '/committees/C00000005' },
-    line: 'Label changed on December 1, 2026: not a payment platform to a payment platform, reason: an upheld report.',
+    line: 'Label changed on Tuesday, December 1, 2026: not a payment platform to a payment platform, reason: an upheld report.',
     testID: 'gallery.label-change-row-label-change',
   },
   correction: {
-    date: 'November 18, 2026',
+    date: 'Wednesday, November 18, 2026',
     subject: { label: 'Fixture Committee A PAC', href: '/committees/C00000001' },
-    line: 'Corrected on November 18, 2026 after a report. The next data update will carry the correction.',
+    line: 'Corrected on Wednesday, November 18, 2026 after a report. The next data update will carry the correction.',
     testID: 'gallery.label-change-row-correction',
   },
   // On the subject's own page the entry names nothing.
   noSubject: {
-    date: 'November 18, 2026',
+    date: 'Wednesday, November 18, 2026',
     subject: null,
-    line: 'Corrected on November 18, 2026 after a report. The next data update will carry the correction.',
+    line: 'Corrected on Wednesday, November 18, 2026 after a report. The next data update will carry the correction.',
     testID: 'gallery.label-change-row-no-subject',
   },
 } as const satisfies Readonly<Record<string, LabelChangeRowProps>>;

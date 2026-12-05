@@ -1,4 +1,3 @@
-import { formatDate } from '@citizenrun/shared';
 import type { CorrectionItem } from '@citizenrun/shared';
 import type { TFunction } from 'i18next';
 
@@ -22,7 +21,7 @@ export function presentCorrection(
     return null;
   }
   return {
-    date: formatDate(item.date, ctx.locale, 'long'),
+    date: t('common:date', { date: item.date }),
     subject: { label: item.subject.name, href: item.subject.href },
     line,
   };

@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatNumber } from '@citizenrun/shared';
+import { formatMoney, formatNumber } from '@citizenrun/shared';
 import type { CommitteeDetail } from '@citizenrun/shared';
 import { ROW_FLOOR_CENTS, cycleLabel } from '@citizenrun/shared/funding';
 
@@ -101,7 +101,7 @@ export function presentCommittee(
   const money = (cents: number | null): DisplayValue =>
     cents === null ? UNKNOWN : known(formatMoney(cents, ctx.locale));
   const date = (day: string | null): DisplayValue =>
-    day === null ? UNKNOWN : known(formatDate(day, ctx.locale, 'medium'));
+    day === null ? UNKNOWN : known(t('common:date', { date: day }));
   const count = (value: number): DisplayValue => known(formatNumber(value, ctx.locale));
   const yesNo = (value: boolean | null): DisplayValue =>
     value === null ? UNKNOWN : known(value ? t('common:yes') : t('common:no'));

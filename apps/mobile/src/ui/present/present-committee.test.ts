@@ -249,7 +249,7 @@ describe('presentCommittee', () => {
         report: REPORT,
       },
       {
-        text: `${FUNDER} describes ${NAME} as 'our affiliated political committee' (fixtureone.example, read November 2, 2026).`,
+        text: `${FUNDER} describes ${NAME} as 'our affiliated political committee' (fixtureone.example, read Monday, November 2, 2026).`,
         report: REPORT,
       },
     ]);
@@ -261,7 +261,7 @@ describe('presentCommittee', () => {
         cells: {
           period: { text: '2025-26', about: false },
           line23: { text: '$455,000', about: false },
-          line23Through: { text: 'Sep 30, 2026', about: false },
+          line23Through: { text: 'Wednesday, September 30, 2026', about: false },
           independent: { text: null, about: false },
           independentThrough: { text: null, about: false },
         },
@@ -271,9 +271,9 @@ describe('presentCommittee', () => {
         cells: {
           period: { text: '2023-24', about: false },
           line23: { text: '$388,000', about: false },
-          line23Through: { text: 'Dec 31, 2024', about: false },
+          line23Through: { text: 'Tuesday, December 31, 2024', about: false },
           independent: { text: '$0', about: false },
-          independentThrough: { text: 'Dec 31, 2024', about: false },
+          independentThrough: { text: 'Tuesday, December 31, 2024', about: false },
         },
       },
     ]);
@@ -305,9 +305,9 @@ describe('presentCommittee', () => {
     );
     expect(made.changes.rows).toEqual([
       {
-        date: 'November 18, 2026',
+        date: 'Wednesday, November 18, 2026',
         subject: { label: NAME, href: `/committees/${FEC_ID}` },
-        line: 'Corrected on November 18, 2026 after a report. The next data update will carry the correction.',
+        line: 'Corrected on Wednesday, November 18, 2026 after a report. The next data update will carry the correction.',
       },
     ]);
     expect(made.changes.empty).toBeNull();

@@ -101,13 +101,13 @@ function moneyFormat(value: unknown, lng: string | undefined): string {
     : '';
 }
 
-/** A YYYY-MM-DD calendar date through formatDate. */
+/** A YYYY-MM-DD calendar date through formatDate, with its weekday ("Friday, March 5, 2027"). */
 function dateFormat(value: unknown, lng: string | undefined): string {
   if (typeof value !== 'string' || !CALENDAR_DATE.test(value)) {
     return '';
   }
   try {
-    return formatDate(value, lng ?? 'en', 'long');
+    return formatDate(value, lng ?? 'en', 'weekday');
   } catch {
     return ''; // a string of the right shape that is not a real date
   }

@@ -164,7 +164,7 @@ export function presentRecordReportSheet(
             body: result.held ? t('record:ui.report.sentHeld') : t('record:ui.report.sentQueued'),
             due: t('record:ui.report.sentDue', { date: result.dueAt.slice(0, DATE_LENGTH) }),
             // The last button closes the sheet.
-            doneLabel: t('common:close'),
+            doneLabel: t('common:done'),
           }
         : null,
     testID: bind.testID,

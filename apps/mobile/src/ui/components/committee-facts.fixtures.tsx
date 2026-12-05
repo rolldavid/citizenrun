@@ -19,7 +19,7 @@ export const STATES = {
         report: REPORT,
       },
       {
-        text: "Fixture Organization One describes Fixture Committee A PAC as 'our affiliated political committee' (fixtureone.example, read November 2, 2026).",
+        text: "Fixture Organization One describes Fixture Committee A PAC as 'our affiliated political committee' (fixtureone.example, read Monday, November 2, 2026).",
         report: REPORT,
       },
       {

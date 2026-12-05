@@ -1,5 +1,4 @@
-import { BRAND, createI18n, formatDate, formatInstant } from '@citizenrun/shared';
-import type { DateStyle } from '@citizenrun/shared';
+import { BRAND, createI18n, formatInstant } from '@citizenrun/shared';
 import { cleanup } from '@testing-library/react';
 import type { PostProcessorModule } from 'i18next';
 import { isValidElement } from 'react';
@@ -239,8 +238,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** An instant as the API writes one, `2027-03-05T14:04:00.000Z`. */
-const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/u;
-const DATE_STYLES: readonly DateStyle[] = ['long', 'medium', 'short', 'weekday', 'weekdayShort'];
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/u;
 
 /** True for an IANA zone name Intl knows, `America/New_York`. */
@@ -269,15 +266,12 @@ function fixtureData(screen: string, fixture: string): Set<string> {
   const element: ReactElement | null = entry?.render(fixture) ?? null;
   const seen = new Set<object>();
   const instants = new Set<string>();
-  const days = new Set<string>();
   const zones = new Set<string>();
   const visit = (value: unknown): void => {
     if (typeof value === 'string') {
       data.add(value.trim());
       if (INSTANT.test(value)) {
         instants.add(value);
-      } else if (CALENDAR_DAY.test(value)) {
-        days.add(value);
       } else if (isZoneName(value)) {
         zones.add(value);
       }
@@ -327,13 +321,6 @@ function fixtureData(screen: string, fixture: string): Set<string> {
       for (const style of ['time', 'dateTime'] as const) {
         data.add(formatInstant(iso, zone, pseudoInstance.language, style).trim());
       }
-    }
-  }
-  // A day drawn from one of the fixture's calendar dates (a committee's "Through" cell, a change
-  // log's day) is its data in another form, in any of the date styles.
-  for (const day of days) {
-    for (const style of DATE_STYLES) {
-      data.add(formatDate(day, pseudoInstance.language, style).trim());
     }
   }
   if (screen === 'root-layout') {

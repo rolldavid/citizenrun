@@ -238,8 +238,8 @@ describe('presentRecordReportSheet', () => {
     expect(held.sent).toEqual({
       title: 'Report sent.',
       body: 'This item now reads Under review until the report is checked against the source.',
-      due: 'A decision is due by December 11, 2026.',
-      doneLabel: t('common:close'),
+      due: 'A decision is due by Friday, December 11, 2026.',
+      doneLabel: t('common:done'),
     });
     const queued = presentRecordReportSheet(
       flow('money_row', { status: 'sent', result: { held: false, dueAt } }),
@@ -262,7 +262,7 @@ describe('presentRecordReportSheet', () => {
       ctx,
       bind(),
     );
-    expect(late.sent?.due).toBe('A decision is due by December 11, 2026.');
+    expect(late.sent?.due).toBe('A decision is due by Friday, December 11, 2026.');
     // Sent with no result yet is not the sent state.
     expect(
       presentRecordReportSheet(flow('money_row', { status: 'sent' }), EMPTY, t, ctx, bind()).sent,

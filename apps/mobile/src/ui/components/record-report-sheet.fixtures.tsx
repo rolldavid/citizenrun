@@ -52,8 +52,8 @@ const FILLED = {
 
 const SENT = {
   title: 'Report sent.',
-  due: 'A decision is due by December 11, 2026.',
-  doneLabel: 'Close',
+  due: 'A decision is due by Friday, December 11, 2026.',
+  doneLabel: 'Done',
 };
 
 export const STATES = {

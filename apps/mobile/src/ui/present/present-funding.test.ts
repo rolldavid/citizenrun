@@ -205,7 +205,7 @@ describe('presentMoneyRow', () => {
           'Fixture for Congress reported refunding $1,000 to Fixture Committee A PAC in 2025-26.',
         ],
         receipt: {
-          label: 'Filings · reports through September 30, 2026',
+          label: 'Filings · reports through Wednesday, September 30, 2026',
           accessibilityLabel: 'Filings for this row',
           onPress: onOpenReceipt,
         },
@@ -348,7 +348,7 @@ describe('presentMoneyRowDetail', () => {
     expect(detail?.report).toBe(report);
     expect(detail?.share).toBe(share);
     expect(typeof detail?.filerAsOf).toBe('string');
-    expect(detail?.through).toBe('Built from reports through September 30, 2026.');
+    expect(detail?.through).toBe('Built from reports through Wednesday, September 30, 2026.');
     // The links in the order sent, each under its place there; one with no words is left out.
     expect(detail?.links.links.map((link) => [link.id, link.url])).toEqual([
       ['0', 'https://www.fec.gov/data/committee/C00000002/'],

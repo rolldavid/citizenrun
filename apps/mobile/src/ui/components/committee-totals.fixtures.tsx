@@ -57,9 +57,9 @@ export const STATES = {
           cells: {
             period: known('2025-26'),
             line23: known('$455,000'),
-            line23Through: known('Sep 30, 2026'),
+            line23Through: known('Wednesday, September 30, 2026'),
             independent: known('$1,250,000'),
-            independentThrough: known('Oct 14, 2026'),
+            independentThrough: known('Wednesday, October 14, 2026'),
           },
         },
         {
@@ -67,9 +67,9 @@ export const STATES = {
           cells: {
             period: known('2023-24'),
             line23: known('$388,000'),
-            line23Through: known('Dec 31, 2024'),
+            line23Through: known('Tuesday, December 31, 2024'),
             independent: known('$0'),
-            independentThrough: known('Dec 31, 2024'),
+            independentThrough: known('Tuesday, December 31, 2024'),
           },
         },
       ],
