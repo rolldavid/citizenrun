@@ -4,6 +4,7 @@ import { looksPersonal } from './personal-data.ts';
 import { RETENTION_RESULT_FIXTURE, ROW_FIXTURES } from './rows.fixtures.ts';
 import {
   BDistrictFallbackSchema,
+  BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
   BElectorContestSchema,
@@ -48,6 +49,7 @@ const SCHEMAS: Record<FileKind, z.ZodType> = {
   field_report_resolutions: BFieldReportResolutionSchema,
   parties: BPartySchema,
   elector_contests: BElectorContestSchema,
+  district_registrations: BDistrictRegistrationSchema,
 };
 
 const KINDS = Object.keys(SCHEMAS) as FileKind[]; // Object.keys widens to string[]
@@ -108,11 +110,12 @@ const URL_FIELDS: readonly [FileKind, readonly (string | number)[]][] = [
   ['elector_contests', ['source_url']],
   ['elector_contests', ['field_meta', 'electoral_votes', 'source_url']],
   ['elector_contests', ['ballot_tracks', 0, 'source_url']],
+  ['district_registrations', ['source_url']],
 ];
 
 describe('bundle row schemas', () => {
   it('accepts a valid row of every file kind', () => {
-    expect(KINDS).toHaveLength(19);
+    expect(KINDS).toHaveLength(20);
     for (const kind of KINDS) {
       const result = SCHEMAS[kind].safeParse(ROW_FIXTURES[kind]);
       expect(result.success, kind).toBe(true);
@@ -516,9 +519,84 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 9 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(9);
-    expect(LOADER_SCHEMA_REVISION).toBe(9);
+  it('the schema revision is 10 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(10);
+    expect(LOADER_SCHEMA_REVISION).toBe(10);
+  });
+
+  it('a registration row counts no more active than registered voters', () => {
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['active'], 9000)),
+    ).toBe(true);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['active'], 9001)),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['active'], null)),
+    ).toBe(true);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['active'], -1)),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['registered'], -1)),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['registered'], 10.5)),
+    ).toBe(false);
+  });
+
+  it('a registration row links over https only', () => {
+    for (const bad of ['http://example.test/fixture-registration', 'ftp://example.test/x']) {
+      expect(
+        passes('district_registrations', rowWith('district_registrations', ['source_url'], bad)),
+        bad,
+      ).toBe(false);
+    }
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['source_url'], null)),
+    ).toBe(false);
+  });
+
+  it('a registration row is keyed by its district, date and basis', () => {
+    const row = BDistrictRegistrationSchema.parse(ROW_FIXTURES.district_registrations);
+    expect(row.source_key).toBe(`${row.district_key}|${row.as_of}|${row.basis}`);
+    expect(
+      passes('district_registrations', {
+        ...ROW_FIXTURES.district_registrations,
+        basis: 'state_statistics',
+      }),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', {
+        ...ROW_FIXTURES.district_registrations,
+        source_key: `${row.district_key}|${row.as_of}|state_statistics`,
+        basis: 'state_statistics',
+      }),
+    ).toBe(true);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['basis'], 'survey')),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['as_of'], '2026-11')),
+    ).toBe(false);
+    expect(
+      passes(
+        'district_registrations',
+        rowWith('district_registrations', ['quote'], 'x'.repeat(501)),
+      ),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['quote'], null)),
+    ).toBe(true);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['checked_at'], null)),
+    ).toBe(false);
+  });
+
+  it('the registrations file first appears in revision 10', () => {
+    expect(FILE_FIRST_REVISION.district_registrations).toBe(10);
+    expect(filesOfRevision(10)).toContain('district_registrations');
+    expect(filesOfRevision(9)).not.toContain('district_registrations');
   });
 
   it('a person carries the proof of party', () => {

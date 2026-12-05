@@ -14,6 +14,7 @@ describe('the staged files', () => {
     expect(FULL_FILES).toEqual([
       'jurisdictions',
       'districts',
+      'district_registrations',
       'district_fallbacks',
       'offices',
       'office_powers',
@@ -40,6 +41,27 @@ describe('the staged files', () => {
     expect(isFullFile('parties')).toBe(true);
     expect(CIVIC_ID_TABLE.parties).toBeNull();
     expect(ROW_SCHEMAS.parties.safeParse({ source_key: 'x_party', key: 'y_party' }).success).toBe(
+      false,
+    );
+  });
+
+  it('stage the registrations right after the districts, keyed by their source key', () => {
+    expect(isFullFile('district_registrations')).toBe(true);
+    expect(FULL_FILES.indexOf('district_registrations')).toBe(FULL_FILES.indexOf('districts') + 1);
+    expect(CIVIC_ID_TABLE.district_registrations).toBe('district_registrations');
+    const row = {
+      source_key: 'tiger:county:99001|2026-11-03|eavs',
+      district_key: 'tiger:county:99001',
+      as_of: '2026-11-03',
+      registered: 100,
+      active: 90,
+      basis: 'eavs',
+      source_url: 'https://example.test/fixture-registration',
+      quote: null,
+      checked_at: '2027-01-15T05:00:00.000Z',
+    };
+    expect(ROW_SCHEMAS.district_registrations.safeParse(row).success).toBe(true);
+    expect(ROW_SCHEMAS.district_registrations.safeParse({ ...row, active: 101 }).success).toBe(
       false,
     );
   });

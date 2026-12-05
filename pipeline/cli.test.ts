@@ -15,7 +15,7 @@ import type * as BucketModule from './lib/bucket.ts';
 import type { DataBucket } from './lib/bucket.ts';
 import { validateDataFiles } from './lib/data-files.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
-import type { StageModule } from './lib/runner.ts';
+import type { StageModule, StageOptions } from './lib/runner.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { captureLogger } from './testing/capture-log.ts';
 import { FakeAi } from './testing/fakes/ai.ts';
@@ -298,6 +298,54 @@ describe('the command line', () => {
     expect(await main(['lean', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
     expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC', 'WA'] });
     expect(stub.runs()).toBe(0);
+  });
+
+  it('base --refresh budgets hands the refresh to the stage', async () => {
+    bucketCalls.memory = true;
+    const seen: StageOptions[] = [];
+    const module: StageModule = {
+      id: 's01-base',
+      milestone: 1,
+      blockingChecks: [],
+      states: () => Promise.resolve(['NC']),
+      run(_ctx, _state, opts) {
+        seen.push(opts);
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+    };
+    const { deps } = fixtureDeps({ stages: { ...defaultCliDeps().stages, base: module } });
+    expect(await main(['base', '--state', 'NC', '--dry-run', '--refresh', 'budgets'], deps)).toBe(
+      0,
+    );
+    expect(await main(['base', '--state', 'NC', '--dry-run'], deps)).toBe(0);
+    expect(seen.map((opts) => [opts.dryRun, opts.refresh])).toEqual([
+      [true, 'budgets'],
+      [true, undefined],
+    ]);
+    expect(seen[1] !== undefined && 'refresh' in seen[1]).toBe(false);
+  });
+
+  it('base refuses a refresh other than budgets, and another stage refuses --refresh', async () => {
+    const base = stubStage(['NC']);
+    const known = stubStage(['NC']);
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, base: base.module, known: known.module },
+    });
+    expect(await main(['base', '--state', 'NC', '--refresh', 'other'], deps)).toBe(2);
+    expect(await main(['base', '--state', 'NC', '--refresh', 'Budgets'], deps)).toBe(2);
+    expect(await main(['known', '--state', 'NC', '--refresh', 'budgets'], deps)).toBe(2);
+    expect(base.runs()).toBe(0);
+    expect(known.runs()).toBe(0);
+  });
+
+  it('--help shows the refresh option on base alone', async () => {
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    const help = printed.join('\n');
+    expect(help).toContain(
+      '  base [--state <ST,ST|all|US>] [--dry-run] [--plan-out <path>] [--refresh budgets]',
+    );
+    expect(help).toContain('  known [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]\n');
   });
 
   it('a stage command refuses an unknown flag', async () => {

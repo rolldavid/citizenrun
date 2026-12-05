@@ -2200,3 +2200,233 @@ describe('loadBundle with party proof and parties', () => {
     expect(row?.n).toBe(20);
   });
 });
+
+describe('loadBundle with district registrations', () => {
+  const ZZ_DISTRICT_KEYS = [
+    ZZ_DISTRICTS.state,
+    ZZ_DISTRICTS.alder,
+    ZZ_DISTRICTS.birch,
+    ZZ_DISTRICTS.cedar,
+    ZZ_DISTRICTS.water,
+  ];
+  const COUNT_DATES = ['2024-11-05', '2025-06-01', '2026-06-01', '2026-11-03'];
+
+  function registration(
+    districtKey: string,
+    asOf: string,
+    basis: 'eavs' | 'state_statistics',
+    registered: number,
+    active: number | null,
+  ): Record<string, unknown> {
+    return {
+      source_key: `${districtKey}|${asOf}|${basis}`,
+      district_key: districtKey,
+      as_of: asOf,
+      registered,
+      active,
+      basis,
+      source_url: `https://example.test/fixture-registration-${basis.replace('_', '-')}`,
+      quote: `Fixture: ${String(registered)} registered as of ${asOf}`,
+      checked_at: '2027-01-15T05:00:00.000Z',
+    };
+  }
+
+  /** The ZZ bundle carrying `rows` as its registrations file. */
+  function registrationBundle(rows: Record<string, unknown>[]): FixtureRows {
+    const files = zzBundle({ today: TODAY });
+    files.district_registrations = rows;
+    return files;
+  }
+
+  /** Twenty rows: one count of each ZZ district on each of four dates. */
+  function twentyRows(): Record<string, unknown>[] {
+    return ZZ_DISTRICT_KEYS.flatMap((key, index) =>
+      COUNT_DATES.map((asOf, at) => registration(key, asOf, 'eavs', 1000 * (index + 1) + at, null)),
+    );
+  }
+
+  type StoredRegistration = {
+    id: string;
+    source_key: string;
+    district_id: string;
+    as_of: string;
+    registered: number;
+    active: number | null;
+    basis: string;
+    source_url: string;
+    quote: string | null;
+    checked_at: string;
+    retired_at: string | null;
+  };
+
+  async function storedRegistrations(): Promise<StoredRegistration[]> {
+    return query<StoredRegistration>(
+      sql`select id, source_key, district_id, as_of::text as as_of, registered, active, basis,
+                 source_url, quote, ${iso('checked_at')} as checked_at, ${iso('retired_at')} as retired_at
+          from district_registrations order by source_key`,
+    );
+  }
+
+  it('a bundle with two registration rows loads them', async () => {
+    const db = getTestDb();
+    const eavs = registration(ZZ_DISTRICTS.alder, '2026-11-03', 'eavs', 9000, 8100);
+    const state = registration(ZZ_DISTRICTS.alder, '2026-11-01', 'state_statistics', 9100, null);
+    const files = registrationBundle([eavs, state]);
+    const { bundleId, result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+
+    const alderId = civicId('districts', ZZ_DISTRICTS.alder);
+    expect(await storedRegistrations()).toEqual([
+      {
+        id: civicId('district_registrations', `${ZZ_DISTRICTS.alder}|2026-11-01|state_statistics`),
+        source_key: `${ZZ_DISTRICTS.alder}|2026-11-01|state_statistics`,
+        district_id: alderId,
+        as_of: '2026-11-01',
+        registered: 9100,
+        active: null,
+        basis: 'state_statistics',
+        source_url: 'https://example.test/fixture-registration-state-statistics',
+        quote: 'Fixture: 9100 registered as of 2026-11-01',
+        checked_at: '2027-01-15T05:00:00.000Z',
+        retired_at: null,
+      },
+      {
+        id: civicId('district_registrations', `${ZZ_DISTRICTS.alder}|2026-11-03|eavs`),
+        source_key: `${ZZ_DISTRICTS.alder}|2026-11-03|eavs`,
+        district_id: alderId,
+        as_of: '2026-11-03',
+        registered: 9000,
+        active: 8100,
+        basis: 'eavs',
+        source_url: 'https://example.test/fixture-registration-eavs',
+        quote: 'Fixture: 9000 registered as of 2026-11-03',
+        checked_at: '2027-01-15T05:00:00.000Z',
+        retired_at: null,
+      },
+    ]);
+    expect(result.stats.counts.district_registrations).toEqual({
+      rows: 2,
+      inserted: 2,
+      updated: 0,
+      retired: 0,
+    });
+    const inserted = (await changesOf(bundleId)).filter(
+      (change) => change.table_name === 'district_registrations',
+    );
+    expect(inserted.map((change) => [change.op, change.before])).toEqual([
+      ['insert', null],
+      ['insert', null],
+    ]);
+
+    // The same rows again write nothing.
+    const again = await loadFixture(db, input(1, files), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+  });
+
+  it('the next full bundle without one retires it, and a revert brings it back', async () => {
+    const db = getTestDb();
+    const rows = twentyRows();
+    await loadFixture(db, input(0, registrationBundle(rows)), { now: NOW });
+    expect(await storedRegistrations()).toHaveLength(20);
+
+    const [dropped, ...kept] = rows;
+    const droppedKey = String(dropped?.source_key);
+    const second = await loadFixture(db, input(1, registrationBundle(kept)), { now: LATER });
+    expect(second.result.status).toBe('loaded');
+    const stored = await storedRegistrations();
+    // Retired, never deleted.
+    expect(stored).toHaveLength(20);
+    expect(stored.filter((row) => row.retired_at !== null)).toEqual([
+      expect.objectContaining({ source_key: droppedKey, retired_at: LATER.toISOString() }),
+    ]);
+    expect(second.result.stats.counts.district_registrations).toEqual({
+      rows: 19,
+      inserted: 0,
+      updated: 0,
+      retired: 1,
+    });
+    const retire = (await changesOf(second.bundleId)).filter(
+      (change) => change.table_name === 'district_registrations',
+    );
+    expect(retire).toEqual([
+      {
+        table_name: 'district_registrations',
+        op: 'retire',
+        row_key: { id: civicId('district_registrations', droppedKey) },
+        before: { retired_at: null },
+      },
+    ]);
+
+    await revertBundle(db, second.bundleId, THIRD);
+    expect((await storedRegistrations()).every((row) => row.retired_at === null)).toBe(true);
+  });
+
+  it('a reappearing row is un-retired, and a bundle without the file leaves the rows alone', async () => {
+    const db = getTestDb();
+    const rows = twentyRows();
+    await loadFixture(db, input(0, registrationBundle(rows)), { now: NOW });
+    await loadFixture(db, input(1, registrationBundle(rows.slice(1))), { now: LATER });
+    expect((await storedRegistrations()).filter((row) => row.retired_at !== null)).toHaveLength(1);
+
+    const third = await loadFixture(db, input(2, registrationBundle(rows)), { now: THIRD });
+    expect(third.result.status).toBe('loaded');
+    expect((await storedRegistrations()).every((row) => row.retired_at === null)).toBe(true);
+    const update = (await changesOf(third.bundleId)).filter(
+      (change) => change.table_name === 'district_registrations',
+    );
+    expect(update.map((change) => change.op)).toEqual(['update']);
+    expect(update[0]?.before?.retired_at).not.toBeNull();
+
+    const before = await storedRegistrations();
+    const fourth = await loadFixture(db, input(3, zzBundle({ today: TODAY })), {
+      now: new Date('2027-01-18T06:00:00Z'),
+    });
+    expect(fourth.result.status).toBe('loaded');
+    expect(fourth.result.stats.counts.district_registrations).toBeUndefined();
+    expect(await storedRegistrations()).toEqual(before);
+  });
+
+  it('a changed count is updated and a revert restores it', async () => {
+    const db = getTestDb();
+    const first = registration(ZZ_DISTRICTS.birch, '2026-11-03', 'eavs', 5000, 4500);
+    await loadFixture(db, input(0, registrationBundle([first])), { now: NOW });
+    const before = await storedRegistrations();
+    const changed = { ...first, registered: 5050, active: 4600 };
+    const { bundleId, result } = await loadFixture(db, input(1, registrationBundle([changed])), {
+      now: LATER,
+    });
+    expect(result.status).toBe('loaded');
+    expect(result.stats.counts.district_registrations).toEqual({
+      rows: 1,
+      inserted: 0,
+      updated: 1,
+      retired: 0,
+    });
+    const [update] = (await changesOf(bundleId)).filter(
+      (change) => change.table_name === 'district_registrations',
+    );
+    expect(update?.before).toMatchObject({ registered: 5000, active: 4500 });
+    expect((await storedRegistrations())[0]).toMatchObject({ registered: 5050, active: 4600 });
+    await revertBundle(db, bundleId, THIRD);
+    expect(await storedRegistrations()).toEqual(before);
+  });
+
+  it('a registration naming no district of the bundle rejects it', async () => {
+    const db = getTestDb();
+    const stray = registration('tiger:county:99999', '2026-11-03', 'eavs', 100, null);
+    const { result } = await loadFixture(db, input(0, registrationBundle([stray])), { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(result.stats.gates.find((gate) => gate.name === 'references')?.passed).toBe(false);
+    expect(await count('district_registrations')).toBe(0);
+  });
+
+  it('a registration counting more active than registered voters rejects the bundle', async () => {
+    const db = getTestDb();
+    const wrong = registration(ZZ_DISTRICTS.alder, '2026-11-03', 'eavs', 100, 101);
+    const { result } = await loadFixture(db, input(0, registrationBundle([wrong])), { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(result.stats.gates.find((gate) => gate.name === 'schema_valid')?.passed).toBe(false);
+    expect(await count('district_registrations')).toBe(0);
+  });
+});

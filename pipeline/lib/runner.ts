@@ -28,6 +28,7 @@ export type StageId =
   | 's07-money-conduits'
   | 's07-money-raw'
   | 's07-funding'
+  | 's07-registration'
   | 's08-filings'
   | 's09-people'
   | 's11-lean'
@@ -79,6 +80,7 @@ export type StageOptions = {
   readonly dryRun: boolean; // --dry-run: everything except bucket writes
   readonly out: StageOutput; // the runner's writer: parts, then final names, then _meta.json
   readonly part?: 'medsl' | 'state' | 'all'; // `results --part`; absent means `all`
+  readonly refresh?: 'budgets'; // `base --refresh budgets` (PIPE-budgets); absent means the whole stage
 };
 
 export interface StageOutput {
@@ -119,6 +121,7 @@ const StageIdSchema = z.enum([
   's07-money-conduits',
   's07-money-raw',
   's07-funding',
+  's07-registration',
   's08-filings',
   's09-people',
   's11-lean',
@@ -320,7 +323,7 @@ export async function runStage(
   module: StageModule,
   ctx: RunContext,
   states: readonly string[] | 'all',
-  opts: { dryRun: boolean; part?: StageOptions['part'] },
+  opts: { dryRun: boolean; part?: StageOptions['part']; refresh?: StageOptions['refresh'] },
 ): Promise<{ exitCode: 0 | 1; summaries: readonly StateRunSummary[] }> {
   const list = states === 'all' ? await module.states(ctx) : states;
   const sha = gitSha();
@@ -337,6 +340,7 @@ export async function runStage(
         dryRun: opts.dryRun,
         out,
         ...(opts.part === undefined ? {} : { part: opts.part }),
+        ...(opts.refresh === undefined ? {} : { refresh: opts.refresh }),
       });
     } catch (error) {
       const finished = new Date();
