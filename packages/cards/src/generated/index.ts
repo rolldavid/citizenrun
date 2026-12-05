@@ -38,6 +38,8 @@ import { StatewideExecutiveOther as OfficesStatewideExecutiveOther } from './off
 import { TownshipBoard as OfficesTownshipBoard } from './offices/township-board.tsx';
 import { TransitBoard as OfficesTransitBoard } from './offices/transit-board.tsx';
 import { TrialJudge as OfficesTrialJudge } from './offices/trial-judge.tsx';
+import { UsPresident as OfficesUsPresident } from './offices/us-president.tsx';
+import { UsVicePresident as OfficesUsVicePresident } from './offices/us-vice-president.tsx';
 import { UtilityCommission as OfficesUtilityCommission } from './offices/utility-commission.tsx';
 import { WaterDistrictBoard as OfficesWaterDistrictBoard } from './offices/water-district-board.tsx';
 import { AttorneyGeneral as PinsAttorneyGeneral } from './pins/attorney-general.tsx';
@@ -77,6 +79,8 @@ import { StatewideExecutiveOther as PinsStatewideExecutiveOther } from './pins/s
 import { TownshipBoard as PinsTownshipBoard } from './pins/township-board.tsx';
 import { TransitBoard as PinsTransitBoard } from './pins/transit-board.tsx';
 import { TrialJudge as PinsTrialJudge } from './pins/trial-judge.tsx';
+import { UsPresident as PinsUsPresident } from './pins/us-president.tsx';
+import { UsVicePresident as PinsUsVicePresident } from './pins/us-vice-president.tsx';
 import { UtilityCommission as PinsUtilityCommission } from './pins/utility-commission.tsx';
 import { WaterDistrictBoard as PinsWaterDistrictBoard } from './pins/water-district-board.tsx';
 import { Climate } from './issues/climate.tsx';
@@ -138,6 +142,8 @@ export const OFFICE_ART_IDS = [
   'township-board',
   'transit-board',
   'trial-judge',
+  'us-president',
+  'us-vice-president',
   'utility-commission',
   'water-district-board',
 ] as const;
@@ -180,6 +186,8 @@ export const OFFICE_ART = {
   'township-board': OfficesTownshipBoard,
   'transit-board': OfficesTransitBoard,
   'trial-judge': OfficesTrialJudge,
+  'us-president': OfficesUsPresident,
+  'us-vice-president': OfficesUsVicePresident,
   'utility-commission': OfficesUtilityCommission,
   'water-district-board': OfficesWaterDistrictBoard,
 } as const satisfies Readonly<Record<OfficeArtId, ComponentType<OfficeArtRoles>>>;
@@ -221,6 +229,8 @@ export const PIN_GLYPHS = {
   'township-board': PinsTownshipBoard,
   'transit-board': PinsTransitBoard,
   'trial-judge': PinsTrialJudge,
+  'us-president': PinsUsPresident,
+  'us-vice-president': PinsUsVicePresident,
   'utility-commission': PinsUtilityCommission,
   'water-district-board': PinsWaterDistrictBoard,
 } as const satisfies Readonly<Record<OfficeArtId, ComponentType<GlyphProps>>>;
@@ -262,6 +272,8 @@ export const OFFICE_ART_META = {
   'township-board': { spot: [12, 21], placeholderOf: 'city-council' },
   'transit-board': { spot: [12, 21], placeholderOf: 'city-council' },
   'trial-judge': { spot: [12, 21], placeholderOf: 'city-council' },
+  'us-president': { spot: [12, 21], placeholderOf: 'city-council' },
+  'us-vice-president': { spot: [12, 21], placeholderOf: 'city-council' },
   'utility-commission': { spot: [14, 24], placeholderOf: null },
   'water-district-board': { spot: [24, 8], placeholderOf: null },
 } as const satisfies Readonly<

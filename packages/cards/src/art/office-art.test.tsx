@@ -64,9 +64,9 @@ describe('illustrationFor', () => {
     expect(hasOfficeType('county-treasurer')).toBe(true);
   });
 
-  it('the table has 46 types and 39 drawings', () => {
-    expect(Object.keys(OFFICE_TYPE_ILLUSTRATION)).toHaveLength(46);
-    expect(new Set(Object.values(OFFICE_TYPE_ILLUSTRATION)).size).toBe(39);
+  it('the table has 48 types and 41 drawings', () => {
+    expect(Object.keys(OFFICE_TYPE_ILLUSTRATION)).toHaveLength(48);
+    expect(new Set(Object.values(OFFICE_TYPE_ILLUSTRATION)).size).toBe(41);
     expect(Object.values(OFFICE_TYPE_ILLUSTRATION)).toContain('city-council');
   });
 });
@@ -192,7 +192,7 @@ describe("a drawing's body", () => {
 
 describe('the office art set', () => {
   it('every id has a drawing and a glyph', () => {
-    expect(OFFICE_ART_IDS).toHaveLength(39);
+    expect(OFFICE_ART_IDS).toHaveLength(41);
     expect(Object.keys(OFFICE_ART)).toEqual([...OFFICE_ART_IDS]);
     expect(Object.keys(PIN_GLYPHS)).toEqual([...OFFICE_ART_IDS]);
     expect(Object.keys(OFFICE_ART_META)).toEqual([...OFFICE_ART_IDS]);
@@ -233,6 +233,6 @@ describe('the office art set', () => {
     // The patrol car stands in for nothing.
     const relatives = OFFICE_ART_IDS.map((id): string | null => OFFICE_ART_META[id].placeholderOf);
     expect(relatives).not.toContain('sheriff');
-    expect(relatives.filter((relative) => relative !== null)).toHaveLength(33);
+    expect(relatives.filter((relative) => relative !== null)).toHaveLength(35);
   });
 });

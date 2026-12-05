@@ -1,0 +1,600 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1532cecc-4262-4c6a-a133-83d5a2ce4bb5",
+  "prevIds": [
+    "9d86815d-d2f8-4884-926c-d5b86f84bd21",
+    "a98eda9c-9ddc-48c9-8e07-77e63ede0bff",
+    "b2dba4ab-b7f9-4a97-a17f-6c66c43906f3"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "elector_contests"
+      ],
+      "writes": [
+        "s|tbl|public.elector_contests",
+        "n|tbl|public.elector_contests",
+        "e|tbl|public.elector_contests",
+        "n|rel|public.elector_contests",
+        "n|type|public.elector_contests",
+        "n|rel|public.elector_contests_pkey",
+        "n|rel|public.elector_contests_source_key_key",
+        "n|rel|public.elector_contests_contest_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "elector_contests",
+        "elector_contests_election"
+      ],
+      "writes": [
+        "s|idx|public.elector_contests_election",
+        "n|idx|public.elector_contests_election",
+        "e|idx|public.elector_contests_election",
+        "n|rel|public.elector_contests_election"
+      ],
+      "reads": [
+        "n|tbl|public.elector_contests",
+        "n|sch|public",
+        "n|col|public.elector_contests.election_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "elector_contests"
+      ],
+      "writes": [
+        "s|fk|public.elector_contests.elector_contests_office_id_fkey",
+        "n|fk|public.elector_contests.elector_contests_office_id_fkey",
+        "e|fk|public.elector_contests.elector_contests_office_id_fkey",
+        "n|con|public.elector_contests.elector_contests_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.elector_contests",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.elector_contests.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "elector_contests"
+      ],
+      "writes": [
+        "s|fk|public.elector_contests.elector_contests_election_id_fkey",
+        "n|fk|public.elector_contests.elector_contests_election_id_fkey",
+        "e|fk|public.elector_contests.elector_contests_election_id_fkey",
+        "n|con|public.elector_contests.elector_contests_election_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.elector_contests",
+        "n|sch|public",
+        "n|tbl|public.elections",
+        "n|sch|public",
+        "n|col|public.elector_contests.election_id",
+        "n|col|public.elections.id",
+        "e|uniqueness|public.elections.id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "jurisdictions"
+      ],
+      "writes": [
+        "s|ck|public.jurisdictions.jurisdictions_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|col|public.jurisdictions.kind",
+        "n|col|public.jurisdictions.state",
+        "e|col|public.jurisdictions.kind",
+        "e|col|public.jurisdictions.state"
+      ],
+      "sqlHash": "d0810ef2bb56b9f4"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "elector_contests",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "election_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "election_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "state",
+        "type": "char(2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "unit",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "allocation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "electoral_votes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "total_votes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "winner_votes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "margin_votes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "candidates",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "certified",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "ballot_tracks",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "field_meta",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_election",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "election_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"election_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_election_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "election_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "elections",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_contest_key",
+        "nameExplicit": true,
+        "columns": [
+          "office_id",
+          "election_date",
+          "state",
+          "unit"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_unit_check",
+        "value": "\"unit\" = 'state' or \"unit\" ~ '^cd:[0-9]{1,2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_allocation_check",
+        "value": "\"allocation\" in ('statewide', 'district')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_electoral_votes_check",
+        "value": "\"electoral_votes\" between 1 and 60",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_state_check",
+        "value": "\"state\" ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elector_contests",
+        "name": "elector_contests_source_url_check",
+        "value": "\"source_url\" like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"jurisdictions\",\"jurisdictions_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('state', 'county', 'city', 'township', 'school_district', 'special_district', 'coop', 'party', 'nation')"
+      }
+    }
+  ]
+}

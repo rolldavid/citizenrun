@@ -2,6 +2,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BFieldReportResolutionSchema,
   BFilingSchema,
   BFilingTrackSchema,
@@ -41,6 +42,7 @@ const STAGING_ORDER = [
   'power_phrases',
   'search_synonyms',
   'forms',
+  'elector_contests',
 ] as const satisfies readonly BundleFileName[];
 
 /** The revision whose files the loader stages: forms one revision before the writer may emit them (the writer's rule binds the writer only). */
@@ -69,6 +71,7 @@ export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometr
   power_phrases: BPowerPhrasesSchema,
   search_synonyms: BSearchSynonymSchema,
   forms: BFormSchema,
+  elector_contests: BElectorContestSchema,
   zip_centroids: BZipCentroidSchema,
   geometry: BGeometrySchema,
 };
@@ -90,6 +93,7 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
   power_phrases: null, // keyed by the power id
   search_synonyms: null, // keyed by the term
   forms: 'forms',
+  elector_contests: 'elector_contests',
   zip_centroids: null,
 };
 

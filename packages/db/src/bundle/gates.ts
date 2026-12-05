@@ -237,6 +237,8 @@ const REFERENCES: readonly Reference[] = [
   { file: 'results', field: 'office_key', target: 'offices', nullable: false },
   { file: 'results', field: 'election_key', target: 'elections', nullable: true },
   { file: 'forms', field: 'jurisdiction_key', target: 'jurisdictions', nullable: true },
+  { file: 'elector_contests', field: 'office_key', target: 'offices', nullable: false },
+  { file: 'elector_contests', field: 'election_key', target: 'elections', nullable: true },
   // A resolution names an office of this bundle (PIPE-loader-field-reports).
   { file: 'field_report_resolutions', field: 'office_key', target: 'offices', nullable: false },
 ];
