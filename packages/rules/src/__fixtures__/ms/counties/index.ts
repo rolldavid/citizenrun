@@ -17,3 +17,6 @@ export const MS_COUNTIES_FIXTURES: readonly RulesFixture[] = [
  * no published county deadline has moved over a holiday.
  */
 export const MS_COUNTIES_STATE_TEST_CASES: readonly string[] = [];
+
+export { MS_COUNTIES_DECLARED_RULES } from './declarations.ts';
+export { MS_COUNTIES_STATUTE_CASES } from './statute-cases.ts';
