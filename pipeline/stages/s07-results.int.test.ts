@@ -809,7 +809,7 @@ describe('s07-results US', () => {
   const VICE_PRESIDENT = 'vice-president-of-the-united-states';
   const STATE_FILES = { ME: 501, DE: 502 } as const;
   const HEADER =
-    'year,stage,special,state_po,office,district,candidate,party_simplified,writein,votes,magnitude,date,dataverse,mode,county_fips,jurisdiction_fips,precinct';
+    'year,stage,special,state_po,office,district,candidate,party_detailed,party_simplified,writein,votes,magnitude,date,dataverse,mode,county_fips,jurisdiction_fips,precinct';
 
   function line(
     state: string,
@@ -819,7 +819,7 @@ describe('s07-results US', () => {
     precinct: string,
     mode = 'TOTAL',
   ): string {
-    return `2024,GEN,FALSE,${state},US PRESIDENT,STATEWIDE,${candidate},${party},FALSE,${String(votes)},1,2024-11-05,PRESIDENT,${mode},99001,99001,${precinct}`;
+    return `2024,GEN,FALSE,${state},US PRESIDENT,STATEWIDE,${candidate},${party},${party},FALSE,${String(votes)},1,2024-11-05,PRESIDENT,${mode},99001,99001,${precinct}`;
   }
 
   // Two States' presidential rows with invented names: Maine counts the TOTAL row of a precinct
@@ -834,7 +834,7 @@ describe('s07-results US', () => {
       line('ME', 'BRUNO R SAMPLE', 'REPUBLICAN', 100, 'P2', 'ABSENTEE'),
       line('ME', 'BRUNO R SAMPLE', 'REPUBLICAN', 250, 'P2'),
       line('ME', 'UNDERVOTES', '', 10, 'P1'),
-      '2024,GEN,FALSE,ME,US SENATE,STATEWIDE,FIXTURE SENATOR,DEMOCRAT,FALSE,999,1,2024-11-05,SENATE,TOTAL,99001,99001,P1',
+      '2024,GEN,FALSE,ME,US SENATE,STATEWIDE,FIXTURE SENATOR,DEMOCRAT,DEMOCRAT,FALSE,999,1,2024-11-05,SENATE,TOTAL,99001,99001,P1',
       '',
     ].join('\n'),
     DE: [

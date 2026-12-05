@@ -105,6 +105,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   elections: 'civic data loaded from public records',
   filing_tracks: 'civic data loaded from public records',
   results: 'civic data loaded from public records',
+  elector_contests: 'civic data loaded from public records',
   people: "civic people from public records; a claim's owner column is cleared by its foreign key",
   person_aliases: 'civic data loaded from public records',
   given_name_aliases: 'civic data loaded from public records',

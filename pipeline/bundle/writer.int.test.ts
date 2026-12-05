@@ -1808,6 +1808,7 @@ describe('the bundle writer with the nation', () => {
       ...FULL_FILES,
       'filings',
       'field_report_resolutions',
+      'parties',
       'elector_contests',
     ]);
     const entry = manifest.files.find((file) => file.name === 'elector_contests');
