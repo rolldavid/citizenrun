@@ -317,13 +317,16 @@ export function assembleRunPlan(
     office.whereToFile,
   );
 
-  // 4. Steps.
+  // 4. Steps. The ballot-line step asks the runner to pick a line, so it is kept only where the
+  // plan's picker is drawn: a partisan office with more than one line to choose (06b block 3). On a
+  // top-two office every line selects the one nonpartisan track (D-959) and there is none to pick.
+  const ballotLineOptions = ballotOptions(ballot);
   const holds = (when: RunPlanTemplateStep['when']): boolean => {
     switch (when) {
       case 'always':
         return true;
       case 'partisan':
-        return office.partisan === true;
+        return office.partisan === true && ballotLineOptions.length > 1;
       case 'signatures':
         return signatures.value !== null && signatures.value > 0;
       case 'fee':
@@ -413,7 +416,7 @@ export function assembleRunPlan(
     generatedAt: now.toISOString(),
     state: office.state,
     ballotLine: declaration.ballotLine,
-    ballotLineOptions: ballotOptions(ballot),
+    ballotLineOptions,
     election,
     track,
     incumbentTrack,
