@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import {
+  MoneyChannelSchema,
+  type MoneyChannel,
+  type MoneyGroupName,
+  type RecipientKind,
+} from '../schemas/funding.ts';
+import {
+  MONEY_CHANNELS,
+  SPENDING_CHANNELS,
+  channelIndex,
+  groupOf,
+  listRecipientKind,
+  rowRecipientKind,
+  showAllQuery,
+  sumLikeRows,
+} from './channels.ts';
+
+describe('L-money-channels', () => {
+  it('the channels keep the registry order', () => {
+    expect([...MONEY_CHANNELS]).toEqual([
+      'direct',
+      'earmarked_through',
+      'ie_support',
+      'ie_oppose',
+      'comm_cost_support',
+      'comm_cost_oppose',
+      'ec',
+      'via_jfc',
+      'jfc_transfer',
+      'bundled_3l',
+      'state_direct',
+      'state_ie',
+    ]);
+    expect([...MONEY_CHANNELS]).toEqual(MoneyChannelSchema.options);
+    expect([...SPENDING_CHANNELS]).toEqual([
+      'ie_support',
+      'ie_oppose',
+      'comm_cost_support',
+      'comm_cost_oppose',
+      'ec',
+    ]);
+    MONEY_CHANNELS.forEach((c, i) => {
+      expect(channelIndex(c)).toBe(i);
+    });
+  });
+
+  it.each<[MoneyChannel, RecipientKind, MoneyGroupName]>([
+    ['direct', 'campaign', 'campaign'],
+    ['earmarked_through', 'campaign', 'earmarked'],
+    ['direct', 'leadership_pac', 'leadership'],
+    ['earmarked_through', 'leadership_pac', 'leadership'],
+    ['earmarked_through', 'jfc', 'jfc'],
+    ['via_jfc', 'campaign', 'jfc'],
+    ['jfc_transfer', 'campaign', 'jfc'],
+    ['ie_support', 'campaign', 'others'],
+    ['ie_oppose', 'leadership_pac', 'others'],
+    ['comm_cost_support', 'jfc', 'others'],
+    ['comm_cost_oppose', 'campaign', 'others'],
+    ['ec', 'campaign', 'others'],
+    ['bundled_3l', 'campaign', 'bundled'],
+    ['state_direct', 'campaign', 'state'],
+    ['state_ie', 'campaign', 'state'],
+  ])('each channel and recipient kind lands in its group: %s to %s is %s', (c, k, g) => {
+    expect(groupOf(c, k)).toBe(g);
+  });
+
+  it('a direct row to a joint committee throws', () => {
+    expect(() => groupOf('direct', 'jfc')).toThrow(RangeError);
+    expect(() => groupOf('via_jfc', 'jfc')).toThrow(RangeError);
+    expect(() => groupOf('bundled_3l', 'leadership_pac')).toThrow(RangeError);
+  });
+
+  it('like rows sum', () => {
+    expect(sumLikeRows([])).toBe(0);
+    expect(
+      sumLikeRows([
+        { channel: 'direct', amountNetCents: 1_000_000 },
+        { channel: 'direct', amountNetCents: 250_000 },
+        { channel: 'direct', amountNetCents: -50_000 },
+      ]),
+    ).toBe(1_200_000);
+  });
+
+  it('two channels refuse to sum', () => {
+    expect(() =>
+      sumLikeRows([
+        { channel: 'direct', amountNetCents: 1_000_000 },
+        { channel: 'earmarked_through', amountNetCents: 1_000_000 },
+      ]),
+    ).toThrow(RangeError);
+  });
+
+  it('a spending row reads as a campaign row', () => {
+    for (const c of SPENDING_CHANNELS) {
+      expect(rowRecipientKind(c, null)).toBe('campaign');
+      expect(listRecipientKind(c, null)).toBe('campaign');
+    }
+    expect(rowRecipientKind('direct', 'leadership_pac')).toBe('leadership_pac');
+    expect(rowRecipientKind('earmarked_through', 'jfc')).toBe('jfc');
+    expect(() => rowRecipientKind('direct', null)).toThrow(RangeError);
+  });
+
+  it('a joint fundraising share is listed with the jfc group', () => {
+    expect(listRecipientKind('via_jfc', 'campaign')).toBe('jfc');
+    expect(listRecipientKind('jfc_transfer', 'campaign')).toBe('jfc');
+    expect(listRecipientKind('earmarked_through', 'jfc')).toBe('jfc');
+    expect(listRecipientKind('direct', 'campaign')).toBe('campaign');
+    expect(listRecipientKind('earmarked_through', 'campaign')).toBe('campaign');
+    // via_jfc and jfc_transfer are stored with the kind campaign and still show on the jfc page.
+    expect(rowRecipientKind('via_jfc', 'campaign')).toBe('campaign');
+  });
+
+  it("each group's show-all query", () => {
+    expect(showAllQuery('campaign')).toEqual({ channels: ['direct'], recipientKind: 'campaign' });
+    expect(showAllQuery('earmarked')).toEqual({
+      channels: ['earmarked_through'],
+      recipientKind: 'campaign',
+    });
+    expect(showAllQuery('others')).toEqual({
+      channels: ['ie_support', 'ie_oppose', 'comm_cost_support', 'comm_cost_oppose', 'ec'],
+      recipientKind: 'campaign',
+    });
+    expect(showAllQuery('leadership')).toEqual({
+      channels: ['direct', 'earmarked_through'],
+      recipientKind: 'leadership_pac',
+    });
+    expect(showAllQuery('jfc')).toEqual({
+      channels: ['earmarked_through', 'via_jfc', 'jfc_transfer'],
+      recipientKind: 'jfc',
+    });
+    expect(() => showAllQuery('bundled')).toThrow(RangeError);
+    expect(() => showAllQuery('state')).toThrow(RangeError);
+  });
+
+  it('every row of the jfc show-all query is matched under jfc', () => {
+    const q = showAllQuery('jfc');
+    const rows: Array<[MoneyChannel, RecipientKind]> = [
+      ['earmarked_through', 'jfc'],
+      ['via_jfc', 'campaign'],
+      ['jfc_transfer', 'campaign'],
+    ];
+    for (const [c, k] of rows) {
+      expect(q.channels).toContain(c);
+      expect(listRecipientKind(c, k)).toBe(q.recipientKind);
+      expect(groupOf(c, k)).toBe('jfc');
+    }
+  });
+});
