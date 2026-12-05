@@ -1,6 +1,6 @@
 # California's official candidate forms (PIPE-forms, D-334): the Fair Political Practices Commission's
 # own campaign forms. The declaration of candidacy and the nomination papers are issued by each
-# county elections official (Elections Code §§ 8020, 8040, 8041), so no state copy is listed.
+# county elections official (Elections Code §§ 8020(b), 8105(a)), so no state copy is listed.
 - id: ca-form-501
   kind: finance_registration
   title: Form 501 Candidate Intention Statement
