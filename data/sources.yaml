@@ -321,7 +321,7 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of github.com disallows /openstates/people/archive/refs/heads/main.tar.gz for every user agent it does not name; codeload.github.com and api.github.com have no robots.txt (404). The tarball is read from GitHub's documented archive endpoint on api.github.com, which redirects to codeload.github.com, under the crawl policy's exception for documented public APIs.
+  notes: robots.txt of github.com disallows /openstates/people/archive/refs/heads/main.tar.gz for every user agent it does not name; codeload.github.com and api.github.com have no robots.txt (404). The tarball is read from GitHub's documented archive endpoint on api.github.com, which redirects to codeload.github.com; robots.txt is recorded but does not limit the request (crawl policy).
   hosts: [github.com, codeload.github.com, api.github.com]
   cadence: daily
   fetch_class: dataset
@@ -339,7 +339,7 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of query.wikidata.org disallows /sparql and /bigdata for every user agent. /sparql is read under the crawl policy's exception for documented public APIs.
+  notes: robots.txt of query.wikidata.org disallows /sparql and /bigdata for every user agent. /sparql is read; robots.txt is recorded but does not limit the request (crawl policy).
   cadence: daily
   fetch_class: api
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
@@ -1787,7 +1787,7 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of en.wikipedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read under the crawl policy's exception for documented public APIs.
+  notes: robots.txt of en.wikipedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read; robots.txt is recorded but does not limit the request (crawl policy).
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
@@ -1803,7 +1803,7 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of commons.wikimedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read under the crawl policy's exception for documented public APIs.
+  notes: robots.txt of commons.wikimedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read; robots.txt is recorded but does not limit the request (crawl policy).
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
@@ -2414,7 +2414,7 @@
   attribution: 'Washington State Legislature'
   robots_checked_on: 2026-11-27
   ci_status: unknown
-  notes: 'Serves the Revised Code of Washington (app.leg.wa.gov, a named robots.txt exception, D-877) and the state constitution (leg.wa.gov) that the Washington template and rules module cite.'
+  notes: 'Serves the Revised Code of Washington (app.leg.wa.gov, whose robots.txt is recorded but does not limit the request) and the state constitution (leg.wa.gov) that the Washington template and rules module cite.'
   hosts: [app.leg.wa.gov, leg.wa.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
