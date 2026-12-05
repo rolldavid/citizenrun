@@ -29,6 +29,8 @@ import type { HolderDateRule, HolderDateSource, HolderDates } from '../s02-known
 import { contestsInWindow } from '../shared/contests.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { PersonSourceRow } from '../shared/person-source.ts';
+import { executivePartyEvidence } from './party.ts';
+import type { PartyEvidence } from './party.ts';
 import type { PhotoCandidate } from './photos.ts';
 import { rosterHolders } from './roster.ts';
 
@@ -58,6 +60,8 @@ export type HoldersOutput = {
   readonly counts: Record<string, number>;
   /** The statewide term ends whose two sources disagree (`reports/conflicts/s09-people/<ST>`). */
   readonly conflicts: readonly ConflictRow[];
+  /** The party evidence of the people this step reads a party for (the executives), by person key (D-944). */
+  readonly partyEvidence: ReadonlyMap<string, readonly PartyEvidence[]>;
 };
 
 /** A gap longer than this between one role's end and the next role's start breaks a run (A10). */
@@ -319,6 +323,7 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     holders_term_end_conflict: 0,
   };
   const conflicts: ConflictRow[] = [];
+  const partyEvidence = new Map<string, PartyEvidence[]>();
   const people = new Map<string, BPerson>();
   for (const person of [...input.knownPeople, ...input.coopPeople]) {
     if (!people.has(person.source_key)) {
@@ -366,11 +371,20 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
         continue;
       }
       for (const person of holders) {
+        const row = executivePerson(person, input.parties);
         held.push({
-          person: executivePerson(person, input.parties),
+          person: row,
           titles: titlesOf([...person.links, ...person.sources]),
           source: executiveSource(person, role, input),
         });
+        const item = executivePartyEvidence(person, {
+          state: input.state,
+          checkedAt: input.now.toISOString(),
+          parties: input.parties,
+        });
+        if (item !== null && !partyEvidence.has(row.source_key)) {
+          partyEvidence.set(row.source_key, [item]);
+        }
       }
       counts.executives = (counts.executives ?? 0) + holders.length;
     } else if (entry.wikidata_position !== null) {
@@ -495,5 +509,6 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
       })),
     counts,
     conflicts: [...conflicts].sort((a, b) => byteOrder(a.row_key, b.row_key)),
+    partyEvidence,
   };
 }

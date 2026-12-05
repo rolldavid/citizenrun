@@ -1,22 +1,60 @@
 // Stage 9 (PIPE-people-photos): officeholders with licence-checked photos, statewide holders,
-// every person's aliases and, under `US`, the national given-name aliases.
-import { BPersonSchema } from '@citizenrun/shared';
-import type { BPerson, PhotoRecord } from '@citizenrun/shared';
+// every person's aliases, every holder's party with its proof (PIPE-party, D-944) and, under `US`,
+// the national given-name aliases.
+import { BOfficeholderSchema, BPersonSchema, BResultSchema } from '@citizenrun/shared';
+import type { BOfficeholder, BPerson, PhotoRecord } from '@citizenrun/shared';
+import { z } from 'zod';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
+import { FILINGS_STAGE, readSourceRows } from '../filings/state-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { ConflictRow } from '../lib/conflicts.ts';
 import { loadParties, loadPhotoTerms, loadSources } from '../lib/data-files.ts';
+import type { PartiesFile } from '../lib/data-files.ts';
+import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
-import { DatasetUnavailableError, datasetEntry } from '../sources/dataset.ts';
+import { DataFileError, parseYaml } from '../lib/yaml.ts';
+import { CONGRESS_DATASET, loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
+import {
+  DatasetFileMissingError,
+  DatasetUnavailableError,
+  datasetEntry,
+  openDatasetFile,
+} from '../sources/dataset.ts';
+import {
+  FEC_WEBALL_DATASET,
+  FecIdsHeaderError,
+  WeballArchiveError,
+  WeballFormatError,
+  fecIdsToBioguide,
+  loadWeball,
+} from '../sources/fec.ts';
+import type { WeballRow } from '../sources/fec.ts';
 import { NICKNAMES_DATASET, NicknamesUnpinnedError, loadNicknames } from '../sources/nicknames.ts';
-import { OPENSTATES_PEOPLE_DATASET, loadExecutives } from '../sources/openstates-executive.ts';
+import {
+  LEGISLATURE_PATH,
+  OPENSTATES_PEOPLE_DATASET,
+  loadExecutives,
+  readTarGz,
+} from '../sources/openstates-executive.ts';
 import type { ExecutivePerson } from '../sources/openstates-executive.ts';
 import { WikidataQueryError, currentHolders } from '../sources/wikidata.ts';
 import type { WikidataHolder } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
+import type { HoldersOutput } from './people/holders.ts';
+import {
+  knownPartyEvidence,
+  legislatorPartyEvidence,
+  partyCounts,
+  partyEvidence,
+  partyLabelRows,
+  resolveParty,
+  weballPartyEvidence,
+} from './people/party.ts';
+import type { FilingInput, Holding, PartyEvidence } from './people/party.ts';
 import { ASSET_PREFIX, photosDetail, resolvePhotos } from './people/photos.ts';
-import { replaceConflicts } from './s02-known.ts';
 import { ROSTER_COUNTS } from './people/roster.ts';
+import { replaceConflicts } from './s02-known.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage-io.ts';
@@ -27,6 +65,8 @@ export const S09_FILES = {
   officeholders: 'officeholders',
   assets: 'assets',
   givenNameAliases: 'given_name_aliases',
+  /** Stage-internal: the party labels the sources printed, for B-parties (A5). */
+  partyLabels: 'party_labels',
 } as const;
 
 const NICKNAMES_UNPINNED = 'nicknames_unpinned';
@@ -139,6 +179,372 @@ async function assetRows(ctx: RunContext, people: readonly BPerson[]): Promise<A
   return [...rows.values()].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
+/** The check a party source that could not be read fails; never blocking (D-944). */
+const PARTY_SOURCE_CHECK = 'party_source';
+
+type Check = StageResult['checks'][number];
+type Datasets = Record<string, StageResult['datasets'][string]>;
+
+/** A source the party step cannot read: a failed, non-blocking check; any other error is thrown. */
+function partySourceUnavailable(error: unknown, dataset: string, checks: Check[]): void {
+  if (error instanceof DatasetUnavailableError) {
+    checks.push({ name: `${PARTY_SOURCE_CHECK}:${dataset}`, passed: false, detail: error.reason });
+    return;
+  }
+  if (
+    error instanceof DatasetFileMissingError ||
+    error instanceof WeballFormatError ||
+    error instanceof WeballArchiveError ||
+    error instanceof FecIdsHeaderError
+  ) {
+    checks.push({ name: `${PARTY_SOURCE_CHECK}:${dataset}`, passed: false, detail: error.name });
+    return;
+  }
+  throw error;
+}
+
+// z.object, not strictObject: only `id` and `party` are read; every other key is dropped at parse.
+const LegislatorPartyFileSchema = z.object({
+  id: z.string().regex(/^ocd-person\/[0-9a-f-]{36}$/),
+  party: z
+    .array(z.object({ name: z.string().max(100), end_date: z.unknown().optional() }))
+    .max(20)
+    .optional(),
+});
+
+/** The person file's one current party (entries with no `end_date`); null when none or several. */
+export function currentLegislatorParty(text: string): { id: string; label: string } | null {
+  let raw: unknown;
+  try {
+    raw = parseYaml(text, 'legislature');
+  } catch (error) {
+    if (error instanceof DataFileError) {
+      return null;
+    }
+    throw error;
+  }
+  const parsed = LegislatorPartyFileSchema.safeParse(raw);
+  if (!parsed.success) {
+    return null;
+  }
+  const labels = new Set(
+    (parsed.data.party ?? [])
+      .filter((entry) => entry.end_date === undefined || entry.end_date === null)
+      .map((entry) => entry.name.replace(/\s+/g, ' ').trim())
+      .filter((name) => name !== ''),
+  );
+  const [label] = [...labels];
+  return labels.size === 1 && label !== undefined ? { id: parsed.data.id, label } : null;
+}
+
+// Per bucket and run id, as the legislature reader keeps its files.
+const legislatorParties = new WeakMap<object, Map<string, Promise<ReadonlyMap<string, string>>>>();
+
+/**
+ * The current party label of every Open States legislator file (A6), by `ocd-person` id, read from
+ * the tarball `loadExecutives` stored, once per run.
+ */
+function loadLegislatorParties(ctx: RunContext): Promise<ReadonlyMap<string, string>> {
+  let runs = legislatorParties.get(ctx.bucket);
+  if (runs === undefined) {
+    runs = new Map();
+    legislatorParties.set(ctx.bucket, runs);
+  }
+  let pending = runs.get(ctx.runId);
+  if (pending === undefined) {
+    const started = (async () => {
+      const executives = await loadExecutives(ctx);
+      const out = new Map<string, string>();
+      const entries = readTarGz(await openDatasetFile(ctx, executives.key), (path) =>
+        LEGISLATURE_PATH.test(path),
+      );
+      for await (const entry of entries) {
+        const found = currentLegislatorParty(Buffer.from(entry.bytes).toString('utf8'));
+        if (found !== null && !out.has(found.id)) {
+          out.set(found.id, found.label);
+        }
+      }
+      return out;
+    })();
+    const memo = runs;
+    started.catch(() => memo.delete(ctx.runId));
+    runs.set(ctx.runId, started);
+    pending = started;
+  }
+  return pending;
+}
+
+/** The members' congress-legislators `party` cells and `weball` rows, by bioguide id. */
+async function congressParty(
+  ctx: RunContext,
+  bioguides: ReadonlySet<string>,
+  checks: Check[],
+  datasets: Datasets,
+): Promise<{
+  labels: Map<string, string>;
+  weball: Map<string, WeballRow[]>;
+  fetchedOn: Map<number, string>;
+}> {
+  const labels = new Map<string, string>();
+  const weball = new Map<string, WeballRow[]>();
+  const fetchedOn = new Map<number, string>();
+  let text: string;
+  try {
+    text = (await loadLegislators(ctx)).text;
+    datasets[CONGRESS_DATASET] = datasetEntry(ctx, CONGRESS_DATASET, ctx.today);
+  } catch (error) {
+    partySourceUnavailable(error, CONGRESS_DATASET, checks);
+    return { labels, weball, fetchedOn };
+  }
+  const parsed = await parseLegislatorsCsv(text);
+  if (parsed.ok) {
+    for (const row of parsed.rows) {
+      if (bioguides.has(row.bioguide) && row.party !== null) {
+        labels.set(row.bioguide, row.party);
+      }
+    }
+  }
+  let ids: ReadonlyMap<string, string>;
+  try {
+    ids = fecIdsToBioguide(text).map;
+  } catch (error) {
+    partySourceUnavailable(error, CONGRESS_DATASET, checks);
+    return { labels, weball, fetchedOn };
+  }
+  try {
+    const loaded = await loadWeball(ctx);
+    Object.assign(datasets, loaded.datasets);
+    // The day each cycle's file was last fetched or found unchanged (D-968).
+    for (const [id, entry] of Object.entries(loaded.datasets)) {
+      const cycle = Number(id.slice(`${FEC_WEBALL_DATASET}:`.length));
+      const day = [entry.downloaded_on, entry.confirmed_on ?? ''].sort().at(-1) ?? ctx.today;
+      fetchedOn.set(cycle, day);
+    }
+    for (const row of loaded.rows) {
+      const bioguide = ids.get(row.candId);
+      if (bioguide !== undefined && bioguides.has(bioguide)) {
+        const list = weball.get(bioguide) ?? [];
+        list.push(row);
+        weball.set(bioguide, list);
+      }
+    }
+  } catch (error) {
+    partySourceUnavailable(error, FEC_WEBALL_DATASET, checks);
+  }
+  return { labels, weball, fetchedOn };
+}
+
+const SNAPSHOT_FILE = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.snapshot\.json$/;
+
+/**
+ * Every candidate list of the state with a `full` snapshot whose files match their `_meta.json`,
+ * except the FEC's (a national list, not the election authority's): its rows and printed labels.
+ */
+async function stateFilings(
+  ctx: RunContext,
+  state: string,
+): Promise<{
+  inputs: FilingInput[];
+  snapshots: { url: string; labels: readonly string[] }[];
+}> {
+  const prefix = bucketKeys.stageMeta(FILINGS_STAGE, state).slice(0, -'_meta.json'.length);
+  const sources: string[] = [];
+  for await (const info of ctx.bucket.list(prefix)) {
+    const source = SNAPSHOT_FILE.exec(info.key.slice(prefix.length))?.[1];
+    if (source !== undefined && source !== 'fec') {
+      sources.push(source);
+    }
+  }
+  sources.sort();
+  const inputs: FilingInput[] = [];
+  const snapshots: { url: string; labels: readonly string[] }[] = [];
+  for (const source of sources) {
+    const read = await readSourceRows(ctx.bucket, state, source);
+    if (read === null) {
+      ctx.log.warn('people.filings_unreadable', { state, source });
+      continue;
+    }
+    snapshots.push({ url: read.snapshot.url, labels: read.snapshot.party_labels });
+    for (const row of read.rows) {
+      inputs.push({
+        row,
+        labels: read.snapshot.party_labels,
+        checkedAt: read.snapshot.fetched_at,
+      });
+    }
+  }
+  return { inputs, snapshots };
+}
+
+/** The party step's output: the people with their party and proof, and what the stage writes besides. */
+type PartyStep = {
+  readonly people: readonly BPerson[];
+  readonly conflicts: readonly ConflictRow[];
+  readonly labels: ReturnType<typeof partyLabelRows>;
+  readonly detail: string;
+  readonly checks: readonly Check[];
+  readonly datasets: Datasets;
+};
+
+function prefixed(counts: Readonly<Record<string, number>>): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(counts).map(([name, value]) => [`party_${name}`, value]),
+  );
+}
+
+/**
+ * PIPE-party: every person's evidence from the sources A6 lists, resolved with PIPE-confidence
+ * (`keepSources`). A person no evidence covers keeps the party and proof they came with.
+ */
+async function resolvePeopleParty(
+  ctx: RunContext,
+  state: string,
+  built: HoldersOutput,
+  parties: PartiesFile,
+): Promise<PartyStep> {
+  const checks: Check[] = [];
+  const datasets: Datasets = {};
+  const knownMeta = await readStageMeta(ctx.bucket, 's02-known', state);
+  const nowIso = ctx.now.toISOString();
+  // Stage 2's party was read when its run finished; never later than this run's start.
+  const finished = knownMeta?.finished_at ?? nowIso;
+  const knownCheckedAt = Date.parse(finished) < ctx.now.getTime() ? finished : nowIso;
+
+  const holderRows: BOfficeholder[] = [
+    ...((await loadStageRows(ctx, 's02-known', state, 'officeholders', BOfficeholderSchema)) ?? []),
+    ...((await loadStageRows(ctx, 's02-coops', state, 'officeholders', BOfficeholderSchema)) ?? []),
+    ...built.officeholders,
+  ];
+  const holdings = new Map<string, Holding[]>();
+  for (const row of holderRows) {
+    if (row.until !== null) {
+      continue;
+    }
+    const list = holdings.get(row.person_key) ?? [];
+    if (!list.some((held) => held.officeKey === row.office_key)) {
+      list.push({ officeKey: row.office_key, since: row.since });
+    }
+    holdings.set(row.person_key, list);
+  }
+  const results = (await loadStageRows(ctx, 's07-results', state, 'results', BResultSchema)) ?? [];
+  const filings = await stateFilings(ctx, state);
+
+  const bioguides = new Set(
+    built.people
+      .filter((person) => person.source_key.startsWith('bioguide:'))
+      .map((person) => person.source_key.slice('bioguide:'.length)),
+  );
+  const congress =
+    bioguides.size === 0
+      ? {
+          labels: new Map<string, string>(),
+          weball: new Map<string, WeballRow[]>(),
+          fetchedOn: new Map<number, string>(),
+        }
+      : await congressParty(ctx, bioguides, checks, datasets);
+
+  const legislatorKey = (person: BPerson): string | null =>
+    person.source_key.startsWith('openstates:') && person.origin.datasets.includes('openstates')
+      ? person.source_key.slice('openstates:'.length)
+      : null;
+  let legislators: ReadonlyMap<string, string> = new Map();
+  if (built.people.some((person) => legislatorKey(person) !== null)) {
+    try {
+      legislators = await loadLegislatorParties(ctx);
+      const loaded = await loadExecutives(ctx);
+      datasets[OPENSTATES_PEOPLE_DATASET] = {
+        ...datasetEntry(ctx, OPENSTATES_PEOPLE_DATASET, loaded.edition),
+        edition: loaded.commit,
+      };
+    } catch (error) {
+      partySourceUnavailable(error, OPENSTATES_PEOPLE_DATASET, checks);
+    }
+  }
+
+  const unmatched = {
+    result_name_unmatched: 0,
+    filing_name_unmatched: 0,
+    result_too_old: 0,
+    result_since_unknown: 0,
+  };
+  const all: PartyEvidence[] = [];
+  const conflicts: ConflictRow[] = [];
+  const families = new Map<string, number>();
+  const people = built.people.map((person): BPerson => {
+    const key = person.source_key;
+    const bioguide = key.startsWith('bioguide:') ? key.slice('bioguide:'.length) : null;
+    const ocd = legislatorKey(person);
+    const legislatorLabel = ocd === null ? undefined : legislators.get(ocd);
+    const found = partyEvidence({
+      person,
+      holdings: holdings.get(key) ?? [],
+      knownPerson: knownPartyEvidence(person, {
+        state,
+        checkedAt: knownCheckedAt,
+        label: bioguide === null ? null : (congress.labels.get(bioguide) ?? null),
+        parties,
+      }),
+      legislator:
+        ocd === null || legislatorLabel === undefined
+          ? null
+          : legislatorPartyEvidence(ocd, legislatorLabel, { state, checkedAt: nowIso, parties }),
+      executive: built.partyEvidence.get(key) ?? [],
+      weball:
+        bioguide === null
+          ? []
+          : weballPartyEvidence(congress.weball.get(bioguide) ?? [], {
+              checkedAt: (cycle) => `${congress.fetchedOn.get(cycle) ?? ctx.today}T00:00:00.000Z`,
+              parties,
+            }),
+      results,
+      filings: filings.inputs,
+      parties,
+    });
+    unmatched.result_name_unmatched += found.counts.result_name_unmatched;
+    unmatched.filing_name_unmatched += found.counts.filing_name_unmatched;
+    unmatched.result_too_old += found.counts.result_too_old;
+    unmatched.result_since_unknown += found.counts.result_since_unknown;
+    // People with evidence of each family, for the run's log.
+    for (const family of new Set(found.evidence.map((item) => item.family))) {
+      families.set(family, (families.get(family) ?? 0) + 1);
+    }
+    all.push(...found.evidence);
+    const resolved = resolveParty(key, found.evidence, ctx.now);
+    if (resolved.party === null || resolved.meta === null) {
+      return person;
+    }
+    if (resolved.conflict !== null) {
+      conflicts.push(resolved.conflict);
+    }
+    return {
+      ...person,
+      party: resolved.party,
+      field_meta: { ...person.field_meta, party: resolved.meta },
+    };
+  });
+  const counts = { ...partyCounts(people), ...prefixed(unmatched) };
+  for (const check of checks) {
+    ctx.log.warn('people.party_source_failed', { state, check: check.name, reason: check.detail });
+  }
+  // Counts only: no key, name or value of a person (D-084).
+  ctx.log.info('people.party', {
+    state,
+    ...counts,
+    families: Object.fromEntries(families),
+    congress: partyCounts(people.filter((person) => person.source_key.startsWith('bioguide:'))),
+  });
+  return {
+    people,
+    conflicts,
+    labels: partyLabelRows(all, filings.snapshots, parties),
+    detail: Object.entries(counts)
+      .map(([name, value]) => `${name}=${String(value)}`)
+      .join(' '),
+    checks,
+    datasets,
+  };
+}
+
 async function runState(
   ctx: RunContext,
   deps: S09Deps,
@@ -208,6 +614,7 @@ async function runState(
     };
   }
 
+  const parties = await loadParties();
   const built = buildHolders({
     state,
     today: ctx.today,
@@ -219,10 +626,12 @@ async function runState(
     officeRefs,
     executives,
     wikidata,
-    parties: await loadParties(),
+    parties,
     holderRows,
     photoTerms: await loadPhotoTerms(),
   });
+  const party = await resolvePeopleParty(ctx, state, built, parties);
+  Object.assign(datasets, party.datasets);
   const outcomes = await resolvePhotos(
     ctx,
     built.candidates,
@@ -230,7 +639,7 @@ async function runState(
     deps.fecApiKey(ctx),
   );
   const photoOf = new Map(outcomes.map((outcome) => [outcome.personKey, outcome.photo]));
-  const people = built.people.map((person) =>
+  const people = party.people.map((person) =>
     BPersonSchema.parse({ ...person, photo: photoOf.get(person.source_key) ?? null }),
   );
   const assets = await assetRows(ctx, people);
@@ -240,10 +649,12 @@ async function runState(
     await opts.out.writeRows(S09_FILES.personAliases, built.aliases),
     await opts.out.writeRows(S09_FILES.officeholders, built.officeholders),
     await opts.out.writeRows(S09_FILES.assets, assets),
+    await opts.out.writeRows(S09_FILES.partyLabels, party.labels),
   ];
-  // The statewide term ends whose sources disagree replace the stage's last list (D-944).
+  // The statewide term ends and the parties whose sources disagree replace the stage's last list;
+  // once a state has the file it is rewritten on every run, empty when none is left (D-944).
   if (!opts.dryRun) {
-    await replaceConflicts(ctx, 's09-people', state, built.conflicts);
+    await replaceConflicts(ctx, 's09-people', state, [...built.conflicts, ...party.conflicts]);
   }
   const count = (name: string) => String(built.counts[name] ?? 0);
   return {
@@ -259,6 +670,8 @@ async function runState(
           `wikidata=${count('wikidata')} wikidata_failed=${String(wikidataFailed)} ` +
           ROSTER_COUNTS.map((name) => `${name}=${count(name)}`).join(' '),
       },
+      { name: 'party', passed: true, detail: party.detail },
+      ...party.checks,
     ],
     datasets,
   };
