@@ -102,6 +102,9 @@ const EXPECTED_ROUTE_WORDS = [
   'static',
   'status',
   'user',
+  'committees',
+  'corrections',
+  'how_we_count',
 ];
 const EXPECTED_ROLE_WORDS = [
   'administrator',
