@@ -1,7 +1,14 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { psqlArgs, SmokeArgsError } from './lib.ts';
-import { checkPlan, main, parseRunAlertsArgs, SQL } from './run-alerts.ts';
+import {
+  checkPlan,
+  countEmailSkipped,
+  icsNamesBallotLine,
+  main,
+  parseRunAlertsArgs,
+  SQL,
+} from './run-alerts.ts';
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const STANDIN_DB = 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_standin';
@@ -195,5 +202,53 @@ describe('the queries', () => {
     for (const name of names) {
       expect(() => psqlArgs(SEEDED_DB, { [name]: 'x' }), name).not.toThrow();
     }
+  });
+});
+
+describe('the email skip lines', () => {
+  const skip = (jobId: string): string =>
+    `{"level":"info","event":"email.skipped","job":"notify.email","jobId":"${jobId}","template":"deadline_reminder","reason":"no_postal_address"}`;
+  const LINES = [
+    skip('job-other'),
+    '{"level":"info","event":"email.sent","jobId":"job-declarer"}',
+    '{"level":"info","event":"email.skipped","jobId":"job-declarer","reason":"cap"}',
+  ];
+
+  it("another account's skip is not the declarer's", () => {
+    expect(countEmailSkipped(LINES, ['job-declarer'])).toBe(0);
+    expect(countEmailSkipped([...LINES, skip('job-declarer')], ['job-declarer'])).toBe(1);
+  });
+
+  it('without job ids every skip line counts', () => {
+    expect(countEmailSkipped([...LINES, skip('job-declarer')])).toBe(2);
+  });
+});
+
+describe('the ballot line in a calendar file', () => {
+  const ics = (summary: string, url = 'https://app.example.test/office/tx-fixture'): string =>
+    [
+      'BEGIN:VCALENDAR',
+      'BEGIN:VEVENT',
+      'UID:d1-deadline@app.example.test',
+      'DTSTART;VALUE=DATE:20270401',
+      `SUMMARY:${summary}`,
+      `URL:${url}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+  it('a chosen line in a value is found', () => {
+    expect(icsNamesBallotLine(ics('Filing closes (independent)'), 'independent')).toBe(true);
+    expect(icsNamesBallotLine(ics('Filing closes, write_in'), 'write_in')).toBe(true);
+    expect(icsNamesBallotLine(ics('Filing closes (party:democratic)'), null)).toBe(true);
+  });
+
+  it('an office name or a link holding the word is not the line', () => {
+    const office = ics(
+      'Filing closes: Fixture Independent School District Trustee',
+      'https://app.example.test/office/tx-fixture-independent-school-district',
+    );
+    expect(icsNamesBallotLine(office, 'independent')).toBe(false);
+    expect(icsNamesBallotLine(ics('Filing closes: Fixture County Clerk'), null)).toBe(false);
   });
 });
