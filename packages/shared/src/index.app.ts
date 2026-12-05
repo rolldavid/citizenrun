@@ -1,0 +1,68 @@
+// The app's entry: the root's app-facing modules alone. Metro resolves `@citizenrun/shared` here on
+// the web and native builds through the export conditions; Node, the tests and tsc read index.ts.
+// The server-only modules stay off it so the app's chunks do not carry them (D-960).
+export * from './ids.ts';
+export * from './errors.ts';
+export * from './i18n/index.ts';
+export * from './brand.ts';
+export {
+  HANDLE_CHANGE_DAYS,
+  HANDLE_HOLD_DAYS,
+  HANDLE_MAX,
+  HANDLE_MIN,
+  RESERVED_HANDLE_WORDS,
+  canChangeHandle,
+  validateHandle,
+} from './policy/handle.ts';
+export type { HandleError } from './policy/handle.ts';
+export { LIMITS } from './policy/limits.ts';
+export {
+  LINK_REL,
+  SAFE_URL_MAX,
+  SOURCE_URL_MAX,
+  containsLink,
+  linkify,
+  parseSafeUrl,
+} from './policy/links.ts';
+export type { TextSegment } from './policy/links.ts';
+export { isAbout } from './text/about.ts';
+export { deadlineLabel } from './text/deadline-label.ts';
+export { dealLine } from './text/deal-line.ts';
+export { leanLabel } from './text/lean-label.ts';
+export { partyLabel } from './text/party-label.ts';
+export type { DealInput } from './text/deal-line.ts';
+export * from './web/index.ts';
+export * from './schemas/common.ts';
+export * from './schemas/auth.ts';
+export * from './schemas/me.ts';
+export * from './schemas/reference.ts';
+export * from './schemas/safety.ts';
+export * from './schemas/uploads.ts';
+export * from './schemas/civic.ts';
+export * from './schemas/geo.ts';
+export * from './schemas/users.ts';
+export * from './schemas/run.ts';
+export * from './schemas/notifications.ts';
+// The admin web build resolves this entry too and reads the admin action names.
+export * from './schemas/admin-actions.ts';
+export * from './http/mutator.ts';
+export * from './design/tokens.ts';
+export * from './design/issues.ts';
+export * from './design/type.ts';
+export * from './design/motion.ts';
+export * from './design/contrast.ts';
+export * from './constants/index.ts';
+export * from './legal/index.ts';
+export { SOURCE_CREDITS } from './legal/source-credits.ts';
+export * from './num/index.ts';
+export { FALLBACK_TIME_ZONE, daysUntil, localDateTimeIn } from './time/days-until.ts';
+export type { LocalDateTime } from './time/days-until.ts';
+export { filingWindowState } from './time/filing-window.ts';
+export type { FilingWindowInput, FilingWindowState } from './time/filing-window.ts';
+export { impactLevel } from './scoring/impact-level.ts';
+export type { ImpactLevel } from './scoring/impact-level.ts';
+export * from './map/index.ts';
+export * from './run/steps.ts';
+export * from './notifications/settings.ts';
+export * from './notifications/deep-links.ts';
+export * from './party/index.ts';
