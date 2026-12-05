@@ -1,4 +1,5 @@
-// The June 4, 2024 Mississippi Levee District general election and its June 25 runoff.
+// The June 4, 2024 Mississippi Levee District general election and its June 25 runoff, and the
+// petition deadline the calendar moves to Monday, May 6.
 import type { ContestRef, RulesFixture } from '../../../types.ts';
 import { ISSAQUENA_LEVEE_COMMISSIONER, WASHINGTON_LEVEE_COMMISSIONERS } from './offices.ts';
 
@@ -6,6 +7,9 @@ const GENERAL =
   '4th GENERAL ELECTION DAY: Mississippi Levee Commissioner Districts (Washington, Bolivar, and Issaquena Counties) Ch. 85 of the Laws of 1930, Section 5.';
 const RUNOFF =
   '25th GENERAL RUNOFF ELECTION DAY: Mississippi Levee Commissioner District (Washington, Bolivar, and Issaquena Counties) Ch. 85 of the Laws of 1930, as amended by Ch. 438, Laws of 2010.';
+
+const DEADLINE =
+  '6th Qualifying Deadline, 5:00 p.m.: General Election qualifying deadline for all candidates for Mississippi Levee District (Washington, Bolivar and Issaquena Counties).';
 
 const EXPECT: readonly ContestRef[] = [
   { date: '2024-06-04', kind: 'general', party: null },
@@ -36,5 +40,13 @@ export const fixture: RulesFixture = {
       quote: `${GENERAL} … ${RUNOFF}`,
     },
   ],
-  cases: [],
+  cases: [
+    {
+      id: 'ms-2024-general-washingtonLeveeCommissioners-independent',
+      office: WASHINGTON_LEVEE_COMMISSIONERS,
+      contest: { date: '2024-06-04', kind: 'general', party: null },
+      expect: [{ track: 'independent', closesOn: '2024-05-06' }],
+      quote: `MAY … ${DEADLINE}`,
+    },
+  ],
 };

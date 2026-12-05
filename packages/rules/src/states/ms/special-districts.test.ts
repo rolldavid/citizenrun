@@ -1,17 +1,21 @@
 // Mississippi's special-district part alone (D-950): its fixtures through the shared checker on the
 // federal holiday list, and its own cases worked by hand from the Secretary of State's 2024 and
-// 2026 election calendars, the 2024 candidate qualifying guide and the levee districts' acts.
+// 2026 election calendars, the 2024 and 2026 candidate qualifying guides, the levee districts' acts
+// and Laws 2025, House Bill 293.
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import {
+  MS_SPECIAL_DISTRICTS_DECLARED_RULES,
   MS_SPECIAL_DISTRICTS_FIXTURES,
+  MS_SPECIAL_DISTRICTS_PUBLISHED_FIXTURES,
   MS_SPECIAL_DISTRICTS_STATE_FIXTURES,
+  MS_SPECIAL_DISTRICTS_STATUTE_FIXTURES,
 } from '../../__fixtures__/ms/special-districts/index.ts';
 import {
   COAHOMA_YMD_LEVEE_COMMISSIONERS,
   WASHINGTON_LEVEE_COMMISSIONERS,
 } from '../../__fixtures__/ms/special-districts/offices.ts';
-import { FRIDAY, MONDAY, SUNDAY, daysBefore, weekdayOf } from '../../dates.ts';
+import { FRIDAY, MONDAY, SUNDAY, THURSDAY, daysBefore, weekdayOf } from '../../dates.ts';
 import {
   checkCitesStatute,
   checkCyclesPresent,
@@ -22,11 +26,13 @@ import {
   checkValidFrom,
   checkZoneProof,
   fixtureOffice,
+  isStatuteCase,
 } from '../../testing/check-fixtures.ts';
 import type { StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import { msHolidays } from './holidays.ts';
 import { msSpecialDistrictsPart } from './special-districts.ts';
 
 const rules = partRulesForTest('MS', msSpecialDistrictsPart);
@@ -35,15 +41,11 @@ const suite: StateSuiteInput = {
   state: 'MS',
   rules,
   fixtures: MS_SPECIAL_DISTRICTS_FIXTURES,
-  // The fixtures hold the levee districts' contests only, so no rule is declared: the filing
-  // deadlines of both districts are the hand-worked cases below. Only 2024 and 2026 show the
-  // Mississippi Levee District's petition deadline under the holiday lists (both moved to the
-  // Monday), and only 2024 the Yazoo-Mississippi Delta Levee District's qualifying.
-  declaredRules: [],
+  declaredRules: MS_SPECIAL_DISTRICTS_DECLARED_RULES,
   officialHosts: ['sos.ms.gov', 'billstatus.ls.state.ms.us'],
-  // The Yazoo-Mississippi Delta Levee District's party and independent filers are the hand-worked
-  // 2024 cases below; the Mississippi Levee District's candidates file by petition only.
-  partisanOfficeTypes: [],
+  // The Yazoo-Mississippi Delta Levee District's commissioners are nominated at party primaries;
+  // the Mississippi Levee District's, of the same office type, by petition only.
+  partisanOfficeTypes: ['water-district-board'],
   partyPrimaryExempt: false,
 };
 
@@ -70,6 +72,21 @@ describe('MS special-district rules', () => {
     });
   });
 
+  it('the declarations hold on Mississippi’s own holiday list', async () => {
+    // The state test composes the parts with the statewide family's holidays.
+    const withState: StateSuiteInput = {
+      ...suite,
+      rules: partRulesForTest('MS', msSpecialDistrictsPart, msHolidays),
+    };
+    await eachZone(() => {
+      expect([
+        ...checkMatchesCalendar(withState),
+        ...checkThreeYearsAndRoll(withState),
+        ...checkPartyAndIndependent(withState),
+      ]).toEqual([]);
+    });
+  });
+
   it('ids carry the family prefix', () => {
     // That the fragment names each id, and names no other, is the expansion test's case.
     const ids = [...msSpecialDistrictsPart.schedules, ...msSpecialDistrictsPart.trackSets];
@@ -85,6 +102,7 @@ describe('MS special-district rules', () => {
   });
 
   it('one track of each kind', () => {
+    let seen = 0;
     for (const fixture of [
       ...MS_SPECIAL_DISTRICTS_FIXTURES,
       ...MS_SPECIAL_DISTRICTS_STATE_FIXTURES,
@@ -94,9 +112,19 @@ describe('MS special-district rules', () => {
         for (const contest of rules.contests({ office, year: fixtureContest.year })) {
           const kinds = rules.filingTracks({ office, contest }).map((t) => t.track);
           expect(new Set(kinds).size, fixtureContest.id).toBe(kinds.length);
+          seen += kinds.length;
         }
       }
+      for (const fixtureCase of fixture.cases) {
+        const office = fixtureOffice('MS', fixtureCase.office, fixtureCase.id);
+        const kinds = rules
+          .filingTracks({ office, contest: fixtureCase.contest })
+          .map((t) => t.track);
+        expect(kinds, fixtureCase.id).toHaveLength(1);
+        seen += kinds.length;
+      }
     }
+    expect(seen).toBeGreaterThan(0);
   });
 
   it('the runoff is three weeks after the general', () => {
@@ -234,6 +262,65 @@ describe('MS special-district rules', () => {
     }
   });
 
+  it('from HB 293 the district qualifies seventy-five days before the March primary', () => {
+    // Laws 2025, HB 293, section 4: the primaries on the second Tuesday in March, the deadline
+    // "by 5:00 p.m. seventy-five (75) days before the congressional preference primary", moved to
+    // the next business day. 14 March 2028 less 75 days is Thursday, 30 December 2027; 9 March
+    // 2032 less 75 days is Thursday, 25 December 2031, Christmas Day, so Friday the 26th.
+    expect(daysBefore('2028-03-14', 75)).toBe('2027-12-30');
+    expect(daysBefore('2032-03-09', 75)).toBe('2031-12-25');
+    expect(weekdayOf('2027-12-30')).toBe(THURSDAY);
+    expect(weekdayOf('2031-12-25')).toBe(THURSDAY);
+    for (const [primary, generalDay, deadline] of [
+      ['2028-03-14', '2028-11-07', '2027-12-30'],
+      ['2032-03-09', '2032-11-02', '2031-12-26'],
+    ] as const) {
+      const party = rules.filingTracks({
+        office: COAHOMA,
+        contest: { date: primary, kind: 'primary', party: 'republican' },
+      });
+      expect(party.map((t) => [t.track, t.opensOn, t.closesOn.value, t.closesTime?.value])).toEqual(
+        [['party_primary', null, deadline, '17:00']],
+      );
+      const [partyTrack] = party;
+      expect(partyTrack?.closesOn.citation.citation).toContain('HB 293, sec. 4');
+      expect(partyTrack?.closesOn.citation.quote).toContain(
+        'seventy-five (75) days before the congressional preference primary',
+      );
+      expect(partyTrack?.closesOn.citation.validFrom).toBe('2025-07-01');
+      expect(partyTrack?.fee?.value).toEqual({ kind: 'none' });
+      expect(partyTrack?.fee?.citation.quote).toBe(
+        'There are no qualifying fees for Yazoo-Mississippi Delta Levee District Commissioner candidates.',
+      );
+      expect(partyTrack?.whereToFile?.value).toBe(
+        'the circuit clerk of the county of the candidate’s residence',
+      );
+
+      const independent = rules.filingTracks({ office: COAHOMA, contest: general(generalDay) });
+      expect(
+        independent.map((t) => [
+          t.track,
+          t.opensOn,
+          t.petitionOpens,
+          t.closesOn.value,
+          t.petitionDue?.value,
+          t.closesTime?.value,
+        ]),
+      ).toEqual([['independent', null, null, deadline, deadline, '17:00']]);
+      const [independentTrack] = independent;
+      expect(independentTrack?.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
+      expect(independentTrack?.closesOn.citation.quote).toContain(
+        'on the same date by which candidates are required to pay the fee',
+      );
+    }
+    // Before 1 July 2025 the published 2024 table still answers.
+    const [track2024] = rules.filingTracks({
+      office: COAHOMA,
+      contest: { date: '2024-03-12', kind: 'primary', party: 'republican' },
+    });
+    expect(track2024?.closesOn.value).toBe('2024-01-12');
+  });
+
   it('run plans pass the shared check', () => {
     const on = '2026-01-05';
     for (const officeTypeId of msSpecialDistrictsPart.runPlanOfficeTypes) {
@@ -261,8 +348,27 @@ describe('MS special-district rules', () => {
     expect(rules.runPlan('water-district-board', 'independent', '2021-12-31')).toBeNull();
   });
 
-  it('no computed date in a fixture', () => {
-    const text = JSON.stringify(MS_SPECIAL_DISTRICTS_FIXTURES);
-    expect(text).not.toMatch(/2027-|2028-/);
+  it('a date no calendar has published is only in a statute case', () => {
+    // D-380: a published fixture holds published dates only; D-969: a later cycle's case is worked
+    // by hand from its statute and marked so.
+    const published = JSON.stringify(MS_SPECIAL_DISTRICTS_PUBLISHED_FIXTURES);
+    expect(published).not.toMatch(/2027-|2028-|203[0-9]-/);
+    expect(
+      MS_SPECIAL_DISTRICTS_PUBLISHED_FIXTURES.flatMap((f) => f.cases).filter(isStatuteCase),
+    ).toEqual([]);
+    const statuteCases = MS_SPECIAL_DISTRICTS_STATUTE_FIXTURES.flatMap((f) => f.cases);
+    expect(statuteCases.map((c) => c.contest.date)).toEqual([
+      '2028-06-06',
+      '2028-03-14',
+      '2028-11-07',
+      '2032-03-09',
+      '2032-11-02',
+    ]);
+    for (const fixture of MS_SPECIAL_DISTRICTS_STATUTE_FIXTURES) {
+      expect(fixture.contests).toEqual([]);
+      for (const c of fixture.cases) {
+        expect(isStatuteCase(c), c.id).toBe(true);
+      }
+    }
   });
 });

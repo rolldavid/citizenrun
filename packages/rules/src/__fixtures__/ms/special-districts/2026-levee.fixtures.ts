@@ -1,4 +1,5 @@
-// The June 2, 2026 Mississippi Levee District general election and its June 23 runoff.
+// The June 2, 2026 Mississippi Levee District general election and its June 23 runoff, and the
+// petition deadline the calendar moves to Monday, May 4.
 import type { ContestRef, RulesFixture } from '../../../types.ts';
 import { SHARKEY_LEVEE_COMMISSIONER, WASHINGTON_LEVEE_COMMISSIONERS } from './offices.ts';
 
@@ -6,6 +7,8 @@ const GENERAL =
   '2nd Mississippi Levee Board General Election. Bolivar, Humphreys, Sharkey & Washington counties (General Laws: 1930, Ch. 85; 1968, Ch. 574; 1983, Ch. 317; and 2010, Ch. 438).';
 const RUNOFF =
   '23rd MS Levee District Runoff Election (if required) (Gen. Laws: 1930, Ch. 85; 1968, Ch. 574; 1983, Ch. 317; 2010, Ch. 438), Bolivar, Humphreys, Sharkey, & Washington County.';
+
+const DEADLINE = '4th Qualifying Deadline, 5:00 p.m.: Mississippi Levee Commissioners.';
 
 const EXPECT: readonly ContestRef[] = [
   { date: '2026-06-02', kind: 'general', party: null },
@@ -36,5 +39,13 @@ export const fixture: RulesFixture = {
       quote: `${GENERAL} … ${RUNOFF}`,
     },
   ],
-  cases: [],
+  cases: [
+    {
+      id: 'ms-2026-general-washingtonLeveeCommissioners-independent',
+      office: WASHINGTON_LEVEE_COMMISSIONERS,
+      contest: { date: '2026-06-02', kind: 'general', party: null },
+      expect: [{ track: 'independent', closesOn: '2026-05-04' }],
+      quote: `MAY … ${DEADLINE}`,
+    },
+  ],
 };

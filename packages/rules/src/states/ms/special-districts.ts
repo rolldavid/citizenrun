@@ -13,8 +13,12 @@
 // The Yazoo-Mississippi Delta Levee District (D-962) elects with the presidential preference
 // primary: party primaries, a primary runoff and the November general (Section 8, Chapter 12, Laws
 // of 1928). Party and independent candidates qualify with the circuit clerk by the deadline the
-// 2024 calendar and guide publish; the next election (2028) has no published date yet.
-import { addDays, daysBefore, roll } from '../../dates.ts';
+// 2024 calendar and guide publish; the next election (2028) has no published date yet. From
+// 1 July 2025 the qualifying deadline is the one Laws 2025, House Bill 293, section 4 sets in place
+// of the 1928 section it repeals: seventy-five days before the congressional primary, moved to the
+// next business day (D-330). Those filing tracks are given for the statute cases of D-969; the
+// contests stay unpublished until a calendar gives them.
+import { TUESDAY, addDays, daysBefore, nthWeekdayOfMonth, roll } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -43,6 +47,12 @@ const CALENDAR_2024 =
   'https://www.sos.ms.gov/content/documents/Elections/2024%20Website%20Calendar.pdf';
 const GUIDE_2024 =
   'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf';
+const GUIDE_2026 =
+  'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf';
+/** Laws 2025, House Bill 293 (the district's nominations; 23-15-1031), from 1 July 2025. */
+const HB293 = 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0293SG.pdf';
+/** Laws 2025, House Bill 811 (23-15-359 as amended last in the 2025 session), from 1 July 2025. */
+const HB811 = 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0800-0899/HB0811SG.pdf';
 
 /** The Mississippi Levee District's June general election and its runoff. */
 export const MS_DISTRICT_LEVEE = 'ms_district_levee';
@@ -347,11 +357,113 @@ function ymdContests(year: number): readonly ContestOut[] {
   ];
 }
 
+// From 1 July 2025 (Laws 2025, HB 293, section 7: "in force from and after July 1, 2025").
+
+const HB293_FROM: IsoDate = '2025-07-01';
+
+function from2025(citation: string, sourceUrl: string, quote: string): Citation {
+  return { citation, sourceUrl, quote, validFrom: HB293_FROM, validTo: null };
+}
+
+const YMD_DEADLINE_HB293 = from2025(
+  'Laws 2025, HB 293, sec. 4 (Yazoo-Mississippi Delta Levee District nominations)',
+  HB293,
+  'The qualification deadline for such election shall be by 5:00 p.m. seventy-five (75) days before the congressional preference primary in years in which a congressional preference primary is held. If seventy-five (75) days before the congressional preference primary in years in which a congressional preference primary is held, occurs on a Saturday, Sunday or legal holiday, then the qualifying deadline shall be by 5:00 p.m. on the business day immediately following the Saturday, Sunday or legal holiday.',
+);
+const YMD_PETITION_HB811 = from2025(
+  'Miss. Code Ann. 23-15-359(4) (as amended by Laws 2025, HB 811, sec. 4), with Laws 2025, HB 293, sec. 4',
+  HB811,
+  'Petitions for offices described in paragraphs (f) and (g) of subsection (1) of this section shall be filed with the proper circuit clerk, on a form prescribed by the Secretary of State, by no later than 5:00 p.m. on the same date by which candidates are required to pay the fee provided for in Section 23-15-297;',
+);
+const YMD_PARTY_GUIDE_2026 = from2025(
+  'Laws 2025, HB 293, sec. 4, as the Secretary of State’s 2026 Candidate Qualifying Guide applies it',
+  GUIDE_2026,
+  'must file a Qualifying Statement of Intent for a Party Candidate with the Circuit Clerk’s office located in the county of the candidate’s residence, no later than 5:00 p.m. on the applicable deadline.',
+);
+const YMD_INDEPENDENT_GUIDE_2026 = from2025(
+  'Miss. Code Ann. 23-15-359, as the Secretary of State’s 2026 Candidate Qualifying Guide applies it',
+  GUIDE_2026,
+  'must file a Qualifying Statement of Intent for an Independent Candidate and petition signed by not less than fifty (50) qualified electors of the county and levee district from which the candidate seeks election and in which the candidate resides with the Circuit Clerk’s office of the county of the candidate’s residence no later than 5:00 p.m. on the applicable deadline.',
+);
+const YMD_NO_FEE_2026 = from2025(
+  'Secretary of State, 2026 Candidate Qualifying Guide',
+  GUIDE_2026,
+  'There are no qualifying fees for Yazoo-Mississippi Delta Levee District Commissioner candidates.',
+);
+
+/**
+ * The qualifying deadline from HB 293: seventy-five days before the congressional primary of the
+ * contest's year, which is held on the second Tuesday in March (23-15-1031 as HB 293, section 1
+ * amends it), moved off a weekend or legal holiday to the next business day.
+ */
+function ymdDeadline(year: number, holidays: StateHolidays): IsoDate {
+  return nextBusinessDay(daysBefore(nthWeekdayOfMonth(year, 3, TUESDAY, 2), 75), holidays);
+}
+
+/**
+ * HB 293's tracks. No section read gives the first day to qualify: 23-15-359(4)'s "no petition may
+ * be filed before January 1 of the year in which the election for the office is held" would fall
+ * after the December deadline, so no opening day is given.
+ */
+function ymdStatuteTracks(contestRef: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
+  const deadline = ymdDeadline(yearOf(contestRef.date), holidays);
+  const noFee = computed<FeeRule>({ kind: 'none' }, YMD_NO_FEE_2026);
+  if (contestRef.kind === 'primary') {
+    return [
+      {
+        track: 'party_primary',
+        opensOn: null,
+        closesOn: computed(deadline, YMD_DEADLINE_HB293),
+        closesTime: computed('17:00', YMD_DEADLINE_HB293),
+        petitionOpens: null,
+        petitionDue: null,
+        fee: noFee,
+        signatures: null,
+        alternatives: [],
+        whereToFile: computed(
+          'the circuit clerk of the county of the candidate’s residence',
+          YMD_PARTY_GUIDE_2026,
+        ),
+        withdrawalDeadline: null,
+      },
+    ];
+  }
+  if (contestRef.kind === 'general') {
+    const due = computed(deadline, YMD_PETITION_HB811);
+    return [
+      {
+        track: 'independent',
+        opensOn: null,
+        closesOn: due,
+        closesTime: computed('17:00', YMD_PETITION_HB811),
+        petitionOpens: null,
+        petitionDue: due,
+        fee: noFee,
+        signatures: computed<SignatureRule>(
+          { kind: 'fixed', count: 50 },
+          YMD_INDEPENDENT_GUIDE_2026,
+        ),
+        alternatives: [],
+        whereToFile: computed(
+          'the circuit clerk of the county of the candidate’s residence',
+          YMD_INDEPENDENT_GUIDE_2026,
+        ),
+        withdrawalDeadline: null,
+      },
+    ];
+  }
+  return [];
+}
+
 /**
  * Party candidates qualify for the first primary and independents for the general, by the same
- * published deadline. A runoff is a contest, never a filing (D-322).
+ * deadline: the published one before HB 293, the statute's from it. A runoff is a contest, never a
+ * filing (D-322).
  */
-function ymdTracks(contestRef: ContestRef): readonly TrackOut[] {
+function ymdTracks(contestRef: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
+  if (contestRef.date >= HB293_FROM) {
+    return ymdStatuteTracks(contestRef, holidays);
+  }
   const cycle = YMD_CYCLES[yearOf(contestRef.date)];
   if (cycle === undefined) {
     return [];
@@ -475,7 +587,7 @@ export const msSpecialDistrictsPart: StateRulesPart = {
       case MS_DISTRICT_LEVEE_PETITION:
         return leveeTracks(contestRef, holidays);
       case MS_DISTRICT_YMD_LEVEE_PARTISAN:
-        return ymdTracks(contestRef);
+        return ymdTracks(contestRef, holidays);
       default:
         throw new RangeError(`ms special districts: unknown track set ${office.trackSet}`);
     }
