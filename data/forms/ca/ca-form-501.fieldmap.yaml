@@ -1,0 +1,41 @@
+form_id: ca-form-501
+sha256: b6222b9150651a0671130f6a62d8891580f1ce66aca3b47c4efb9dee9397e53a
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - Signature Field 1
+  # The date the statement is signed.
+  - Execution_Date
+fields:
+  - {
+      pdf_name: Name of Candidate_1,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Part 1, the candidate.',
+    }
+  - {
+      pdf_name: 'Office Sought (position title)_1',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Part 2, the office sought.',
+    }
+  - {
+      pdf_name: 'District Number, if applicable_1',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Part 2, beside the office.',
+    }
+  - {
+      pdf_name: Party Preference_1,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Part 2, a voter-nominated office.',
+    }

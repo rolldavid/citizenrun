@@ -1,0 +1,33 @@
+form_id: ca-form-410
+sha256: 7fa22599b6e20146f92d0c015ef74334d1cb41575cae928b00ea21079f483657
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - '3. Verification, Signature of Treasurer or Assistant Treasurer'
+  - '3. Verification, Signature of Controlling Officer, Candidate, or State Measure Proponent 1'
+  - '3. Verification, Signature of Controlling Officer, Candidate, or State Measure Proponent 2'
+  - '3. Verification, Signature of Controlling Officer, Candidate, or State Measure Proponent 3'
+  # The dates of the signed verifications.
+  - '3. Verification, Date Executed on_1'
+  - '3. Verification, Date Executed on_2'
+  - '3. Verification, Date Executed on_3'
+  - '3. Verification, Date Executed on_4'
+fields:
+  - {
+      pdf_name: 'name of candidate/officeholder/STATE MEASURE PROPONENT_1',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Part 4, the candidate a controlled committee is for.',
+    }
+  # The office sought beside the candidate is not mapped: its field name holds a carriage return,
+  # which a field map's names may not.
+  - {
+      pdf_name: list political party below_1,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Part 4, the party of a partisan office.',
+    }
