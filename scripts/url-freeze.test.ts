@@ -125,13 +125,18 @@ const BUILT = [
   '(tabs)/index.tsx',
   'office/[slug]/_layout.tsx',
   'office/[slug]/index.tsx',
-  'c/[slug].tsx',
+  'c/[slug]/_layout.tsx',
+  'c/[slug]/index.tsx',
 ];
 
 describe('the URL freeze', () => {
   it("the app's route files pass", () => {
     const files = appRouteFiles();
     expect(files).toContain('office/[slug]/index.tsx');
+    // The person page is c/[slug]/index.tsx under its stack; its URL is still /c/:slug.
+    expect(files).toContain('c/[slug]/index.tsx');
+    expect(files).not.toContain('c/[slug].tsx');
+    expect(files.filter((file) => routeShape(file) === '/c/:slug')).toEqual(['c/[slug]/index.tsx']);
     expect(urlFreezeProblems(files)).toEqual([]);
   });
 
