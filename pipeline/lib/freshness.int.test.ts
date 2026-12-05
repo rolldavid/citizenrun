@@ -172,7 +172,7 @@ describe('pnpm pipeline freshness', () => {
     expect(status.get('acs5')?.status).toBe('never_fetched');
     expect(status.get('fec-oth')?.status).toBe('unscheduled');
     expect(status.get('unit-websites')?.status).toBe('schedule_below_target');
-    expect(status.get('fec-weball')?.status).toBe('schedule_below_target');
+    expect(status.get('fec-weball')?.status).toBe('never_fetched');
     expect(result.report.families).toEqual([
       {
         state: 'ZZ',
