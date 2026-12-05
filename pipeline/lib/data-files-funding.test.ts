@@ -398,6 +398,7 @@ describe('data/sources.yaml', () => {
     ci_status: 'unknown',
     notes: null,
     cadence: 'weekly',
+    schedule: { none: 'Fixture schedule.' },
     fetch_class: 'dataset',
     fields: ['A', 'B'],
   } as const;
@@ -409,6 +410,7 @@ describe('data/sources.yaml', () => {
     terms_read_on: null,
     robots_checked_on: null,
     cadence: undefined,
+    schedule: undefined,
     fetch_class: undefined,
     fields: undefined,
   };

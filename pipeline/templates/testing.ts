@@ -19,6 +19,30 @@ import { GovernmentTypeSchema, StateTemplateSchema } from './schema.ts';
 import type { GovernmentType, StateTemplate } from './schema.ts';
 import { STATES_WITHOUT_SLDL } from './validate.ts';
 
+/** The keys the template schema fills with null when a file leaves them out (O-D, O-E). */
+const NULL_DEFAULT_KEYS: ReadonlySet<string> = new Set(['term_start', 'retention']);
+
+/**
+ * A parsed template value as its file wrote it: every `term_start` and `retention` the schema set to
+ * null because the file left it out is removed, at any depth, so it compares with the file's text.
+ */
+export function asWritten<T>(value: T): T {
+  const strip = (node: unknown): unknown => {
+    if (Array.isArray(node)) {
+      return node.map(strip);
+    }
+    if (typeof node === 'object' && node !== null) {
+      return Object.fromEntries(
+        Object.entries(node)
+          .filter(([key, child]) => !(NULL_DEFAULT_KEYS.has(key) && child === null))
+          .map(([key, child]) => [key, strip(child)]),
+      );
+    }
+    return node;
+  };
+  return strip(value) as T; // the same value with defaulted keys removed
+}
+
 const ZZ_TEMPLATE = join(import.meta.dirname, '__fixtures__', 'zz-template.yaml');
 const FRAGMENT_FIXTURES = join(import.meta.dirname, '__fixtures__', 'fragments');
 /** Hand-written fixture files carry this prefix, which keeps them apart from saved samples. */

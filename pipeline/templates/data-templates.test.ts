@@ -1,9 +1,16 @@
+import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import { describe, expect, it } from 'vitest';
+import { parseYaml } from '../lib/yaml.ts';
 import { checkTemplates } from '../stages/s03-templates.ts';
 import { repoRoot } from '../stages/shared/repo.ts';
 import { loadReferenceIds } from '../stages/shared/reference.ts';
-import { defaultTemplatesDir } from './load.ts';
+import { defaultTemplatesDir, readTemplateFile } from './load.ts';
+import { StateTemplateSchema } from './schema.ts';
+import { asWritten } from './testing.ts';
+
+/** The pilot states whose templates are single files. */
+const PILOTS = ['nc', 'tx', 'wa', 'la', 'va'] as const;
 
 describe('data/templates', () => {
   it('every template in the repository validates with its registered rules module', async () => {
@@ -14,4 +21,14 @@ describe('data/templates', () => {
     });
     expect(lines.filter((line) => !line.ok)).toEqual([]);
   });
+
+  it.each(PILOTS)(
+    'the %s pilot template parses unchanged, a term start or retention it omits read as null',
+    async (state) => {
+      const file = join(defaultTemplatesDir(), `${state}.yaml`);
+      const raw = parseYaml(await readTemplateFile(file), `${state}.yaml`);
+      const parsed = StateTemplateSchema.parse(raw);
+      expect(asWritten(parsed)).toEqual(raw);
+    },
+  );
 });

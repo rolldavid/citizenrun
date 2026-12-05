@@ -152,6 +152,8 @@ export const officeholders = pgTable(
     seatLabel: text('seat_label'),
     since: date('since', { mode: 'string' }),
     until: date('until', { mode: 'string' }),
+    termEnd: date('term_end', { mode: 'string' }),
+    fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
     seatUpNext: boolean('seat_up_next'),
     termLimited: boolean('term_limited'),
     notRunning: boolean('not_running'),

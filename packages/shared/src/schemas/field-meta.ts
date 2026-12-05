@@ -1,34 +1,93 @@
 import { FieldMetaRowSchema } from '../bundle/common.ts';
+import { fieldFamily, isPastTarget } from '../freshness/targets.ts';
+import type { FreshnessContext, FreshnessFamily, FreshnessTable } from '../freshness/targets.ts';
 import type { FieldMeta } from './common.ts';
 
 // The one mapper from a stored field_meta entry to the wire FieldMeta (D-439): no other code
-// reads the jsonb keys.
+// reads the jsonb keys. `asOf` and `stale` are computed at read time and never stored (D-945).
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** What decides whether a value is past its family's target at read time (PIPE-freshness). */
+export type FieldMetaOptions = {
+  /** The field's family, from `fieldFamily(table, column)`. */
+  family: FreshnessFamily;
+  now: Date;
+  /** A filing window of the field's state is open (the office's filingStatus is `open`). */
+  windowOpen?: boolean;
+  /** For a result: the result is certified. */
+  certified?: boolean;
+  /** For a result: the election's date, `YYYY-MM-DD`. */
+  electionDate?: string;
+};
+
+function contextOf(opts: FieldMetaOptions): FreshnessContext {
+  // No stage writes the chambers in session yet, so `inSession` is null (PIPE-freshness).
+  return {
+    windowOpen: opts.windowOpen ?? false,
+    inSession: null,
+    ...(opts.certified === undefined ? {} : { certified: opts.certified }),
+    ...(opts.electionDate === undefined ? {} : { electionDate: opts.electionDate }),
+  };
+}
+
+/** The as-of date and the past-target mark of a value checked at `checkedAt` (D-943 item 3, D-945). */
+export function freshnessOf(
+  checkedAt: string,
+  opts: FieldMetaOptions,
+): Pick<FieldMeta, 'asOf' | 'stale'> {
+  return {
+    // checkedAt is an ISO instant in UTC, so its first ten characters are its UTC date.
+    asOf: checkedAt.slice(0, 10),
+    stale: isPastTarget(opts.family, checkedAt, opts.now, contextOf(opts)),
+  };
+}
+
 /** FieldMeta from one stored field_meta entry; null when it does not parse as FieldMetaRow. */
-export function toFieldMeta(row: unknown): FieldMeta | null {
+export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | null {
   const parsed = FieldMetaRowSchema.safeParse(row);
   if (!parsed.success) {
     return null;
   }
   const stored = parsed.data;
-  // population_source and population_year are not sent (D-439).
+  // population_source and population_year are not sent (D-439); a conflict's quote is not sent (D-944).
   return {
     sourceUrl: stored.source_url,
     quote: stored.quote,
     confidence: stored.confidence,
     checkedAt: stored.checked_at,
     ruleCitation: stored.rule_citation ?? null, // an absent optional key is a citation not stated
+    ...freshnessOf(stored.checked_at, opts),
+    secondSourceUrl: stored.second_source_url ?? null,
+    conflict:
+      stored.conflict === undefined || stored.conflict.length === 0
+        ? null
+        : stored.conflict.map((item) => ({
+            value: item.value,
+            sourceUrl: item.source_url,
+            checkedAt: item.checked_at,
+          })),
   };
 }
 
-/** The fieldMeta entries of one entity: one per pair whose value is not null and whose stored entry parses. `invalid` names the stored keys that did not parse. */
+/** What fieldMetaEntries needs beside the stored map: the entity's table and the read's context. */
+export type FieldMetaEntriesOptions = {
+  table: FreshnessTable;
+  now: Date;
+  windowOpen?: boolean;
+};
+
+/**
+ * The fieldMeta entries of one entity: one per pair whose value is not null and whose stored entry
+ * parses, each with the family `fieldFamily(table, storedKey)`. `invalid` names the stored keys
+ * that did not parse.
+ */
 export function fieldMetaEntries<K extends string>(
   stored: unknown,
   pairs: ReadonlyArray<readonly [wireKey: K, storedKey: string, value: unknown]>,
+  opts: FieldMetaEntriesOptions,
 ): { entries: Partial<Record<K, FieldMeta>>; invalid: string[] } {
   const entries: Partial<Record<K, FieldMeta>> = {};
   const invalid: string[] = [];
@@ -40,7 +99,11 @@ export function fieldMetaEntries<K extends string>(
     if (value === null || value === undefined || !Object.hasOwn(stored, storedKey)) {
       continue;
     }
-    const meta = toFieldMeta(stored[storedKey]);
+    const meta = toFieldMeta(stored[storedKey], {
+      family: fieldFamily(opts.table, storedKey),
+      now: opts.now,
+      ...(opts.windowOpen === undefined ? {} : { windowOpen: opts.windowOpen }),
+    });
     if (meta === null) {
       invalid.push(storedKey);
     } else {

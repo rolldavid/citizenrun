@@ -6,12 +6,14 @@ import {
   TurnoutClassSchema,
   decidedIn,
   dominantParty,
+  fieldFamily,
   localDateTimeIn,
   targetElection,
   toFieldMeta,
 } from '@citizenrun/shared';
 import type {
   EaseProofs,
+  FreshnessTable,
   OfficeScoringInput,
   ScoringElection,
   ScoringHolder,
@@ -123,22 +125,22 @@ export type ScoringBatch = {
 
 type Proof = { sourceUrl: string | null; checkedAt: string | null };
 
-/** One stored field_meta entry as a proof, through the one field-meta mapper; null when absent or unparsable. */
-function proofOf(stored: unknown): Proof | null {
+/** One stored field_meta entry of `table.column` as a proof, through the one field-meta mapper; null when absent or unparsable. */
+function proofOf(stored: unknown, table: FreshnessTable, column: string, now: Date): Proof | null {
   if (stored === null || stored === undefined) {
     return null;
   }
-  const meta = toFieldMeta(stored);
+  const meta = toFieldMeta(stored, { family: fieldFamily(table, column), now });
   return meta === null ? null : { sourceUrl: meta.sourceUrl, checkedAt: meta.checkedAt };
 }
 
 /** The headline track's proof of an election: its closes_on entry when stored, else the track's own source and check. */
-function deadlineProofOf(row: ElectionRow): Proof | null {
+function deadlineProofOf(row: ElectionRow, now: Date): Proof | null {
   if (row.track_id === null) {
     return null;
   }
   if (row.closes_on_meta !== null && row.closes_on_meta !== undefined) {
-    return proofOf(row.closes_on_meta);
+    return proofOf(row.closes_on_meta, 'filing_tracks', 'closes_on', now);
   }
   return { sourceUrl: row.track_source_url, checkedAt: row.track_checked_at };
 }
@@ -338,14 +340,14 @@ export async function loadScoringBatch(
     );
     const targetRow =
       target === null ? undefined : electionRows.find((row) => row.id === target.id);
-    const population18 = proofOf(office.population18_meta);
+    const population18 = proofOf(office.population18_meta, 'districts', 'population_18', args.now);
     const proofs: EaseProofs = {
-      signatures: proofOf(office.signatures_meta),
-      fee: proofOf(office.fee_meta),
-      deadline: targetRow === undefined ? null : deadlineProofOf(targetRow),
-      lean: proofOf(office.lean_meta),
+      signatures: proofOf(office.signatures_meta, 'offices', 'signatures_required', args.now),
+      fee: proofOf(office.fee_meta, 'offices', 'filing_fee_cents', args.now),
+      deadline: targetRow === undefined ? null : deadlineProofOf(targetRow, args.now),
+      lean: proofOf(office.lean_meta, 'districts', 'lean', args.now),
       population18: population18 === null ? null : { checkedAt: population18.checkedAt },
-      vacancy: proofOf(office.vacancy_meta),
+      vacancy: proofOf(office.vacancy_meta, 'offices', 'vacant_seats_up_next', args.now),
     };
     // J-score.offices: the run-plan template's costs; the track is null because scoring follows no declaration
     const today = localDateTimeIn(office.timezone ?? 'America/New_York', args.now).date; // L-days-until; the fallback zone

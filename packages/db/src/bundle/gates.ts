@@ -16,8 +16,8 @@ import { assetShaFromPath, resolveRelative } from './paths.ts';
 import type { BundleReader } from './reader.ts';
 import type { StageReport } from './stage.ts';
 import type { GateResult } from './stats.ts';
-import { isDeferredFile, isFullFile } from './tables.ts';
-import type { FullFile } from './tables.ts';
+import { isDeferredFile, isFullFile, isSideFile } from './tables.ts';
+import type { FullFile, SideFile } from './tables.ts';
 
 // The sanity gates of PIPE-loader-gates (CTL-30). Every statement binds the bundle id
 // and never builds SQL from a bundle value; table names come from the constants below.
@@ -102,11 +102,12 @@ export function checkCompatibility(
   }
   for (const file of manifest.files) {
     // A file of a later revision than the manifest declares is never staged; a file the loader
-    // stages before its own revision (forms) is accepted at the loader's revision. A deferred file
-    // (D-958) is accepted from its own revision on, checked and counted but not loaded.
+    // stages before its own revision (forms, field_report_resolutions) is accepted at the loader's
+    // revision. A deferred file (D-958) is accepted from its own revision on, checked and counted but
+    // not loaded.
     const allowed =
       kind === 'full'
-        ? (isFullFile(file.name) &&
+        ? ((isFullFile(file.name) || isSideFile(file.name)) &&
             Math.min(FILE_FIRST_REVISION[file.name], LOADER_SCHEMA_REVISION) <=
               manifest.schema_revision) ||
           (isDeferredFile(file.name) && FILE_FIRST_REVISION[file.name] <= manifest.schema_revision)
@@ -218,7 +219,7 @@ async function shrinkGates(
 }
 
 /** A key field of a staged file and the file its key names (PIPE-loader-gates). */
-type Reference = { file: FullFile; field: string; target: FullFile; nullable: boolean };
+type Reference = { file: FullFile | SideFile; field: string; target: FullFile; nullable: boolean };
 
 const REFERENCES: readonly Reference[] = [
   { file: 'jurisdictions', field: 'parent_key', target: 'jurisdictions', nullable: true },
@@ -236,6 +237,8 @@ const REFERENCES: readonly Reference[] = [
   { file: 'results', field: 'office_key', target: 'offices', nullable: false },
   { file: 'results', field: 'election_key', target: 'elections', nullable: true },
   { file: 'forms', field: 'jurisdiction_key', target: 'jurisdictions', nullable: true },
+  // A resolution names an office of this bundle (PIPE-loader-field-reports).
+  { file: 'field_report_resolutions', field: 'office_key', target: 'offices', nullable: false },
 ];
 
 /** The live tables a reference can resolve against when its target file is absent. */

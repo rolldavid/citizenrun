@@ -24,6 +24,9 @@ function result(sourceKey: string, certified: boolean, sourceUrl: string, votes 
     certified,
     source_url: sourceUrl,
     checked_at: '2026-12-04T12:00:00.000Z',
+    yes_votes: null,
+    no_votes: null,
+    retained: null,
   };
 }
 

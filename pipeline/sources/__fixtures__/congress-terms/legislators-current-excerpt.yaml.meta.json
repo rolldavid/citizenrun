@@ -1,0 +1,12 @@
+{
+  "url": "https://unitedstates.github.io/congress-legislators/legislators-current.yaml",
+  "fetchedAt": "2026-12-04T09:58:36.000Z",
+  "sha256": "e022a8ee45ec14d7f01fb35e749af30df6ab0f5aa223fdbdbad7a8d7bf6318fe",
+  "contentType": "text/yaml",
+  "originalSha256": "1758d2f9070b812a31430b92f5bf7f1f4ee67781a9200a65332af40cfebfc06e",
+  "transformations": [
+    "kept the members S001198, M001212, H001066, in file order",
+    "kept only id.bioguide and each term's type, start, end, state, district and class, lines as written",
+    "dropped every other key: names, bio, the other ids, party, contact and URL keys of each term"
+  ]
+}

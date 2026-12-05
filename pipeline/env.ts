@@ -75,6 +75,12 @@ export const PipelineEnvSchema = z.object({
     .regex(/^\d{1,2}(\.\d{1,2})?$/)
     .refine((value) => Number(value) <= LABELS_BUDGET_MAX_USD)
     .optional(),
+  // D-287: the local second pass's model server on this machine; local runs only, never in CI.
+  LOCAL_LLM_ENDPOINT: z
+    .url({ protocol: /^https?$/ })
+    .max(MAX_VALUE_LENGTH)
+    .optional(),
+  LOCAL_LLM_MODEL: z.string().min(1).max(100).optional(),
 });
 
 export type PipelineEnv = Readonly<{
@@ -97,6 +103,10 @@ export type PipelineEnv = Readonly<{
   AI_LABELS_BUDGET_USD: number | null;
   /** True only when CI is `true` (GitHub Actions); only the fetcher reads it. */
   isCi: boolean;
+  /** The local model server's OpenAI-compatible endpoint (OI-local-model); unset skips `second-pass`. */
+  LOCAL_LLM_ENDPOINT?: string | undefined;
+  /** The local model's name (OI-local-model). */
+  LOCAL_LLM_MODEL?: string | undefined;
 }>;
 
 /**
@@ -134,6 +144,8 @@ export function loadEnv(
     AI_LABELS_BUDGET_USD:
       parsed.AI_LABELS_BUDGET_USD === undefined ? null : Number(parsed.AI_LABELS_BUDGET_USD),
     isCi: parsed.CI === 'true',
+    LOCAL_LLM_ENDPOINT: parsed.LOCAL_LLM_ENDPOINT,
+    LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,
   });
   const missing: { variable: string; ownerInput: string }[] = [];
   if (env.FEC_API_KEY === null) {

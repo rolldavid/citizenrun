@@ -15,6 +15,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: The Census Bureau's public-use statement asks users to cite the Census Bureau as the source of the original data. robots.txt of www2.census.gov allows the file.
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: tiger
   kind: dataset
@@ -29,6 +32,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: Layer files are chosen by listing each layer directory. robots.txt of www2.census.gov allows the directory. Block assignment files, checked on 2026-11-29 at https://www.census.gov/geographies/reference-files/time-series/geo/block-assignment-files.html and https://www2.census.gov/geo/docs/maps-data/data/ - the 2020 files (baf2020/BlockAssign_ST<fips>_<ST>.zip, posted January and February 2021) assign 2020 blocks to the 116th Congress and the 2018 state legislative districts; rel2020/cd-sld, rel2022 and rel2024 hold only area, population and county relationship files. Not published for this vintage for cd120, sldu or sldl (2026), so the lean takes those districts' blocks by internal point.
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: cb-state
   kind: dataset
@@ -43,6 +49,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: The 2025 cartographic boundary directory https://www2.census.gov/geo/tiger/GENZ2025/shp/ lists cb_2025_us_state_500k.zip (3.1M, dated 2026-04-23; opened 2026-11-26). Downloaded through the fetcher on 2026-11-26 as application/zip, 3,245,373 bytes, Last-Modified Thu, 23 Apr 2026 13:45:35 GMT, no ETag. robots.txt of www2.census.gov allows the file.
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: school-finance
   kind: dataset
@@ -57,6 +66,10 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: robots.txt of www2.census.gov allows the file.
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  publication: { name: 'Annual Survey of School System Finances', every_days: 400 }
 
 - id: acs5
   kind: dataset
@@ -71,6 +84,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: Table B01001 is the one file of the directory whose name ends in b01001.dat, acsdt5y2024-b01001.dat (dated 2026-01-29), beside its iterations b01001a to b01001i. Downloaded through the fetcher on 2026-11-26 as application/octet-stream, 200,356,282 bytes, Last-Modified Thu, 29 Jan 2026 12:30:41 GMT, no ETag; pipe-delimited with the header GEO_ID, B01001_E001, B01001_M001 and so on to B01001_M049. robots.txt of www2.census.gov allows the directory.
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: pl94171
   kind: dataset
@@ -85,6 +101,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: Opened 2026-11-26. The directory holds one folder per state, DC, Puerto Rico and National, named after the state with underscores (District_of_Columbia/); each state folder holds the legacy-format zip <st>2020.pl.zip (dc2020.pl.zip, 1.3M, dated 2021-08-12). The host answers the path with its two hyphens written plainly with a "Request Rejected" page, so the URL writes them as %2D%2D. Field positions come from the technical documentation https://www2.census.gov/programs-surveys/decennial/2020/technical-documentation/complete-tech-docs/summary-file/2020Census_PL94_171Redistricting_StatesTechDoc_English.pdf (Figure 2-4 and the data dictionary). robots.txt of www2.census.gov allows the directory.
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: gov-finance
   kind: dataset
@@ -99,6 +118,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: Does not qualify, so no budget is loaded. Opened 2026-11-26 from the directory https://www2.census.gov/programs-surveys/gov-finances/tables/2022/ and downloaded through the fetcher (application/zip, 9,719,280 bytes). The zip holds Fin_PID_2022.txt, a fixed-width unit list whose 12-character id ends in the unit's PID6, and 2022FinEstDAT_07152026modp.txt, the finance data in item-code form, one line per unit and finance item (the 12-character id, a three-character item code and the amount), with no column of each unit's total expenditure. Summing item codes into a total is a classification this pipeline does not define. robots.txt of www2.census.gov allows the directory.
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: openstates
   kind: dataset
@@ -114,6 +136,9 @@
   ci_status: unknown
   notes: The CSV files are served from data.openstates.org, whose robots.txt answered 403 (no rules). The terms ask that no affiliation or endorsement be implied.
   hosts: [open.pluralpolicy.com, data.openstates.org]
+  cadence: daily
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
 
 - id: congress-legislators
   kind: dataset
@@ -128,6 +153,35 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: unitedstates.github.io has no robots.txt (404). No attribution is required; the project is credited as a courtesy.
+  cadence: daily
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+
+- id: congress-legislators-terms
+  kind: dataset
+  name: congress-legislators, legislators-current.yaml
+  publisher: The unitedstates project
+  url: https://unitedstates.github.io/congress-legislators/legislators-current.yaml
+  terms_url: https://github.com/unitedstates/congress-legislators
+  terms_read_on: 2026-12-04
+  basis: The repository is published under CC0-1.0.
+  licence_spdx: CC0-1.0
+  attribution: The unitedstates project, congress-legislators
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: unitedstates.github.io has no robots.txt (404). No attribution is required; the project is credited as a courtesy. Only the keys below are read; names, biographies, the other ids and each term's contact keys are dropped at parse.
+  cadence: daily
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+  fields:
+    - id.bioguide
+    - terms[].type
+    - terms[].start
+    - terms[].end
+    - terms[].state
+    - terms[].district
+    - terms[].class
+  credit: false
 
 - id: eia861
   kind: dataset
@@ -142,6 +196,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: EIA asks for an acknowledgment that names EIA and the publication date. robots.txt of www.eia.gov allows the file. No 2025 file carries a City or a Website column, so every utility's city and website are null.
+  cadence: monthly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: coops, cron: '13 4 1 * *' }
 
 - id: irs-eobmf
   kind: dataset
@@ -156,6 +213,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: The per-state files are at https://www.irs.gov/pub/irs-soi/; robots.txt of www.irs.gov allows them. The IRS site states no reuse terms for these files.
+  cadence: monthly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: coops, cron: '13 4 1 * *' }
 
 - id: irs990
   kind: dataset
@@ -170,6 +230,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: apps.irs.gov has no robots.txt (404). The IRS site states no reuse terms for these files.
+  cadence: monthly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: coops, cron: '13 4 1 * *' }
 
 - id: openstates-people
   kind: dataset
@@ -185,6 +248,9 @@
   ci_status: unknown
   notes: robots.txt of github.com disallows /openstates/people/archive/refs/heads/main.tar.gz for every user agent it does not name; codeload.github.com and api.github.com have no robots.txt (404). The tarball is read from GitHub's documented archive endpoint on api.github.com, which redirects to codeload.github.com, under the crawl policy's exception for documented public APIs.
   hosts: [github.com, codeload.github.com, api.github.com]
+  cadence: daily
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: wikidata
   kind: dataset
@@ -199,6 +265,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: robots.txt of query.wikidata.org disallows /sparql and /bigdata for every user agent. /sparql is read under the crawl policy's exception for documented public APIs.
+  cadence: daily
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: nicknames
   kind: dataset
@@ -214,6 +283,9 @@
   ci_status: unknown
   notes: raw.githubusercontent.com has no robots.txt (404). The URL is pinned to ed160b3af2d17e1af8ebd570f10a10e4dade4ff4, the head of the default branch master on 2026-11-26.
   hosts: [github.com, raw.githubusercontent.com]
+  cadence: daily
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: ecfr-time-zones
   kind: dataset
@@ -229,6 +301,10 @@
   ci_status: unknown
   notes: Read from the annual edition of Title 49, volume 1, revised as of 2025-10-01, on GovInfo. On 2026-11-26 www.ecfr.gov sent the same part to unblock.federalregister.gov, whose robots.txt disallows it.
   hosts: [www.govinfo.gov]
+  cadence: yearly
+  fetch_class: dataset
+  schedule:
+    by_hand: 'data/timezones.yaml is written by hand from the annual edition of 49 CFR Part 71; no command fetches it.'
 
 - id: medsl-precinct-2018
   kind: dataset
@@ -244,6 +320,11 @@
   ci_status: unknown
   notes: DOI 10.7910/DVN/NVQYMG, version 1.1, released 2022-11-03. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), so its files are seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). robots.txt of dataverse.harvard.edu answered 202 with no rules.
   hosts: [doi.org, dataverse.harvard.edu]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule:
+    by_hand: 'Seeded by hand with pnpm pipeline datasets seed, because the download sits behind a guestbook (OI-medsl-guestbook).'
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: medsl-precinct-2020
   kind: dataset
@@ -259,6 +340,11 @@
   ci_status: unknown
   notes: DOI 10.7910/DVN/NT66Z3, version 8.0, released 2026-03-02. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), so its files are seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). North Carolina has two files, 2020-nc-precinct-general.csv and 2020-nc-precinct-general-sorted.csv.
   hosts: [doi.org, dataverse.harvard.edu]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule:
+    by_hand: 'Seeded by hand with pnpm pipeline datasets seed, because the download sits behind a guestbook (OI-medsl-guestbook).'
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: medsl-precinct-2022
   kind: dataset
@@ -274,6 +360,10 @@
   ci_status: unknown
   notes: DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab). Some state files write count lines as candidate rows. Read as non-votes are New York's ballot types (PUBLIC COUNTER, ABSENTEE / MILITARY, AFFIDAVIT, FEDERAL, SPECIAL VOTES, MANUALLY COUNTED EMERGENCY) and BLANK/VOID, Utah's CONTEST TOTALS and NOT ASSIGNED and Illinois's BLANK BALLOTS; read as write-in totals are Virginia's WRITE IN VOTES and Maine's OTHERS.
   hosts: [doi.org, dataverse.harvard.edu]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: medsl-precinct-2024
   kind: dataset
@@ -289,6 +379,10 @@
   ci_status: unknown
   notes: DOI 10.7910/DVN/NYTPDU, version 1.0, released 2026-05-01, with no guestbook. The state files are 2024-<state>-precinct-general.csv or .tab. The lab's 2024 codebook lists the non-vote markers OVERVOTES and UNDERVOTES and the write-in total WRITE-IN; Vermont's file also writes BLANKS and TOTAL VOTES CAST as candidate rows. Other state files write count lines as candidate rows. Read as non-votes are Maine's TOTAL BALLOTS CAST, New Jersey's CONTEST TOTAL, Oregon's CAST VOTES, Illinois's BLANK BALLOTS and NO CANDIDATE, Nevada's NONE OF THESE CANDIDATES and New York's UNDERVOTES-VOIDS; read as write-in totals are Massachusetts's ALL OTHERS and New York's MISC. Some states write votes and magnitude with a zero fraction (198.0). robots.txt of dataverse.harvard.edu answered 202 with no rules.
   hosts: [doi.org, dataverse.harvard.edu]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: tiger-cd-past
   kind: dataset
@@ -303,6 +397,10 @@
   robots_checked_on: 2026-11-29
   ci_status: unknown
   notes: TIGER2018 and TIGER2020 hold tl_<year>_us_cd116.zip; TIGER2022 holds tl_2022_<fips>_cd118.zip and tl_2022_us_cd116.zip; TIGER2024 holds tl_2024_<fips>_cd119.zip. robots.txt of www2.census.gov allows the directories.
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: tiger-sld-past
   kind: dataset
@@ -317,12 +415,16 @@
   robots_checked_on: 2026-11-29
   ci_status: unknown
   notes: Each of TIGER2018, TIGER2020, TIGER2022 and TIGER2024 holds tl_<year>_<fips>_sldu.zip and tl_<year>_<fips>_sldl.zip per state; Nebraska and DC have no SLDL file. robots.txt of www2.census.gov allows the directories.
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: fec-weball
   kind: dataset
   name: All candidates file
   publisher: Federal Election Commission
-  url: https://www.fec.gov/campaign-finance-data/all-candidates-file-description/
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/weball<yy>.zip
   terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
   terms_read_on: 2026-11-29
   basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; this file holds candidate summary totals and no contributor.
@@ -330,7 +432,10 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'Verified on 2026-11-29 against the description page: pipe-delimited, no header, line feed line ends, 30 columns in this order: 1 CAND_ID, 2 CAND_NAME, 3 CAND_ICI, 4 PTY_CD, 5 CAND_PTY_AFFILIATION, 6 TTL_RECEIPTS, 7 TRANS_FROM_AUTH, 8 TTL_DISB, 9 TRANS_TO_AUTH, 10 COH_BOP, 11 COH_COP, 12 CAND_CONTRIB, 13 CAND_LOANS, 14 OTHER_LOANS, 15 CAND_LOAN_REPAY, 16 OTHER_LOAN_REPAY, 17 DEBTS_OWED_BY, 18 TTL_INDIV_CONTRIB, 19 CAND_OFFICE_ST, 20 CAND_OFFICE_DISTRICT, 21 SPEC_ELECTION, 22 PRIM_ELECTION, 23 RUN_ELECTION, 24 GEN_ELECTION, 25 GEN_ELECTION_PRECENT, 26 OTHER_POL_CMTE_CONTRIB, 27 POL_PTY_CONTRIB, 28 CVG_END_DT (MM/DD/YYYY), 29 INDIV_REFUNDS, 30 CMTE_REFUNDS. The bulk-data page links one file per two-year cycle at https://www.fec.gov/files/bulk-downloads/<cycle>/weball<yy>.zip; weball26.zip holds one member, weball26.txt. Only CAND_ID, CAND_ICI, COH_COP, CAND_OFFICE_ST, CAND_OFFICE_DISTRICT and CVG_END_DT are kept. No key is needed. robots.txt of www.fec.gov allows both pages and the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
+  notes: 'The url is the bulk file pattern the readers download (checked 2026-12-04); the description page is https://www.fec.gov/campaign-finance-data/all-candidates-file-description/. Verified on 2026-11-29 against the description page: pipe-delimited, no header, line feed line ends, 30 columns in this order: 1 CAND_ID, 2 CAND_NAME, 3 CAND_ICI, 4 PTY_CD, 5 CAND_PTY_AFFILIATION, 6 TTL_RECEIPTS, 7 TRANS_FROM_AUTH, 8 TTL_DISB, 9 TRANS_TO_AUTH, 10 COH_BOP, 11 COH_COP, 12 CAND_CONTRIB, 13 CAND_LOANS, 14 OTHER_LOANS, 15 CAND_LOAN_REPAY, 16 OTHER_LOAN_REPAY, 17 DEBTS_OWED_BY, 18 TTL_INDIV_CONTRIB, 19 CAND_OFFICE_ST, 20 CAND_OFFICE_DISTRICT, 21 SPEC_ELECTION, 22 PRIM_ELECTION, 23 RUN_ELECTION, 24 GEN_ELECTION, 25 GEN_ELECTION_PRECENT, 26 OTHER_POL_CMTE_CONTRIB, 27 POL_PTY_CONTRIB, 28 CVG_END_DT (MM/DD/YYYY), 29 INDIV_REFUNDS, 30 CMTE_REFUNDS. The bulk-data page links one file per two-year cycle at https://www.fec.gov/files/bulk-downloads/<cycle>/weball<yy>.zip; weball26.zip holds one member, weball26.txt. Only CAND_ID, CAND_ICI, COH_COP, CAND_OFFICE_ST, CAND_OFFICE_DISTRICT and CVG_END_DT are kept. No key is needed. robots.txt of www.fec.gov allows both pages and the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
+  cadence: daily
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 11 * * *' }
 
 - id: fec-oth
   kind: dataset
@@ -345,7 +450,6 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 against the description page and oth26.zip: pipe-delimited, no header, line feed line ends, 21 fields in the order below; the zip holds one member, itoth.txt, of 1,905,624,759 bytes, read line by line and never whole. Only CMTE_ID, AMNDT_IND, RPT_TP, TRANSACTION_TP, ENTITY_TP, OTHER_ID, TRANSACTION_DT (MMDDYYYY), TRANSACTION_AMT (whole dollars), MEMO_CD, FILE_NUM and SUB_ID are kept. robots.txt of www.fec.gov allows the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - CMTE_ID
@@ -369,6 +473,8 @@
     - MEMO_CD
     - MEMO_TEXT
     - SUB_ID
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-pas2
   kind: dataset
@@ -383,7 +489,6 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 against the description page and pas226.zip: pipe-delimited, no header, line feed line ends, 22 fields in the order below; the zip holds one member, itpas2.txt. Only CMTE_ID, AMNDT_IND, RPT_TP, TRANSACTION_TP, ENTITY_TP, OTHER_ID, CAND_ID, TRANSACTION_DT, TRANSACTION_AMT, MEMO_CD, FILE_NUM and SUB_ID are kept. robots.txt of www.fec.gov allows the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - CMTE_ID
@@ -408,6 +513,8 @@
     - MEMO_CD
     - MEMO_TEXT
     - SUB_ID
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-committee-summary
   kind: dataset
@@ -422,7 +529,6 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 against committee_summary_2026.csv: comma-separated, every value quoted, one unquoted header line of the 92 columns below, line feed line ends. The header differs from the description page in three names (OTHER_FED_OP_EXP, EXP_PRIOR_YRS_SUBJECT_LIM, TTL_COMMUNICATION_COST). The header has CMTE_TP and CMTE_DSGN. Only CMTE_ID, CMTE_TP, CMTE_DSGN, FED_CAND_CMTE_CONTB (dollars with up to two decimals) and CVG_END_DT (YYYYMMDD) are kept. The readers of the funding pipeline also use TTL_RECEIPTS (total receipts), INDV_CONTB (individual contributions), OTH_CMTE_CONTB (contributions from other political committees), PTY_CMTE_CONTB (contributions from party committees) and TTL_DISB (total disbursements), with FED_CAND_CMTE_CONTB the line 23 total and CVG_END_DT the coverage end. robots.txt of www.fec.gov allows the file; it redirects to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - Link_Image
@@ -517,6 +623,8 @@
     - COH_BOY
     - COH_COY
     - ORG_TP
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-raw
   kind: dataset
@@ -531,10 +639,11 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: "Posted filings only; the report viewer pages are never fetched. Fields are separated by ASCII 28. robots.txt of docquery.fec.gov, read on 2026-11-30, asks every agent for a crawl delay of 10 seconds and disallows three report viewer paths and no posted file. Filings name individual contributors: they are kept only under raw/fec-filings/ while they are parsed. When docquery.fec.gov refuses a posted file, the FEC's daily e-filing zip https://www.fec.gov/files/bulk-downloads/electronic/<YYYYMMDD>.zip of the filing date and of the next day is streamed and only the entry <file number>.fec is read."
-  cadence: per_filing
   fetch_class: adapter
   fields:
     - 'F3X, SB23, SA11AI, SA16, SE, SA3L, F1: field positions from data/funding/fec-mapping/mapping.json, versions 8.1 to 8.5'
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-rss
   kind: dataset
@@ -549,7 +658,6 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30: RSS 2.0, 1,907 items over the last seven days. Each item description carries its metadata between two runs of nine asterisks as CommitteeId | FilingId | FormType | CoverageFrom (MM/DD/YYYY) | CoverageThrough | ReportType. The help page documents a custom feed by committee id, but it is a form post to https://efilingapps.fec.gov/rss/display with a page token and no documented URL, so the ALL feed is read once per run and filtered by committee id in memory. robots.txt of efilingapps.fec.gov answered 404 (no rules).'
-  cadence: per_run
   fetch_class: api
   fields:
     - title
@@ -558,6 +666,8 @@
     - pubDate
     - guid
     - dc:date
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-api
   kind: dataset
@@ -572,7 +682,6 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Read only with FEC_API_KEY set, sent in the X-Api-Key header and never in a URL; DEMO_KEY is refused. The terms of service and the acceptable use policy (https://github.com/fecgov/FEC/blob/master/ACCEPTABLE-USE-POLICY.md) were read on 2026-11-30. robots.txt of api.open.fec.gov, read on 2026-11-30, disallows /v1/* for every agent, so the fetcher refuses the filings request while it says so and the lookup is skipped. A 429 stops OpenFEC for the run.'
-  cadence: per_run
   fetch_class: api
   fields:
     - file_number
@@ -582,6 +691,8 @@
     - coverage_end_date
     - amendment_indicator
     - receipt_date
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-cm
   kind: dataset
@@ -596,7 +707,6 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/committee-master-file-description/ and cm26.zip: pipe-delimited, no header, line feed line ends, 15 fields in the order below; the zip holds one member, cm.txt. The file has no date field. Only CMTE_ID, CMTE_NM, CMTE_DSGN, CMTE_TP, CMTE_FILING_FREQ, ORG_TP, CONNECTED_ORG_NM and CAND_ID are kept; the treasurer and address fields are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - CMTE_ID
@@ -614,6 +724,8 @@
     - ORG_TP
     - CONNECTED_ORG_NM
     - CAND_ID
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-cn
   kind: dataset
@@ -628,7 +740,6 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/candidate-master-file-description/ and cn26.zip: pipe-delimited, no header, line feed line ends, 15 fields in the order below; the zip holds one member, cn.txt. The file has no date field. CAND_NAME is read for link matching only and never written to a bundle; the address fields are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - CAND_ID
@@ -646,6 +757,8 @@
     - CAND_CITY
     - CAND_ST
     - CAND_ZIP
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-ccl
   kind: dataset
@@ -660,7 +773,6 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/candidate-committee-linkage-file-description/ and ccl26.zip: pipe-delimited, no header, line feed line ends, 7 fields in the order below; the zip holds one member, ccl.txt. The file has no date field. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - CAND_ID
@@ -670,6 +782,8 @@
     - CMTE_TP
     - CMTE_DSGN
     - LINKAGE_ID
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-webk
   kind: dataset
@@ -684,7 +798,6 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/pac-and-party-summary-file-description/ and webk26.zip: pipe-delimited, no header, line feed line ends, 27 fields in the order below; the zip holds one member, webk26.txt. CVG_END_DT is MM/DD/YYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - CMTE_ID
@@ -714,6 +827,8 @@
     - PTY_COORD_EXP
     - NONFED_SHARE_EXP
     - CVG_END_DT
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-candidate-summary
   kind: dataset
@@ -728,7 +843,6 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   notes: 'Verified on 2026-12-04 against candidate_summary_2026.csv: comma-separated with quoted values, one header line of the 50 columns below. Coverage_End_Date and Coverage_Start_Date are MM/DD/YYYY. The readers use Total_Receipt (total receipts), Other_Committee_Contribution (contributions from other political committees), Party_Committee_Contribution (contributions from party committees), Individual_Itemized_Contribution, Individual_Unitemized_Contribution and Coverage_End_Date. The header has no OTHER_POL_CMTE_CONTRIB, POL_PTY_CONTRIB or CMTE_REFUNDS (those are the all-candidates file names); its refund columns are Individual_Refund, Party_Committee_Refund, Other_Committee_Refund and Total_Contribution_Refund. The candidate address columns are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - Link_Image
@@ -781,6 +895,8 @@
     - Cash_On_Hand_BOP
     - Debt_Owe_To_Committee
     - Coverage_Start_Date
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-ie
   kind: dataset
@@ -795,7 +911,6 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   notes: 'Verified on 2026-12-04 against independent_expenditure_2026.csv: comma-separated with quoted values, one header line of the 23 columns below. The eleven columns read, cand_id, spe_id, sup_opp, exp_amo, exp_date, dissem_dt, file_num, amndt_ind, tran_id, image_num and prev_file_num, are all present. The file has an election field, ele_type, and fec_election_yr. exp_date, receipt_dat and dissem_dt are DD-MON-YY. The payee and purpose columns are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - cand_id
@@ -821,6 +936,8 @@
     - fec_election_yr
     - prev_file_num
     - dissem_dt
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-comm-costs
   kind: dataset
@@ -834,8 +951,7 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-12-04
   ci_status: unknown
-  notes: 'Verified on 2026-12-04 against CommunicationCosts_2026.csv: comma-separated with quoted values, one header line of the 25 columns below. The readers use SUPPORT_OPPOSE_IND (support or oppose), TRANSACTION_AMT (amount), FILE_NUM (file number) and TRAN_ID (transaction id); the file has no election column. TRANSACTION_DT is MMDDYYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: weekly
+  notes: 'Verified on 2026-12-04 against CommunicationCosts_2026.csv: comma-separated with quoted values, one header line of the 25 columns below. The readers use SUPPORT_OPPOSE_IND (support or oppose), TRANSACTION_AMT (amount), FILE_NUM (file number) and TRAN_ID (transaction id); the file has no election column. TRANSACTION_DT is YYYYMMDD (as read in CommunicationCosts_2026.csv on 2026-12-04). robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
   fetch_class: dataset
   fields:
     - CMTE_ID
@@ -863,6 +979,8 @@
     - CAND_STATE_DESCRIPTION
     - CAND_PTY_AFFILIATION_DESCRIPTION
     - PURPOSE
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-ec
   kind: dataset
@@ -877,7 +995,6 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   notes: 'Verified on 2026-12-04 against ElectioneeringComm_2026.csv: comma-separated with quoted values, one header line of the 19 columns below. The readers use CALCULATED_CANDIDATE_SHARE. The file has no election column and no file number column (SB_IMAGE_NUM is the image number of the disbursement). DISBURSEMENT_DATE, COMMUNICATION_DATE and PUBLIC_DISBURSEMENT_DATE are DD-MON-YY. The payee columns are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - CANDIDATE_ID
@@ -899,6 +1016,8 @@
     - REPORTED_DISBURSEMENT_AMOUNT
     - NUMBER_OF_CANDIDATES
     - CALCULATED_CANDIDATE_SHARE
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-leadership
   kind: dataset
@@ -913,7 +1032,6 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   notes: 'Path found on 2026-12-04 on the bulk-data page https://www.fec.gov/data/browse-data/?tab=bulk-data (https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership2026.csv) and verified against that file: comma-separated with quoted values, one header line of the 8 columns below. Coverage_End_Date is DD-MON-YY. Only Committee_Id is kept; the sponsor name is not read. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - Committee_Id
@@ -924,6 +1042,8 @@
     - Coverage_End_Date
     - Total_Disbursement
     - Total_Receipt
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-lobbyist
   kind: dataset
@@ -938,7 +1058,6 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   notes: 'Path found on 2026-12-04 on the bulk-data page https://www.fec.gov/data/browse-data/?tab=bulk-data and verified against the file: comma-separated with quoted values, one header line of the 5 columns below, one file for every cycle. Date_Filed is DD-MON-YY. Only Committee_Id and Is_Lobbyist are kept. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: weekly
   fetch_class: dataset
   fields:
     - Link_Image
@@ -946,6 +1065,8 @@
     - Committee_Id
     - Date_Filed
     - Is_Lobbyist
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-indiv
   kind: dataset
@@ -960,7 +1081,6 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   notes: 'Streamed, never stored: every name, address, employer, occupation and memo text of a row is read only in memory and dropped. Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/contributions-individuals-file-description/ and indiv26.zip (2,697,230,560 bytes): pipe-delimited, no header, line feed line ends, 21 fields in the order below; the zip holds one member, itcont.txt, read from the front of the stream. TRANSACTION_DT is MMDDYYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
-  cadence: quarterly
   fetch_class: dataset
   fields:
     - CMTE_ID
@@ -984,12 +1104,14 @@
     - MEMO_CD
     - MEMO_TEXT
     - SUB_ID
+  cadence: monthly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '41 12 2 1,4,7,10 *' }
 
 - id: fec-status
   kind: dataset
   name: FEC status page
   publisher: Federal Election Commission
-  url: https://fecgov.statuspage.io/api/v2/summary.json
+  url: https://fecgov.statuspage.io/history.rss
   terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
   terms_read_on: 2026-12-04
   basis: "The FEC's public status page of its downloads, data refresh and API; it holds no contributor information."
@@ -997,10 +1119,11 @@
   attribution: null
   robots_checked_on: 2026-12-04
   ci_status: unknown
-  notes: "Read only as the FEC's own status of its downloads and API; no row of it is shown. robots.txt of fecgov.statuspage.io, read on 2026-12-04, is User-agent: * Disallow: /api/ Disallow: /embed/, so the fetcher refuses this URL (robots) and no field list could be verified."
-  cadence: per_run
+  notes: "Read only as the FEC's own status of its downloads and API; no row of it is shown. The incident feed is read: an unresolved incident naming the bulk files or the API stops the run, and a feed that cannot be read is logged as unknown and the run proceeds. robots.txt of fecgov.statuspage.io, read on 2026-12-04, is User-agent: * Disallow: /api/ Disallow: /embed/, which allows /history.rss; the summary under /api/ is never fetched. No field list is verified for the feed."
   fetch_class: api
   credit: false
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: voteview-rollcalls
   kind: dataset
@@ -1015,7 +1138,6 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, date, session, clerk_rollnumber, yea_count, nay_count, bill_number, vote_result, vote_desc and vote_question are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
-  cadence: per_run
   fetch_class: dataset
   fields:
     - congress
@@ -1038,6 +1160,9 @@
     - vote_question
     - dtl_desc
   credit: false
+  cadence: daily
+  schedule:
+    none: 'Read by the records pipeline, whose workflow is not yet in place.'
 
 - id: voteview-votes
   kind: dataset
@@ -1052,7 +1177,6 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, icpsr and cast_code are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
-  cadence: per_run
   fetch_class: dataset
   fields:
     - congress
@@ -1062,6 +1186,9 @@
     - cast_code
     - prob
   credit: false
+  cadence: daily
+  schedule:
+    none: 'Read by the records pipeline, whose workflow is not yet in place.'
 
 - id: voteview-members
   kind: dataset
@@ -1076,7 +1203,6 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, icpsr and bioguide_id are read; no name or party column is read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
-  cadence: per_run
   fetch_class: dataset
   fields:
     - congress
@@ -1102,6 +1228,9 @@
     - nokken_poole_dim1
     - nokken_poole_dim2
   credit: false
+  cadence: daily
+  schedule:
+    none: 'Read by the records pipeline, whose workflow is not yet in place.'
 
 - id: govinfo-billstatus
   kind: dataset
@@ -1116,7 +1245,6 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: "Verified on 2026-11-30 against nine files of the 118th and 119th Congresses (schema version 3.0.0): one zip per Congress and measure type holds BILLSTATUS-<congress><type><number>.xml, and each file is also served alone under the same folder with the same bytes. The fields are the element paths read; sponsors and cosponsors are not read. A recorded vote takes its action's date, because the vote's own date is a UTC instant. The enrolled bill's text version carries an empty date. The policies page states 17 U.S.C. 105 and asks that customary credit be given to the agency. robots.txt of www.govinfo.gov disallows only site paths such as /search/ and /app/search/; /bulkdata/ is allowed."
-  cadence: per_run
   fetch_class: dataset
   fields:
     - billStatus/bill/congress
@@ -1139,6 +1267,9 @@
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
   credit: false
+  cadence: daily
+  schedule:
+    none: 'Read by the records pipeline, whose workflow is not yet in place.'
 
 - id: govinfo-bills
   kind: dataset
@@ -1153,10 +1284,12 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: "Verified on 2026-11-30 against three bill texts of the 119th Congress: one XML file per text version, in the folder of the session of the version's date. The text read is the element text of the whole document but its metadata block, with a line break before each structural element. robots.txt of www.govinfo.gov allows /bulkdata/."
-  cadence: per_run
   fetch_class: dataset
   fields: ['BILLS XML: legis-body, resolution-body']
   credit: false
+  cadence: daily
+  schedule:
+    none: 'Read by the records pipeline, whose workflow is not yet in place.'
 
 - id: openstates-dump
   kind: dataset
@@ -1171,7 +1304,6 @@
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: Read by HTTP Range requests for the byte ranges its table of contents gives; never stored whole.
-  cadence: monthly
   fetch_class: dataset
   fields:
     - 'opencivicdata_jurisdiction: id, name'
@@ -1184,6 +1316,9 @@
     - 'opencivicdata_votecount: id, option, value, vote_event_id'
     - 'opencivicdata_searchablebill: id, bill_id, raw_text'
   credit: false
+  cadence: daily
+  schedule:
+    none: 'Read by the records pipeline, whose workflow is not yet in place.'
 
 - id: vest
   kind: dataset
@@ -1199,6 +1334,9 @@
   ci_status: unknown
   notes: DOI 10.7910/DVN/K7760H, version 49.0, released 2026-10-03, with no guestbook. One zipped shapefile per state named <state>_2020.zip (51 files, with .shp, .shx, .dbf, .prj and .cpg members), plus ky_2020_vtd_estimates.zip, nj_2020_vtd_estimates.zip and documentation.txt, which are not read. The access API redirects each download to dvn-cloud-iqss.s3.amazonaws.com, which has no robots.txt. The presidential votes are the one field starting G20PRED (Democratic) and the one starting G20PRER (Republican); in the District of Columbia file they are G20PREDBID and G20PRERTRU. No other field is read.
   hosts: [doi.org, dataverse.harvard.edu]
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: lean, cron: '23 6 20 10 *' }
 
 - id: medsl-county-president
   kind: dataset
@@ -1214,6 +1352,10 @@
   ci_status: unknown
   notes: DOI 10.7910/DVN/VOQCHQ, version 20.0, released 2026-02-25. The dataset asks for a guestbook answer before a file is downloaded, so its file is seeded by hand. The county returns are countypres_2000-2024.csv (file id 13573089, ingested and served as countypres_2000-2024.tab; the original is read). Its variables, read from the file's DDI metadata on 2026-11-29 because the codebook is behind the guestbook, are state, county_name, year, state_po, county_fips, office, candidate, party, candidatevotes, totalvotes, version and mode; year, state_po, county_fips, office, party, candidatevotes and mode are read. sources-president.csv and the codebook are not read.
   hosts: [doi.org, dataverse.harvard.edu]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: lean, cron: '23 6 20 10 *' }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: tx-tec
   kind: dataset
@@ -1243,6 +1385,9 @@
         checked_on: 2026-12-04,
       }
   notes: 'The page https://www.ethics.state.tx.us/search/cf/ now redirects to the home page of www.ethics.texas.gov; the "Downloadable Database" page there says the zip holds .csv files of public information for reports filed with the Commission, "updated nightly containing data up to the previous day", and links "Downloadable Database ZIP File" to the URL above. Robots, prd.tecprd.ethicsefile.com (200): User-agent * reads Disallow /public/cf/, /public/lobby/ and /public/form1295/, so the pipeline does not request the zip: it was not downloaded on 2026-12-04 and its size, files and columns are not known yet; the zip waits for a person''s browser download, stored with datasets seed. The page''s "CSV Record Layout Definition of Database Records" and "Explanation of Codes used in Database Records" links point at a misspelled host (www.ethics.taxas.gov); the same paths on www.ethics.texas.gov answered 404 and on www.ethics.state.tx.us redirect to the home page, so the layout was not read either. Robots, www.ethics.texas.gov (200): User-agent * with Disallow /wp-admin/ only; www.ethics.state.tx.us has no robots.txt (404). No stable per-filer page of the Commission is known: the source page of a filer''s balance and registration is the campaign finance search page, https://www.ethics.texas.gov/data-reports/campaign-finance/search/.'
+  cadence: hourly_in_filing_window
+  fetch_class: dataset
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: nc-enrs
   kind: dataset
@@ -1268,6 +1413,9 @@
         checked_on: 2026-12-04,
       }
   notes: "Robots, s3.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge page), so every path is allowed (RFC 9309, 4xx). The listing (one request on 2026-12-04, not truncated) holds 87 date folders ENRS/<YYYY_MM_DD>/ from ENRS/1990_11_06/ to ENRS/2026_11_03/, the first from 2010 being ENRS/2010_05_04/, plus the folders ENRS/Request/, ENRS/recount/ and ENRS/sample_audit/. A date folder is listed with ?prefix=ENRS/<YYYY_MM_DD>/; the newest, ENRS/2026_11_03/, holds results_pct_20261103.zip beside absentee, polling place, provisional and history files. Each date's precinct zip (date folders saved on 2026-12-04) holds results_pct_<YYYYMMDD>.txt, whose header has these layouts: 2010 to 2013 (quoted, comma-delimited), 2014 to 2016, November 2016, 2018 to 2023 with and without a trailing tab, 2024 and March 2026 with it, and 2025 to November 2026 without it."
+  cadence: daily
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
 
 - id: wa-results
   kind: dataset
@@ -1306,10 +1454,11 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: false, last_modified: true, checked_on: 2026-12-04 }
-  cadence: daily
   fetch_class: adapter
   fields: [County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName]
   notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName."
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
 
 - id: la-results
   kind: dataset
@@ -1348,6 +1497,9 @@
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
   notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia"). Each sheet opens with the rows "Louisiana Secretary of State", "Election Results" and "Election Date: <date>" (the workbook of 2026-06-27, saved on 2026-12-04).'
+  cadence: daily
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
 
 - id: va-results
   kind: dataset
@@ -1373,7 +1525,6 @@
   validators: { etag: true, last_modified: false, checked_on: 2026-12-04 }
   hosts: [historical.elections.virginia.gov, va2.elstats.civera.com]
   list_format: csv_file
-  cadence: daily
   fetch_class: adapter
   fields:
     - contest_id
@@ -1403,6 +1554,8 @@
     - candidate_party_name
     - votes
   notes: 'Linked from https://www.elections.virginia.gov/resultsreports/election-results/ as "1924 to Current". Robots, historical.elections.virginia.gov (200): a group naming GPTBot, ClaudeBot and other AI crawlers disallows /; the User-agent * group has an empty Disallow, so every path is allowed for the product token. On 2026-12-04 the database was a rendered application whose home page offers a search box and links only to /about; the older route forms (/elections/search/year_from:2025/year_to:2025/office_id:5 and /elections/view/168046/) answered 404, and no election page or per-election download link was reached without typing a search, so the search page, an election page, its download link, the list format and the headers are not known yet. The same results page links bulk CSV files on apps.elections.virginia.gov (SBE_CSV/ELECTIONS/ELECTIONRESULTS/), whose robots.txt and directory answered an Access Denied page with a reference number (403) to the pipeline, so that host was not requested again. Later on 2026-12-04 the search''s download was read: https://va2.elstats.civera.com/api/download_search.csv?search=<the search as JSON>, a CSV with the 26 columns of fields (saved for the 2025-11-04 election), requested through the fetch layer; its host is in hosts, so it is a results host.'
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
 
 # --- photo sources ---
 
@@ -1419,6 +1572,8 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: unitedstates.github.io has no robots.txt (404). No attribution is required; the project is credited as a courtesy.
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: congress-gov-api
   kind: photo_source
@@ -1433,6 +1588,8 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: robots.txt of api.congress.gov answered 403 (no rules). The API needs a key.
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: wikipedia
   kind: photo_source
@@ -1447,6 +1604,8 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: robots.txt of en.wikipedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read under the crawl policy's exception for documented public APIs.
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: wikimedia-commons
   kind: photo_source
@@ -1461,6 +1620,8 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: robots.txt of commons.wikimedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read under the crawl policy's exception for documented public APIs.
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 # --- adapters: the candidate lists the snapshot archiver reads ---
 
@@ -1477,6 +1638,8 @@
   robots_checked_on: 2026-12-02
   ci_status: unknown
   notes: 'Adapter class single_file. List page https://www.ncsbe.gov/results-data/candidate-lists links one Candidate_Listing_<year>.csv per year, served by s3.amazonaws.com under /dl.ncsbe.gov/Elections/<year>/Candidate%20Filing/. Robots, www.ncsbe.gov: /robots.txt answers 200; its one group is User-agent: *, and no Allow or Disallow line matches /results-data/candidate-lists, so the page is allowed. Robots, s3.amazonaws.com: /robots.txt answers 403 (an AccessDenied error, not a challenge page), so every path is allowed (RFC 9309, 4xx). Terms, from the State of North Carolina''s page linked from the ncsbe.gov footer: "Unless otherwise noted on an individual document, the State of North Carolina grants permission to copy and distribute non-image files, documents, and information for non-commercial use, provided they are copied and distributed without alteration and appropriately cite to the source."'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: wa-sos
   kind: adapter
@@ -1491,6 +1654,8 @@
   robots_checked_on: 2026-12-02
   ci_status: unknown
   notes: 'Adapter class form_driven: one Export to CSV per election id of the page''s election list, CandidateList.aspx?e=<election id>. Robots, voter.votewa.gov: /robots.txt answers 404, so every path is allowed (RFC 9309, 4xx), CandidateList.aspx included; the host''s root redirects to a sign-in portal, and CandidateList.aspx is a public page. Terms, from the Secretary of State''s web sites privacy policy: "This is a public domain web site. It is governed by the Public Disclosure Act (RCW 42.56.040-130) which makes this information, and any information you submit to this site, freely available for public inspection and copying." and "Of course, it would be appropriate to give credit to the Office of the Secretary of State as the source of this information."'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: la-sos
   kind: adapter
@@ -1546,6 +1711,8 @@
       }
   validators: { etag: false, last_modified: false, checked_on: 2026-12-04 }
   notes: 'Adapter class form_driven, read from the statewide view''s own export. Robots, voterportal.sos.la.gov (200): one User-agent * group with Disallow /ElectionResults/ElectionResults/Data*, /candidateinquiryhttps*, /SampleBallothttps*, /CandidateInquiry/Parish/, /CandidateInquiry/Statewide/ and /Parish/Print*; no line matches /candidateinquiry. The statewide tab ("Statewide/Multi-Parish", the default) lists, per Election Date (select id ElectionId, labels MM/DD/YYYY), the offices of statewide and multi-parish races as checkboxes with "Select All | Reset" and a "View Candidates for Selected Race(s)" button. The page script (Scripts/candidateInquiry.js) posts the checked office ids to /CandidateInquiry/StatewideCandidate/CandidateList for the view, and the "Export to CSV" button (id exportCSV) posts them through a form to /CandidateInquiry/StatewideCandidate/Export, which answers a CSV download (for 12/12/2026, CandidateInquiryStatewide_12_12_2026.csv). Neither path matches a disallowed prefix, with letter case ignored too, because both continue "Statewide" with "Candidate" and not "/". Read 2026-12-04: the export header is Election, OfficeTitle, OfficeTitleDescription, NumberToBeElected, BallotFirstName, BallotLastName, BallotSuffix, Address, City, State, Zip, Address Mismatch, Phone, Email Address, Party, Race, Gender, Filed Date, Outcome; the address, phone, email, race and gender columns are never read. 12/12/2026 had 13 offices and 26 candidates; 02/06/2027, 04/17/2027 and 10/09/2027 had offices and no candidates yet. A race within one parish is only on the "Races in a Parish" tab, which the adapter does not read. No snapshot entry: no recipe kind checks offices, so the adapter''s own fetch makes the copies.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: va-elections
   kind: adapter
@@ -1594,6 +1761,8 @@
       }
   validators: { etag: false, last_modified: true, checked_on: 2026-12-04 }
   notes: 'Adapter class single_file: the HTML list pages only, never the spreadsheet links. Robots, www.elections.virginia.gov (200): one User-agent * group with Disallow /GREBHandbook/, /FOIA/, /beta-home/, /registration/voting-systems/, *.json, *.csv, *.xls, *.xlsx and /cfr-footer/; no line matches the index or the list pages, and the lines "Disallow: *.csv", "Disallow: *.xls", "Disallow: *.xlsx" and "Disallow: *.json" refuse every spreadsheet or data link. The index lists, as linked on 2026-12-04: "2026 November All Offices Candidate List" (/casting-a-ballot/candidate-list/november-3-2026-gen-elect-all-offices/), "2026 November Federal Offices Candidate List" (.../november-3-2026-gen-elect-federal-offices/), "2026 November Local Offices Candidate List" (.../november-3-2026-gen-elect-local-offices/), "2026 November Virginia House of Delegates, District 20 Special Election" (an .xlsx file, disallowed) and "2026 November Proposed Constitutional Amendments and Local Referendums" (not a candidate list); the page titles are the part labels, for example "November 3, 2026 - All Offices". The all-offices page holds one table without th cells: its first row is the header, 19 cells, Locality, Office Ballot Order, Party Ballot Order, Office Title, District, Number of Seats, Office Term, Special Office Unexpired Term End Date, Candidate Party, Candidate Name, Incumbent, Campaign Email, Campaign Website, Campaign Phone, Campaign Address Line 1, Campaign Address Line 2, Campaign City, Campaign State, Campaign Zip (2,010 rows in the copy archived on 2026-11-26). Personal-data columns: Campaign Email, Campaign Phone and the five Campaign Address and City, State, Zip columns. Validators: the index answered Last-Modified and no ETag; the archived all-offices page answered Last-Modified (Tue, 10 Nov 2026 14:49:13 GMT) and no ETag. The snapshot archives the all-offices page; the recipe moves to the next election''s page when it is published.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: tx-sos
   kind: adapter
@@ -1616,6 +1785,9 @@
         checked_on: 2026-12-04,
       }
   notes: 'Adapter class fragmented: state and district offices. The Secretary of State''s candidates page, https://www.sos.texas.gov/elections/candidates/index.shtml, answered 404 on 2026-12-04 (the Secretary of State''s site was redesigned; its old disclaimer page is now /policies/disclaimer); the application''s address is the one recorded on 2026-11-26 and the one the Tarrant County elections office links as "Candidate Listing Information (from the SOS Website)". Robots, goelect.txelections.civixapps.com (200): the User-agent * group reads "Content-Signal: search=yes,ai-train=no,use=reference" and "Allow: /"; the groups that disallow everything name other crawlers. On 2026-12-04, as on 2026-11-26, the application answered the pipeline''s fetcher with a Cloudflare challenge (status 403), so no further request went to the host: the election selector''s options, the table or export columns, the personal-data columns, the paging, whether precinct chairs appear, the export control and the list format are not known yet, and list_format and export_control are left out. The snapshot entries tx-sos and tx-2027-05-01 keep blocked: true and their export-text marker until the list is seen in a browser.'
+  cadence: hourly_in_filing_window
+  schedule:
+    by_hand: 'The host refuses automated requests, so the list is copied only by pnpm pipeline fetch --hosts blocked on the owner machine (OI-local-fetches).'
 
 - id: tx-2027-05-01
   kind: adapter
@@ -1631,6 +1803,9 @@
   ci_status: unknown
   state: TX
   notes: 'The same application as tx-sos, archived during the filing window only. Its export text is not recorded for the same reason as tx-sos: on 2026-11-26 and again on 2026-12-04 the application answered with a Cloudflare challenge (status 403).'
+  cadence: hourly_in_filing_window
+  schedule:
+    by_hand: 'The host refuses automated requests, so the list is copied only by pnpm pipeline fetch --hosts blocked on the owner machine (OI-local-fetches).'
 
 - id: tx-harris
   kind: adapter
@@ -1807,6 +1982,8 @@
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
   notes: "The file of fec-weball, read for its House and Senate candidates (status committee_registered). Pipe-delimited, no header, 30 fields as fields lists them; one member per zip (weball26.zip holds weball26.txt). It holds no address, phone or email. Robots, www.fec.gov (200): the User-agent * group disallows only search and data query paths, none matching /files/bulk-downloads/. On 2026-12-04 a HEAD request for weball26.zip redirected to the FEC bucket (cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, no robots.txt) and answered 200 with ETag and Last-Modified (Thu, 03 Dec 2026 06:39:14 GMT). No FEC API request is made. The FEC's party codes are read from https://www.fec.gov/campaign-finance-data/party-code-descriptions/ (read on 2026-12-04). On 2026-12-04 weball28.zip, the file of the 2027-2028 cycle the adapter reads after the 2026 general, answered 404, so the source ends none (fetch_failed) until the FEC publishes it."
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: pa-dos
   kind: adapter
@@ -1821,6 +1998,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'An ASP.NET search page: an election is chosen from a select, then a Basic or Advanced Search is run; no export control seen. Covers the general, municipal, presidential and special elections the select lists, offices not stated. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200, the search page itself; www.pavoterservices.pa.gov/robots.txt 404.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot recipe fits this search page and no filing adapter reads it yet.'
 
 - id: ky-sos
   kind: adapter
@@ -1835,6 +2015,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "An ASP.NET search page with an Excel spreadsheet of All Candidates export a visitor presses without choosing anything. Covers county, city, school board and conservation district offices filed with county clerks, by the page's office list. Updated as filings are received, with a significant lag, as the page says. Columns not seen. Personal-data columns: none seen. Class (b). Seen 2026-11-29: 200; robots.txt 404."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: ga-sos
   kind: adapter
@@ -1849,6 +2031,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Host challenged the check on 2026-11-29. Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined. Seen 2026-11-29: robots.txt answered a challenge page (403), so neither the list nor the terms were read.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'The host challenged automated requests; no snapshot entry or filing adapter reads this list yet.'
 
 - id: oh-sos
   kind: adapter
@@ -1863,6 +2048,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Host challenged the check on 2026-11-29. Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for offices voted for within a county. No terms published (2026-11-29): the terms page could not be read. Seen 2026-11-29: robots.txt a challenge page (403) to one automated request; the candidates page a 403 to another.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'The host challenged automated requests; no snapshot entry or filing adapter reads this list yet.'
 
 - id: wi-elections
   kind: adapter
@@ -1877,6 +2065,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Host challenged the check on 2026-11-29. Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for local offices. Seen 2026-11-29: robots.txt 200; the candidates page a Cloudflare challenge page (403) to one automated request, and the FAQ page a 403 to another; terms not read.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'The host challenged automated requests; no snapshot entry or filing adapter reads this list yet.'
 
 # --- crawl hosts ---
 
@@ -1893,6 +2084,8 @@
   robots_checked_on: null
   ci_status: unknown
   notes: Each unit's own site is checked against its robots.txt at each request.
+  cadence: daily
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
 
 - id: arcgis-catalog
   kind: crawl_host
@@ -1907,6 +2100,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: robots.txt of www.arcgis.com has an empty group for every user agent. Esri's terms page renders its text with scripts and was not read.
+  cadence: yearly
+  schedule:
+    by_hand: 'Searched by hand for the ward boundary layers of data/boundary_sources.yaml; no command reads it.'
 
 - id: socrata-catalog
   kind: crawl_host
@@ -1921,6 +2117,9 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: api.us.socrata.com has no robots.txt (404). No terms page was found (www.tylertech.com/terms-of-use answered 404).
+  cadence: yearly
+  schedule:
+    by_hand: 'Searched by hand for the ward boundary layers of data/boundary_sources.yaml; no command reads it.'
 
 - id: national-archives
   kind: crawl_host
@@ -1935,6 +2134,8 @@
   robots_checked_on: 2026-11-26
   ci_status: unknown
   notes: The quotes of the House and Senate terms come from the transcripts of the Constitution and of amendments 11 to 27 under /founding-docs/. robots.txt of www.archives.gov allows /founding-docs/ and asks for a crawl delay of 10 seconds.
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
 
 - id: nc-leg
   kind: crawl_host
@@ -1949,6 +2150,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves the General Statutes and session laws (city charters among them) that the North Carolina template and rules module cite. robots.txt allowed every page fetched.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: nc-sbe-files
   kind: crawl_host
@@ -1963,6 +2166,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: "The State Board of Elections' file host: candidate guides and election calendars used for the North Carolina fixtures. The terms page is the State of North Carolina's, linked from the Board's pages."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: nc-oshr
   kind: crawl_host
@@ -1977,6 +2182,9 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: "Serves the state holiday schedule read beside G.S. 103-4. The terms page is the State of North Carolina's, linked from the site footer."
+  cadence: daily
+  schedule:
+    by_hand: 'The state holiday schedule is read when the North Carolina rules module is written; no command fetches it.'
 
 - id: nc-durham-county
   kind: crawl_host
@@ -1991,6 +2199,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves Durham County at a Glance, which the North Carolina template cites for the Board of Commissioners.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: nc-raleigh-files
   kind: crawl_host
@@ -2005,6 +2215,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: "The file storage of the City of Raleigh's website, which serves the charter and ordinance documents the North Carolina template cites for Raleigh's council. No terms page found on 2026-11-28: the city's site raleighnc.gov answered the home page request with a challenge (403), so its terms were not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: wa-leg
   kind: crawl_host
@@ -2020,6 +2232,8 @@
   ci_status: unknown
   notes: 'Serves the Revised Code of Washington (app.leg.wa.gov, a named robots.txt exception, D-877) and the state constitution (leg.wa.gov) that the Washington template and rules module cite.'
   hosts: [app.leg.wa.gov, leg.wa.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: wa-sos-site
   kind: crawl_host
@@ -2034,6 +2248,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves the elections calendar and the annual elections reports used for the Washington fixtures.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: wa-spokane
   kind: crawl_host
@@ -2048,6 +2264,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: "Serves the city charter the Washington template cites for Spokane's council."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: wa-tacoma
   kind: crawl_host
@@ -2062,6 +2280,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: "Serves the City Council page the Washington template cites for Tacoma's council."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: wa-thurston-county
   kind: crawl_host
@@ -2076,6 +2296,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves the Board of County Commissioners page the Washington template cites.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: tx-legis
   kind: crawl_host
@@ -2090,6 +2312,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: "Serves the Election Code, Local Government Code and Constitution sections the Texas template and rules module cite. No terms page found on 2026-11-28: the host's home page answered 404."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: tx-sos-site
   kind: crawl_host
@@ -2104,6 +2328,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves the important election dates and the candidate guides used for the Texas fixtures.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: us-code
   kind: crawl_host
@@ -2118,6 +2344,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves 5 U.S.C. 6103 (federal holidays), cited by the Texas rules module. No terms page found on 2026-11-28 (the home page redirects to the browse page, which links none).'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
 
 - id: tx-dallas
   kind: crawl_host
@@ -2132,6 +2360,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: "Serves the city charter the Texas template cites for Dallas's council. No terms page found on 2026-11-28 (the home page links none)."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: tx-austin
   kind: crawl_host
@@ -2147,6 +2377,8 @@
   ci_status: unknown
   notes: "Serves the city charter (services.austintexas.gov) and the city clerk's election page (www.austintexas.gov) that the Texas template cites for Austin's council."
   hosts: [www.austintexas.gov, services.austintexas.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: tx-el-paso
   kind: crawl_host
@@ -2161,6 +2393,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: "Serves the city charter the Texas template cites for El Paso's council. No terms page read on 2026-11-28: the home page answered with a challenge (403)."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: la-legis
   kind: crawl_host
@@ -2175,6 +2409,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves the Revised Statutes and Constitution the Louisiana template and rules module cite (each from its LawPrint.aspx page). robots.txt answers 404 (no restriction, RFC 9309). No terms page found on 2026-11-28 (the home page links none).'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: la-ethics
   kind: crawl_host
@@ -2189,6 +2425,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves the campaign finance reporting schedules that state the election dates used for the Louisiana fixtures. No terms page found on 2026-11-28 (the home page links only an ADA policy).'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: la-brla
   kind: crawl_host
@@ -2203,6 +2441,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves the Plan of Government the Louisiana template cites for the Metropolitan Council.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: la-calcasieu-clerk
   kind: crawl_host
@@ -2219,6 +2459,8 @@
   notes: "Serves the qualifying calendars used for the Louisiana fixtures; its PDF links redirect to the site builder's file host, read as the clerk's own publication (D-888). That file host's robots.txt answers 403 (no restriction, RFC 9309; D-893). No terms page found on 2026-11-28 (the home page links none)."
   hosts:
     [www.calcasieuclerk.gov, calcasieuclerk.gov, 0fed7ada-ffd6-448a-9d77-f7f552b92923.filesusr.com]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: va-dlas
   kind: crawl_host
@@ -2233,6 +2475,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves the Code of Virginia sections the Virginia template and rules module cite. The privacy statement is the only policy page the site links.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: va-senate
   kind: crawl_host
@@ -2247,6 +2491,40 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves the Virginia Government in Brief the Virginia template cites. No terms page found on 2026-11-28 (the home page redirects to the senator list).'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: va-law-lis
+  kind: crawl_host
+  name: 'Code of Virginia and Constitution of Virginia (Legislative Information System)'
+  publisher: 'Virginia Division of Legislative Automated Systems'
+  url: https://law.lis.virginia.gov/
+  terms_url: null
+  terms_read_on: 2026-12-04
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Virginia Division of Legislative Automated Systems'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the Code of Virginia and Constitution of Virginia sections the Virginia template and rules module cite. Robots, 2026-12-04: /robots.txt answers 200; its User-agent: * group has only a Crawl-delay of 10, and its only Disallow is for GPTBot, so every path is allowed. Terms, 2026-12-04: no terms page; the home page links only the Legislative Information System privacy policy (https://lis.virginia.gov/privacy, a page that needs JavaScript and shows no text without it).'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: va-budget-lis
+  kind: crawl_host
+  name: 'Virginia State Budget (Legislative Information System)'
+  publisher: 'Virginia Division of Legislative Automated Systems'
+  url: https://budget.lis.virginia.gov/
+  terms_url: null
+  terms_read_on: 2026-12-04
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Virginia Division of Legislative Automated Systems'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the Appropriation Act chapters (the chapter PDF under /get/budget/) the Virginia rules module cites for constitutional officers'' salaries. Robots, 2026-12-04: /robots.txt answers 200 with the site''s HTML home page, which holds no rules, so every path is allowed. Terms, 2026-12-04: no terms page; the footer reads "© Copyright Commonwealth of Virginia, 2026. All rights reserved." and links only the Legislative Information System privacy policy (https://lis.virginia.gov/privacy, a page that needs JavaScript and shows no text without it). The item pages (/item/...) wrap their text in a form that the text extractor removes, so the chapter PDF is the page cited.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: va-scb
   kind: crawl_host
@@ -2261,6 +2539,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: "Serves the Compensation Board's questions page, which quotes Constitution of Virginia Art. VII, § 4 on the elected constitutional officers; the Virginia template cites it."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: census-www
   kind: crawl_host
@@ -2275,6 +2555,8 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: "Serves the 2022 Individual State Descriptions (D-321), which the Virginia template cites for special districts' elected fact."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: nc-charlotte-council-districts
   kind: crawl_host
@@ -2289,6 +2571,8 @@
   robots_checked_on: 2026-11-28
   ci_status: unknown
   notes: "The ward layer of Charlotte's council districts, read as GeoJSON by the base load. No terms page found on 2026-11-28 beyond the layer's own licence text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: wa-spokane-council-districts
   kind: crawl_host
@@ -2303,6 +2587,8 @@
   robots_checked_on: 2026-11-28
   ci_status: unknown
   notes: "The ward layer of Spokane's council districts, read as GeoJSON by the base load. No terms page found on 2026-11-28 beyond the layer's own licence text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: wa-tacoma-council-districts
   kind: crawl_host
@@ -2317,6 +2603,8 @@
   robots_checked_on: 2026-11-28
   ci_status: unknown
   notes: "The ward layer of Tacoma's council districts, read as GeoJSON by the base load. No terms page found on 2026-11-28 beyond the layer's own licence text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: tx-dallas-council-districts
   kind: crawl_host
@@ -2331,6 +2619,8 @@
   robots_checked_on: 2026-11-28
   ci_status: unknown
   notes: "The ward layer of Dallas's council districts, read as GeoJSON by the base load. No terms page found on 2026-11-28 beyond the layer's own licence text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: tx-austin-council-districts
   kind: crawl_host
@@ -2345,6 +2635,8 @@
   robots_checked_on: 2026-11-28
   ci_status: unknown
   notes: "The ward layer of Austin's council districts, read as GeoJSON by the base load. No terms page found on 2026-11-28 beyond the layer's own licence text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: la-baton-rouge-council-districts
   kind: crawl_host
@@ -2359,6 +2651,8 @@
   robots_checked_on: 2026-11-28
   ci_status: unknown
   notes: "The ward layer of Baton Rouge's council districts, read as GeoJSON by the base load. No terms page found on 2026-11-28 beyond the layer's own licence text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: va-virginia-beach-council-districts
   kind: crawl_host
@@ -2373,6 +2667,8 @@
   robots_checked_on: 2026-11-28
   ci_status: unknown
   notes: "The ward layer of Virginia Beach's council districts, read as GeoJSON by the base load. No terms page found on 2026-11-28 beyond the layer's own licence text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: va-richmond-council-districts
   kind: crawl_host
@@ -2387,6 +2683,8 @@
   robots_checked_on: 2026-11-28
   ci_status: unknown
   notes: "The ward layer of Richmond's council districts, read as GeoJSON by the base load. No terms page found on 2026-11-28 beyond the layer's own licence text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: ak-elections
   kind: crawl_host
@@ -2401,6 +2699,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'HTML page per election, one table per contest, linked from the candidates page with the election in the query. Covers Governor / Lieutenant Governor, United States Senator, United States Representative, State Senate and House districts, and Supreme, Superior and District Court retention. Updated as they are received and processed. Columns: Candidate Name on Ballot, Campaign Address, Contact, Election Pamphlet Information. Personal-data columns: Campaign Address, Contact. Class (a), and (c) for local offices. Seen 2026-11-29: the candidates page and the list page answered with their content.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: al-sos-democratic
   kind: crawl_host
@@ -2415,6 +2715,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'PDF of scanned pages, one file per party per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State, not readable from the scanned pages. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election information page answered with its content.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 - id: al-sos-republican
   kind: crawl_host
   name: 'State Certification of Republican Party Candidates'
@@ -2428,6 +2730,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'PDF of scanned pages (14 landscape pages), one file per party per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State, not readable from the scanned pages. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the file answered as a PDF with no text layer.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 - id: al-sos-independent
   kind: crawl_host
   name: 'State Certification of Independent Candidate'
@@ -2441,6 +2745,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'PDF, one file per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election information page answered with its content.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: ar-sos
   kind: crawl_host
@@ -2455,6 +2761,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "Search page whose rows are filled in by scripts, with a search form by candidate name, position or office and party, and no whole-list export. Covers the 2026 Preferential Primary and Nonpartisan Judicial General Election as its heading says. Cadence not stated. Columns: Candidate Name, Position/Office, Party Affiliation, Filing Date. Personal-data columns: an address field in each candidate's details. Class (b), and (c) for local offices. Seen 2026-11-29: the page answered with its template and no rows without scripts."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: az-sos
   kind: crawl_host
@@ -2469,6 +2778,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined; (c) for local offices, whose candidates file with the county elections officer, the city or town clerk or the county school superintendent (A.R.S. 16-311). Seen 2026-11-29: azsos.gov and apps.arizona.vote answered robots.txt with a challenge page (403), so neither the list nor the terms were read.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ca-sos
   kind: crawl_host
@@ -2483,6 +2795,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'PDF per statewide election, linked from the election page, with ballot designations. Covers Constitutional offices, Board of Equalization seats, Supreme and Appellate Court judicial offices, U.S. House, State Senate and State Assembly districts. Cadence not stated; one certified list per election. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election page answered 200; robots.txt of elections.cdn.sos.ca.gov answered 403 with an AccessDenied XML body and no challenge marker.'
+  cadence: hourly_in_filing_window
+  schedule:
+    by_hand: 'The host refuses automated requests, so the list is copied only by pnpm pipeline fetch --hosts blocked on the owner machine (OI-local-fetches).'
 
 - id: co-sos
   kind: crawl_host
@@ -2497,6 +2812,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'HTML table with an XLSX version linked as Excel version (XLSX). Covers U.S. Senate, U.S. House, Governor, Lt. Governor, Secretary of State, State Treasurer, Attorney General, State Board of Education, CU Board of Regents, State Senate, State House, RTD Board of Directors, Supreme Court, Court of Appeals, District Court and County Court. Updated as certified to the counties, with a last-updated line on the page. Columns: Candidate name, Office, District, Party, Write in?. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, with a last-updated line of September 15, 2026.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 - id: co-sos-primary
   kind: crawl_host
   name: 'Official Primary Election Candidate List'
@@ -2510,6 +2828,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'HTML table with an XLSX version linked as Excel version (XLSX). Covers the state ballot content certified to the counties for the primary election. Updated as certified to the counties, with a last-updated line on the page. Columns: Candidate name, Office, District, Party, Write in?. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, with a last-updated line of June 29, 2026.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ct-sos
   kind: crawl_host
@@ -2524,6 +2845,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'No statewide candidate list on portal.ct.gov on 2026-11-29; the newest list posted is for the November 4, 2014 election, and candidates for municipal office file with the town clerk (C.G.S. 9-462, as the List of Candidates page cites it).'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: dc-boe-general
   kind: crawl_host
@@ -2538,6 +2862,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'PDF per election, linked from the elections page of the year; this file is the November 3, 2026 general election list in ballot order. Covers the offices on the general election ballot other than the Advisory Neighborhood Commissions. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a). Seen 2026-11-29: the elections page answered with its content; robots.txt answered 404.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 - id: dc-boe-anc
   kind: crawl_host
   name: 'Advisory Neighborhood Commission (ANC) Candidates in Ballot Order'
@@ -2551,6 +2877,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'PDF per election, linked from the elections page of the year; this file is the November 3, 2026 general election list of Advisory Neighborhood Commission candidates in ballot order. Covers Advisory Neighborhood Commissioners. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a). Seen 2026-11-29: the elections page answered with its content; robots.txt answered 404.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: de-elections-general
   kind: crawl_host
@@ -2565,6 +2893,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'HTML table per general election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index. Covers U.S. Senator, Representative in Congress, Attorney General, Auditor of Accounts, State Treasurer, State Senate and State Representative districts and elected county offices. Updated periodically; filings received on a day may not be reported until the next business day. Columns: Office, County, Party, Candidate, Status, Filed. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, last updated 2026-10-30.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 - id: de-elections-primary
   kind: crawl_host
   name: 'Filed Candidates by Office, Primary Election'
@@ -2578,6 +2908,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'HTML table per primary election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index; candidates move here from the general election list once a primary is created. Covers the offices with a primary that year. Updated periodically. Columns: Office, County, Party, Candidate, Status, Filed. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, last updated 2026-09-16.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 - id: de-elections-school-board
   kind: crawl_host
   name: 'Filed School Board Candidates'
@@ -2591,6 +2923,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'HTML table per school board election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index. Covers school board seats by county and school district. Cadence not stated; the page shows an updated-on line. Columns: Nominating District, Term, Candidate, Status, Date Filed. Personal-data columns: none seen. Class (a). Seen 2026-11-29: 200, the 2027 page with headers and no rows, updated on 11/24/2026.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: fl-elections
   kind: crawl_host
@@ -2605,6 +2939,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Tab-delimited file from the Download Candidate List control of the Candidate Tracking System, for the election selected on the form (2026 Election by default on 2026-11-29). Covers federal, state, and multicounty offices. Updated regularly as candidates update their information. Columns: AcctNum, VoterID, ElectionID, OfficeCode, OfficeDesc, Juris1num, Juris2num, StatusCode, StatusDesc, PartyCode, PartyName, NameLast, NameFirst, NameMiddle, SuppressAddress, Addr1, Addr2, City, State, Zip, County Code, Phone, TrsNameLast, TrsNameFirst, TrsNameMiddle, Email. Personal-data columns: VoterID, Addr1, Addr2, City, State, Zip, Phone, Email. Class (b), and (c) for local offices. Seen 2026-11-29: the download page answered 200; robots.txt answered 404.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: hi-elections
   kind: crawl_host
@@ -2619,6 +2955,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'HTML grid of a WebForms page, 28 pages of rows reached by postback paging, with no export control; an election select offers the 2026, 2024 and 2022 reports. Covers the candidates who filed nomination papers; offices beyond U.S. Representative not seen. Updated with changes to candidate status and contact information. Columns: Contests, Party, Ballot Name, Legal Name, Mailing Address, Phone, Email, Website, Issued, Filed, Status. Personal-data columns: Mailing Address, Phone, Email. Class (b). Seen 2026-11-29: 200, last updated November 14, 2026; robots.txt answered 404.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ia-sos
   kind: crawl_host
@@ -2633,6 +2972,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'PDF files, one per election with revisions, under sos.iowa.gov/sites/default/files/, titled Candidate List Database - All Elections. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200, Allow: / for user agents it does not name; the election pages answered a challenge page (403) to an automated request.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: id-sos
   kind: crawl_host
@@ -2647,6 +2989,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'A rendered search with filters, list and grid views and an Export control; it loads with no candidates shown. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200; robots.txt answers 200 with the application page, no rules.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: in-sos
   kind: crawl_host
@@ -2661,6 +3006,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'XLSX files, one per election, linked from the candidate information page under names that change with each revision. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt has no Disallow line.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ks-sos
   kind: crawl_host
@@ -2675,6 +3023,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'An HTML table per election, shown after choosing an election in a select and pressing Submit; no export control. Covers national and state offices, as the page says. Updated automatically as each candidate files valid petition forms, as the page says. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ky-sos-statewide
   kind: crawl_host
@@ -2689,6 +3040,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "An ASP.NET search page for the current election with an Excel spreadsheet of All Candidates export a visitor presses without choosing anything. Covers the offices filed with the Secretary of State; on 2026-11-29 Commonwealth's Attorney and Governor/Lt. Governor for the 2027 primary election. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b). Seen 2026-11-29: 200; robots.txt 404."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: ma-sos
   kind: crawl_host
@@ -2703,6 +3056,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'An HTML page per election, with candidate entries under office headings and no table. Covers federal, state and county offices, by its headings. Cadence not stated. Columns not seen; each entry shows name, street address, city or town, and party or designation. Personal-data columns: street address. Class (a), and (c) for local offices. Seen 2026-11-29: the list page and robots.txt 200; the terms page answered an Incapsula block page to an automated request.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: md-sbe-statewide
   kind: crawl_host
@@ -2717,6 +3073,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'An HTML page per election with a Download (CSV) file of the whole statewide part, and one CSV per office. Covers Governor / Lt. Governor, Comptroller, Attorney General, Representative in Congress, State Senator and House of Delegates. Cadence not stated; the page shows a Last updated time. Columns not seen; the page labels Jurisdiction, Status, Filed, Committee Name, Address, Phone, Email, Website, Social. Personal-data columns: Address, Phone, Email. Class (a). Seen 2026-11-29: 200.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 - id: md-sbe-local
   kind: crawl_host
   name: 2026 Gubernatorial General Election Local Candidates List
@@ -2730,6 +3088,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'An HTML page per election with a Download (CSV) file of the whole local part. Covers the county offices of the 23 counties and Baltimore City and the municipal offices on the ballot. Cadence not stated; the page shows a Last updated time. Columns not seen; the page labels Jurisdiction, Status, Filed, Committee Name, Address, Phone, Email, Website, Social. Personal-data columns: Address, Phone, Email. Class (a), and (c) for municipal offices outside Baltimore City. Seen 2026-11-29: 200.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: me-sos
   kind: crawl_host
@@ -2744,6 +3104,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined; municipal candidates file with the municipal clerk. Seen 2026-11-29: robots.txt and the upcoming elections page answered 403 (a CloudFront block page) to an automated request.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: mi-sos
   kind: crawl_host
@@ -2758,6 +3121,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined; county candidates file with the county clerk. Seen 2026-11-29: robots.txt answered an Access Denied page (403) and the election results and data page 403 to an automated request.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: mn-sos-federal-state-county
   kind: crawl_host
@@ -2772,6 +3138,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "A semicolon-delimited text file downloaded from a postback link on the Candidate Filings page. Covers federal, state and county offices. Updated as candidates file during the filing period, and after petitions are reviewed, as the page says; withdrawn candidates are removed. Columns: Office ID; Candidate Name; Office ID; Office Title; County ID; Party Abbreviation; Residence Street Address; Residence City; Residence State; Residence Zip; Campaign Address; Campaign City; Campaign State; Campaign Zip; Campaign Phone; Campaign Website; Campaign Email; Running Mate Website; Running Mate Email; Running Mate Phone. Personal-data columns: Residence Street Address, Residence City, Residence Zip, Campaign Address, Campaign Phone, Campaign Email, Running Mate Email, Running Mate Phone. Class (b). Seen 2026-11-29: 200; robots.txt 404; the office's terms page answered a bot-manager redirect to an automated request."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 - id: mn-sos-local
   kind: crawl_host
   name: Candidate Filings - Local Offices (Municipal, School District, and Hospital District)
@@ -2785,6 +3154,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "A semicolon-delimited text file downloaded from a postback link on the Candidate Filings page. Covers municipal, school district and hospital district offices. Cadence not stated; withdrawn candidates are removed. Columns: Office Code; Candidate Name; Office ID; Office Title; County ID; MCD FIPS Code; School District Number; Party Abbreviation; Residence Street Address; Residence City; Residence State; Residence Zip; Campaign Address; Campaign City; Campaign State; Campaign Zip; Campaign Phone; Campaign Website; Campaign Email. Personal-data columns: Residence Street Address, Residence City, Residence Zip, Campaign Address, Campaign Phone, Campaign Email. Class (b). Seen 2026-11-29: 200; robots.txt 404; the office's terms page answered a bot-manager redirect to an automated request."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: mo-sos
   kind: crawl_host
@@ -2799,6 +3171,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'One HTML page per election with a table per office, linked as Cumulative List of Candidates from the Certified Candidate Filing page; withdrawn candidates are on a separate page. Covers statewide, congressional, state senate, state representative and circuit judge offices. Cadence not stated. Columns: Name, Mailing Address, Random Number, Date Filed. Personal-data columns: Mailing Address. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt has an empty Disallow line.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: ms-sos
   kind: crawl_host
@@ -2813,6 +3187,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'PDF files exported from a spreadsheet, one per date, linked from the list page. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (c) for local offices; (a) or (b) not seen. Seen 2026-11-29: robots.txt 200; the list page a 403 to one automated request and a Cloudflare challenge page to another; a dated list file 200.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: mt-sos
   kind: crawl_host
@@ -2827,6 +3204,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'A paged table per election with Export to CSV, Export to Excel and Export to PDF controls; the page notes that MCA 2-6-1017 prohibits use of the lists for unsolicited mass mailings, house calls, distributions and telephone calls. Covers individuals who have filed for office with the Secretary of State. Cadence not stated. Columns: Status, District Type, District, Race, Term Type, Term Length, Name, Mailing Address, Email/Web Address, Phone, Filing Date, Party Preference, Ballot Order. Personal-data columns: Mailing Address, Email/Web Address, Phone. Class (b), and (c) for local offices. Seen 2026-11-29: robots.txt 404; the list page 200.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: nd-sos
   kind: crawl_host
@@ -2841,6 +3221,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'An ASP.NET page per election (eid) with Jurisdiction, District, Contest and Candidate selects; the list shows after a choice posts the page back, and no control exports it. Covers the contests of the election, among them federal, statewide, legislative, judicial, county auditor, county commissioner and soil conservation district supervisor. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for city and school district offices. Seen 2026-11-29: robots.txt 404; the list page 200.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ne-sos
   kind: crawl_host
@@ -2855,6 +3238,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "An XLSX file, Statewide_Candidate_Filing_List.xlsx, in a per-year folder linked from the Information for Candidates page; the page notes that candidates' residential street addresses are no longer listed. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200; the candidate information page 200; the Nebraska Policies page linked in the site's footer forbids robots that copy the site's data without written permission."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: nh-sos
   kind: crawl_host
@@ -2869,6 +3255,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for town offices. Seen 2026-11-29: robots.txt an Access Denied page (403) to one automated request; the site's pages a 403 to another."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: nj-sos-primary-us-senate
   kind: crawl_host
@@ -2883,6 +3272,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "A PDF file per election, linked from the year's Election Year Information page. Covers U.S. Senate candidates of the primary election. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200; the Election Year Information page 200."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: nj-sos-primary-us-house
   kind: crawl_host
@@ -2897,6 +3288,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "A PDF file per election, linked from the year's Election Year Information page. Covers U.S. House of Representatives candidates of the primary election. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200; the Election Year Information page 200."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: nj-sos-general-us-senate
   kind: crawl_host
@@ -2911,6 +3304,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "A PDF file per election, linked from the year's Election Year Information page. Covers U.S. Senate candidates of the general election. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200; the Election Year Information page 200."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: nj-sos-general-us-house
   kind: crawl_host
@@ -2925,6 +3320,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "A PDF file per election, linked from the year's Election Year Information page; the file name may carry a date. Covers U.S. House of Representatives candidates of the general election. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200; the Election Year Information page 200."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: nm-sos
   kind: crawl_host
@@ -2939,6 +3336,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'An ASP.NET page of the current election with Filing County, Office and Party selects and an Export List control (Excel (xls) by default, PDF or Text File (csv)). Covers federal, statewide, legislative, judicial and Public Education Commissioner contests, with county filings under their filing county. Cadence not stated. Columns: Contest, District, Filing County, Name, First Name, Middle Name, Last Name, Party, Physical Address, Mailing Address, Email/Phone, Address, City, State, Zip, Phone, Email, Website, Filing Date/Time, Ballot Order, Status, DistrictType, Confidential Public Official. Personal-data columns: Physical Address, Mailing Address, Email/Phone, Address, City, State, Zip, Phone, Email. Class (b). Seen 2026-11-29: robots.txt 200; the list page 200.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: nv-sos
   kind: crawl_host
@@ -2953,6 +3352,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for county and township offices. Seen 2026-11-29: robots.txt an Incapsula block page to one automated request; the home page a 403 to another.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ny-sbe
   kind: crawl_host
@@ -2967,6 +3369,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for offices voted for within one county. Seen 2026-11-29: robots.txt of elections.ny.gov and of publicreporting.elections.ny.gov a challenge page (403) to one automated request; their pages a 403 to another.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ok-sbe
   kind: crawl_host
@@ -2981,6 +3386,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'A PDF file per year, the Candidate List Book of the year, linked from the Candidate Filing page under the federal, state, county and judicial candidate filing heading. Covers federal, state, county and judicial filings as the heading says. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for school district and municipal offices. Seen 2026-11-29: robots.txt 200; the Candidate Filing page 200; the candidate search application a 403 to an automated request.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: or-sos
   kind: crawl_host
@@ -2995,6 +3402,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'An HTML search form whose results come from a form post; no export control. Covers Attorney General, Commissioner of the Bureau of Labor and Industries, District Attorney, Governor, Judge of the Circuit Court, Judge of the Court of Appeals, Judge of the Oregon Tax Court, Judge of the Supreme Court, President, Secretary of State, State Representative, State Senator, State Treasurer, Superintendent of Public Instruction, US Representative, US Senator and Vice President. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ri-sos
   kind: crawl_host
@@ -3009,6 +3419,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Format not seen: a candidate search page on vote.sos.ri.gov. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen. Seen 2026-11-29: vote.sos.ri.gov/robots.txt 404; the candidate search page a 403 to one automated request and a Cloudflare challenge page (403) to another; the www.sos.ri.gov footer links no terms, and the vote.sos.ri.gov footer was not seen.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: sc-ec
   kind: crawl_host
@@ -3023,6 +3436,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'An HTML page where an election type, year and name are chosen before candidates show; no export control seen. Covers all candidates who have filed, by election; statewide primaries show only candidates appearing on primary ballots; candidates for some local elections may not be available. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200; vrems.scvotes.sc.gov/robots.txt 404.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: sd-sos
   kind: crawl_host
@@ -3037,6 +3453,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "An HTML grid, one page per election, paged by postback at up to 50 rows a page; no export control. Covers federal, statewide, legislative and county candidates of the election. Cadence not stated. Columns: Contest, Name, Party, Petition Filing Date, District/County, Ballot Order, WithdrawnDate, Mailing Address, OfficeSeqNum. Personal-data columns: Mailing Address. Class (b), and (c) for local offices. Seen 2026-11-29: 200; vip.sdsos.gov/robots.txt 404; the footer's Information Accuracy link redirects to a sign-in page."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: tn-sos
   kind: crawl_host
@@ -3051,6 +3470,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen. Seen 2026-11-29: sos.tn.gov/robots.txt and the candidate lists page answered 403 to automated requests (a CloudFront Request blocked page); terms not read.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ut-ltgov
   kind: crawl_host
@@ -3065,6 +3487,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "An XLSX file linked as Download Spreadsheet from an HTML page that also shows the list as tables. Covers Federal Offices, State Senate, State House, State School Board and State Judicial retention. Updated: As of 3/16/2026, this page will be updated once weekly. Columns: Candidate, Office, Party, Status (the page's tables; the spreadsheet's not seen). Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; vote.utah.gov/robots.txt 200 with an empty Disallow for all agents."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: vt-sos
   kind: crawl_host
@@ -3079,6 +3503,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: "An XLSX file per general election, linked from the candidates page. Covers U.S. Representative, Governor, Lieutenant Governor, Treasurer, Secretary of State, Auditor of Accounts, Attorney General, State Senate, State Representative, Probate Judge, Assistant Judges, State's Attorney, Sheriff, High Bailiff and Justices of the Peace. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; outside.vermont.gov/robots.txt 404."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 - id: vt-sos-primary-election
   kind: crawl_host
   name: 2026 Primary Election Candidate Listing/Financial Disclosure
@@ -3092,6 +3518,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'An XLSX file per statewide primary, linked from the candidates page. Covers the major party candidates of the primary for the offices the page lists for the year. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; outside.vermont.gov/robots.txt 404.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: wv-sos
   kind: crawl_host
@@ -3106,6 +3534,9 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'A single-page script application; its list and controls were not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for local offices. Seen 2026-11-29: robots.txt 404 and the HTML shell 200 to one automated client; a TLS certificate verification error to two others.'
+  cadence: hourly_in_filing_window
+  schedule:
+    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: wy-sos
   kind: crawl_host
@@ -3120,6 +3551,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'A CSV file per general election (the page calls it an Excel data file), with a PDF roster beside it, linked from the Elections page. Covers the general election candidates; offices not stated beside the link. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt 200, its Elections Docs lines disallow only WYCF file names.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 - id: wy-sos-primary-election
   kind: crawl_host
   name: Primary Election Candidates
@@ -3133,6 +3566,8 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   notes: 'A CSV file per primary election (the page calls it an Excel data file), with a PDF roster and a PDF Withdrawn Primary Election Candidates Roster beside it, linked from the Elections page. Covers the primary election candidates; offices not stated beside the link. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt 200, its Elections Docs lines disallow only WYCF file names.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 # --- never fetched ---
 

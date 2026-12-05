@@ -222,6 +222,8 @@ function resultYear(result: ResultView, t: TFunction): string {
       return t('office:results.yearGeneralRunoff', { year });
     case 'special':
       return t('office:results.yearSpecial', { year });
+    case 'retention':
+      return t('office:results.yearRetention', { year });
     default:
       return assertNever(result.kind);
   }

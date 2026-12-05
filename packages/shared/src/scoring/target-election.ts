@@ -30,7 +30,15 @@ const KIND_ORDER: Readonly<Record<ElectionKind, number>> = {
   special: 2,
   primary_runoff: 3,
   general_runoff: 4,
+  retention: 5,
 }; // L-target-election
+
+/** Kinds nobody files for: a runoff has no filing track, and a retention election asks only whether a sitting judge stays. */
+const NEVER_FILEABLE: ReadonlySet<ElectionKind> = new Set([
+  'primary_runoff',
+  'general_runoff',
+  'retention',
+]);
 
 function compareText(a: string, b: string): number {
   if (a === b) {
@@ -71,9 +79,9 @@ export function targetElection(
   now: Date,
 ): TargetElection {
   const today = localDateTimeIn(zone, now).date;
-  // A runoff is never fileable: no candidate files for one and it has no filing track.
+  // A runoff or a retention election is never fileable: no candidate files for one.
   const fileable = elections.filter((e) => {
-    if (e.kind === 'primary_runoff' || e.kind === 'general_runoff') {
+    if (NEVER_FILEABLE.has(e.kind)) {
       return false;
     }
     return e.filingDeadline !== null
@@ -82,7 +90,12 @@ export function targetElection(
   });
   const nextFileable = [...fileable].sort(compareFileable)[0] ?? null;
   const filingClosed = fileable.length === 0;
-  const pool = (filingClosed ? elections.filter((e) => e.electionDate >= today) : fileable)
+  // A retention election is never the target.
+  const pool = (
+    filingClosed
+      ? elections.filter((e) => e.kind !== 'retention' && e.electionDate >= today)
+      : fileable
+  )
     .slice()
     .sort(compareByDate);
   if (pool.length === 0) {

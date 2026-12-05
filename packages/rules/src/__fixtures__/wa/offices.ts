@@ -22,6 +22,15 @@ export const US_HOUSE = office('us-house', 'us-house', 'wa_state_general', 2);
 export const STATE_SENATE = office('state-senate', 'state-senate', 'wa_state_general', 4);
 export const STATE_HOUSE = office('state-house', 'state-house', 'wa_state_general', 2);
 export const SUPERIOR_COURT = office('superior-court-judge', 'trial-judge', 'wa_state_general', 4);
+/** A superior court on the RCW 2.08.060 cycle, keyed by its judicial district as the template keys it. */
+export const SUPERIOR_COURT_THURSTON = office(
+  'superior-court-thurston',
+  'trial-judge',
+  'wa_superior_court',
+  4,
+);
+/** A county's district court on the RCW 3.34.050 cycle. */
+export const DISTRICT_COURT = office('district-court-judge', 'trial-judge', 'wa_district_court', 4);
 export const COUNTY_COMMISSIONER = office(
   'county-commissioner',
   'county-commission',

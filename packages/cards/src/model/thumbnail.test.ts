@@ -64,6 +64,10 @@ const PROOF: Readonly<Record<'high' | 'low', FieldMeta>> = {
     confidence: 'high',
     checkedAt: '2026-11-09T15:00:00Z',
     ruleCitation: null,
+    asOf: '2026-11-09',
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
   },
   low: {
     sourceUrl: null,
@@ -71,6 +75,10 @@ const PROOF: Readonly<Record<'high' | 'low', FieldMeta>> = {
     confidence: 'low',
     checkedAt: '2026-11-09T15:00:00Z',
     ruleCitation: null,
+    asOf: '2026-11-09',
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
   },
 };
 

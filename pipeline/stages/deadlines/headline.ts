@@ -12,6 +12,7 @@ const KIND_ORDER: Readonly<Record<ElectionKind, number>> = Object.freeze({
   primary_runoff: 2,
   general_runoff: 3,
   special: 4,
+  retention: 5,
 });
 
 /** The order the first track of an election is taken in (P8-21). */

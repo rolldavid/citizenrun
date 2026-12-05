@@ -1,6 +1,7 @@
 import type { RulesFixture } from '../../types.ts';
 import {
   COUNTY_COMMISSIONER,
+  DISTRICT_COURT,
   PRECINCT_COMMITTEE_OFFICER,
   SHERIFF,
   STATE_HOUSE,
@@ -51,6 +52,13 @@ export const fixture: RulesFixture = {
       quote: ELECTION_DATES,
     },
     {
+      id: 'wa-2026-district-court-judge-contests',
+      office: DISTRICT_COURT,
+      year: 2026,
+      expect: [PRIMARY, GENERAL],
+      quote: ELECTION_DATES,
+    },
+    {
       id: 'wa-2026-precinct-committee-officer-contests',
       office: PRECINCT_COMMITTEE_OFFICER,
       year: 2026,
@@ -83,6 +91,13 @@ export const fixture: RulesFixture = {
     {
       id: 'wa-2026-superior-court-judge',
       office: SUPERIOR_COURT,
+      contest: GENERAL,
+      expect: WEEK,
+      quote: GENERAL_FILING,
+    },
+    {
+      id: 'wa-2026-district-court-judge',
+      office: DISTRICT_COURT,
       contest: GENERAL,
       expect: WEEK,
       quote: GENERAL_FILING,

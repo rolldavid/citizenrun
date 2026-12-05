@@ -158,6 +158,14 @@ const SOIL_WATER = office({
   schedule: 'nc_soil_water',
   trackSet: 'nc_soil_water',
 });
+const DISTRICT_COURT_21 = office({
+  templateKey: 'district-court-district-21',
+  officeTypeId: 'trial-judge',
+  jurisdictionKind: 'state',
+  partisan: true,
+  schedule: 'nc_trial_court',
+  trackSet: 'nc_partisan',
+});
 const COUNCIL = office({ schedule: 'nc_municipal', trackSet: 'nc_municipal' });
 const PARTISAN_COUNCIL = office({
   partisan: true,
@@ -185,6 +193,7 @@ const SCHEDULE_OFFICES: Readonly<
   nc_municipal_runoff: { office: RUNOFF_COUNCIL, trackSets: ['nc_municipal'] },
   nc_school: { office: SCHOOL, trackSets: ['nc_nonpartisan'] },
   nc_soil_water: { office: SOIL_WATER, trackSets: ['nc_soil_water'] },
+  nc_trial_court: { office: DISTRICT_COURT_21, trackSets: ['nc_partisan'] },
   nc_no_public_election: { office: PRECINCT_OFFICER, trackSets: [] },
 };
 
@@ -720,6 +729,82 @@ describe('NC county officers elected for four years', () => {
       expect(generalYears(STATE_REP, 2024, 2030)).toEqual([2024, 2026, 2028, 2030]);
       const commission = countyOfficer('county-commissioner', 'county-commission');
       expect(generalYears(commission, 2024, 2030)).toEqual([2024, 2026, 2028, 2030]);
+    });
+  });
+});
+
+describe('NC trial judges by template key (D-923)', () => {
+  const trialCourt = (templateKey: string): OfficeRef => ({ ...DISTRICT_COURT_21, templateKey });
+
+  it('District Court District 21 is elected every even year from 2020, as G.S. 7A-133(b5) gives', async () => {
+    await eachZone(() => {
+      expect(generalYears(DISTRICT_COURT_21, 2018, 2030)).toEqual([
+        2020, 2022, 2024, 2026, 2028, 2030,
+      ]);
+      expect(ncRules.contests({ office: DISTRICT_COURT_21, year: 2027 })).toEqual([]);
+      const contests = ncRules.contests({ office: DISTRICT_COURT_21, year: 2026 });
+      expect(contests.map((c) => [c.date, c.kind, c.party])).toEqual([
+        ...PARTIES.map((party) => ['2026-03-03', 'primary', party]),
+        ...PARTIES.map((party) => ['2026-05-12', 'primary_runoff', party]),
+        ['2026-11-03', 'general', null],
+      ]);
+    });
+  });
+
+  it('each District 21 general cites the subdivision of G.S. 7A-133(b5) that names its year', async () => {
+    await eachZone(() => {
+      const citationOf = (year: number): string | undefined =>
+        ncRules.contests({ office: DISTRICT_COURT_21, year }).find((c) => c.kind === 'general')
+          ?.dateCitation.citation;
+      expect(citationOf(2024)).toBe('N.C.G.S. § 7A-133(b5)(1)');
+      expect(citationOf(2026)).toBe('N.C.G.S. § 7A-133(b5)(2)');
+      const general = ncRules
+        .contests({ office: DISTRICT_COURT_21, year: 2028 })
+        .find((c) => c.kind === 'general');
+      expect(general?.dateCitation.sourceUrl).toMatch(/^https:\/\/www\.ncleg\.gov\//);
+      expect(general?.dateCitation.quote).toContain('Anson County');
+    });
+  });
+
+  it('a trial court with no cited year has no contest', async () => {
+    await eachZone(() => {
+      for (const templateKey of [
+        'superior-court-district-1',
+        'superior-court-district-21',
+        'district-court-district-16',
+        'district-court-district-26',
+      ]) {
+        for (let year = 2018; year <= 2034; year++) {
+          expect(
+            ncRules.contests({ office: trialCourt(templateKey), year }),
+            `${templateKey} ${String(year)}`,
+          ).toEqual([]);
+        }
+      }
+    });
+  });
+
+  it('a District 21 seat files in the December window and petitions as a district judge', async () => {
+    await eachZone(() => {
+      const contests = ncRules.contests({ office: DISTRICT_COURT_21, year: 2026 });
+      const primary = contests.find((c) => c.kind === 'primary');
+      const general = contests.find((c) => c.kind === 'general');
+      expect(primary).toBeDefined();
+      expect(general).toBeDefined();
+      if (primary === undefined || general === undefined) return;
+      const party = only(ncRules.filingTracks({ office: DISTRICT_COURT_21, contest: primary }));
+      expect([party.track, party.opensOn?.value, party.closesOn.value]).toEqual([
+        'party_primary',
+        '2025-12-01',
+        '2025-12-19',
+      ]);
+      const independent = only(
+        ncRules.filingTracks({ office: DISTRICT_COURT_21, contest: general }),
+      );
+      expect(independent.track).toBe('independent');
+      expect(
+        ncRules.certificationDate({ office: DISTRICT_COURT_21, contest: general })?.value,
+      ).toBe('2026-11-24');
     });
   });
 });

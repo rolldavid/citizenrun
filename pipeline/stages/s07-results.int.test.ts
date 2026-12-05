@@ -5,7 +5,12 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { BDistrictSchema, BGeometrySchema, BResultSchema } from '@citizenrun/shared';
+import {
+  BDistrictSchema,
+  BElectionSchema,
+  BGeometrySchema,
+  BResultSchema,
+} from '@citizenrun/shared';
 import type { BResult } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ZodType } from 'zod';
@@ -24,6 +29,7 @@ import type { RunContext, StageId, StageModule } from '../lib/runner.ts';
 import { withScratchDb } from '../lib/scratch-db.ts';
 import { multiPolygonToWkb, toHex } from '../lib/wkb.ts';
 import { scriptedFetcher } from '../sources/dataset.fixtures.ts';
+import { zzTemplateOutput } from '../__fixtures__/s04/zz-template-output.ts';
 import type { Answer } from '../sources/dataset.fixtures.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { getTestBucket, resetStorage, testRunId, testScratchUrl } from '../testing/setup.ts';
@@ -444,6 +450,64 @@ describe('s07-results', () => {
       reason: 'office_string',
       rows: 2,
     });
+  });
+
+  it('a contest on the date of its office retention election is a retention result under the template rule', async () => {
+    const { bucket } = await getTestBucket('data');
+    // Fixture rows: a yes and no question counted to the class 1 office on the date of a retention
+    // election stage 2 wrote for it; 590 of 1,000 is below the fixture template's three-fifths.
+    const withRetention = `${csv.trimEnd()}
+2018,GEN,FALSE,ZZ,US SENATE,STATEWIDE,YES,,FALSE,590,1,2018-08-07,SENATE,TOTAL,99001,99001,P1
+2018,GEN,FALSE,ZZ,US SENATE,STATEWIDE,NO,,FALSE,410,1,2018-08-07,SENATE,TOTAL,99001,99001,P1
+`;
+    const ctx = context(bucket, withRetention, true);
+    await seed(ctx);
+    const retentionKey = 'zz-us-senator-class-1|2018-08-07|retention|';
+    await writeStage(ctx, 's02-known', {
+      office_refs: [
+        {
+          ...ref('zz-us-senator-class-1', 'us-senate', 'tiger:state:99'),
+          template_key: 'associate-judge-east',
+        },
+        ref('zz-us-senator-class-2', 'us-senate', 'tiger:state:99'),
+        ref('zz-us-representative-district-1', 'us-house', 'tiger:cd:9901'),
+      ],
+      elections: [
+        BElectionSchema.parse({
+          source_key: retentionKey,
+          office_key: 'zz-us-senator-class-1',
+          election_date: '2018-08-07',
+          kind: 'retention',
+          party: null,
+          turnout_class: 'standalone_local',
+          deadline_conflict: null,
+          field_meta: {},
+        }),
+      ],
+    });
+    await writeStage(ctx, 's03-templates', { template: [await zzTemplateOutput()] });
+    const { exitCode, summaries } = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(summaries.map((s) => [s.errorClass, s.failedChecks])).toEqual([[null, []]]);
+    expect(exitCode).toBe(0);
+    const results = await rows(bucket, 'results', BResultSchema);
+    expect(results.find((row) => row.source_key === retentionKey)).toMatchObject({
+      office_key: 'zz-us-senator-class-1',
+      election_key: retentionKey,
+      election_date: '2018-08-07',
+      kind: 'retention',
+      total_votes: 1000,
+      yes_votes: 590,
+      no_votes: 410,
+      retained: false,
+      winner_votes: null,
+      margin_votes: null,
+      contested: null,
+      candidates: null,
+    });
+    // The office's other contests keep the kind their MEDSL stage gives.
+    expect(
+      results.find((row) => row.source_key === 'zz-us-senator-class-1|2018-11-06|general|'),
+    ).toMatchObject({ kind: 'general', retained: null });
   });
 
   it('with no year read the state keeps its previous output', async () => {

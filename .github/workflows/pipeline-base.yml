@@ -3,7 +3,7 @@ name: pipeline-base
 on:
   schedule:
     - cron: '23 6 20 10 *' # yearly base load, 20 October (D-310)
-    - cron: '41 5 * * 1' # weekly: known, people, housekeeping
+    - cron: '41 5 * * *' # daily: known, people (D-945); housekeeping on Mondays
     - cron: '13 4 1 * *' # monthly: coops
   workflow_dispatch:
     inputs:
@@ -140,7 +140,7 @@ jobs:
       - run: pnpm run pipeline lean --state "${{ matrix.state }}"
 
   known:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 5 * * 1' || (github.event_name == 'workflow_dispatch' && inputs.command == 'known'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 5 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'known'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
@@ -159,7 +159,7 @@ jobs:
 
   people:
     needs: known
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 5 * * 1' || (github.event_name == 'workflow_dispatch' && inputs.command == 'people')) }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 5 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'people')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 300
@@ -179,7 +179,7 @@ jobs:
       - run: pnpm run pipeline people --state US
 
   housekeeping:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 5 * * 1' || (github.event_name == 'workflow_dispatch' && inputs.command == 'housekeeping'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 5 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'housekeeping'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60
@@ -194,7 +194,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline housekeeping
+      # The schedule fires daily for the holder jobs; housekeeping keeps its Monday (UTC weekday 1).
+      - id: day
+        run: echo "weekday=$(date -u +%u)" >> "$GITHUB_OUTPUT"
+      - if: ${{ github.event_name == 'workflow_dispatch' || steps.day.outputs.weekday == '1' }}
+        run: pnpm run pipeline housekeeping
 
   coops:
     if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '13 4 1 * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'coops'))

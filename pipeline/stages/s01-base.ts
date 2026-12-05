@@ -60,6 +60,7 @@ import {
   SCHOOL_FINANCE_EDITION,
   SCHOOL_FINANCE_FILE,
   ensureSchoolFinanceFile,
+  readSchoolBudgets,
   readSchoolFinance,
 } from '../sources/school-finance.ts';
 import {
@@ -856,8 +857,9 @@ export async function runState(
     if (key === undefined) return null;
     return geometry.rows.get(key)?.label_point ?? null;
   };
-  const budgetOf = (pid6: string) => {
-    const found = budgetFields(budgets, pid6);
+  const schoolBudgets = await readSchoolBudgets(ctx);
+  const budgetOf = (pid6: string, kind: UnitKind) => {
+    const found = budgetFields(budgets, schoolBudgets, { pid6, kind });
     return found.budget_cents === null || found.budget_year === null || found.meta === null
       ? null
       : { cents: found.budget_cents, year: found.budget_year, meta: found.meta };
@@ -883,7 +885,7 @@ export async function runState(
         parentKey,
         website: websites.get(pid6) ?? null,
         register,
-        budget: budgetOf(pid6),
+        budget: budgetOf(pid6, unit.kind),
         label: labelOf(exactByPid6.get(pid6)),
         checkedAt,
       }),

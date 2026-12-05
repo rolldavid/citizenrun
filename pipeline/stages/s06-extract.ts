@@ -7,6 +7,8 @@ import { readPageIndex } from '../crawlers/page-index.ts';
 import { OFFICE_COLUMN } from '../extract/canonical.ts';
 import { readFindings } from '../extract/findings-file.ts';
 import type { Finding, FindingsFile } from '../extract/findings-file.ts';
+import { readLocalFindings } from '../extract/local-findings-file.ts';
+import type { LocalFindingsFile } from '../extract/local-findings-file.ts';
 import {
   HolderRowSchema,
   NoticeRowSchema,
@@ -32,6 +34,8 @@ export type ExtractInput = {
   readonly findingsA: ReadonlyMap<string, FindingsFile>;
   /** By unit_sha256. */
   readonly findingsB: ReadonlyMap<string, FindingsFile>;
+  /** By unit_sha256: the local model's files, which stand in for pass B (D-287). */
+  readonly findingsL: ReadonlyMap<string, LocalFindingsFile>;
 };
 
 export type ExtractOutputs = {
@@ -75,20 +79,26 @@ function later(a: string, b: string | null): string {
   return b !== null && b > a ? b : a;
 }
 
-/** Pass B's canonical values per `<ref key>|<field>`. */
+/**
+ * The second passes' canonical values per `<ref key>|<field>`: pass B's and the local model's
+ * together, so any second value that differs from pass A's drops it (PIPE-second-pass).
+ */
 function secondValues(
-  b: FindingsFile | undefined,
+  seconds: readonly (FindingsFile | LocalFindingsFile | undefined)[],
 ): ReadonlyMap<string, ReadonlySet<string>> | null {
-  if (b?.status !== 'ok') {
-    return null;
-  }
-  const refKey = new Map(b.refs.map((ref) => [ref.ref, ref.key]));
-  const values = new Map<string, Set<string>>();
-  for (const finding of b.findings) {
-    const key = `${refKey.get(finding.ref) ?? ''}|${finding.field}`;
-    const set = values.get(key) ?? new Set<string>();
-    set.add(canonicalJson(finding.value));
-    values.set(key, set);
+  let values: Map<string, Set<string>> | null = null;
+  for (const second of seconds) {
+    if (second?.status !== 'ok') {
+      continue;
+    }
+    values ??= new Map<string, Set<string>>();
+    const refKey = new Map(second.refs.map((ref) => [ref.ref, ref.key]));
+    for (const finding of second.findings) {
+      const key = `${refKey.get(finding.ref) ?? ''}|${finding.field}`;
+      const set = values.get(key) ?? new Set<string>();
+      set.add(canonicalJson(finding.value));
+      values.set(key, set);
+    }
   }
   return values;
 }
@@ -96,15 +106,17 @@ function secondValues(
 /**
  * The kept values of one unit's pass A file by ref id: a field with two values on the page is
  * dropped, except `holder_name`, whose names are each kept; an act-on field is compared with
- * pass B (PIPE-second-pass's table).
+ * pass B and the local model (PIPE-second-pass's table). Agreement is `page_two_pass`, Medium
+ * however many passes agree (D-073).
  */
 function keptByRef(
   a: FindingsFile,
   b: FindingsFile | undefined,
+  l: LocalFindingsFile | undefined,
   counts: Record<string, number>,
 ): Map<string, Kept[]> {
   const refKey = new Map(a.refs.map((ref) => [ref.ref, ref.key]));
-  const second = secondValues(b);
+  const second = secondValues([b, l]);
   const groups = new Map<string, Finding[]>();
   for (const finding of a.findings) {
     const key = `${finding.ref}|${finding.field}`;
@@ -221,7 +233,12 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
       page !== undefined && page.text_sha256 === unit.page_text_sha256 ? page.checked_at : null,
     );
     const refs = new Map(a.refs.map((ref) => [ref.ref, ref]));
-    for (const [refId, kept] of keptByRef(a, input.findingsB.get(sha), counts)) {
+    for (const [refId, kept] of keptByRef(
+      a,
+      input.findingsB.get(sha),
+      input.findingsL.get(sha),
+      counts,
+    )) {
       const ref = refs.get(refId);
       if (ref === undefined) continue;
       const evidence = (item: Kept) => ({
@@ -359,6 +376,21 @@ async function findingsOf(
   return files;
 }
 
+/** The local model's findings files the units name, by unit hash. */
+async function localFindingsOf(
+  ctx: RunContext,
+  units: readonly UnitRow[],
+): Promise<ReadonlyMap<string, LocalFindingsFile>> {
+  const files = new Map<string, LocalFindingsFile>();
+  for (const sha of new Set(units.map((unit) => unit.unit_sha256))) {
+    const file = await readLocalFindings(ctx.bucket, sha);
+    if (file !== null) {
+      files.set(sha, file);
+    }
+  }
+  return files;
+}
+
 /** The stage module; a units file being rewritten fails `units_busy` and keeps the last output. */
 export function makeS06Extract(): StageModule {
   return {
@@ -397,6 +429,7 @@ export function makeS06Extract(): StageModule {
         pageIndex: await readPageIndex(ctx.bucket, state),
         findingsA: await findingsOf(ctx, units, 'A'),
         findingsB: await findingsOf(ctx, units, 'B'),
+        findingsL: await localFindingsOf(ctx, units),
       });
       const files = [
         await opts.out.writeRows(

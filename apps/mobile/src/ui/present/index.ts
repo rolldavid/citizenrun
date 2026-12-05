@@ -2,7 +2,7 @@ export { formatList } from './list';
 export { issueShortName } from './issue-short-name';
 export { presentRunSlot } from './present-run-slot';
 export { presentSources, sourceDomain, sourceLine } from './present-sources';
-export type { SourceEntry } from './present-sources';
+export type { SourceEntry, SourceProof } from './present-sources';
 export {
   deadlineDate,
   deadlineInputOfElection,

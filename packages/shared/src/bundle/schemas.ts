@@ -226,33 +226,45 @@ export const BElectionSchema = z.strictObject({
 });
 export type BElection = z.infer<typeof BElectionSchema>;
 
-export const BResultSchema = z.strictObject({
-  source_key: SourceKeySchema,
-  office_key: SlugSchema,
-  election_key: SourceKeySchema.nullable(),
-  election_date: IsoDateSchema,
-  kind: ElectionKindSchema,
-  party: PartySchema.nullable(),
-  turnout_class: TurnoutClassSchema,
-  total_votes: z.int().min(0).nullable(),
-  winner_votes: z.int().min(0).nullable(),
-  margin_votes: z.int().min(0).nullable(),
-  contested: z.boolean().nullable(),
-  candidates: z
-    .array(
-      z.strictObject({
-        name: text(200),
-        party: PartySchema.nullable(),
-        votes: z.int().min(0),
-        winner: z.boolean(),
-      }),
-    )
-    .max(200)
-    .nullable(),
-  certified: z.boolean(),
-  source_url: SafeUrlSchema.nullable(),
-  checked_at: IsoInstantSchema.nullable(),
-});
+export const BResultSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    office_key: SlugSchema,
+    election_key: SourceKeySchema.nullable(),
+    election_date: IsoDateSchema,
+    kind: ElectionKindSchema,
+    party: PartySchema.nullable(),
+    turnout_class: TurnoutClassSchema,
+    total_votes: z.int().min(0).nullable(),
+    winner_votes: z.int().min(0).nullable(),
+    margin_votes: z.int().min(0).nullable(),
+    contested: z.boolean().nullable(),
+    // O-E: a retention row's yes and no votes and whether the judge was retained. Defaulted so a
+    // row of an earlier revision, which has none of the three, still parses.
+    yes_votes: z.int().min(0).nullable().default(null),
+    no_votes: z.int().min(0).nullable().default(null),
+    retained: z.boolean().nullable().default(null),
+    candidates: z
+      .array(
+        z.strictObject({
+          name: text(200),
+          party: PartySchema.nullable(),
+          votes: z.int().min(0),
+          winner: z.boolean(),
+        }),
+      )
+      .max(200)
+      .nullable(),
+    certified: z.boolean(),
+    source_url: SafeUrlSchema.nullable(),
+    checked_at: IsoInstantSchema.nullable(),
+  })
+  .refine(
+    (r) =>
+      r.kind === 'retention' ||
+      (r.yes_votes === null && r.no_votes === null && r.retained === null),
+    'yes_votes, no_votes and retained only on a retention row',
+  ); // results_retention_check
 export type BResult = z.infer<typeof BResultSchema>;
 
 export const BFilingTrackSchema = z
@@ -346,6 +358,9 @@ export const BPersonAliasSchema = z.strictObject({
 });
 export type BPersonAlias = z.infer<typeof BPersonAliasSchema>;
 
+/** The officeholder columns whose proof `field_meta` holds. */
+const OFFICEHOLDER_META_KEYS: ReadonlySet<string> = new Set(['since', 'term_end']);
+
 export const BOfficeholderSchema = z.strictObject({
   source_key: SourceKeySchema,
   office_key: SlugSchema,
@@ -353,12 +368,19 @@ export const BOfficeholderSchema = z.strictObject({
   seat_label: text(100).nullable(),
   since: IsoDateSchema.nullable(),
   until: IsoDateSchema.nullable(),
+  // O-D: the day the current term ends; defaulted so a row of an earlier revision still parses.
+  term_end: IsoDateSchema.nullable().default(null),
   seat_up_next: z.boolean().nullable(),
   term_limited: z.boolean().nullable(),
   not_running: z.boolean().nullable(),
   cash_on_hand_cents: z.int().min(0).nullable(),
   cash_as_of: IsoDateSchema.nullable(),
   cash_source_url: SafeUrlSchema.nullable(),
+  // The proof of since and term_end only (D-944); defaulted like term_end.
+  field_meta: FieldMetaMapSchema.refine(
+    (m) => Object.keys(m).every((key) => OFFICEHOLDER_META_KEYS.has(key)),
+    'officeholder field_meta holds since and term_end only',
+  ).default({}),
 });
 export type BOfficeholder = z.infer<typeof BOfficeholderSchema>;
 
@@ -430,3 +452,16 @@ export const BFormSchema = z
   .refine((f) => f.status === 'link_only' || f.field_map !== null);
 /** One row of the forms file. */
 export type BForm = z.infer<typeof BFormSchema>;
+
+/** One report a full bundle resolves (B-field_report_resolutions): the loader marks it `fixed` while it is open on the office named (PIPE-loader-field-reports). */
+export const BFieldReportResolutionSchema = z.strictObject({
+  source_key: z.uuid(), // the report id
+  report_id: z.uuid(),
+  office_key: SlugSchema,
+  field: z
+    .string()
+    .regex(/^[a-z][a-z0-9_]*$/)
+    .nullable(),
+});
+/** One row of the field_report_resolutions file. */
+export type BFieldReportResolution = z.infer<typeof BFieldReportResolutionSchema>;

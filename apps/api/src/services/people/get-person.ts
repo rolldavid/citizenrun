@@ -22,6 +22,7 @@ type SeatRow = {
   seatLabel: string | null;
   since: string | null;
   until: string | null;
+  termEnd: string | null;
   id: string;
   slug: string;
   title: string;
@@ -63,6 +64,7 @@ async function readSeats(db: Db, personId: string): Promise<PersonDetail['seats'
     sql`select oh.seat_label as "seatLabel",
                oh.since::text as since,
                oh.until::text as until,
+               oh.term_end::text as "termEnd",
                o.id,
                o.slug,
                o.title,
@@ -88,6 +90,7 @@ async function readSeats(db: Db, personId: string): Promise<PersonDetail['seats'
     seatLabel: row.seatLabel,
     since: row.since,
     until: row.until,
+    termEnd: row.termEnd,
     current: row.until === null,
   }));
 }

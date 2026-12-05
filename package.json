@@ -41,6 +41,7 @@
     "check:gen": "tsx scripts/check-gen.ts",
     "check:db": "pnpm --filter @citizenrun/db run check",
     "pipeline": "pnpm --dir pipeline run cli",
+    "pipeline:second-pass": "pnpm --filter @citizenrun/pipeline run cli second-pass",
     "release:money-guard": "tsx scripts/release/money-guard.ts"
   },
   "devDependencies": {

@@ -13,7 +13,7 @@ import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { ChamberEntry, OfficeEntry, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -85,7 +85,9 @@ let tempDir: string;
 beforeAll(async () => {
   fragmentText = await readFile(FRAGMENT, 'utf8');
   fragment = parseYaml(fragmentText, 'statewide.yaml') as typeof fragment;
-  single = StateTemplateSchema.parse(parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il.yaml'));
+  single = asWritten(
+    StateTemplateSchema.parse(parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il.yaml')),
+  );
   const whole = await fragmentTemplateForTest(FRAGMENT);
   tempDir = await mkdtemp(join(tmpdir(), 'il-statewide-'));
   const templatePath = join(tempDir, 'il.yaml');

@@ -463,6 +463,25 @@ const JUNETEENTH = cite(
   '2021-06-01',
 );
 
+// Trial courts (D-923): the years a district court's seats are filled, where a statute names them.
+// La. Const. art. V, sec. 22(A) puts every judge's election at the regular congressional election
+// and art. V, sec. 15(C) gives six-year terms; a court's first year is named only by the act that
+// sets its cycle, and a template key with no cycle here has no contest.
+const URL_13_621_21 = RS(77999);
+const URL_13_589 = RS(1147386);
+const TWENTY_FIRST_CYCLE = cite(
+  'R.S. 13:621.21(E)',
+  URL_13_621_21,
+  'The judges shall be elected for a six-year term at the congressional election held in 2014 and every sixth year thereafter.',
+  '2014-01-01',
+);
+const FOURTEENTH_MAGISTRATE_CYCLE = cite(
+  'R.S. 13:589(A)',
+  URL_13_589,
+  'The initial election shall occur in the fall of 2020 and the elected term shall begin January 1, 2021. The magistrate judge shall serve a six-year term.',
+  '2020-01-01',
+);
+
 // ---------------------------------------------------------------------------------------------
 // Ids (the rules interface).
 
@@ -474,6 +493,7 @@ const S_PARTY_CONG = 'la_party_primary_congressional';
 const S_PARTY_GUB = 'la_party_primary_gubernatorial';
 const S_COMMITTEE = 'la_party_committee';
 const S_NONE = 'la_no_public_election';
+const S_TRIAL = 'la_trial_court';
 const T_QUAL = 'la_qualifying';
 const T_PARTY = 'la_party_primary';
 const T_COMMITTEE = 'la_party_committee';
@@ -742,6 +762,30 @@ function closedContests(primary: Dated, second: Dated, general: Dated): ContestO
   return out;
 }
 
+type TrialCourtCycle = {
+  readonly first: number;
+  readonly every: number;
+  readonly citation: Citation;
+};
+
+/** The trial courts whose cycle a statute names, by template key; every other key has no contest. */
+const TRIAL_COURT_CYCLES: ReadonlyMap<string, TrialCourtCycle> = new Map([
+  ['district-court-21', { first: 2014, every: 6, citation: TWENTY_FIRST_CYCLE }],
+  [
+    'district-court-14-magistrate',
+    { first: 2020, every: 6, citation: FOURTEENTH_MAGISTRATE_CYCLE },
+  ],
+]);
+
+/** The cycle that elects a trial court's seats in `year`, or null. */
+function trialCourtCycle(office: OfficeRef, year: number): TrialCourtCycle | null {
+  const cycle = TRIAL_COURT_CYCLES.get(office.templateKey);
+  if (cycle === undefined || year < cycle.first || (year - cycle.first) % cycle.every !== 0) {
+    return null;
+  }
+  return cycle;
+}
+
 /** True when the office's contests that year are closed party primaries (R.S. 18:410.1 to 410.10). */
 function hasClosedPrimaries(office: OfficeRef, year: number): boolean {
   if (year < Number(NEW_CODE_FROM.slice(0, 4))) {
@@ -839,6 +883,11 @@ function contestsFor(office: OfficeRef, year: number): readonly ContestOut[] {
         dateCitation: ppp.citation,
         electsOutright: true,
       }));
+    }
+    case S_TRIAL: {
+      // The congressional election of a year the cycle names (La. Const. art. V, sec. 22(A)).
+      const fall = trialCourtCycle(office, year) === null ? null : fallElections(year);
+      return fall === null ? [] : openContests(fall.primary, fall.general);
     }
     case S_NONE:
       return [];
@@ -1044,6 +1093,7 @@ const FEE_DOLLARS: Readonly<Record<string, number>> = {
   'county-executive': 225,
   sheriff: 225,
   'district-attorney': 225,
+  'trial-judge': 300,
   'county-clerk': 225,
   'county-assessor': 225,
   'county-commission': 115,
@@ -1082,6 +1132,7 @@ const PETITION_SIGNATURES: Readonly<Record<string, number>> = {
   'state-senate': 500,
   'state-house': 400,
   'district-attorney': 500,
+  'trial-judge': 500,
   sheriff: 400,
   'county-clerk': 400,
   'county-assessor': 400,
@@ -1195,6 +1246,8 @@ function qualifyingTracks(office: OfficeRef, contest: ContestRef): readonly Trac
     case S_GUB:
     case S_CONG:
       return [openPrimaryTrack(office, contest, office.schedule)];
+    case S_TRIAL:
+      return [openPrimaryTrack(office, contest, S_CONG)];
     case S_SPRING:
     case S_ORLEANS:
       requireNewCode(contest);
@@ -1359,7 +1412,17 @@ function mergedHolidays(year: number): HolidayCalendar {
 
 export const laRules: StateRules = {
   state: 'LA',
-  schedules: [S_GUB, S_CONG, S_SPRING, S_ORLEANS, S_PARTY_CONG, S_PARTY_GUB, S_COMMITTEE, S_NONE],
+  schedules: [
+    S_GUB,
+    S_CONG,
+    S_SPRING,
+    S_ORLEANS,
+    S_PARTY_CONG,
+    S_PARTY_GUB,
+    S_COMMITTEE,
+    S_TRIAL,
+    S_NONE,
+  ],
   trackSets: [T_QUAL, T_PARTY, T_COMMITTEE],
   holidays: laHolidays,
   contests: ({ office, year }) => contestsFor(office, year),
@@ -1382,6 +1445,9 @@ export const laRules: StateRules = {
       citation: PROMULGATION,
     };
   },
+  // D-317, D-902: no section states the amount a sheriff, assessor or coroner is paid. R.S.
+  // 13:5521(A)(1) says only that a sheriff's pay "may only be increased by legislative act"; R.S.
+  // 47:1907(A)(1)'s schedule is a ceiling ("not to exceed"); a coroner is paid fees (R.S. 13:5706).
   countyPay: () => null,
   runPlan: (officeTypeId, track, on) => selectRunPlan(LA_RUN_PLANS, officeTypeId, track, on),
 };

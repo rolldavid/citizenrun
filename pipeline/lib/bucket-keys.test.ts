@@ -131,3 +131,26 @@ describe('private keys', () => {
     expect(bucket.keys()).toEqual([]);
   });
 });
+
+describe('the freshness and conflicts key builders', () => {
+  it('give the exact keys', () => {
+    expect(bucketKeys.freshnessReport('2027-03-10')).toBe('reports/freshness/2027-03-10.json');
+    expect(bucketKeys.conflictsReport('s02-known', 'NC')).toBe(
+      'reports/conflicts/s02-known/NC.ndjson.gz',
+    );
+    expect(isPrivateKey(bucketKeys.conflictsReport('s09-people', 'ZZ'))).toBe(false);
+  });
+
+  it('refuse an impossible date, a lower-case state and a stage id that is not one', () => {
+    expect(() => bucketKeys.freshnessReport('2027-02-30')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.freshnessReport('2027-3-10')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.conflictsReport('s02-known', 'nc')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.conflictsReport('s02-known', 'NC/..')).toThrow(BucketKeyError);
+    expect(() =>
+      bucketKeys.conflictsReport(
+        '../s02' as Parameters<typeof bucketKeys.conflictsReport>[0],
+        'NC',
+      ),
+    ).toThrow(BucketKeyError);
+  });
+});

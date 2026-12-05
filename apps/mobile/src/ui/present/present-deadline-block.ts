@@ -7,7 +7,6 @@ import {
 } from '@citizenrun/shared';
 import type {
   ElectionView,
-  FieldMeta,
   FilingTrack,
   FilingWindowInput,
   OfficeDetail,
@@ -18,12 +17,13 @@ import type { CardContext } from '@citizenrun/cards';
 import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
 
 import { sourceDomain, sourceLine } from './present-sources';
+import type { SourceProof } from './present-sources';
 
 export type DeadlineInput = {
   /** The window's dates, its closing time and the zone they are read in (L-filing-window-state). */
   window: FilingWindowInput;
   /** The proof of the closing date; null when it has none. */
-  proof: FieldMeta | null;
+  proof: SourceProof | null;
   conflict: ElectionView['deadlineConflict'];
   onOpenSource: () => void;
   itemKey: string;

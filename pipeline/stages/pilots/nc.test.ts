@@ -6,6 +6,9 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ncRules } from '@citizenrun/rules/states/nc';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { readYamlFile } from '../../lib/yaml.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { ChamberEntry, OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -30,8 +33,10 @@ const PARTIES = ['democratic', 'green', 'libertarian', 'republican'];
 
 let units: PilotUnits;
 let run: PilotRun;
+let template: StateTemplate;
 
 beforeAll(async () => {
+  template = await readYamlFile(TEMPLATE, StateTemplateSchema);
   units = await loadPilotUnits(FIXTURE);
   run = await runPilotExpansion({
     templatePath: TEMPLATE,
@@ -172,8 +177,12 @@ describe('North Carolina pilot expansion', () => {
   });
 
   it('partisan offices get a party-primary and an independent track', () => {
+    // Trial judges are partisan too; their contests are tested below.
     const partisan = run.expand.officeRefs.filter(
-      (ref) => ref.partisan === true && ref.schedule !== 'nc_no_public_election',
+      (ref) =>
+        ref.partisan === true &&
+        ref.schedule !== 'nc_no_public_election' &&
+        ref.office_type_id !== 'trial-judge',
     );
     // Three row offices of each county, the Durham board and the ten Council of State offices.
     expect(partisan.length).toBe(17);
@@ -252,8 +261,12 @@ describe('North Carolina pilot expansion', () => {
       'commissioner-of-labor': 17_343_600,
       'commissioner-of-insurance': 17_343_600,
     };
+    // Trial judges stand on county unions in the state's jurisdiction; their pay is not written.
     const statewide = run.expand.officeRefs.filter(
-      (ref) => ref.jurisdiction_key === 'state:NC' && ref.origin === 's04-expand',
+      (ref) =>
+        ref.jurisdiction_key === 'state:NC' &&
+        ref.origin === 's04-expand' &&
+        ref.office_type_id !== 'trial-judge',
     );
     expect(statewide.map((ref) => ref.template_key).sort()).toEqual(Object.keys(expected).sort());
     for (const ref of statewide) {
@@ -276,5 +289,240 @@ describe('North Carolina pilot expansion', () => {
   it('the rules are plausible', () => {
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
     expect(run.deadlines.counts['ref_missing']).toBe(0);
+  });
+});
+
+/** Every office entry of the template with its key, wherever it is written. */
+function entries(): Map<string, OfficeEntry> {
+  return new Map(
+    [
+      ...template.statewide,
+      ...template.government_types.flatMap((type) => type.offices),
+      ...template.special_districts.flatMap((block) => block.offices),
+    ].map((entry) => [entry.key, entry]),
+  );
+}
+
+function chamber(officeType: 'state-senate' | 'state-house'): ChamberEntry {
+  const found = template.legislature.find((c) => c.office_type === officeType);
+  if (found === undefined) {
+    throw new Error(`no ${officeType} entry`);
+  }
+  return found;
+}
+
+const NCLEG = /^https:\/\/www\.ncleg\.gov\//;
+const COUNCIL_POWERS = [
+  'zoning-land-use',
+  'property-tax-levy',
+  'public-employee-bargaining',
+  'tax-abatements',
+];
+
+describe('North Carolina statute powers, eligibility and trial courts', () => {
+  it('statute powers carry quotes', () => {
+    // The record's core offices whose powers a General Statute, the Constitution or a charter
+    // grants, each with its power ids in the order written.
+    const expected: Record<string, readonly string[]> = {
+      governor: ['state-legislation', 'utility-rates', 'state-education-policy'],
+      'lieutenant-governor': ['state-legislation', 'state-education-policy'],
+      treasurer: ['public-fund-investment', 'state-education-policy', 'utility-rates'],
+      auditor: ['poll-worker-appointments'],
+      'superintendent-of-public-instruction': ['state-education-policy'],
+      'attorney-general': ['charging-decisions'],
+      'commissioner-of-labor': ['labor-law-enforcement'],
+      'commissioner-of-insurance': ['insurance-rate-review'],
+      'durham-county-board-of-commissioners': [
+        'zoning-land-use',
+        'property-tax-levy',
+        'police-jail-budget',
+        'public-health-programs',
+        'public-employee-bargaining',
+        'tax-abatements',
+      ],
+      sheriff: ['jail-and-patrol'],
+      'clerk-of-superior-court': ['housing-court'],
+      'charlotte-mayor': ['zoning-land-use', 'property-tax-levy'],
+      'charlotte-city-council-at-large': COUNCIL_POWERS,
+      'charlotte-city-council-district': COUNCIL_POWERS,
+      'raleigh-city-council-at-large': COUNCIL_POWERS,
+      'raleigh-city-council-district-a': COUNCIL_POWERS,
+      'raleigh-city-council-district-b': COUNCIL_POWERS,
+      'raleigh-city-council-district-c': COUNCIL_POWERS,
+      'raleigh-city-council-district-d': COUNCIL_POWERS,
+      'raleigh-city-council-district-e': COUNCIL_POWERS,
+      'soil-water-supervisor': ['soil-water-conservation'],
+    };
+    const byKey = entries();
+    for (const [key, powers] of Object.entries(expected)) {
+      const entry = byKey.get(key);
+      expect(entry, key).toBeDefined();
+      expect(
+        entry?.powers.map((p) => p.power),
+        key,
+      ).toEqual(powers);
+      for (const power of entry?.powers ?? []) {
+        expect(power.quote.trim().length, `${key} ${power.power}`).toBeGreaterThan(0);
+        expect(power.source_url, `${key} ${power.power}`).toMatch(NCLEG);
+        expect(power.citation, `${key} ${power.power}`).not.toBe('');
+      }
+    }
+    // The record lists no statute power of these offices among the power list's ids.
+    for (const key of [
+      'secretary-of-state',
+      'commissioner-of-agriculture',
+      'register-of-deeds',
+      'raleigh-mayor',
+    ]) {
+      expect(byKey.get(key)?.powers, key).toEqual([]);
+    }
+    for (const officeType of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamber(officeType).powers.map((p) => [p.power, p.relevance, p.citation]),
+        officeType,
+      ).toEqual([
+        ['state-legislation', 2, 'N.C. Const. art. II, sec. 1'],
+        ['state-health-law', 2, 'N.C. Const. art. II, sec. 1'],
+      ]);
+    }
+    // The expansion carries an entry's powers with their quotes in place of the national defaults.
+    const sheriff = officesOf(run, DURHAM_COUNTY).find((o) => o.office_type_id === 'sheriff');
+    const powers = run.expand.officePowers.filter((p) => p.office_key === sheriff?.slug);
+    expect(powers.map((p) => [p.power_id, p.relevance, p.source_url])).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_162/GS_162-22.html',
+      ],
+    ]);
+    expect(powers[0]?.quote).toBe(
+      'The sheriff shall have the care and custody of the jail in his county; and shall be, or appoint, the keeper thereof.',
+    );
+  });
+
+  it('chambers carry constitutional eligibility', () => {
+    const items = (officeType: 'state-senate' | 'state-house'): [string, string, string][] =>
+      chamber(officeType).eligibility.map((e): [string, string, string] => [
+        e.kind,
+        e.value,
+        e.citation,
+      ]);
+    // N.C. Const. art. II, sec. 6: 25 years, a qualified voter of the State, two years in the
+    // State and one in the district.
+    expect(items('state-senate')).toEqual(
+      expect.arrayContaining([
+        ['min_age', '25', 'N.C. Const. art. II, sec. 6'],
+        [
+          'residency',
+          'resident of North Carolina for two years and of the district for one year before the election',
+          'N.C. Const. art. II, sec. 6',
+        ],
+        ['registered_voter', 'qualified voter of the State', 'N.C. Const. art. II, sec. 6'],
+      ]),
+    );
+    // N.C. Const. art. II, sec. 7: a qualified voter of the State and one year in the district;
+    // art. VI, sec. 6 gives the age of 21 for every office the people elect.
+    expect(items('state-house')).toEqual(
+      expect.arrayContaining([
+        ['min_age', '21', 'N.C. Const. art. VI, sec. 6'],
+        [
+          'residency',
+          'resident of the district for one year before the election',
+          'N.C. Const. art. II, sec. 7',
+        ],
+        ['registered_voter', 'qualified voter of the State', 'N.C. Const. art. II, sec. 7'],
+      ]),
+    );
+    for (const officeType of ['state-senate', 'state-house'] as const) {
+      for (const item of chamber(officeType).eligibility) {
+        expect(item.quote.trim().length, `${officeType} ${item.kind}`).toBeGreaterThan(0);
+        expect(item.source_url, `${officeType} ${item.kind}`).toMatch(NCLEG);
+      }
+    }
+  });
+
+  it('trial courts are offices on their districts', () => {
+    // The record: 40 superior court districts of G.S. 7A-41(a) and 39 district court districts of
+    // G.S. 7A-133(a) are made of whole counties and are written; the 41 drawn from precincts are held.
+    const courts = template.statewide.filter((e) => e.office_type === 'trial-judge');
+    const superior = courts.filter((e) => e.key.startsWith('superior-court-district-'));
+    const district = courts.filter((e) => e.key.startsWith('district-court-district-'));
+    expect([superior.length, district.length, courts.length]).toEqual([40, 39, 79]);
+    const sets = new Map(template.county_sets.map((set) => [set.id, set]));
+    expect(template.county_sets.length).toBe(79);
+    for (const entry of courts) {
+      expect(entry.district?.county_union, entry.key).toBe(entry.key);
+      const set = sets.get(entry.key);
+      expect(set, entry.key).toBeDefined();
+      expect(
+        set?.counties.every((geoid) => /^37\d{3}$/.test(geoid)),
+        entry.key,
+      ).toBe(true);
+      expect(entry.schedule, entry.key).toBe('nc_trial_court');
+      expect(entry.track_set, entry.key).toBe('nc_partisan');
+      expect(entry.partisan?.value, entry.key).toBe(true);
+      expect(entry.seats.count?.value, entry.key).toBe(entry.body_size?.value);
+      expect(entry.wikidata_position, entry.key).toBeNull();
+      expect(entry.roster_url, entry.key).toBeNull();
+    }
+    expect(superior.every((e) => e.term_years?.value === 8)).toBe(true);
+    expect(district.every((e) => e.term_years?.value === 4)).toBe(true);
+    // Seats as the tables give them: Mecklenburg's district court has 21 judges, Gaston's superior
+    // court 3, and District 21 of G.S. 7A-133 its four seats in the two groups of G.S. 7A-133(b5).
+    const byKey = entries();
+    expect(byKey.get('district-court-district-26')?.seats.count?.value).toBe(21);
+    expect(sets.get('district-court-district-26')?.counties).toEqual(['37119']);
+    expect(byKey.get('superior-court-district-38')?.seats.count?.value).toBe(3);
+    expect(byKey.get('district-court-district-21')?.stagger).toEqual([
+      { group: 'A', seats: 2, every: 4, first: 2020 },
+      { group: 'B', seats: 2, every: 4, first: 2022 },
+    ]);
+    expect(sets.get('district-court-district-21')?.counties).toEqual(['37007', '37153', '37165']);
+    // No district drawn from precincts is written.
+    for (const held of [
+      'superior-court-district-10a',
+      'superior-court-district-16a',
+      'district-court-district-11a',
+    ]) {
+      expect(byKey.has(held), held).toBe(false);
+    }
+
+    // The capture holds Durham and Orange counties: the harness keeps the sets that touch them.
+    const judges = run.expand.offices.filter((o) => o.office_type_id === 'trial-judge');
+    expect(
+      judges.map((o) => [o.title, o.district_key, o.seats, o.jurisdiction_key]).sort(),
+    ).toEqual([
+      [
+        'District Court Judge, District Court District 16',
+        'county_union:NC:district-court-district-16',
+        7,
+        'state:NC',
+      ],
+      [
+        'District Court Judge, District Court District 18',
+        'county_union:NC:district-court-district-18',
+        5,
+        'state:NC',
+      ],
+      [
+        'Superior Court Judge, Superior Court District 18',
+        'county_union:NC:superior-court-district-18',
+        2,
+        'state:NC',
+      ],
+    ]);
+    const unions = run.expand.districts
+      .filter((d) => d.source_key.startsWith('county_union:NC:'))
+      .map((d) => d.source_key)
+      .sort();
+    expect(unions).toEqual([
+      'county_union:NC:district-court-district-16',
+      'county_union:NC:district-court-district-18',
+      'county_union:NC:superior-court-district-18',
+    ]);
+    // No statute names the years of these districts' seats (D-923): no election.
+    for (const judge of judges) {
+      expect(electionsOf(run, judge.slug), judge.slug).toEqual([]);
+    }
   });
 });

@@ -1,0 +1,5 @@
+{
+  "model_path": "models/qwen3.6-27b-Q5_K_M.gguf",
+  "default_generation_settings": { "n_ctx": 8192 },
+  "total_slots": 1
+}

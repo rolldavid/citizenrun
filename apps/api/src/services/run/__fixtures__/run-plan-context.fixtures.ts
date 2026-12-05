@@ -32,6 +32,10 @@ export function fixtureProof(key: string, confidence: FieldMeta['confidence'] = 
     confidence,
     checkedAt: '2027-02-01T08:00:00.000Z',
     ruleCitation: null,
+    asOf: '2027-02-01',
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
   };
 }
 
