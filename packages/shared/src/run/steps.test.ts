@@ -9,6 +9,7 @@ import {
   RunPlanTemplateSchema,
   RunPlanTemplateStepSchema,
   genericRunPlanTemplate,
+  partisanStepHolds,
 } from './steps.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep, RunStepAnchor } from './steps.ts';
 
@@ -194,6 +195,19 @@ describe('L-run-steps', () => {
     expect(RunPlanTemplateStepSchema.safeParse(row('file_forms', 'always', null, [])).success).toBe(
       false,
     );
+  });
+
+  it('a partisan step holds on a partisan office unless its election is nonpartisan-only', () => {
+    expect(partisanStepHolds(true, ['party_primary', 'incumbent'])).toBe(true);
+    expect(partisanStepHolds(true, ['independent'])).toBe(true);
+    expect(partisanStepHolds(true, ['nonpartisan', 'write_in'])).toBe(true);
+    expect(partisanStepHolds(true, [])).toBe(true);
+    expect(partisanStepHolds(true, null)).toBe(true);
+    // D-959: a top-two election's one track serves every line, so there is no line to choose.
+    expect(partisanStepHolds(true, ['nonpartisan'])).toBe(false);
+    expect(partisanStepHolds(true, ['incumbent', 'nonpartisan'])).toBe(false);
+    expect(partisanStepHolds(false, ['party_primary'])).toBe(false);
+    expect(partisanStepHolds(null, null)).toBe(false);
   });
 
   it('the generic fallback', () => {

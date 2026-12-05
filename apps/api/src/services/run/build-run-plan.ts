@@ -9,6 +9,7 @@ import {
   GENERIC_ANCHOR_FALLBACK,
   genericRunPlanTemplate,
   localDateTimeIn,
+  partisanStepHolds,
   readPlanState,
 } from '@citizenrun/shared';
 import type {
@@ -323,7 +324,11 @@ export function assembleRunPlan(
       case 'always':
         return true;
       case 'partisan':
-        return office.partisan === true;
+        // Not on a nonpartisan-only election, where the line chooses nothing (D-959).
+        return partisanStepHolds(
+          office.partisan,
+          election === null ? null : election.tracks.map((item) => item.track),
+        );
       case 'signatures':
         return signatures.value !== null && signatures.value > 0;
       case 'fee':

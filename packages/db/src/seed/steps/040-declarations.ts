@@ -4,6 +4,7 @@ import {
   PlanStateSchema,
   localDateTimeIn,
   nonpartisanTrackServesLine,
+  partisanStepHolds,
 } from '@citizenrun/shared';
 import type { PlanState, RunPlanTemplateStep } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -208,14 +209,19 @@ async function servingNonpartisanTrack(
   electionId: string,
   line: string | null,
 ): Promise<TrackRow | undefined> {
+  return nonpartisanTrackServesLine(line, await trackKindsOf(tx, electionId))
+    ? trackOf(tx, electionId, 'nonpartisan')
+    : undefined;
+}
+
+/** The kinds of the election's filing tracks. */
+async function trackKindsOf(tx: Tx, electionId: string): Promise<string[]> {
   const [row] = await tx.execute<{ kinds: string[] | null }>(
     sql`select array_agg(t.track) as kinds from filing_tracks t
         where t.election_id = ${electionId}::uuid`,
     'objects',
   );
-  return nonpartisanTrackServesLine(line, row?.kinds ?? [])
-    ? trackOf(tx, electionId, 'nonpartisan')
-    : undefined;
+  return row?.kinds ?? [];
 }
 
 /** The line, election and track (L-ballot-select rules 1, 3 and 5 as amended by D-959; L-ballot-line). */
@@ -269,10 +275,14 @@ function above(value: number | string | null): boolean {
   return value !== null && Number(value) > 0;
 }
 
-/** The generic steps whose `when` holds for the office and track (L-run-plan step 4). */
+/**
+ * The generic steps whose `when` holds for the office, the track and the kinds of the selected
+ * election's tracks, null when no election is selected (L-run-plan step 4).
+ */
 export function applicableSteps(
   office: Pick<OfficeRow, 'partisan' | 'signatures_required' | 'filing_fee_cents'>,
   track: Pick<TrackRow, 'signatures' | 'fee_cents'> | null,
+  electionTrackKinds: readonly string[] | null,
 ): RunPlanTemplateStep[] {
   const signatures = track?.signatures ?? office.signatures_required;
   const fee = track?.fee_cents ?? office.filing_fee_cents;
@@ -281,7 +291,7 @@ export function applicableSteps(
       case 'always':
         return true;
       case 'partisan':
-        return office.partisan === true;
+        return partisanStepHolds(office.partisan, electionTrackKinds);
       case 'signatures':
         return above(signatures);
       case 'fee':
@@ -335,7 +345,8 @@ async function seedDeclarations(tx: Tx, ctx: SeedContext): Promise<void> {
     const createdAt = at(anchor, -48 * HOUR_MS + n * MINUTE_MS);
     const id = seedId('declaration', n, createdAt);
     const steps: NonNullable<PlanState['steps']> = {};
-    applicableSteps(office, track)
+    const kinds = election === null ? null : await trackKindsOf(tx, election.id);
+    applicableSteps(office, track, kinds)
       .slice(0, STEPS_DONE)
       .forEach((step, i) => {
         steps[step.id] = {

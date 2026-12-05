@@ -101,11 +101,14 @@ describe('buildRunPlan', () => {
     expect(plan.track?.track).toBe('nonpartisan');
     const filing = plan.steps.find((step) => step.id === 'file_paperwork');
     expect(filing?.deadline?.date).toBe(plan.track?.closesOn);
+    // No line to choose: every line selects the same track and no party primary is held.
+    expect(plan.steps.map((step) => step.id)).not.toContain('choose_ballot_line');
 
     const independent = await shapeWithDeclaration('TOP_TWO', 'independent');
     const general = await planOf(independent.declaration);
     expect(general.election?.id).toBe(electionIdOf(independent.ids, 'general'));
     expect(general.track?.track).toBe('nonpartisan');
+    expect(general.steps.map((step) => step.id)).not.toContain('choose_ballot_line');
     expect(general.ballotLineOptions).toEqual([
       {
         line: 'independent',

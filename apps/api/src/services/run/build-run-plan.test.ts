@@ -49,7 +49,7 @@ describe('assembleRunPlan', () => {
         'confirm_on_ballot',
       ]);
       expect(nonpartisan.steps.map((item) => item.order)).toEqual([1, 2, 3, 4, 5, 6]);
-      const partisan = plan({ office: { partisan: true } });
+      const partisan = plan({ office: { partisan: true }, track: { track: 'party_primary' } });
       expect(ids(partisan)).toEqual([
         'check_eligibility',
         'choose_ballot_line',
@@ -86,6 +86,25 @@ describe('assembleRunPlan', () => {
       expect(ids(plan({ track: { feeCents: 0 } }))).not.toContain('pay_filing_fee');
       expect(ids(plan({ office: { partisan: null } }))).not.toContain('choose_ballot_line');
       expect(ids(plan({ office: { partisan: false } }))).not.toContain('choose_ballot_line');
+      // D-959: on a nonpartisan-only election (a top-two primary) every line selects the one
+      // track, so a partisan office has no line to choose.
+      const topTwo = plan({ office: { partisan: true } });
+      expect(topTwo.track?.track).toBe('nonpartisan');
+      expect(ids(topTwo)).not.toContain('choose_ballot_line');
+      expect(topTwo.steps.map((item) => item.order)).toEqual([1, 2, 3, 4, 5, 6]);
+      expect(
+        ids(plan({ office: { partisan: true }, incumbentTrack: { closesOn: '2027-03-25' } })),
+      ).not.toContain('choose_ballot_line');
+      // A line still to choose: a party or independent track, or no track or election selected.
+      expect(ids(plan({ office: { partisan: true }, track: { track: 'independent' } }))).toContain(
+        'choose_ballot_line',
+      );
+      expect(ids(plan({ office: { partisan: true }, track: null }))).toContain(
+        'choose_ballot_line',
+      );
+      expect(ids(plan({ office: { partisan: true }, election: null }))).toContain(
+        'choose_ballot_line',
+      );
       // The office's count keeps the step when the track has none.
       expect(ids(plan({ track: { signatures: null } }))).toContain('collect_signatures');
     });
