@@ -1,7 +1,9 @@
 # TEST-maestro-run: Run on partisanOffice, the independent line and its deadline, "Add to calendar"
 # with the calendar permission allowed and the app's confirmation, then the push permission asked
-# after Run and allowed, which takes the offer away. The user is withdrawn, as the web journey
-# leaves them, and the flow ends on notification settings, which show this device's push state.
+# after Run and allowed, which takes the offer away. With READBACK_URL set, the device calendar is
+# read back while the declaration and its events still exist. The user is withdrawn, as the web
+# journey leaves them, and the flow ends on notification settings, which show this device's push
+# state.
 # Targets are found by id; text finds only the system's own prompts. The flow passes with
 # PUSH_CONFIGURED true or false: the device is registered only when the build carries the push
 # inputs.
@@ -90,6 +92,17 @@ tags:
     timeout: 15000
 - assertNotVisible:
     id: 'run.push-enable'
+# The device-calendar read-back of the milestone 4 close runs here, before the withdrawal below,
+# which deletes the events on Android. It runs only when READBACK_URL names the close's read-back
+# tool on this machine; without it the flow is TEST-maestro-run as before.
+- runFlow:
+    when:
+      true: ${typeof READBACK_URL !== 'undefined' && READBACK_URL !== ''}
+    commands:
+      - runScript:
+          file: scripts/calendar-readback.js
+          env:
+            OFFICE: ${partisanOffice}
 # Withdrawn, so the next run starts as this one did.
 - scrollUntilVisible:
     element:
