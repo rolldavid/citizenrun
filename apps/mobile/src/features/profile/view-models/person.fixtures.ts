@@ -34,6 +34,7 @@ const TREASURER_SEAT: Seat = {
   seatLabel: null,
   since: '2019-01-01',
   until: null,
+  termEnd: null,
   current: true,
 };
 
@@ -42,6 +43,7 @@ const DEPUTY_SEAT: Seat = {
   seatLabel: null,
   since: '2015-01-01',
   until: '2018-12-31',
+  termEnd: null,
   current: false,
 };
 

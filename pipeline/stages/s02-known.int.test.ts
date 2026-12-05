@@ -23,7 +23,20 @@ import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-f
 import type { FakeAnswer } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
-import { CONGRESS_PAY_SENATE, HOUSE_TERM, SENATE_TERM } from './federal.ts';
+import { readConflicts } from '../lib/conflicts.ts';
+import { LEGISLATORS_YAML_URL } from '../sources/congress-terms.ts';
+import {
+  OPENSTATES_PEOPLE_COMMIT_URL,
+  OPENSTATES_PEOPLE_TARBALL,
+} from '../sources/openstates-executive.ts';
+import { buildTarGz } from '../__fixtures__/s09/zz-s09.ts';
+import {
+  CONGRESS_PAY_SENATE,
+  CONGRESS_TERM_START,
+  HOUSE_ELIGIBILITY,
+  HOUSE_TERM,
+  SENATE_TERM,
+} from './federal.ts';
 import { S02_KNOWN_FILES, makeS02Known } from './s02-known.ts';
 import { KNOWN_FIXTURES, zzDistricts, zzTemplateOutput } from './s02-known.fixtures.ts';
 
@@ -103,7 +116,7 @@ async function constitutionPages(): Promise<Record<string, FakeAnswer>> {
 function datasetFetcher(
   bucket: DataBucket,
   pages: Readonly<Record<string, FakeAnswer>>,
-  files: Readonly<Record<string, string | Exclude<FetchResult, { kind: 'ok' }>>>,
+  files: Readonly<Record<string, string | Uint8Array | Exclude<FetchResult, { kind: 'ok' }>>>,
 ): Fetcher {
   const pageFetcher = fakeFetcher(bucket, pages);
   return {
@@ -114,10 +127,10 @@ function datasetFetcher(
       if (file === undefined) {
         return { kind: 'error', status: null, reason: 'network' };
       }
-      if (typeof file !== 'string') {
+      if (typeof file !== 'string' && !(file instanceof Uint8Array)) {
         return file;
       }
-      const bytes = new TextEncoder().encode(file);
+      const bytes = typeof file === 'string' ? new TextEncoder().encode(file) : file;
       await bucket.putBytes(key, bytes, 'text/csv');
       return {
         kind: 'ok',
@@ -446,5 +459,172 @@ describe('stage 2 known bodies', () => {
     expect(result.exitCode).toBe(1);
     expect(result.summaries[0]?.failedChecks).toEqual(['dataset_unavailable:openstates']);
     expect(await readStageMeta(bucket, 's02-known', 'ZZ')).toBeNull();
+  });
+
+  it('the stage output parses with the new officeholder rows and lists its conflicts', async () => {
+    const { bucket } = await getTestBucket('data');
+    await runStage(fixtureBase, context(bucket, fakeFetcher(bucket, {})), ['ZZ'], {
+      dryRun: false,
+    });
+    const blank = ','.repeat(OPENSTATES_HEADER.length - 7);
+    const legislatorId = 'ocd-person/00000000-0000-4000-8000-0000000000a1';
+    const openStates = [
+      OPENSTATES_HEADER.join(','),
+      `${legislatorId},Fixture Senator One,Democratic,1,upper,Fixture,Senator One${blank}`,
+      '',
+    ].join('\n');
+    const termsYaml = [
+      '- id:',
+      '    bioguide: Z000001',
+      '  terms:',
+      '  - type: rep',
+      "    start: '2023-01-03'",
+      "    end: '2025-01-03'",
+      '    state: ZZ',
+      '    district: 1',
+      '  - type: rep',
+      "    start: '2025-01-03'",
+      "    end: '2027-01-03'",
+      '    state: ZZ',
+      '    district: 1',
+      '- id:',
+      '    bioguide: Z000002',
+      '  terms:',
+      '  - type: sen',
+      "    start: '2025-01-03'",
+      "    end: '2026-12-15'",
+      '    state: ZZ',
+      '    class: 1',
+      '',
+    ].join('\n');
+    const commit = '0'.repeat(40);
+    const tarball = buildTarGz(
+      [
+        {
+          path: `people-${commit}/data/zz/legislature/${legislatorId.slice('ocd-person/'.length)}.yml`,
+          body: [
+            `id: ${legislatorId}`,
+            'roles:',
+            '- start_date: 2023-01-01',
+            '  type: upper',
+            "  district: '1'",
+            '',
+          ].join('\n'),
+          pathBy: 'pax',
+        },
+      ],
+      { comment: commit },
+    );
+    const ctx = context(
+      bucket,
+      datasetFetcher(
+        bucket,
+        {
+          ...(await constitutionPages()),
+          [OPENSTATES_PEOPLE_COMMIT_URL]: {
+            body: JSON.stringify({ sha: commit }),
+            contentType: 'application/json',
+          },
+        },
+        {
+          [OPENSTATES_URL]: openStates,
+          [LEGISLATORS_URL]: LEGISLATORS_CSV,
+          [LEGISLATORS_YAML_URL]: termsYaml,
+          [OPENSTATES_PEOPLE_TARBALL]: tarball,
+        },
+      ),
+    );
+    const done = await runStage(stage(), ctx, ['ZZ'], { dryRun: false });
+    expect(done.exitCode).toBe(0);
+
+    const holders = await rowsOf(bucket, S02_KNOWN_FILES.officeholders, BOfficeholderSchema);
+    const byPerson = new Map(holders.map((h) => [h.person_key, h]));
+    expect(byPerson.get('bioguide:Z000001')).toMatchObject({
+      since: '2023-01-03',
+      term_end: '2027-01-03',
+      field_meta: {
+        term_end: { confidence: 'high', second_source_url: CONGRESS_TERM_START.source_url },
+      },
+    });
+    expect(byPerson.get('bioguide:Z000002')).toMatchObject({
+      since: '2025-01-03',
+      term_end: '2026-12-15',
+      field_meta: { term_end: { confidence: 'medium' } },
+    });
+    expect(byPerson.get(`openstates:${legislatorId}`)).toMatchObject({
+      since: '2023-01-01',
+      term_end: null,
+      field_meta: { since: { confidence: 'medium' } },
+    });
+    for (const holder of holders) {
+      expect(holder.source_key.endsWith('|')).toBe(true);
+    }
+
+    const conflicts = await readConflicts(ctx, 'ZZ');
+    expect(conflicts.map((row) => [row.stage, row.row_key, row.field, row.chosen.value])).toEqual([
+      ['s02-known', byPerson.get('bioguide:Z000002')?.source_key, 'term_end', '2026-12-15'],
+    ]);
+    expect(conflicts[0]?.others.map((other) => other.value)).toEqual(['2031-01-03']);
+
+    const offices = await rowsOf(bucket, S02_KNOWN_FILES.offices, BOfficeSchema);
+    const house = offices.find((o) => o.office_type_id === 'us-house');
+    expect(house?.eligibility?.map((item) => [item.kind, item.quote, item.confidence])).toEqual(
+      HOUSE_ELIGIBILITY.map((item) => [item.kind, item.quote, 'medium']),
+    );
+    const meta = await readStageMeta(bucket, 's02-known', 'ZZ');
+    expect(meta?.datasets['congress-legislators-terms']).toMatchObject({
+      edition: '2026-11-21',
+      source_url: LEGISLATORS_YAML_URL,
+    });
+    expect(meta?.datasets['openstates-people']).toMatchObject({ edition: commit });
+    expect(meta?.checks.find((c) => c.name === 'known')?.detail).toContain(
+      'holders_term_end_conflict=1',
+    );
+
+    // A later run with no disagreement replaces the list with an empty one.
+    const resolved = context(
+      bucket,
+      datasetFetcher(bucket, await constitutionPages(), {
+        [OPENSTATES_URL]: openStates,
+        [LEGISLATORS_URL]: LEGISLATORS_CSV,
+        [LEGISLATORS_YAML_URL]: termsYaml.replace("end: '2026-12-15'", "end: '2031-01-03'"),
+      }),
+    );
+    expect((await runStage(stage(), resolved, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    expect(await bucket.head(bucketKeys.conflictsReport('s02-known', 'ZZ'))).not.toBeNull();
+    expect(await readConflicts(resolved, 'ZZ')).toEqual([]);
+  });
+
+  it('a holder file the fetcher cannot get leaves the dates null and the state loaded', async () => {
+    const { bucket } = await getTestBucket('data');
+    await runStage(fixtureBase, context(bucket, fakeFetcher(bucket, {})), ['ZZ'], {
+      dryRun: false,
+    });
+    const ctx = await knownContext(bucket, openStatesCsv(OPENSTATES_HEADER));
+    const done = await runStage(stage(), ctx, ['ZZ'], { dryRun: false });
+    expect(done.exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's02-known', 'ZZ');
+    expect(
+      meta?.checks.filter((c) => c.name.startsWith('holder_dates:')).map((c) => [c.name, c.passed]),
+    ).toEqual([
+      ['holder_dates:congress-legislators-terms', false],
+      ['holder_dates:openstates-people', false],
+    ]);
+    const holders = await rowsOf(bucket, S02_KNOWN_FILES.officeholders, BOfficeholderSchema);
+    // `since` is the file's fact alone; a seat's term end still follows from the cited rule.
+    expect(holders.every((h) => h.since === null)).toBe(true);
+    const member = holders.find((h) => h.person_key === 'bioguide:Z000001');
+    expect(member).toMatchObject({
+      term_end: '2027-01-03',
+      field_meta: {
+        term_end: { confidence: 'medium', rule_citation: CONGRESS_TERM_START.citation },
+      },
+    });
+    expect(
+      holders.filter((h) => h.person_key.startsWith('openstates:')).map((h) => h.term_end),
+    ).toEqual([null, null, null]);
+    // A state that never disagreed leaves no conflicts file.
+    expect(await bucket.head(bucketKeys.conflictsReport('s02-known', 'ZZ'))).toBeNull();
+    expect(await readConflicts(ctx, 'ZZ')).toEqual([]);
   });
 });

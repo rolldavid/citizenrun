@@ -8,6 +8,13 @@ describe('turnout unions', () => {
     expectTypeOf<TurnoutClass>().toEqualTypeOf<z.infer<typeof TurnoutClassSchema>>();
     expectTypeOf<ElectionKind>().toEqualTypeOf<z.infer<typeof ElectionKindSchema>>();
     expect(TurnoutClassSchema.options).toHaveLength(9);
-    expect(ElectionKindSchema.options).toHaveLength(5);
+    expect(ElectionKindSchema.options).toEqual([
+      'primary',
+      'general',
+      'primary_runoff',
+      'general_runoff',
+      'special',
+      'retention',
+    ]);
   });
 });

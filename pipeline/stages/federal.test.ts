@@ -3,19 +3,26 @@ import { describe, expect, it } from 'vitest';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
+import { termEndFor } from '../templates/term-start.ts';
 import {
   CONGRESS_PAY,
   CONGRESS_PAY_AS_OF,
+  CONGRESS_TERM_START,
+  FEDERAL_PATHS,
   HOUSE_ELECTION_DAY,
+  HOUSE_ELIGIBILITY,
   HOUSE_TERM,
   SENATE_ELECTION_DAY,
+  SENATE_ELIGIBILITY,
   SENATE_TERM,
+  congressEligibility,
   federalGeneralContests,
   nextFederalGeneral,
   senateClassOf,
+  successorElectionYear,
 } from './federal.ts';
 import type { FederalOffice } from './federal.ts';
-import { KNOWN_FIXTURES } from './s02-known.fixtures.ts';
+import { GROUNDED, KNOWN_FIXTURES, federalMarks } from './s02-known.fixtures.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 
 async function pageText(name: string): Promise<{ text: string; url: string }> {
@@ -155,5 +162,93 @@ describe('the Congress pay constants', () => {
     if (house !== null) {
       expect(house.source_url).not.toBe(CONGRESS_PAY['us-senate']?.source_url);
     }
+  });
+});
+
+describe('the Congress term start and eligibility', () => {
+  it.each([
+    ['amendments-11-27.html', CONGRESS_TERM_START],
+    ...HOUSE_ELIGIBILITY.map((item) => ['constitution-transcript.html', item] as const),
+    ...SENATE_ELIGIBILITY.map((item) => ['constitution-transcript.html', item] as const),
+  ] as const)('the saved page %s holds the quote as the page writes it', async (name, node) => {
+    const { text, url } = await pageText(name);
+    expect(url).toBe(node.source_url);
+    expect(text.replace(/\s+/g, ' ')).toContain(node.quote);
+    expect(isQuoteGrounded(node.quote, textKeys(text))).toBe(true);
+  });
+
+  it('the new nodes are cited to the Constitution', () => {
+    expect(CONGRESS_TERM_START).toMatchObject({
+      value: { month: 1, day: 3, nth_weekday: null, year_offset: 1 },
+      citation: 'U.S. Constitution, Amendment XX, Section 1',
+    });
+    expect(HOUSE_ELIGIBILITY.map((item) => [item.kind, item.value, item.citation])).toEqual([
+      ['min_age', '25', 'U.S. Constitution, Article I, Section 2'],
+      [
+        'other',
+        'a citizen of the United States for seven years',
+        'U.S. Constitution, Article I, Section 2',
+      ],
+      ['residency', 'an inhabitant of the State', 'U.S. Constitution, Article I, Section 2'],
+    ]);
+    expect(SENATE_ELIGIBILITY.map((item) => [item.kind, item.value, item.citation])).toEqual([
+      ['min_age', '30', 'U.S. Constitution, Article I, Section 3'],
+      [
+        'other',
+        'a citizen of the United States for nine years',
+        'U.S. Constitution, Article I, Section 3',
+      ],
+      ['residency', 'an inhabitant of the State', 'U.S. Constitution, Article I, Section 3'],
+    ]);
+    expect(Object.values(FEDERAL_PATHS)).toEqual(
+      expect.arrayContaining(['federal.term_start', 'federal.house_eligibility.0']),
+    );
+  });
+
+  it('a term of the 2028 election ends the old one on 2029-01-03', () => {
+    expect(termEndFor(CONGRESS_TERM_START.value, 2028)).toBe('2029-01-03');
+  });
+
+  it('the successor of a House holder is elected in the election whose term has not begun', () => {
+    expect(successorElectionYear(HOUSE, CONGRESS_TERM_START.value, '2026-12-04')).toBe(2026);
+    expect(successorElectionYear(HOUSE, CONGRESS_TERM_START.value, '2027-01-02')).toBe(2026);
+    expect(successorElectionYear(HOUSE, CONGRESS_TERM_START.value, '2027-01-03')).toBe(2028);
+    expect(successorElectionYear(HOUSE, CONGRESS_TERM_START.value, '2026-06-01')).toBe(2026);
+  });
+
+  it('the successor of a senator is elected in the class year', () => {
+    const today = '2026-12-04';
+    expect(successorElectionYear(senate(1), CONGRESS_TERM_START.value, today)).toBe(2030);
+    expect(successorElectionYear(senate(2), CONGRESS_TERM_START.value, today)).toBe(2026);
+    expect(successorElectionYear(senate(3), CONGRESS_TERM_START.value, today)).toBe(2028);
+  });
+
+  it('eligibility items are medium when grounded and low otherwise', () => {
+    const grounded = congressEligibility(
+      'us-house',
+      federalMarks({
+        house_eligibility_0: GROUNDED,
+        house_eligibility_1: GROUNDED,
+        house_eligibility_2: GROUNDED,
+      }),
+    );
+    expect(grounded).toEqual(
+      HOUSE_ELIGIBILITY.map((item) => ({
+        kind: item.kind,
+        value: item.value,
+        quote: item.quote,
+        source_url: item.source_url,
+        confidence: 'medium',
+      })),
+    );
+    expect(
+      congressEligibility('us-senate', federalMarks({ senate_eligibility_0: GROUNDED })).map(
+        (item) => [item.kind, item.confidence],
+      ),
+    ).toEqual([
+      ['min_age', 'medium'],
+      ['other', 'low'],
+      ['residency', 'low'],
+    ]);
   });
 });

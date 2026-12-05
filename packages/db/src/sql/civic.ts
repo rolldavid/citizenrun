@@ -161,6 +161,10 @@ export type OfficeSummaryRow = {
   /** The featured officeholder's person id, before the person is resolved. */
   featuredPersonId: string | null;
   featuredHolderSince: string | null;
+  /** officeholders.term_end of the featured holder. */
+  featuredHolderTermEnd: string | null;
+  /** officeholders.field_meta of the featured holder as stored (the proof of since and term_end); null with no holder. */
+  featuredHolderFieldMeta: unknown;
   /** bool_or of term_limited over the current holders up next. */
   upNextTermLimited: boolean | null;
   /** bool_or of not_running over the current holders up next. */
@@ -259,8 +263,9 @@ export async function officeSummaryRows(
   // A single-seat office: seats = 1 and body_size null or 1 (L-holders-up-next).
   const singleSeat = sql`(o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
   // The Pago Pago date keeps every deadline still open somewhere; the exact test is
-  // pickNextElection's, in the jurisdiction's zone. A runoff is never fileable.
-  const stillOpen = sql`e.kind not in ('primary_runoff', 'general_runoff')
+  // pickNextElection's, in the jurisdiction's zone. A runoff or a retention is never fileable
+  // (L-target-election rule 1).
+  const stillOpen = sql`e.kind not in ('primary_runoff', 'general_runoff', 'retention')
       and (e.filing_deadline >= ${today} or (e.filing_deadline is null and e.election_date > ${today}))`;
   // L-office-summary step 4: the viewer's open declaration gives running and declarationId.
   // index: declarations_one_open
@@ -344,6 +349,8 @@ export async function officeSummaryRows(
           hi.issue_id as "headlineIssueId",
           fh.person_id as "featuredPersonId",
           fh.since::text as "featuredHolderSince",
+          fh.term_end::text as "featuredHolderTermEnd",
+          fh.field_meta as "featuredHolderFieldMeta",
           os.term_limited as "upNextTermLimited",
           os.not_running as "upNextNotRunning",
           lr.id as "lastResultId",
@@ -391,7 +398,7 @@ export async function officeSummaryRows(
                and coalesce(e.filing_deadline, e.election_date) > ${today} + 1
              order by coalesce(e.filing_deadline, e.election_date), e.election_date,
                       array_position(array['primary', 'general', 'special', 'primary_runoff',
-                                           'general_runoff'], e.kind),
+                                           'general_runoff', 'retention'], e.kind),
                       coalesce(e.party, ''), e.id
              limit 1)
           ) c
@@ -453,7 +460,7 @@ export async function officeSummaryRows(
           limit 1
         ) oi1 on true
         left join lateral (
-          select oh.person_id, oh.since
+          select oh.person_id, oh.since, oh.term_end, oh.field_meta
           from officeholders oh
           join people p on p.id = oh.person_id
           where oh.office_id = o.id and oh.until is null

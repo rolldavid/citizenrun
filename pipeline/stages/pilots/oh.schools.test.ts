@@ -14,7 +14,7 @@ import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { GovernmentType, OfficeEntry, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -146,8 +146,8 @@ describe('OH school and education boards', () => {
   });
 
   it('the moved entries are unchanged', async () => {
-    const single = StateTemplateSchema.parse(
-      parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'oh.yaml'),
+    const single = asWritten(
+      StateTemplateSchema.parse(parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'oh.yaml')),
     );
     const mine = parseYaml(await readFile(FRAGMENT, 'utf8'), 'schools.yaml') as FragmentTypes;
     // The single file's only school type, with its two boards, moved here.

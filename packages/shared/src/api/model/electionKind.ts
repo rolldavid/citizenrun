@@ -10,4 +10,5 @@ export const ElectionKind = {
   primary_runoff: 'primary_runoff',
   general_runoff: 'general_runoff',
   special: 'special',
+  retention: 'retention',
 } as const;

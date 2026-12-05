@@ -168,6 +168,7 @@ describe('the command line', () => {
         'crawl',
         ...AI_COMMAND_NAMES,
         'waves',
+        'freshness',
         'filings',
         'filings replay',
         'coverage',
@@ -649,6 +650,60 @@ describe('phrases-draft', () => {
     expect(await main(['phrases-draft', '--dry-run'], deps)).toBe(2);
     expect(events(lines, 'cli.usage')).toHaveLength(3);
     expect(bucketCalls.calls).toEqual([]);
+  });
+});
+
+describe('freshness', () => {
+  it('freshness --source unknown is a usage error before the environment is read', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    expect(await main(['freshness', '--source', 'unknown'], deps)).toBe(2);
+    expect(errors).toEqual(['freshness: not a read source of data/sources.yaml: unknown']);
+    // A forbidden source is in the register but is never read.
+    expect(await main(['freshness', '--source', 'ballotpedia'], deps)).toBe(2);
+    expect(await main(['freshness', '--source', 'Census-GUS'], deps)).toBe(2);
+    expect(await main(['freshness', '--out', ''], deps)).toBe(2);
+    expect(await main(['freshness', '--check=yes'], deps)).toBe(2);
+    expect(await main(['freshness', '--kind', 'full'], deps)).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('freshness writes the day report to the home and to --out, and exits 0 without --check', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    const out = join(dir, 'report', 'freshness.json');
+    expect(await main(['freshness', '--source', 'census-gus', '--out', out], deps)).toBe(0);
+    const report = JSON.parse(await readFile(out, 'utf8')) as {
+      sources: { id: string; status: string }[];
+      families: unknown[];
+    };
+    expect(report.sources).toEqual([
+      expect.objectContaining({ id: 'census-gus', status: 'never_fetched', last_fetch: null }),
+    ]);
+    expect(report.families).toEqual([]);
+    const [bucket] = bucketCalls.made;
+    expect(bucket?.keys()).toEqual([
+      expect.stringMatching(/^reports\/freshness\/\d{4}-\d{2}-\d{2}\.json$/),
+    ]);
+    expect(printed.at(-1)).toMatch(/^freshness: 1 sources, 0 stale, 1 never fetched/);
+  });
+
+  it('freshness --check fails on a never-fetched source and names it', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    expect(await main(['freshness', '--check', '--source', 'census-gus'], deps)).toBe(1);
+    expect(printed).toContain('never_fetched: census-gus (yearly, last fetch none)');
+    // An unscheduled source is printed and never fails.
+    printed.length = 0;
+    expect(await main(['freshness', '--check', '--source', 'ecfr-time-zones'], deps)).toBe(0);
+    expect(printed).toContain('unscheduled: ecfr-time-zones (yearly)');
   });
 });
 

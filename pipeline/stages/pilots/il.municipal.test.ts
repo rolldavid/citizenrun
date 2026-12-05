@@ -14,7 +14,7 @@ import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -124,7 +124,9 @@ describe('Illinois municipal family', () => {
   });
 
   it('the moved entries are unchanged', async () => {
-    const single = StateTemplateSchema.parse(parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il'));
+    const single = asWritten(
+      StateTemplateSchema.parse(parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il')),
+    );
     const fragment = parseYaml(await readFile(FRAGMENT, 'utf8'), 'municipal') as {
       government_types: { key: string; kind: string; offices: OfficeEntry[] }[];
     };

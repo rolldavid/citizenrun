@@ -9,4 +9,6 @@ export type OfficeSummaryFieldMeta = {
   hoursPerWeek?: FieldMeta;
   filingFeeCents?: FieldMeta;
   filingDeadline?: FieldMeta;
+  featuredHolderSince?: FieldMeta;
+  featuredHolderTermEnd?: FieldMeta;
 };

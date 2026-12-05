@@ -25,6 +25,10 @@ const PROOF: FieldMeta = {
   confidence: 'high',
   checkedAt: '2026-11-09T15:00:00.000Z',
   ruleCitation: null,
+  asOf: '2026-11-09',
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
 };
 
 function input(window: Partial<DeadlineInput['window']>, over: Partial<DeadlineInput> = {}) {

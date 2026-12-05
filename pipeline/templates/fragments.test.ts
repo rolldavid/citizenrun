@@ -103,6 +103,7 @@ describe('mergeFragments', () => {
       'governor',
       'treasurer',
       'trial-judge-east',
+      'associate-judge-east',
     ]);
     if (result.ok) {
       expect(fragmentPath('statewide.2.term_years.value', result.provenance)).toBe(

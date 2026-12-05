@@ -1,7 +1,7 @@
 import { OfficeDetailSchema } from '@citizenrun/shared';
 import type { OfficeSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { buildOfficeDetail } from './office-detail.ts';
+import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
 import type { OfficeDetailInput, OfficeDetailRow } from './office-detail.ts';
 
 // Hand-built fixture rows: ids are fixed fixture uuids, every fact a test does not set is null.
@@ -14,6 +14,8 @@ const PROOF = {
   confidence: 'medium',
   checked_at: '2027-02-01T08:00:00.000Z',
 } as const;
+// Four hours after the proof's check: inside every family's target.
+const NOW = new Date('2027-02-01T12:00:00.000Z');
 
 function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
   return {
@@ -73,6 +75,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     issues: [],
     featuredOfficeholder: null,
     featuredHolderSince: null,
+    featuredHolderTermEnd: null,
     openSeat: null,
     lastResult: null,
     fieldMeta: {},
@@ -137,6 +140,7 @@ const EASE_KEYS = [
 
 function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
   return {
+    now: NOW,
     summary: summary(),
     row: row(),
     impact: UNSCORED_IMPACT,
@@ -345,6 +349,29 @@ describe('buildOfficeDetail', () => {
     expect(budget.budget.meta).toMatchObject({ confidence: 'medium' });
   });
 
+  it('each proof carries its as-of date, and stale by its family at the read instant', () => {
+    const read = (now: Date) =>
+      buildOfficeDetail(
+        input({
+          now,
+          summary: summary({ payAnnualCents: 100_000 }),
+          row: row({
+            fieldMeta: { pay_annual_cents: PROOF },
+            budgetCents: 9_000_000,
+            budgetYear: 2026,
+            jurisdictionFieldMeta: { budget_cents: PROOF },
+          }),
+        }),
+      );
+    const fresh = read(NOW);
+    expect(fresh.fieldMeta.payAnnualCents).toMatchObject({ asOf: '2027-02-01', stale: false });
+    expect(fresh.budget.meta).toMatchObject({ asOf: '2027-02-01', stale: false });
+    // Two days on: pay is an official page (24 hours), a budget is reference (400 days).
+    const later = read(new Date('2027-02-03T12:00:00.000Z'));
+    expect(later.fieldMeta.payAnnualCents).toMatchObject({ stale: true });
+    expect(later.budget.meta).toMatchObject({ stale: false });
+  });
+
   it('a stored score that fails its schema is a server fault', () => {
     expect(() =>
       buildOfficeDetail(
@@ -374,6 +401,63 @@ describe('buildOfficeDetail', () => {
     const detail = buildOfficeDetail(input({ impact }));
     expect(detail.headlineIssue).toEqual(impact.headlineIssue);
     expect(detail.impactInputs).toEqual(impact.impactInputs);
+  });
+
+  it('officeholders carry their proof of since and termEnd as sent', () => {
+    const proof = officeholderFieldMeta(
+      {
+        since: PROOF,
+        term_end: { ...PROOF, second_source_url: 'https://example.test/fixture-rule' },
+      },
+      { since: '2023-01-02', termEnd: '2027-01-04' },
+      { now: NOW },
+    );
+    expect(proof.invalid).toEqual([]);
+    expect(proof.entries.since).toMatchObject({ asOf: '2027-02-01', secondSourceUrl: null });
+    expect(proof.entries.termEnd).toMatchObject({
+      secondSourceUrl: 'https://example.test/fixture-rule',
+    });
+    const officeholders = [
+      {
+        person: {
+          id: '00000000-0000-7000-8000-000000000004',
+          slug: 'fixture-person-1',
+          name: 'Fixture Person 1',
+          party: null,
+          photo: null,
+          photoCredit: null,
+          claimed: false,
+          rosterOnly: false,
+          retiredAt: null,
+          viewer: { following: false },
+        },
+        seatLabel: null,
+        since: '2023-01-02',
+        termEnd: '2027-01-04',
+        fieldMeta: proof.entries,
+        seatUpNext: null,
+        termLimited: null,
+        notRunning: null,
+        cashOnHandCents: null,
+        cashAsOf: null,
+        cashSourceUrl: null,
+      },
+    ];
+    const detail = buildOfficeDetail(input({ officeholders }));
+    expect(OfficeDetailSchema.parse(detail).officeholders).toEqual(officeholders);
+  });
+
+  it('an officeholder date that is null or unproven has no proof; one that does not parse is named', () => {
+    expect(
+      officeholderFieldMeta(
+        { since: PROOF, term_end: { bad: 1 } },
+        { since: null, termEnd: '2027-01-04' },
+        { now: NOW },
+      ),
+    ).toEqual({ entries: {}, invalid: ['term_end'] });
+    expect(officeholderFieldMeta({}, { since: '2023-01-02', termEnd: null }, { now: NOW })).toEqual(
+      { entries: {}, invalid: [] },
+    );
   });
 
   it('later keys have their empty forms', () => {

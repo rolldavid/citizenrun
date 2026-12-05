@@ -19,7 +19,7 @@ export const MAJORITY_PRIMARY_STATES: ReadonlySet<string> = new Set(['LA']);
 const SPRING_FIRST_MONTH = 3;
 const SPRING_LAST_MONTH = 6;
 
-/** Rule 4: a general, or a majority primary classified as the general of its year. */
+/** Rule 4: a general or a retention, or a majority primary classified as the general of its year. */
 function classifyAsGeneral(input: TurnoutInput, majorityPrimary: boolean): TurnoutClass {
   const year = Number(input.date.slice(0, 4));
   const month = Number(input.date.slice(5, 7));
@@ -57,6 +57,8 @@ export function classifyTurnout(input: TurnoutInput): TurnoutClass {
       return majorityPrimary ? classifyAsGeneral(input, true) : 'primary';
     }
     case 'general':
+    case 'retention':
+      // A retention election is classified as a general of its date (L-turnout-classify rule 4).
       return classifyAsGeneral(input, false);
     default:
       return assertNever(input.kind);

@@ -283,6 +283,11 @@ export const bucketKeys = Object.freeze({
   loaderInfo: () => 'bundles/index/loader.json',
   coverage: (version: string) =>
     `reports/coverage/${check(version, VERSION, 'bundle version')}.json`,
+  /** One freshness report per day (PIPE-freshness). */
+  freshnessReport: (d: string) => `reports/freshness/${date(d)}.json`,
+  /** The disagreements of a stage's last run for one state (ConflictRowSchema). */
+  conflictsReport: (s: StageId, st: string) =>
+    `reports/conflicts/${stage(s)}/${state(st)}.ndjson.gz`,
   fieldReports: (d: string, exportId: string) =>
     `field-reports/${date(d)}/${runId(exportId)}.ndjson.gz`,
   formsManual: (st: string, sha256: string, extension: string) =>

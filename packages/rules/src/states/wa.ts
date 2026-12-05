@@ -62,6 +62,8 @@ const COUNTY_GENERAL = 'wa_county_general';
 const CHARTER_COUNTY_ODD_YEAR = 'wa_charter_county_odd_year';
 const LOCAL_ODD_YEAR = 'wa_local_odd_year';
 const PUBLIC_UTILITY_DISTRICT = 'wa_public_utility_district';
+const SUPERIOR_COURT = 'wa_superior_court';
+const DISTRICT_COURT = 'wa_district_court';
 const STATE_PRIMARY = 'wa_state_primary';
 const CONSERVATION_DISTRICT = 'wa_conservation_district';
 const NO_PUBLIC_ELECTION = 'wa_no_public_election';
@@ -140,6 +142,36 @@ function publicUtilityDistrictContests(office: OfficeRef, year: number): readonl
   return primaryAndGeneral(year, cycle.citation);
 }
 
+/**
+ * The years the RCW names for the trial courts (D-923): superior court judges from 1952 and district
+ * court judges from 1962, every four years, each at the November general of those years after the
+ * August primary of RCW 29A.04.311. The cycle's citation is the general's.
+ */
+const SUPERIOR_COURT_CYCLE: KeyCycle = {
+  first: 1952,
+  every: 4,
+  citation: cite(
+    '2.08.060',
+    'Judges of the superior court shall be elected at the general election in November, 1952, and every four years thereafter.',
+    EARLIEST_PUBLISHED_APPLICATION,
+  ),
+};
+
+const DISTRICT_COURT_CYCLE: KeyCycle = {
+  first: 1962,
+  every: 4,
+  citation: cite(
+    '3.34.050',
+    'At the general election in November 1962 and quadrennially thereafter, there shall be elected by the voters of each district court district the number of judges authorized for the district by the district court districting plan.',
+    EARLIEST_PUBLISHED_APPLICATION,
+  ),
+};
+
+/** A trial court's contests in the years its statute names, whatever term the office states. */
+function courtContests(cycle: KeyCycle, year: number): readonly ContestOut[] {
+  return mod(year - cycle.first, cycle.every) === 0 ? primaryAndGeneral(year, cycle.citation) : [];
+}
+
 const PRECINCT_COMMITTEE_PRIMARY = cite(
   '29A.80.051',
   'The office must be voted upon at the primaries, and the names of all candidates in contested races must appear under the proper party and office designations on the ballot for the primary for each even-numbered year.',
@@ -202,6 +234,10 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
         : primaryAndGeneral(year, LOCAL_GENERAL_DAY);
     case PUBLIC_UTILITY_DISTRICT:
       return publicUtilityDistrictContests(office, year);
+    case SUPERIOR_COURT:
+      return courtContests(SUPERIOR_COURT_CYCLE, year);
+    case DISTRICT_COURT:
+      return courtContests(DISTRICT_COURT_CYCLE, year);
     case STATE_PRIMARY:
       return isEven(year)
         ? [
@@ -262,7 +298,11 @@ const FEE_NONE_PRECINCT_COMMITTEE = cite(
   EARLIEST_PUBLISHED_APPLICATION,
 );
 
-/** Office types RCW 29A.24.070(1)(a) sends to the Secretary of State (superior court: by template key). */
+/**
+ * Office types RCW 29A.24.070(1)(a) sends to the Secretary of State. A superior court judge is told
+ * from the other trial judges by its template key: `superior-court-judge` or
+ * `superior-court-<judicial district>`.
+ */
 const FILED_WITH_SECRETARY: ReadonlySet<string> = new Set([
   'us-senate',
   'us-house',
@@ -278,7 +318,7 @@ const FILED_WITH_SECRETARY: ReadonlySet<string> = new Set([
   'state-house',
   'state-appellate-judge',
 ]);
-const SUPERIOR_COURT_TEMPLATE_KEY = 'superior-court-judge';
+const SUPERIOR_COURT_KEY_PREFIX = 'superior-court-';
 
 /**
  * Office types with a fixed annual salary of more than one thousand dollars, so RCW 29A.24.091's
@@ -300,7 +340,7 @@ const PRECINCT_COMMITTEE = 'party-precinct-committee';
 
 function filedWithSecretary(office: OfficeRef): boolean {
   if (office.officeTypeId === 'trial-judge') {
-    return office.templateKey === SUPERIOR_COURT_TEMPLATE_KEY;
+    return office.templateKey.startsWith(SUPERIOR_COURT_KEY_PREFIX);
   }
   return FILED_WITH_SECRETARY.has(office.officeTypeId);
 }
@@ -394,10 +434,12 @@ function certificationDate(office: OfficeRef, contest: ContestRef): Computed<Iso
       return bySecretary
         ? computed(addDays(contest.date, 30), SECRETARY_GENERAL)
         : computed(addDays(contest.date, 21), COUNTY_CANVASS);
-    // No runoff is held, and special elections are never generated (P8-20).
+    // No runoff is held, and special elections are never generated (P8-20). A retention
+    // election is never fileable (L-target-election) and Washington holds none.
     case 'primary_runoff':
     case 'general_runoff':
     case 'special':
+    case 'retention':
       return null;
   }
 }
@@ -502,6 +544,8 @@ export const waRules: StateRules = {
     CHARTER_COUNTY_ODD_YEAR,
     LOCAL_ODD_YEAR,
     PUBLIC_UTILITY_DISTRICT,
+    SUPERIOR_COURT,
+    DISTRICT_COURT,
     STATE_PRIMARY,
     CONSERVATION_DISTRICT,
     NO_PUBLIC_ELECTION,

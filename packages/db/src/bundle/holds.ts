@@ -12,6 +12,43 @@ export const FUTURE_DEADLINES_PERCENT = 2; // PIPE-loader-hold-revert
 export const FUTURE_DEADLINES_MIN = 10; // PIPE-loader-hold-revert
 export const OFFICES_CHANGED_PERCENT = 20; // PIPE-loader-hold-revert
 
+/**
+ * The officeholder columns whose change is material (T-offices): an inserted or removed
+ * officeholder, or a change of one of these. Filling since, term_end or their proof is not.
+ */
+const MATERIAL_HOLDER_COLUMNS = ['person_id', 'seat_label', 'until'] as const;
+
+/**
+ * The election columns whose change is material (D-968): never `field_meta` or
+ * `deadline_conflict`, the proof a daily re-check rewrites with its new `checked_at`.
+ */
+const MATERIAL_ELECTION_COLUMNS = [
+  'office_id',
+  'election_date',
+  'kind',
+  'party',
+  'turnout_class',
+  'retired_at',
+] as const;
+
+/**
+ * The filing track columns whose change is material (D-968): the dates, fee, signatures and place;
+ * never the proof (`basis`, `source_url`, `quote`, `rule_citation`, `confidence`, `checked_at`,
+ * `field_meta`), which a re-check confirms with a new date.
+ */
+const MATERIAL_TRACK_COLUMNS = [
+  'election_id',
+  'track',
+  'opens_on',
+  'closes_on',
+  'closes_time',
+  'petition_opens',
+  'petition_due',
+  'fee_cents',
+  'signatures',
+  'where_to_file',
+] as const;
+
 /** The office columns whose change is material (T-offices). */
 const MATERIAL_OFFICE_COLUMNS = [
   'title',
@@ -48,19 +85,20 @@ function columnTypeOf(table: LoaderTable, name: string) {
 
 /**
  * `(<live recorded columns>) is distinct from (<staged values>)` over a table's LOADER_COLUMNS but
- * `source_key` (the join key); a reference column takes its resolved id from `refs`, and
- * `retired_at` compares "is retired" with false (a staged row is live).
+ * `source_key` (the join key), or over `only` when given; a reference column takes its resolved id
+ * from `refs`, and `retired_at` compares "is retired" with false (a staged row is live).
  */
 function recordedDiffers(
   table: LoaderTable,
   live: string,
   staged: string,
   refs: Readonly<Record<string, SQL>>,
+  only?: readonly string[],
 ): SQL {
   const left: SQL[] = [];
   const right: SQL[] = [];
   for (const { name, type } of LOADER_COLUMNS[table]) {
-    if (name === 'source_key') {
+    if (name === 'source_key' || (only !== undefined && !only.includes(name))) {
       continue;
     }
     const liveValue = sql`${sql.identifier(live)}.${sql.identifier(name)}`;
@@ -110,7 +148,13 @@ export function materialChangeQuery(bundleId: string): SQL {
       left join elections l on l.source_key = e.source_key
       left join offices lo on lo.source_key = e.data ->> 'office_key'
       where e.bundle_id = ${b} and e.file = 'elections'
-        and (l.id is null or ${recordedDiffers('elections', 'l', 'e', { office_id: sql`lo.id` })})
+        and (l.id is null or ${recordedDiffers(
+          'elections',
+          'l',
+          'e',
+          { office_id: sql`lo.id` },
+          MATERIAL_ELECTION_COLUMNS,
+        )})
       group by 1),
     track_offices as (
       select t.source_key, t.data,
@@ -126,7 +170,13 @@ export function materialChangeQuery(bundleId: string): SQL {
       from track_offices t
       left join filing_tracks l on l.source_key = t.source_key
       left join elections le on le.source_key = t.data ->> 'election_key'
-      where l.id is null or ${recordedDiffers('filing_tracks', 'l', 't', { election_id: sql`le.id` })}
+      where l.id is null or ${recordedDiffers(
+        'filing_tracks',
+        'l',
+        't',
+        { election_id: sql`le.id` },
+        MATERIAL_TRACK_COLUMNS,
+      )}
       group by 1),
     removed_tracks as (
       select se.data ->> 'office_key' as office_key
@@ -142,13 +192,15 @@ export function materialChangeQuery(bundleId: string): SQL {
       select h.data ->> 'office_key' as office_key
       from staging.bundle_rows h
       left join officeholders l on l.source_key = h.source_key
-      left join offices lo on lo.source_key = h.data ->> 'office_key'
       left join ptarget pt on pt.person_key = h.data ->> 'person_key'
       where h.bundle_id = ${b} and h.file = 'officeholders'
-        and (l.id is null or ${recordedDiffers('officeholders', 'l', 'h', {
-          office_id: sql`lo.id`,
-          person_id: sql`pt.person_id`,
-        })})
+        and (l.id is null or ${recordedDiffers(
+          'officeholders',
+          'l',
+          'h',
+          { person_id: sql`pt.person_id` },
+          MATERIAL_HOLDER_COLUMNS,
+        )})
       group by 1),
     removed_holders as (
       select so.source_key as office_key
@@ -165,7 +217,7 @@ export function materialChangeQuery(bundleId: string): SQL {
       where r.bundle_id = ${b} and r.file = 'results'
         and not exists (select 1 from results l where l.id = r.id)
       group by 1),
-    child_changes as (
+    child_changes as materialized (
       select office_key from changed_elections
       union select office_key from new_results
       union select office_key from changed_tracks
@@ -175,8 +227,9 @@ export function materialChangeQuery(bundleId: string): SQL {
     select o.id as office_id, o.state
     from so
     join offices o on o.source_key = so.source_key
+    left join child_changes c on c.office_key = so.source_key   -- union: one row per office key at most
     where o.retired_at is null
-      and ((${direct}) or exists (select 1 from child_changes c where c.office_key = so.source_key))`;
+      and ((${direct}) or c.office_key is not null)`;
 }
 
 async function futureDeadlines(
@@ -215,9 +268,9 @@ async function officesChanged(
 ): Promise<{ state: string; c: number; d: number }[]> {
   // index: offices_state_rank (state, live offices)
   return db.execute<{ state: string; c: number; d: number }>(
-    sql`with m as (${materialChangeQuery(bundleId)})
+    sql`with m as materialized (${materialChangeQuery(bundleId)})
         select o.state::text as state,
-               (count(*) filter (where exists (select 1 from m where m.office_id = o.id)))::int as c,
+               (count(*) filter (where o.id in (select m.office_id from m)))::int as c,
                count(*)::int as d
         from offices o
         where o.retired_at is null

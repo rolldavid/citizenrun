@@ -16,6 +16,10 @@ function proof(overrides: Partial<FieldMeta> = {}): FieldMeta {
     confidence: 'high',
     checkedAt: CHECKED,
     ruleCitation: null,
+    asOf: CHECKED.slice(0, 10),
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
     ...overrides,
   };
 }
@@ -79,6 +83,7 @@ function office(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     issues: [],
     featuredOfficeholder: null,
     featuredHolderSince: null,
+    featuredHolderTermEnd: null,
     openSeat: null,
     lastResult: null,
     fieldMeta: {},

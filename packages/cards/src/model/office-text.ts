@@ -113,6 +113,8 @@ export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardC
       return t('cards:election.generalRunoff', { date });
     case 'special':
       return t('cards:election.special', { date });
+    case 'retention':
+      return t('cards:election.retention', { date });
     default:
       return assertNever(election.kind);
   }

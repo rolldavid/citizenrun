@@ -8,11 +8,17 @@ import { formatList } from './list';
 
 export type SourceEntry = SourcesSheetProps['sources'][number];
 
+/** The parts of a proof a source line reads: a served FieldMeta or one built from a row's own proof. */
+export type SourceProof = Pick<
+  FieldMeta,
+  'sourceUrl' | 'quote' | 'confidence' | 'checkedAt' | 'ruleCitation'
+>;
+
 type Confidence = FieldMeta['confidence'];
 type CanvasLine = { field: 'pay' | 'filing' | 'votes'; line: string };
 
 /** One field of a sheet that has a proof. */
-type Row = { field: string; label: string; meta: FieldMeta };
+type Row = { field: string; label: string; meta: SourceProof };
 
 /** The rows one entry of the sheet stands for, and the canvas line it prints instead of the page's. */
 type Group = { id: string; first: Row; rest: Row[]; canvasLine: string | null };
@@ -51,7 +57,7 @@ function checkedDate(checkedAt: string, ctx: CardContext): string {
 }
 
 /** The text of a source row on a page: "wrencounty.gov. Checked Nov 9." */
-export function sourceLine(meta: FieldMeta, t: TFunction, ctx: CardContext): string {
+export function sourceLine(meta: SourceProof, t: TFunction, ctx: CardContext): string {
   const date = checkedDate(meta.checkedAt, ctx);
   const domain = sourceDomain(meta.sourceUrl);
   if (domain !== null) {
@@ -107,13 +113,13 @@ function entryOf(group: Group, t: TFunction, ctx: CardContext): SourceEntry {
  * own and print the lines the canvas prints (C-SourcesSheet).
  */
 export function presentSources(
-  fieldMeta: Readonly<Record<string, FieldMeta | undefined>>,
+  fieldMeta: Readonly<Record<string, SourceProof | undefined>>,
   labels: readonly { field: string; label: string }[],
   t: TFunction,
   ctx: CardContext,
   canvasLines?: readonly CanvasLine[],
 ): SourceEntry[] {
-  const proofOf = (field: string): FieldMeta | undefined =>
+  const proofOf = (field: string): SourceProof | undefined =>
     Object.hasOwn(fieldMeta, field) ? fieldMeta[field] : undefined;
   // The field whose proof stands behind the pay a canvas prints.
   const payField = proofOf('payAnnualCents') === undefined ? 'payAmountCents' : 'payAnnualCents';

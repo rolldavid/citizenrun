@@ -3,7 +3,10 @@
 // rules module (D-940), the current legislators and members of Congress as people and
 // officeholders, and the photo pointers of the photo stage, from the Open States and
 // congress-legislators files (D-313, D-314, D-320). A House entry's floterial districts are built
-// here too, with their district and geometry rows (PIPE-geometry step 10).
+// here too, with their district and geometry rows (PIPE-geometry step 10). Holders' `since` and
+// `term_end` come from `legislators-current.yaml` and the Open States legislator files, each term
+// end checked against the cited term-start rule (O-D, D-944); Congress offices carry their
+// constitutional eligibility.
 import { createHash } from 'node:crypto';
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
@@ -35,6 +38,10 @@ import type {
   FieldMetaRow,
 } from '@citizenrun/shared';
 import { resolve } from '../lib/confidence.ts';
+import type { Evidence } from '../lib/confidence.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { writeConflicts } from '../lib/conflicts.ts';
+import type { ConflictRow } from '../lib/conflicts.ts';
 import { loadParties } from '../lib/data-files.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { normaliseParty } from '../lib/party.ts';
@@ -43,7 +50,22 @@ import { assignSlugs, loadSlugRegistry, officeIdentity } from '../lib/slug.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
-import { DatasetUnavailableError, datasetEntry } from '../sources/dataset.ts';
+import {
+  CONGRESS_TERMS_DATASET,
+  CongressTermsUnreadableError,
+  LEGISLATORS_YAML_URL,
+  loadCongressTerms,
+  memberTerms,
+} from '../sources/congress-terms.ts';
+import type { CongressMember } from '../sources/congress-terms.ts';
+import {
+  DatasetFileMissingError,
+  DatasetUnavailableError,
+  datasetEntry,
+} from '../sources/dataset.ts';
+import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
+import { legislatorTerms, loadLegislature } from '../sources/openstates-legislature.ts';
+import type { LegislatorRoles } from '../sources/openstates-legislature.ts';
 import { mapperFor } from '../sources/openstates-districts/index.ts';
 import type { DistrictMapper } from '../sources/openstates-districts/index.ts';
 import { loadOpenStates, parseOpenStatesCsv, wikipediaUrls } from '../sources/openstates.ts';
@@ -52,7 +74,14 @@ import type { CitedNode } from '../templates/cited.ts';
 import type { GroundedMark } from '../templates/ground.ts';
 import { citedConfidence, citedMeta, readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
-import type { ChamberEntry, FederalEntry, PayEntry, StaggerGroup } from '../templates/schema.ts';
+import type {
+  ChamberEntry,
+  FederalEntry,
+  PayEntry,
+  StaggerGroup,
+  TermStartRule,
+} from '../templates/schema.ts';
+import { termEndFor } from '../templates/term-start.ts';
 import { fillLabel, fillTitle } from '../templates/title.ts';
 import { floterialLabelErrors } from '../templates/validate.ts';
 import { chamberEligibility } from './expand/eligibility.ts';
@@ -73,13 +102,16 @@ import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 import {
   CONGRESS_PAY,
   CONGRESS_PAY_AS_OF,
+  CONGRESS_TERM_START,
   HOUSE_TERM,
   SENATE_CLASS_FIRST,
   SENATE_TERM,
+  congressEligibility,
   federalGeneralContests,
   federalOfficeOf,
   groundFederalTerms,
   nextFederalGeneral,
+  successorElectionYear,
 } from './federal.ts';
 import type { CongressPay, FederalMarks, FederalOffice } from './federal.ts';
 
@@ -106,7 +138,14 @@ export type KnownInput = {
   readonly legislatorsCheckedAt: string;
   /** The state's Open States label mapper; absent: mapperFor(state, stateFips). */
   readonly mapper?: DistrictMapper;
+  /** `legislators-current.yaml` by bioguide id; absent or null: Congress holders get no dates. */
+  readonly congressTerms?: HolderFile<ReadonlyMap<string, CongressMember>> | null;
+  /** The Open States legislator files by person id; absent or null: legislators get no dates. */
+  readonly legislature?: HolderFile<ReadonlyMap<string, LegislatorRoles>> | null;
 };
+
+/** A holder file's rows and the instant it was read. */
+export type HolderFile<T> = { readonly rows: T; readonly checkedAt: string };
 
 export const KNOWN_COUNTS = [
   'legislators',
@@ -117,6 +156,10 @@ export const KNOWN_COUNTS = [
   'holders_exceed_seats',
   'district_group_unmatched',
   'federal_elections',
+  'holders_since_known',
+  'holders_term_end_known',
+  'holders_term_end_agree',
+  'holders_term_end_conflict',
 ] as const;
 export type KnownCount = (typeof KNOWN_COUNTS)[number];
 
@@ -139,6 +182,8 @@ export type KnownOutput = {
   readonly unions: readonly { readonly key: string; readonly componentKeys: readonly string[] }[];
   /** The first error of rule 10's floterial label clauses; with one, no floterial row is built. */
   readonly floterialError: string | null;
+  /** The holder term ends whose two sources disagree (`reports/conflicts/s02-known/<ST>`). */
+  readonly conflicts: readonly ConflictRow[];
 };
 
 /** The name given to `writeRows` for each of the stage's files. */
@@ -176,7 +221,25 @@ type OfficeDraft = {
   readonly templateSeats: number | null;
   readonly population: number | null;
   readonly holders: readonly string[]; // person keys
+  /** The cited term-start rule of the office's chamber, with its grounding mark (O-D). */
+  readonly termStart: TermStartNode | null;
 };
+
+/** A cited term-start rule and the mark stage 3 or the federal grounding gave its quote. */
+type TermStartNode = {
+  readonly node: CitedNode & { readonly value: TermStartRule };
+  readonly mark: GroundedMark | undefined;
+};
+
+/** Where a holder's dates are read: a member's bioguide id, or a legislator's id and seat. */
+type Holding =
+  | { readonly kind: 'congress'; readonly bioguide: string }
+  | {
+      readonly kind: 'openstates';
+      readonly id: string;
+      readonly chamber: string;
+      readonly district: string;
+    };
 
 type PayColumns = {
   readonly pay_kind: BOffice['pay_kind'];
@@ -295,6 +358,17 @@ function chamberPowers(
       checked_at: template.grounded[path]?.checked_at ?? null,
     };
   });
+}
+
+/** A chamber entry's cited term-start rule with its grounding mark, or null when it has none. */
+function chamberTermStart(
+  template: TemplateOutput,
+  base: string,
+  entry: ChamberEntry,
+): TermStartNode | null {
+  return entry.term_start === null
+    ? null
+    : { node: entry.term_start, mark: template.grounded[`${base}.term_start`] };
 }
 
 /** The `district_groups` item a district label belongs to, or null. */
@@ -420,6 +494,195 @@ function federalTermMeta(node: CitedNode, mark: GroundedMark, now: Date): FieldM
     confidence: mark.grounded ? 'medium' : 'low',
     checked_at: mark.checked_at ?? now.toISOString(),
     rule_citation: node.citation,
+  };
+}
+
+/** A holder's dates as one source states them, with that source's proof (O-D). */
+export type HolderDateSource = {
+  readonly since: string | null;
+  readonly termEnd: string | null;
+  readonly sourceUrl: string;
+  readonly sinceQuote: string;
+  readonly termEndQuote: string;
+  readonly checkedAt: string;
+};
+
+/** The cited term-start rule a term end is checked against, and the election of the successor. */
+export type HolderDateRule = TermStartNode & { readonly electionYear: number };
+
+export type HolderDates = {
+  readonly since: string | null;
+  readonly term_end: string | null;
+  readonly field_meta: FieldMetaMap;
+  /** The term end's disagreement, as a row of the stage's conflicts report; null when none. */
+  readonly conflict: ConflictRow | null;
+  /** The term end is high from the source and the rule agreeing. */
+  readonly agree: boolean;
+};
+
+/** The term end a grounded rule gives for the successor's election, as `computed` evidence. */
+function ruleEvidence(rule: HolderDateRule | null): Evidence | null {
+  if (rule === null || rule.mark?.grounded !== true || rule.mark.checked_at === null) {
+    return null;
+  }
+  let value: string;
+  try {
+    value = termEndFor(rule.node.value, rule.electionYear);
+  } catch (error) {
+    if (error instanceof RangeError) {
+      return null;
+    }
+    throw error;
+  }
+  return {
+    kind: 'computed',
+    value,
+    source_url: rule.node.source_url,
+    quote: rule.node.quote,
+    rule_citation: rule.node.citation,
+    checked_at: rule.mark.checked_at,
+  };
+}
+
+/**
+ * A holder's `since` and `term_end` with their proof (PIPE-known-bodies step 5, A10): `since` from
+ * the source alone (never from a rule: appointments and specials start mid-term); `term_end` from
+ * the source checked against the cited term-start rule for the successor's election, resolved with
+ * `keepSources`, so agreement is high with `second_source_url` and a disagreement keeps the
+ * source's value at medium with `conflict` and a conflicts row keyed by `rowKey`. Pure.
+ */
+export function holderDates(
+  rowKey: string,
+  source: HolderDateSource | null,
+  rule: HolderDateRule | null,
+  now: Date,
+): HolderDates {
+  const datasetOf = (value: string, quote: string): Evidence => ({
+    kind: 'dataset',
+    value,
+    source_url: source?.sourceUrl ?? null,
+    quote,
+    rule_citation: null,
+    checked_at: source?.checkedAt ?? now.toISOString(),
+  });
+  const fieldMeta: FieldMetaMap = {};
+  const sinceEvidence =
+    source === null || source.since === null ? [] : [datasetOf(source.since, source.sinceQuote)];
+  const since = resolve('since', sinceEvidence, now, { keepSources: true });
+  if (since.meta !== null) {
+    fieldMeta['since'] = since.meta;
+  }
+  const computed = ruleEvidence(rule);
+  const termEndEvidence = [
+    ...(source === null || source.termEnd === null
+      ? []
+      : [datasetOf(source.termEnd, source.termEndQuote)]),
+    ...(computed === null ? [] : [computed]),
+  ];
+  const termEnd = resolve('term_end', termEndEvidence, now, { keepSources: true });
+  const termEndValue = typeof termEnd.value === 'string' ? termEnd.value : null;
+  let conflict: ConflictRow | null = null;
+  if (termEnd.meta !== null && termEndValue !== null) {
+    fieldMeta['term_end'] = termEnd.meta;
+    const others = termEnd.meta.conflict ?? [];
+    if (others.length > 0) {
+      conflict = {
+        table: 'officeholders',
+        row_key: rowKey,
+        field: 'term_end',
+        chosen: {
+          value: termEndValue,
+          source_url: termEnd.meta.source_url,
+          checked_at: termEnd.meta.checked_at,
+        },
+        others: others.map((other) => ({
+          value: other.value,
+          source_url: other.source_url,
+          quote: other.quote,
+          checked_at: other.checked_at,
+        })),
+      };
+    }
+  }
+  return {
+    since: typeof since.value === 'string' ? since.value : null,
+    term_end: termEndValue,
+    field_meta: fieldMeta,
+    conflict,
+    agree: termEnd.meta?.second_source_url !== undefined,
+  };
+}
+
+/**
+ * The year of the general (or outright-electing contest) that elects the successor of the seat's
+ * current holder: the first such year among `contests` whose term under `rule` has not begun by
+ * `today`; null when none does.
+ */
+export function successorYearOf(
+  contests: readonly WindowContest[],
+  rule: TermStartRule,
+  today: string,
+): number | null {
+  const years = [
+    ...new Set(
+      contests
+        .filter((contest) => contest.kind === 'general' || contest.electsOutright)
+        .map((contest) => Number(contest.date.slice(0, 4))),
+    ),
+  ].sort((a, b) => a - b);
+  for (const year of years) {
+    try {
+      if (termEndFor(rule, year) > today) {
+        return year;
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
+    }
+  }
+  return null;
+}
+
+const OPENSTATES_PEOPLE_TREE = 'https://github.com/openstates/people/tree/main/data';
+
+/** The dates a holder's own file states, or null when the file was not read or names no holding. */
+function datasetDates(holding: Holding | undefined, input: KnownInput): HolderDateSource | null {
+  if (holding === undefined) {
+    return null;
+  }
+  if (holding.kind === 'congress') {
+    const file = input.congressTerms ?? null;
+    const member = file?.rows.get(holding.bioguide);
+    const terms = member === undefined ? null : memberTerms(member);
+    if (file === null || terms === null) {
+      return null;
+    }
+    return {
+      since: terms.since,
+      termEnd: terms.termEnd,
+      sourceUrl: LEGISLATORS_YAML_URL,
+      sinceQuote: `bioguide ${holding.bioguide}, start ${terms.since}`,
+      termEndQuote: `bioguide ${holding.bioguide}, end ${terms.termEnd}`,
+      checkedAt: file.checkedAt,
+    };
+  }
+  const file = input.legislature ?? null;
+  const person = file?.rows.get(holding.id);
+  const terms =
+    person === undefined
+      ? null
+      : legislatorTerms(person, holding.chamber, holding.district, input.today);
+  if (file === null || terms === null) {
+    return null;
+  }
+  return {
+    since: terms.since,
+    termEnd: terms.termEnd,
+    sourceUrl: `${OPENSTATES_PEOPLE_TREE}/${input.state.toLowerCase()}/legislature`,
+    sinceQuote: `${holding.id}, start_date ${terms.since ?? ''}`,
+    termEndQuote: `${holding.id}, end_date ${terms.termEnd ?? ''}`,
+    checkedAt: file.checkedAt,
   };
 }
 
@@ -563,7 +826,12 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     holders_exceed_seats: 0,
     district_group_unmatched: 0,
     federal_elections: 0,
+    holders_since_known: 0,
+    holders_term_end_known: 0,
+    holders_term_end_agree: 0,
+    holders_term_end_conflict: 0,
   };
+  const holdings = new Map<string, Holding>();
 
   // The legislative districts, without TIGER's "not defined" areas.
   const legislative = new Map<string, { layer: LegislativeLayer; district: BDistrict }>();
@@ -641,6 +909,12 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       roster_only: false,
       origin: { created_by: 'bundle', key, datasets: ['openstates'] },
     });
+    holdings.set(key, {
+      kind: 'openstates',
+      id: person.id,
+      chamber: person.currentChamber,
+      district: person.currentDistrict,
+    });
     personSources.set(key, {
       person_key: key,
       bioguide: null,
@@ -699,6 +973,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         powers: defaultPowers(input.relevanceDefaults, typeId),
         templateSeats: null,
         holders,
+        termStart: null,
       });
       continue;
     }
@@ -720,6 +995,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       counts.district_group_unmatched += 1;
     }
     const powers = chamberPowers(template, base, entry, input.relevanceDefaults);
+    const termStart = chamberTermStart(template, base, entry);
     const perDistrict = entry.seats_per_district;
     // A district seats_by_district names takes its item's count (PIPE-known-bodies step 3).
     const itemIndex = (entry.seats_by_district ?? []).findIndex((item) =>
@@ -760,6 +1036,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       powers,
       templateSeats,
       holders: officeHolders,
+      termStart,
     });
     if (count === null || count === 1) {
       drafts.push(office(typeId, 1, fillTitle(entry.title, { label }), holders));
@@ -834,6 +1111,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         templateSeats: citedConfidence(template, countPath) === 'medium' ? seats : null,
         population: population.population,
         holders: mappedTo.get(key) ?? [],
+        termStart: chamberTermStart(template, base, house),
       });
       floterialDistricts.push(
         BDistrictSchema.parse({
@@ -883,6 +1161,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       roster_only: false,
       origin: { created_by: 'bundle', key, datasets: ['congress-legislators'] },
     });
+    holdings.set(key, { kind: 'congress', bioguide: member.bioguide });
     personSources.set(key, {
       person_key: key,
       bioguide: member.bioguide,
@@ -917,6 +1196,10 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     houseHolders.set(districtKey, [...(houseHolders.get(districtKey) ?? []), key]);
   }
 
+  const congressTermStart: TermStartNode = {
+    node: CONGRESS_TERM_START,
+    mark: input.federalMarks.term_start,
+  };
   const houseFields = federalEntryFields(template, 'us_house');
   const housePay = congressPay(CONGRESS_PAY['us-house'], input.federalMarks.house_pay);
   for (const district of houseDistricts) {
@@ -943,6 +1226,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       templateSeats: null,
       population: district.population,
       holders: houseHolders.get(district.source_key) ?? [],
+      termStart: congressTermStart,
     });
   }
 
@@ -982,6 +1266,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       templateSeats: null,
       population: stateDistrict?.population ?? null,
       holders,
+      termStart: congressTermStart,
     });
   }
 
@@ -1003,6 +1288,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
   const officePowers: BOfficePower[] = [];
   const officeholders: BOfficeholder[] = [];
   const officeRefs: OfficeRefRow[] = [];
+  const conflicts: ConflictRow[] = [];
   const federalPending: { ref: OfficeRefRow; contests: readonly WindowContest[] }[] = [];
   for (const draft of drafts) {
     const slug = officeSlugs.get(draft.identity);
@@ -1035,13 +1321,24 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       population: draft.population,
     } satisfies OfficeRefRow);
     // Without a rules module a congressional office takes its regular generals (step 4a).
-    const federal = rules === null ? federalOfficeOf(ref) : null;
+    const congressional = federalOfficeOf(ref);
+    const federal = rules === null ? congressional : null;
     const contests =
       federal !== null
         ? federalContests(federal, input.today)
         : rules !== null && ref.schedule !== null && ref.track_set !== null
           ? contestsInWindow(ref, state, rules, input.today)
           : [];
+    // The successor's election, for the check of each holder's term end (O-D).
+    const termStart = draft.termStart;
+    const electionYear =
+      termStart === null
+        ? null
+        : congressional !== null
+          ? successorElectionYear(congressional, termStart.node.value, input.today)
+          : successorYearOf(contests, termStart.node.value, input.today);
+    const rule: HolderDateRule | null =
+      termStart === null || electionYear === null ? null : { ...termStart, electionYear };
     if (federal !== null) {
       federalPending.push({ ref, contests });
     }
@@ -1075,7 +1372,10 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         filing_fee_cents: null,
         signatures_required: null,
         where_to_file: null,
-        eligibility: chamberEligibility(template, draft.typeId, draft.identity),
+        eligibility:
+          congressional === null
+            ? chamberEligibility(template, draft.typeId, draft.identity)
+            : congressEligibility(congressional.officeTypeId, input.federalMarks),
         field_meta: draft.fieldMeta,
       } satisfies BOffice),
     );
@@ -1095,20 +1395,37 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       if (!personSlugs.has(personKey)) {
         continue;
       }
+      // The officeholder key keeps its empty third part when `since` is known (02 1.3).
+      const sourceKey = `${slug}|${personKey}|`;
+      const dates = holderDates(
+        sourceKey,
+        datasetDates(holdings.get(personKey), input),
+        rule,
+        input.now,
+      );
+      if (dates.since !== null) counts.holders_since_known += 1;
+      if (dates.term_end !== null) counts.holders_term_end_known += 1;
+      if (dates.agree) counts.holders_term_end_agree += 1;
+      if (dates.conflict !== null) {
+        counts.holders_term_end_conflict += 1;
+        conflicts.push(dates.conflict);
+      }
       officeholders.push(
         BOfficeholderSchema.parse({
-          source_key: `${slug}|${personKey}|`,
+          source_key: sourceKey,
           office_key: slug,
           person_key: personKey,
           seat_label: null,
-          since: null,
+          since: dates.since,
           until: null,
+          term_end: dates.term_end,
           seat_up_next: next === null ? null : true,
           term_limited: null,
           not_running: null,
           cash_on_hand_cents: null,
           cash_as_of: null,
           cash_source_url: null,
+          field_meta: dates.field_meta,
         } satisfies BOfficeholder),
       );
     }
@@ -1143,6 +1460,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     districts: sortBy(floterialDistricts, (d) => d.source_key),
     unions: sortBy(unions, (u) => u.key),
     floterialError,
+    conflicts: sortBy(conflicts, (row) => row.row_key),
   };
 }
 
@@ -1209,6 +1527,65 @@ function countsDetail(counts: Readonly<Record<string, number>>): string {
 }
 
 type ParsedLegislators = Awaited<ReturnType<typeof parseLegislatorsCsv>>;
+
+/**
+ * Replaces the stage's conflicts list for the state (`reports/conflicts/<stage>/<ST>`, D-944): the
+ * rows when there are some, an empty list over an earlier file when there are none, and nothing
+ * when there are none and no earlier file, so a state that never disagreed leaves no report.
+ */
+export async function replaceConflicts(
+  ctx: Pick<RunContext, 'bucket'>,
+  stage: 's02-known' | 's09-people',
+  state: string,
+  rows: readonly ConflictRow[],
+): Promise<void> {
+  if (
+    rows.length > 0 ||
+    (await ctx.bucket.head(bucketKeys.conflictsReport(stage, state))) !== null
+  ) {
+    await writeConflicts(ctx, stage, state, rows);
+  }
+}
+
+/** The check a holder file that could not be read fails; never blocking (O-D). */
+const HOLDER_DATES_CHECK = 'holder_dates';
+
+type HolderFiles = {
+  readonly congress: Awaited<ReturnType<typeof loadCongressTerms>> | null;
+  readonly legislature: Awaited<ReturnType<typeof loadLegislature>> | null;
+  readonly checks: StageResult['checks'];
+};
+
+/**
+ * `legislators-current.yaml` and the Open States legislator files, each once per run. A file that
+ * cannot be downloaded or read is null with a failed, non-blocking `holder_dates:<dataset>` check,
+ * so its holders keep no dates and the state still loads.
+ */
+async function loadHolderFiles(ctx: RunContext): Promise<HolderFiles> {
+  const checks: StageResult['checks'][number][] = [];
+  const unavailable = (error: unknown, dataset: string): null => {
+    if (error instanceof DatasetUnavailableError) {
+      checks.push({
+        name: `${HOLDER_DATES_CHECK}:${dataset}`,
+        passed: false,
+        detail: error.reason,
+      });
+      return null;
+    }
+    if (error instanceof DatasetFileMissingError || error instanceof CongressTermsUnreadableError) {
+      checks.push({ name: `${HOLDER_DATES_CHECK}:${dataset}`, passed: false, detail: error.name });
+      return null;
+    }
+    throw error;
+  };
+  const congress = await loadCongressTerms(ctx).catch((error: unknown) =>
+    unavailable(error, CONGRESS_TERMS_DATASET),
+  );
+  const legislature = await loadLegislature(ctx).catch((error: unknown) =>
+    unavailable(error, OPENSTATES_PEOPLE_DATASET),
+  );
+  return { congress, legislature, checks };
+}
 
 /**
  * Stage 2's known bodies with the rules modules `deps.rulesFor` gives and, when `deps.mapperFor` is
@@ -1278,6 +1655,9 @@ export function makeS02Known(deps: {
         return failed('congress_header', `missing=${legislators.missing.join(',')}`);
       }
 
+      // The holders' own files (O-D): a file that cannot be had leaves the dates null, never the
+      // state failed.
+      const holderFiles = await loadHolderFiles(ctx);
       const federalMarks = await groundFederalTerms(ctx);
       const { relevance, parties } = await loadReference();
       const failures: string[] = [];
@@ -1308,6 +1688,12 @@ export function makeS02Known(deps: {
         openStatesCheckedAt: checkedAt,
         legislatorsCheckedAt: checkedAt,
         ...(deps.mapperFor === undefined ? {} : { mapper: deps.mapperFor(state, stateFips) }),
+        congressTerms:
+          holderFiles.congress === null ? null : { rows: holderFiles.congress.members, checkedAt },
+        legislature:
+          holderFiles.legislature === null
+            ? null
+            : { rows: holderFiles.legislature.people, checkedAt },
       });
       // A floterial label error fails the state, which keeps its last good output (rule 10).
       if (output.floterialError !== null) {
@@ -1341,6 +1727,24 @@ export function makeS02Known(deps: {
         await opts.out.writeRows(S02_KNOWN_FILES.districts, floterialRows),
         await opts.out.writeRows(S02_KNOWN_FILES.geometry, floterialShapes),
       ];
+      // The term ends whose sources disagree replace the stage's last list (D-944).
+      if (!opts.dryRun) {
+        await replaceConflicts(ctx, 's02-known', state, output.conflicts);
+      }
+      ctx.log.info('known.counts', { state, ...output.counts });
+      const datasets: Record<string, StageResult['datasets'][string]> = {
+        openstates: datasetEntry(ctx, 'openstates', ctx.today),
+        'congress-legislators': datasetEntry(ctx, 'congress-legislators', ctx.today),
+      };
+      if (holderFiles.congress !== null) {
+        datasets[CONGRESS_TERMS_DATASET] = datasetEntry(ctx, CONGRESS_TERMS_DATASET, ctx.today);
+      }
+      if (holderFiles.legislature !== null) {
+        datasets[OPENSTATES_PEOPLE_DATASET] = {
+          ...datasetEntry(ctx, OPENSTATES_PEOPLE_DATASET, holderFiles.legislature.edition),
+          edition: holderFiles.legislature.commit,
+        };
+      }
       return {
         files,
         checks: [
@@ -1359,13 +1763,13 @@ export function makeS02Known(deps: {
               ...output.counts,
               openstates_rows_dropped: openStates.dropped,
               congress_rows_dropped: legislators.dropped,
+              congress_terms_invalid: holderFiles.congress?.invalid ?? 0,
+              legislature_files_invalid: holderFiles.legislature?.invalid ?? 0,
             }),
           },
+          ...holderFiles.checks,
         ],
-        datasets: {
-          openstates: datasetEntry(ctx, 'openstates', ctx.today),
-          'congress-legislators': datasetEntry(ctx, 'congress-legislators', ctx.today),
-        },
+        datasets,
       };
     },
   };

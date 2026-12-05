@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { Enqueue } from '@citizenrun/db';
 import {
   BundleStatsSchema,
   firstFailedGate,
@@ -10,6 +11,7 @@ import {
   GATE_FAULTS,
   HOLD_FAULTS,
   captureLogs,
+  fixtureEnqueue,
   fixtureVersion,
   getTestDb,
   getTestObject,
@@ -143,6 +145,19 @@ async function alerts(kind: string): Promise<AlertData[]> {
     }
   }
   return found;
+}
+
+class FixtureSendError extends Error {
+  override readonly name = 'FixtureSendError';
+}
+
+/** The fixture enqueue, except that a send to `refused` fails. */
+async function refusingEnqueue(refused: string): Promise<Enqueue> {
+  const send = await fixtureEnqueue();
+  return (name, payload, options) =>
+    name === refused
+      ? Promise.reject(new FixtureSendError('fixture send refused'))
+      : send(name, payload, options);
 }
 
 async function allBundleAlerts(): Promise<AlertData[]> {
@@ -382,6 +397,8 @@ describe('J-bundle.load', () => {
     expect(stored.status).toBe('rejected');
     const gate = stored.stats === null ? null : firstFailedGate(stored.stats);
     expect(gate?.name).toBe('load_error');
+    // The final-failure hook finds the row settled and adds no gate and no second alert.
+    expect(stored.stats?.gates.filter((entry) => !entry.passed)).toHaveLength(1);
     // The error's class, never its message.
     expect(gate?.detail).toMatch(/^[A-Za-z][A-Za-z0-9_]*$/);
     expect(JSON.stringify(stored.stats)).not.toContain('fixture failure');
@@ -392,6 +409,49 @@ describe('J-bundle.load', () => {
       .lines.map((line) => line.raw)
       .join('\n');
     expect(raw).not.toContain('fixture failure');
+  });
+
+  it('a last attempt that fails outside the core ends rejected with load_failed', async () => {
+    const db = getTestDb();
+    const bundleId = await publishLoading(input(0));
+    // The lock is busy and the re-send fails, so the attempt fails before the core runs.
+    const enqueue = await refusingEnqueue('bundle.load');
+    const attempt = async (retryCount: number): Promise<RunJobResult> => {
+      const held = await withCivicLock(db, () =>
+        runJob(
+          bundleLoad,
+          { bundleId, mode: 'new' },
+          { clock: new FakeClock(NOW), retryCount, enqueue },
+        ),
+      );
+      if (!held.ran) {
+        throw new Error('The test could not take the civic lock.');
+      }
+      return held.value;
+    };
+    for (const retryCount of [0, 1]) {
+      const failed = await attempt(retryCount);
+      expect(failed.outcome, `attempt ${String(retryCount + 1)}`).toBe('failed');
+      expect(await statusOf(bundleId)).toBe('loading');
+      expect(await alerts('bundle_rejected')).toEqual([]);
+    }
+    const last = await attempt(2);
+    expect(last.outcome).toBe('failed');
+    const stored = await row(bundleId);
+    expect(stored.status).toBe('rejected');
+    // The error's class, never its message.
+    expect(stored.stats?.gates).toEqual([
+      { name: 'load_failed', passed: false, detail: 'FixtureSendError' },
+    ]);
+    expect(await changesOf(bundleId)).toBe(0);
+    expect(await alerts('bundle_rejected')).toEqual([
+      { kind: 'bundle_rejected', values: { bundleId, version: version(0), gate: 'load_failed' } },
+    ]);
+    expect(events('bundle.rejected').map((line) => line.gate)).toEqual(['load_failed']);
+    const raw = captureLogs()
+      .lines.map((line) => line.raw)
+      .join('\n');
+    expect(raw).not.toContain('fixture send refused');
   });
 
   it('a busy civic lock re-sends the job', async () => {

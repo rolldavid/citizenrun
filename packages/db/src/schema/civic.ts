@@ -285,7 +285,7 @@ export const elections = pgTable(
       .nullsNotDistinct(),
     check(
       'elections_kind_check',
-      sql`${table.kind} in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special')`,
+      sql`${table.kind} in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special', 'retention')`,
     ),
     check('elections_party_check', sql`${table.party} ~ '^[a-z][a-z0-9_]{0,39}$'`),
     check(
@@ -375,6 +375,9 @@ export const results = pgTable(
     winnerVotes: integer('winner_votes'),
     marginVotes: integer('margin_votes'),
     contested: boolean('contested'),
+    yesVotes: integer('yes_votes'),
+    noVotes: integer('no_votes'),
+    retained: boolean('retained'),
     candidates: jsonb('candidates').$type<unknown[]>(),
     certified: boolean('certified').notNull().default(false),
     sourceUrl: text('source_url'),
@@ -398,13 +401,17 @@ export const results = pgTable(
       .nullsNotDistinct(),
     check(
       'results_kind_check',
-      sql`${table.kind} in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special')`,
+      sql`${table.kind} in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special', 'retention')`,
     ),
     check(
       'results_turnout_class_check',
       sql`${table.turnoutClass} in ('presidential_general', 'midterm_general', 'odd_year_general', 'primary', 'standalone_local', 'odd_year_statewide', 'spring_local', 'spring_with_presidential_primary', 'runoff')`,
     ),
     check('results_party_check', sql`${table.party} ~ '^[a-z][a-z0-9_]{0,39}$'`),
+    check(
+      'results_retention_check',
+      sql`${table.kind} = 'retention' or (${table.yesVotes} is null and ${table.noVotes} is null and ${table.retained} is null)`,
+    ),
     check('results_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
     index('results_date').on(table.electionDate.desc().nullsFirst()),
     index('results_election')

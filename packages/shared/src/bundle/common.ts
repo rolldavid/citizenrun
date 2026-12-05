@@ -3,8 +3,8 @@ import { SOURCE_URL_MAX, parseSafeUrl } from '../policy/links.ts'; // L-links
 
 export const BUNDLE_SCHEMA_VERSION = 1;
 /** Raised for each additive change: a new file or a new field. r0 first, r1 adds results, power_phrases and search_synonyms, r2 adds forms;
- *  r3 to r7 are D-958's order: r3 new officeholder and result fields, r4 filings, r5 field_report_resolutions, r6 the money kind, r7 the records kind. */
-export const BUNDLE_SCHEMA_REVISION = 6;
+ *  r3 filings, r4 field_report_resolutions, r6 the money kind (D-958), r7 term end, retention and holder proof (D-968). */
+export const BUNDLE_SCHEMA_REVISION = 7;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 
@@ -49,6 +49,7 @@ export const ElectionKindSchema = z.enum([
   'primary_runoff',
   'general_runoff',
   'special',
+  'retention',
 ]);
 export const TrackSchema = z.enum([
   'party_primary',
@@ -77,7 +78,15 @@ export const RelPathSchema = z
   .max(300)
   .regex(/^(\.\.\/){0,2}[A-Za-z0-9._/-]+$/);
 
-/** The stored proof of one field value, with the optional keys rule_citation, population_source and population_year (D-439). */
+/** One disagreeing source of a field value: its value as text, its source, quote and check time (D-944). */
+export const FieldConflictSchema = z.strictObject({
+  value: z.string().max(500),
+  source_url: SafeUrlSchema.nullable(),
+  quote: text(2000).nullable(),
+  checked_at: IsoInstantSchema,
+});
+
+/** The stored proof of one field value, with the optional keys rule_citation, population_source, population_year, second_source_url and conflict (D-439, D-944). */
 export const FieldMetaRowSchema = z
   .strictObject({
     source_url: SafeUrlSchema.nullable(),
@@ -87,6 +96,8 @@ export const FieldMetaRowSchema = z
     rule_citation: text(300).optional(),
     population_source: z.enum(['census-gus', 'acs5', 'pl94171-block-sum']).optional(),
     population_year: z.int().min(2000).max(2100).optional(),
+    second_source_url: SafeUrlSchema.optional(), // D-944: the second distinct source that agreed
+    conflict: z.array(FieldConflictSchema).max(5).optional(), // D-944: grounded values of other sources that disagree
   })
   .refine(
     (m) => m.confidence === 'low' || (m.source_url !== null && m.quote !== null),
@@ -97,5 +108,6 @@ export const FieldMetaMapSchema = z.record(
   FieldMetaRowSchema,
 );
 
+export type FieldConflict = z.infer<typeof FieldConflictSchema>;
 export type FieldMetaRow = z.infer<typeof FieldMetaRowSchema>;
 export type FieldMetaMap = z.infer<typeof FieldMetaMapSchema>;

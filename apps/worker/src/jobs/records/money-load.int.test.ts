@@ -1,3 +1,4 @@
+import type { Enqueue } from '@citizenrun/db';
 import {
   MONEY_GATE_CASES,
   MONEY_LIVE_TABLES,
@@ -6,6 +7,7 @@ import {
   buildMoneyFixture,
   captureLogs,
   corruptFile,
+  fixtureEnqueue,
   getTestBucket,
   getTestDb,
   insertDataBundle,
@@ -162,6 +164,19 @@ async function moneyContent(): Promise<Record<string, string>> {
 }
 
 /** The superseded stats of the job: one failed gate and nothing else. */
+class FixtureSendError extends Error {
+  override readonly name = 'FixtureSendError';
+}
+
+/** The fixture enqueue, except that a send to `refused` fails. */
+async function refusingEnqueue(refused: string): Promise<Enqueue> {
+  const send = await fixtureEnqueue();
+  return (name, payload, options) =>
+    name === refused
+      ? Promise.reject(new FixtureSendError('fixture send refused'))
+      : send(name, payload, options);
+}
+
 const SUPERSEDED_STATS = {
   schema_version: null,
   geometry_version: null,
@@ -528,6 +543,49 @@ describe('J-money.load', () => {
         data: {
           kind: 'bundle_rejected',
           values: { kind: 'money', bundleId, version: version(1), gate: 'load_error' },
+        },
+        singletonKey: `money:${bundleId}`,
+      },
+    ]);
+  });
+
+  it('a last attempt that fails outside the core ends rejected with load_failed', async () => {
+    const db = getTestDb();
+    const bundleId = await publish(baseMoneyRows(world), 1);
+    // The lock is busy and the re-send fails, so the attempt fails before the core runs.
+    const enqueue = await refusingEnqueue('money.load');
+    const attempt = async (retryCount: number): Promise<RunJobResult> => {
+      const held = await withCivicLock(db, () =>
+        runJob(
+          moneyLoad,
+          { bundleId, mode: 'new' },
+          { clock: new FakeClock(MONEY_LOAD_NOW), retryCount, enqueue },
+        ),
+      );
+      if (!held.ran) {
+        throw new Error('The test could not take the civic lock.');
+      }
+      return held.value;
+    };
+    for (const retryCount of [0, 1]) {
+      const failed = await attempt(retryCount);
+      expect(failed.outcome, `attempt ${String(retryCount + 1)}`).toBe('failed');
+      expect(await statusOf(bundleId)).toBe('loading');
+      expect(await alerts()).toEqual([]);
+    }
+    expect((await attempt(2)).outcome).toBe('failed');
+    expect(await row(bundleId)).toEqual({
+      status: 'rejected',
+      stats: {
+        ...SUPERSEDED_STATS,
+        gates: [{ name: 'load_failed', passed: false, detail: 'FixtureSendError' }],
+      },
+    });
+    expect(await alerts()).toEqual([
+      {
+        data: {
+          kind: 'bundle_rejected',
+          values: { kind: 'money', bundleId, version: version(1), gate: 'load_failed' },
         },
         singletonKey: `money:${bundleId}`,
       },

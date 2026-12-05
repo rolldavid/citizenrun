@@ -1,0 +1,265 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b2dba4ab-b7f9-4a97-a17f-6c66c43906f3",
+  "prevIds": [
+    "e8217e19-a368-4b48-813e-216db1f650bc"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "results",
+        "yes_votes"
+      ],
+      "writes": [
+        "s|col|public.results.yes_votes",
+        "n|col|public.results.yes_votes",
+        "e|col|public.results.yes_votes"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "results",
+        "no_votes"
+      ],
+      "writes": [
+        "s|col|public.results.no_votes",
+        "n|col|public.results.no_votes",
+        "e|col|public.results.no_votes"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "results",
+        "retained"
+      ],
+      "writes": [
+        "s|col|public.results.retained",
+        "n|col|public.results.retained",
+        "e|col|public.results.retained"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "officeholders",
+        "term_end"
+      ],
+      "writes": [
+        "s|col|public.officeholders.term_end",
+        "n|col|public.officeholders.term_end",
+        "e|col|public.officeholders.term_end"
+      ],
+      "reads": [
+        "n|tbl|public.officeholders",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "officeholders",
+        "field_meta"
+      ],
+      "writes": [
+        "s|col|public.officeholders.field_meta",
+        "n|col|public.officeholders.field_meta",
+        "e|col|public.officeholders.field_meta"
+      ],
+      "reads": [
+        "n|tbl|public.officeholders",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "results"
+      ],
+      "writes": [
+        "s|ck|public.results.results_retention_check",
+        "n|ck|public.results.results_retention_check",
+        "e|ck|public.results.results_retention_check",
+        "n|con|public.results.results_retention_check"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public",
+        "n|col|public.results.kind",
+        "n|col|public.results.yes_votes",
+        "n|col|public.results.no_votes",
+        "n|col|public.results.retained"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "elections"
+      ],
+      "writes": [
+        "s|ck|public.elections.elections_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.elections",
+        "n|sch|public",
+        "n|col|public.elections.kind",
+        "e|col|public.elections.kind"
+      ],
+      "sqlHash": "433a20a0c6dec373"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "results"
+      ],
+      "writes": [
+        "s|ck|public.results.results_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.results",
+        "n|sch|public",
+        "n|col|public.results.kind",
+        "e|col|public.results.kind"
+      ],
+      "sqlHash": "452716990f3331f8"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "results",
+        "name": "yes_votes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "results",
+        "name": "no_votes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "results",
+        "name": "retained",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "officeholders",
+        "name": "term_end",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "officeholders",
+        "name": "field_meta",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "results",
+        "name": "results_retention_check",
+        "value": "\"kind\" = 'retention' or (\"yes_votes\" is null and \"no_votes\" is null and \"retained\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"elections\",\"elections_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special', 'retention')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"results\",\"results_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special', 'retention')"
+      }
+    }
+  ]
+}

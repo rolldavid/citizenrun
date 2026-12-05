@@ -26,7 +26,7 @@ import {
 } from './declared-runners.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
-import { buildOfficeDetail } from './office-detail.ts';
+import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
 import type { OfficeDetailRow } from './office-detail.ts';
 import { resolveOffice } from './resolve-office.ts';
 
@@ -186,7 +186,7 @@ async function readElections(
           and e.election_date >= ${input.today}::date
         order by e.election_date,
                  array_position(array['primary', 'primary_runoff', 'general', 'general_runoff',
-                                      'special']::text[], e.kind),
+                                      'special', 'retention']::text[], e.kind),
                  e.party nulls first
         limit ${UPCOMING_ELECTIONS_MAX}`,
     'objects',
@@ -228,6 +228,8 @@ type HolderRow = {
   personId: string;
   seatLabel: string | null;
   since: string | null;
+  termEnd: string | null;
+  fieldMeta: unknown;
   seatUpNext: boolean | null;
   termLimited: boolean | null;
   notRunning: boolean | null;
@@ -247,6 +249,8 @@ async function readOfficeholders(
     sql`select oh.person_id as "personId",
                oh.seat_label as "seatLabel",
                oh.since::text as since,
+               oh.term_end::text as "termEnd",
+               oh.field_meta as "fieldMeta",
                oh.seat_up_next as "seatUpNext",
                oh.term_limited as "termLimited",
                oh.not_running as "notRunning",
@@ -273,11 +277,17 @@ async function readOfficeholders(
     if (person === undefined) {
       return [];
     }
+    const proof = officeholderFieldMeta(row.fieldMeta, row, { now: input.now });
+    for (const column of proof.invalid) {
+      input.ctx.log.warn('civic.field_meta_invalid', { column });
+    }
     return [
       {
         person,
         seatLabel: row.seatLabel,
         since: row.since,
+        termEnd: row.termEnd,
+        fieldMeta: proof.entries,
         seatUpNext: row.seatUpNext,
         termLimited: row.termLimited,
         notRunning: row.notRunning,
@@ -406,6 +416,7 @@ export async function loadOfficeDetail(
   });
   return buildOfficeDetail(
     {
+      now,
       summary,
       row,
       impact,

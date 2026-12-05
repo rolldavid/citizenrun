@@ -44,7 +44,17 @@ function proof(
   quote: string,
   confidence: 'high' | 'medium' = 'high',
 ): FieldMeta {
-  return { sourceUrl, quote, confidence, checkedAt: CHECKED_AT, ruleCitation: null };
+  return {
+    sourceUrl,
+    quote,
+    confidence,
+    checkedAt: CHECKED_AT,
+    ruleCitation: null,
+    asOf: CHECKED_AT.slice(0, 10),
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
+  };
 }
 
 /** A proof at low confidence with no link and no quote. */
@@ -54,6 +64,10 @@ const LOW_NO_LINK: FieldMeta = {
   confidence: 'low',
   checkedAt: CHECKED_AT,
   ruleCitation: null,
+  asOf: CHECKED_AT.slice(0, 10),
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
 };
 
 function person(id: string, slug: string, name: string, party: string | null): PersonSummary {
@@ -109,6 +123,8 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     person: who,
     seatLabel: null,
     since,
+    termEnd: null,
+    fieldMeta: {},
     seatUpNext: true,
     termLimited: null,
     notRunning: null,
@@ -153,6 +169,7 @@ function pastResults(contested: boolean): ResultView[] {
       certified: true,
       sourceUrl: RESULTS_SOURCE,
       checkedAt: CHECKED_AT,
+      retention: null,
     },
     {
       id: '01890000-0000-7000-8000-000000000132',
@@ -169,6 +186,7 @@ function pastResults(contested: boolean): ResultView[] {
       certified: true,
       sourceUrl: 'https://example.test/fixture-results-2020',
       checkedAt: CHECKED_AT,
+      retention: null,
     },
   ];
 }
@@ -366,6 +384,7 @@ const OFFICE: OfficeDetail = {
   ],
   featuredOfficeholder: CAROL_WYNN,
   featuredHolderSince: '2019-01-01',
+  featuredHolderTermEnd: null,
   openSeat: null,
   lastResult: null,
   retiredAt: null,
@@ -488,6 +507,10 @@ const OFFICE: OfficeDetail = {
       confidence: 'low',
       checkedAt: CHECKED_AT,
       ruleCitation: null,
+      asOf: CHECKED_AT.slice(0, 10),
+      stale: false,
+      secondSourceUrl: null,
+      conflict: null,
     },
     fullTime: proof(PAY_SOURCE, 'The position is part time.', 'medium'),
     meetingTimes: proof(PAY_SOURCE, 'The office is open on weekdays.', 'medium'),
@@ -811,6 +834,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     headlineIssueId: null,
     featuredOfficeholder: null,
     featuredHolderSince: null,
+    featuredHolderTermEnd: null,
     budget: { cents: null, year: null, meta: null },
     powers: [],
     officeholders: [],
@@ -1176,6 +1200,7 @@ export const officeEntrenched: OfficeViewModel = ready({
     entrenched: true,
     results: pastResults(false),
     featuredHolderSince: LONG_HOLDER_SINCE,
+    featuredHolderTermEnd: null,
     officeholders: [holderWithCash(LONG_HOLDER_SINCE)],
   }),
   officeholders: [

@@ -37,7 +37,7 @@ import {
   sourceDomain,
   sourceLine,
 } from '@/ui/present';
-import type { DeadlineInput } from '@/ui/present';
+import type { DeadlineInput, SourceProof } from '@/ui/present';
 
 // SCR-office-slug-run: the words of the run plan. Pure: each takes `t` and the locale and time it
 // formats for, and reads no clock.
@@ -511,7 +511,7 @@ export function winSourceText(
     return sourceDomain(winSource.url) ?? t('run:steps.sourceNotKnown');
   }
   // The line reads the link and the date only; the entry carries no confidence, and none is drawn.
-  const proof: FieldMeta = {
+  const proof: SourceProof = {
     sourceUrl: winSource.url,
     checkedAt: winSource.checkedAt,
     quote: null,
@@ -527,7 +527,7 @@ export function errorSentence(code: ErrorCode, t: TFunction): string {
 }
 
 /** The proof of a track's closing date: the date's own, else the track's. */
-export function trackClosesProof(track: FilingTrack): FieldMeta {
+export function trackClosesProof(track: FilingTrack): SourceProof {
   return (
     track.fieldMeta.closesOn ?? {
       sourceUrl: track.sourceUrl,

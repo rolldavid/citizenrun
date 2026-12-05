@@ -1,5 +1,12 @@
 import type { RulesFixture } from '../../types.ts';
-import { casesFor, COUNCIL_OF_STATE, OTHER_PARTISAN, SCHOOL_BOARD, US_HOUSE } from './offices.ts';
+import {
+  casesFor,
+  COUNCIL_OF_STATE,
+  DISTRICT_COURT_21,
+  OTHER_PARTISAN,
+  SCHOOL_BOARD,
+  US_HOUSE,
+} from './offices.ts';
 
 /** Each party's primary, each party's second primary and the general, as the guide dates them. */
 const CONTESTS = [
@@ -21,6 +28,7 @@ const WINDOW =
 const WITHDRAWAL = 'Last Day to Withdraw as a Candidate G.S. § 163-106.4 12/12/2023 (5 p.m.)';
 const COUNTY_FILERS =
   'Candidates for State Senator, Member of the State House of Representative, and all county offices must file their notice of candidacy with their county board of elections.';
+const DISTRICT_COURT = 'Judge, District Court (various districts)';
 const BOARD_OF_EDUCATION = 'County Offices such as County Commissioner, Board of Education, etc.';
 
 const FILING = {
@@ -53,6 +61,13 @@ export const fixture: RulesFixture = {
       year: 2024,
       expect: CONTESTS,
       quote: ELECTION_DATES,
+    },
+    {
+      id: 'nc-2024-district-court-district-21-contests',
+      office: { ...DISTRICT_COURT_21, staggerGroup: null, termYears: 4 },
+      year: 2024,
+      expect: CONTESTS,
+      quote: `${ELECTION_DATES} … ${DISTRICT_COURT}`,
     },
   ],
   cases: [

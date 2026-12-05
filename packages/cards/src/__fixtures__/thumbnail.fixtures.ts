@@ -17,6 +17,10 @@ const HIGH_PROOF: FieldMeta = {
   confidence: 'high',
   checkedAt: '2026-11-09T15:00:00Z',
   ruleCitation: null,
+  asOf: '2026-11-09',
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
 };
 
 /** The data of a thumbnail: no holder and no result, which a thumbnail never shows. */

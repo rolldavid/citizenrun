@@ -2,6 +2,7 @@ import {
   EaseInputsSchema,
   effectiveHourlyCents,
   EffortSchema,
+  fieldFamily,
   fieldMetaEntries,
   termPayCents,
   toFieldMeta,
@@ -10,6 +11,7 @@ import type {
   CandidacyView,
   Confidence,
   ElectionView,
+  FieldMeta,
   OfficeDetail,
   OfficeSummary,
   PublicDeclarationView,
@@ -57,6 +59,8 @@ export type OfficeDetailRow = {
 
 /** Everything buildOfficeDetail reads. */
 export type OfficeDetailInput = {
+  /** The read's instant: each proof's `stale` is computed against it (D-945). */
+  now: Date;
   summary: OfficeSummary;
   row: OfficeDetailRow;
   /** L-impact-office's block (buildImpactBlock). */
@@ -172,34 +176,55 @@ function effortOf(stored: unknown): OfficeDetail['effort'] {
   };
 }
 
+/** The proof of one officeholder's `since` and `termEnd` from its stored `field_meta` (a null date has none); `invalid` names the stored keys that did not parse. */
+export function officeholderFieldMeta(
+  stored: unknown,
+  dates: { since: string | null; termEnd: string | null },
+  read: { now: Date; windowOpen?: boolean },
+): { entries: Partial<Record<'since' | 'termEnd', FieldMeta>>; invalid: string[] } {
+  return fieldMetaEntries(
+    stored,
+    [
+      ['since', 'since', dates.since],
+      ['termEnd', 'term_end', dates.termEnd],
+    ],
+    { table: 'officeholders', ...read },
+  );
+}
+
 /** The office page of one office (E-OFF-01). `onInvalidProof` hears each stored proof that does not parse; a stored score that fails its schema throws. */
 export function buildOfficeDetail(
   input: OfficeDetailInput,
   onInvalidProof: (column: string) => void = () => undefined,
 ): OfficeDetail {
   const { summary, row } = input;
-  const { entries, invalid } = fieldMetaEntries(row.fieldMeta, [
-    ['payAnnualCents', 'pay_annual_cents', summary.payAnnualCents],
-    ['payKind', 'pay_kind', summary.payKind],
-    ['payAmountCents', 'pay_amount_cents', summary.payAmountCents],
-    ['payPeriod', 'pay_period', summary.payPeriod],
-    ['benefits', 'benefits', row.benefits],
-    ['hoursPerWeek', 'hours_per_week', summary.hoursPerWeek],
-    ['fullTime', 'full_time', summary.fullTime],
-    ['meetingTimes', 'meeting_times', row.meetingTimes],
-    ['payChangeNote', 'pay_change_note', row.payChangeNote],
-    ['filingFeeCents', 'filing_fee_cents', summary.filingFeeCents],
-    ['signaturesRequired', 'signatures_required', summary.signaturesRequired],
-    ['whereToFile', 'where_to_file', row.whereToFile],
-    ['seats', 'seats', summary.seats],
-    ['bodySize', 'body_size', summary.bodySize],
-    ['seatsUpNext', 'seats_up_next', summary.seatsUpNext],
-    ['termYears', 'term_years', row.termYears],
-    ['termLimitTerms', 'term_limit_terms', row.termLimitTerms],
-    ['partisan', 'partisan', summary.partisan],
-    ['partySelection', 'party_selection', row.partySelection],
-    ['electorateCount', 'electorate', row.electorate],
-  ]);
+  const read = { now: input.now, windowOpen: summary.filingStatus === 'open' };
+  const { entries, invalid } = fieldMetaEntries(
+    row.fieldMeta,
+    [
+      ['payAnnualCents', 'pay_annual_cents', summary.payAnnualCents],
+      ['payKind', 'pay_kind', summary.payKind],
+      ['payAmountCents', 'pay_amount_cents', summary.payAmountCents],
+      ['payPeriod', 'pay_period', summary.payPeriod],
+      ['benefits', 'benefits', row.benefits],
+      ['hoursPerWeek', 'hours_per_week', summary.hoursPerWeek],
+      ['fullTime', 'full_time', summary.fullTime],
+      ['meetingTimes', 'meeting_times', row.meetingTimes],
+      ['payChangeNote', 'pay_change_note', row.payChangeNote],
+      ['filingFeeCents', 'filing_fee_cents', summary.filingFeeCents],
+      ['signaturesRequired', 'signatures_required', summary.signaturesRequired],
+      ['whereToFile', 'where_to_file', row.whereToFile],
+      ['seats', 'seats', summary.seats],
+      ['bodySize', 'body_size', summary.bodySize],
+      ['seatsUpNext', 'seats_up_next', summary.seatsUpNext],
+      ['termYears', 'term_years', row.termYears],
+      ['termLimitTerms', 'term_limit_terms', row.termLimitTerms],
+      ['partisan', 'partisan', summary.partisan],
+      ['partySelection', 'party_selection', row.partySelection],
+      ['electorateCount', 'electorate', row.electorate],
+    ],
+    { table: 'offices', ...read },
+  );
   invalid.forEach(onInvalidProof);
   const fieldMeta: OfficeDetail['fieldMeta'] = { ...entries };
   // The headline track's proof (PB-42); fitsDayJob is derived and has no entry.
@@ -211,7 +236,10 @@ export function buildOfficeDetail(
   if (row.budgetCents !== null && isRecord(row.jurisdictionFieldMeta)) {
     const stored = row.jurisdictionFieldMeta['budget_cents'];
     if (stored !== undefined && stored !== null) {
-      budgetMeta = toFieldMeta(stored);
+      budgetMeta = toFieldMeta(stored, {
+        family: fieldFamily('jurisdictions', 'budget_cents'),
+        ...read,
+      });
       if (budgetMeta === null) {
         onInvalidProof('budget_cents');
       }

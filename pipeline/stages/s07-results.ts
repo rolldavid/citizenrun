@@ -29,6 +29,7 @@ import { readStageMeta, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
 import { scratchServerUrl, withScratchDb } from '../lib/scratch-db.ts';
 import { readYamlFile } from '../lib/yaml.ts';
+import { readTemplateOutput } from '../templates/output.ts';
 import { datasetEntry } from '../sources/dataset.ts';
 import {
   MEDSL_READ_DATAVERSES,
@@ -53,7 +54,7 @@ import { loadPastLayer, pastDataset } from '../sources/tiger-past.ts';
 import type { PastLayer } from '../sources/tiger-past.ts';
 import {
   ContestTally,
-  buildResult,
+  buildContestResult,
   candidatesCut,
   dropDuplicateContests,
   dropSpecialsWonByRegularWinner,
@@ -63,13 +64,22 @@ import {
 import type { BuiltContest } from './s07-results-aggregate.ts';
 import {
   concurrentTopOffice,
+  contestKind,
   emptyDateOffices,
   noteDateOffice,
   positionOfSlug,
   resolveOffice,
+  retentionOffices,
+  retentionRuleOf,
   senateClassOfSlug,
 } from './s07-results-map.ts';
-import type { DateOffices, MapContext, MapOffice, Unmapped } from './s07-results-map.ts';
+import type {
+  DateOffices,
+  MapContext,
+  MapOffice,
+  RetentionOffice,
+  Unmapped,
+} from './s07-results-map.ts';
 import { computeOverlap } from './s07-results-overlap.ts';
 import type { CurrentShape, PastShape } from './s07-results-overlap.ts';
 import { CERTIFICATION_FILE, CertificationRowSchema } from './deadlines/certification.ts';
@@ -537,6 +547,7 @@ async function readYear(
     map: MapContext;
     levels: ReadonlyMap<string, string>;
     parties: PartiesFile;
+    retention: ReadonlyMap<string, RetentionOffice>;
   },
 ): Promise<YearRead> {
   const read: YearRead = {
@@ -567,8 +578,8 @@ async function readYear(
       bump(read.counts, `rows_skipped:${verdict}`);
       continue;
     }
-    const kind = medslKind(item.stage, item.special);
-    if (kind === null) {
+    const medsl = medslKind(item.stage, item.special);
+    if (medsl === null) {
       bump(read.counts, `rows_skipped:stage:${item.stage}`);
       continue;
     }
@@ -577,6 +588,8 @@ async function readYear(
       addUnmapped(read.unmapped, item, resolved.unmapped, 1);
       continue;
     }
+    // O-E: a contest on the date of its office's retention election is that retention election.
+    const kind = contestKind(medsl, resolved.slug, item.date, x.retention);
     accumulate(read, item, kind, resolved.slug, source.sourceUrl, x.parties);
   }
   return read;
@@ -947,9 +960,13 @@ async function medslPart(ctx: RunContext, state: string, deps: S07ResultsDeps): 
       titles.set(office.slug, office.title);
     }
   }
-  const electionKeys: ReadonlySet<string> = new Set(
-    (await loadStateElections(ctx, state)).map((row) => row.source_key),
-  );
+  const elections = await loadStateElections(ctx, state);
+  const electionKeys: ReadonlySet<string> = new Set(elections.map((row) => row.source_key));
+  const retention = retentionOffices({
+    elections,
+    refs,
+    template: (await readTemplateOutput(ctx, state))?.template ?? null,
+  });
   const districts = await loadStageRows(ctx, 's01-base', state, 'districts', BDistrictSchema);
   const stateFips = (districts ?? [])
     .map((row) => STATE_KEY.exec(row.source_key)?.[1])
@@ -1048,7 +1065,7 @@ async function medslPart(ctx: RunContext, state: string, deps: S07ResultsDeps): 
     let passed = source.status === 'ok';
     if (source.status === 'ok') {
       try {
-        const read = await readYear(source, { state, map, levels, parties });
+        const read = await readYear(source, { state, map, levels, parties, retention });
         bump(counts, `rows_read:${String(year)}`, read.rows);
         yearsRead.push(year);
         contests.push(...read.contests.values());
@@ -1110,7 +1127,7 @@ async function medslPart(ctx: RunContext, state: string, deps: S07ResultsDeps): 
       continue;
     }
     const input = acc.tally.input();
-    const result = buildResult(input, {
+    const result = buildContestResult(input, retentionRuleOf(input.slug, retention), {
       turnoutClass: turnout,
       sourceUrl: acc.sourceUrl,
       checkedAt,
