@@ -18,8 +18,16 @@ import {
   readLayer,
   shiftForAlaska,
   structureProblem,
+  NATION_STATE_FIPS,
+  nationGeometryRow,
+  nationScratchName,
+  nationUnionScript,
+  nationUnionSql,
+  parseNationUnion,
 } from './geometry.ts';
 import type { LayerFeature, LayerId, MultiPolygonCoords } from './geometry.ts';
+import { nationPopulation, nationRows } from '../s01-base.ts';
+import type { PopulationPart } from '../s01-base.ts';
 
 const FIXTURES = join(import.meta.dirname, '../../__fixtures__/geometry');
 const PATTERN = /^[MLHVZmlhvz0-9 ,.-]+$/;
@@ -354,5 +362,174 @@ describe('geometry', () => {
       const bytes = await readFile(join(FIXTURES, name));
       expect(sidecar['sha256']).toBe(createHash('sha256').update(bytes).digest('hex'));
     }
+  });
+});
+
+/** The five inhabited territories' FIPS codes, which the nation never includes. */
+const TERRITORY_FIPS = ['60', '66', '69', '72', '78'];
+
+describe('the nation union', () => {
+  it("the union helper's SQL names the 51 state GEOIDs and no territory", () => {
+    const sql = nationUnionSql();
+    const named = [...sql.matchAll(/'(\d{2})'/g)].map((match) => match[1]);
+    expect(named).toHaveLength(51);
+    expect(new Set(named).size).toBe(51);
+    expect(named).toEqual([...NATION_STATE_FIPS]);
+    expect(named).toContain('11'); // the District of Columbia
+    expect(named).toContain('02');
+    expect(named).toContain('15');
+    for (const territory of TERRITORY_FIPS) {
+      expect(named).not.toContain(territory);
+    }
+    expect(sql).toMatch(/st_union\(/);
+    expect(sql).toMatch(/where geoid in \(/);
+  });
+
+  it('the script loads every feature and ends with the union', () => {
+    const features: LayerFeature[] = [
+      { geoid: '01', namelsad: 'Fixture One', properties: {}, coords: [[square(0, 0, 1)]] },
+      { geoid: '72', namelsad: 'Fixture Territory', properties: {}, coords: [[square(5, 5, 1)]] },
+    ];
+    const script = nationUnionScript(features);
+    const lines = script.split('\n');
+    const copy = lines.indexOf('\\copy states (geoid, wkb) from stdin with (format csv)');
+    expect(copy).toBeGreaterThan(-1);
+    expect(lines[copy + 1]).toMatch(/^"01","[0-9a-f]+"$/);
+    expect(lines[copy + 2]).toMatch(/^"72","[0-9a-f]+"$/);
+    expect(lines[copy + 3]).toBe('\\.');
+    expect(script.endsWith(nationUnionSql())).toBe(true);
+  });
+
+  it('a feature id that is not a FIPS code is refused', () => {
+    expect(() => nationUnionSql(["01'); drop table states; --"])).toThrow(TypeError);
+  });
+
+  it('reads the one line psql writes', () => {
+    const parsed = parseNationUnion(`51,t,${TWO_SQUARES_HEX}\n`);
+    expect(parsed.states).toBe(51);
+    expect(parsed.valid).toBe(true);
+    expect(parsed.coords).toHaveLength(2);
+    expect(parseNationUnion(`50,f,${TWO_SQUARES_HEX}\n`)).toMatchObject({
+      states: 50,
+      valid: false,
+    });
+    expect(() => parseNationUnion('')).toThrow(/no union/);
+    expect(() => parseNationUnion('51,t,not-hex\n')).toThrow(/no union/);
+  });
+
+  it('names its scratch database for the run', () => {
+    expect(nationScratchName('2026-12-05T01:02:03Z-abc')).toBe(
+      'pipeline_scratch_nus_2026_12_05t01_02_03z_abc',
+    );
+    expect(() => nationScratchName('x'.repeat(60))).toThrow();
+  });
+
+  it('the geometry row of a union keeps it as the lookup and simplifies it for display', async () => {
+    const coords: MultiPolygonCoords = [[square(-100, 40, 2)], [square(-160, 20, 1)]];
+    const row = await nationGeometryRow('nation:US', coords);
+    expect(BGeometrySchema.parse(row)).toEqual(row);
+    expect(row.lookup_wkb).toBe(
+      lookupProducts({ geoid: 'x', namelsad: 'x', properties: {}, coords }).lookup_wkb,
+    );
+    expect(row.display_wkb).not.toBeNull();
+    expect(row.outline_svg).toMatch(PATTERN);
+    expect(row.label_point?.[0]).toBeGreaterThanOrEqual(-180);
+  });
+});
+
+const ACS_META = {
+  source_url: 'https://example.test/fixture/acs.dat',
+  quote: 'GEO_ID 0400000US99: B01001',
+  confidence: 'medium' as const,
+  checked_at: '2026-11-01T00:00:00.000Z',
+  population_source: 'acs5' as const,
+  population_year: 2024,
+};
+
+/** `count` state rows of `value`, the last one checked latest. */
+function parts(count: number, value: number | null, meta = ACS_META): PopulationPart[] {
+  return Array.from({ length: count }, (_, i) => ({
+    value,
+    meta: { ...meta, checked_at: i === count - 1 ? '2026-11-30T00:00:00.000Z' : meta.checked_at },
+  }));
+}
+
+describe("the nation's rows", () => {
+  it('the population is the sum of the 51 state rows with their shared source', () => {
+    const sum = nationPopulation(parts(51, 1000));
+    expect(sum.value).toBe(51_000);
+    expect(sum.meta).toMatchObject({
+      source_url: ACS_META.source_url,
+      confidence: 'medium',
+      population_source: 'acs5',
+      population_year: 2024,
+      checked_at: '2026-11-30T00:00:00.000Z',
+    });
+  });
+
+  it('block sums of different state files add their blocks under the redistricting directory', () => {
+    const blockParts: PopulationPart[] = Array.from({ length: 51 }, (_, i) => ({
+      value: 10,
+      meta: {
+        source_url: `https://example.test/fixture/pl/${String(i)}.zip`,
+        quote: 'blocks covered: 3',
+        confidence: 'medium',
+        checked_at: '2026-11-01T00:00:00.000Z',
+        population_source: 'pl94171-block-sum',
+        population_year: 2020,
+      },
+    }));
+    const sum = nationPopulation(blockParts);
+    expect(sum.value).toBe(510);
+    expect(sum.meta?.quote).toBe('blocks covered: 153');
+    expect(sum.meta?.population_source).toBe('pl94171-block-sum');
+    expect(sum.meta?.source_url).toMatch(/^https:\/\/www2\.census\.gov\//);
+  });
+
+  it('a missing or null state leaves the population not known', () => {
+    expect(nationPopulation(parts(50, 1000))).toEqual({ value: null, meta: null });
+    expect(nationPopulation([...parts(50, 1000), { value: null, meta: undefined }])).toEqual({
+      value: null,
+      meta: null,
+    });
+  });
+
+  it('rows of different sources keep the sum with no proof', () => {
+    const mixed = [
+      ...parts(50, 1000),
+      { value: 5, meta: { ...ACS_META, population_source: 'pl94171-block-sum' as const } },
+    ];
+    expect(nationPopulation(mixed)).toEqual({ value: 50_005, meta: null });
+  });
+
+  it('the nation and its district', async () => {
+    const coords: MultiPolygonCoords = [[square(-100, 40, 2)]];
+    const geometry = await nationGeometryRow('nation:US', coords);
+    const { jurisdiction, district } = nationRows(geometry, {
+      jurisdictions: parts(51, 1000),
+      population: parts(51, 1000),
+      population18: parts(51, 800),
+    });
+    expect(jurisdiction).toMatchObject({
+      source_key: 'nation:US',
+      kind: 'nation',
+      name: 'United States',
+      state: 'US',
+      census_id: null,
+      parent_key: null,
+      timezone: null,
+      population: 51_000,
+      label_lng: geometry.label_point?.[0],
+    });
+    expect(district).toMatchObject({
+      source_key: 'nation:US',
+      jurisdiction_key: 'nation:US',
+      level: 'federal',
+      geometry_quality: 'exact',
+      geom_hash: geometry.geom_hash,
+      population: 51_000,
+      population_18: 40_800,
+    });
+    expect(Object.keys(district.field_meta).sort()).toEqual(['population', 'population_18']);
   });
 });

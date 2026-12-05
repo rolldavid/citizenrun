@@ -1,9 +1,24 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
-import { BElectionSchema, looksPersonal } from '@citizenrun/shared';
+import {
+  BElectionSchema,
+  BElectorContestSchema,
+  BOfficeSchema,
+  BOfficeholderSchema,
+  BPersonSchema,
+  looksPersonal,
+} from '@citizenrun/shared';
 import type { BGeometry } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
+import type { StageModule } from '../lib/runner.ts';
+import { EXECUTIVE_URL } from '../sources/congress-executive.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { readSavedSample } from '../testing/saved-sample.ts';
+import { PRESIDENCY_PAY, PRESIDENT_ELIGIBILITY, PRESIDENT_TERM } from './presidency.ts';
 import { ZZ_KNOWN_REFS } from '../__fixtures__/s04/zz-known-refs.ts';
 import { groundedOutput } from '../__fixtures__/s04/zz-template-output.ts';
 import { exactGeometry, zzListingMap, zzStage1 } from '../__fixtures__/s04/zz-units.ts';
@@ -26,11 +41,17 @@ import {
   CONGRESS_TERM_START,
   HOUSE_ELIGIBILITY,
 } from './federal.ts';
-import { buildKnownBodies, floterialGeometry, withGeometryHashes } from './s02-known.ts';
+import {
+  buildKnownBodies,
+  floterialGeometry,
+  makeS02Known,
+  withGeometryHashes,
+} from './s02-known.ts';
 import type { HolderFile, KnownOutput } from './s02-known.ts';
 import {
   FIXTURE_NOW,
   GROUNDED,
+  KNOWN_FIXTURES,
   UNGROUNDED,
   coloradoDistricts,
   district,
@@ -1232,5 +1253,177 @@ describe('holder since and term end', () => {
       ['other', 'a citizen of the United States for nine years', 'low'],
       ['residency', 'an inhabitant of the State', 'low'],
     ]);
+  });
+});
+
+/** A made-up `executive.yaml`: a President with no bioguide id and a Vice President with one. */
+const EXECUTIVE_YAML = [
+  '- id:',
+  '    govtrack: 900001',
+  '  name:',
+  '    first: Chief',
+  '    last: Fixture',
+  '  terms:',
+  '  - type: prez',
+  "    start: '2025-01-20'",
+  "    end: '2029-01-20'",
+  '    party: Republican',
+  '    how: election',
+  '- id:',
+  '    bioguide: Z000099',
+  '    govtrack: 900002',
+  '  name:',
+  '    first: Deputy',
+  '    last: Fixture',
+  '    official_full: Deputy Q. Fixture',
+  '  terms:',
+  '  - type: viceprez',
+  "    start: '2025-01-20'",
+  "    end: '2029-01-20'",
+  '    party: Democrat',
+  '    how: election',
+  '',
+].join('\n');
+
+let nationRun = 0;
+
+/** A context whose fetcher answers the executive file and the two constitution pages. */
+async function nationContext(bucket: DataBucket, executive: string | null = EXECUTIVE_YAML) {
+  const pages = new Map<string, string>();
+  for (const name of ['constitution-transcript.html', 'amendments-11-27.html']) {
+    const { bytes, meta } = await readSavedSample(join(KNOWN_FIXTURES, name));
+    pages.set(meta.url, new TextDecoder('utf-8').decode(bytes));
+  }
+  const fetcher = scriptFetcher(bucket, (req) => {
+    if (req.url === EXECUTIVE_URL) {
+      return executive === null
+        ? { kind: 'error', status: 503, reason: 'http_status' }
+        : { body: executive, contentType: 'text/yaml; charset=utf-8' };
+    }
+    const html = pages.get(req.url);
+    return html === undefined
+      ? { kind: 'disallowed', reason: 'robots' }
+      : { body: html, contentType: 'text/html; charset=utf-8' };
+  });
+  nationRun += 1;
+  return s09Context(bucket, fetcher, { runId: `nation-${String(nationRun)}` });
+}
+
+async function stageRows<T>(
+  bucket: DataBucket,
+  name: string,
+  schema: Parameters<typeof readStageRows<T>>[4],
+): Promise<T[]> {
+  const rows: T[] = [];
+  for await (const row of readStageRows(bucket, 's02-known', 'US', name, schema)) rows.push(row);
+  return rows;
+}
+
+describe('the US step', () => {
+  it('the US step writes the two offices', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = await nationContext(bucket);
+    const result = await runStage(makeS02Known({ rulesFor: () => null }), ctx, ['US'], {
+      dryRun: false,
+    });
+    expect(result.exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's02-known', 'US');
+    expect(meta?.files.map((file) => file.name).sort()).toEqual(
+      [
+        'elections',
+        'elector_contests',
+        'office_powers',
+        'officeholders',
+        'offices',
+        'people',
+        'person_sources',
+      ].sort(),
+    );
+    const detail = meta?.checks.find((check) => check.name === 'known')?.detail ?? '';
+    expect(detail.split(' ')).toEqual(
+      expect.arrayContaining(['nation_offices=2', 'elector_contests=112']),
+    );
+
+    const offices = await stageRows(bucket, 'offices', BOfficeSchema);
+    expect(
+      offices.map((o) => [o.slug, o.title, o.office_type_id, o.term_years, o.term_limit_terms]),
+    ).toEqual([
+      ['president-of-the-united-states', 'President of the United States', 'us-president', 4, 2],
+      [
+        'vice-president-of-the-united-states',
+        'Vice President of the United States',
+        'us-vice-president',
+        4,
+        null,
+      ],
+    ]);
+    const [president, vice] = offices;
+    expect(president?.eligibility?.map((item) => [item.kind, item.value])).toEqual(
+      PRESIDENT_ELIGIBILITY.map((item) => [item.kind, item.value]),
+    );
+    expect(president?.eligibility?.every((item) => item.confidence === 'medium')).toBe(true);
+    expect(vice?.eligibility).toHaveLength(3);
+    for (const [office, pay] of [
+      [president, PRESIDENCY_PAY['us-president']],
+      [vice, PRESIDENCY_PAY['us-vice-president']],
+    ] as const) {
+      expect(office?.pay_annual_cents).toBe(pay?.value ?? null);
+      if (pay !== null) {
+        expect(office?.field_meta['pay_annual_cents']).toMatchObject({
+          source_url: pay.source_url,
+          quote: pay.quote,
+          rule_citation: pay.citation,
+        });
+      }
+    }
+    expect(president?.field_meta['term_years']).toMatchObject({
+      source_url: PRESIDENT_TERM.source_url,
+      confidence: 'medium',
+    });
+
+    const holders = await stageRows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders.map((h) => [h.person_key, h.since, h.term_end])).toEqual([
+      ['uspres:900001', '2025-01-20', '2029-01-20'],
+      ['bioguide:Z000099', '2025-01-20', '2029-01-20'],
+    ]);
+    const people = await stageRows(bucket, 'people', BPersonSchema);
+    expect(people.map((p) => p.name).sort()).toEqual(['Chief Fixture', 'Deputy Q. Fixture']);
+    const contests = await stageRows(bucket, 'elector_contests', BElectorContestSchema);
+    expect(contests).toHaveLength(112);
+    expect(meta?.datasets['congress-executive']).toBeDefined();
+  });
+
+  it('without the executive file the offices load with no holder', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = await nationContext(bucket, null);
+    const result = await runStage(makeS02Known({ rulesFor: () => null }), ctx, ['US'], {
+      dryRun: false,
+    });
+    expect(result.exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's02-known', 'US');
+    expect(meta?.checks.find((c) => c.name === 'holder_dates:congress-executive')).toMatchObject({
+      passed: false,
+    });
+    expect(await stageRows(bucket, 'offices', BOfficeSchema)).toHaveLength(2);
+    expect(await stageRows(bucket, 'officeholders', BOfficeholderSchema)).toEqual([]);
+  });
+
+  it('lists US after the states when stage 1 has a US output', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = await nationContext(bucket);
+    const base = (states: readonly string[]): StageModule => ({
+      id: 's01-base',
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve([...states]),
+      async run(_ctx, _state, opts) {
+        return { files: [await opts.out.writeRows('coverage', [])], checks: [], datasets: {} };
+      },
+    });
+    await runStage(base(['WY', 'AK']), ctx, ['WY', 'AK'], { dryRun: false });
+    const stage = makeS02Known({ rulesFor: () => null });
+    expect(await stage.states(ctx)).toEqual(['AK', 'WY']);
+    await runStage(base(['US']), ctx, ['US'], { dryRun: false });
+    expect(await stage.states(ctx)).toEqual(['AK', 'WY', 'US']);
   });
 });
