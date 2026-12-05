@@ -1,0 +1,17 @@
+{
+  "url": "https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026",
+  "fetchedAt": "2026-12-05T02:15:22.180Z",
+  "sha256": "a724d7aa77c28964197e78d41250e286de4e1772847630883965aee43a3c7ce6",
+  "contentType": "text/plain",
+  "originalSha256": "e70766e033e6068573caf35e5c0d8c4d4fe74e88be77af7d133730bdea3f93a0",
+  "transformations": [
+    "the original is the combined text layer of two certified lists, read with unpdf 2.2.2 and combined by combineCaSosParts",
+    "general list PDF sha256 0e514ae7b14378b1837bcea99c07e6a05ce35baa9db4c3d3a2297704dc7e6017",
+    "primary list PDF sha256 f409e8fbef68b56ef7ea4cac8ed1903a5d02fa8a8229666a73861e4b8ea2c03c",
+    "kept both part headers, the general list's certification text and first page header, and the primary list's first page header",
+    "dropped the four stray lines the general list's seal gives the text layer before its certification text",
+    "kept 18 of 1033 candidate lines, each with its office heading and ballot designation line, in file order",
+    "kept one later page header with its incumbent note, and the first four lines of the retention section",
+    "the lists carry no address, phone or email text, so nothing was overwritten"
+  ]
+}
