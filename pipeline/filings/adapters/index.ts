@@ -2,12 +2,14 @@
 // adapter has been built and tested on a real list; a source left with no list is not.
 import { txTecRegistrationsAdapter } from '../../sources/tx-tec.ts';
 import type { FilingAdapter } from '../types.ts';
+import { caSos } from './ca-sos/adapter.ts';
 import { fecAdapter } from './fec/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { vaElections } from './va-elections/adapter.ts';
 
 export const FILING_ADAPTERS: readonly FilingAdapter[] = [
+  caSos,
   fecAdapter,
   laSos,
   ncSbe,

@@ -17,7 +17,6 @@ import { FINANCE_ADAPTERS } from '../sources/finance-adapters.ts';
 import type { RegisteredFinanceAdapter } from '../sources/finance-adapters.ts';
 import { balanceFacts } from '../sources/finance.ts';
 import type { FinanceBalance, OfficeholderRef } from '../sources/finance.ts';
-import { TX_TEC_ID, ensureTxTecEdition } from '../sources/tx-tec.ts';
 import type { TxTecEdition } from '../sources/tx-tec.ts';
 import {
   WeballArchiveError,
@@ -210,14 +209,9 @@ export type S07MoneyDeps = {
   readonly loadLegislators: typeof loadLegislators;
   /** The registered finance adapters; FINANCE_ADAPTERS unless a test gives others. */
   readonly financeAdapters?: readonly RegisteredFinanceAdapter[];
-  /** The stored edition a finance adapter reads, or null when there is none. */
+  /** The stored edition a finance adapter reads, or null when there is none; the entry's own by default. */
   readonly financeEdition?: (ctx: RunContext, adapterId: string) => Promise<FinanceEdition | null>;
 };
-
-/** The edition of a registered finance adapter's dataset; null for an adapter with none. */
-async function financeEdition(ctx: RunContext, adapterId: string): Promise<FinanceEdition | null> {
-  return adapterId === TX_TEC_ID ? ensureTxTecEdition(ctx) : null;
-}
 
 const DEFAULT_DEPS: S07MoneyDeps = { loadWeball, loadLegislators };
 
@@ -356,7 +350,10 @@ async function financeStep(
   dataset: { edition: string; downloaded_on: string; source_url: string } | null;
 }> {
   const { adapter } = registered;
-  const edition = await (deps.financeEdition ?? financeEdition)(ctx, adapter.id);
+  const edition =
+    deps.financeEdition === undefined
+      ? await registered.ensureEdition(ctx)
+      : await deps.financeEdition(ctx, adapter.id);
   if (edition === null) {
     ctx.log.warn('finance.no_edition', { adapter: adapter.id, state });
     return {

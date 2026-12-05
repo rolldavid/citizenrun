@@ -1,5 +1,6 @@
 // Stage 7's money step against the storage harness: the FEC step with no incumbent rows, then the
-// Texas finance step over the made-up Ethics Commission layout and its fixture zip.
+// Texas finance step over the made-up Ethics Commission layout and its fixture zip, and a made-up
+// second state's finance entry whose edition comes from the entry itself.
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -24,12 +25,17 @@ import {
 import type { RunContext } from '../lib/runner.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
 import type { RegisteredFinanceAdapter } from '../sources/finance-adapters.ts';
-import { createTxTecFinance, resolveTxTecOfficeWith } from '../sources/tx-tec.ts';
+import {
+  createTxTecFinance,
+  ensureTxTecEdition,
+  resolveTxTecOfficeWith,
+} from '../sources/tx-tec.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { writeStageOutput } from '../testing/filings.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { makeS07Money } from './s07-money.ts';
+import type { FinanceEdition } from './s07-money.ts';
 
 const NOW = new Date('2027-03-01T12:00:00.000Z');
 const TODAY = '2027-03-01';
@@ -153,10 +159,11 @@ const FIXTURE_FINANCE: readonly RegisteredFinanceAdapter[] = [
   {
     adapter: createTxTecFinance({ layout: FIXTURE_LAYOUT, codes: FIXTURE_CODES }),
     resolveOffice: (text, offices) => resolveTxTecOfficeWith(FIXTURE_CODES, text, offices),
+    ensureEdition: ensureTxTecEdition,
   },
 ];
 
-async function stage() {
+async function stage(extra: readonly RegisteredFinanceAdapter[] = []) {
   const legislators = new TextDecoder('utf-8').decode(
     (
       await readSavedSample(
@@ -167,7 +174,7 @@ async function stage() {
   return makeS07Money({
     loadWeball: () => Promise.resolve({ rows: [], datasets: {} }),
     loadLegislators: () => Promise.resolve({ key: 'fixture', text: legislators }),
-    financeAdapters: FIXTURE_FINANCE,
+    financeAdapters: [...FIXTURE_FINANCE, ...extra],
   });
 }
 
@@ -258,5 +265,189 @@ describe('s07-money with a finance state', () => {
     );
     expect(failed?.checks.find((entry) => entry.name === 'finance_edition:TX')?.passed).toBe(false);
     expect((await readStageMeta(bucket, 's07-money', 'NC'))?.run_id).toBe('money-none');
+  });
+});
+
+const CA_ADAPTER = 'zz-ca-fixture';
+const CA_OFFICE = 'zz-fixture-ca-controller';
+const CA_HOLDER = 'zz-fixture-holder-ca-controller';
+const CA_PERSON = 'fixture:person-controller';
+const CA_SOURCE = 'https://finance.example.test/raw-data';
+const CA_EDITION: FinanceEdition = {
+  edition: '2027-02-27',
+  objectKey: `datasets/${CA_ADAPTER}/2027-02-27/export.zip`,
+  sourceUrl: 'https://finance.example.test/export.zip',
+};
+
+/** California's outputs: one current Controller, Fixture Controller. */
+async function seedCalifornia(bucket: DataBucket): Promise<void> {
+  await writeStageOutput(bucket, 's02-known', 'CA', { officeholders: [], offices: [] });
+  await writeStageOutput(bucket, 's04-expand', 'CA', {
+    offices: [
+      {
+        slug: CA_OFFICE,
+        title: 'Controller',
+        jurisdiction_key: 'state:CA',
+        district_key: 'tiger:state:06',
+        office_type_id: 'state-treasurer',
+        seats: 1,
+        placeholder: false,
+      },
+    ],
+  });
+  await writeStageOutput(bucket, 's09-people', 'CA', {
+    officeholders: [
+      {
+        source_key: CA_HOLDER,
+        office_key: CA_OFFICE,
+        person_key: CA_PERSON,
+        seat_label: null,
+        seat_up_next: true,
+        until: null,
+      },
+    ],
+    people: [{ source_key: CA_PERSON, first_name: 'Fixture', last_name: 'Controller' }],
+  });
+}
+
+/** The items, one at a time, as an adapter yields them. */
+async function* listed<T>(items: readonly T[]): AsyncIterable<T> {
+  for (const item of items) {
+    yield await Promise.resolve(item);
+  }
+}
+
+/** A made-up California entry: two balances, one the holder's, and the edition `edition`. */
+function californiaEntry(edition: FinanceEdition | null): RegisteredFinanceAdapter {
+  const balances = [
+    {
+      filerName: 'Controller, Fixture',
+      officeText: 'CONTROLLER',
+      endingBalanceCents: 500_000,
+      reportDate: '2026-12-31',
+      sourceUrl: CA_SOURCE,
+    },
+    {
+      filerName: 'Other, Fixture',
+      officeText: 'CONTROLLER',
+      endingBalanceCents: 7_700,
+      reportDate: '2026-12-31',
+      sourceUrl: CA_SOURCE,
+    },
+  ];
+  return {
+    adapter: {
+      id: CA_ADAPTER,
+      state: 'CA',
+      balances: () => listed(balances),
+      registrations: () => listed([]),
+    },
+    resolveOffice: (text) => (text === 'CONTROLLER' ? CA_OFFICE : null),
+    ensureEdition: () => Promise.resolve(edition),
+  };
+}
+
+describe('s07-money with a second finance state', () => {
+  it("a state finance adapter's edition comes from its entry", async () => {
+    const { bucket } = await getTestBucket('data');
+    await seedOutputs(bucket);
+    await seedCalifornia(bucket);
+    await storeEdition(bucket);
+    // A good California output first, from an entry that has an edition.
+    const first = runOf(bucket, REFUSED, 'money-ca-good');
+    const good = await runStage(await stage([californiaEntry(CA_EDITION)]), first.ctx, 'all', {
+      dryRun: false,
+    });
+    expect(good.exitCode).toBe(0);
+    const before = await readStageMeta(bucket, 's07-money', 'CA');
+    const beforeFacts = await facts(bucket, 'CA');
+    expect(beforeFacts).toHaveLength(3);
+    // Then the entry's edition function answers null.
+    const second = runOf(bucket, REFUSED, 'money-ca-none');
+    const run = await runStage(await stage([californiaEntry(null)]), second.ctx, 'all', {
+      dryRun: false,
+    });
+    expect(run.exitCode).toBe(1);
+    expect(run.summaries.map((s) => [s.state, s.status, s.failedChecks])).toEqual([
+      ['CA', 'failed', ['finance_edition:CA']],
+      ['NC', 'done', []],
+      ['TX', 'done', []],
+    ]);
+    // California keeps its last good output.
+    expect(await readStageMeta(bucket, 's07-money', 'CA')).toEqual(before);
+    expect(await facts(bucket, 'CA')).toEqual(beforeFacts);
+    const failed = await bucket.getJson(
+      bucketKeys.stageFailed('s07-money', 'CA', 'money-ca-none'),
+      StageFailedSchema,
+    );
+    expect(failed?.checks.find((entry) => entry.name === 'finance_edition:CA')).toEqual({
+      name: 'finance_edition:CA',
+      passed: false,
+      detail: 'no edition',
+    });
+    expect(
+      second.lines.find((line) => line.parsed.event === 'finance.no_edition')?.parsed,
+    ).toMatchObject({ adapter: CA_ADAPTER, state: 'CA' });
+    // Texas is unaffected: its own entry's edition is the stored one.
+    const texas = await readStageMeta(bucket, 's07-money', 'TX');
+    expect(texas?.run_id).toBe('money-ca-none');
+    expect(texas?.checks.find((entry) => entry.name === 'finance_edition:TX')?.passed).toBe(true);
+    expect(texas?.datasets['tx-tec']?.edition).toBe(TODAY);
+    expect((await facts(bucket, 'TX')).map((fact) => [fact.key, fact.field])).toEqual([
+      [HOLDER, 'cash_on_hand_cents'],
+      [HOLDER, 'cash_as_of'],
+      [HOLDER, 'cash_source_url'],
+    ]);
+    expect(REFUSED.downloads()).toBe(0);
+  });
+
+  it("a state finance adapter's balances become cash facts", async () => {
+    const { bucket } = await getTestBucket('data');
+    await seedOutputs(bucket);
+    await seedCalifornia(bucket);
+    const { ctx, lines } = runOf(bucket, REFUSED, 'money-ca');
+    const run = await runStage(await stage([californiaEntry(CA_EDITION)]), ctx, ['CA'], {
+      dryRun: false,
+    });
+    expect(run.exitCode).toBe(0);
+    const written = await facts(bucket, 'CA');
+    expect(written.map((fact) => [fact.key, fact.field, fact.value])).toEqual([
+      [CA_HOLDER, 'cash_on_hand_cents', 500_000],
+      [CA_HOLDER, 'cash_as_of', '2026-12-31'],
+      [CA_HOLDER, 'cash_source_url', CA_SOURCE],
+    ]);
+    for (const fact of written) {
+      expect(fact.evidence.source_url).toBe(CA_SOURCE);
+      expect(fact.evidence.quote).toBe(
+        'Controller, Fixture | CONTROLLER | period ending 2026-12-31 | ending balance 5000.00',
+      );
+    }
+    const meta = await readStageMeta(bucket, 's07-money', 'CA');
+    // No edition record: the edition stands for its download date.
+    expect(meta?.datasets[CA_ADAPTER]).toEqual({
+      edition: '2027-02-27',
+      downloaded_on: '2027-02-27',
+      source_url: 'https://finance.example.test/export.zip',
+    });
+    expect(meta?.checks.find((entry) => entry.name === 'finance_edition:CA')).toEqual({
+      name: 'finance_edition:CA',
+      passed: true,
+      detail: 'edition 2027-02-27',
+    });
+    const balances = meta?.checks.find((entry) => entry.name === 'finance_balances:CA');
+    expect(balances?.passed).toBe(true);
+    expect(JSON.parse(balances?.detail ?? '{}')).toEqual({
+      matched: 1,
+      unmatchedOffice: 0,
+      unmatchedName: 1,
+      ambiguous: 0,
+    });
+    expect(lines.find((line) => line.parsed.event === 'finance.done')?.parsed).toMatchObject({
+      adapter: CA_ADAPTER,
+      state: 'CA',
+      balances: 2,
+      matched: 1,
+      unmatchedName: 1,
+    });
   });
 });

@@ -12,8 +12,8 @@ function built(id: string): boolean {
 
 const ids = FILING_ADAPTERS.map((adapter) => adapter.id);
 
-/** The pilot states (D-080). */
-const PILOT_STATES: ReadonlySet<string> = new Set(['LA', 'NC', 'TX', 'VA', 'WA']);
+/** The state units with a registered list: the pilot states (D-080) and wave 1's California. */
+const UNIT_STATES: ReadonlySet<string> = new Set(['CA', 'IL', 'LA', 'NC', 'OH', 'TX', 'VA', 'WA']);
 
 async function countyEntries(): Promise<readonly SourceEntry[]> {
   return (await loadSources()).filter(
@@ -22,13 +22,14 @@ async function countyEntries(): Promise<readonly SourceEntry[]> {
 }
 
 describe('the filing adapter registry', () => {
-  it('registers every pilot source once', async () => {
+  it('registers every source once', async () => {
     expect(ids).toEqual([...ids].sort());
     expect(new Set(ids).size).toBe(ids.length);
     const usableCounties = (await countyEntries())
       .filter((entry) => entry.id.startsWith('tx-') && entry.adapter !== 'none')
       .map((entry) => entry.id);
     const expected = new Set([
+      'ca-sos',
       'fec',
       ...(built('la-sos') ? ['la-sos'] : []),
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
@@ -55,6 +56,7 @@ describe('the filing adapter registry', () => {
 
   it('every registered adapter has a terms entry', async () => {
     const byId = new Map((await loadSources()).map((entry) => [entry.id, entry]));
+    expect(ids).toContain('ca-sos');
     for (const id of ids) {
       const entry = byId.get(id);
       expect(entry, id).toBeDefined();
@@ -64,16 +66,23 @@ describe('the filing adapter registry', () => {
     }
   });
 
-  it('no county recorded as not read is registered', async () => {
+  it('no source recorded as not read is registered', async () => {
     const none = (await loadSources()).filter((entry) => entry.adapter === 'none');
-    expect(none.length).toBeGreaterThan(0);
+    const noneIds = none.map((entry) => entry.id);
+    // Illinois's list is never read (robots) and Ohio's host refused automation.
+    expect(noneIds).toContain('il-sbe');
+    expect(noneIds).toContain('oh-sos');
+    expect(none.find((entry) => entry.id === 'il-sbe')?.reason).toBe('robots');
+    expect(none.find((entry) => entry.id === 'oh-sos')?.reason).toBe('blocked');
     for (const entry of none) {
       expect(ids, entry.id).not.toContain(entry.id);
     }
+    expect(ids.some((id) => id.startsWith('il-') || id.startsWith('oh-'))).toBe(false);
   });
 
   it('classes follow the source table', () => {
     const expected: Readonly<Record<string, string>> = {
+      'ca-sos': 'fragmented',
       'nc-sbe': 'single_file',
       'va-elections': 'single_file',
       fec: 'single_file',
@@ -88,6 +97,8 @@ describe('the filing adapter registry', () => {
         expect(adapter.class, id).toBe(adapterClass);
       }
     }
+    expect(adapterById('ca-sos')?.class).toBe('fragmented');
+    expect(adapterById('ca-sos')?.coversLocalOffices).toBe(false);
   });
 
   it('only the FEC spans states', () => {
@@ -96,7 +107,7 @@ describe('the filing adapter registry', () => {
       if (adapter.id === 'fec') {
         expect(adapter.state).toBe('US');
       } else {
-        expect(PILOT_STATES.has(adapter.state), adapter.id).toBe(true);
+        expect(UNIT_STATES.has(adapter.state), adapter.id).toBe(true);
         expect(codes.has(adapter.state), adapter.id).toBe(true);
       }
     }
