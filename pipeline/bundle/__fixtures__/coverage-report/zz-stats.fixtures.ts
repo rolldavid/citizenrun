@@ -1,7 +1,7 @@
 // Fixture coverage stats for the coverage report's tests: counts only, every value made up.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LevelSchema, RefIdSchema } from '@citizenrun/shared';
+import { FRESHNESS_FAMILIES, LevelSchema, RefIdSchema } from '@citizenrun/shared';
 import { parse } from 'yaml';
 import { z } from 'zod';
 import { dataDir } from '../../../lib/paths.ts';
@@ -110,6 +110,10 @@ function fixtureState(code: string, overrides: readonly StateOverride[]): StateS
     ai: { units_extracted: 5, units_queued: 0, budget_exhausted: false },
     quotes_ungrounded: 0,
     reported: {},
+    freshness: Object.fromEntries(
+      FRESHNESS_FAMILIES.map((family) => [family, { fields: 0, past_target: 0 }]),
+    ) as StateStats['freshness'],
+    conflicts: 0,
     ...rest,
   };
 }
