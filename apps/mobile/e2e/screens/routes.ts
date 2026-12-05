@@ -914,6 +914,60 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: waitForGallerySection,
   },
+  {
+    id: 'dev-gallery-section-funding-section',
+    path: '/dev/gallery?only=funding-section',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-funding-period',
+    path: '/dev/gallery?only=funding-period',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-money-group-heading',
+    path: '/dev/gallery?only=money-group-heading',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-money-row',
+    path: '/dev/gallery?only=money-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-money-row-detail',
+    path: '/dev/gallery?only=money-row-detail',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-receipt-links',
+    path: '/dev/gallery?only=receipt-links',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-funding-footer',
+    path: '/dev/gallery?only=funding-footer',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-funding-pointer',
+    path: '/dev/gallery?only=funding-pointer',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-under-review',
+    path: '/dev/gallery?only=under-review',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
   // The gallery at 130% text, one section at a time, as above: the whole of it at that size is
   // taller still.
   {
@@ -1489,6 +1543,60 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-progress-card-x130',
     path: '/dev/gallery?only=progress-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-funding-section-x130',
+    path: '/dev/gallery?only=funding-section&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-funding-period-x130',
+    path: '/dev/gallery?only=funding-period&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-money-group-heading-x130',
+    path: '/dev/gallery?only=money-group-heading&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-money-row-x130',
+    path: '/dev/gallery?only=money-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-money-row-detail-x130',
+    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-receipt-links-x130',
+    path: '/dev/gallery?only=receipt-links&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-funding-footer-x130',
+    path: '/dev/gallery?only=funding-footer&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-funding-pointer-x130',
+    path: '/dev/gallery?only=funding-pointer&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-under-review-x130',
+    path: '/dev/gallery?only=under-review&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -3261,6 +3369,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-about-about-method-rows',
+    path: '/dev/screens/settings-about/aboutMethodRows',
+    auth: 'none',
+  },
+  {
     id: 'settings-location-location-idle',
     path: '/dev/screens/settings-location/locationIdle',
     auth: 'none',
@@ -3532,6 +3645,101 @@ export const SCREENS: ScreenEntry[] = [
     prepare: openSettingsDialog('settings.calendar-rotate', 'settings.calendar-rotate-dialog'),
   },
   {
+    id: 'how-we-count-how-we-count-loading',
+    path: '/dev/screens/how-we-count/howWeCountLoading',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-money',
+    path: '/dev/screens/how-we-count/howWeCountMoney',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-not-shown-empty',
+    path: '/dev/screens/how-we-count/howWeCountNotShownEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-anchor',
+    path: '/dev/screens/how-we-count/howWeCountAnchor',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-not-found',
+    path: '/dev/screens/how-we-count/howWeCountNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-logged-out',
+    path: '/dev/screens/how-we-count/howWeCountLoggedOut',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-all-unknown',
+    path: '/dev/screens/how-we-count/howWeCountAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-error',
+    path: '/dev/screens/how-we-count/howWeCountError',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-offline',
+    path: '/dev/screens/how-we-count/howWeCountOffline',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-stale',
+    path: '/dev/screens/how-we-count/howWeCountStale',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-loading',
+    path: '/dev/screens/corrections/correctionsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-list',
+    path: '/dev/screens/corrections/correctionsList',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-empty',
+    path: '/dev/screens/corrections/correctionsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-more-failed',
+    path: '/dev/screens/corrections/correctionsMoreFailed',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-not-found',
+    path: '/dev/screens/corrections/correctionsNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-logged-out',
+    path: '/dev/screens/corrections/correctionsLoggedOut',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-error',
+    path: '/dev/screens/corrections/correctionsError',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-offline',
+    path: '/dev/screens/corrections/correctionsOffline',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-stale',
+    path: '/dev/screens/corrections/correctionsStale',
+    auth: 'none',
+  },
+  {
     id: 'explore-explore-loading',
     path: '/dev/screens/explore/exploreLoading',
     auth: 'none',
@@ -3774,6 +3982,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-notifications-notifications-default-x130',
     path: '/dev/screens/settings-notifications/notificationsDefault?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'how-we-count-how-we-count-money-x130',
+    path: '/dev/screens/how-we-count/howWeCountMoney?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'corrections-corrections-list-x130',
+    path: '/dev/screens/corrections/correctionsList?textScale=1.3',
     auth: 'none',
   },
   { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },

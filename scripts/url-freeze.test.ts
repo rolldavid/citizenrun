@@ -23,7 +23,12 @@ export const APP_LINK_PREFIXES = [
 ] as const;
 
 /** The shapes the app builds now; the other two arrive with their screens. */
-const BUILT_SHAPES: readonly string[] = ['/office/:slug', '/c/:slug'];
+const BUILT_SHAPES: readonly string[] = [
+  '/office/:slug',
+  '/c/:slug',
+  '/how-we-count',
+  '/corrections',
+];
 /** The first segments whose routes must keep a frozen shape. */
 const FROZEN_FIRST_SEGMENTS: ReadonlySet<string> = new Set(['office', 'c', 'u', 'p']);
 /** The folders whose route files must hold their frozen shape. */
@@ -127,6 +132,8 @@ const BUILT = [
   'office/[slug]/index.tsx',
   'c/[slug]/_layout.tsx',
   'c/[slug]/index.tsx',
+  'how-we-count.tsx',
+  'corrections.tsx',
 ];
 
 describe('the URL freeze', () => {
@@ -137,7 +144,21 @@ describe('the URL freeze', () => {
     expect(files).toContain('c/[slug]/index.tsx');
     expect(files).not.toContain('c/[slug].tsx');
     expect(files.filter((file) => routeShape(file) === '/c/:slug')).toEqual(['c/[slug]/index.tsx']);
+    // The method pages: one route file each, served to a visitor with no session.
+    expect(files).toContain('how-we-count.tsx');
+    expect(files).toContain('corrections.tsx');
+    expect(routeClassOf('/how-we-count')).toBe('record_page');
+    expect(routeClassOf('/corrections')).toBe('record_page');
     expect(urlFreezeProblems(files)).toEqual([]);
+  });
+
+  it('a method page needs its route file', () => {
+    expect(urlFreezeProblems(BUILT.filter((file) => file !== 'how-we-count.tsx'))).toEqual([
+      '(a) /how-we-count is the shape of no route file',
+    ]);
+    expect(urlFreezeProblems(BUILT.filter((file) => file !== 'corrections.tsx'))).toEqual([
+      '(a) /corrections is the shape of no route file',
+    ]);
   });
 
   it('a renamed office route fails', () => {

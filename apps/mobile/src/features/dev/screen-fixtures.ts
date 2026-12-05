@@ -12,6 +12,12 @@ import {
 } from '@/features/auth';
 import { ExploreScreenView, exploreFixtures } from '@/features/explore';
 import { HomeScreenView, homeFixtures } from '@/features/feed';
+import {
+  CorrectionsScreenView,
+  HowWeCountScreenView,
+  correctionsFixtures,
+  howWeCountFixtures,
+} from '@/features/method';
 import { OfficeScreenView, officeFixtures } from '@/features/office';
 import {
   OnboardingHandleScreenView,
@@ -267,4 +273,13 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     settingsCalendarFixtures,
     SETTINGS_SHELL,
   ),
+  // Pages opened from a section, a footer or the about screen: no navigation item lit on a direct load.
+  'how-we-count': defineScreen(HowWeCountScreenView, howWeCountFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  corrections: defineScreen(CorrectionsScreenView, correctionsFixtures, {
+    mode: 'app',
+    active: null,
+  }),
 };

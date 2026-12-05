@@ -12,7 +12,9 @@ export type SettingsAboutViewModel = {
       | 'credits'
       | 'support'
       | 'deleteAccount'
-      | 'reportIntimateImage';
+      | 'reportIntimateImage'
+      | 'howWeCount'
+      | 'corrections';
     url: string;
   }[];
   onOpen: (url: string) => void;
