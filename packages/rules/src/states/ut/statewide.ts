@@ -806,6 +806,7 @@ function filingTracks(ctx: FilingContext): readonly TrackOut[] {
     case 'primary_runoff':
     case 'general_runoff':
     case 'special':
+    case 'retention':
       return [];
   }
 }

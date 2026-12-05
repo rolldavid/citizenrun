@@ -406,6 +406,7 @@ function filingTracks(
     case 'primary_runoff':
     case 'general_runoff':
     case 'special':
+    case 'retention':
       return [];
   }
 }
@@ -445,6 +446,7 @@ function certificationDate(input: {
     case 'primary_runoff':
     case 'general_runoff':
     case 'special':
+    case 'retention':
       return null;
   }
 }

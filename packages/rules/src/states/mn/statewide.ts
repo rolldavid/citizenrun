@@ -471,6 +471,7 @@ function filingTracks(
     case 'primary_runoff':
     case 'general_runoff':
     case 'special':
+    case 'retention':
       return [];
   }
 }

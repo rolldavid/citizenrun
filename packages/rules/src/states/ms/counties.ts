@@ -471,6 +471,7 @@ function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
     case 'general_runoff':
       return computed(addDays(contest.date, CERTIFY_DAYS), CERTIFY_GENERAL);
     case 'special':
+    case 'retention':
       return null;
   }
 }
