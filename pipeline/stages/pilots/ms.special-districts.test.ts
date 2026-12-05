@@ -1,5 +1,5 @@
 // Mississippi's special-district fragment checked alone and expanded in process over saved special
-// districts (one per block, a second housing authority, and three no block classifies) with the
+// districts (one per block, a second housing authority, and two no block classifies) with the
 // family's own rules part, before the folder is the state (D-950). Every expected value below is
 // worked by hand from the fragment, the saved listing rows and the part; the test asserts on this
 // family's offices only.
@@ -20,6 +20,9 @@ import type { PilotRun } from './harness.ts';
 // Before the 2 June 2026 levee election, so it lies in the window.
 const TODAY = '2026-01-15';
 const NOW = new Date('2026-01-15T12:00:00.000Z');
+// Before the Yazoo-Mississippi Delta Levee District's 2024 qualifying closes.
+const TODAY_2024 = '2023-12-15';
+const NOW_2024 = new Date('2023-12-15T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ms', 'special-districts.yaml');
 const FIXTURE = join(
   repoRoot(),
@@ -34,16 +37,17 @@ const FIXTURE = join(
 // One saved unit per block of the fragment, and a second housing authority.
 const BOVINA_FIRE = 'census:198953';
 const MISSISSIPPI_LEVEE = 'census:150223';
+const YAZOO_MISSISSIPPI_DELTA_LEVEE = 'census:150061';
 const WASHINGTON_SOIL = 'census:129408';
 const JACKSON_HOUSING = 'census:150095';
 const REGIONAL_HOUSING_VI = 'census:129364';
-// And three that no block classifies.
-const YAZOO_MISSISSIPPI_DELTA_LEVEE = 'census:150061';
+// And two that no block classifies.
 const MURPHY_BAYOU_DRAINAGE = 'census:150224';
 const CULKIN_WATER = 'census:220049';
 
 const tmpDirs: string[] = [];
 let run: PilotRun;
+let run2024: PilotRun;
 
 /**
  * The family's part on the federal holiday list, with the ids of the stubbed sections (the fixture
@@ -84,12 +88,20 @@ beforeAll(async () => {
     template.federal.us_senate,
     ...template.party_committee.offices,
   ];
+  const units = await loadPilotUnits(FIXTURE);
   run = await runPilotExpansion({
     templatePath: path,
     rules: rulesWithStubs(named),
-    units: await loadPilotUnits(FIXTURE),
+    units,
     today: TODAY,
     now: NOW,
+  });
+  run2024 = await runPilotExpansion({
+    templatePath: path,
+    rules: rulesWithStubs(named),
+    units,
+    today: TODAY_2024,
+    now: NOW_2024,
   });
 }, 60_000);
 
@@ -109,9 +121,12 @@ function offices(jurisdictionKey: string): Row[] {
   ]);
 }
 
-function elections(jurisdictionKey: string): [string, string, string, string | null][] {
-  return officesOf(run, jurisdictionKey).flatMap((o) =>
-    electionsOf(run, o.slug).map((e): [string, string, string, string | null] => [
+function elections(
+  jurisdictionKey: string,
+  from: PilotRun = run,
+): [string, string, string, string | null][] {
+  return officesOf(from, jurisdictionKey).flatMap((o) =>
+    electionsOf(from, o.slug).map((e): [string, string, string, string | null] => [
       o.title,
       e.election_date,
       e.kind,
@@ -157,6 +172,28 @@ describe('Mississippi special districts', () => {
       row('Sharkey', 1),
       row('Washington', 2),
     ]);
+    // Section 229 as the 2024 guide gives it: two commissioners from each of Coahoma and Tunica,
+    // one from each of the district's other eight counties or parts of counties.
+    const ymdArea = `county_approx:${YAZOO_MISSISSIPPI_DELTA_LEVEE}`;
+    const ymd = (county: string, seats: number): Row => [
+      `Yazoo-mississippi Delta Levee District Commissioner, ${county} County`,
+      'water-district-board',
+      seats,
+      false,
+      ymdArea,
+    ];
+    expect(offices(YAZOO_MISSISSIPPI_DELTA_LEVEE)).toEqual([
+      ymd('Coahoma', 2),
+      ymd('DeSoto', 1),
+      ymd('Holmes', 1),
+      ymd('Humphreys', 1),
+      ymd('Leflore', 1),
+      ymd('Quitman', 1),
+      ymd('Sunflower', 1),
+      ymd('Tallahatchie', 1),
+      ymd('Tunica', 2),
+      ymd('Yazoo', 1),
+    ]);
   });
 
   it('an appointed or landowner district gets no office and no placeholder', () => {
@@ -168,22 +205,8 @@ describe('Mississippi special districts', () => {
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    // The Yazoo-Mississippi Delta Levee District's ten county delegations do not fit a block's
-    // five office entries; a drainage district's and a water district's acts were not read.
-    expect(
-      [YAZOO_MISSISSIPPI_DELTA_LEVEE, MURPHY_BAYOU_DRAINAGE, CULKIN_WATER].map((key) =>
-        offices(key),
-      ),
-    ).toEqual([
-      [
-        [
-          'Yazoo-mississippi Delta Levee District',
-          'special-district-other',
-          1,
-          true,
-          `county_approx:${YAZOO_MISSISSIPPI_DELTA_LEVEE}`,
-        ],
-      ],
+    // A drainage district's and a water district's acts were not read.
+    expect([MURPHY_BAYOU_DRAINAGE, CULKIN_WATER].map((key) => offices(key))).toEqual([
       [
         [
           'Murphy Bayou Drainage District',
@@ -203,7 +226,7 @@ describe('Mississippi special districts', () => {
         ],
       ],
     ]);
-    for (const key of [YAZOO_MISSISSIPPI_DELTA_LEVEE, MURPHY_BAYOU_DRAINAGE, CULKIN_WATER]) {
+    for (const key of [MURPHY_BAYOU_DRAINAGE, CULKIN_WATER]) {
       expect(elections(key), key).toEqual([]);
     }
   });
@@ -223,6 +246,38 @@ describe('Mississippi special districts', () => {
       ...rows('Humphreys'),
       ...rows('Sharkey'),
       ...rows('Washington'),
+    ]);
+    // The Yazoo-Mississippi Delta Levee District elected in 2024; 2028 has no published date.
+    expect(elections(YAZOO_MISSISSIPPI_DELTA_LEVEE)).toEqual([]);
+  });
+
+  it('the Yazoo-Mississippi Delta Levee District elects with the 2024 primaries', () => {
+    // From 15 December 2023: each commissioner's party primaries on 12 March, the party runoffs
+    // on 2 April and the general on 5 November 2024 (the 2024 calendar).
+    const title = 'Yazoo-mississippi Delta Levee District Commissioner, Coahoma County';
+    expect(elections(YAZOO_MISSISSIPPI_DELTA_LEVEE, run2024).filter(([t]) => t === title)).toEqual([
+      [title, '2024-03-12', 'primary', 'democratic'],
+      [title, '2024-03-12', 'primary', 'republican'],
+      [title, '2024-04-02', 'primary_runoff', 'democratic'],
+      [title, '2024-04-02', 'primary_runoff', 'republican'],
+      [title, '2024-11-05', 'general', null],
+    ]);
+    const coahoma = officesOf(run2024, YAZOO_MISSISSIPPI_DELTA_LEVEE).find(
+      (o) => o.title === title,
+    );
+    const byKey = electionsOf(run2024, coahoma?.slug ?? '').map(
+      (e) => [`${e.kind} ${e.party ?? ''}`.trim(), e.source_key] as const,
+    );
+    const tracks = byKey.map(([label, key]) => [
+      label,
+      tracksOf(run2024, key).map((t) => [t.track, t.closes_on]),
+    ]);
+    expect(tracks).toEqual([
+      ['primary democratic', [['party_primary', '2024-01-12']]],
+      ['primary republican', [['party_primary', '2024-01-12']]],
+      ['primary_runoff democratic', []],
+      ['primary_runoff republican', []],
+      ['general', [['independent', '2024-01-12']]],
     ]);
   });
 

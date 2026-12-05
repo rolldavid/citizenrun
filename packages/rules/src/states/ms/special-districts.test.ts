@@ -1,14 +1,17 @@
 // Mississippi's special-district part alone (D-950): its fixtures through the shared checker on the
 // federal holiday list, and its own cases worked by hand from the Secretary of State's 2024 and
-// 2026 election calendars and the levee district's acts.
+// 2026 election calendars, the 2024 candidate qualifying guide and the levee districts' acts.
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import {
   MS_SPECIAL_DISTRICTS_FIXTURES,
   MS_SPECIAL_DISTRICTS_STATE_FIXTURES,
 } from '../../__fixtures__/ms/special-districts/index.ts';
-import { WASHINGTON_LEVEE_COMMISSIONERS } from '../../__fixtures__/ms/special-districts/offices.ts';
-import { MONDAY, SUNDAY, daysBefore, weekdayOf } from '../../dates.ts';
+import {
+  COAHOMA_YMD_LEVEE_COMMISSIONERS,
+  WASHINGTON_LEVEE_COMMISSIONERS,
+} from '../../__fixtures__/ms/special-districts/offices.ts';
+import { FRIDAY, MONDAY, SUNDAY, daysBefore, weekdayOf } from '../../dates.ts';
 import {
   checkCitesStatute,
   checkCyclesPresent,
@@ -32,17 +35,20 @@ const suite: StateSuiteInput = {
   state: 'MS',
   rules,
   fixtures: MS_SPECIAL_DISTRICTS_FIXTURES,
-  // The fixtures hold the levee district's contests only; no filing case is fixtured, because the
-  // 2022 calendar gives the petition deadline unmoved on a Sunday and the 2024 and 2026 calendars
-  // move it to the Monday after, so no one rule reproduces three published years.
+  // The fixtures hold the levee districts' contests only, so no rule is declared: the filing
+  // deadlines of both districts are the hand-worked cases below. Only 2024 and 2026 show the
+  // Mississippi Levee District's petition deadline under the holiday lists (both moved to the
+  // Monday), and only 2024 the Yazoo-Mississippi Delta Levee District's qualifying.
   declaredRules: [],
   officialHosts: ['sos.ms.gov', 'billstatus.ls.state.ms.us'],
-  // Levee commissioners are put on the ballot by petition; no party nominates them.
+  // The Yazoo-Mississippi Delta Levee District's party and independent filers are the hand-worked
+  // 2024 cases below; the Mississippi Levee District's candidates file by petition only.
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
 };
 
 const WASHINGTON: OfficeRef = fixtureOffice('MS', WASHINGTON_LEVEE_COMMISSIONERS, 'hand');
+const COAHOMA: OfficeRef = fixtureOffice('MS', COAHOMA_YMD_LEVEE_COMMISSIONERS, 'hand');
 
 function general(date: string): ContestRef {
   return { date, kind: 'general', party: null };
@@ -67,7 +73,12 @@ describe('MS special-district rules', () => {
   it('ids carry the family prefix', () => {
     // That the fragment names each id, and names no other, is the expansion test's case.
     const ids = [...msSpecialDistrictsPart.schedules, ...msSpecialDistrictsPart.trackSets];
-    expect(ids).toEqual(['ms_district_levee', 'ms_district_levee_petition']);
+    expect(ids).toEqual([
+      'ms_district_levee',
+      'ms_district_ymd_levee',
+      'ms_district_levee_petition',
+      'ms_district_ymd_levee_partisan',
+    ]);
     for (const id of ids) {
       expect(id.startsWith('ms_district_'), id).toBe(true);
     }
@@ -105,6 +116,11 @@ describe('MS special-district rules', () => {
     for (const year of [2021, 2023, 2025, 2027, 2028, 2030]) {
       expect(rules.contests({ office: WASHINGTON, year }), String(year)).toEqual([]);
     }
+    // The Yazoo-Mississippi Delta Levee District's next election is in 2028, which no calendar has
+    // published.
+    for (const year of [2022, 2025, 2026, 2027, 2028, 2032]) {
+      expect(rules.contests({ office: COAHOMA, year }), String(year)).toEqual([]);
+    }
   });
 
   it('runoffs have no filing tracks', () => {
@@ -114,6 +130,77 @@ describe('MS special-district rules', () => {
         contest: { date: '2026-06-23', kind: 'general_runoff', party: null },
       }),
     ).toEqual([]);
+    for (const party of ['republican', 'democratic']) {
+      expect(
+        rules.filingTracks({
+          office: COAHOMA,
+          contest: { date: '2024-04-02', kind: 'primary_runoff', party },
+        }),
+        party,
+      ).toEqual([]);
+    }
+  });
+
+  it('the Yazoo-Mississippi Delta Levee District votes with the 2024 presidential primary', () => {
+    // The 2024 calendar: "PRIMARY ELECTION DAY: Yazoo-Mississippi Delta Levee District
+    // Commissioner" on 12 March, "PRIMARY RUNOFF ELECTION DAY" on 2 April and "GENERAL ELECTION
+    // DAY" on 5 November; each party holds its own primary and runoff.
+    expect(
+      rules.contests({ office: COAHOMA, year: 2024 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([
+      ['2024-03-12', 'primary', 'republican'],
+      ['2024-03-12', 'primary', 'democratic'],
+      ['2024-04-02', 'primary_runoff', 'republican'],
+      ['2024-04-02', 'primary_runoff', 'democratic'],
+      ['2024-11-05', 'general', null],
+    ]);
+    for (const c of rules.contests({ office: COAHOMA, year: 2024 })) {
+      expect(c.electsOutright).toBe(false);
+      expect(c.dateCitation.quote).toContain('Yazoo-Mississippi Delta Levee District');
+    }
+  });
+
+  it('party and independent candidates qualify with the circuit clerk by 12 January 2024', () => {
+    // The 2024 guide: party candidates file "no later than 5:00 p.m. on January 12, 2024" with a
+    // $100.00 fee; independents file the same day with a petition of fifty electors and a fee of
+    // one hundred dollars. The calendar opens qualifying on 2 January. 12 January 2024 is a Friday.
+    expect(weekdayOf('2024-01-12')).toBe(FRIDAY);
+    const party = rules.filingTracks({
+      office: COAHOMA,
+      contest: { date: '2024-03-12', kind: 'primary', party: 'democratic' },
+    });
+    expect(party.map((t) => [t.track, t.opensOn?.value, t.closesOn.value])).toEqual([
+      ['party_primary', '2024-01-02', '2024-01-12'],
+    ]);
+    const [partyTrack] = party;
+    expect(partyTrack?.closesTime?.value).toBe('17:00');
+    expect(partyTrack?.closesTime?.citation.quote).toContain('Qualifying Deadline, 5:00 p.m.');
+    expect(partyTrack?.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
+    expect(partyTrack?.fee?.citation.quote).toContain('qualifying fee in the amount of $100.00');
+    expect(partyTrack?.signatures).toBeNull();
+    expect(partyTrack?.petitionDue).toBeNull();
+    expect(partyTrack?.whereToFile?.value).toBe(
+      'the circuit clerk of the county of the candidate’s residence',
+    );
+
+    const independent = rules.filingTracks({
+      office: COAHOMA,
+      contest: { date: '2024-11-05', kind: 'general', party: null },
+    });
+    expect(
+      independent.map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.petitionDue?.value]),
+    ).toEqual([['independent', '2024-01-02', '2024-01-12', '2024-01-12']]);
+    const [independentTrack] = independent;
+    expect(independentTrack?.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
+    expect(independentTrack?.signatures?.citation.quote).toContain(
+      'petition signed by not less than fifty (50) qualified electors',
+    );
+    expect(independentTrack?.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
+    expect(independentTrack?.closesTime?.value).toBe('17:00');
+    for (const track of [...party, ...independent]) {
+      expect(track.closesOn.citation.validFrom).toBe('2024-01-01');
+      expect(track.closesOn.citation.validTo).toBe('2024-12-31');
+    }
   });
 
   it('the petition is due on the Monday after the thirtieth day before the election', () => {
@@ -130,9 +217,9 @@ describe('MS special-district rules', () => {
       ['2026-06-02', '2026-05-04'],
     ] as const) {
       const tracks = rules.filingTracks({ office: WASHINGTON, contest: general(election) });
-      expect(tracks.map((t) => [t.track, t.opensOn, t.closesOn.value])).toEqual([
-        ['independent', null, deadline],
-      ]);
+      expect(
+        tracks.map((t) => [t.track, t.opensOn, t.closesOn.value, t.petitionDue?.value]),
+      ).toEqual([['independent', null, deadline, deadline]]);
       expect(weekdayOf(deadline)).toBe(MONDAY);
       const [track] = tracks;
       expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
@@ -150,7 +237,7 @@ describe('MS special-district rules', () => {
   it('run plans pass the shared check', () => {
     const on = '2026-01-05';
     for (const officeTypeId of msSpecialDistrictsPart.runPlanOfficeTypes) {
-      for (const track of [null, 'independent'] as const) {
+      for (const track of [null, 'party_primary', 'independent'] as const) {
         const template = rules.runPlan(officeTypeId, track, on);
         expect(template, `${officeTypeId} ${String(track)}`).not.toBeNull();
         if (template !== null) {
@@ -160,7 +247,7 @@ describe('MS special-district rules', () => {
           expect(template.steps.map((s) => [s.id, s.anchor])).toEqual([
             ['check_eligibility', null],
             ['choose_ballot_line', null],
-            ['collect_signatures', 'closes_on'],
+            ['collect_signatures', 'petition_due'],
             ['prepare_declaration', 'closes_on'],
             ['pay_filing_fee', 'closes_on'],
             ['file_paperwork', 'closes_on'],
@@ -169,7 +256,7 @@ describe('MS special-district rules', () => {
         }
       }
     }
-    expect(rules.runPlan('water-district-board', 'party_primary', on)).toBeNull();
+    expect(rules.runPlan('water-district-board', 'nonpartisan', on)).toBeNull();
     expect(rules.runPlan('fire-district-board', 'independent', on)).toBeNull();
     expect(rules.runPlan('water-district-board', 'independent', '2021-12-31')).toBeNull();
   });
