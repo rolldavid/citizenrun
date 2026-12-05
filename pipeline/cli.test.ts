@@ -175,6 +175,7 @@ describe('the command line', () => {
         'crawl-size',
         'crawl-inventory',
         'crawl-registry',
+        'crawl-daily',
         'second-pass',
       ].sort(),
     );

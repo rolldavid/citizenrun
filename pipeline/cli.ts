@@ -11,10 +11,13 @@ import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
 import { buildInventory, emptyCategoryCounts, loadInventoryRegisters } from './crawl/inventory.ts';
 import type { InventoryCounts, InventoryRegisters } from './crawl/inventory.ts';
+import { SHARD_KEY } from './crawl/change-events.ts';
+import { dryRunShard, makeDayPlan, reportTotals, runShard, writeDayPlan } from './crawl/daily.ts';
+import { SHARD_MINUTES } from './crawl/plan.ts';
 import { crawlRegistry } from './crawl/registry-read.ts';
-import { CRAWL_CATEGORIES } from './crawl/registry-schema.ts';
+import { CRAWL_CATEGORIES, loadCrawlRegistries } from './crawl/registry-schema.ts';
 import type { CrawlCategory } from './crawl/registry-schema.ts';
-import { gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
+import { SHARD_BUDGET_MINUTES, gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleDeps, BundleRunResult } from './bundle/writer.ts';
 import {
@@ -1136,6 +1139,124 @@ const crawlRegistryCommand: Command = {
   },
 };
 
+const CRAWL_DAILY_USAGE =
+  'crawl-daily --plan-out <path> [--states <ST,ST|all>] | --shard <key> [--budget-minutes <n>] [--dry-run]';
+const PLAN_OUT_FLAG = 'plan-out';
+const SHARD_FLAG = 'shard';
+const BUDGET_FLAG = 'budget-minutes';
+/** The shard stops starting work ten minutes before its budget, so a budget is at least 11. */
+const SHARD_BUDGET_MIN = 11;
+
+function shardBudget(value: string | undefined): number | null {
+  if (value === undefined) return SHARD_MINUTES;
+  if (!/^\d{1,3}$/.test(value)) return null;
+  const minutes = Number(value);
+  return minutes >= SHARD_BUDGET_MIN && minutes <= SHARD_BUDGET_MINUTES ? minutes : null;
+}
+
+/**
+ * `crawl-daily` (PIPE-page-selection; D-945 item 2): with `--plan-out`, writes the day's shard
+ * plan to the bucket and to the file and prints `shards=<JSON array of keys>`; with `--shard`, runs
+ * that shard of the day's plan and prints its counts. `--dry-run` with `--shard` makes no request
+ * and writes nothing: it prints what the shard would check.
+ */
+const crawlDailyCommand: Command = {
+  name: 'crawl-daily',
+  usage: CRAWL_DAILY_USAGE,
+  needsFetcher: (args) => args.flags.has(SHARD_FLAG) && !args.dryRun,
+  beforeEnv(args) {
+    const flags = [...args.flags.keys()];
+    const planOut = args.flags.get(PLAN_OUT_FLAG);
+    const shard = args.flags.get(SHARD_FLAG);
+    const planning =
+      planOut !== undefined && shard === undefined && flags.every((flag) => flag === PLAN_OUT_FLAG);
+    const sharding =
+      shard !== undefined &&
+      planOut === undefined &&
+      SHARD_KEY.test(shard) &&
+      args.states === null &&
+      flags.every((flag) => flag === SHARD_FLAG || flag === BUDGET_FLAG) &&
+      shardBudget(args.flags.get(BUDGET_FLAG)) !== null;
+    if (!planning && !sharding) {
+      console.error(`usage: pnpm run pipeline ${CRAWL_DAILY_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args, fetcher) {
+    const planOut = args.flags.get(PLAN_OUT_FLAG);
+    if (planOut !== undefined) {
+      const plan = await makeDayPlan(ctx, args.states ?? 'all');
+      await writeDayPlan(ctx, plan);
+      const path = isAbsolute(planOut) ? planOut : resolve(repoRoot(), planOut);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, `${JSON.stringify(plan, null, 2)}\n`);
+      console.log(`shards=${JSON.stringify(plan.shards.map((shard) => shard.key))}`);
+      console.log(
+        `states=${String(plan.scope.length)} sites=${String(plan.shards.reduce((sum, shard) => sum + shard.sites, 0))} deferred=${String(plan.deferred.length)}`,
+      );
+      return 0;
+    }
+    const key = args.flags.get(SHARD_FLAG) ?? '';
+    if (args.dryRun) {
+      const dry = await dryRunShard(ctx, key);
+      if (!dry.found) {
+        console.error(`the day's plan has no shard ${key}`);
+        return 1;
+      }
+      console.log(
+        `shard=${key} dry_run=1 sites=${String(dry.sites)} homed_sites=${String(dry.homedSites)} hosts=${String(dry.hosts)} watched_pages=${String(dry.watchedPages)} discovery_due=${String(dry.discoveryDue)} deferred_sites=${String(dry.deferredSites)}`,
+      );
+      return 0;
+    }
+    let decisions: ReadonlyMap<string, 'allow' | 'refuse'>;
+    try {
+      const { termsDecisions } = await loadCrawlRegistries();
+      decisions = new Map(termsDecisions.map((row) => [row.host, row.decision]));
+    } catch (error) {
+      if (error instanceof DataFileError) {
+        for (const problem of error.problems) console.error(problem);
+        return 1;
+      }
+      throw error;
+    }
+    requireFetcher(fetcher);
+    const outcome = await runShard(ctx, key, {
+      clock: systemClock,
+      budgetMinutes: shardBudget(args.flags.get(BUDGET_FLAG)) ?? SHARD_MINUTES,
+      termsDecisions: decisions,
+    });
+    if (outcome === null) {
+      console.error(`the day's plan has no shard ${key}`);
+      return 1;
+    }
+    const total = reportTotals(outcome.report);
+    const refused = Object.values(total.refused_pages).reduce((sum, count) => sum + count, 0);
+    console.log(
+      [
+        `shard=${key}`,
+        `sites=${String(total.sites)}`,
+        `sites_checked=${String(total.sites_checked)}`,
+        `pages=${String(outcome.rows)}`,
+        `checked=${String(total.pages_checked)}`,
+        `not_modified=${String(total.not_modified)}`,
+        `new=${String(total.results.new)}`,
+        `changed=${String(total.results.changed)}`,
+        `unchanged=${String(total.results.unchanged)}`,
+        `gone=${String(total.results.gone)}`,
+        `errors=${String(total.results.error)}`,
+        `refused=${String(refused)}`,
+        `held_hosts=${String(outcome.report.held_hosts.length)}`,
+        `deferred=${String(total.pages_deferred)}`,
+        `requests=${String(outcome.report.requests)}`,
+        `events=${String(outcome.events)}`,
+        `minutes=${String(outcome.report.elapsed_minutes)}`,
+      ].join(' '),
+    );
+    return 0;
+  },
+};
+
 const SECOND_PASS_USAGE =
   'second-pass [--endpoint <url>] [--model <name>] [--texts <file> --out <dir> [--labels <file>]] [--dry-run]';
 const SECOND_PASS_FLAGS: ReadonlySet<string> = new Set([
@@ -1480,6 +1601,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     crawlSizeCommand,
     crawlInventoryCommand,
     crawlRegistryCommand,
+    crawlDailyCommand,
     secondPassCommand,
   ];
 }

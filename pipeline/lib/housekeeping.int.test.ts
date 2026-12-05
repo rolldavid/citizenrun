@@ -180,6 +180,41 @@ describe('housekeeping', () => {
     expect(await keysOf(bucket)).toEqual(protectedKeys);
   });
 
+  it('crawl prefixes expire', async () => {
+    const { bucket } = await getTestBucket('data');
+    // NOW is 2026-11-16: 2025-10-11 is 401 days before it, 2025-10-13 399 days.
+    const oldChange = 'pipeline-state/changes/ZZ/2025-10-11/ZZ-0.ndjson.gz';
+    const keptChanges = [
+      'pipeline-state/changes/ZZ/2025-10-13/ZZ-0.ndjson.gz',
+      'pipeline-state/changes/US/2025-10-12/ZZ-1.ndjson.gz',
+    ];
+    const oldReport = 'reports/crawl/2025-10-11/ZZ-0.json';
+    const keptReport = 'reports/crawl/2025-10-13/ZZ-0.json';
+    const oldPlan = 'pipeline-state/crawl/plan/2026-10-16.json';
+    const keptPlan = 'pipeline-state/crawl/plan/2026-10-18.json';
+    // The inventory, index and host files are rewritten each run and never expire.
+    const permanent = [
+      'pipeline-state/crawl/sites/ZZ.ndjson.gz',
+      'pipeline-state/crawl/index/ZZ-0.ndjson.gz',
+      'pipeline-state/crawl/boilerplate/ZZ-0.json.gz',
+      bucketKeys.coverage('20200101T000000Z-full'),
+    ];
+    await put(bucket, [
+      oldChange,
+      ...keptChanges,
+      oldReport,
+      keptReport,
+      oldPlan,
+      keptPlan,
+      ...permanent,
+    ]);
+    const report = await housekeeping(bucket, NOW, captureLogger().log);
+    expect(report).toMatchObject({ changeEvents: 1, crawlReports: 1, crawlPlans: 1 });
+    expect(await keysOf(bucket)).toEqual(
+      [...keptChanges, keptReport, keptPlan, ...permanent].sort(),
+    );
+  });
+
   it('dry run deletes nothing', async () => {
     const { config } = await getTestBucket('data');
     const { bucket } = await getTestBucket('data');

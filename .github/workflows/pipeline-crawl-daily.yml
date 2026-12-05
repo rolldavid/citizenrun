@@ -1,0 +1,79 @@
+name: pipeline-crawl-daily
+
+on:
+  schedule:
+    - cron: '17 4 * * *' # daily, after every state's business hours (PIPE-wf-crawl-daily)
+  workflow_dispatch:
+    inputs:
+      states:
+        description: State codes separated by commas, or all
+        type: string
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-crawl-daily
+  cancel-in-progress: false
+
+# Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
+# Logs print counts only, the run report goes to the bucket, and no job uploads an artifact (D-116).
+# No job runs in a container: the daily crawl uses the fetcher alone, and a page that needs a
+# browser is left to stage 6.
+jobs:
+  plan:
+    if: vars.RAILWAY_STAGING_READY == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 20
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The schedule plans every state; a dispatch plans the states it names. The input reaches
+      # the script only through env.
+      - env:
+          STATES: ${{ inputs.states || 'all' }}
+        run: pnpm run pipeline crawl-inventory --state "$STATES"
+      - id: plan
+        env:
+          STATES: ${{ inputs.states || 'all' }}
+        run: |
+          pnpm run pipeline crawl-daily --plan-out "$RUNNER_TEMP/plan.json" --states "$STATES"
+          echo "shards=$(jq -c '[.shards[].key]' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+
+  crawl:
+    needs: plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.shards != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 345
+    strategy:
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+      # MAX_SHARDS of pipeline/crawl/plan.ts: the concurrent jobs the Free plan leaves beside the
+      # other scheduled workflows (OI-crawl-capacity).
+      max-parallel: 12
+      fail-fast: false
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          SHARD: ${{ matrix.shard }}
+        run: pnpm run pipeline crawl-daily --shard "$SHARD"
