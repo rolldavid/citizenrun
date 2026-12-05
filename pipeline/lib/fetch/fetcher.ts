@@ -278,7 +278,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
 
   /**
    * True when `host` is a registered keyed API and the request carries its key, set and equal,
-   * in the key's header (D-981): robots.txt does not govern that request.
+   * in the key's header (D-981): neither robots.txt nor the daily cap governs that request.
    */
   const carriesApiKey = (host: string, headers: Readonly<Record<string, string>>): boolean => {
     const keyed = keyedApiFor(host, deps.hostRules);
@@ -755,8 +755,10 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         return { kind: 'disallowed', reason: 'election_night' };
       }
 
-      if (carriesApiKey(host, extraHeaders)) {
-        // A keyed public API is governed by its own terms and rate limit, not robots.txt (D-981).
+      // A keyed public API request is governed by its own terms and rate limit, not robots.txt
+      // or the daily cap (D-981).
+      const keyed = carriesApiKey(host, extraHeaders);
+      if (keyed) {
         trace.robots = 'keyed_api';
       } else {
         let verdict: RobotsVerdict;
@@ -816,7 +818,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         const firstRequest = !contacted.has(host);
         let release: () => void;
         try {
-          release = await limiter.acquire(host, utcDate(clock.now()));
+          release = await limiter.acquire(host, utcDate(clock.now()), !keyed);
         } catch (error) {
           if (error instanceof DailyCapError) {
             return { kind: 'disallowed', reason: 'daily_cap' };

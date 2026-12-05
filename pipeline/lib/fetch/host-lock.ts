@@ -80,13 +80,15 @@ export class HostLock {
 
   /**
    * Takes the host's lock and adds one to the day's count; `'daily_cap'` (with the lock given
-   * back) when the count has reached DAILY_CAP. The lock is given back `gapMs` after the request
-   * ends: MIN_GAP_MS, or a keyed API's longer gap (D-981).
+   * back) when the count has reached DAILY_CAP, unless `capped` is false: a keyed API request,
+   * which its API's hourly limit governs instead (D-981). The lock is given back `gapMs` after the
+   * request ends: MIN_GAP_MS, or a keyed API's longer gap (D-981).
    */
   async take(
     host: string,
     today: string,
     gapMs: number = MIN_GAP_MS,
+    capped = true,
   ): Promise<{ release(): void } | 'daily_cap'> {
     if (!DATE.test(today)) {
       throw new Error('not a UTC date');
@@ -96,7 +98,7 @@ export class HostLock {
     try {
       const countFile = join(await this.#dayFolder(today), name);
       const count = await readCount(countFile);
-      if (count >= DAILY_CAP) {
+      if (capped && count >= DAILY_CAP) {
         await rm(lockDir, { recursive: true, force: true });
         return 'daily_cap';
       }

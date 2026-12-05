@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Logger } from '@citizenrun/shared';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -462,6 +462,33 @@ describe('keyed public APIs (D-981)', () => {
     expect(Math.ceil(3_600_000 / least)).toBeLessThanOrEqual(900);
     // One connection to the host at a time.
     expect(transport.maxOpenPerHost.get(API)).toBe(1);
+  });
+
+  it('the daily cap does not refuse a keyed request, and still refuses one without the key', async () => {
+    const stateDir = await tempStateDir();
+    const clock = new TestClock('2026-12-05T12:00:00.000Z');
+    const counts = join(stateDir, 'counts', '2026-12-05');
+    await mkdir(counts, { recursive: true });
+    await writeFile(join(counts, API), String(DAILY_CAP));
+    const { fetcher, transport } = await makeFetcher({
+      handler: site(json, {}),
+      clock,
+      stateDir,
+      hostRules: RULES,
+      apiKeys: { FEC_API_KEY: KEY },
+    });
+    const keyed = { url: API_URL, class: 'api' as const, headers: { 'X-Api-Key': KEY } };
+    expect((await fetcher.fetch(keyed)).kind).toBe('ok');
+    expect((await fetcher.fetch({ ...keyed, url: `${API_URL}?page=2` })).kind).toBe('ok');
+    // The day's count still records keyed requests.
+    expect(await readFile(join(counts, API), 'utf8')).toBe(String(DAILY_CAP + 2));
+    // No robots.txt is disallowing here: only the cap refuses the request without the key.
+    expect(await fetcher.fetch({ url: `${API_URL}?page=3`, class: 'api' })).toEqual({
+      kind: 'disallowed',
+      reason: 'daily_cap',
+    });
+    expect(transport.pages(API)).toHaveLength(2);
+    expect(transport.robots(API)).toHaveLength(0);
   });
 
   it('a URL that holds a key is refused before anything is sent', async () => {

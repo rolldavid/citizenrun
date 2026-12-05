@@ -48,7 +48,7 @@ The list is exact. Every other path on these hosts, and every other host except 
 Some public APIs issue CitizenRun a key for programs to use. A request to one of these APIs that carries our key follows the API's published terms and rate limit, not robots.txt, which is written for crawlers of web pages. A request to the same host without our key follows robots.txt as described above. For these requests:
 
 - We send the key only in the request header the API documents, never in an address.
-- We keep to 90 percent of the API's published hourly limit, and to the daily cap below.
+- We keep to 90 percent of the API's published hourly limit. That hourly limit replaces the daily cap of 2,000 requests below for these requests; requests without our key keep the daily cap.
 - Every request carries our user agent, and we still stop when the API blocks us or shows a challenge page.
 
 The APIs:

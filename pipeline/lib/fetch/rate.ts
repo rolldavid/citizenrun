@@ -36,14 +36,17 @@ export class HostLimiter {
     this.#gapFor = gapFor;
   }
 
-  /** Waits for the host's turn, then takes its lock; the returned function gives both back. */
-  async acquire(host: string, today: string): Promise<() => void> {
+  /**
+   * Waits for the host's turn, then takes its lock; the returned function gives both back. With
+   * `capped` false (a keyed API request, D-981) the day's count is kept but DAILY_CAP not applied.
+   */
+  async acquire(host: string, today: string, capped = true): Promise<() => void> {
     const name = host.toLowerCase();
     const releaseTurn = await this.#hostTurn(name);
     await this.#slot();
     let taken: Awaited<ReturnType<HostLock['take']>>;
     try {
-      taken = await this.#lock.take(name, today, this.#gapFor(name));
+      taken = await this.#lock.take(name, today, this.#gapFor(name), capped);
     } catch (error) {
       this.#freeSlot();
       releaseTurn();
