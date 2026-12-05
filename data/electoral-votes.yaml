@@ -1,0 +1,63 @@
+# The electors of each State and of the District of Columbia: the State's apportioned House seats from
+# the Census Bureau's apportionment table plus its two Senators, and the District's three; checked
+# row by row against the National Archives' distribution of electoral votes.
+apportionment:
+  census_year: 2020
+  source_url: https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/apportionment-2020-table01.pdf
+  quote: 'Table 1. APPORTIONMENT POPULATION AND NUMBER OF REPRESENTATIVES BY STATE: 2020 CENSUS'
+  citation: 'U.S. Census Bureau, 2020 Census Apportionment Results, Table 1'
+  checked_against:
+    source_url: https://www.archives.gov/electoral-college/allocation
+    quote: 'Total Electoral Votes: 538*; Majority Needed to Elect: 270*'
+states:
+  - { state: AL, house_seats: 7, electoral_votes: 9 }
+  - { state: AK, house_seats: 1, electoral_votes: 3 }
+  - { state: AZ, house_seats: 9, electoral_votes: 11 }
+  - { state: AR, house_seats: 4, electoral_votes: 6 }
+  - { state: CA, house_seats: 52, electoral_votes: 54 }
+  - { state: CO, house_seats: 8, electoral_votes: 10 }
+  - { state: CT, house_seats: 5, electoral_votes: 7 }
+  - { state: DE, house_seats: 1, electoral_votes: 3 }
+  - { state: DC, house_seats: 0, electoral_votes: 3 }
+  - { state: FL, house_seats: 28, electoral_votes: 30 }
+  - { state: GA, house_seats: 14, electoral_votes: 16 }
+  - { state: HI, house_seats: 2, electoral_votes: 4 }
+  - { state: ID, house_seats: 2, electoral_votes: 4 }
+  - { state: IL, house_seats: 17, electoral_votes: 19 }
+  - { state: IN, house_seats: 9, electoral_votes: 11 }
+  - { state: IA, house_seats: 4, electoral_votes: 6 }
+  - { state: KS, house_seats: 4, electoral_votes: 6 }
+  - { state: KY, house_seats: 6, electoral_votes: 8 }
+  - { state: LA, house_seats: 6, electoral_votes: 8 }
+  - { state: ME, house_seats: 2, electoral_votes: 4 }
+  - { state: MD, house_seats: 8, electoral_votes: 10 }
+  - { state: MA, house_seats: 9, electoral_votes: 11 }
+  - { state: MI, house_seats: 13, electoral_votes: 15 }
+  - { state: MN, house_seats: 8, electoral_votes: 10 }
+  - { state: MS, house_seats: 4, electoral_votes: 6 }
+  - { state: MO, house_seats: 8, electoral_votes: 10 }
+  - { state: MT, house_seats: 2, electoral_votes: 4 }
+  - { state: NE, house_seats: 3, electoral_votes: 5 }
+  - { state: NV, house_seats: 4, electoral_votes: 6 }
+  - { state: NH, house_seats: 2, electoral_votes: 4 }
+  - { state: NJ, house_seats: 12, electoral_votes: 14 }
+  - { state: NM, house_seats: 3, electoral_votes: 5 }
+  - { state: NY, house_seats: 26, electoral_votes: 28 }
+  - { state: NC, house_seats: 14, electoral_votes: 16 }
+  - { state: ND, house_seats: 1, electoral_votes: 3 }
+  - { state: OH, house_seats: 15, electoral_votes: 17 }
+  - { state: OK, house_seats: 5, electoral_votes: 7 }
+  - { state: OR, house_seats: 6, electoral_votes: 8 }
+  - { state: PA, house_seats: 17, electoral_votes: 19 }
+  - { state: RI, house_seats: 2, electoral_votes: 4 }
+  - { state: SC, house_seats: 7, electoral_votes: 9 }
+  - { state: SD, house_seats: 1, electoral_votes: 3 }
+  - { state: TN, house_seats: 9, electoral_votes: 11 }
+  - { state: TX, house_seats: 38, electoral_votes: 40 }
+  - { state: UT, house_seats: 4, electoral_votes: 6 }
+  - { state: VT, house_seats: 1, electoral_votes: 3 }
+  - { state: VA, house_seats: 11, electoral_votes: 13 }
+  - { state: WA, house_seats: 10, electoral_votes: 12 }
+  - { state: WV, house_seats: 2, electoral_votes: 4 }
+  - { state: WI, house_seats: 8, electoral_votes: 10 }
+  - { state: WY, house_seats: 1, electoral_votes: 3 }
