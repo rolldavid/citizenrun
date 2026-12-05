@@ -8,16 +8,19 @@ import { join } from 'node:path';
 import {
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BGeometrySchema,
   BResultSchema,
 } from '@citizenrun/shared';
-import type { BResult } from '@citizenrun/shared';
+import type { BElectorContest, BResult } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ZodType } from 'zod';
 import type { PipelineEnv } from '../env.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { loadElectoralVotes } from '../lib/data-files.ts';
 import { quietLogger } from '../lib/fetch/test-fakes.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import {
   StageFailedSchema,
   createRunContext,
@@ -793,5 +796,284 @@ describe('s07-results parts', () => {
     expect(run.exitCode).toBe(1);
     expect(run.summaries[0]?.failedChecks).toEqual(['results_export_format:NC']);
     expect(await readStageMeta(bucket, 's07-results', 'NC')).toEqual(before);
+  });
+});
+
+describe('s07-results US', () => {
+  const PRESIDENT = 'president-of-the-united-states';
+  const VICE_PRESIDENT = 'vice-president-of-the-united-states';
+  const STATE_FILES = { ME: 501, DE: 502 } as const;
+  const HEADER =
+    'year,stage,special,state_po,office,district,candidate,party_simplified,writein,votes,magnitude,date,dataverse,mode,county_fips,jurisdiction_fips,precinct';
+
+  function line(
+    state: string,
+    candidate: string,
+    party: string,
+    votes: number,
+    precinct: string,
+    mode = 'TOTAL',
+  ): string {
+    return `2024,GEN,FALSE,${state},US PRESIDENT,STATEWIDE,${candidate},${party},FALSE,${String(votes)},1,2024-11-05,PRESIDENT,${mode},99001,99001,${precinct}`;
+  }
+
+  // Two States' presidential rows with invented names: Maine counts the TOTAL row of a precinct
+  // whose modes are also listed, and drops an undervote marker and another office's row.
+  const FILES: Readonly<Record<keyof typeof STATE_FILES, string>> = {
+    ME: [
+      HEADER,
+      line('ME', 'ALICE Q FIXTURE', 'DEMOCRAT', 300, 'P1'),
+      line('ME', 'ALICE Q FIXTURE', 'DEMOCRAT', 200, 'P2'),
+      line('ME', 'BRUNO R SAMPLE', 'REPUBLICAN', 200, 'P1'),
+      line('ME', 'BRUNO R SAMPLE', 'REPUBLICAN', 150, 'P2', 'ELECTION DAY'),
+      line('ME', 'BRUNO R SAMPLE', 'REPUBLICAN', 100, 'P2', 'ABSENTEE'),
+      line('ME', 'BRUNO R SAMPLE', 'REPUBLICAN', 250, 'P2'),
+      line('ME', 'UNDERVOTES', '', 10, 'P1'),
+      '2024,GEN,FALSE,ME,US SENATE,STATEWIDE,FIXTURE SENATOR,DEMOCRAT,FALSE,999,1,2024-11-05,SENATE,TOTAL,99001,99001,P1',
+      '',
+    ].join('\n'),
+    DE: [
+      HEADER,
+      line('DE', 'ALICE Q FIXTURE', 'DEMOCRAT', 600, 'P1'),
+      line('DE', 'BRUNO R SAMPLE', 'REPUBLICAN', 400, 'P1'),
+      '',
+    ].join('\n'),
+  };
+
+  /**
+   * An Archives results page of 2024 with invented candidates: every State's electors for Alice
+   * Q. Fixture and Carla Example, but Maine's, split three to one.
+   */
+  async function archivesPage(): Promise<string> {
+    const register = await loadElectoralVotes();
+    const cells = (values: readonly (number | string)[]) =>
+      values
+        .map(
+          (value) => `<td>${typeof value === 'number' && value === 0 ? '-' : String(value)}</td>`,
+        )
+        .join('');
+    const body = PIPELINE_STATES.map(({ code, name }) => {
+      const electors = register.states.find((row) => row.state === code)?.electoral_votes ?? 0;
+      const [alice, bruno] = code === 'ME' ? [3, 1] : [electors, 0];
+      return `<tr>${cells([name, electors, alice, bruno, alice, bruno])}</tr>`;
+    });
+    const total = register.states.reduce((sum, row) => sum + row.electoral_votes, 0);
+    return [
+      '<html><body><table>',
+      '<tr><th rowspan="2">State</th><th rowspan="2">Electoral Votes</th>',
+      '<th colspan="2">For President</th><th colspan="2">For Vice-President</th></tr>',
+      '<tr><th>Alice Q. Fixture, of Fixtureland</th><th>Bruno R. Sample, of Sampleland</th>',
+      '<th>Carla Example, of Fixtureland</th><th>Dmitri Placeholder, of Sampleland</th></tr>',
+      ...body,
+      `<tr>${cells(['Total', total, total - 1, 1, total - 1, 1])}</tr>`,
+      '</table></body></html>',
+    ].join('\n');
+  }
+
+  function usContext(bucket: DataBucket, archives: string | null): RunContext {
+    const fetcher = scriptedFetcher(bucket as MemoryBucket, (url) => {
+      if (url.startsWith(`${DATAVERSE}/api/search`)) {
+        return json({
+          status: 'OK',
+          data: {
+            items: [{ name: 'Precinct-Level Returns 2024 by Individual State', global_id: DOI }],
+          },
+        });
+      }
+      if (url === `${DATAVERSE}/api/datasets/:persistentId/?persistentId=${DOI}`) {
+        return json({
+          status: 'OK',
+          data: {
+            latestVersion: {
+              releaseTime: '2026-05-04T17:13:22Z',
+              versionNumber: 1,
+              versionMinorNumber: 0,
+              files: Object.entries(STATE_FILES).map(([state, id]) => ({
+                dataFile: {
+                  id,
+                  filename: `2024-${state.toLowerCase()}-precinct-general.csv`,
+                  md5: createHash('md5')
+                    .update(FILES[state as keyof typeof STATE_FILES])
+                    .digest('hex'),
+                },
+              })),
+            },
+          },
+        });
+      }
+      for (const [state, id] of Object.entries(STATE_FILES)) {
+        if (url === `${DATAVERSE}/api/access/datafile/${String(id)}`) {
+          return {
+            kind: 'body',
+            contentType: 'text/plain; charset=utf-8',
+            body: FILES[state as keyof typeof STATE_FILES],
+          };
+        }
+      }
+      if (url === 'https://www.archives.gov/electoral-college/2024' && archives !== null) {
+        return { kind: 'body', contentType: 'text/html; charset=utf-8', body: archives };
+      }
+      return undefined;
+    });
+    return createRunContext({
+      env: env(testRunId()),
+      now: NOW,
+      bucket,
+      fetcher,
+      log: quietLogger(),
+    });
+  }
+
+  async function knownStates(ctx: RunContext, states: readonly string[]): Promise<void> {
+    const module: StageModule = {
+      id: 's02-known',
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve(states),
+      async run(_ctx, _state, opts) {
+        return { files: [await opts.out.writeRows('office_refs', [])], checks: [], datasets: {} };
+      },
+    };
+    expect((await runStage(module, ctx, states, { dryRun: false })).exitCode).toBe(0);
+  }
+
+  async function electorRows(bucket: DataBucket): Promise<BElectorContest[]> {
+    const out: BElectorContest[] = [];
+    for await (const row of readStageRows(
+      bucket,
+      's07-results',
+      'US',
+      'elector_results',
+      BElectorContestSchema,
+    )) {
+      out.push(row);
+    }
+    return out;
+  }
+
+  it('the US run writes elector results', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = usContext(bucket, await archivesPage());
+    await knownStates(ctx, ['DE', 'US']);
+    expect(await stage.states(ctx)).toEqual(['DE', 'US']);
+    const { exitCode, summaries } = await runStage(stage, ctx, ['US'], { dryRun: false });
+    expect(summaries.map((s) => [s.errorClass, s.failedChecks])).toEqual([[null, []]]);
+    expect(exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's07-results', 'US');
+    expect(meta?.files.map((file) => file.name)).toEqual(['elector_results', 'coverage']);
+    expect(Object.keys(meta?.datasets ?? {}).sort()).toEqual([
+      'archives-electoral-college:2024',
+      'medsl-precinct-2024',
+    ]);
+    const checks = new Map(meta?.checks.map((check) => [check.name, check]));
+    expect(checks.get('medsl_years')).toMatchObject({ passed: true, detail: '2024' });
+    expect(checks.get('archives_electoral:2024')).toMatchObject({ passed: true });
+    expect(checks.get('dataset:medsl-precinct-2024:president')).toMatchObject({
+      passed: true,
+      detail: 'not_found=49 read=2',
+    });
+    expect(checks.get('dataset:medsl-precinct-2020:president')).toMatchObject({ passed: false });
+
+    const rows = await electorRows(bucket);
+    // 51 State contests and Maine's and Nebraska's 5 district contests, for each office.
+    expect(rows).toHaveLength(112);
+    expect(rows.every((row) => row.election_date === '2024-11-05')).toBe(true);
+    expect(rows.some((row) => row.state === 'US')).toBe(false);
+    const byKey = new Map(rows.map((row) => [row.source_key, row]));
+    expect(byKey.get(`${PRESIDENT}|2024-11-05|DE`)).toMatchObject({
+      total_votes: 1000,
+      winner_votes: 600,
+      margin_votes: 200,
+      electoral_votes: 3,
+      source_url: 'https://www.archives.gov/electoral-college/2024',
+      candidates: [
+        {
+          name: 'ALICE Q FIXTURE',
+          party: 'democratic',
+          votes: 600,
+          electoral_votes: 3,
+          winner: true,
+        },
+        {
+          name: 'BRUNO R SAMPLE',
+          party: 'republican',
+          votes: 400,
+          electoral_votes: 0,
+          winner: false,
+        },
+      ],
+    });
+    // Maine: the TOTAL row of a precinct with modes counted once, the undervote left out.
+    expect(byKey.get(`${PRESIDENT}|2024-11-05|ME`)).toMatchObject({
+      unit: 'state',
+      allocation: 'district',
+      electoral_votes: 2,
+      total_votes: 950,
+      winner_votes: 500,
+      margin_votes: 50,
+    });
+    expect(byKey.get(`${PRESIDENT}|2024-11-05|ME-cd2`)).toMatchObject({
+      unit: 'cd:2',
+      electoral_votes: 1,
+      total_votes: null,
+      candidates: null,
+    });
+    // A State with no MEDSL file: electoral votes only.
+    expect(byKey.get(`${PRESIDENT}|2024-11-05|CA`)).toMatchObject({
+      electoral_votes: 54,
+      total_votes: null,
+      candidates: [
+        { name: 'Alice Q. Fixture', party: null, votes: null, electoral_votes: 54, winner: true },
+      ],
+    });
+    expect(byKey.get(`${VICE_PRESIDENT}|2024-11-05|DE`)).toMatchObject({
+      total_votes: null,
+      candidates: [
+        { name: 'Carla Example', party: null, votes: null, electoral_votes: 3, winner: true },
+      ],
+    });
+
+    const coverage = new Map<string, number>();
+    for await (const row of readStageRows(
+      bucket,
+      's07-results',
+      'US',
+      'coverage',
+      CoverageRowSchema,
+    )) {
+      coverage.set(row.name, row.value);
+    }
+    expect(Object.fromEntries(coverage)).toMatchObject({
+      'elector_results:2024': 51,
+      'elector_popular:2024': 2,
+      'elector_electoral:2024': 51,
+      'elector_agree:2024': 2,
+      'elector_rows:2024': 112,
+      elector_conflicts: 0,
+      president_rows_unmatched: 0,
+      'president_rows_skipped:mode_breakdown': 2,
+    });
+    // No disagreement, so no conflicts report.
+    expect(await bucket.head(bucketKeys.conflictsReport('s07-results', 'US'))).toBeNull();
+  });
+
+  it('with no Archives page the US run keeps the popular figures and leaves electoral votes null', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = usContext(bucket, null);
+    const { exitCode } = await runStage(stage, ctx, ['US'], { dryRun: false });
+    expect(exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's07-results', 'US');
+    expect(meta?.checks.find((check) => check.name === 'archives_electoral:2024')).toMatchObject({
+      passed: false,
+    });
+    const rows = await electorRows(bucket);
+    expect(rows.map((row) => row.source_key)).toEqual([
+      `${PRESIDENT}|2024-11-05|DE`,
+      `${PRESIDENT}|2024-11-05|ME`,
+    ]);
+    expect(rows[0]?.candidates?.map((candidate) => candidate.electoral_votes)).toEqual([
+      null,
+      null,
+    ]);
   });
 });
