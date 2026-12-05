@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
+import { FILE_FIRST_REVISION, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
 import { asc, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { officePowers } from '../schema/civic.ts';
@@ -246,6 +246,7 @@ describe('the gates', () => {
           const { manifest } = await writeFixtureBundle(await baseInput());
           const listed = {
             ...manifest,
+            schema_revision: FILE_FIRST_REVISION.filings - 1,
             files: [
               ...manifest.files,
               {

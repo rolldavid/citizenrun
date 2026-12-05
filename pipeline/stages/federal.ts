@@ -1,12 +1,17 @@
 // The terms of the U.S. House and Senate, each cited to the Constitution and grounded like a
-// template quote (PIPE-known-bodies), the Senate classes' election years, the days of the regular
-// federal general elections (D-940) and the pay of a Member of Congress.
+// template quote (PIPE-known-bodies), the day their terms begin (O-D), the eligibility of their
+// Members, the Senate classes' election years, the days of the regular federal general elections
+// (D-940) and the pay of a Member of Congress.
 import { novemberElectionDay } from '@citizenrun/rules';
 import type { Citation } from '@citizenrun/rules';
+import { EligibilityItemSchema } from '@citizenrun/shared';
+import type { EligibilityItem } from '@citizenrun/shared';
 import type { RunContext } from '../lib/runner.ts';
 import type { CitedNode } from '../templates/cited.ts';
 import { groundCited } from '../templates/ground.ts';
 import type { GroundedMark } from '../templates/ground.ts';
+import type { TermStartRule } from '../templates/schema.ts';
+import { termStartDate } from '../templates/term-start.ts';
 import { electionWindow } from './shared/contests.ts';
 import type { WindowContest } from './shared/contests.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
@@ -26,6 +31,76 @@ export const SENATE_TERM: CitedNode & { readonly value: 6 } = {
     'The Senate of the United States shall be composed of two Senators from each State, elected by the people thereof, for six years',
   citation: 'U.S. Constitution, Amendment XVII',
 };
+
+const CONSTITUTION_TRANSCRIPT = 'https://www.archives.gov/founding-docs/constitution-transcript';
+
+/** The day the terms of Senators and Representatives begin (O-D): January 3 after the election. */
+export const CONGRESS_TERM_START: CitedNode & { readonly value: TermStartRule } = {
+  value: { month: 1, day: 3, nth_weekday: null, year_offset: 1 },
+  source_url: 'https://www.archives.gov/founding-docs/amendments-11-27',
+  quote:
+    'the terms of Senators and Representatives at noon on the 3d day of January, of the years in which such terms would have ended if this article had not been ratified; and the terms of their successors shall then begin.',
+  citation: 'U.S. Constitution, Amendment XX, Section 1',
+};
+
+/** One constitutional qualification of a Member of Congress, in the shape of an eligibility item. */
+export type FederalEligibility = CitedNode & {
+  readonly kind: 'min_age' | 'other' | 'residency';
+  readonly value: string;
+};
+
+/** Article I, Section 2: the qualifications of a Representative. */
+export const HOUSE_ELIGIBILITY = [
+  {
+    kind: 'min_age',
+    value: '25',
+    source_url: CONSTITUTION_TRANSCRIPT,
+    quote:
+      'No Person shall be a Representative who shall not have attained to the Age of twenty five Years',
+    citation: 'U.S. Constitution, Article I, Section 2',
+  },
+  {
+    kind: 'other',
+    value: 'a citizen of the United States for seven years',
+    source_url: CONSTITUTION_TRANSCRIPT,
+    quote: 'and been seven Years a Citizen of the United States',
+    citation: 'U.S. Constitution, Article I, Section 2',
+  },
+  {
+    kind: 'residency',
+    value: 'an inhabitant of the State',
+    source_url: CONSTITUTION_TRANSCRIPT,
+    quote:
+      'who shall not, when elected, be an Inhabitant of that State in which he shall be chosen',
+    citation: 'U.S. Constitution, Article I, Section 2',
+  },
+] as const satisfies readonly FederalEligibility[];
+
+/** Article I, Section 3: the qualifications of a Senator. */
+export const SENATE_ELIGIBILITY = [
+  {
+    kind: 'min_age',
+    value: '30',
+    source_url: CONSTITUTION_TRANSCRIPT,
+    quote: 'No Person shall be a Senator who shall not have attained to the Age of thirty Years',
+    citation: 'U.S. Constitution, Article I, Section 3',
+  },
+  {
+    kind: 'other',
+    value: 'a citizen of the United States for nine years',
+    source_url: CONSTITUTION_TRANSCRIPT,
+    quote: 'and been nine Years a Citizen of the United States',
+    citation: 'U.S. Constitution, Article I, Section 3',
+  },
+  {
+    kind: 'residency',
+    value: 'an inhabitant of the State',
+    source_url: CONSTITUTION_TRANSCRIPT,
+    quote:
+      'who shall not, when elected, be an Inhabitant of that State for which he shall be chosen',
+    citation: 'U.S. Constitution, Article I, Section 3',
+  },
+] as const satisfies readonly FederalEligibility[];
 
 /**
  * A year of each Senate class's regular election; each class is elected again every six years.
@@ -82,7 +157,34 @@ export const FEDERAL_PATHS = {
   senate_election_day: 'federal.senate_election_day',
   house_pay: 'federal.house_pay',
   senate_pay: 'federal.senate_pay',
+  term_start: 'federal.term_start',
+  house_eligibility_0: 'federal.house_eligibility.0',
+  house_eligibility_1: 'federal.house_eligibility.1',
+  house_eligibility_2: 'federal.house_eligibility.2',
+  senate_eligibility_0: 'federal.senate_eligibility.0',
+  senate_eligibility_1: 'federal.senate_eligibility.1',
+  senate_eligibility_2: 'federal.senate_eligibility.2',
 } as const;
+
+/** The marks of each chamber's eligibility items, in the constants' order. */
+const ELIGIBILITY_MARKS = {
+  'us-house': ['house_eligibility_0', 'house_eligibility_1', 'house_eligibility_2'],
+  'us-senate': ['senate_eligibility_0', 'senate_eligibility_1', 'senate_eligibility_2'],
+} as const satisfies Readonly<Record<string, readonly (keyof typeof FEDERAL_PATHS)[]>>;
+
+/** A chamber's eligibility constants, each with the key of its grounding mark. */
+function eligibilityItems(
+  officeTypeId: 'us-house' | 'us-senate',
+): readonly { key: keyof typeof FEDERAL_PATHS; node: FederalEligibility }[] {
+  const [age, citizen, inhabitant] =
+    officeTypeId === 'us-house' ? HOUSE_ELIGIBILITY : SENATE_ELIGIBILITY;
+  const [ageKey, citizenKey, inhabitantKey] = ELIGIBILITY_MARKS[officeTypeId];
+  return [
+    { key: ageKey, node: age },
+    { key: citizenKey, node: citizen },
+    { key: inhabitantKey, node: inhabitant },
+  ];
+}
 
 export type FederalMarks = { readonly [K in keyof typeof FEDERAL_PATHS]: GroundedMark };
 
@@ -101,8 +203,8 @@ function citedOf(c: Citation): CitedNode {
 }
 
 /**
- * Grounds every federal quote against its page once per run: the two terms, the two election
- * days and each defined pay constant. A page that cannot be fetched (the Archives is a `crawl`
+ * Grounds every federal quote against its page once per run: the two terms, the term start, the
+ * eligibility items, the two election days and each defined pay constant. A page that cannot be fetched (the Archives is a `crawl`
  * host, refused during the working day) leaves its quote ungrounded, never a failure.
  */
 export function groundFederalTerms(ctx: RunContext): Promise<FederalMarks> {
@@ -120,17 +222,18 @@ export function groundFederalTerms(ctx: RunContext): Promise<FederalMarks> {
           { path: FEDERAL_PATHS.senate_election_day, node: citedOf(SENATE_ELECTION_DAY) },
           ...(housePay === null ? [] : [{ path: FEDERAL_PATHS.house_pay, node: housePay }]),
           ...(senatePay === null ? [] : [{ path: FEDERAL_PATHS.senate_pay, node: senatePay }]),
+          { path: FEDERAL_PATHS.term_start, node: CONGRESS_TERM_START },
+          ...[...eligibilityItems('us-house'), ...eligibilityItems('us-senate')].map(
+            ({ key, node }) => ({ path: FEDERAL_PATHS[key], node }),
+          ),
         ],
         { state: null, previous: null },
       );
-      return {
-        house: result[FEDERAL_PATHS.house] ?? UNCHECKED,
-        senate: result[FEDERAL_PATHS.senate] ?? UNCHECKED,
-        house_election_day: result[FEDERAL_PATHS.house_election_day] ?? UNCHECKED,
-        senate_election_day: result[FEDERAL_PATHS.senate_election_day] ?? UNCHECKED,
-        house_pay: result[FEDERAL_PATHS.house_pay] ?? UNCHECKED,
-        senate_pay: result[FEDERAL_PATHS.senate_pay] ?? UNCHECKED,
-      };
+      const marks = {} as Record<keyof typeof FEDERAL_PATHS, GroundedMark>; // filled for every key below
+      for (const [key, path] of Object.entries(FEDERAL_PATHS)) {
+        marks[key as keyof typeof FEDERAL_PATHS] = result[path] ?? UNCHECKED; // Object.entries widens the key
+      }
+      return marks;
     })();
     grounded.set(ctx, marks);
   }
@@ -141,6 +244,25 @@ export type FederalOffice = {
   readonly officeTypeId: 'us-house' | 'us-senate';
   readonly senateClass: 1 | 2 | 3 | null;
 };
+
+/**
+ * The eligibility of a congressional office from its chamber's constants: each item medium when its
+ * quote is grounded, low otherwise (PIPE-known-bodies step 4).
+ */
+export function congressEligibility(
+  officeTypeId: 'us-house' | 'us-senate',
+  marks: FederalMarks,
+): EligibilityItem[] {
+  return eligibilityItems(officeTypeId).map(({ key, node }) =>
+    EligibilityItemSchema.parse({
+      kind: node.kind,
+      value: node.value,
+      quote: node.quote,
+      source_url: node.source_url,
+      confidence: marks[key].grounded ? 'medium' : 'low',
+    }),
+  );
+}
 
 /** The office's Senate class: its stagger row's first year matched to SENATE_CLASS_FIRST. */
 export function senateClassOf(ref: OfficeRefRow): 1 | 2 | 3 {
@@ -218,6 +340,24 @@ export function nextFederalGeneral(office: FederalOffice, today: string): Window
     const date = novemberElectionDay(year);
     if (date > today) {
       return generalOn(office, date);
+    }
+  }
+}
+
+/**
+ * The year of the regular general election that elects the successor of the office's current
+ * holder: the first year, from the year before `today`, whose general elects the seat and whose
+ * term under `rule` has not begun by `today` (between an election and January 3 that is the
+ * election just held).
+ */
+export function successorElectionYear(
+  office: FederalOffice,
+  rule: TermStartRule,
+  today: string,
+): number {
+  for (let year = Number(today.slice(0, 4)) - 1; ; year += 1) {
+    if (electedIn(office, year) && termStartDate(rule, year) > today) {
+      return year;
     }
   }
 }

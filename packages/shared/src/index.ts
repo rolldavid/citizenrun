@@ -26,3 +26,4 @@ export * from './search/index.ts';
 export * from './map/index.ts';
 export * from './run/index.ts';
 export * from './notifications/index.ts';
+export * from './freshness/index.ts';

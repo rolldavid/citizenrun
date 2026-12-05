@@ -273,4 +273,58 @@ describe('loadEnv', () => {
       'fixture-demo-key',
     );
   });
+
+  it('local model variables are optional', () => {
+    const { log } = captureLogger();
+    const env = loadEnv(BASE, log);
+    expect(env.LOCAL_LLM_ENDPOINT).toBeUndefined();
+    expect(env.LOCAL_LLM_MODEL).toBeUndefined();
+    // The local example leaves both commented out, so a copy of it leaves them unset.
+    const example = loadEnv(readExample(), log);
+    expect(example.LOCAL_LLM_ENDPOINT).toBeUndefined();
+    expect(example.LOCAL_LLM_MODEL).toBeUndefined();
+    // Set, both are kept as given.
+    const set = loadEnv(
+      {
+        ...BASE,
+        LOCAL_LLM_ENDPOINT: 'http://localhost:11434/v1',
+        LOCAL_LLM_MODEL: 'fixture-model',
+      },
+      log,
+    );
+    expect(set.LOCAL_LLM_ENDPOINT).toBe('http://localhost:11434/v1');
+    expect(set.LOCAL_LLM_MODEL).toBe('fixture-model');
+  });
+
+  it('an endpoint must be a URL', () => {
+    const { log, lines } = captureLogger();
+    for (const value of ['localhost', 'ftp://localhost/v1', 'localhost:11434']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, LOCAL_LLM_ENDPOINT: value }, log));
+      expect(message).toContain('LOCAL_LLM_ENDPOINT');
+      expect(message).not.toContain(value);
+    }
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('localhost:11434');
+    const tooLong = envErrorMessage(() =>
+      loadEnv({ ...BASE, LOCAL_LLM_MODEL: 'm'.repeat(101) }, log),
+    );
+    expect(tooLong).toContain('LOCAL_LLM_MODEL');
+  });
+
+  it('an empty value is unset', () => {
+    const { log } = captureLogger();
+    const env = loadEnv({ ...BASE, LOCAL_LLM_ENDPOINT: '', LOCAL_LLM_MODEL: '' }, log);
+    expect(env.LOCAL_LLM_ENDPOINT).toBeUndefined();
+    expect(env.LOCAL_LLM_MODEL).toBeUndefined();
+  });
+
+  it('no warning for the local model', () => {
+    const { log, lines } = captureLogger();
+    loadEnv(BASE, log);
+    expect(missingLines(lines, 'LOCAL_LLM_ENDPOINT')).toEqual([]);
+    expect(missingLines(lines, 'LOCAL_LLM_MODEL')).toEqual([]);
+    const named = lines
+      .filter((line) => line.parsed.event === 'env.input_missing')
+      .map((line) => line.parsed.variable);
+    expect(named.sort()).toEqual(['ANTHROPIC_API_KEY', 'FEC_API_KEY']);
+  });
 });

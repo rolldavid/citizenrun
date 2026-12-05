@@ -5,7 +5,10 @@ import { join } from 'node:path';
 import { laRules } from '@citizenrun/rules/states/la';
 import type { BElection, BOffice } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { readYamlFile } from '../../lib/yaml.ts';
 import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { ChamberEntry, OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { district, knownInput } from '../s02-known.fixtures.ts';
@@ -31,8 +34,10 @@ const EBR_UNION = 'county_union:LA:east-baton-rouge-parish';
 
 let units: PilotUnits;
 let run: PilotRun;
+let template: StateTemplate;
 
 beforeAll(async () => {
+  template = await readYamlFile(TEMPLATE, StateTemplateSchema);
   units = await loadPilotUnits(CAPTURE);
   run = await runPilotExpansion({
     templatePath: TEMPLATE,
@@ -289,12 +294,16 @@ describe('Louisiana pilot expansion', () => {
     // Written by hand from the template: the mayor-president and the twelve council districts
     // (four-year terms) on the congressional schedule, the five Public Service Commission districts
     // (six years) and the seven Supreme Court districts (ten years) on the congressional party
-    // primary schedule, which elects every two years and names none of their years.
+    // primary schedule, which elects every two years and names none of their years; and the two
+    // trial courts over the captured parishes, the Eighteenth Judicial District Court and the
+    // Nineteenth's Division B, whose cycle no statute names (R.S. 13:621.18, 13:621.19).
     const unknown: Record<string, number> = {
       'ebr-mayor-president': 1,
       'ebr-metropolitan-council': 12,
       'public-service-commission': 5,
       'supreme-court': 7,
+      'district-court-18': 1,
+      'district-court-19-division-b': 1,
     };
     const byKey: Record<string, number> = {};
     for (const ref of run.expand.officeRefs) {
@@ -307,7 +316,7 @@ describe('Louisiana pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(25);
+    expect(run.expand.counts['election_years_unknown']).toBe(27);
     // The four-year parish and statewide offices of the gubernatorial cycle keep 2027 only.
     for (const office of officesOf(run, 'state:LA').filter(
       (o) => o.office_type_id === 'governor' || o.office_type_id === 'state-education-board',
@@ -364,7 +373,8 @@ describe('Louisiana pilot expansion', () => {
       const expected = statewide[office.title] ?? null;
       if (expected === null) {
         // The Public Service Commission, the elected members of the State Board of Elementary and
-        // Secondary Education and the Supreme Court: no section read states a salary in force.
+        // Secondary Education, the Supreme Court and the trial courts on county unions: no section
+        // read states a salary in force.
         expect(office.pay_kind, office.title).toBeNull();
         expect(office.field_meta['pay_annual_cents'], office.title).toBeUndefined();
         continue;
@@ -385,7 +395,12 @@ describe('Louisiana pilot expansion', () => {
           offices.filter((office) => office.pay_kind === null).map((o) => o.office_type_id),
         ),
       ].sort(),
-    ).toEqual(['state-appellate-judge', 'state-education-board', 'utility-commission']);
+    ).toEqual([
+      'state-appellate-judge',
+      'state-education-board',
+      'trial-judge',
+      'utility-commission',
+    ]);
 
     // Both chambers from stage 2 over the captured state's SLDU and SLDL districts.
     const districts = new Map(
@@ -420,5 +435,207 @@ describe('Louisiana pilot expansion', () => {
         rule_citation: 'R.S. 24:31.1(A)',
       });
     }
+  });
+});
+
+/** Every office entry of the template with its key, wherever it is written. */
+function entries(): Map<string, OfficeEntry> {
+  return new Map(
+    [
+      ...template.statewide,
+      ...template.government_types.flatMap((type) => type.offices),
+      ...template.special_districts.flatMap((block) => block.offices),
+    ].map((entry) => [entry.key, entry]),
+  );
+}
+
+function chamber(officeType: 'state-senate' | 'state-house'): ChamberEntry {
+  const found = template.legislature.find((c) => c.office_type === officeType);
+  if (found === undefined) {
+    throw new Error(`no ${officeType} entry`);
+  }
+  return found;
+}
+
+const LEGIS = /^https:\/\/legis\.la\.gov\/legis\/LawPrint\.aspx\?d=\d+$/;
+const JUDGE_POWERS = ['bail-and-sentencing', 'housing-court'];
+
+describe('Louisiana statute powers, eligibility and trial courts', () => {
+  it('statute powers carry quotes', () => {
+    // The record's core offices whose powers the Constitution or a Revised Statute grants, each
+    // with its power ids in the order written.
+    const expected: Record<string, readonly string[]> = {
+      governor: ['state-legislation', 'state-education-policy'],
+      'secretary-of-state': ['election-administration'],
+      'attorney-general': ['charging-decisions'],
+      treasurer: ['public-fund-investment'],
+      'commissioner-of-insurance': ['insurance-rate-review'],
+      'public-service-commission': ['utility-rates'],
+      'elementary-secondary-education-board': ['state-education-policy'],
+      sheriff: ['jail-and-patrol'],
+      'ebr-sheriff': ['jail-and-patrol'],
+      'lafayette-sheriff': ['jail-and-patrol'],
+      'clerk-of-court': ['election-administration'],
+      'ebr-clerk-of-court': ['election-administration'],
+      'lafayette-clerk-of-court': ['election-administration'],
+      assessor: ['property-assessment'],
+      'ebr-assessor': ['property-assessment'],
+      'lafayette-assessor': ['property-assessment'],
+      'soil-water-supervisor': ['soil-water-conservation'],
+      'district-court-21': JUDGE_POWERS,
+      'district-court-19-division-b': JUDGE_POWERS,
+      'district-court-14-magistrate': ['bail-and-sentencing'],
+    };
+    const byKey = entries();
+    for (const [key, powers] of Object.entries(expected)) {
+      const entry = byKey.get(key);
+      expect(entry, key).toBeDefined();
+      expect(
+        entry?.powers.map((p) => p.power),
+        key,
+      ).toEqual(powers);
+      for (const power of entry?.powers ?? []) {
+        expect(power.quote.trim().length, `${key} ${power.power}`).toBeGreaterThan(0);
+        expect(power.source_url, `${key} ${power.power}`).toMatch(LEGIS);
+        expect(power.citation, `${key} ${power.power}`).not.toBe('');
+      }
+    }
+    // The record lists no statute power of these offices among the power list's ids.
+    for (const key of [
+      'lieutenant-governor',
+      'supreme-court',
+      'coroner',
+      'ebr-mayor-president',
+      'ebr-metropolitan-council',
+    ]) {
+      expect(byKey.get(key)?.powers, key).toEqual([]);
+    }
+    for (const officeType of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamber(officeType).powers.map((p) => [p.power, p.relevance, p.citation]),
+        officeType,
+      ).toEqual([
+        ['state-legislation', 2, 'La. Const. art. III, §1(A)'],
+        ['state-health-law', 2, 'La. Const. art. III, §1(A)'],
+      ]);
+    }
+    // The expansion carries an entry's powers with their quotes in place of the national defaults.
+    const sheriff = officesOf(run, WEST_BATON_ROUGE_PARISH).find(
+      (o) => o.office_type_id === 'sheriff',
+    );
+    const powers = run.expand.officePowers.filter((p) => p.office_key === sheriff?.slug);
+    expect(powers.map((p) => [p.power_id, p.relevance, p.source_url])).toEqual([
+      ['jail-and-patrol', 3, 'https://legis.la.gov/legis/LawPrint.aspx?d=79301'],
+    ]);
+    expect(powers[0]?.quote).toBe(
+      'Each sheriff shall be the keeper of the public jail of his parish, and shall by all lawful means preserve the peace and apprehend all disturbers thereof, and other public offenders.',
+    );
+  });
+
+  it('chambers carry constitutional eligibility', () => {
+    // La. Const. art. III, sec. 4(A): an elector of eighteen, two years in the state and one year
+    // domiciled in the district, at qualifying.
+    for (const officeType of ['state-senate', 'state-house'] as const) {
+      const items = chamber(officeType).eligibility;
+      expect(
+        items.map((e) => [e.kind, e.value, e.citation]),
+        officeType,
+      ).toEqual(
+        expect.arrayContaining([
+          ['min_age', '18', 'La. Const. art. III, §4(A)'],
+          [
+            'residency',
+            'resident of Louisiana for the two years, and domiciled in the district for the year, before qualifying',
+            'La. Const. art. III, §4(A)',
+          ],
+          ['registered_voter', 'an elector', 'La. Const. art. III, §4(A)'],
+        ]),
+      );
+      for (const item of items) {
+        expect(item.quote.trim().length, `${officeType} ${item.kind}`).toBeGreaterThan(0);
+        expect(item.source_url, `${officeType} ${item.kind}`).toMatch(LEGIS);
+      }
+    }
+  });
+
+  it('trial courts are offices on their districts', () => {
+    // The record: 31 judicial districts of R.S. 13:477 whose judges are all elected district-wide,
+    // the Nineteenth's Division B (elected at large) and the Fourteenth's magistrate judge; the
+    // districts whose judges stand on election sections drawn from precincts are held.
+    const courts = template.statewide.filter((e) => e.office_type === 'trial-judge');
+    const districts = courts.filter((e) => /^district-court-\d+$/.test(e.key));
+    expect([districts.length, courts.length]).toEqual([31, 33]);
+    const sets = new Map(template.county_sets.map((set) => [set.id, set]));
+    expect(template.county_sets.filter((set) => set.id.startsWith('district-court-'))).toHaveLength(
+      33,
+    );
+    for (const entry of courts) {
+      const union = entry.district?.county_union ?? '';
+      const set = sets.get(union);
+      expect(set, entry.key).toBeDefined();
+      expect(
+        set?.counties.every((geoid) => /^22\d{3}$/.test(geoid)),
+        entry.key,
+      ).toBe(true);
+      expect(set?.citation, entry.key).toMatch(/^R\.S\. 13:477\(\d+\)$/);
+      expect(entry.schedule, entry.key).toBe('la_trial_court');
+      expect(entry.track_set, entry.key).toBe('la_qualifying');
+      expect(entry.term_years?.value, entry.key).toBe(6);
+      expect(entry.seats.arrangement, entry.key).toBe('at_large');
+      expect(entry.pay, entry.key).toBeNull();
+      expect(entry.wikidata_position, entry.key).toBeNull();
+      expect(entry.roster_url, entry.key).toBeNull();
+    }
+    for (const entry of districts) {
+      expect(entry.district?.county_union, entry.key).toBe(entry.key);
+      expect(entry.seats.count?.value, entry.key).toBe(entry.body_size?.value);
+    }
+    // Seats as R.S. 13:621.x gives them, and parishes as R.S. 13:477 lists them.
+    const byKey = entries();
+    expect(byKey.get('district-court-21')?.seats.count?.value).toBe(10);
+    expect(sets.get('district-court-21')?.counties).toEqual(['22063', '22091', '22105']);
+    expect(byKey.get('district-court-22')?.seats.count?.value).toBe(12);
+    expect(byKey.get('district-court-42')?.seats.count?.value).toBe(2);
+    expect(sets.get('district-court-42')?.counties).toEqual(['22031']);
+    expect(byKey.get('district-court-19-division-b')?.district?.county_union).toBe(
+      'district-court-19',
+    );
+    expect(byKey.get('district-court-14-magistrate')?.district?.county_union).toBe(
+      'district-court-14',
+    );
+    expect(sets.get('district-court-14')?.counties).toEqual(['22019']);
+    // No district whose judges stand on election sections is written, nor the Twenty-Fifth,
+    // whose count a session-law note qualifies.
+    for (const held of [1, 4, 14, 15, 16, 19, 23, 24, 25, 27]) {
+      expect(byKey.has(`district-court-${String(held)}`), String(held)).toBe(false);
+    }
+
+    // The capture holds East and West Baton Rouge: the harness keeps the sets that touch them.
+    const judges = run.expand.offices.filter((o) => o.office_type_id === 'trial-judge');
+    expect(
+      judges.map((o) => [o.title, o.district_key, o.seats, o.jurisdiction_key]).sort(),
+    ).toEqual([
+      [
+        'Judge, Eighteenth Judicial District Court',
+        'county_union:LA:district-court-18',
+        4,
+        'state:LA',
+      ],
+      [
+        'Judge, Nineteenth Judicial District Court, Division B',
+        'county_union:LA:district-court-19',
+        1,
+        'state:LA',
+      ],
+    ]);
+    // No statute names the years of these courts' seats (D-923): no election.
+    for (const judge of judges) {
+      expect(electionsOf(run, judge.slug), judge.slug).toEqual([]);
+    }
+    const powers = run.expand.officePowers.filter((p) => p.office_key === judges[0]?.slug);
+    expect(powers.map((p) => [p.power_id, p.relevance])).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
   });
 });

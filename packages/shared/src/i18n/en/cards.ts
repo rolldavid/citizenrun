@@ -13,6 +13,7 @@ export const cards = {
     primaryRunoff: 'Primary runoff {{date}}',
     generalRunoff: 'Runoff {{date}}',
     special: 'Special election {{date}}',
+    retention: 'Retention election {{date}}',
     none: 'No election scheduled',
     filingClosed: 'Filing has closed',
   },

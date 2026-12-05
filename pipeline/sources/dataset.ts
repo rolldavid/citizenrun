@@ -25,6 +25,8 @@ export const EditionRecordSchema = z.strictObject({
   dataset: z.string().min(1).max(100),
   edition: z.string().min(1).max(100),
   downloaded_on: IsoDateSchema,
+  /** The last day a request found every stored file unchanged (304), when later than the download (D-968). */
+  confirmed_on: IsoDateSchema.optional(),
   source_url: SafeUrlSchema,
   seeded: z.boolean(),
   files: z.array(EditionFileSchema).max(1000),
@@ -145,6 +147,10 @@ export async function ensureDatasetFile(
       if (stored === null) {
         return { failed: 'not_modified_without_file' };
       }
+      // A revalidation is a fetch: the record keeps the day the source was confirmed (D-968).
+      if (record !== null && (record.confirmed_on ?? record.downloaded_on) < ctx.today) {
+        await writeEditionRecord(ctx, { ...record, confirmed_on: ctx.today });
+      }
       cache.confirmed.add(fileKey);
       return { key: fileKey, fromCache: true };
     case 'ok': {
@@ -202,15 +208,21 @@ export async function ensureDatasetFile(
   }
 }
 
+/** One dataset of `StageResult.datasets`. */
+export type DatasetUse = {
+  edition: string;
+  downloaded_on: string;
+  source_url: string;
+  /** The day a revalidation last found the edition unchanged, when the record has one (D-968). */
+  confirmed_on?: string | undefined;
+};
+
 /**
  * The edition, download date and source of a dataset edition for `StageResult.datasets`, from the
- * record this run read or wrote. Throws when the run has seen no record of it.
+ * record this run read or wrote, with the day it was last confirmed unchanged when there is one.
+ * Throws when the run has seen no record of it.
  */
-export function datasetEntry(
-  ctx: RunContext,
-  dataset: string,
-  edition: string,
-): { edition: string; downloaded_on: string; source_url: string } {
+export function datasetEntry(ctx: RunContext, dataset: string, edition: string): DatasetUse {
   const record = runCache(ctx).records.get(recordId(dataset, edition));
   if (record === undefined) {
     throw new DatasetRecordMissingError(`no edition record of ${dataset} ${edition} in this run`);
@@ -219,6 +231,7 @@ export function datasetEntry(
     edition: record.edition,
     downloaded_on: record.downloaded_on,
     source_url: record.source_url,
+    ...(record.confirmed_on === undefined ? {} : { confirmed_on: record.confirmed_on }),
   };
 }
 

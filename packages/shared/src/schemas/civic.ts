@@ -375,6 +375,8 @@ export const OfficeSummarySchema = z
     issues: z.array(z.object({ issueId: z.string(), relevance: Relevance })),
     featuredOfficeholder: PersonSummarySchema.nullable(),
     featuredHolderSince: nullableDate,
+    /** officeholders.term_end of the featured officeholder; null when there is none or it is not known. */
+    featuredHolderTermEnd: nullableDate,
     openSeat: z.enum(['vacant', 'term_limited', 'not_running']).nullable(),
     lastResult: OfficeLastResultSchema.nullable(),
     fieldMeta: z.object({
@@ -383,6 +385,8 @@ export const OfficeSummarySchema = z
       hoursPerWeek: FieldMetaSchema.optional(),
       filingFeeCents: FieldMetaSchema.optional(),
       filingDeadline: FieldMetaSchema.optional(),
+      featuredHolderSince: FieldMetaSchema.optional(),
+      featuredHolderTermEnd: FieldMetaSchema.optional(),
     }),
     retiredAt: InstantSchema.nullable(),
     viewer: z.object({
@@ -494,6 +498,25 @@ export const ResultViewSchema = z
     certified: z.boolean(),
     sourceUrl: nullableText,
     checkedAt: InstantSchema.nullable(),
+    /** Non-null exactly when kind is retention (O-E). yesPct = 100 x yes / (yes + no) to one decimal (L-rounding). */
+    retention: z
+      .object({
+        yesVotes: nullableInt,
+        noVotes: nullableInt,
+        yesPct: z.number().nullable(),
+        retained: z.boolean().nullable(),
+      })
+      .nullable(),
+  })
+  .superRefine((view, ctx) => {
+    if ((view.kind === 'retention') !== (view.retention !== null)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['retention'],
+        params: { code: 'not_allowed' },
+        message: 'A retention result carries its yes and no votes; no other result does.',
+      });
+    }
   })
   .meta({ id: 'ResultView' });
 
@@ -616,6 +639,11 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       person: PersonSummarySchema,
       seatLabel: nullableText,
       since: nullableDate,
+      termEnd: nullableDate,
+      fieldMeta: z.object({
+        since: FieldMetaSchema.optional(),
+        termEnd: FieldMetaSchema.optional(),
+      }),
       seatUpNext: z.boolean().nullable(),
       termLimited: z.boolean().nullable(),
       notRunning: z.boolean().nullable(),
@@ -934,6 +962,7 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
       seatLabel: nullableText,
       since: nullableDate,
       until: nullableDate,
+      termEnd: nullableDate,
       current: z.boolean(),
     }),
   ),

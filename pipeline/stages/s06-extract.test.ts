@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Finding, FindingsFile } from '../extract/findings-file.ts';
 import { writeFindings } from '../extract/findings-file.ts';
+import { writeLocalFindings } from '../extract/local-findings-file.ts';
+import type { LocalFindingsFile } from '../extract/local-findings-file.ts';
 import {
   fixtureContext,
   fixtureEntry,
@@ -83,11 +85,34 @@ function passB(
   };
 }
 
+/** The local model's file for a unit, as `pnpm pipeline:second-pass` writes it. */
+function passL(u: UnitRow, findings: Finding[]): LocalFindingsFile {
+  const b = fixtureFindingsFile({ ...ENTRY, text_sha256: u.unit_sha256, pass: 'B' }, findings);
+  return {
+    text_sha256: b.text_sha256,
+    pass: 'L',
+    url: b.url,
+    state: b.state,
+    jurisdiction_keys: b.jurisdiction_keys,
+    refs: b.refs,
+    fields: b.fields,
+    content: b.content,
+    model: 'gemma4:12b',
+    quantisation: 'Q4_K_M',
+    prompt_version: 'extract-v1',
+    status: 'ok',
+    collected_at: b.collected_at,
+    findings: b.findings,
+    dropped: {},
+  };
+}
+
 function input(
   units: UnitRow[],
   a: FindingsFile[],
   b: FindingsFile[] = [],
   pageIndex: PageIndexRow[] = [],
+  l: LocalFindingsFile[] = [],
 ): ExtractInput {
   return {
     state: 'ZZ',
@@ -95,6 +120,7 @@ function input(
     pageIndex: new Map(pageIndex.map((row) => [row.url, row])),
     findingsA: new Map(a.map((file) => [file.text_sha256, file])),
     findingsB: new Map(b.map((file) => [file.text_sha256, file])),
+    findingsL: new Map(l.map((file) => [file.text_sha256, file])),
   };
 }
 
@@ -149,6 +175,92 @@ describe('buildExtractOutputs', () => {
     );
     expect(out.facts.filter((fact) => fact.field === 'pay_amount_cents')).toEqual([]);
     expect(out.counts).toEqual({ pass_disagree: 1 });
+  });
+
+  it('a local model that agrees gives page_two_pass', () => {
+    const u = unit('local-agree');
+    const out = buildExtractOutputs(
+      input(
+        [u],
+        [passA(u, [PAY_A])],
+        [],
+        [],
+        [passL(u, [finding('pay_amount', 5_294_100, 'an annual salary of $52,941')])],
+      ),
+    );
+    const pay = out.facts.find((fact) => fact.field === 'pay_amount_cents');
+    expect(pay?.evidence.kind).toBe('page_two_pass');
+    expect(pay?.evidence.quote).toBe(PAY_A.quote);
+    if (pay === undefined) throw new Error('a pay fact');
+    const result = resolve('pay_amount_cents', [pay.evidence], new Date(COLLECTED));
+    expect(result.meta?.confidence).toBe('medium');
+  });
+
+  it('a local model that disagrees drops the value', () => {
+    const u = unit('local-disagree');
+    const out = buildExtractOutputs(
+      input(
+        [u],
+        [passA(u, [PAY_A])],
+        [],
+        [],
+        [passL(u, [finding('pay_amount', 5_294_000, 'an annual salary of $52,940')])],
+      ),
+    );
+    expect(out.facts.filter((fact) => fact.field.startsWith('pay_'))).toEqual([]);
+    expect(out.counts).toEqual({ pass_disagree: 1 });
+  });
+
+  it('any disagreeing second pass drops the value', () => {
+    const u = unit('b-agrees-l-not');
+    const out = buildExtractOutputs(
+      input(
+        [u],
+        [passA(u, [PAY_A])],
+        [passB(u, [finding('pay_amount', 5_294_100, 'paid an annual salary of $52,941')])],
+        [],
+        [passL(u, [finding('pay_amount', 5_294_000, 'an annual salary of $52,940')])],
+      ),
+    );
+    expect(out.facts.filter((fact) => fact.field === 'pay_amount_cents')).toEqual([]);
+    expect(out.counts).toEqual({ pass_disagree: 1 });
+    // The other way round drops it too.
+    const v = unit('l-agrees-b-not');
+    const again = buildExtractOutputs(
+      input(
+        [v],
+        [passA(v, [PAY_A])],
+        [passB(v, [finding('pay_amount', 5_294_000, 'paid an annual salary of $52,940')])],
+        [],
+        [passL(v, [finding('pay_amount', 5_294_100, 'an annual salary of $52,941')])],
+      ),
+    );
+    expect(again.facts.filter((fact) => fact.field === 'pay_amount_cents')).toEqual([]);
+  });
+
+  it('never above Medium', () => {
+    const u = unit('three-agree');
+    const out = buildExtractOutputs(
+      input(
+        [u],
+        [passA(u, [PAY_A])],
+        [passB(u, [finding('pay_amount', 5_294_100, 'paid an annual salary of $52,941')])],
+        [],
+        [passL(u, [finding('pay_amount', 5_294_100, 'an annual salary of $52,941')])],
+      ),
+    );
+    const pay = out.facts.find((fact) => fact.field === 'pay_amount_cents');
+    // D-073: two passes or two models on one page are one source.
+    expect(pay?.evidence.kind).toBe('page_two_pass');
+    if (pay === undefined) throw new Error('a pay fact');
+    const result = resolve('pay_amount_cents', [pay.evidence], new Date(COLLECTED));
+    expect(result.meta?.confidence).toBe('medium');
+  });
+
+  it('a local model with no value for the field leaves page', () => {
+    const u = unit('local-silent');
+    const out = buildExtractOutputs(input([u], [passA(u, [PAY_A])], [], [], [passL(u, [])]));
+    expect(out.facts.find((fact) => fact.field === 'pay_amount_cents')?.evidence.kind).toBe('page');
   });
 
   it('pass A alone gives page', () => {
@@ -396,6 +508,26 @@ describe('s06-extract', () => {
       facts.push(row);
     }
     expect(facts.map((fact) => fact.field)).toEqual(['pay_amount_cents', 'pay_kind']);
+  });
+
+  it('reads the local model file beside pass B', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { runId: 'extract-1' });
+    const u = unit('run-local');
+    await runStage(unitsStage([u]), ctx, ['ZZ'], { dryRun: false });
+    await writeFindings(bucket, passA(u, [PAY_A]));
+    await writeLocalFindings(
+      bucket,
+      passL(u, [finding('pay_amount', 5_294_100, 'an annual salary of $52,941')]),
+    );
+    expect((await runStage(s06Extract, ctx, 'all', { dryRun: false })).exitCode).toBe(0);
+    const facts = [];
+    for await (const row of readStageRows(bucket, 's06-extract', 'ZZ', 'facts', FactSchema)) {
+      facts.push(row);
+    }
+    expect(facts.find((fact) => fact.field === 'pay_amount_cents')?.evidence.kind).toBe(
+      'page_two_pass',
+    );
   });
 
   it('a units file being written fails units_busy and keeps the last output', async () => {

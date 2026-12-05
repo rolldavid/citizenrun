@@ -1,4 +1,5 @@
 import { generateKeyPairSync } from 'node:crypto';
+import { recordReports } from '@citizenrun/db/records';
 import {
   adminActions,
   appEvents,
@@ -80,6 +81,10 @@ const COVERED: readonly string[] = [
   'notifications',
   'push_tokens',
   'push_tickets',
+  'record_reports',
+  'record_holds',
+  'record_overrides',
+  'record_notices',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -119,6 +124,23 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   tile_versions: 'map tile versions with no user id',
   tile_mask_unions: 'covered-area shapes stored per tile version, with no user id',
   forms: 'official candidate forms from public sources',
+  entity_groups: 'public civic record; no user column',
+  donor_entities: 'public civic record; no user column',
+  donor_entity_names: 'public civic record; no user column',
+  entity_links: 'public civic record; no user column',
+  money_scopes: 'public civic record; no user column',
+  money_filers: 'public civic record; no user column',
+  money_filings: 'public civic record; no user column',
+  finance_filer_links: 'public civic record; no user column',
+  money_receipts: 'public civic record; no user column',
+  money_person_cycles: 'public civic record; no user column',
+  money_comparisons: 'public civic record; no user column',
+  label_changes: 'public civic record; no user column',
+  app_flags: 'switches with no user data; the admin column is cleared by its foreign key',
+  removal_requests:
+    'requests from the public forms, which hold no user id; the admin column is cleared by its foreign key',
+  suppressions:
+    'removal records keyed by civic rows; the admin column is cleared by its foreign key',
 };
 
 function testKeys(): KeyRing {
@@ -335,6 +357,50 @@ describe('J-account.delete', () => {
     }
     expect(anyLineHolds(kind.user.email)).toBe(false);
     expect(anyLineHolds(kind.user.handle)).toBe(false);
+  });
+
+  it('record reports stay with the reporter unlinked', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    const [own] = await getTestDb()
+      .select({ reporterId: recordReports.reporterId, note: recordReports.note })
+      .from(recordReports)
+      .where(eq(recordReports.id, kind.civic.recordReportId));
+    expect(own).toEqual({ reporterId: null, note: `Fixture record report ${marker()}` });
+    const [decided] = await getTestDb()
+      .select({
+        reporterId: recordReports.reporterId,
+        status: recordReports.status,
+        decidedBy: recordReports.decidedBy,
+      })
+      .from(recordReports)
+      .where(eq(recordReports.id, kind.civic.decidedRecordReportId));
+    expect(decided).toEqual({ reporterId: kind.other.id, status: 'upheld', decidedBy: null });
+    const admin = await getTestDb().execute<{ n: number }>(
+      sql`select (select count(*) from record_holds
+                  where placed_by_user is not null or released_by is not null)
+               + (select count(*) from record_overrides
+                  where created_by is not null or withdrawn_by is not null)
+               + (select count(*) from record_notices where sent_by is not null) as n`,
+      'objects',
+    );
+    expect(Number(admin[0]?.n)).toBe(0);
+    const kept = await getTestDb().execute<{ holds: number; overrides: number; notices: number }>(
+      sql`select (select count(*)::int from record_holds) as holds,
+                 (select count(*)::int from record_overrides) as overrides,
+                 (select count(*)::int from record_notices) as notices`,
+      'objects',
+    );
+    expect(kept[0]).toEqual({ holds: 1, overrides: 2, notices: 1 });
   });
 
   it('reserves the handle for ninety days', async () => {

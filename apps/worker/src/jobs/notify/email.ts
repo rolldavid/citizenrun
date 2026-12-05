@@ -37,7 +37,8 @@ type SkipReason =
   | 'not_declared'
   | 'deadline_passed'
   | 'declaration_ended'
-  | 'cap';
+  | 'cap'
+  | 'template_not_built';
 
 // One instance per process, made on first use: importing this file starts nothing.
 let i18n: ReturnType<typeof createI18n> | null = null;
@@ -277,6 +278,10 @@ export const notifyEmail: JobDefinition<'notify.email'> = {
       case 'deadline_reminder':
       case 'deadline_changed':
         return sendDeadlineEmail(payload, ctx);
+      case 'removal_outcome':
+        // No template renders it yet: the job completes and sends nothing (D-957).
+        ctx.log.info('email.skipped', { template: payload.template, reason: 'template_not_built' });
+        return;
       default:
         return assertNever(payload);
     }

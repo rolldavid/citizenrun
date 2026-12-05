@@ -109,11 +109,42 @@ describe('the loader on the sample bundle', () => {
     expect([...queued].sort()).toEqual(withPowers);
   });
 
-  it('the sample loads at the bundle revision', { timeout: LOAD_TIMEOUT_MS }, async () => {
+  // TEST-bundle-loader `the sample bundle is labelled` (PIPE-loader-completeness): the committed
+  // sample keeps its own revision, and its load labels every office.
+  it('the sample bundle is labelled', { timeout: LOAD_TIMEOUT_MS }, async () => {
     const db = getTestDb();
     const reader = diskReader(SAMPLE_MANIFEST_PATH);
     const manifest = await reader.readManifest('manifest.json');
-    expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
+    expect(manifest.files.some((file) => file.name === 'field_report_resolutions')).toBe(false);
+    const bundleId = await db.transaction((tx) =>
+      insertLoadingBundle(tx, { version: manifest.version, kind: 'full' }),
+    );
+    if (bundleId === null) throw new Error('No bundle row.');
+    const result = await loadBundle(db, reader, 'manifest.json', {
+      bundleId,
+      approved: false,
+      now: NOW,
+      enqueue: await fixtureEnqueue(),
+      media: createMediaAssetWriter(testMediaStore()),
+    });
+    expect(result.status).toBe('loaded');
+    const [labels] = await db.execute<{ live: number; unlabelled: number }>(
+      sql`select count(*)::int as live, count(*) filter (where completeness is null)::int as unlabelled
+          from offices where retired_at is null`,
+      'objects',
+    );
+    expect(labels?.live).toBeGreaterThan(0);
+    expect(labels?.unlabelled).toBe(0);
+  });
+
+  it('the sample loads at its committed revision', { timeout: LOAD_TIMEOUT_MS }, async () => {
+    const db = getTestDb();
+    const reader = diskReader(SAMPLE_MANIFEST_PATH);
+    const manifest = await reader.readManifest('manifest.json');
+    // The sample's full folder stays at revision 2 until it is rebuilt from a bundle that carries
+    // filings; the loader accepts any revision up to its own (D-958).
+    expect(manifest.schema_revision).toBe(2);
+    expect(manifest.schema_revision).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const bundleId = await db.transaction((tx) =>
       insertLoadingBundle(tx, { version: manifest.version, kind: 'full' }),
     );

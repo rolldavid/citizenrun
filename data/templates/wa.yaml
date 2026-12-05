@@ -55,7 +55,27 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: (3) All county offices except (a) judicial offices and (b) those offices for which a county home rule charter provides otherwise.
           citation: RCW 29A.04.110
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.32.120
+            quote: '(4) Fix the amount of county taxes to be assessed according to the provisions of law, and cause the same to be collected as prescribed by law;'
+            citation: 'RCW 36.32.120(4)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: 'The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.'
+            citation: 'RCW 35.63.080(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.32.120
+            quote: 'within the unincorporated area of the county may adopt by reference Washington state statutes and recognized codes and/or compilations printed in book form relating to the construction of buildings'
+            citation: 'RCW 36.32.120(7)'
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.40.080
+            quote: 'Upon the conclusion of the budget hearing the county legislative authority shall fix and determine each item of the budget separately and shall by resolution adopt the budget as so finally determined'
+            citation: 'RCW 36.40.080'
         pay:
           local: true
         pay_range: null
@@ -110,7 +130,27 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: (3) All county offices except (a) judicial offices and (b) those offices for which a county home rule charter provides otherwise.
           citation: RCW 29A.04.110
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.32.120
+            quote: '(4) Fix the amount of county taxes to be assessed according to the provisions of law, and cause the same to be collected as prescribed by law;'
+            citation: 'RCW 36.32.120(4)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: 'The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.'
+            citation: 'RCW 35.63.080(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.32.120
+            quote: 'within the unincorporated area of the county may adopt by reference Washington state statutes and recognized codes and/or compilations printed in book form relating to the construction of buildings'
+            citation: 'RCW 36.32.120(7)'
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.40.080
+            quote: 'Upon the conclusion of the budget hearing the county legislative authority shall fix and determine each item of the budget separately and shall by resolution adopt the budget as so finally determined'
+            citation: 'RCW 36.40.080'
         pay:
           local: true
         pay_range: null
@@ -165,7 +205,27 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: (3) All county offices except (a) judicial offices and (b) those offices for which a county home rule charter provides otherwise.
           citation: RCW 29A.04.110
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.32.120
+            quote: '(4) Fix the amount of county taxes to be assessed according to the provisions of law, and cause the same to be collected as prescribed by law;'
+            citation: 'RCW 36.32.120(4)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: 'The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.'
+            citation: 'RCW 35.63.080(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.32.120
+            quote: 'within the unincorporated area of the county may adopt by reference Washington state statutes and recognized codes and/or compilations printed in book form relating to the construction of buildings'
+            citation: 'RCW 36.32.120(7)'
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.40.080
+            quote: 'Upon the conclusion of the budget hearing the county legislative authority shall fix and determine each item of the budget separately and shall by resolution adopt the budget as so finally determined'
+            citation: 'RCW 36.40.080'
         pay:
           local: true
         pay_range: null
@@ -224,7 +284,12 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: (3) All county offices except (a) judicial offices and (b) those offices for which a county home rule charter provides otherwise.
           citation: RCW 29A.04.110
-        powers: []
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=84.41.030
+            quote: 'Each county assessor must maintain an active and systematic program of revaluation on a continuous basis. All taxable real property within a county must be revalued annually'
+            citation: 'RCW 84.41.030(1)'
         pay:
           local: true
         pay_range: null
@@ -283,7 +348,12 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: (3) All county offices except (a) judicial offices and (b) those offices for which a county home rule charter provides otherwise.
           citation: RCW 29A.04.110
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.216
+            quote: 'The county auditor of each county shall be ex officio the supervisor of all primaries and elections, general or special'
+            citation: 'RCW 29A.04.216'
         pay:
           local: true
         pay_range: null
@@ -460,7 +530,12 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: (3) All county offices except (a) judicial offices and (b) those offices for which a county home rule charter provides otherwise.
           citation: RCW 29A.04.110
-        powers: []
+        powers:
+          - power: charging-decisions
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.27.020
+            quote: '(4) Prosecute all criminal and civil actions in which the state or the county may be a party'
+            citation: 'RCW 36.27.020(4)'
         pay:
           local: true
         pay_range: null
@@ -524,7 +599,12 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: (3) All county offices except (a) judicial offices and (b) those offices for which a county home rule charter provides otherwise.
           citation: RCW 29A.04.110
-        powers: []
+        powers:
+          - power: jail-and-patrol
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28.010
+            quote: 'The sheriff is the chief executive officer and conservator of the peace of the county.'
+            citation: 'RCW 36.28.010'
         pay:
           local: true
         pay_range: null
@@ -618,7 +698,12 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: (3) All county offices except (a) judicial offices and (b) those offices for which a county home rule charter provides otherwise.
           citation: RCW 29A.04.110
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.29.020
+            quote: '(c) The county treasurer may invest in savings or time accounts in designated qualified public depositaries or in certificates, notes, or bonds of the United States'
+            citation: 'RCW 36.29.020(1)(c)'
         pay:
           local: true
         pay_range: null
@@ -638,6 +723,48 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: district-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: '^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Court Judge'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: 'Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection'
+          citation: 'RCW 3.34.070'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3.34&full=true
+          quote: 'Every district judge shall hold office for a term of four years from and after the second Monday in January next succeeding his or her selection'
+          citation: 'RCW 3.34.070'
+        schedule: wa_district_court
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+          citation: 'RCW 29A.52.231'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: municipality
     kind: city
     unit_type_codes:
@@ -786,7 +913,17 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.27.370
+            quote: '(8) To levy and collect annually a property tax, for the payment of current expenses and for the payment of indebtedness (if any indebtedness exists) within the limits authorized by law;'
+            citation: 'RCW 35.27.370(8)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: 'The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.'
+            citation: 'RCW 35.63.080(1)'
         pay:
           local: true
         pay_range: null
@@ -1208,7 +1345,12 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=28A.343&full=true'
           quote: the positions of school directors and the candidates therefor shall appear separately on the nonpartisan ballot
           citation: RCW 28A.343.330
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=28A.400.010
+            quote: 'In all districts the board of directors shall elect a superintendent who shall have such qualification as the local school board alone shall determine.'
+            citation: 'RCW 28A.400.010'
         pay: null
         pay_range: null
         benefits: null
@@ -1262,7 +1404,12 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=28A.343&full=true'
           quote: the positions of school directors and the candidates therefor shall appear separately on the nonpartisan ballot
           citation: RCW 28A.343.330
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=28A.400.010
+            quote: 'In all districts the board of directors shall elect a superintendent who shall have such qualification as the local school board alone shall determine.'
+            citation: 'RCW 28A.400.010'
         pay: null
         pay_range: null
         benefits: null
@@ -1311,6 +1458,11 @@ statewide:
       quote: 'The governor, lieutenant governor, secretary of state, treasurer, auditor, attorney general, superintendent of public instruction, commissioner of public lands, and insurance commissioner, shall hold office for the term of four years'
       citation: RCW 43.01.010
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+      quote: 'The terms of all officers named in section one of this article shall commence on the second Monday in January after their election until otherwise provided by law.'
+      citation: 'Wash. Const. art. III, sec. 4'
     schedule: wa_state_general
     track_set: wa_filing_week
     partisan:
@@ -1318,7 +1470,12 @@ statewide:
       source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
       quote: '(2) All state offices, including legislative, except (a) judicial offices and (b) the office of superintendent of public instruction;'
       citation: RCW 29A.04.110
-    powers: []
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'Every act which shall have passed the legislature shall be, before it becomes a law, presented to the governor. If he approves, he shall sign it; but if not, he shall return it, with his objections, to that house in which it shall have originated'
+        citation: 'Wash. Const. art. III, sec. 12'
     pay:
       kind: salary
       amount_cents: 23427500
@@ -1372,6 +1529,11 @@ statewide:
       quote: 'The governor, lieutenant governor, secretary of state, treasurer, auditor, attorney general, superintendent of public instruction, commissioner of public lands, and insurance commissioner, shall hold office for the term of four years'
       citation: RCW 43.01.010
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+      quote: 'The terms of all officers named in section one of this article shall commence on the second Monday in January after their election until otherwise provided by law.'
+      citation: 'Wash. Const. art. III, sec. 4'
     schedule: wa_state_general
     track_set: wa_filing_week
     partisan:
@@ -1379,7 +1541,12 @@ statewide:
       source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
       quote: '(2) All state offices, including legislative, except (a) judicial offices and (b) the office of superintendent of public instruction;'
       citation: RCW 29A.04.110
-    powers: []
+    powers:
+      - power: state-legislation
+        relevance: 1
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'The lieutenant governor shall be presiding officer of the state senate'
+        citation: 'Wash. Const. art. III, sec. 16'
     pay:
       kind: salary
       amount_cents: 13432100
@@ -1433,6 +1600,11 @@ statewide:
       quote: 'The governor, lieutenant governor, secretary of state, treasurer, auditor, attorney general, superintendent of public instruction, commissioner of public lands, and insurance commissioner, shall hold office for the term of four years'
       citation: RCW 43.01.010
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+      quote: 'The terms of all officers named in section one of this article shall commence on the second Monday in January after their election until otherwise provided by law.'
+      citation: 'Wash. Const. art. III, sec. 4'
     schedule: wa_state_general
     track_set: wa_filing_week
     partisan:
@@ -1440,7 +1612,17 @@ statewide:
       source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
       quote: '(2) All state offices, including legislative, except (a) judicial offices and (b) the office of superintendent of public instruction;'
       citation: RCW 29A.04.110
-    powers: []
+    powers:
+      - power: election-administration
+        relevance: 2
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.230
+        quote: 'The secretary of state through the election division shall be the chief election officer for all federal, state, county, city, town, and district elections that are subject to this title.'
+        citation: 'RCW 29A.04.230'
+      - power: election-rules-enforcement
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.611
+        quote: 'The secretary of state as chief election officer shall make reasonable rules in accordance with chapter 34.05 RCW not inconsistent with the federal and state election laws to effectuate any provision of this title'
+        citation: 'RCW 29A.04.611'
     pay:
       kind: salary
       amount_cents: 15768000
@@ -1494,6 +1676,11 @@ statewide:
       quote: 'The governor, lieutenant governor, secretary of state, treasurer, auditor, attorney general, superintendent of public instruction, commissioner of public lands, and insurance commissioner, shall hold office for the term of four years'
       citation: RCW 43.01.010
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+      quote: 'The terms of all officers named in section one of this article shall commence on the second Monday in January after their election until otherwise provided by law.'
+      citation: 'Wash. Const. art. III, sec. 4'
     schedule: wa_state_general
     track_set: wa_filing_week
     partisan:
@@ -1501,7 +1688,12 @@ statewide:
       source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
       quote: '(2) All state offices, including legislative, except (a) judicial offices and (b) the office of superintendent of public instruction;'
       citation: RCW 29A.04.110
-    powers: []
+    powers:
+      - power: charging-decisions
+        relevance: 1
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.10.030
+        quote: '(4) Consult with and advise the several prosecuting attorneys in matters relating to the duties of their office, and when the interests of the state require, he or she shall attend the trial of any person accused of a crime, and assist in the prosecution;'
+        citation: 'RCW 43.10.030(4)'
     pay:
       kind: salary
       amount_cents: 22161400
@@ -1529,6 +1721,2393 @@ statewide:
         citation: 'RCW 43.10.010'
     job_restrictions: []
     district: null
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-spokane
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 13
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Spokane thirteen judges of the superior court'
+        citation: 'RCW 2.08.061'
+      label_pattern: 'Spokane County, Position {n}'
+    body_size:
+      value: 13
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Spokane thirteen judges of the superior court'
+      citation: 'RCW 2.08.061'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-spokane
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-pierce
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 24
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Pierce twenty-four judges of the superior court'
+        citation: 'RCW 2.08.061'
+      label_pattern: 'Pierce County, Position {n}'
+    body_size:
+      value: 24
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Pierce twenty-four judges of the superior court'
+      citation: 'RCW 2.08.061'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-pierce
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-chelan
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 4
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Chelan four judges of the superior court'
+        citation: 'RCW 2.08.062'
+      label_pattern: 'Chelan County, Position {n}'
+    body_size:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Chelan four judges of the superior court'
+      citation: 'RCW 2.08.062'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-chelan
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-douglas
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, Douglas County'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Douglas one judge of the superior court'
+        citation: 'RCW 2.08.062'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Douglas one judge of the superior court'
+      citation: 'RCW 2.08.062'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-douglas
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-clark
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 12
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Clark 12 judges of the superior court'
+        citation: 'RCW 2.08.062'
+      label_pattern: 'Clark County, Position {n}'
+    body_size:
+      value: 12
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Clark 12 judges of the superior court'
+      citation: 'RCW 2.08.062'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-clark
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-grays-harbor
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Grays Harbor three judges of the superior court'
+        citation: 'RCW 2.08.062'
+      label_pattern: 'Grays Harbor County, Position {n}'
+    body_size:
+      value: 3
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Grays Harbor three judges of the superior court'
+      citation: 'RCW 2.08.062'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-grays-harbor
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-kitsap
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 8
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Kitsap eight judges of the superior court'
+        citation: 'RCW 2.08.062'
+      label_pattern: 'Kitsap County, Position {n}'
+    body_size:
+      value: 8
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Kitsap eight judges of the superior court'
+      citation: 'RCW 2.08.062'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-kitsap
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-kittitas
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 2
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Kittitas two judges of the superior court'
+        citation: 'RCW 2.08.062'
+      label_pattern: 'Kittitas County, Position {n}'
+    body_size:
+      value: 2
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Kittitas two judges of the superior court'
+      citation: 'RCW 2.08.062'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-kittitas
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-lewis
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Lewis three judges of the superior court'
+        citation: 'RCW 2.08.062'
+      label_pattern: 'Lewis County, Position {n}'
+    body_size:
+      value: 3
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Lewis three judges of the superior court'
+      citation: 'RCW 2.08.062'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-lewis
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-lincoln
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, Lincoln County'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Lincoln one judge of the superior court'
+        citation: 'RCW 2.08.063'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Lincoln one judge of the superior court'
+      citation: 'RCW 2.08.063'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-lincoln
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-skagit
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 5
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Skagit, five judges of the superior court'
+        citation: 'RCW 2.08.063'
+      label_pattern: 'Skagit County, Position {n}'
+    body_size:
+      value: 5
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Skagit, five judges of the superior court'
+      citation: 'RCW 2.08.063'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-skagit
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-walla-walla
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 2
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Walla Walla, two judges of the superior court'
+        citation: 'RCW 2.08.063'
+      label_pattern: 'Walla Walla County, Position {n}'
+    body_size:
+      value: 2
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Walla Walla, two judges of the superior court'
+      citation: 'RCW 2.08.063'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-walla-walla
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-whitman
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, Whitman County'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Whitman, one judge of the superior court'
+        citation: 'RCW 2.08.063'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Whitman, one judge of the superior court'
+      citation: 'RCW 2.08.063'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-whitman
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-yakima
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 9
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Yakima, nine judges of the superior court'
+        citation: 'RCW 2.08.063'
+      label_pattern: 'Yakima County, Position {n}'
+    body_size:
+      value: 9
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Yakima, nine judges of the superior court'
+      citation: 'RCW 2.08.063'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-yakima
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-adams
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, Adams County'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Adams, one judge of the superior court'
+        citation: 'RCW 2.08.063'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Adams, one judge of the superior court'
+      citation: 'RCW 2.08.063'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-adams
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-whatcom
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 5
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Whatcom, five judges of the superior court'
+        citation: 'RCW 2.08.063'
+      label_pattern: 'Whatcom County, Position {n}'
+    body_size:
+      value: 5
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Whatcom, five judges of the superior court'
+      citation: 'RCW 2.08.063'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-whatcom
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-benton-franklin
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 7
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the counties of Benton and Franklin jointly, seven judges of the superior court'
+        citation: 'RCW 2.08.064'
+      label_pattern: 'Benton and Franklin Counties, Position {n}'
+    body_size:
+      value: 7
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the counties of Benton and Franklin jointly, seven judges of the superior court'
+      citation: 'RCW 2.08.064'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-benton-franklin
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-clallam
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Clallam, three judges of the superior court'
+        citation: 'RCW 2.08.064'
+      label_pattern: 'Clallam County, Position {n}'
+    body_size:
+      value: 3
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Clallam, three judges of the superior court'
+      citation: 'RCW 2.08.064'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-clallam
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-jefferson
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, Jefferson County'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Jefferson, one judge of the superior court'
+        citation: 'RCW 2.08.064'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Jefferson, one judge of the superior court'
+      citation: 'RCW 2.08.064'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-jefferson
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-snohomish
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 17
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Snohomish, 17 judges of the superior court'
+        citation: 'RCW 2.08.064'
+      label_pattern: 'Snohomish County, Position {n}'
+    body_size:
+      value: 17
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Snohomish, 17 judges of the superior court'
+      citation: 'RCW 2.08.064'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-snohomish
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-asotin-columbia-garfield
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, Asotin, Columbia and Garfield Counties'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the counties of Asotin, Columbia and Garfield jointly, one judge of the superior court'
+        citation: 'RCW 2.08.064'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the counties of Asotin, Columbia and Garfield jointly, one judge of the superior court'
+      citation: 'RCW 2.08.064'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-asotin-columbia-garfield
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-cowlitz
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 5
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Cowlitz, five judges of the superior court'
+        citation: 'RCW 2.08.064'
+      label_pattern: 'Cowlitz County, Position {n}'
+    body_size:
+      value: 5
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Cowlitz, five judges of the superior court'
+      citation: 'RCW 2.08.064'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-cowlitz
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-klickitat-skamania
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, Klickitat and Skamania Counties'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the counties of Klickitat and Skamania jointly, one judge of the superior court'
+        citation: 'RCW 2.08.064'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the counties of Klickitat and Skamania jointly, one judge of the superior court'
+      citation: 'RCW 2.08.064'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-klickitat-skamania
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-grant
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Grant, three judges of the superior court'
+        citation: 'RCW 2.08.065'
+      label_pattern: 'Grant County, Position {n}'
+    body_size:
+      value: 3
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Grant, three judges of the superior court'
+      citation: 'RCW 2.08.065'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-grant
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-okanogan
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 2
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Okanogan, two judges of the superior court'
+        citation: 'RCW 2.08.065'
+      label_pattern: 'Okanogan County, Position {n}'
+    body_size:
+      value: 2
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Okanogan, two judges of the superior court'
+      citation: 'RCW 2.08.065'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-okanogan
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-mason
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Mason, three judges of the superior court'
+        citation: 'RCW 2.08.065'
+      label_pattern: 'Mason County, Position {n}'
+    body_size:
+      value: 3
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Mason, three judges of the superior court'
+      citation: 'RCW 2.08.065'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-mason
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-thurston
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 9
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Thurston, nine judges of the superior court'
+        citation: 'RCW 2.08.065'
+      label_pattern: 'Thurston County, Position {n}'
+    body_size:
+      value: 9
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Thurston, nine judges of the superior court'
+      citation: 'RCW 2.08.065'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-thurston
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-pacific-wahkiakum
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, Pacific and Wahkiakum Counties'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the counties of Pacific and Wahkiakum jointly, one judge of the superior court'
+        citation: 'RCW 2.08.065'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the counties of Pacific and Wahkiakum jointly, one judge of the superior court'
+      citation: 'RCW 2.08.065'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-pacific-wahkiakum
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-ferry-pend-oreille-stevens
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the counties of Ferry, Pend Oreille, and Stevens jointly, three judges of the superior court'
+        citation: 'RCW 2.08.065'
+      label_pattern: 'Ferry, Pend Oreille and Stevens Counties, Position {n}'
+    body_size:
+      value: 3
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the counties of Ferry, Pend Oreille, and Stevens jointly, three judges of the superior court'
+      citation: 'RCW 2.08.065'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-ferry-pend-oreille-stevens
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-san-juan
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, San Juan County'
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of San Juan, one judge of the superior court'
+        citation: 'RCW 2.08.065'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of San Juan, one judge of the superior court'
+      citation: 'RCW 2.08.065'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-san-juan
+    wikidata_position: null
+    roster_url: null
+  - key: superior-court-island
+    office_type: trial-judge
+    applies_to: null
+    title: 'Superior Court Judge, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 2
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+        quote: 'in the county of Island, two judges of the superior court'
+        citation: 'RCW 2.08.065'
+      label_pattern: 'Island County, Position {n}'
+    body_size:
+      value: 2
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'in the county of Island, two judges of the superior court'
+      citation: 'RCW 2.08.065'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'The judges of the superior court elected under the provisions of RCW 2.08.060 through 2.08.065 shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+      quote: 'shall hold their offices for the term of four years from and after the second Monday in January next succeeding their election'
+      citation: 'RCW 2.08.070'
+    schedule: wa_superior_court
+    track_set: wa_filing_week
+    partisan:
+      value: false
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+      quote: 'The offices of superintendent of public instruction, justice of the supreme court, judge of the court of appeals, judge of the superior court, and judge of the district court shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
+      citation: 'RCW 29A.52.231'
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=9.94A.500
+        quote: 'Before imposing a sentence upon a defendant, the court shall conduct a sentencing hearing.'
+        citation: 'RCW 9.94A.500(1)'
+      - power: housing-court
+        relevance: 3
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=59.12.050
+        quote: 'The superior court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter.'
+        citation: 'RCW 59.12.050'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'admitted to practice law in the courts of record of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the office of judge of the supreme court, or judge of a superior court, unless he shall have been admitted to practice in the courts of record of this state, or of the Territory of Washington.'
+        citation: 'Wash. Const. art. IV, sec. 17'
+      - kind: registered_voter
+        value: 'elector of the county or judicial district'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+      - kind: other
+        value: 'citizen of the United States and of Washington'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+        quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+        citation: 'RCW 42.04.020'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law in any court of Washington while in office'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No judge of a court of record shall practice law in any court of this state during his continuance in office.'
+        citation: 'Wash. Const. art. IV, sec. 19'
+    district:
+      county_union: wa-superior-court-island
     wikidata_position: null
     roster_url: null
 legislature:
@@ -1560,7 +4139,17 @@ legislature:
       citation: "Wash. Citizens' Commission on Salaries for Elected Officials, salary schedule, Current Salary column (Wash. Const. art. XXVIII, sec. 1)"
     schedule: wa_state_general
     track_set: wa_filing_week
-    powers: []
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'The legislative authority of the state of Washington shall be vested in the legislature, consisting of a senate and house of representatives'
+        citation: 'Wash. Const. art. II, sec. 1'
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'The legislature shall provide for a general and uniform system of public schools.'
+        citation: 'Wash. Const. art. IX, sec. 2'
     eligibility:
       - kind: registered_voter
         value: 'qualified voter in the district'
@@ -1613,7 +4202,17 @@ legislature:
       citation: "Wash. Citizens' Commission on Salaries for Elected Officials, salary schedule, Current Salary column (Wash. Const. art. XXVIII, sec. 1)"
     schedule: wa_state_general
     track_set: wa_filing_week
-    powers: []
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'The legislative authority of the state of Washington shall be vested in the legislature, consisting of a senate and house of representatives'
+        citation: 'Wash. Const. art. II, sec. 1'
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'The legislature shall provide for a general and uniform system of public schools.'
+        citation: 'Wash. Const. art. IX, sec. 2'
     eligibility:
       - kind: registered_voter
         value: 'qualified voter in the district'
@@ -1648,7 +4247,231 @@ federal:
       citation: RCW 29A.04.110
     schedule: wa_state_general
     track_set: wa_filing_week
-county_sets: []
+county_sets:
+  - id: wa-superior-court-spokane
+    name: 'Superior Court of Spokane County'
+    counties:
+      - '53063'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Spokane thirteen judges of the superior court'
+    citation: 'RCW 2.08.061'
+  - id: wa-superior-court-pierce
+    name: 'Superior Court of Pierce County'
+    counties:
+      - '53053'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Pierce twenty-four judges of the superior court'
+    citation: 'RCW 2.08.061'
+  - id: wa-superior-court-chelan
+    name: 'Superior Court of Chelan County'
+    counties:
+      - '53007'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Chelan four judges of the superior court'
+    citation: 'RCW 2.08.062'
+  - id: wa-superior-court-douglas
+    name: 'Superior Court of Douglas County'
+    counties:
+      - '53017'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Douglas one judge of the superior court'
+    citation: 'RCW 2.08.062'
+  - id: wa-superior-court-clark
+    name: 'Superior Court of Clark County'
+    counties:
+      - '53011'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Clark 12 judges of the superior court'
+    citation: 'RCW 2.08.062'
+  - id: wa-superior-court-grays-harbor
+    name: 'Superior Court of Grays Harbor County'
+    counties:
+      - '53027'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Grays Harbor three judges of the superior court'
+    citation: 'RCW 2.08.062'
+  - id: wa-superior-court-kitsap
+    name: 'Superior Court of Kitsap County'
+    counties:
+      - '53035'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Kitsap eight judges of the superior court'
+    citation: 'RCW 2.08.062'
+  - id: wa-superior-court-kittitas
+    name: 'Superior Court of Kittitas County'
+    counties:
+      - '53037'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Kittitas two judges of the superior court'
+    citation: 'RCW 2.08.062'
+  - id: wa-superior-court-lewis
+    name: 'Superior Court of Lewis County'
+    counties:
+      - '53041'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Lewis three judges of the superior court'
+    citation: 'RCW 2.08.062'
+  - id: wa-superior-court-lincoln
+    name: 'Superior Court of Lincoln County'
+    counties:
+      - '53043'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Lincoln one judge of the superior court'
+    citation: 'RCW 2.08.063'
+  - id: wa-superior-court-skagit
+    name: 'Superior Court of Skagit County'
+    counties:
+      - '53057'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Skagit, five judges of the superior court'
+    citation: 'RCW 2.08.063'
+  - id: wa-superior-court-walla-walla
+    name: 'Superior Court of Walla Walla County'
+    counties:
+      - '53071'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Walla Walla, two judges of the superior court'
+    citation: 'RCW 2.08.063'
+  - id: wa-superior-court-whitman
+    name: 'Superior Court of Whitman County'
+    counties:
+      - '53075'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Whitman, one judge of the superior court'
+    citation: 'RCW 2.08.063'
+  - id: wa-superior-court-yakima
+    name: 'Superior Court of Yakima County'
+    counties:
+      - '53077'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Yakima, nine judges of the superior court'
+    citation: 'RCW 2.08.063'
+  - id: wa-superior-court-adams
+    name: 'Superior Court of Adams County'
+    counties:
+      - '53001'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Adams, one judge of the superior court'
+    citation: 'RCW 2.08.063'
+  - id: wa-superior-court-whatcom
+    name: 'Superior Court of Whatcom County'
+    counties:
+      - '53073'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Whatcom, five judges of the superior court'
+    citation: 'RCW 2.08.063'
+  - id: wa-superior-court-benton-franklin
+    name: 'Superior Court of Benton and Franklin Counties'
+    counties:
+      - '53005'
+      - '53021'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the counties of Benton and Franklin jointly, seven judges of the superior court'
+    citation: 'RCW 2.08.064'
+  - id: wa-superior-court-clallam
+    name: 'Superior Court of Clallam County'
+    counties:
+      - '53009'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Clallam, three judges of the superior court'
+    citation: 'RCW 2.08.064'
+  - id: wa-superior-court-jefferson
+    name: 'Superior Court of Jefferson County'
+    counties:
+      - '53031'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Jefferson, one judge of the superior court'
+    citation: 'RCW 2.08.064'
+  - id: wa-superior-court-snohomish
+    name: 'Superior Court of Snohomish County'
+    counties:
+      - '53061'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Snohomish, 17 judges of the superior court'
+    citation: 'RCW 2.08.064'
+  - id: wa-superior-court-asotin-columbia-garfield
+    name: 'Superior Court of Asotin, Columbia and Garfield Counties'
+    counties:
+      - '53003'
+      - '53013'
+      - '53023'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the counties of Asotin, Columbia and Garfield jointly, one judge of the superior court'
+    citation: 'RCW 2.08.064'
+  - id: wa-superior-court-cowlitz
+    name: 'Superior Court of Cowlitz County'
+    counties:
+      - '53015'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Cowlitz, five judges of the superior court'
+    citation: 'RCW 2.08.064'
+  - id: wa-superior-court-klickitat-skamania
+    name: 'Superior Court of Klickitat and Skamania Counties'
+    counties:
+      - '53039'
+      - '53059'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the counties of Klickitat and Skamania jointly, one judge of the superior court'
+    citation: 'RCW 2.08.064'
+  - id: wa-superior-court-grant
+    name: 'Superior Court of Grant County'
+    counties:
+      - '53025'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Grant, three judges of the superior court'
+    citation: 'RCW 2.08.065'
+  - id: wa-superior-court-okanogan
+    name: 'Superior Court of Okanogan County'
+    counties:
+      - '53047'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Okanogan, two judges of the superior court'
+    citation: 'RCW 2.08.065'
+  - id: wa-superior-court-mason
+    name: 'Superior Court of Mason County'
+    counties:
+      - '53045'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Mason, three judges of the superior court'
+    citation: 'RCW 2.08.065'
+  - id: wa-superior-court-thurston
+    name: 'Superior Court of Thurston County'
+    counties:
+      - '53067'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Thurston, nine judges of the superior court'
+    citation: 'RCW 2.08.065'
+  - id: wa-superior-court-pacific-wahkiakum
+    name: 'Superior Court of Pacific and Wahkiakum Counties'
+    counties:
+      - '53049'
+      - '53069'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the counties of Pacific and Wahkiakum jointly, one judge of the superior court'
+    citation: 'RCW 2.08.065'
+  - id: wa-superior-court-ferry-pend-oreille-stevens
+    name: 'Superior Court of Ferry, Pend Oreille and Stevens Counties'
+    counties:
+      - '53019'
+      - '53051'
+      - '53065'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the counties of Ferry, Pend Oreille, and Stevens jointly, three judges of the superior court'
+    citation: 'RCW 2.08.065'
+  - id: wa-superior-court-san-juan
+    name: 'Superior Court of San Juan County'
+    counties:
+      - '53055'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of San Juan, one judge of the superior court'
+    citation: 'RCW 2.08.065'
+  - id: wa-superior-court-island
+    name: 'Superior Court of Island County'
+    counties:
+      - '53029'
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08&full=true
+    quote: 'in the county of Island, two judges of the superior court'
+    citation: 'RCW 2.08.065'
 special_districts:
   - key: public-utility-district
     enabling_statute:
@@ -1697,7 +4520,12 @@ special_districts:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=54.24.080
+            quote: 'The commission of each district which shall have revenue obligations outstanding shall have the power and shall be required to establish, maintain, and collect rates or charges for electric energy and water and other services'
+            citation: 'RCW 54.24.080(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1766,7 +4594,12 @@ special_districts:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=52.16.130
+            quote: 'the board of fire commissioners of a district may levy each year, in addition to the levy or levies provided in RCW 52.16.080 for the payment of the principal and interest of any outstanding general obligation bonds, an ad valorem tax on all taxable property located in the district'
+            citation: 'RCW 52.16.130'
         pay: null
         pay_range: null
         benefits: null
@@ -1838,7 +4671,12 @@ special_districts:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=57.08.081
+            quote: 'the commissioners of any district shall provide for revenues by fixing rates and charges for furnishing sewer and drainage service and facilities to those to whom service is available or for providing water'
+            citation: 'RCW 57.08.081(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1916,7 +4754,12 @@ special_districts:
         schedule: wa_conservation_district
         track_set: wa_no_filing
         partisan: null
-        powers: []
+        powers:
+          - power: soil-water-conservation
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=89.08.220
+            quote: '(7)(a) To prepare and keep current a comprehensive long-range program recommending the conservation of all the renewable natural resources of the district.'
+            citation: 'RCW 89.08.220(7)(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1983,7 +4826,12 @@ special_districts:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.36.020
+            quote: 'A district may raise revenue by levy of an annual tax not to exceed forty-five cents per thousand dollars of assessed value against the assessed valuation of the taxable property in such port district for general port purposes'
+            citation: 'RCW 53.36.020'
         pay: null
         pay_range: null
         benefits: null

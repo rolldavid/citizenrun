@@ -3,8 +3,13 @@
 // through the two-way 99% district overlap, statewide rows through data/medsl-office-map.yaml and
 // the office's title. Nothing here is mapped by judgement.
 import type { ConcurrentTopOffice } from '@citizenrun/rules';
+import type { BElection, ElectionKind } from '@citizenrun/shared';
 import type { MedslRow } from '../sources/medsl.ts';
 import type { PastLayer } from '../sources/tiger-past.ts';
+import type { StateTemplate } from '../templates/schema.ts';
+import { templateOfficeEntries } from '../templates/validate.ts';
+import type { RetentionRule } from './s07-results-aggregate.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
 
 export type MapOffice = { slug: string; officeTypeId: string; position: number | null };
 
@@ -283,4 +288,74 @@ export function concurrentTopOffice(seen: DateOffices): ConcurrentTopOffice {
   if (seen.legislature) return 'legislature';
   if (seen.federal) return 'federal';
   return 'local';
+}
+
+// --- retention contests (PIPE-results-money step 5) ---
+
+/** An office's retention elections by date, with the yes share its template entry asks for. */
+export type RetentionOffice = {
+  readonly dates: ReadonlySet<string>;
+  readonly rule: RetentionRule | null;
+};
+
+/**
+ * The offices with a `retention` election, by slug: the dates of those elections and the rule of
+ * the office's template entry (`retention`, O-E), null when the entry states none.
+ */
+export function retentionOffices(input: {
+  readonly elections: readonly Pick<BElection, 'office_key' | 'election_date' | 'kind'>[];
+  readonly refs: readonly Pick<OfficeRefRow, 'slug' | 'template_key'>[];
+  readonly template: StateTemplate | null;
+}): ReadonlyMap<string, RetentionOffice> {
+  const rules = new Map<string, RetentionRule>();
+  if (input.template !== null) {
+    for (const { entry } of templateOfficeEntries(input.template)) {
+      if (entry.retention !== null) {
+        rules.set(entry.key, {
+          threshold_pct: entry.retention.threshold_pct.value,
+          comparison: entry.retention.comparison,
+        });
+      }
+    }
+  }
+  const templateKeys = new Map<string, string | null>();
+  for (const ref of input.refs) {
+    templateKeys.set(ref.slug, ref.template_key);
+  }
+  const dates = new Map<string, Set<string>>();
+  for (const election of input.elections) {
+    if (election.kind !== 'retention') {
+      continue;
+    }
+    const known = dates.get(election.office_key) ?? new Set<string>();
+    known.add(election.election_date);
+    dates.set(election.office_key, known);
+  }
+  const out = new Map<string, RetentionOffice>();
+  for (const [slug, onDates] of dates) {
+    const key = templateKeys.get(slug) ?? null;
+    out.set(slug, { dates: onDates, rule: key === null ? null : (rules.get(key) ?? null) });
+  }
+  return out;
+}
+
+/**
+ * A contest's kind: `retention` when its office's election on that date is a retention election,
+ * else the kind its MEDSL stage gives.
+ */
+export function contestKind(
+  kind: ElectionKind,
+  slug: string,
+  date: string,
+  retention: ReadonlyMap<string, RetentionOffice>,
+): ElectionKind {
+  return retention.get(slug)?.dates.has(date) === true ? 'retention' : kind;
+}
+
+/** The retention rule of a contest's office, null when it has none (more than half retains). */
+export function retentionRuleOf(
+  slug: string,
+  retention: ReadonlyMap<string, RetentionOffice>,
+): RetentionRule | null {
+  return retention.get(slug)?.rule ?? null;
 }

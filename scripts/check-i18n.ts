@@ -4,6 +4,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { z } from 'zod';
 import { ERROR_CODES } from '@citizenrun/shared';
+import {
+  FEATURE_NAMESPACES,
+  SCANNED_NAMESPACES,
+  featureKeyFormProblem,
+  featurePluralBase,
+  scanFeatureCatalog,
+} from './check-i18n-record.ts';
+import type { FeatureNamespace, ScannedNamespace } from './check-i18n-record.ts';
 import { BRAND_FORBIDDEN, brandStringIn } from './eslint/rules/no-brand-literal.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
@@ -29,13 +37,18 @@ export type ProblemKind =
   | 'interpolation'
   | 'brand'
   | 'advocacy'
-  | 'caution';
+  | 'caution'
+  | 'wording';
 
 export type Problem = { kind: ProblemKind; detail: string };
 
 export type SourceText = { path: string; text: string };
 
-const CATALOG_DIR = 'packages/shared/src/i18n/en';
+const I18N_DIR = 'packages/shared/src/i18n';
+const CATALOG_DIR = `${I18N_DIR}/en`;
+/** The locales a catalog folder may hold; English is the source, the others are checked when present. */
+const LOCALES = ['en', 'es'] as const;
+type Locale = (typeof LOCALES)[number];
 const DYNAMIC_KEYS_FILE = 'packages/shared/src/i18n/dynamic-keys.ts';
 const FEATURES_DIR = 'apps/mobile/src/features';
 const SCAN_ROOTS = ['apps', 'packages', 'pipeline'];
@@ -170,10 +183,10 @@ export function catalogsFrom(record: Readonly<Record<string, object>>): Catalogs
   );
 }
 
-/** Loads every catalog file under the catalog folder; the namespace is the file name. */
-export async function loadCatalogs(root: string): Promise<Catalogs> {
+/** Loads every catalog file of a locale's folder; the namespace is the file name. */
+export async function loadCatalogs(root: string, locale: Locale = 'en'): Promise<Catalogs> {
   const catalogs: Catalogs = new Map();
-  const dir = join(root, CATALOG_DIR);
+  const dir = join(root, I18N_DIR, locale);
   const files = readdirSync(dir)
     .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
     .sort();
@@ -395,6 +408,50 @@ function interpolates(value: string, name: string): boolean {
   return new RegExp(`\\{\\{\\s*${escaped}\\s*(?:,[^}]*)?\\}\\}`).test(value);
 }
 
+const FEATURE_SET: ReadonlySet<string> = new Set(FEATURE_NAMESPACES);
+const SCANNED_SET: ReadonlySet<string> = new Set(SCANNED_NAMESPACES);
+
+function isFeatureNamespace(namespace: string): namespace is FeatureNamespace {
+  return FEATURE_SET.has(namespace);
+}
+
+function isScannedNamespace(namespace: string): namespace is ScannedNamespace {
+  return SCANNED_SET.has(namespace);
+}
+
+/**
+ * The key forms, the plural pairs and the wording scan of the record, funding and method
+ * catalogs of one locale (CTL-108). Pure.
+ */
+export function checkFeatureCatalogs(locale: Locale, catalogs: Catalogs): Problem[] {
+  const problems: Problem[] = [];
+  const where = locale === 'en' ? '' : ` (${locale})`;
+  for (const [namespace, catalog] of catalogs) {
+    if (isFeatureNamespace(namespace)) {
+      for (const key of catalog.keys()) {
+        const id = `${namespace}:${key}`;
+        const { base, plural } = featurePluralBase(key);
+        if (plural === 'one' && !catalog.has(`${base}_other`)) {
+          problems.push({ kind: 'plural-pair', detail: `${id}${where} has no ${base}_other` });
+        }
+        if (plural === 'other' && !catalog.has(`${base}_one`)) {
+          problems.push({ kind: 'plural-pair', detail: `${id}${where} has no ${base}_one` });
+        }
+        const reason = featureKeyFormProblem(namespace, key);
+        if (reason !== null) {
+          problems.push({ kind: 'key-shape', detail: `${id}${where} ${reason}` });
+        }
+      }
+    }
+    if (isScannedNamespace(namespace)) {
+      for (const line of scanFeatureCatalog(namespace, locale, Object.fromEntries(catalog))) {
+        problems.push({ kind: 'wording', detail: `${line}${where}` });
+      }
+    }
+  }
+  return problems;
+}
+
 function shapeIsValid(key: string): boolean {
   const segments = key.split('.');
   if (segments.length > MAX_SEGMENTS) {
@@ -456,13 +513,15 @@ export function checkCatalogs(
       if (!isUsed && namespace !== 'native' && !dynamic.has(id) && !isRegistryKey) {
         problems.push({ kind: 'unused-key', detail: `${id} is defined but never read` });
       }
-      if (key.endsWith('_one') && !catalog.has(`${base}_other`)) {
+      // The feature catalogs have their own key forms and pairs (checkFeatureCatalogs).
+      const general = !isFeatureNamespace(namespace);
+      if (general && key.endsWith('_one') && !catalog.has(`${base}_other`)) {
         problems.push({ kind: 'plural-pair', detail: `${id} has no ${base}_other` });
       }
-      if (key.endsWith('_other') && !catalog.has(`${base}_one`)) {
+      if (general && key.endsWith('_other') && !catalog.has(`${base}_one`)) {
         problems.push({ kind: 'plural-pair', detail: `${id} has no ${base}_one` });
       }
-      if (!isRegistryKey && !shapeIsValid(key)) {
+      if (general && !isRegistryKey && !shapeIsValid(key)) {
         problems.push({
           kind: 'key-shape',
           detail: `${id} must be at most three camelCase segments, with an optional _about, _one or _other suffix`,
@@ -484,7 +543,11 @@ export function checkCatalogs(
       });
     }
   }
-  problems.push(...advocacyProblems(catalogs), ...cautionProblems(catalogs));
+  problems.push(
+    ...advocacyProblems(catalogs),
+    ...cautionProblems(catalogs),
+    ...checkFeatureCatalogs('en', catalogs),
+  );
   return problems;
 }
 
@@ -495,15 +558,29 @@ export async function findProblems(root: string): Promise<Problem[]> {
     path,
     text: readFileSync(join(root, path), 'utf8'),
   }));
-  return checkCatalogs(catalogs, collectUses(files), Object.keys(ERROR_CODES), BRAND_FORBIDDEN, {
-    features: folders(join(root, FEATURES_DIR)),
-    dynamicKeys: await loadDynamicKeys(root),
-  });
+  const problems = checkCatalogs(
+    catalogs,
+    collectUses(files),
+    Object.keys(ERROR_CODES),
+    BRAND_FORBIDDEN,
+    {
+      features: folders(join(root, FEATURES_DIR)),
+      dynamicKeys: await loadDynamicKeys(root),
+    },
+  );
+  // A second locale's record, funding and method catalogs pass the same key forms and scan.
+  const present = new Set(folders(join(root, I18N_DIR)));
+  for (const locale of LOCALES) {
+    if (locale !== 'en' && present.has(locale)) {
+      problems.push(...checkFeatureCatalogs(locale, await loadCatalogs(root, locale)));
+    }
+  }
+  return problems;
 }
 
 /** Prints each problem on one line; the exit code is 1 when there is any. */
-export async function main(): Promise<number> {
-  const problems = await findProblems(repoRoot());
+export async function main(root: string = repoRoot()): Promise<number> {
+  const problems = await findProblems(root);
   for (const problem of problems) {
     console.log(`${problem.kind}: ${problem.detail}`);
   }

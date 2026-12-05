@@ -11,17 +11,19 @@ import {
   enqueueDeadlineNotices,
   recordDeadlineNoticeCount,
 } from './change-events.ts';
+import { writeCompleteness } from './completeness.ts';
 import { BundleAssetError, copyAssets } from './copy-assets.ts';
+import { markFieldReportsFixed } from './field-reports.ts';
 import { applyForms } from './forms.ts';
 import { applyGeometry } from './geometry.ts';
 import { evaluateHolds } from './holds.ts';
-import { prepareLoad, recordRejection } from './prepare.ts';
+import { deferredCounts, prepareLoad, recordRejection } from './prepare.ts';
 import type { PreparedLoad } from './prepare.ts';
 import type { BundleReader } from './reader.ts';
 import { clearStaging } from './stage.ts';
 import { BundleStatsSchema, emptyStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
-import { isFullFile } from './tables.ts';
+import { countKey, isFullFile } from './tables.ts';
 import type { FullFile } from './tables.ts';
 import { applyUpsert } from './upsert.ts';
 
@@ -147,16 +149,23 @@ function withAssetFailure(stats: BundleStats, detail: string): BundleStats {
   return { ...stats, gates };
 }
 
-/** stats.counts from the staged rows and this bundle's bundle_changes by op. */
+/**
+ * stats.counts from the staged rows and this bundle's bundle_changes by op. A side file counts under
+ * the table its step writes (field_report_resolutions as field_reports). An office's completeness
+ * label is a change row of its own but no update of the office the bundle carries, so it is not
+ * counted in `offices`.
+ */
 async function countChanges(tx: Tx, prepared: PreparedLoad): Promise<BundleStats['counts']> {
   const counts: BundleStats['counts'] = {};
   for (const [file, rows] of Object.entries(prepared.rows)) {
-    counts[file] = { rows, inserted: 0, updated: 0, retired: 0 };
+    counts[countKey(file)] = { rows, inserted: 0, updated: 0, retired: 0 };
   }
+  Object.assign(counts, deferredCounts(prepared.deferred));
   // index: bundle_changes_bundle
   const rows = await tx.execute<{ table_name: string; op: string; n: number }>(
     sql`select table_name, op, count(*)::int as n from bundle_changes
         where bundle_id = ${prepared.bundleId}::uuid
+          and not (table_name = 'offices' and coalesce(before ? 'completeness', false))
         group by table_name, op`,
     'objects',
   );
@@ -283,6 +292,13 @@ export async function loadBundle(
     await applyUpsert(tx, { bundleId, now: opts.now, files, photos });
     if (files.has('forms')) {
       await applyForms(tx, bundleId);
+    }
+    if (prepared.manifest.kind === 'full') {
+      // After every civic table and L-headline-deadline, so both read what this load wrote.
+      if (prepared.manifest.files.some((file) => file.name === 'field_report_resolutions')) {
+        await markFieldReportsFixed(tx, bundleId, opts.now); // PIPE-loader-field-reports
+      }
+      await writeCompleteness(tx, bundleId, opts.now); // PIPE-loader-completeness
     }
     // After the last upsert, so the notices commit exactly when the changed rows do.
     await enqueueDeadlineNotices(tx, opts.enqueue, bundleId, notices);

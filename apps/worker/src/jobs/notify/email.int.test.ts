@@ -232,6 +232,24 @@ describe('J-notify.email', () => {
     expect(lines('email.sent')).toEqual([]);
   });
 
+  it('skips the removal outcome until its template is built', async () => {
+    const mailer = new CaptureMailer();
+
+    const result = await runJob(
+      notifyEmail,
+      { template: 'removal_outcome', requestId: newId() },
+      runOptions(newId(), mailer),
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(mailer.sent).toHaveLength(0);
+    expect(lines('email.skipped')).toEqual([
+      expect.objectContaining({ template: 'removal_outcome', reason: 'template_not_built' }),
+    ]);
+    expect(lines('email.sent')).toEqual([]);
+    expect(await capRows()).toEqual([]);
+  });
+
   it('never logs the address', async () => {
     const user = await insertUser(getTestDb());
     expect(user.email).toContain(marker());

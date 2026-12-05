@@ -1,0 +1,27 @@
+{
+  "text_sha256": "450faba0e78ab1c9205faca4b3b43582d2067cafc0e89477d25ea937222dc4cb",
+  "pass": "B",
+  "url": "https://fixture.example.gov/zz/board",
+  "state": "ZZ",
+  "jurisdiction_keys": ["census:000001"],
+  "refs": [
+    {
+      "ref": "o1",
+      "kind": "office",
+      "key": "fixture-county-board-of-supervisors",
+      "label": "Board of Supervisors, Fixture County, 5 seats"
+    },
+    {
+      "ref": "c1",
+      "kind": "contest",
+      "key": "contest|2027-11-02|general|nonpartisan|jur:census:000001",
+      "label": "2027-11-02 general, nonpartisan filers"
+    }
+  ],
+  "fields": ["pay_amount", "filing_closes"],
+  "urgency_days": 104,
+  "population": 1000,
+  "est_input_tokens": 1000,
+  "enqueued_at": "2026-11-19T10:00:00.000Z",
+  "content": "text"
+}

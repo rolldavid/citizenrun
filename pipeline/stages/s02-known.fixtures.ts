@@ -165,6 +165,13 @@ export function federalMarks(overrides: Partial<FederalMarks> = {}): FederalMark
     senate_election_day: UNGROUNDED,
     house_pay: UNGROUNDED,
     senate_pay: UNGROUNDED,
+    term_start: UNGROUNDED,
+    house_eligibility_0: UNGROUNDED,
+    house_eligibility_1: UNGROUNDED,
+    house_eligibility_2: UNGROUNDED,
+    senate_eligibility_0: UNGROUNDED,
+    senate_eligibility_1: UNGROUNDED,
+    senate_eligibility_2: UNGROUNDED,
     ...overrides,
   };
 }

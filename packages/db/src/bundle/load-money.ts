@@ -1,0 +1,275 @@
+import { KindBundleStatsSchema, MONEY_FILES_R6 } from '@citizenrun/shared/kinds';
+import type { KindBundleStats, KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
+import { sql } from 'drizzle-orm';
+import type { Db } from '../client.ts';
+import { BundleManifestTooLargeError } from './errors.ts';
+import type { LoadOptions } from './load.ts';
+import {
+  MoneyAssertionError,
+  applyRaceRule,
+  applyResolutions,
+  assertLiveMoney,
+  countOrphanedHolds,
+  releaseSplitHolds,
+} from './load-money-after.ts';
+import {
+  checkReferences,
+  resolvePersonKeys,
+  skipPendingRows,
+  stagedPersonKeys,
+} from './load-money-resolve.ts';
+import {
+  checkMoneyManifest,
+  deleteBundleStaging,
+  failureDetail,
+  stageMoneyFiles,
+} from './load-money-stage.ts';
+import { applyMoneyUpsert } from './load-money-upsert.ts';
+import { moneyGate14, runMoneyGates } from './money-gates.ts';
+import type { KindBundleReader } from './reader.ts';
+
+// loadMoneyBundle of PIPE-money-loader: the eleven steps of the money loader, in order. Every
+// rejection and hold goes through finish(), which writes the bundle row and clears this bundle's
+// staging. Steps 6 to 11 run in one transaction with no bucket call inside it. The core never
+// takes the civic lock (J-money.load does) and never logs.
+
+export type MoneyLoadOptions = Omit<LoadOptions, 'media'>; // `media` is unused by this kind
+export type MoneyLoadResult = {
+  readonly status: 'loaded' | 'rejected' | 'held';
+  readonly stats: KindBundleStats;
+  /** Resolutions that changed nothing, for the job's log line. */
+  readonly ignored: { readonly overrideResolutions: number; readonly reportResolutions: number };
+};
+
+type GateEntry = KindBundleStats['gates'][number];
+
+const NO_IGNORED = { overrideResolutions: 0, reportResolutions: 0 } as const;
+
+function isInvalidManifest(error: unknown): boolean {
+  return (
+    error instanceof SyntaxError ||
+    error instanceof BundleManifestTooLargeError ||
+    (error instanceof Error && error.name === 'ZodError')
+  );
+}
+
+/** The stats of a money load: 02's keys with the geometry, two-source and match keys null, and no notices. */
+function baseStats(manifest: KindManifest | null): KindBundleStats {
+  const datasets: KindBundleStats['datasets'] = {};
+  for (const [name, dataset] of Object.entries(manifest?.datasets ?? {})) {
+    datasets[name] = { edition: dataset.edition, downloaded_on: dataset.downloaded_on };
+  }
+  return {
+    schema_version: manifest?.schema_version ?? null,
+    geometry_version: null,
+    counts: {},
+    gates: [],
+    holds: [],
+    datasets,
+    two_source_fields: null,
+    notices: { deadline_changed: 0, new_candidacies: 0 },
+    matched_at: null,
+    match: null,
+    files: null,
+    parts_loaded: null,
+    pending_filings: null,
+    race_downgrades: null,
+    overrides_retired: null,
+    report_resolutions: null,
+    holds_orphaned: null,
+  };
+}
+
+/** One `<file>/<part>` key per listed file with its SHA-256. */
+function filesOf(manifest: KindManifest): Record<string, string> {
+  const files: Record<string, string> = {};
+  for (const file of manifest.files) {
+    files[`${file.name}/${file.part}`] = file.sha256;
+  }
+  return files;
+}
+
+/** Writes a rejected or held bundle row with its stats, clears its staging and returns. */
+async function finish(
+  db: Db,
+  bundleId: string,
+  status: 'rejected' | 'held',
+  stats: KindBundleStats,
+): Promise<MoneyLoadResult> {
+  const checked = KindBundleStatsSchema.parse(stats);
+  await db.execute(
+    sql`update data_bundles set status = ${status}, stats = ${JSON.stringify(checked)}::jsonb
+        where id = ${bundleId}::uuid`,
+  );
+  await deleteBundleStaging(db, bundleId);
+  return { status, stats: checked, ignored: NO_IGNORED };
+}
+
+const passed = (name: string, detail: string | null = null): GateEntry => ({
+  name,
+  passed: true,
+  detail,
+});
+const failed = (name: string, detail: string): GateEntry => ({ name, passed: false, detail });
+
+/**
+ * Loads the revision 6 `money` bundle whose manifest is at `manifestPath` (relative to the
+ * reader's root manifest folder) into the money tables under `opts.bundleId`, which J-money.poll
+ * inserted as `loading`. Returns `rejected` when a gate fails, `held` when money_gate_14 holds
+ * (unless approved), else `loaded`. A failure inside the load transaction other than an
+ * assertion rolls it back and propagates, leaving the row `loading`.
+ */
+export async function loadMoneyBundle(
+  db: Db,
+  reader: KindBundleReader,
+  manifestPath: string,
+  opts: MoneyLoadOptions,
+): Promise<MoneyLoadResult> {
+  const { bundleId } = opts;
+
+  // 1. Manifest.
+  let manifest: KindManifest;
+  try {
+    manifest = await reader.readKindManifest(manifestPath);
+  } catch (error) {
+    if (!isInvalidManifest(error)) {
+      throw error;
+    }
+    return finish(db, bundleId, 'rejected', {
+      ...baseStats(null),
+      gates: [failed('schema_valid', 'manifest')],
+    });
+  }
+  const stats = baseStats(manifest);
+  const gates: GateEntry[] = [];
+  const reject = (entries: readonly GateEntry[], extra: Partial<KindBundleStats> = {}) =>
+    finish(db, bundleId, 'rejected', { ...stats, ...extra, gates: [...gates, ...entries] });
+
+  const rejection = checkMoneyManifest(manifest);
+  if (rejection?.gate === 'schema_valid' && rejection.detail === 'manifest kind') {
+    return reject([failed(rejection.gate, rejection.detail)]);
+  }
+  if (rejection?.gate === 'schema_compatible') {
+    return reject([failed(rejection.gate, rejection.detail)]);
+  }
+  gates.push(passed('schema_compatible'));
+  if (rejection !== null) {
+    return reject([failed(rejection.gate, rejection.detail)]);
+  }
+  gates.push(passed('pipeline_checks'));
+
+  // 2. Stage.
+  const report = await stageMoneyFiles(db, reader, manifest, bundleId);
+  const schemaGate =
+    report.schemaFailureTotal === 0
+      ? passed('schema_valid')
+      : failed('schema_valid', failureDetail(report.schemaFailureTotal, report.schemaFailures));
+  if (report.checksumFailures.length > 0) {
+    return reject([failed('checksums', report.checksumFailures.join(', ')), schemaGate]);
+  }
+  gates.push(passed('checksums'));
+  if (!schemaGate.passed) {
+    return reject([schemaGate]);
+  }
+  gates.push(schemaGate);
+
+  // 3. Resolve.
+  const persons = await resolvePersonKeys(db, await stagedPersonKeys(db, bundleId));
+  const pendingFilings = await skipPendingRows(db, bundleId, persons.pending);
+  const references = await checkReferences(db, bundleId, persons);
+  if (references.total > 0) {
+    return reject([failed('references', failureDetail(references.total, references.failures))], {
+      pending_filings: pendingFilings,
+    });
+  }
+  gates.push(passed('references'));
+
+  // 4. Gates: every one runs, so the admin sees every problem.
+  const context = { db, bundleId, manifest, now: opts.now, persons: persons.resolved };
+  for (const result of await runMoneyGates(context)) {
+    gates.push({ name: result.name, passed: result.passed, detail: result.detail });
+  }
+  if (gates.some((gate) => !gate.passed)) {
+    return reject([], { pending_filings: pendingFilings });
+  }
+
+  // 5. Hold.
+  if (!opts.approved) {
+    const { holds } = await moneyGate14(context);
+    if (holds.length > 0) {
+      // Nothing is notified here: J-money.load sends the one bundle_held alert.
+      return finish(db, bundleId, 'held', {
+        ...stats,
+        gates,
+        holds: [...holds],
+        pending_filings: pendingFilings,
+      });
+    }
+  }
+
+  // 6 to 11, in one transaction.
+  const listed = new Set<MoneyFileName>(
+    MONEY_FILES_R6.filter((file) => manifest.files.some((entry) => entry.name === file)),
+  );
+  const files = filesOf(manifest);
+  let outcome: { stats: KindBundleStats; ignored: MoneyLoadResult['ignored'] };
+  try {
+    outcome = await db.transaction(async (tx) => {
+      const counts = await applyMoneyUpsert(tx, {
+        bundleId,
+        now: opts.now,
+        files: listed,
+        persons: persons.resolved,
+        rows: report.rows,
+      });
+      await assertLiveMoney(tx);
+      const raceDowngrades = await applyRaceRule(tx, opts.now);
+      const resolutions = await applyResolutions(tx, {
+        bundleId,
+        now: opts.now,
+        enqueue: opts.enqueue,
+      });
+      await releaseSplitHolds(tx, { now: opts.now, manifestCreatedAt: manifest.created_at });
+      const orphaned = await countOrphanedHolds(tx);
+      const loaded = KindBundleStatsSchema.parse({
+        ...stats,
+        counts,
+        gates,
+        files,
+        parts_loaded: Object.keys(files),
+        pending_filings: pendingFilings,
+        race_downgrades: raceDowngrades,
+        overrides_retired: resolutions.overridesRetired,
+        report_resolutions: resolutions.reportResolutions,
+        holds_orphaned: orphaned,
+      } satisfies KindBundleStats);
+      await tx.execute(
+        sql`update data_bundles
+            set status = 'loaded', loaded_at = ${opts.now.toISOString()}::timestamptz,
+                stats = ${JSON.stringify(loaded)}::jsonb
+            where id = ${bundleId}::uuid`,
+      );
+      return {
+        stats: loaded,
+        ignored: {
+          overrideResolutions: resolutions.ignoredOverrides,
+          reportResolutions: resolutions.ignoredReports,
+        },
+      };
+    });
+  } catch (error) {
+    if (!(error instanceof MoneyAssertionError)) {
+      throw error;
+    }
+    // The transaction rolled back: the live tables are as they were. The gate's earlier staged
+    // entry is replaced by its live failure, so the first failing gate is the one named.
+    const detail = `${String(error.rows)} rows`;
+    return finish(db, bundleId, 'rejected', {
+      ...stats,
+      pending_filings: pendingFilings,
+      gates: gates.map((gate) => (gate.name === error.gate ? failed(gate.name, detail) : gate)),
+    });
+  }
+  await deleteBundleStaging(db, bundleId);
+  return { status: 'loaded', stats: outcome.stats, ignored: outcome.ignored };
+}

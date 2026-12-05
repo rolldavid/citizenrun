@@ -220,6 +220,8 @@ describe('the queue registry', () => {
       'notify.push': ['standard', 30, 900, 300, null],
       'notify.push-receipts': ['standard', 300, 1800, 300, null],
       'notify.deadlines': ['stately', 300, 3600, 3600, 60],
+      'money.poll': ['singleton', 60, 900, 300, null],
+      'money.load': ['singleton', 300, 3600, 14400, 60],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -649,6 +651,7 @@ describe('the queue registry', () => {
         ['S-score.issues.weekly', '30 12 * * 0', 'once'],
         ['S-score.offices.nightly', '10 11 * * *', 'once'],
         ['S-notify.deadlines', '5 16 * * *', 'once'],
+        ['S-money.poll', '45 * * * *', 'skip'],
       ]);
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
@@ -916,6 +919,7 @@ describe('the account job queues and schedules', () => {
         'db.connections-check',
         'db.size-check',
         'field-reports.export',
+        'money.poll',
         'notify.deadlines',
         'ops.heartbeat',
         'score.issues',
@@ -1550,6 +1554,117 @@ describe('the notification queues and schedule', () => {
       expect(SCHEDULE_REGISTRY.find((entry) => entry.queue === 'notify.deadlines')?.id).toBe(
         'S-notify.deadlines',
       );
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
+  });
+});
+
+describe('the money queues and schedule', () => {
+  const MONEY_QUEUES = ['money.poll', 'money.load'] as const satisfies readonly JobName[];
+
+  it('money.poll and money.load are registered with their options', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) =>
+      (MONEY_QUEUES as readonly string[]).includes(definition.name),
+    );
+    expect(registry.map((definition) => definition.name)).toEqual([...MONEY_QUEUES]);
+
+    const boss = await startBoss();
+    for (const name of MONEY_QUEUES) {
+      await boss.deleteQueue(name);
+    }
+    const workOptions = new Map<string, unknown>();
+    const record = (name: string, options: unknown): Promise<string> => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    };
+    vi.spyOn(boss, 'work').mockImplementation(record);
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const expected = {
+      'money.poll': {
+        retryDelay: 60,
+        retryDelayMax: 900,
+        expireInSeconds: 300,
+        heartbeatSeconds: null,
+        pollingIntervalSeconds: 10,
+      },
+      'money.load': {
+        retryDelay: 300,
+        retryDelayMax: 3600,
+        expireInSeconds: 14400,
+        heartbeatSeconds: 60,
+        pollingIntervalSeconds: 5,
+      },
+    } as const;
+    for (const name of MONEY_QUEUES) {
+      const queue = await boss.getQueue(name);
+      const want = expected[name];
+      expect({
+        name,
+        policy: queue?.policy,
+        retryLimit: queue?.retryLimit,
+        retryBackoff: queue?.retryBackoff,
+        retryDelay: queue?.retryDelay,
+        retryDelayMax: queue?.retryDelayMax,
+        expireInSeconds: queue?.expireInSeconds,
+        heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+        deleteAfterSeconds: queue?.deleteAfterSeconds,
+        deadLetter: queue?.deadLetter,
+      }).toEqual({
+        name,
+        policy: 'singleton',
+        retryLimit: 2,
+        retryBackoff: true,
+        retryDelay: want.retryDelay,
+        retryDelayMax: want.retryDelayMax,
+        expireInSeconds: want.expireInSeconds,
+        heartbeatSeconds: want.heartbeatSeconds,
+        deleteAfterSeconds: 86400,
+        deadLetter: 'ops.dead',
+      });
+      expect(workOptions.get(name)).toEqual({
+        batchSize: 1,
+        includeMetadata: true,
+        localConcurrency: 1,
+        pollingIntervalSeconds: want.pollingIntervalSeconds,
+      });
+    }
+  });
+
+  it('the hourly money poll is scheduled and the load is not', async () => {
+    const boss = await startBoss();
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => (MONEY_QUEUES as readonly string[]).includes(schedule.name))
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      expect(found).toEqual([
+        {
+          name: 'money.poll',
+          cron: '45 * * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'skip',
+          singletonKey: undefined,
+        },
+      ]);
+      expect(SCHEDULE_REGISTRY.find((entry) => entry.queue === 'money.poll')?.id).toBe(
+        'S-money.poll',
+      );
+      expect(JOB_NAMES).toContain('money.load');
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
         await boss.unschedule(entry.queue, entry.key);

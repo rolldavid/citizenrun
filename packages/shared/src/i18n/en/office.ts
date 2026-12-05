@@ -117,6 +117,7 @@ export const office = {
     yearGeneral: '{{year}} general',
     yearGeneralRunoff: '{{year}} runoff',
     yearSpecial: '{{year}} special election',
+    yearRetention: '{{year}} retention election',
     uncontested: 'Nobody else ran',
     unofficial: 'Unofficial',
     none: 'No past results loaded yet.',

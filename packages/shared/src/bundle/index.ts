@@ -9,5 +9,6 @@ export * from './personal-data.ts';
 export * from './filings.ts';
 export * from './filing-key.ts';
 export * from './fits-day-job.ts';
+export * from './completeness.ts';
 export * from './sha256.ts';
 export * from './slug.ts';

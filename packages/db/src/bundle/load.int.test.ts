@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
-import { LOADER_SCHEMA_REVISION, civicId, newId, zctaKey } from '@citizenrun/shared';
+import { LOADER_SCHEMA_REVISION, civicId, electionKey, newId, zctaKey } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -1488,5 +1488,170 @@ describe('loadBundle at schema revision 1', () => {
     const { result } = await loadFixture(db, input(1, files), { now: LATER });
     expect(result.status).toBe('loaded');
     expect(await bands()).toEqual(before);
+  });
+});
+
+// Term ends with their proof (O-D, D-944) and retention elections and results (O-E).
+
+const HOLDER_SINCE_PROOF = {
+  source_url: 'https://example.test/fixture-holders',
+  quote: 'Fixture term start 2023-01-02',
+  confidence: 'high',
+  checked_at: '2027-01-15T05:00:00.000Z',
+  second_source_url: 'https://example.test/fixture-constitution',
+};
+
+const HOLDER_TERM_END_PROOF = {
+  source_url: 'https://example.test/fixture-holders',
+  quote: 'Fixture term end 2027-01-04',
+  confidence: 'medium',
+  checked_at: '2027-01-15T05:00:00.000Z',
+  conflict: [
+    {
+      value: '2027-01-11',
+      source_url: 'https://example.test/fixture-constitution',
+      quote: 'Fixture term begins on the second Monday of January',
+      checked_at: '2027-01-15T05:00:00.000Z',
+    },
+  ],
+};
+
+/** The ZZ bundle with one retention election and one retention result on the first office, and dated holders. */
+function retentionBundle(): FixtureRows {
+  const files = zzBundle({ today: TODAY, results: 1 });
+  const slug = officeSlug(1);
+  rowsOf(files, 'elections').push({
+    source_key: electionKey(slug, '2028-11-07', 'retention', null),
+    office_key: slug,
+    election_date: '2028-11-07',
+    kind: 'retention',
+    party: null,
+    turnout_class: 'presidential_general',
+    deadline_conflict: null,
+    field_meta: {},
+  });
+  rowsOf(files, 'results').push({
+    source_key: electionKey(slug, '2024-11-05', 'retention', null),
+    office_key: slug,
+    election_key: null,
+    election_date: '2024-11-05',
+    kind: 'retention',
+    party: null,
+    turnout_class: 'presidential_general',
+    total_votes: 1000,
+    winner_votes: null,
+    margin_votes: null,
+    contested: null,
+    yes_votes: 640,
+    no_votes: 360,
+    retained: true,
+    candidates: null,
+    certified: true,
+    source_url: 'https://example.test/fixture-results',
+    checked_at: `${TODAY}T00:00:00.000Z`,
+  });
+  for (const holder of rowsOf(files, 'officeholders')) {
+    holder.since = '2023-01-02';
+    holder.term_end = '2027-01-04';
+    holder.field_meta = { since: HOLDER_SINCE_PROOF, term_end: HOLDER_TERM_END_PROOF };
+  }
+  return files;
+}
+
+describe('loadBundle with term ends and retention', () => {
+  it('a bundle with a retention election, a retention result and dated officeholders loads', async () => {
+    const db = getTestDb();
+    const files = retentionBundle();
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+    const slug = officeSlug(1);
+
+    const [election] = await query<{ kind: string; turnout_class: string; election_date: string }>(
+      sql`select kind, turnout_class, election_date::text from elections
+          where source_key = ${electionKey(slug, '2028-11-07', 'retention', null)}`,
+    );
+    expect(election).toEqual({
+      kind: 'retention',
+      turnout_class: 'presidential_general',
+      election_date: '2028-11-07',
+    });
+
+    const [retention] = await query<Record<string, unknown>>(
+      sql`select kind, total_votes, winner_votes, margin_votes, contested, yes_votes, no_votes,
+                 retained, candidates, certified
+          from results where source_key = ${electionKey(slug, '2024-11-05', 'retention', null)}`,
+    );
+    expect(retention).toEqual({
+      kind: 'retention',
+      total_votes: 1000,
+      winner_votes: null,
+      margin_votes: null,
+      contested: null,
+      yes_votes: 640,
+      no_votes: 360,
+      retained: true,
+      candidates: null,
+      certified: true,
+    });
+    // A general result keeps the three retention columns null.
+    const [general] = await query<{ n: number }>(
+      sql`select count(*)::int as n from results
+          where kind = 'general' and yes_votes is null and no_votes is null and retained is null`,
+    );
+    expect(general?.n).toBe(20);
+
+    const holders = await query<{ since: string; term_end: string; field_meta: unknown }>(
+      sql`select since::text, term_end::text, field_meta from officeholders order by source_key`,
+    );
+    expect(holders).toHaveLength(20);
+    for (const holder of holders) {
+      expect(holder).toEqual({
+        since: '2023-01-02',
+        term_end: '2027-01-04',
+        field_meta: { since: HOLDER_SINCE_PROOF, term_end: HOLDER_TERM_END_PROOF },
+      });
+    }
+
+    // The same rows again write nothing.
+    const again = await loadFixture(db, input(1, files), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+  });
+
+  it('a holder of an earlier revision loads with no term end and empty proof', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    for (const holder of rowsOf(files, 'officeholders')) {
+      expect('term_end' in holder).toBe(false);
+      expect('field_meta' in holder).toBe(false);
+    }
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+    const [row] = await query<{ n: number }>(
+      sql`select count(*)::int as n from officeholders where term_end is null and field_meta = '{}'::jsonb`,
+    );
+    expect(row?.n).toBe(20);
+  });
+
+  it('a revert restores a holder whose dates a load filled', async () => {
+    const db = getTestDb();
+    // The first load has the general results already, so only office 1 changes materially.
+    await loadFixture(db, input(0, zzBundle({ today: TODAY, results: 1 })), { now: NOW });
+    const { bundleId, result } = await loadFixture(db, input(1, retentionBundle()), {
+      now: LATER,
+    });
+    expect(result.status).toBe('loaded');
+    const updates = (await changesOf(bundleId)).filter(
+      (change) => change.table_name === 'officeholders',
+    );
+    expect(updates).toHaveLength(20);
+    expect(updates.every((change) => change.op === 'update')).toBe(true);
+    expect(updates[0]?.before).toMatchObject({ since: null, term_end: null, field_meta: {} });
+    await revertBundle(db, bundleId, THIRD);
+    const [row] = await query<{ n: number }>(
+      sql`select count(*)::int as n from officeholders
+          where since is null and term_end is null and field_meta = '{}'::jsonb`,
+    );
+    expect(row?.n).toBe(20);
   });
 });

@@ -52,7 +52,7 @@ export const FILE_FIRST_REVISION: Readonly<Record<BundleFileName, number>> = {
   search_synonyms: 1,
   forms: 2,
   filings: 3,
-  field_report_resolutions: 4,
+  field_report_resolutions: 5, // D-958
   zip_centroids: 0,
   geometry: 0,
 };

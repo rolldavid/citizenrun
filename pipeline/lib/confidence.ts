@@ -1,5 +1,5 @@
 import { FieldMetaRowSchema, SafeUrlSchema } from '@citizenrun/shared';
-import type { FieldMetaRow } from '@citizenrun/shared';
+import type { FieldConflict, FieldMetaRow } from '@citizenrun/shared';
 
 type Confidence = FieldMetaRow['confidence'];
 
@@ -251,14 +251,66 @@ function dropOne(level: Confidence): Confidence {
   return level === 'high' ? 'medium' : 'low';
 }
 
+/** The most `conflict` entries one `field_meta` entry carries (D-944). */
+export const MAX_META_CONFLICTS = 5;
+
+const CONFLICT_VALUE_MAX = 500;
+
+/** A conflicting value as text: a string as it is, anything else as its canonical JSON. */
+function conflictValueText(value: unknown): string {
+  const text = typeof value === 'string' ? value : canonicalJson(value);
+  return text.slice(0, CONFLICT_VALUE_MAX);
+}
+
+/**
+ * The second distinct source of the winning group (PIPE-confidence `keepSources`): the URL of the
+ * first counted source, in proof order, whose normalised URL differs from the proof's; null when
+ * every counted source shares the proof's URL.
+ */
+function secondSourceUrl(group: Group, proofUrl: string | null): string | null {
+  const first = proofUrl === null ? null : normaliseSourceUrl(proofUrl);
+  for (const item of group.evidence) {
+    const counted =
+      SOURCE_KINDS.has(item.kind) || (item.kind === 'computed' && item.rule_citation !== null);
+    if (!counted || !isHttpsUrl(item.source_url)) {
+      continue;
+    }
+    if (normaliseSourceUrl(item.source_url) !== first) {
+      return item.source_url;
+    }
+  }
+  return null;
+}
+
+/** One `conflict` entry per losing grounded group: its value and its best grounded evidence. */
+function metaConflicts(groups: readonly Group[]): FieldConflict[] {
+  const out: FieldConflict[] = [];
+  for (const group of groups) {
+    const best = group.evidence.find((item) => !NO_CONFLICT_KINDS.has(item.kind));
+    if (best === undefined) {
+      continue;
+    }
+    out.push({
+      value: conflictValueText(group.value),
+      source_url: isHttpsUrl(best.source_url) ? best.source_url : null,
+      quote: best.quote,
+      checked_at: new Date(checkedMs(best)).toISOString(),
+    });
+  }
+  return out.slice(0, MAX_META_CONFLICTS);
+}
+
 /**
  * PIPE-confidence: the winning value among `evidence` for `field`, its proof, and the losing
- * grounded evidence when another value has some. Reads no clock: `now` is an argument.
+ * grounded evidence when another value has some. Reads no clock: `now` is an argument. With
+ * `keepSources` (D-944), a high value from two distinct sources carries `second_source_url` and a
+ * value with a conflict carries `conflict`; without it the meta is unchanged.
  */
 export function resolve(
   field: string,
   evidence: readonly Evidence[],
   now: Date,
+  opts: { readonly keepSources?: boolean } = {},
 ): { value: unknown; meta: FieldMetaRow | null; conflict: Evidence[] | null } {
   // No evidence: no value.
   if (evidence.length === 0) {
@@ -312,6 +364,17 @@ export function resolve(
   };
   if (proof?.kind === 'computed' && proof.rule_citation !== null) {
     meta.rule_citation = proof.rule_citation;
+  }
+  if (opts.keepSources === true) {
+    const second =
+      level === 'high' && winner.sources >= 2 ? secondSourceUrl(winner, sourceUrl) : null;
+    if (second !== null) {
+      meta.second_source_url = second;
+    }
+    const conflicts = metaConflicts(conflictGroups);
+    if (conflicts.length > 0) {
+      meta.conflict = conflicts;
+    }
   }
   return { value: winner.value, meta: FieldMetaRowSchema.parse(meta), conflict };
 }

@@ -1,7 +1,8 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { ERROR_CODES } from '@citizenrun/shared';
 import {
   catalogsFrom,
   checkCatalogs,
@@ -318,6 +319,106 @@ describe('listSourceFiles', () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe('the feature catalogs', () => {
+  /** A folder that passes the check: the caution, every error key and one feature folder. */
+  function passingRoot(): string {
+    const root = mkdtempSync(join(tmpdir(), 'check-i18n-feature-'));
+    const files: Record<string, string> = {
+      'packages/shared/src/i18n/en/common.ts': `export const common = { confirmBeforeFiling: ${JSON.stringify(CAUTION)} };\n`,
+      'packages/shared/src/i18n/en/errors.ts': `export const errors = ${JSON.stringify(
+        Object.fromEntries(Object.keys(ERROR_CODES).map((code) => [code, 'Not done.'])),
+      )};\n`,
+      // The funding keys are read by a computed name, so no code has to read them here.
+      'packages/shared/src/i18n/dynamic-keys.ts': `export const DYNAMIC_KEYS = ${JSON.stringify([
+        { key: 'funding:money.direct', reason: 'fixture' },
+        { key: 'funding:notAKeyForm', reason: 'fixture' },
+      ])};\n`,
+      'apps/mobile/src/features/funding/index.ts': "t('common:confirmBeforeFiling');\n",
+    };
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), text);
+    }
+    return root;
+  }
+
+  async function run(root: string): Promise<{ code: number; printed: string[] }> {
+    const printed: string[] = [];
+    const log = vi.spyOn(console, 'log').mockImplementation((line: unknown) => {
+      printed.push(String(line));
+    });
+    try {
+      return { code: await main(root), printed };
+    } finally {
+      log.mockRestore();
+    }
+  }
+
+  it('feature catalogs are checked', { timeout: 30_000 }, async () => {
+    const root = passingRoot();
+    try {
+      expect(await run(root)).toEqual({ code: 0, printed: [] });
+      writeFileSync(
+        join(root, 'packages/shared/src/i18n/en/funding.ts'),
+        `export const funding = ${JSON.stringify({
+          money: { direct: '{{committee}} spent {{amountCents, money}}.' },
+          notAKeyForm: 'A note.',
+        })};\n`,
+      );
+      const failed = await run(root);
+      expect(failed.code).toBe(1);
+      expect(failed.printed).toEqual([
+        'key-shape: funding:notAKeyForm must be a template id (money.<id> in lower snake_case), a nested-phrase key, a publicPage. key or a ui. label',
+        'wording: funding:money.direct spending_attribution: "{{committee}} spent"',
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('a feature catalog keeps an enumerated value and a template id in their own spelling', () => {
+    const problems = check(
+      {
+        funding: {
+          money: { earmarked_one: '{{count}} gift.', earmarked_other: '{{count}} gifts.' },
+          ui: { channel: { earmarked_through: 'Passed on' } },
+        },
+      },
+      [],
+      {
+        features: ['funding'],
+        dynamicKeys: [
+          'funding:money.earmarked_one',
+          'funding:money.earmarked_other',
+          'funding:ui.channel.earmarked_through',
+        ],
+      },
+    );
+    expect(problems).toEqual([]);
+  });
+
+  it('a feature catalog pairs its plural forms', () => {
+    const problems = check({ record: { record: { too_few_one: 'One.' } } }, [], {
+      features: ['record'],
+      dynamicKeys: ['record:record.too_few_one'],
+    });
+    expect(problems).toEqual([
+      { kind: 'plural-pair', detail: 'record:record.too_few_one has no record.too_few_other' },
+    ]);
+  });
+
+  it('a method value with an identity word fails, and one naming another rule passes', () => {
+    const problems = check(
+      { method: { order: { noRank: 'No person is ranked.' }, ui: { lead: 'Foreign money.' } } },
+      [],
+      { features: ['method'], dynamicKeys: ['method:order.noRank', 'method:ui.lead'] },
+    );
+    expect(problems).toEqual([
+      { kind: 'wording', detail: 'method:ui.lead identity: "Foreign money"' },
+    ]);
   });
 });
 

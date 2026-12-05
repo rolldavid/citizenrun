@@ -925,7 +925,8 @@
           "general",
           "primary_runoff",
           "general_runoff",
-          "special"
+          "special",
+          "retention"
         ]
       },
       "ElectionView": {
@@ -1333,6 +1334,54 @@
               "null"
             ],
             "maxLength": 500
+          },
+          "asOf": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "secondSourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048,
+            "pattern": "^https:\\/\\/"
+          },
+          "conflict": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "sourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 2048,
+                  "pattern": "^https:\\/\\/"
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "value",
+                "sourceUrl",
+                "checkedAt"
+              ]
+            },
+            "maxItems": 5
           }
         },
         "required": [
@@ -1340,7 +1389,11 @@
           "quote",
           "confidence",
           "checkedAt",
-          "ruleCitation"
+          "ruleCitation",
+          "asOf",
+          "stale",
+          "secondSourceUrl",
+          "conflict"
         ]
       },
       "FieldReportCreated": {
@@ -4074,6 +4127,13 @@
             ],
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
+          "featuredHolderTermEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "openSeat": {
             "type": [
               "string",
@@ -4751,6 +4811,24 @@
                   ],
                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
+                "termEnd": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "fieldMeta": {
+                  "type": "object",
+                  "properties": {
+                    "since": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    },
+                    "termEnd": {
+                      "$ref": "#/components/schemas/FieldMeta"
+                    }
+                  }
+                },
                 "seatUpNext": {
                   "type": [
                     "boolean",
@@ -4793,6 +4871,8 @@
                 "person",
                 "seatLabel",
                 "since",
+                "termEnd",
+                "fieldMeta",
                 "seatUpNext",
                 "termLimited",
                 "notRunning",
@@ -4932,6 +5012,7 @@
           "issues",
           "featuredOfficeholder",
           "featuredHolderSince",
+          "featuredHolderTermEnd",
           "openSeat",
           "lastResult",
           "fieldMeta",
@@ -5475,6 +5556,13 @@
             ],
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
+          "featuredHolderTermEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "openSeat": {
             "type": [
               "string",
@@ -5506,6 +5594,12 @@
                 "$ref": "#/components/schemas/FieldMeta"
               },
               "filingDeadline": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "featuredHolderSince": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "featuredHolderTermEnd": {
                 "$ref": "#/components/schemas/FieldMeta"
               }
             }
@@ -5589,6 +5683,7 @@
           "issues",
           "featuredOfficeholder",
           "featuredHolderSince",
+          "featuredHolderTermEnd",
           "openSeat",
           "lastResult",
           "fieldMeta",
@@ -5944,6 +6039,13 @@
                   ],
                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
+                "termEnd": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
                 "current": {
                   "type": "boolean"
                 }
@@ -5953,6 +6055,7 @@
                 "seatLabel",
                 "since",
                 "until",
+                "termEnd",
                 "current"
               ]
             }
@@ -6512,6 +6615,44 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "retention": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "yesVotes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "noVotes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "yesPct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "retained": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "yesVotes",
+              "noVotes",
+              "yesPct",
+              "retained"
+            ]
           }
         },
         "required": [
@@ -6528,7 +6669,8 @@
           "candidates",
           "certified",
           "sourceUrl",
-          "checkedAt"
+          "checkedAt",
+          "retention"
         ]
       },
       "RunForOfficeBody": {

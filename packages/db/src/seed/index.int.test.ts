@@ -71,6 +71,20 @@ const CIVIC_TABLES = [
   'search_synonyms',
   'zip_centroids',
 ];
+// The tables only the money loader writes (step 090), empty while no sample money folder exists.
+const MONEY_TABLES = [
+  'donor_entities',
+  'donor_entity_names',
+  'entity_groups',
+  'entity_links',
+  'finance_filer_links',
+  'money_comparisons',
+  'money_filers',
+  'money_filings',
+  'money_person_cycles',
+  'money_receipts',
+  'money_scopes',
+];
 // Every bio a seed user may carry.
 const BIO_TEMPLATE = /^Seed account \d{2} for local testing\.$/;
 
@@ -145,6 +159,7 @@ describe('runSeed', () => {
       '020-sample-bundle',
       '030-locations',
       '040-declarations',
+      '090-money-records',
     ]);
     expect(SEED_STEPS.filter((step) => step.ownTransactions === true).map((s) => s.name)).toEqual([
       '020-sample-bundle',
@@ -282,16 +297,21 @@ describe('runSeed', () => {
       ownTransactions: true,
       run: () => Promise.resolve(),
     };
+    // Step 090 with its money load stubbed: it writes no money row of its own.
+    const loadsNoMoney: SeedStep = {
+      name: '090-money-records',
+      run: () => Promise.resolve(),
+    };
     await runSeed(db, {
       appEnv: 'local',
       allowStaging: false,
       now: NOW,
       ...(await seedOptions()),
-      steps: [sanity, users, loadsNothing],
+      steps: [sanity, users, loadsNothing, loadsNoMoney],
     });
     const counts = await rowCounts(db);
-    for (const name of CIVIC_TABLES) {
-      expect(counts[name], name).toBe(0);
+    for (const name of [...CIVIC_TABLES, ...MONEY_TABLES]) {
+      expect(counts[name] ?? 0, name).toBe(0);
     }
     const keep = new Set(KEEP_TABLES);
     const written = new Set([

@@ -1,11 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import type { BElection } from '@citizenrun/shared';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { zzTemplate } from '../__fixtures__/s04/zz-template-output.ts';
 import type { MedslRow } from '../sources/medsl.ts';
+import type { StateTemplate } from '../templates/schema.ts';
+import { ContestTally, buildContestResult, medslKind } from './s07-results-aggregate.ts';
 import {
   concurrentTopOffice,
+  contestKind,
   emptyDateOffices,
   noteDateOffice,
   parseDistrictCode,
   resolveOffice,
+  retentionOffices,
+  retentionRuleOf,
   senateClassForYear,
   titleKey,
 } from './s07-results-map.ts';
@@ -231,5 +238,132 @@ describe('the concurrent top office', () => {
     expect(concurrentTopOffice(seen)).toBe('governor');
     noteDateOffice(seen, { dataverse: 'PRESIDENT', office: 'US PRESIDENT' }, officeMap, levels);
     expect(concurrentTopOffice(seen)).toBe('president');
+  });
+});
+
+describe('retention contests', () => {
+  const JUDGE = 'zz-fixture-state-associate-trial-judge-fixture-east-counties';
+  const ELECTED_JUDGE = 'zz-fixture-state-trial-judge-fixture-east-counties';
+  const REFS = [
+    { slug: JUDGE, template_key: 'associate-judge-east' },
+    { slug: ELECTED_JUDGE, template_key: 'trial-judge-east' },
+  ];
+  const ELECTIONS: readonly Pick<BElection, 'office_key' | 'election_date' | 'kind'>[] = [
+    { office_key: JUDGE, election_date: '2026-11-03', kind: 'retention' },
+    { office_key: JUDGE, election_date: '2028-11-07', kind: 'retention' },
+    { office_key: ELECTED_JUDGE, election_date: '2028-11-07', kind: 'general' },
+  ];
+  const JUDGES = context({
+    statewideByType: new Map([
+      [
+        'trial-judge',
+        [
+          { slug: ELECTED_JUDGE, title: 'Trial Judge, Fixture East Counties' },
+          { slug: JUDGE, title: 'Associate Trial Judge, Fixture East Counties' },
+        ],
+      ],
+    ]),
+    officeMap: new Map([
+      ['ASSOCIATE TRIAL JUDGE, FIXTURE EAST COUNTIES', 'trial-judge'],
+      ['TRIAL JUDGE, FIXTURE EAST COUNTIES', 'trial-judge'],
+    ]),
+  });
+
+  let template: StateTemplate;
+  beforeAll(async () => {
+    template = await zzTemplate();
+  });
+
+  /** One precinct's row of the fixture STATE file for the judge's 2028 question. */
+  function judgeRow(candidate: string, votes: number, precinctKey: string): MedslRow {
+    return row({
+      year: 2028,
+      date: '2028-11-07',
+      dataverse: 'STATE',
+      office: 'ASSOCIATE TRIAL JUDGE, FIXTURE EAST COUNTIES',
+      candidate,
+      partySimplified: 'NONPARTISAN',
+      votes,
+      precinctKey,
+    });
+  }
+
+  it("a fixture STATE row set for the ZZ retention office maps to a retention result by the template's rule", () => {
+    const retention = retentionOffices({ elections: ELECTIONS, refs: REFS, template });
+    const rows = [
+      judgeRow('YES', 350, 'P1'),
+      judgeRow('NO', 250, 'P1'),
+      judgeRow('UNDERVOTES', 40, 'P1'),
+      judgeRow('YES', 250, 'P2'),
+      judgeRow('NO', 150, 'P2'),
+    ];
+    let tally: ContestTally | null = null;
+    for (const item of rows) {
+      const resolved = resolveOffice(item, JUDGES);
+      expect(resolved).toEqual({ slug: JUDGE });
+      if (!('slug' in resolved)) continue;
+      const kind = medslKind(item.stage, item.special);
+      expect(kind).toBe('general');
+      if (kind === null) continue;
+      tally ??= new ContestTally(
+        resolved.slug,
+        item.date,
+        contestKind(kind, resolved.slug, item.date, retention),
+        null,
+      );
+      tally.add({
+        candidate: item.candidate,
+        votes: item.votes,
+        writein: item.writein,
+        magnitude: item.magnitude,
+        party: null,
+      });
+    }
+    expect(tally?.kind).toBe('retention');
+    if (tally === null) return;
+    const result = buildContestResult(tally.input(), retentionRuleOf(JUDGE, retention), {
+      turnoutClass: 'presidential_general',
+      sourceUrl: 'https://doi.org/10.7910/DVN/NYTPDU',
+      checkedAt: '2028-11-30T12:00:00.000Z',
+      electionKeys: new Set([`${JUDGE}|2028-11-07|retention|`]),
+    });
+    expect(result).toMatchObject({
+      row: {
+        source_key: `${JUDGE}|2028-11-07|retention|`,
+        election_key: `${JUDGE}|2028-11-07|retention|`,
+        kind: 'retention',
+        turnout_class: 'presidential_general',
+        yes_votes: 600,
+        no_votes: 400,
+        total_votes: 1000,
+        retained: true,
+        winner_votes: null,
+        candidates: null,
+      },
+    });
+  });
+
+  it("the retention office carries the template's 60 percent at-least rule; the elected judge has none", () => {
+    const retention = retentionOffices({ elections: ELECTIONS, refs: REFS, template });
+    expect(retentionRuleOf(JUDGE, retention)).toEqual({
+      threshold_pct: 60,
+      comparison: 'at_least',
+    });
+    expect(retention.get(JUDGE)?.dates).toEqual(new Set(['2026-11-03', '2028-11-07']));
+    expect(retention.has(ELECTED_JUDGE)).toBe(false);
+    expect(retentionRuleOf(ELECTED_JUDGE, retention)).toBeNull();
+  });
+
+  it('without a template the office still holds its dates, with no rule', () => {
+    const retention = retentionOffices({ elections: ELECTIONS, refs: REFS, template: null });
+    expect(retention.get(JUDGE)?.rule).toBeNull();
+    expect(contestKind('general', JUDGE, '2028-11-07', retention)).toBe('retention');
+  });
+
+  it('only a date with a retention election makes a retention contest', () => {
+    const retention = retentionOffices({ elections: ELECTIONS, refs: REFS, template });
+    expect(contestKind('general', JUDGE, '2024-11-05', retention)).toBe('general');
+    expect(contestKind('general', ELECTED_JUDGE, '2028-11-07', retention)).toBe('general');
+    expect(contestKind('special', 'zz-governor', '2028-11-07', retention)).toBe('special');
   });
 });

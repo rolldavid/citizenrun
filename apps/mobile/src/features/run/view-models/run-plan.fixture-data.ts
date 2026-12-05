@@ -59,6 +59,10 @@ export function fixtureRunProof(
     confidence,
     checkedAt: FIXTURE_RUN_CHECKED_AT,
     ruleCitation: null,
+    asOf: FIXTURE_RUN_CHECKED_AT.slice(0, 10),
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
   };
 }
 

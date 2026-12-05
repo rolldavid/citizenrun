@@ -11,7 +11,17 @@ import type {
 const CHECKED_AT = '2026-11-09T12:00:00.000Z';
 
 function fixtureProof(sourceUrl: string, quote: string): FieldMeta {
-  return { sourceUrl, quote, confidence: 'medium', checkedAt: CHECKED_AT, ruleCitation: null };
+  return {
+    sourceUrl,
+    quote,
+    confidence: 'medium',
+    checkedAt: CHECKED_AT,
+    ruleCitation: null,
+    asOf: CHECKED_AT.slice(0, 10),
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
+  };
 }
 
 const TREASURER_ID = '01890000-0000-7000-8000-000000000301';
@@ -115,6 +125,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     issues: [{ issueId: 'property-taxes', relevance: 3 }],
     featuredOfficeholder: null,
     featuredHolderSince: null,
+    featuredHolderTermEnd: null,
     openSeat: null,
     lastResult: LAST_RESULTS[overrides.id ?? TREASURER_ID] ?? null,
     fieldMeta: {

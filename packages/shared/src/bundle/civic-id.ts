@@ -13,7 +13,17 @@ export type CivicTable =
   | 'officeholders'
   | 'candidacies'
   | 'unmatched_filings'
-  | 'forms';
+  | 'forms'
+  | 'donor_entities'
+  | 'entity_groups'
+  | 'entity_links'
+  | 'money_scopes'
+  | 'money_filers'
+  | 'finance_filer_links'
+  | 'money_receipts'
+  | 'money_person_cycles'
+  | 'money_comparisons'
+  | 'label_changes';
 
 /** The id of a civic row (L-civic-id). Same inputs, same id, in every environment; the key is used exactly as given. */
 export function civicId(table: CivicTable, key: string): string {

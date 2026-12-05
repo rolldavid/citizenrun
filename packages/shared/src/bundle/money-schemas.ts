@@ -1,0 +1,1076 @@
+import { z } from 'zod';
+import {
+  FieldMetaMapSchema,
+  IsoDateSchema,
+  IsoInstantSchema,
+  SafeUrlSchema,
+  SourceKeySchema,
+  text,
+} from './common.ts';
+import {
+  BLabelChangeSchema,
+  BOverrideResolutionSchema,
+  BRecordReportResolutionSchema,
+  CentsSchema,
+  CommitteeQuoteSchema,
+  CycleSchema,
+  EntityKeySchema,
+  FecCandidateIdSchema,
+  FecCommitteeIdSchema,
+  FileNumbersSchema,
+  GroupKeySchema,
+  HostPatternSchema,
+  MoneyScopeSchema,
+  NonNegCentsSchema,
+  OfficeKeySchema,
+  PersonKeySchema,
+  Sha256Schema,
+  WindowYearSchema,
+  hostMatchesPattern,
+} from './kinds-common.ts';
+
+// Each row schema refines, after its fields, every check constraint of its table that reads only
+// the row; the issue message is the constraint's name, so the writer fails before the loader does.
+
+type Ctx = z.RefinementCtx;
+function check(ctx: Ctx, ok: boolean, name: string): void {
+  if (!ok) {
+    ctx.addIssue({ code: 'custom', message: name });
+  }
+}
+const isEvenCycle = (n: number) => n % 2 === 0;
+const inList = <T extends string>(value: T | null, list: readonly T[]) =>
+  value !== null && list.includes(value);
+
+const SLUG = '[a-z0-9]+(-[a-z0-9]+)*';
+const ORG_KEY = new RegExp(`^org:${SLUG}$`);
+
+export const BEntityGroupSchema = z.strictObject({
+  source_key: GroupKeySchema,
+  name: text(300),
+  reviewed_on: IsoDateSchema,
+});
+
+const DONOR_FIELD_META_KEYS = [
+  'name_as_filed',
+  'fec_committee_type',
+  'fec_designation',
+  'fec_org_type',
+  'connected_org_name',
+] as const;
+
+export const BDonorEntitySchema = z
+  .strictObject({
+    source_key: EntityKeySchema,
+    entity_type: z.enum(['fec_committee', 'organisation', 'state_donor']),
+    scope: MoneyScopeSchema,
+    fec_committee_id: FecCommitteeIdSchema.nullable(),
+    name_as_filed: text(300),
+    display_name: text(300).nullable(),
+    display_name_on: IsoDateSchema.nullable(),
+    fec_committee_type: z
+      .enum(['C', 'D', 'E', 'H', 'I', 'N', 'O', 'P', 'Q', 'S', 'U', 'V', 'W', 'X', 'Y', 'Z'])
+      .nullable(),
+    fec_designation: z.enum(['A', 'B', 'D', 'J', 'P', 'U']).nullable(),
+    fec_org_type: z.enum(['C', 'L', 'M', 'T', 'V', 'W']).nullable(),
+    connected_org_name: text(300).nullable(),
+    connected_org_source: z.enum(['bulk_cm', 'form1', 'api']).nullable(),
+    connected_org_relationship: z
+      .enum([
+        'connected_organization',
+        'affiliated_committee',
+        'joint_fundraising_representative',
+        'leadership_pac_sponsor',
+      ])
+      .nullable(),
+    is_lobbyist_registrant: z.boolean().nullable(),
+    is_conduit: z.boolean().nullable(),
+    conduit_basis: z
+      .array(z.enum(['recipient_15e', 'conduit_24t_24i', 'bulk_earmark_text', 'line23_gap']))
+      .min(1)
+      .max(4)
+      .nullable(),
+    is_platform: z.boolean().nullable(),
+    platform_basis: z.enum(['recipient_count', 'own_words']).nullable(),
+    is_major: z.boolean().nullable(),
+    major_channel: z.enum(['direct', 'independent', 'earmarked']).nullable(),
+    major_cycle: CycleSchema.nullable(),
+    major_amount_cents: NonNegCentsSchema.nullable(),
+    group_key: GroupKeySchema.nullable(),
+    lda_registrant_ids: z
+      .array(z.string().regex(/^[0-9]{1,12}$/))
+      .max(20)
+      .nullable(),
+    lda_registrant_name: text(300).nullable(), // set with lda_registrant_ids
+    lda_issue_codes: z
+      .array(z.string().regex(/^[A-Z]{3}$/))
+      .max(80)
+      .nullable(), // LD-2 issue codes
+    reviewed_on: IsoDateSchema.nullable(),
+    field_meta: FieldMetaMapSchema,
+  })
+  .superRefine((e, ctx) => {
+    const federal = e.scope === 'federal';
+    check(
+      ctx,
+      (e.entity_type === 'fec_committee' &&
+        federal &&
+        e.fec_committee_id !== null &&
+        e.source_key === `fec:${e.fec_committee_id}`) ||
+        (e.entity_type === 'organisation' &&
+          federal &&
+          e.fec_committee_id === null &&
+          ORG_KEY.test(e.source_key)) ||
+        (e.entity_type === 'state_donor' &&
+          !federal &&
+          e.fec_committee_id === null &&
+          new RegExp(`^state:${e.scope}:${SLUG}$`).test(e.source_key)),
+      'donor_entities_key_form_check',
+    );
+    check(
+      ctx,
+      e.entity_type === 'fec_committee'
+        ? e.fec_committee_type !== null &&
+            e.fec_designation !== null &&
+            e.is_lobbyist_registrant === (e.fec_designation === 'B') &&
+            e.is_conduit !== null &&
+            e.is_platform !== null &&
+            e.is_major !== null
+        : e.fec_committee_type === null &&
+            e.fec_designation === null &&
+            e.fec_org_type === null &&
+            e.is_lobbyist_registrant === null &&
+            e.is_conduit === null &&
+            e.is_platform === null &&
+            e.is_major === null,
+      'donor_entities_fec_fields_check',
+    );
+    check(
+      ctx,
+      (e.connected_org_name === null) === (e.connected_org_source === null),
+      'donor_entities_connected_org_check',
+    );
+    check(
+      ctx,
+      (e.is_conduit === true) === (e.conduit_basis !== null),
+      'donor_entities_conduit_check',
+    );
+    check(
+      ctx,
+      (e.is_platform === true) === (e.platform_basis !== null),
+      'donor_entities_platform_check',
+    );
+    check(
+      ctx,
+      e.is_platform !== true || e.is_major === false,
+      'donor_entities_platform_not_conduit_lobby_check',
+    );
+    check(
+      ctx,
+      e.is_major === true
+        ? e.major_channel !== null && e.major_cycle !== null && e.major_amount_cents !== null
+        : e.major_channel === null && e.major_cycle === null && e.major_amount_cents === null,
+      'donor_entities_major_check',
+    );
+    check(
+      ctx,
+      e.is_major !== true ||
+        (!inList(e.fec_committee_type, ['H', 'S', 'P', 'X', 'Y', 'Z']) &&
+          !inList(e.fec_designation, ['P', 'A', 'D'])),
+      'donor_entities_major_kind_check',
+    );
+    check(
+      ctx,
+      (e.display_name === null) === (e.display_name_on === null),
+      'donor_entities_display_name_check',
+    );
+    check(
+      ctx,
+      (e.lda_registrant_ids === null &&
+        e.lda_registrant_name === null &&
+        e.lda_issue_codes === null) ||
+        (e.lda_registrant_ids !== null && e.lda_registrant_name !== null),
+      'donor_entities_lda_check',
+    );
+    for (const column of Object.keys(e.field_meta)) {
+      if (!(DONOR_FIELD_META_KEYS as readonly string[]).includes(column)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'field_meta names a column that carries no proof',
+          path: ['field_meta', column],
+        });
+      } else if (e[column as (typeof DONOR_FIELD_META_KEYS)[number]] === null) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'field_meta has an entry for a null column',
+          path: ['field_meta', column],
+        });
+      }
+    }
+  });
+
+export const BDonorEntityNameSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // <entity key>|<spelling>
+    entity_key: EntityKeySchema,
+    spelling: text(300),
+    source: z.enum(['fec_master', 'fec_form3l', 'state_filed']),
+  })
+  .refine(
+    (n) => n.source_key === `${n.entity_key}|${n.spelling}`,
+    'source_key must be <entity key>|<spelling>',
+  );
+
+export const BEntityLinkSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    link_type: z.enum([
+      'affiliated_transfer',
+      'connected_org',
+      'own_words',
+      'funded_by',
+      'transfer_to',
+    ]),
+    from_entity_key: EntityKeySchema,
+    to_entity_key: EntityKeySchema.nullable(),
+    to_committee_id: FecCommitteeIdSchema.nullable(),
+    to_name: text(300).nullable(),
+    cycle: CycleSchema.nullable(),
+    amount_cents: NonNegCentsSchema.nullable(),
+    share_bp: z.int().min(0).max(10000).nullable(),
+    quote: CommitteeQuoteSchema.nullable(),
+    quote_url: SafeUrlSchema.nullable(),
+    quote_read_on: IsoDateSchema.nullable(),
+    saved_copy_sha256: Sha256Schema.nullable(),
+    source_url: SafeUrlSchema,
+    reviewed_on: IsoDateSchema,
+  })
+  .superRefine((l, ctx) => {
+    check(
+      ctx,
+      (l.to_entity_key !== null && l.to_committee_id === null && l.to_name === null) ||
+        (l.link_type === 'transfer_to' &&
+          l.to_entity_key === null &&
+          l.to_committee_id !== null &&
+          l.to_name !== null),
+      'entity_links_to_check',
+    );
+    check(ctx, l.to_entity_key !== l.from_entity_key, 'entity_links_not_self_check');
+    const noQuote =
+      l.quote === null &&
+      l.quote_url === null &&
+      l.quote_read_on === null &&
+      l.saved_copy_sha256 === null;
+    let shape: boolean;
+    switch (l.link_type) {
+      case 'own_words':
+        shape =
+          l.quote !== null &&
+          l.quote_url !== null &&
+          l.quote_read_on !== null &&
+          l.saved_copy_sha256 !== null &&
+          l.amount_cents === null &&
+          l.share_bp === null;
+        break;
+      case 'funded_by':
+        shape = l.cycle !== null && l.amount_cents !== null && l.share_bp !== null && noQuote;
+        break;
+      case 'transfer_to':
+        shape = l.cycle !== null && l.amount_cents !== null && l.share_bp === null && noQuote;
+        break;
+      case 'affiliated_transfer':
+        shape = l.cycle !== null && l.share_bp === null && noQuote;
+        break;
+      case 'connected_org':
+        shape = l.cycle === null && l.amount_cents === null && l.share_bp === null && noQuote;
+        break;
+    }
+    check(ctx, shape, 'entity_links_shape_check');
+    check(ctx, l.amount_cents === null || l.amount_cents > 0, 'entity_links_amount_cents_check');
+  });
+
+export const RuleMSchema = z.strictObject({
+  direct_cents: NonNegCentsSchema,
+  independent_cents: NonNegCentsSchema,
+  earmarked_cents: NonNegCentsSchema,
+  window: z.literal('current_or_previous_cycle'),
+  kept_for: z.literal('cycle_and_next'),
+  excluded: z.array(z.enum(['party', 'candidate', 'leadership_pac', 'platform'])).max(4),
+});
+
+export const BMoneyScopeSchema = z
+  .strictObject({
+    source_key: MoneyScopeSchema,
+    scope: MoneyScopeSchema,
+    topic_lines_live: z.boolean(),
+    topics_matched_on: IsoDateSchema.nullable(),
+    cycles: z.array(WindowYearSchema).min(1).max(10),
+    current_cycle: WindowYearSchema,
+    through: IsoDateSchema.nullable(),
+    periods: z
+      .array(
+        z.strictObject({
+          cycle: WindowYearSchema,
+          summary_through: IsoDateSchema.nullable(),
+          spending_through: IsoDateSchema.nullable(),
+        }),
+      )
+      .min(1)
+      .max(10), // one per entry of cycles, in cycles order
+    window_rule: z.enum([
+      'fec_period',
+      'latest_campaign',
+      'two_year_dated',
+      'election_cycle_by_chamber',
+    ]),
+    rule_m: RuleMSchema.nullable(),
+    official_hosts: z.array(HostPatternSchema).min(1).max(20).nullable(), // state scopes only
+    totals_as_filed: z.boolean(), // D-415 row 5; false for federal
+    state_site_url: SafeUrlSchema.nullable(), // D-415 row 5; null for federal, set for every state scope
+    checked_at: IsoInstantSchema,
+  })
+  .refine(
+    (s) =>
+      s.periods.length === s.cycles.length && s.periods.every((p, i) => p.cycle === s.cycles[i]),
+    'periods must list every cycle, in cycles order',
+  )
+  .refine((s) => {
+    const url = s.state_site_url;
+    return (
+      url === null ||
+      (s.official_hosts ?? []).some((h) => hostMatchesPattern(h, new URL(url).hostname))
+    );
+  }, 'state_site_url must be on one of official_hosts')
+  .superRefine((s, ctx) => {
+    const federal = s.scope === 'federal';
+    check(ctx, s.source_key === s.scope, 'money_scopes_key_check');
+    check(
+      ctx,
+      federal
+        ? s.window_rule === 'fec_period' && s.rule_m !== null && s.topics_matched_on === null
+        : s.window_rule !== 'fec_period' && s.rule_m === null,
+      'money_scopes_federal_check',
+    );
+    check(
+      ctx,
+      federal
+        ? s.official_hosts === null && !s.totals_as_filed && s.state_site_url === null
+        : s.official_hosts !== null && s.official_hosts.length >= 1 && s.state_site_url !== null,
+      'money_scopes_state_fields_check',
+    );
+    check(
+      ctx,
+      federal || !s.topic_lines_live || s.topics_matched_on !== null,
+      'money_scopes_state_topics_check',
+    );
+    check(ctx, s.cycles.includes(s.current_cycle), 'money_scopes_cycles_check');
+    check(ctx, !federal || s.cycles.every(isEvenCycle), 'a federal cycle is even');
+  });
+
+export const RawFilingSchema = z
+  .strictObject({
+    file_number: z.int().min(1),
+    form: z.enum(['F3X', 'F3XN', 'F3XA', 'F3XT']),
+    coverage_from: IsoDateSchema,
+    coverage_through: IsoDateSchema,
+    amends: z.int().min(1).nullable(),
+    line23_cents: NonNegCentsSchema,
+    rows_cents: NonNegCentsSchema,
+    rows: z.int().min(0),
+    own_cents: NonNegCentsSchema,
+    earmark_cents: NonNegCentsSchema,
+  })
+  .refine(
+    (f) => f.own_cents + f.earmark_cents === f.rows_cents,
+    'own plus earmark must equal rows',
+  );
+
+export const BMoneyFilerSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // <entity key>|<cycle>
+    entity_key: EntityKeySchema,
+    cycle: CycleSchema,
+    line23_summary_cents: NonNegCentsSchema.nullable(),
+    line23_summary_through: IsoDateSchema.nullable(),
+    line23_itemised_cents: NonNegCentsSchema.nullable(),
+    itemised_from: z.enum(['bulk', 'raw']).nullable(),
+    itemised_through: IsoDateSchema.nullable(),
+    line23_status: z.enum([
+      'reconciled',
+      'complete',
+      'lagging',
+      'over_itemised',
+      'no_report',
+      'not_yet_due',
+      'unreconciled',
+    ]),
+    ie_summary_cents: NonNegCentsSchema.nullable(),
+    ie_summary_through: IsoDateSchema.nullable(),
+    ie_itemised_cents: NonNegCentsSchema.nullable(),
+    ie_periodic_through: IsoDateSchema.nullable(),
+    ie_notice_cents: NonNegCentsSchema.nullable(),
+    ie_candidate_count: z.int().min(0).nullable(),
+    spend_status: z
+      .enum([
+        'reconciled',
+        'complete',
+        'over_itemised',
+        'no_report',
+        'not_yet_due',
+        'unreconciled',
+        'held',
+        'partial',
+      ])
+      .nullable(),
+    refunds_reported_cents: NonNegCentsSchema.nullable(),
+    receipts_cents: NonNegCentsSchema.nullable(),
+    receipts_individuals_cents: NonNegCentsSchema.nullable(),
+    receipts_orgs_cents: NonNegCentsSchema.nullable(),
+    receipts_individual_contributors: z.int().min(5).nullable(),
+    tolerance_bp: z.int().min(1).max(1000).nullable(),
+    raw_filings: z.array(RawFilingSchema).max(200).nullable(),
+    file_numbers: z.array(z.int().min(1)).max(2000),
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((f, ctx) => {
+    check(
+      ctx,
+      (['reconciled', 'unreconciled'].includes(f.line23_status) &&
+        f.itemised_from === 'raw' &&
+        f.raw_filings !== null) ||
+        (['complete', 'lagging', 'over_itemised'].includes(f.line23_status) &&
+          f.itemised_from === 'bulk') ||
+        ['no_report', 'not_yet_due'].includes(f.line23_status),
+      'money_filers_status_source_check',
+    );
+    check(
+      ctx,
+      (f.receipts_individuals_cents === null || f.receipts_individual_contributors !== null) &&
+        (f.receipts_individual_contributors === null || f.receipts_individual_contributors >= 5),
+      'money_filers_receipts_mix_check',
+    );
+    check(
+      ctx,
+      f.ie_notice_cents === null || f.ie_periodic_through !== null,
+      'money_filers_notice_check',
+    );
+    const raw = f.raw_filings ?? [];
+    check(
+      ctx,
+      raw.every((r, i) => i === 0 || (raw[i - 1]?.coverage_from ?? '') <= r.coverage_from),
+      'raw_filings must be in coverage_from order',
+    );
+  });
+
+export const BMoneyFilingSchema = z
+  .strictObject({
+    source_key: z.string().regex(/^[1-9][0-9]{0,7}$/), // the file number as a decimal string
+    file_number: z.int().min(1).max(99_999_999),
+    filer_committee_id: FecCommitteeIdSchema,
+    form: z.string().regex(/^F\d[0-9A-Z]{0,4}$/),
+    report_code: z
+      .string()
+      .regex(/^[0-9A-Z]{1,4}$/)
+      .nullable(),
+    report_name: text(80).nullable(),
+    coverage_from: IsoDateSchema.nullable(),
+    coverage_through: IsoDateSchema.nullable(),
+    amends: z.int().min(1).max(99_999_999).nullable(),
+    checked_at: IsoInstantSchema,
+  })
+  .refine((f) => f.source_key === String(f.file_number), 'source_key must be the file number')
+  .superRefine((f, ctx) => {
+    check(
+      ctx,
+      (f.report_code === null) === (f.report_name === null),
+      'money_filings_report_name_check',
+    );
+    check(
+      ctx,
+      f.coverage_from === null ||
+        f.coverage_through === null ||
+        f.coverage_from <= f.coverage_through,
+      'money_filings_coverage_check',
+    );
+    check(
+      ctx,
+      f.amends === null || (f.amends > 0 && f.amends !== f.file_number),
+      'money_filings_amends_check',
+    );
+  });
+
+const REVIEWED_METHODS = [
+  'candidate_master_match',
+  'linked_committee_match',
+  'state_rule',
+  'admin',
+];
+
+export const BFinanceFilerLinkSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // <person key>|<filer id>|<cycle>
+    person_key: PersonKeySchema,
+    scope: MoneyScopeSchema,
+    cycle: WindowYearSchema,
+    filer_kind: z.enum(['fec_candidate', 'fec_committee', 'state_filer']),
+    fec_candidate_id: FecCandidateIdSchema.nullable(),
+    fec_committee_id: FecCommitteeIdSchema.nullable(),
+    state_filer_id: z
+      .string()
+      .regex(/^[A-Za-z0-9._:-]{1,64}$/)
+      .nullable(),
+    committee_name: text(300).nullable(),
+    fec_committee_type: z
+      .enum(['C', 'D', 'E', 'H', 'I', 'N', 'O', 'P', 'Q', 'S', 'U', 'V', 'W'])
+      .nullable(), // never X, Y, Z
+    fec_designation: z.enum(['P', 'A', 'D', 'J']).nullable(), // never U
+    link_kind: z.enum(['campaign', 'leadership_pac', 'jfc']).nullable(),
+    campaign_group: z
+      .string()
+      .regex(/^(house|senate_\d{4}|senate_later)$/)
+      .nullable(),
+    method: z.enum([
+      'congress_legislators',
+      'candidate_master_match',
+      'linked_committee_match',
+      'state_rule',
+      'name_match',
+      'admin',
+    ]), // name_match: Louisiana only
+    reviewed_on: IsoDateSchema.nullable(),
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((l, ctx) => {
+    const federal = l.scope === 'federal';
+    check(ctx, !federal || isEvenCycle(l.cycle), 'finance_filer_links_cycle_check');
+    let shape: boolean;
+    switch (l.filer_kind) {
+      case 'fec_candidate':
+        shape =
+          federal &&
+          l.fec_candidate_id !== null &&
+          l.fec_committee_id === null &&
+          l.state_filer_id === null &&
+          l.committee_name === null &&
+          l.fec_committee_type === null &&
+          l.fec_designation === null &&
+          l.link_kind === null &&
+          l.campaign_group === null;
+        break;
+      case 'fec_committee':
+        shape =
+          federal &&
+          l.fec_candidate_id !== null &&
+          l.fec_committee_id !== null &&
+          l.state_filer_id === null &&
+          l.committee_name !== null &&
+          l.fec_committee_type !== null &&
+          l.fec_designation !== null &&
+          l.link_kind !== null;
+        break;
+      case 'state_filer':
+        shape =
+          !federal &&
+          l.fec_candidate_id === null &&
+          l.fec_committee_id === null &&
+          l.state_filer_id !== null &&
+          l.committee_name !== null &&
+          l.fec_committee_type === null &&
+          l.fec_designation === null &&
+          l.link_kind === 'campaign' &&
+          l.campaign_group === null;
+        break;
+    }
+    check(ctx, shape, 'finance_filer_links_shape_check');
+    check(
+      ctx,
+      l.link_kind === null ||
+        (l.link_kind === 'campaign' &&
+          (inList(l.fec_designation, ['P', 'A']) || l.filer_kind === 'state_filer')) ||
+        (l.link_kind === 'leadership_pac' && l.fec_designation === 'D') ||
+        (l.link_kind === 'jfc' && l.fec_designation === 'J'),
+      'finance_filer_links_link_kind_check',
+    );
+    check(
+      ctx,
+      l.campaign_group === null || (l.link_kind === 'campaign' && l.filer_kind === 'fec_committee'),
+      'finance_filer_links_campaign_group_check',
+    );
+    check(
+      ctx,
+      l.method !== 'name_match' || (l.filer_kind === 'state_filer' && l.scope === 'LA'),
+      'finance_filer_links_name_match_check',
+    );
+    check(
+      ctx,
+      !REVIEWED_METHODS.includes(l.method) || l.reviewed_on !== null,
+      'finance_filer_links_reviewed_check',
+    );
+  });
+
+const Channel = z.enum([
+  'direct',
+  'earmarked_through',
+  'ie_support',
+  'ie_oppose',
+  'comm_cost_support',
+  'comm_cost_oppose',
+  'ec',
+  'via_jfc',
+  'jfc_transfer',
+  'bundled_3l',
+  'state_direct',
+  'state_ie',
+]);
+type ChannelValue = z.infer<typeof Channel>;
+const CONTRIBUTION_CHANNELS: readonly ChannelValue[] = [
+  'direct',
+  'earmarked_through',
+  'via_jfc',
+  'jfc_transfer',
+  'bundled_3l',
+];
+const SPENDING_CHANNELS: readonly ChannelValue[] = [
+  'ie_support',
+  'ie_oppose',
+  'comm_cost_support',
+  'comm_cost_oppose',
+  'ec',
+];
+const MAX_SINGLE_CENTS = 5_000_000_000; // money_receipts_max_single_check
+
+export const BMoneyReceiptSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    scope: MoneyScopeSchema,
+    cycle: WindowYearSchema,
+    channel: Channel,
+    election: z.enum(['primary', 'general', 'runoff', 'special', 'convention', 'other']).nullable(),
+    election_year: z.int().min(1976).max(2100).nullable(), // spending channels and state_ie only
+    position: z.enum(['support', 'oppose']).nullable(),
+    entity_key: EntityKeySchema,
+    committee_id: FecCommitteeIdSchema.nullable(),
+    recipient_committee_id: FecCommitteeIdSchema.nullable(),
+    candidate_id: FecCandidateIdSchema.nullable(),
+    state_filer_id: z
+      .string()
+      .regex(/^[A-Za-z0-9._:-]{1,64}$/)
+      .nullable(),
+    recipient_kind: z.enum(['campaign', 'leadership_pac', 'jfc']).nullable(),
+    via_committee_id: FecCommitteeIdSchema.nullable(),
+    via_committee_name: text(300).nullable(),
+    jfc_own_cents: NonNegCentsSchema.nullable(),
+    amount_net_cents: CentsSchema.nullable(),
+    gross_cents: NonNegCentsSchema.nullable(),
+    voids_cents: NonNegCentsSchema.nullable(),
+    refunds_cents: NonNegCentsSchema.nullable(),
+    refund_source: z.enum(['giver_line16', 'recipient_22z']).nullable(),
+    voids_unloaded_cents: NonNegCentsSchema.nullable(),
+    count: z.int().min(0).nullable(),
+    count_kind: z.enum(['contributions', 'none']),
+    small_group: z.boolean(),
+    built_from: z.enum([
+      'raw_filing',
+      'bulk_pas2',
+      'bulk_oth',
+      'ie_file',
+      'comm_cost_file',
+      'ec_file',
+      'raw_form3l',
+      'state_file',
+    ]),
+    earmark_text: z.boolean(),
+    notice_cents: NonNegCentsSchema.nullable(),
+    notices_from: IsoDateSchema.nullable(),
+    max_single_cents: NonNegCentsSchema.nullable(),
+    matched_by_name: z.boolean(), // D-415 row 5: true on Louisiana rows only
+    through: IsoDateSchema,
+    source_files: FileNumbersSchema.nullable(),
+    source_url: SafeUrlSchema,
+    filer_status: z.enum([
+      'reconciled',
+      'complete',
+      'lagging',
+      'over_itemised',
+      'no_report',
+      'not_yet_due',
+      'partial',
+    ]),
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((r, ctx) => {
+    const federal = r.scope === 'federal';
+    check(ctx, !federal || isEvenCycle(r.cycle), 'money_receipts_cycle_check');
+    let shape: boolean;
+    if (CONTRIBUTION_CHANNELS.includes(r.channel)) {
+      shape =
+        federal &&
+        r.committee_id !== null &&
+        r.recipient_committee_id !== null &&
+        r.recipient_kind !== null &&
+        r.candidate_id === null &&
+        r.state_filer_id === null &&
+        r.election === null &&
+        r.position === null;
+    } else if (SPENDING_CHANNELS.includes(r.channel)) {
+      shape =
+        federal &&
+        r.committee_id !== null &&
+        r.candidate_id !== null &&
+        r.recipient_committee_id === null &&
+        r.recipient_kind === null &&
+        r.state_filer_id === null &&
+        r.election !== null &&
+        r.position === null;
+    } else if (r.channel === 'state_direct') {
+      shape =
+        !federal &&
+        r.committee_id === null &&
+        r.state_filer_id !== null &&
+        r.recipient_kind === 'campaign' &&
+        r.recipient_committee_id === null &&
+        r.candidate_id === null &&
+        r.election === null &&
+        r.position === null;
+    } else {
+      shape =
+        !federal &&
+        r.committee_id === null &&
+        r.state_filer_id !== null &&
+        r.recipient_kind === null &&
+        r.recipient_committee_id === null &&
+        r.candidate_id === null &&
+        r.position !== null;
+    }
+    check(ctx, shape, 'money_receipts_channel_shape_check');
+    check(
+      ctx,
+      r.channel !== 'jfc_transfer' || r.recipient_kind === 'campaign',
+      'money_receipts_jfc_transfer_check',
+    );
+    check(
+      ctx,
+      r.channel === 'via_jfc'
+        ? r.via_committee_id !== null &&
+            r.via_committee_name !== null &&
+            r.jfc_own_cents !== null &&
+            r.jfc_own_cents > 0
+        : r.via_committee_id === null && r.via_committee_name === null && r.jfc_own_cents === null,
+      'money_receipts_via_check',
+    );
+    check(
+      ctx,
+      (r.count !== null) === (r.count_kind === 'contributions') &&
+        (r.count === null || r.count >= 0),
+      'money_receipts_count_check',
+    );
+    check(
+      ctx,
+      r.small_group
+        ? r.channel === 'earmarked_through' &&
+            r.amount_net_cents === null &&
+            r.gross_cents === null &&
+            r.voids_cents === null &&
+            r.refunds_cents === null &&
+            r.refund_source === null &&
+            r.voids_unloaded_cents === null &&
+            r.count === null &&
+            r.count_kind === 'none' &&
+            r.source_files === null
+        : r.amount_net_cents !== null &&
+            r.gross_cents !== null &&
+            r.voids_cents !== null &&
+            r.refunds_cents !== null &&
+            r.source_files !== null &&
+            r.source_files.length > 0,
+      'money_receipts_small_group_check',
+    );
+    check(
+      ctx,
+      r.channel !== 'earmarked_through' || r.count === null || r.count >= 5,
+      'money_receipts_individuals_count_check',
+    );
+    check(
+      ctx,
+      r.small_group ||
+        r.amount_net_cents === null ||
+        r.gross_cents === null ||
+        r.voids_cents === null ||
+        r.refunds_cents === null ||
+        r.amount_net_cents === r.gross_cents - r.voids_cents - r.refunds_cents,
+      'money_receipts_net_check',
+    );
+    check(
+      ctx,
+      r.refund_source !== null
+        ? r.refunds_cents !== null && r.refunds_cents > 0
+        : (r.refunds_cents ?? 0) === 0,
+      'money_receipts_refund_source_check',
+    );
+    const b = r.built_from;
+    const t = r.earmark_text;
+    let sourceRules: boolean;
+    switch (r.channel) {
+      case 'earmarked_through':
+        sourceRules = b === 'raw_filing' && t;
+        break;
+      case 'direct':
+      case 'via_jfc':
+        sourceRules = ['raw_filing', 'bulk_pas2', 'bulk_oth'].includes(b) && !t;
+        break;
+      case 'jfc_transfer':
+        sourceRules = b === 'bulk_oth' && !t;
+        break;
+      case 'ie_support':
+      case 'ie_oppose':
+        sourceRules = ['bulk_pas2', 'ie_file', 'raw_filing'].includes(b) && !t;
+        break;
+      case 'comm_cost_support':
+      case 'comm_cost_oppose':
+        sourceRules = ['comm_cost_file', 'bulk_pas2'].includes(b) && !t;
+        break;
+      case 'ec':
+        sourceRules = b === 'ec_file' && !t;
+        break;
+      case 'bundled_3l':
+        sourceRules = b === 'raw_form3l' && !t;
+        break;
+      case 'state_direct':
+      case 'state_ie':
+        sourceRules = b === 'state_file' && !t;
+        break;
+    }
+    check(ctx, sourceRules, 'money_receipts_source_rules_check');
+    check(
+      ctx,
+      (r.notice_cents === null) === (r.notices_from === null) &&
+        (r.notice_cents === null || r.channel === 'ie_support' || r.channel === 'ie_oppose'),
+      'money_receipts_notice_check',
+    );
+    check(
+      ctx,
+      r.max_single_cents === null || r.max_single_cents <= MAX_SINGLE_CENTS,
+      'money_receipts_max_single_check',
+    );
+    check(
+      ctx,
+      (SPENDING_CHANNELS.includes(r.channel) || r.channel === 'state_ie') ===
+        (r.election_year !== null),
+      'money_receipts_election_year_check',
+    );
+    check(
+      ctx,
+      !r.matched_by_name ||
+        (r.scope === 'LA' && (r.channel === 'state_direct' || r.channel === 'state_ie')),
+      'money_receipts_matched_by_name_check',
+    );
+  });
+
+export const LinkedCommitteeSchema = z.union([
+  z.strictObject({
+    committee_id: FecCommitteeIdSchema,
+    designation: z.enum(['P', 'A', 'D', 'J']),
+    link_kind: z.enum(['campaign', 'leadership_pac', 'jfc']),
+  }),
+  z.strictObject({
+    filer_id: z.string().regex(/^[A-Za-z0-9._:-]{1,64}$/),
+    link_kind: z.literal('campaign'),
+  }),
+]);
+const FEC_KINDS = [
+  'party',
+  'pac_corporation',
+  'pac_labor',
+  'pac_membership',
+  'pac_trade',
+  'pac_cooperative',
+  'pac_corporation_without_stock',
+  'pac_other',
+  'leadership_pac',
+  'candidate_committee',
+  'other_committee',
+] as const;
+export const TypeBreakdownSchema = z
+  .array(z.strictObject({ fec_kind: z.enum(FEC_KINDS), cents: NonNegCentsSchema }))
+  .max(11);
+export const PlatformTotalsSchema = z
+  .array(
+    z.strictObject({
+      entity_key: EntityKeySchema, // fec:<committee id> of a payment platform (money_gate_09)
+      amount_cents: z.int().min(1).max(Number.MAX_SAFE_INTEGER),
+      contribution_count: z.int().min(5), // stored only from five (money_gate_07)
+    }),
+  )
+  .max(20)
+  .refine(
+    (a) => a.every((e, i) => i === 0 || (a[i - 1]?.entity_key ?? '') < e.entity_key),
+    'one entry per platform, in FEC committee id order',
+  );
+
+export const BMoneyPersonCycleSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // <person key>|<scope>|<cycle>
+    person_key: PersonKeySchema,
+    scope: MoneyScopeSchema,
+    cycle: WindowYearSchema,
+    office_key: OfficeKeySchema.nullable(),
+    election_key: SourceKeySchema.nullable(), // <office slug>|<YYYY-MM-DD>|<kind>|<party key or empty>
+    role: z.enum(['officeholder', 'candidate', 'both']),
+    seat_class: z.int().min(1).max(3).nullable(),
+    seat_up_in_cycle: z.boolean().nullable(),
+    next_election_year: z.int().min(2000).max(2100).nullable(),
+    window_first_cycle: WindowYearSchema,
+    window_from: IsoDateSchema.nullable(),
+    window_to: IsoDateSchema.nullable(),
+    linked_committees: z.array(LinkedCommitteeSchema).max(50),
+    candidate_ids: z.array(FecCandidateIdSchema).max(10),
+    candidate_ids_checked: z.boolean(),
+    campaign_report_filed: z.boolean(),
+    elections_in_cycle: z.int().min(1).max(4).nullable(), // the campaign's elections in the period; null when not known
+    total_receipts_cents: NonNegCentsSchema.nullable(),
+    committee_money_cents: CentsSchema.nullable(),
+    type_breakdown: TypeBreakdownSchema.nullable(),
+    lobbyist_pac_cents: NonNegCentsSchema.nullable(),
+    individual_itemised_cents: NonNegCentsSchema.nullable(),
+    individual_unitemised_cents: NonNegCentsSchema.nullable(),
+    form3l_lobbyist_count: z.int().min(5).nullable(),
+    form3l_lobbyist_cents: NonNegCentsSchema.nullable(),
+    platform_totals: PlatformTotalsSchema, // [] for a state scope
+    coverage: z.enum([
+      'covered',
+      'no_committee_link',
+      'no_registration',
+      'race_pending',
+      'window_gap',
+      'not_covered',
+      'no_data_source',
+    ]),
+    through: IsoDateSchema.nullable(),
+    checked_at: IsoInstantSchema,
+  })
+  .refine(
+    (p) => p.scope === 'federal' || p.platform_totals.length === 0,
+    'a state scope has no platform totals',
+  )
+  .superRefine((p, ctx) => {
+    const federal = p.scope === 'federal';
+    check(
+      ctx,
+      (!federal || isEvenCycle(p.cycle)) && p.window_first_cycle <= p.cycle,
+      'money_person_cycles_cycle_check',
+    );
+    check(
+      ctx,
+      (p.seat_class === null && p.seat_up_in_cycle === null) ||
+        (p.seat_class !== null && p.seat_up_in_cycle !== null && p.next_election_year !== null),
+      'money_person_cycles_seat_check',
+    );
+    check(
+      ctx,
+      federal
+        ? p.window_from === null && p.window_to === null
+        : p.window_from !== null && p.window_to !== null && p.window_from <= p.window_to,
+      'money_person_cycles_window_check',
+    );
+    check(
+      ctx,
+      (p.form3l_lobbyist_count === null && p.form3l_lobbyist_cents === null) ||
+        (p.form3l_lobbyist_count !== null &&
+          p.form3l_lobbyist_count >= 5 &&
+          p.form3l_lobbyist_cents !== null),
+      'money_person_cycles_form3l_check',
+    );
+    check(ctx, federal || p.candidate_ids.length === 0, 'money_person_cycles_candidate_ids_check');
+    check(
+      ctx,
+      p.linked_committees.every((c) => 'committee_id' in c === federal),
+      'linked_committees must be the committee form for federal and the filer form otherwise',
+    );
+    const order = (p.type_breakdown ?? []).map((e) => FEC_KINDS.indexOf(e.fec_kind));
+    check(
+      ctx,
+      order.every((n, i) => i === 0 || (order[i - 1] ?? -1) < n),
+      'type_breakdown must follow the fec_kind order, each kind once',
+    );
+  });
+
+export const BMoneyComparisonSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // <entity key>|<cycle>|<channel>|<campaign group>
+    entity_key: EntityKeySchema,
+    cycle: CycleSchema,
+    channel: Channel.exclude(['state_direct', 'state_ie']),
+    campaign_group: z.string().regex(/^(house|senate_\d{4}|senate_later|all)$/),
+    campaigns_count: z.int().min(0).nullable(),
+    median_cents: NonNegCentsSchema.nullable(),
+    officeholders_house: z.int().min(0).nullable(),
+    officeholders_senate: z.int().min(0).nullable(),
+    spender_total_cents: NonNegCentsSchema.nullable(),
+    spender_candidate_count: z.int().min(0).nullable(),
+    spender_through: IsoDateSchema.nullable(),
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((c, ctx) => {
+    check(
+      ctx,
+      c.campaign_group === 'all'
+        ? c.campaigns_count === null &&
+            c.median_cents === null &&
+            c.officeholders_house !== null &&
+            c.officeholders_senate !== null
+        : c.campaigns_count !== null &&
+            c.officeholders_house === null &&
+            c.officeholders_senate === null &&
+            c.spender_total_cents === null &&
+            c.spender_candidate_count === null &&
+            c.spender_through === null,
+      'money_comparisons_shape_check',
+    );
+    check(
+      ctx,
+      c.median_cents === null || (c.campaigns_count !== null && c.campaigns_count >= 10),
+      'money_comparisons_median_check',
+    );
+    check(
+      ctx,
+      (c.spender_total_cents === null) === (c.spender_candidate_count === null) &&
+        (c.spender_total_cents === null || c.channel === 'ie_support' || c.channel === 'ie_oppose'),
+      'money_comparisons_spender_check',
+    );
+  });
+
+/** The files of a revision 6 money bundle, in load order (B-kind-manifest). */
+export const MONEY_FILES_R6 = [
+  'entity_groups',
+  'donor_entities',
+  'donor_entity_names',
+  'entity_links',
+  'money_scopes',
+  'money_filers',
+  'money_filings',
+  'finance_filer_links',
+  'money_receipts',
+  'money_person_cycles',
+  'money_comparisons',
+  'label_changes',
+  'override_resolutions',
+  'record_report_resolutions',
+] as const;
+export type MoneyFileName = (typeof MONEY_FILES_R6)[number];
+/** The strict row schema of each money file. */
+export const MONEY_ROW_SCHEMAS: { readonly [F in MoneyFileName]: z.ZodType } = {
+  entity_groups: BEntityGroupSchema,
+  donor_entities: BDonorEntitySchema,
+  donor_entity_names: BDonorEntityNameSchema,
+  entity_links: BEntityLinkSchema,
+  money_scopes: BMoneyScopeSchema,
+  money_filers: BMoneyFilerSchema,
+  money_filings: BMoneyFilingSchema,
+  finance_filer_links: BFinanceFilerLinkSchema,
+  money_receipts: BMoneyReceiptSchema,
+  money_person_cycles: BMoneyPersonCycleSchema,
+  money_comparisons: BMoneyComparisonSchema,
+  label_changes: BLabelChangeSchema,
+  override_resolutions: BOverrideResolutionSchema,
+  record_report_resolutions: BRecordReportResolutionSchema,
+};

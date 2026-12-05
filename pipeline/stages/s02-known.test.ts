@@ -11,15 +11,25 @@ import { readDelimited } from '../lib/csv.ts';
 import type { Position } from '../lib/wkb.ts';
 import { parseOpenStatesCsv } from '../sources/openstates.ts';
 import type { Legislator } from '../sources/congress.ts';
+import { LEGISLATORS_YAML_URL } from '../sources/congress-terms.ts';
+import type { CongressMember, CongressTerm } from '../sources/congress-terms.ts';
+import type { LegislatorRoles } from '../sources/openstates-legislature.ts';
+import { ConflictRowSchema } from '../lib/conflicts.ts';
 import { ZZ_RULES } from '../templates/__fixtures__/zz-rules.ts';
 import type { ChamberEntry, StateTemplate } from '../templates/schema.ts';
 import { expandState } from './expand/expand-state.ts';
 import { unitsFor } from './expand/units.ts';
 import { registrySlugAssigner } from './s04-expand.ts';
-import { CONGRESS_PAY, CONGRESS_PAY_AS_OF } from './federal.ts';
-import { buildKnownBodies, floterialGeometry, withGeometryHashes } from './s02-known.ts';
-import type { KnownOutput } from './s02-known.ts';
 import {
+  CONGRESS_PAY,
+  CONGRESS_PAY_AS_OF,
+  CONGRESS_TERM_START,
+  HOUSE_ELIGIBILITY,
+} from './federal.ts';
+import { buildKnownBodies, floterialGeometry, withGeometryHashes } from './s02-known.ts';
+import type { HolderFile, KnownOutput } from './s02-known.ts';
+import {
+  FIXTURE_NOW,
   GROUNDED,
   UNGROUNDED,
   coloradoDistricts,
@@ -955,5 +965,272 @@ describe('federal elections and Congress pay', () => {
     );
     expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03', '2028-11-07']);
     expect(out.offices.filter((o) => o.office_type_id === 'us-senate')).toEqual([]);
+  });
+});
+
+describe('holder since and term end', () => {
+  const CHECKED = FIXTURE_NOW.toISOString();
+  const OPENSTATES_ZZ = 'https://github.com/openstates/people/tree/main/data/zz/legislature';
+
+  function representative(bioguide: string, n: number): Legislator {
+    return { ...senator(bioguide, 1), type: 'rep', district: n, senateClass: null };
+  }
+
+  function houseTerm(start: string, end: string, n = 1): CongressTerm {
+    return { type: 'rep', start, end, state: 'ZZ', district: n, senateClass: null };
+  }
+
+  function congressTerms(
+    members: readonly CongressMember[],
+  ): HolderFile<ReadonlyMap<string, CongressMember>> {
+    return { rows: new Map(members.map((m) => [m.bioguide, m])), checkedAt: CHECKED };
+  }
+
+  function legislature(
+    people: readonly LegislatorRoles[],
+  ): HolderFile<ReadonlyMap<string, LegislatorRoles>> {
+    return { rows: new Map(people.map((p) => [p.id, p])), checkedAt: CHECKED };
+  }
+
+  function roles(id: string, ...list: LegislatorRoles['roles']): LegislatorRoles {
+    return { id: `ocd-person/${id}`, state: 'ZZ', roles: list };
+  }
+
+  const holderOf = (out: KnownOutput, personKey: string) =>
+    out.officeholders.find((h) => h.person_key === personKey);
+
+  it('holder dates for Congress', async () => {
+    const out = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        legislators: [representative('Z000101', 1)],
+        federalMarks: federalMarks({ term_start: GROUNDED }),
+        congressTerms: congressTerms([
+          {
+            bioguide: 'Z000101',
+            terms: [
+              houseTerm('2021-01-03', '2023-01-03', 2),
+              houseTerm('2023-01-03', '2025-01-03'),
+              houseTerm('2025-01-03', '2027-01-03'),
+            ],
+          },
+        ]),
+      }),
+    );
+    const [office] = officeOn(out, 'tiger:cd:9901', 'us-house');
+    const holder = holderOf(out, 'bioguide:Z000101');
+    expect(holder).toMatchObject({
+      source_key: `${office?.slug ?? ''}|bioguide:Z000101|`,
+      since: '2023-01-03',
+      until: null,
+      term_end: '2027-01-03',
+    });
+    expect(holder?.field_meta).toEqual({
+      since: {
+        source_url: LEGISLATORS_YAML_URL,
+        quote: 'bioguide Z000101, start 2023-01-03',
+        confidence: 'medium',
+        checked_at: CHECKED,
+      },
+      term_end: {
+        source_url: LEGISLATORS_YAML_URL,
+        quote: 'bioguide Z000101, end 2027-01-03',
+        confidence: 'high',
+        checked_at: CHECKED,
+        second_source_url: CONGRESS_TERM_START.source_url,
+      },
+    });
+    expect(out.conflicts).toEqual([]);
+    expect(out.counts).toMatchObject({
+      holders_since_known: 1,
+      holders_term_end_known: 1,
+      holders_term_end_agree: 1,
+      holders_term_end_conflict: 0,
+    });
+  });
+
+  it('an ungrounded term-start quote leaves the term end at medium from the file', async () => {
+    const out = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        legislators: [representative('Z000101', 1)],
+        congressTerms: congressTerms([
+          { bioguide: 'Z000101', terms: [houseTerm('2025-01-03', '2027-01-03')] },
+        ]),
+      }),
+    );
+    const meta = holderOf(out, 'bioguide:Z000101')?.field_meta['term_end'];
+    expect(meta?.confidence).toBe('medium');
+    expect(meta?.second_source_url).toBeUndefined();
+  });
+
+  it('a disagreeing term end is kept as a conflict', async () => {
+    const out = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        legislators: [representative('Z000102', 2)],
+        federalMarks: federalMarks({ term_start: GROUNDED }),
+        congressTerms: congressTerms([
+          { bioguide: 'Z000102', terms: [houseTerm('2025-01-03', '2026-12-15', 2)] },
+        ]),
+      }),
+    );
+    const holder = holderOf(out, 'bioguide:Z000102');
+    expect(holder?.term_end).toBe('2026-12-15');
+    expect(holder?.field_meta['term_end']).toEqual({
+      source_url: LEGISLATORS_YAML_URL,
+      quote: 'bioguide Z000102, end 2026-12-15',
+      confidence: 'medium',
+      checked_at: CHECKED,
+      conflict: [
+        {
+          value: '2027-01-03',
+          source_url: CONGRESS_TERM_START.source_url,
+          quote: CONGRESS_TERM_START.quote,
+          checked_at: GROUNDED.checked_at,
+        },
+      ],
+    });
+    expect(out.conflicts).toEqual([
+      {
+        table: 'officeholders',
+        row_key: holder?.source_key,
+        field: 'term_end',
+        chosen: { value: '2026-12-15', source_url: LEGISLATORS_YAML_URL, checked_at: CHECKED },
+        others: [
+          {
+            value: '2027-01-03',
+            source_url: CONGRESS_TERM_START.source_url,
+            quote: CONGRESS_TERM_START.quote,
+            checked_at: GROUNDED.checked_at,
+          },
+        ],
+      },
+    ]);
+    expect(out.conflicts.map((row) => ConflictRowSchema.parse(row))).toHaveLength(1);
+    for (const name of ['Fixture Senator Z000102', 'Senator Z000102']) {
+      expect(JSON.stringify(out.conflicts)).not.toContain(name);
+    }
+    expect(out.counts).toMatchObject({ holders_term_end_conflict: 1, holders_term_end_agree: 0 });
+  });
+
+  it('legislator dates without a term-start rule are medium', async () => {
+    const out = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        openStates: [fixtureLegislator('s1', 'upper', '1')],
+        legislature: legislature([
+          roles(
+            's1',
+            { type: 'upper', district: '1', startDate: '2023-01-01', endDate: '2027-01-01' },
+            { type: 'upper', district: '1', startDate: '2019-01-01', endDate: '2023-01-01' },
+            { type: 'lower', district: '4', startDate: '2015-01-01', endDate: '2019-01-01' },
+          ),
+        ]),
+      }),
+    );
+    const holder = holderOf(out, 'openstates:ocd-person/s1');
+    expect(holder).toMatchObject({ since: '2019-01-01', term_end: '2027-01-01' });
+    expect(holder?.field_meta).toEqual({
+      since: {
+        source_url: OPENSTATES_ZZ,
+        quote: 'ocd-person/s1, start_date 2019-01-01',
+        confidence: 'medium',
+        checked_at: CHECKED,
+      },
+      term_end: {
+        source_url: OPENSTATES_ZZ,
+        quote: 'ocd-person/s1, end_date 2027-01-01',
+        confidence: 'medium',
+        checked_at: CHECKED,
+      },
+    });
+  });
+
+  it("legislator term ends are checked against the chamber's term start", async () => {
+    const template = await zzTemplateOutput();
+    const out = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        template,
+        rules: ZZ_RULES,
+        openStates: [fixtureLegislator('s1', 'upper', '1'), fixtureLegislator('s2', 'upper', '2')],
+        legislature: legislature([
+          roles('s1', {
+            type: 'upper',
+            district: '1',
+            startDate: '2023-01-01',
+            endDate: '2027-01-01',
+          }),
+          // District 2 is elected in 2028 (group B): its holder's term runs to 2029.
+          roles('s2', {
+            type: 'upper',
+            district: '2',
+            startDate: '2025-01-01',
+            endDate: '2027-01-01',
+          }),
+        ]),
+      }),
+    );
+    const rule = template.template.legislature[0]?.term_start;
+    const agreeing = holderOf(out, 'openstates:ocd-person/s1')?.field_meta['term_end'];
+    expect(agreeing).toMatchObject({ confidence: 'high', second_source_url: rule?.source_url });
+    const disagreeing = holderOf(out, 'openstates:ocd-person/s2')?.field_meta['term_end'];
+    expect(disagreeing).toMatchObject({
+      confidence: 'medium',
+      conflict: [{ value: '2029-01-01', source_url: rule?.source_url, quote: rule?.quote }],
+    });
+    expect(out.conflicts.map((row) => row.row_key)).toEqual([
+      holderOf(out, 'openstates:ocd-person/s2')?.source_key,
+    ]);
+  });
+
+  it('a legislator with no current role in the seat gets no dates', async () => {
+    const out = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        openStates: [fixtureLegislator('s1', 'upper', '1')],
+        legislature: legislature([
+          roles('s1', { type: 'upper', district: '3', startDate: '2023-01-01', endDate: null }),
+        ]),
+      }),
+    );
+    expect(holderOf(out, 'openstates:ocd-person/s1')).toMatchObject({
+      since: null,
+      term_end: null,
+      field_meta: {},
+    });
+    expect(out.counts.holders_since_known).toBe(0);
+  });
+
+  it('Congress eligibility', async () => {
+    const out = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        legislators: [senator('Z000001', 1)],
+        federalMarks: federalMarks({
+          house_eligibility_0: GROUNDED,
+          house_eligibility_1: GROUNDED,
+          house_eligibility_2: GROUNDED,
+        }),
+      }),
+    );
+    const [house] = officeOn(out, 'tiger:cd:9901', 'us-house');
+    expect(house?.eligibility).toEqual(
+      HOUSE_ELIGIBILITY.map((item) => ({
+        kind: item.kind,
+        value: item.value,
+        quote: item.quote,
+        source_url: item.source_url,
+        confidence: 'medium',
+      })),
+    );
+    expect(house?.eligibility?.every((item) => item.quote !== null)).toBe(true);
+    const [senate] = out.offices.filter((o) => o.office_type_id === 'us-senate');
+    expect(senate?.eligibility?.map((item) => [item.kind, item.value, item.confidence])).toEqual([
+      ['min_age', '30', 'low'],
+      ['other', 'a citizen of the United States for nine years', 'low'],
+      ['residency', 'an inhabitant of the State', 'low'],
+    ]);
   });
 });

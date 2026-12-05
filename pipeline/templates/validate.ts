@@ -1,4 +1,4 @@
-// The template validator: the shape of PIPE-template-schema and the ten rules beyond it. Every
+// The template validator: the shape of PIPE-template-schema and the eleven rules beyond it. Every
 // error carries the YAML path and a fixed message; only rule 10's district-label messages name the
 // label they refuse, as PIPE-template-schema writes them.
 import type { StateRules } from '@citizenrun/rules';
@@ -133,7 +133,7 @@ function stringPaths(
   }
 }
 
-/** The ten rules beyond the shape, in order; every error of every rule is returned. */
+/** The eleven rules beyond the shape, in order; every error of every rule is returned. */
 function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateError[] {
   const errors: TemplateError[] = [];
   const offices = templateOfficeEntries(template);
@@ -309,7 +309,45 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
   // Rule 10: district labels, seats up, letter labels and floterial districts.
   errors.push(...rule10Errors(template, offices, chambers, ctx));
 
+  // Rule 11: term starts and retention thresholds (O-D, O-E).
+  for (const { path, entry } of [...offices, ...chambers]) {
+    errors.push(...termStartErrors(path, entry.term_start));
+  }
+  for (const { path, entry } of offices) {
+    if (entry.retention !== null && !RETENTION_OFFICE_TYPES.has(entry.office_type)) {
+      errors.push({
+        path: `${path}.retention`,
+        message: "retention belongs to a judge's office",
+      });
+    }
+  }
+
   return errors;
+}
+
+/** Office types whose holders may stand for retention (rule 11). */
+const RETENTION_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'state-appellate-judge',
+  'trial-judge',
+]);
+
+/** The most days each month has in any year, February's in a leap year. */
+const MOST_DAYS_IN_MONTH: readonly number[] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/** Rule 11's clauses on one term start: exactly one of day and nth_weekday, and a day the month has. */
+function termStartErrors(path: string, termStart: OfficeEntry['term_start']): TemplateError[] {
+  if (termStart === null) {
+    return [];
+  }
+  const at = `${path}.term_start.value`;
+  const { month, day, nth_weekday: nthWeekday } = termStart.value;
+  if ((day === null) === (nthWeekday === null)) {
+    return [{ path: at, message: 'a term start sets exactly one of day and nth_weekday' }];
+  }
+  if (day !== null && day > (MOST_DAYS_IN_MONTH[month - 1] ?? 0)) {
+    return [{ path: `${at}.day`, message: 'the month has no such day in any year' }];
+  }
+  return [];
 }
 
 /** Rule 3's clauses for an entry with `placeholder: true`, each at the entry's `placeholder`. */
@@ -466,7 +504,7 @@ export function floterialLabelErrors(
 
 /**
  * Validates a template's text: the placeholder scan (outside fixtures), the parse, the shape, then
- * the ten rules. Each step's errors are all collected before stopping at the end of that step.
+ * the eleven rules. Each step's errors are all collected before stopping at the end of that step.
  */
 export function validateTemplateText(text: string, ctx: ValidateContext): ValidateResult {
   if (!ctx.isFixture) {

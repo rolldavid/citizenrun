@@ -39,6 +39,7 @@ const PARTY_OFFICE_FILING = cite(115, 'a precinct committee candidate files by t
 const PARTY_OFFICE_FEE = cite(116, 'a precinct committee candidate pays no filing fee.');
 const CERTIFICATION = cite(117, 'the results are certified on the 10th day after the election.');
 const COUNTY_PAY = cite(118, 'each county commissioner receives an annual salary of 45,000 dollars.');
+const RETENTION = cite(119, 'an associate trial judge stands for retention at the state general election of each even year.');
 
 const PARTIES = ['democratic', 'republican'] as const;
 const WHERE: TrackOut['whereToFile'] = { value: 'Fixture County Board of Elections', citation: WHERE_TO_FILE };
@@ -76,7 +77,7 @@ function track(fields: Partial<TrackOut> & Pick<TrackOut, 'track' | 'closesOn'>)
 
 export const ZZ_RULES: StateRules = {
   state: 'ZZ',
-  schedules: ['zz_county_general', 'zz_state_general', 'zz_local_odd', 'zz_state_primary'],
+  schedules: ['zz_county_general', 'zz_state_general', 'zz_local_odd', 'zz_state_primary', 'zz_retention'],
   trackSets: ['zz_partisan', 'zz_nonpartisan', 'zz_party'],
   holidays: calendar,
   contests({ office, year }) {
@@ -99,6 +100,10 @@ export const ZZ_RULES: StateRules = {
       case 'zz_state_primary':
         return year % 2 === 0
           ? [{ date: primaryDate(year), kind: 'primary', party: null, dateCitation: PRIMARY, electsOutright: false }]
+          : [];
+      case 'zz_retention':
+        return year % 2 === 0
+          ? [{ date: novemberElectionDay(year), kind: 'retention', party: null, dateCitation: RETENTION, electsOutright: false }]
           : [];
       default:
         return [];

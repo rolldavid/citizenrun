@@ -58,7 +58,15 @@ export type StageResult = {
   readonly files: readonly { name: string; rows: number; sha256: string }[];
   readonly checks: readonly { name: string; passed: boolean; detail: string }[];
   readonly datasets: Readonly<
-    Record<string, { edition: string; downloaded_on: string; source_url: string }>
+    Record<
+      string,
+      {
+        edition: string;
+        downloaded_on: string;
+        source_url: string;
+        confirmed_on?: string | undefined;
+      }
+    >
   >;
 };
 
@@ -123,7 +131,13 @@ export const StageMetaSchema = z.strictObject({
   checks: z.array(CheckSchema),
   datasets: z.record(
     z.string(),
-    z.strictObject({ edition: z.string(), downloaded_on: z.string(), source_url: z.string() }),
+    z.strictObject({
+      edition: z.string(),
+      downloaded_on: z.string(),
+      source_url: z.string(),
+      /** The day a revalidation last found the edition unchanged (D-968). */
+      confirmed_on: z.string().optional(),
+    }),
   ),
 });
 export type StageMeta = z.infer<typeof StageMetaSchema>;

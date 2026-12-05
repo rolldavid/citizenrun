@@ -25,6 +25,23 @@ export const fixture: RulesFixture = {
       ],
       quote: 'PRIMARY ELECTION – November 3, 2026 GENERAL ELECTION – December 12, 2026',
     },
+    {
+      // R.S. 13:621.21(E): the Twenty-First's judges are elected at the congressional election of
+      // 2014 and every sixth year after; this schedule gives the dates of the 2026 one.
+      id: 'la-2026-twenty-first-district-court-contests',
+      office: {
+        templateKey: 'district-court-21',
+        officeTypeId: 'trial-judge',
+        schedule: 'la_trial_court',
+        trackSet: 'la_qualifying',
+      },
+      year: 2026,
+      expect: [
+        { date: '2026-11-03', kind: 'primary', party: null },
+        { date: '2026-12-12', kind: 'general', party: null },
+      ],
+      quote: 'PRIMARY ELECTION – November 3, 2026 GENERAL ELECTION – December 12, 2026',
+    },
   ],
   cases: [],
 };

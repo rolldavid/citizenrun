@@ -7,6 +7,7 @@ import { loadReferenceIds } from '../stages/shared/reference.ts';
 import { ZZ_RULES } from './__fixtures__/zz-rules.ts';
 import { WA_EXAMPLE_RULES } from './__fixtures__/zz-wa-rules.ts';
 import { fillWaExample } from './__fixtures__/zz-wa-worked-example.values.ts';
+import { citedNodes } from './cited.ts';
 import type { TemplateError } from './errors.ts';
 import {
   STATES_WITHOUT_SLDL,
@@ -379,7 +380,7 @@ describe('validateTemplateText', () => {
         wikidata_position: null,
       });
     });
-    expect(paths(text, zzContext())).toEqual(['statewide.3.wikidata_position']);
+    expect(paths(text, zzContext())).toEqual(['statewide.4.wikidata_position']);
   });
 
   it('a statewide entry with an official roster and no position validates (D-965)', () => {
@@ -542,7 +543,7 @@ describe('validateTemplateText', () => {
     });
     expect(errorsOf(text, zzContext())).toEqual([
       {
-        path: 'statewide.3.placeholder',
+        path: 'statewide.4.placeholder',
         message: 'a placeholder entry sits in a government type',
       },
     ]);
@@ -587,6 +588,111 @@ describe('validateTemplateText', () => {
     ]);
   });
 
+  it('rule 11: the fixture carries term starts on the governor and both chambers, and a retention rule', () => {
+    const result = validateTemplateText(zzText, zzContext());
+    if (!result.ok) {
+      throw new Error('the fixture template must validate');
+    }
+    const { template } = result;
+    expect(template.statewide[0]?.term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(template.legislature.map((chamber) => chamber.term_start?.value.day)).toEqual([1, 1]);
+    expect(template.statewide[3]?.retention).toMatchObject({
+      threshold_pct: { value: 60 },
+      comparison: 'at_least',
+    });
+    // An entry that states neither reads null.
+    expect([template.statewide[1]?.term_start, template.statewide[1]?.retention]).toEqual([
+      null,
+      null,
+    ]);
+  });
+
+  it('the cited walk reaches every term start and the retention threshold, so each is grounded', () => {
+    const result = validateTemplateText(zzText, zzContext());
+    if (!result.ok) {
+      throw new Error('the fixture template must validate');
+    }
+    const cited = citedNodes(result.template).map(({ path, node }) => [path, node.citation]);
+    expect(cited.filter(([path]) => /term_start|retention/.test(path ?? ''))).toEqual([
+      ['statewide.0.term_start', 'ZZ Fixture Code 25'],
+      ['statewide.3.retention.threshold_pct', 'ZZ Fixture Code 28'],
+      ['legislature.0.term_start', 'ZZ Fixture Code 26'],
+      ['legislature.1.term_start', 'ZZ Fixture Code 26'],
+    ]);
+  });
+
+  it('rule 11: a term start with both day and nth_weekday fails at its value', () => {
+    const text = brokenZz((t) => {
+      at(t, 'statewide', 0, 'term_start', 'value')['day'] = 12;
+    });
+    expect(errorsOf(text, zzContext())).toEqual([
+      {
+        path: 'statewide.0.term_start.value',
+        message: 'a term start sets exactly one of day and nth_weekday',
+      },
+    ]);
+  });
+
+  it('rule 11: a term start with neither day nor nth_weekday fails at its value', () => {
+    const text = brokenZz((t) => {
+      at(t, 'legislature', 0, 'term_start', 'value')['day'] = null;
+    });
+    expect(errorsOf(text, zzContext())).toEqual([
+      {
+        path: 'legislature.0.term_start.value',
+        message: 'a term start sets exactly one of day and nth_weekday',
+      },
+    ]);
+  });
+
+  it('rule 11: February 30 fails, and February 29 is a day of some years', () => {
+    const onDay = (month: number, day: number) =>
+      brokenZz((t) => {
+        const value = at(t, 'legislature', 1, 'term_start', 'value');
+        value['month'] = month;
+        value['day'] = day;
+      });
+    expect(errorsOf(onDay(2, 30), zzContext())).toEqual([
+      {
+        path: 'legislature.1.term_start.value.day',
+        message: 'the month has no such day in any year',
+      },
+    ]);
+    expect(paths(onDay(4, 31), zzContext())).toEqual(['legislature.1.term_start.value.day']);
+    expect(paths(onDay(2, 29), zzContext())).toEqual([]);
+  });
+
+  it('rule 11: retention on a sheriff fails at its retention', () => {
+    const text = brokenZz((t) => {
+      at(t, 'government_types', 0, 'offices', 1)['retention'] = at(t, 'statewide', 3, 'retention');
+    });
+    expect(errorsOf(text, zzContext())).toEqual([
+      {
+        path: 'government_types.0.offices.1.retention',
+        message: "retention belongs to a judge's office",
+      },
+    ]);
+  });
+
+  it('rule 11: retention on an appellate judge is admitted', () => {
+    const text = brokenZz((t) => {
+      at(t, 'statewide', 3)['office_type'] = 'state-appellate-judge';
+    });
+    expect(paths(text, zzContext())).toEqual([]);
+  });
+
+  it('a retention threshold below 50 is refused by the shape', () => {
+    const text = brokenZz((t) => {
+      at(t, 'statewide', 3, 'retention', 'threshold_pct')['value'] = 40;
+    });
+    expect(paths(text, zzContext())).toEqual(['statewide.3.retention.threshold_pct.value']);
+  });
+
   it('lists every office entry with its path, scope and owner', () => {
     const result = validateTemplateText(zzText, zzContext());
     if (!result.ok) {
@@ -607,6 +713,7 @@ describe('validateTemplateText', () => {
       ['statewide.0', 'governor', 'statewide', 'statewide'],
       ['statewide.1', 'treasurer', 'statewide', 'statewide'],
       ['statewide.2', 'trial-judge-east', 'statewide', 'statewide'],
+      ['statewide.3', 'associate-judge-east', 'statewide', 'statewide'],
       ['party_committee.offices.0', 'precinct-committee', 'party_committee', 'party_committee'],
     ]);
   });

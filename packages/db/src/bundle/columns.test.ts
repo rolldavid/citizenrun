@@ -110,6 +110,24 @@ describe('the loader columns', () => {
     expect([...recorded, 'id', 'created_at'].sort()).toEqual(columnNames(forms).sort());
   });
 
+  it('records the term end, its proof and the retention columns', () => {
+    const holder = LOADER_COLUMNS.officeholders.map((column) => [column.name, column.type]);
+    expect(holder).toEqual(
+      expect.arrayContaining([
+        ['term_end', 'date'],
+        ['field_meta', 'jsonb'],
+      ]),
+    );
+    const result = LOADER_COLUMNS.results.map((column) => [column.name, column.type]);
+    expect(result).toEqual(
+      expect.arrayContaining([
+        ['yes_votes', 'int'],
+        ['no_votes', 'int'],
+        ['retained', 'bool'],
+      ]),
+    );
+  });
+
   it('nothing private is recorded', () => {
     for (const table of Object.keys(TABLES) as LoaderTable[]) {
       const recorded = LOADER_COLUMNS[table].map((column) => column.name);

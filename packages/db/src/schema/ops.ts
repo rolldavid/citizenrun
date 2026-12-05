@@ -136,3 +136,37 @@ export const stateRules = pgTable(
 
 export type StateRuleRow = typeof stateRules.$inferSelect;
 export type NewStateRuleRow = typeof stateRules.$inferInsert;
+
+/**
+ * Switches an admin turns without a deploy, the two logging switches and the two rows behind the
+ * admin home's safety-registrations notice (T-app_flags). The migration inserts every row; a
+ * missing row is an error, never a default.
+ */
+export const appFlags = pgTable(
+  'app_flags',
+  {
+    key: text('key').primaryKey(),
+    enabled: boolean('enabled').notNull().default(true),
+    message: text('message'),
+    updatedBy: uuid('updated_by'),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'app_flags_updated_by_fkey',
+      columns: [table.updatedBy],
+      foreignColumns: [users.id],
+    }).onDelete('set null'),
+    check(
+      'app_flags_key_check',
+      sql`${table.key} in (
+    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',
+    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',
+    'funding_on', 'records_on', 'topic_lines_on')`,
+    ),
+  ],
+);
+
+export type AppFlagRow = typeof appFlags.$inferSelect;
+export type NewAppFlagRow = typeof appFlags.$inferInsert;

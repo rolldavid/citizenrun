@@ -122,6 +122,8 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
   'notify.deadlines': {},
+  'money.poll': {},
+  'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
 };
 
 const LONG = 'a'.repeat(65);
@@ -332,6 +334,18 @@ describe('the job list', () => {
       }).success,
     ).toBe(false);
     expect(schema.safeParse({ template: 'deadline_reminder' }).success).toBe(false);
+  });
+
+  it('the removal outcome email payload holds the request id only', () => {
+    const schema = JOB_PAYLOADS['notify.email'];
+    expect(schema.safeParse({ template: 'removal_outcome', requestId: SAMPLE_ID }).success).toBe(
+      true,
+    );
+    expect(schema.safeParse({ template: 'removal_outcome' }).success).toBe(false);
+    expect(
+      schema.safeParse({ template: 'removal_outcome', requestId: SAMPLE_ID, userId: SAMPLE_ID })
+        .success,
+    ).toBe(false);
   });
 
   it('extra payload keys are refused', () => {

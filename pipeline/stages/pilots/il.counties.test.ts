@@ -16,7 +16,7 @@ import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -135,7 +135,9 @@ let run: PilotRun;
 let tmp: string;
 
 beforeAll(async () => {
-  single = StateTemplateSchema.parse(parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il.yaml'));
+  single = asWritten(
+    StateTemplateSchema.parse(parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il.yaml')),
+  );
   fragmentText = await readFile(FRAGMENT, 'utf8');
   const whole = await fragmentTemplateForTest(FRAGMENT);
   rules = withStubbedIds(whole.template, whole.stubbed);
