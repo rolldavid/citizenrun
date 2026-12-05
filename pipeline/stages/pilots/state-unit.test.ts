@@ -1,4 +1,5 @@
-// The five pilot state units (PIPE-state-unit items 1, 2, 3, 6 and 7): each state's template,
+// The five pilot state units and Illinois, California and Ohio (PIPE-state-unit items 1, 2, 3, 6
+// and 7): each state's template,
 // registered rules module, fixtures, time-zone entry and legislator mapping, read from the
 // committed files and the rules package's public entry. PILOT_EXPECT is written by hand from the
 // states' unit records, never computed by the code under test.
@@ -38,6 +39,8 @@ type PilotExpect = {
   readonly specialDistrictFunctions: readonly string[];
   readonly partySelection: 'primary_ballot' | 'caucus' | 'party_meeting' | 'none';
   readonly countyPay: 'statute' | 'local' | 'mixed';
+  /** Whether any office entry names `pay: { rule: county_pay }` (D-902: a mixed state may cite none). */
+  readonly countyPayRuleEntries: boolean;
   readonly chambers: readonly Chamber[];
   readonly pensionBoard: boolean;
 };
@@ -48,7 +51,9 @@ const WATER = '91 - WATER SUPPLY UTILITY';
 const HOSPITAL = '40 - HOSPITALS';
 const SOIL = '88 - SOIL AND WATER CONSERVATION';
 
-const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpect>> = {
+const PILOT_EXPECT: Readonly<
+  Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA' | 'IL' | 'CA' | 'OH', PilotExpect>
+> = {
   NC: {
     name: 'North Carolina',
     fips: '37',
@@ -67,6 +72,7 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
     specialDistrictFunctions: [WATER, SOIL, HOSPITAL],
     partySelection: 'party_meeting',
     countyPay: 'local',
+    countyPayRuleEntries: false,
     chambers: [
       { officeType: 'state-senate', highest: 50 },
       { officeType: 'state-house', highest: 120 },
@@ -88,6 +94,7 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
     specialDistrictFunctions: [FIRE, WATER, HOSPITAL, FIRE_AND_WATER],
     partySelection: 'primary_ballot',
     countyPay: 'local',
+    countyPayRuleEntries: false,
     chambers: [
       { officeType: 'state-senate', highest: 49 },
       { officeType: 'state-house', highest: 49 },
@@ -110,6 +117,7 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
     specialDistrictFunctions: [],
     partySelection: 'primary_ballot',
     countyPay: 'local',
+    countyPayRuleEntries: false,
     chambers: [
       { officeType: 'state-senate', highest: 31 },
       { officeType: 'state-house', highest: 150 },
@@ -136,6 +144,7 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
     specialDistrictFunctions: [FIRE, HOSPITAL, SOIL, WATER],
     partySelection: 'primary_ballot',
     countyPay: 'mixed',
+    countyPayRuleEntries: true,
     chambers: [
       { officeType: 'state-senate', highest: 39 },
       { officeType: 'state-house', highest: 105 },
@@ -151,11 +160,94 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
     specialDistrictFunctions: [SOIL, WATER, HOSPITAL],
     partySelection: 'party_meeting',
     countyPay: 'mixed',
+    countyPayRuleEntries: true,
     chambers: [
       { officeType: 'state-senate', highest: 40 },
       { officeType: 'state-house', highest: 100 },
     ],
     pensionBoard: false,
+  },
+  IL: {
+    name: 'Illinois',
+    fips: '17',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'school-board',
+      'school-superintendent',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    // Fire protection and water districts choose their boards' form (rule 3): no block.
+    specialDistrictFunctions: [HOSPITAL, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'mixed',
+    // 55 ILCS 5/4-2001's amounts are floors the Compensation Review Board may raise, and no
+    // official source states the Board's figures, so no entry cites the rule.
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 59 },
+      { officeType: 'state-house', highest: 118 },
+    ],
+    pensionBoard: true,
+  },
+  CA: {
+    name: 'California',
+    fips: '06',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'insurance-commissioner',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    // Resource conservation districts choose an elected or appointed board: no block.
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, FIRE_AND_WATER],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 40 },
+      { officeType: 'state-house', highest: 80 },
+    ],
+    pensionBoard: true,
+  },
+  OH: {
+    name: 'Ohio',
+    fips: '39',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 33 },
+      { officeType: 'state-house', highest: 99 },
+    ],
+    pensionBoard: true,
   },
 };
 
@@ -473,7 +565,9 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
         }
       }
       expect(problems).toEqual([]);
-      if (template.county_pay !== 'local') expect(countyPayEntries).toBeGreaterThan(0);
+      if (template.county_pay !== 'local') {
+        expect(countyPayEntries > 0).toBe(expected.countyPayRuleEntries);
+      }
     });
 
     it('item 3: the fixtures are listed and present', async () => {
