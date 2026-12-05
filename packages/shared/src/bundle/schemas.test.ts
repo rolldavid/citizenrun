@@ -6,6 +6,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BFieldReportResolutionSchema,
   BFilingTrackSchema,
   BGeometrySchema,
@@ -46,6 +47,7 @@ const SCHEMAS: Record<FileKind, z.ZodType> = {
   search_synonyms: BSearchSynonymSchema,
   field_report_resolutions: BFieldReportResolutionSchema,
   parties: BPartySchema,
+  elector_contests: BElectorContestSchema,
 };
 
 const KINDS = Object.keys(SCHEMAS) as FileKind[]; // Object.keys widens to string[]
@@ -103,11 +105,14 @@ const URL_FIELDS: readonly [FileKind, readonly (string | number)[]][] = [
   ['officeholders', ['field_meta', 'since', 'second_source_url']],
   ['officeholders', ['field_meta', 'term_end', 'conflict', 0, 'source_url']],
   ['results', ['source_url']],
+  ['elector_contests', ['source_url']],
+  ['elector_contests', ['field_meta', 'electoral_votes', 'source_url']],
+  ['elector_contests', ['ballot_tracks', 0, 'source_url']],
 ];
 
 describe('bundle row schemas', () => {
   it('accepts a valid row of every file kind', () => {
-    expect(KINDS).toHaveLength(18);
+    expect(KINDS).toHaveLength(19);
     for (const kind of KINDS) {
       const result = SCHEMAS[kind].safeParse(ROW_FIXTURES[kind]);
       expect(result.success, kind).toBe(true);
@@ -149,6 +154,120 @@ describe('bundle row schemas', () => {
     expect(FILE_FIRST_REVISION.field_report_resolutions).toBe(5);
     expect(filesOfRevision(5)).toContain('field_report_resolutions');
     expect(filesOfRevision(4)).not.toContain('field_report_resolutions');
+  });
+
+  it('a nation jurisdiction parses', () => {
+    const nation = {
+      ...ROW_FIXTURES.jurisdictions,
+      source_key: 'nation:US',
+      kind: 'nation',
+      name: 'United States',
+      state: 'US',
+      census_id: null,
+      parent_key: null,
+      timezone: null,
+    };
+    expect(passes('jurisdictions', nation)).toBe(true);
+    expect(passes('jurisdictions', { ...nation, kind: 'federal' })).toBe(false);
+  });
+
+  it('an elector contest is a state or a congressional district unit', () => {
+    const district = {
+      ...ROW_FIXTURES.elector_contests,
+      source_key: 'zz-fixture-chief-executive|2028-11-07|ZZ-cd2',
+      unit: 'cd:2',
+      allocation: 'district',
+      electoral_votes: 1,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+    };
+    expect(passes('elector_contests', district)).toBe(true);
+    expect(passes('elector_contests', { ...district, unit: 'district 2' })).toBe(false);
+    expect(passes('elector_contests', { ...district, unit: 'cd:' })).toBe(false);
+    expect(passes('elector_contests', { ...district, unit: 'cd:100' })).toBe(false);
+    // A district unit exists only where the state allocates by district.
+    expect(passes('elector_contests', { ...district, allocation: 'statewide' })).toBe(false);
+    expect(passes('elector_contests', { ...district, allocation: 'proportional' })).toBe(false);
+  });
+
+  it('an elector contest has between 1 and 60 electoral votes', () => {
+    expect(passes('elector_contests', rowWith('elector_contests', ['electoral_votes'], 0))).toBe(
+      false,
+    );
+    expect(passes('elector_contests', rowWith('elector_contests', ['electoral_votes'], 61))).toBe(
+      false,
+    );
+    expect(passes('elector_contests', rowWith('elector_contests', ['electoral_votes'], 3))).toBe(
+      true,
+    );
+    expect(passes('elector_contests', rowWith('elector_contests', ['electoral_votes'], 3.5))).toBe(
+      false,
+    );
+  });
+
+  it("a Vice President's contest carries electoral votes and no popular figures", () => {
+    const vice = {
+      ...ROW_FIXTURES.elector_contests,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      candidates: [
+        {
+          name: 'Fixture Running Mate',
+          party: null,
+          votes: null,
+          electoral_votes: 5,
+          winner: true,
+        },
+      ],
+      ballot_tracks: null,
+      field_meta: {},
+    };
+    expect(passes('elector_contests', vice)).toBe(true);
+    expect(passes('elector_contests', { ...vice, candidates: null })).toBe(true);
+    expect(passes('elector_contests', { ...vice, total_votes: -1 })).toBe(false);
+    const [first] = vice.candidates;
+    expect(passes('elector_contests', { ...vice, candidates: [{ ...first, extra: 1 }] })).toBe(
+      false,
+    );
+  });
+
+  it('an elector contest records proof of its electoral votes, allocation and candidates only', () => {
+    const proof = ROW_FIXTURES.elector_contests.field_meta.electoral_votes;
+    expect(
+      passes(
+        'elector_contests',
+        rowWith('elector_contests', ['field_meta'], { candidates: proof }),
+      ),
+    ).toBe(true);
+    expect(
+      passes(
+        'elector_contests',
+        rowWith('elector_contests', ['field_meta'], { total_votes: proof }),
+      ),
+    ).toBe(false);
+  });
+
+  it('a ballot track holding a value names its source', () => {
+    expect(
+      passes(
+        'elector_contests',
+        rowWith('elector_contests', ['ballot_tracks', 0, 'source_url'], null),
+      ),
+    ).toBe(false);
+    expect(
+      passes(
+        'elector_contests',
+        rowWith('elector_contests', ['ballot_tracks', 0, 'track'], 'petition'),
+      ),
+    ).toBe(false);
+  });
+
+  it('the elector contests file first appears in revision 9', () => {
+    expect(FILE_FIRST_REVISION.elector_contests).toBe(9);
+    expect(filesOfRevision(9)).toContain('elector_contests');
+    expect(filesOfRevision(8)).not.toContain('elector_contests');
   });
 
   it('links are https only', () => {
@@ -397,9 +516,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 8 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(8);
-    expect(LOADER_SCHEMA_REVISION).toBe(8);
+  it('the schema revision is 9 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(9);
+    expect(LOADER_SCHEMA_REVISION).toBe(9);
   });
 
   it('a person carries the proof of party', () => {

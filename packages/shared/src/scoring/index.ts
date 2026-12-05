@@ -8,6 +8,7 @@ export type { EaseInputKey, EaseInputRow, EaseNote } from './ease-inputs.ts';
 export { EASE_WEIGHTS, EaseWeightsSchema } from './ease-weights.ts';
 export type { EaseWeights } from './ease-weights.ts';
 export { effort, EffortSchema } from './effort.ts';
+export { ELECTORAL_OFFICE_TYPES, electoralVotesToWin, isElectoralOfficeType } from './electoral.ts';
 export type { Effort, EffortAssumption, EffortAssumptionKey } from './effort.ts';
 export {
   EFFORT_CENTS_PER_VOTE,

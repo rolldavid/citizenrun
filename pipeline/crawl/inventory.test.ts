@@ -3,7 +3,10 @@ import { BucketKeyError } from '../lib/bucket.ts';
 import { fixtureUnit } from './__fixtures__/inventory/zz-units.ts';
 import { assembleInventory, crawlSitesKey, siteIdentity } from './inventory.ts';
 import type { InventoryRegisters } from './inventory.ts';
+import { loadCrawlRegistries } from './registry-schema.ts';
 import type { CategorisedEntry } from './registry-schema.ts';
+import { loadTemplatePages } from './template-pages.ts';
+import type { TemplatePage } from './template-pages.ts';
 
 const UNIT_LIST = { source: 'unit-websites', page: 'https://www.example.gov/units.zip' };
 
@@ -223,5 +226,78 @@ describe('crawlSitesKey', () => {
     expect(crawlSitesKey('NC')).toBe('pipeline-state/crawl/sites/NC.ndjson.gz');
     expect(crawlSitesKey('US')).toBe('pipeline-state/crawl/sites/US.ndjson.gz');
     expect(() => crawlSitesKey('../x')).toThrow(BucketKeyError);
+  });
+});
+
+describe('template pages', () => {
+  const pages: TemplatePage[] = [
+    { url: 'https://www.ncleg.example.gov/statutes/163-106', page_kind: 'statute' },
+    { url: 'https://files.fixture-county.example.gov/board', page_kind: 'notice' },
+    { url: 'https://files.unlisted.example.net/charter.pdf', page_kind: 'statute' },
+    { url: 'https://www.excluded.example.gov/page', page_kind: 'notice' },
+    { url: 'https://www.ncsbe.example.gov/calendar', page_kind: 'calendar' },
+  ];
+
+  it('places each page on the site of its host or domain, else on the election authority', () => {
+    const { sites, counts } = assembleInventory(
+      'NC',
+      [COUNTY],
+      registers({
+        registries: [
+          registryEntry('legislature', 'nc-leg', 'NC', 'https://www.ncleg.example.gov/'),
+          registryEntry('election_authority', 'nc-board', 'NC', 'https://www.ncsbe.example.gov/', [
+            { url: 'https://www.ncsbe.example.gov/calendar', page_kind: 'calendar' },
+          ]),
+        ],
+        excludedHosts: new Set(['www.excluded.example.gov']),
+        templatePages: new Map([['NC', pages]]),
+        registeredHosts: new Set(['www.ncleg.example.gov', 'www.ncsbe.example.gov']),
+      }),
+    );
+    const byKey = new Map(sites.map((entry) => [entry.site_key, entry]));
+    expect(byKey.get('legislature:nc-leg')?.template_pages).toEqual([pages[0]]);
+    expect(byKey.get(COUNTY.source_key)?.template_pages).toEqual([pages[1]]);
+    // No site on its domain: the state's election authority carries it; a page a site already
+    // names is not repeated.
+    expect(byKey.get('election_authority:nc-board')?.template_pages).toEqual([pages[2]]);
+    expect(counts).toMatchObject({
+      templatePages: 4,
+      templatePagesScreened: 2,
+      templatePagesExcluded: 1,
+      templatePagesUnplaced: 0,
+    });
+  });
+
+  it('leaves a page unplaced in a state with no site to carry it', () => {
+    const { sites, counts } = assembleInventory(
+      'NC',
+      [],
+      registers({ templatePages: new Map([['NC', pages.slice(0, 1)]]) }),
+    );
+    expect(sites).toEqual([]);
+    expect(counts.templatePagesUnplaced).toBe(1);
+  });
+
+  it('places every page the North Carolina and Virginia templates cite', async () => {
+    const templates = await loadTemplatePages();
+    const { entries } = await loadCrawlRegistries();
+    for (const state of ['NC', 'VA']) {
+      const cited = templates.get(state) ?? [];
+      expect(cited.length, state).toBeGreaterThan(40);
+      const { sites, counts } = assembleInventory(
+        state,
+        null,
+        registers({ registries: entries, templatePages: templates }),
+      );
+      const watched = new Set(
+        sites
+          .flatMap((entry) => [...entry.pages, ...(entry.template_pages ?? [])])
+          .map((p) => p.url),
+      );
+      for (const page of cited) {
+        expect(watched.has(page.url), page.url).toBe(true);
+      }
+      expect(counts.templatePages).toBe(cited.length);
+    }
   });
 });

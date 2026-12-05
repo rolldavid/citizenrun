@@ -135,6 +135,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     featuredHolderParty: null,
     openSeat: null,
     lastResult: null,
+    electoral: null,
     fieldMeta: {},
     retiredAt: null,
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
@@ -206,6 +207,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     nextElectionDetail: null,
     upcomingElections: [],
     results: [],
+    electorContests: [],
     officeholders: [],
     holderParties: [],
     candidates: [],
@@ -513,6 +515,43 @@ describe('buildOfficeDetail', () => {
     expect(detail.declaredRunners).toEqual([]);
     expect(detail.declaredRunnersCount).toBe(0);
     expect(detail.viewer.running).toBe(false);
+    expect(detail.electorContests).toEqual([]);
+    expect(detail.electoral).toBeNull();
+  });
+
+  it("a national office's electoral summary and elector contests are sent as loaded", () => {
+    const electoral: OfficeSummary['electoral'] = {
+      electionDate: '2028-11-07',
+      totalElectors: 538,
+      electoralVotesToWin: 270,
+      last: null,
+    };
+    const contest: OfficeDetailInput['electorContests'][number] = {
+      id: '00000000-0000-7000-8000-000000000010',
+      electionDate: '2028-11-07',
+      state: 'ZZ',
+      unit: 'state',
+      allocation: 'statewide',
+      electoralVotes: 10,
+      totalVotes: null,
+      marginVotes: null,
+      marginPoints: null,
+      candidates: null,
+      certified: false,
+      ballotAccess: null,
+      sourceUrl: null,
+      checkedAt: null,
+      fieldMeta: {},
+    };
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary({ officeTypeId: 'us-president', level: 'federal', electoral }),
+        electorContests: [contest],
+      }),
+    );
+    expect(OfficeDetailSchema.safeParse(detail).success).toBe(true);
+    expect(detail.electoral).toEqual(electoral);
+    expect(detail.electorContests).toEqual([contest]);
   });
 });
 

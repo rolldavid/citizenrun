@@ -115,6 +115,8 @@ const PLACEHOLDERS: readonly { relative: string; ids: readonly string[] }[] = [
       'fire-district-board',
       'special-district-other',
       'party-committee',
+      'us-president',
+      'us-vice-president',
     ],
   },
 ];

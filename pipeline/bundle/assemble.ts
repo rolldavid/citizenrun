@@ -5,6 +5,7 @@ import type {
   BDistrict,
   BDistrictFallback,
   BElection,
+  BElectorContest,
   BFiling,
   BFilingTrack,
   BForm,
@@ -98,7 +99,55 @@ export type Assembled = {
   readonly officeRefs: ReadonlyMap<string, OfficeRefRow>;
   /** Stage 9's asset rows that a kept person's photo names, by path, in byte order. */
   readonly assets: readonly AssetRow[];
+  /** The elector contests of the nation's two offices with their results (B-elector_contests). */
+  readonly electorContests: readonly BElectorContest[];
 };
+
+/** The coverage counters of the nation (PIPE-coverage-stats, `US`). */
+export type ElectorCounts = {
+  readonly nation_offices: number;
+  readonly elector_contests: number;
+  readonly elector_results: number;
+  readonly elector_conflicts: number;
+};
+
+/**
+ * Stage 2's elector contests with stage 7's results merged by `source_key` (B-elector_contests):
+ * a result of a contest stage 2 wrote fills its popular and electoral figures, its certification,
+ * source and check, and its `candidates` proof, and keeps stage 2's electors, allocation, ballot
+ * access and election; a result of a contest stage 2 did not write (an election outside its
+ * window) is kept as stage 7 wrote it. Sorted by key.
+ */
+export function mergeElectorContests(
+  contests: readonly BElectorContest[],
+  results: readonly BElectorContest[],
+): { rows: BElectorContest[]; results: number; conflicts: number } {
+  const byKey = new Map(contests.map((contest) => [contest.source_key, contest]));
+  for (const result of results) {
+    const known = byKey.get(result.source_key);
+    if (known === undefined) {
+      byKey.set(result.source_key, result);
+      continue;
+    }
+    const candidates = result.field_meta['candidates'];
+    byKey.set(result.source_key, {
+      ...known,
+      total_votes: result.total_votes,
+      winner_votes: result.winner_votes,
+      margin_votes: result.margin_votes,
+      candidates: result.candidates,
+      certified: result.certified,
+      source_url: result.source_url,
+      checked_at: result.checked_at,
+      field_meta: candidates === undefined ? known.field_meta : { ...known.field_meta, candidates },
+    });
+  }
+  const rows = [...byKey.values()].sort((a, b) => byteOrder(a.source_key, b.source_key));
+  const conflicts = rows.filter(
+    (row) => (row.field_meta['candidates']?.conflict ?? []).length > 0,
+  ).length;
+  return { rows, results: results.length, conflicts };
+}
 
 export function emptyRows(): AssembledRows {
   return {
@@ -297,7 +346,38 @@ export function assemble(inputs: BundleInputs): Assembled {
       assets.set(asset.path, asset);
     }
   }
+  // The nation (D-943) after the states, under `US`: its geometry is a file of its own, and a
+  // person a state already carries (a holder who also sits in Congress) keeps that state's row.
+  let electorContests: BElectorContest[] = [];
+  const nation = inputs.nation ?? null;
+  if (nation !== null) {
+    const built = assembleState(nation);
+    const statePeople = new Set(
+      states.flatMap((state) => state.rows.people.map((person) => person.source_key)),
+    );
+    const merged = mergeElectorContests(nation.electorContests, nation.electorResults.rows);
+    electorContests = merged.rows;
+    const counts: ElectorCounts = {
+      nation_offices: built.state.rows.offices.length,
+      elector_contests: merged.rows.length,
+      elector_results: merged.results,
+      elector_conflicts: merged.conflicts,
+    };
+    states.push({
+      ...built.state,
+      rows: {
+        ...built.state.rows,
+        people: built.state.rows.people.filter((person) => !statePeople.has(person.source_key)),
+      },
+      counts: { ...built.state.counts, ...counts },
+    });
+    geometry.set(nation.state, built.geometry);
+    for (const asset of built.assets) {
+      assets.set(asset.path, asset);
+    }
+  }
   return {
+    electorContests,
     states,
     givenNameAliases: [...inputs.givenNameAliases],
     powerPhrases: (inputs.powerPhrases ?? []).map((row) => ({

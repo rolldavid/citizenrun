@@ -1107,6 +1107,243 @@
           "candidatesCount"
         ]
       },
+      "ElectorContestView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "electionDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "state": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "^(state|cd:[0-9]{1,2})$"
+          },
+          "allocation": {
+            "type": "string",
+            "enum": [
+              "statewide",
+              "district"
+            ]
+          },
+          "electoralVotes": {
+            "type": "integer"
+          },
+          "totalVotes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "marginVotes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "marginPoints": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "candidates": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "party": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "votes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "electoralVotes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "winner": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "party",
+                "votes",
+                "electoralVotes",
+                "winner"
+              ]
+            }
+          },
+          "certified": {
+            "type": "boolean"
+          },
+          "ballotAccess": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FilingTrack"
+            }
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "fieldMeta": {
+            "type": "object",
+            "properties": {
+              "electoralVotes": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "allocation": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "candidates": {
+                "$ref": "#/components/schemas/FieldMeta"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "electionDate",
+          "state",
+          "unit",
+          "allocation",
+          "electoralVotes",
+          "totalVotes",
+          "marginVotes",
+          "marginPoints",
+          "candidates",
+          "certified",
+          "ballotAccess",
+          "sourceUrl",
+          "checkedAt",
+          "fieldMeta"
+        ]
+      },
+      "ElectoralSummary": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "electionDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "totalElectors": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "electoralVotesToWin": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "last": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "electionDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "winnerName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "winnerParty": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "winnerElectoralVotes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "totalElectoralVotes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "sourceUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "checkedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "electionDate",
+              "winnerName",
+              "winnerParty",
+              "winnerElectoralVotes",
+              "totalElectoralVotes",
+              "sourceUrl",
+              "checkedAt"
+            ]
+          }
+        },
+        "required": [
+          "electionDate",
+          "totalElectors",
+          "electoralVotesToWin",
+          "last"
+        ]
+      },
       "Electorate": {
         "type": "string",
         "enum": [
@@ -2043,7 +2280,8 @@
           "school_district",
           "special_district",
           "coop",
-          "party"
+          "party",
+          "nation"
         ]
       },
       "JurisdictionRef": {
@@ -4166,6 +4404,9 @@
           "lastResult": {
             "$ref": "#/components/schemas/OfficeLastResult"
           },
+          "electoral": {
+            "$ref": "#/components/schemas/ElectoralSummary"
+          },
           "fieldMeta": {
             "type": "object",
             "properties": {
@@ -4807,6 +5048,12 @@
               "$ref": "#/components/schemas/ResultView"
             }
           },
+          "electorContests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ElectorContestView"
+            }
+          },
           "officeholders": {
             "type": "array",
             "items": {
@@ -5037,6 +5284,7 @@
           "featuredHolderParty",
           "openSeat",
           "lastResult",
+          "electoral",
           "fieldMeta",
           "retiredAt",
           "viewer",
@@ -5066,6 +5314,7 @@
           "nextElectionDetail",
           "upcomingElections",
           "results",
+          "electorContests",
           "officeholders",
           "boardControl",
           "candidates",
@@ -5613,6 +5862,9 @@
           "lastResult": {
             "$ref": "#/components/schemas/OfficeLastResult"
           },
+          "electoral": {
+            "$ref": "#/components/schemas/ElectoralSummary"
+          },
           "fieldMeta": {
             "type": "object",
             "properties": {
@@ -5722,6 +5974,7 @@
           "featuredHolderParty",
           "openSeat",
           "lastResult",
+          "electoral",
           "fieldMeta",
           "retiredAt",
           "viewer"
@@ -12775,7 +13028,7 @@
           {
             "schema": {
               "type": "string",
-              "pattern": "^(state|county|city|township|school_district|special_district|coop|party)(,(state|county|city|township|school_district|special_district|coop|party)){0,7}$"
+              "pattern": "^(state|county|city|township|school_district|special_district|coop|party|nation)(,(state|county|city|township|school_district|special_district|coop|party|nation)){0,7}$"
             },
             "required": false,
             "name": "jurisdictionKind",

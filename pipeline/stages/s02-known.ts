@@ -6,7 +6,7 @@
 // here too, with their district and geometry rows (PIPE-geometry step 10). Holders' `since` and
 // `term_end` come from `legislators-current.yaml` and the Open States legislator files, each term
 // end checked against the cited term-start rule (O-D, D-944); Congress offices carry their
-// constitutional eligibility.
+// constitutional eligibility. `US` builds the President and the Vice President (step 4b, D-943).
 import { createHash } from 'node:crypto';
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
@@ -42,11 +42,12 @@ import type { Evidence } from '../lib/confidence.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { writeConflicts } from '../lib/conflicts.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
-import { loadParties } from '../lib/data-files.ts';
+import { loadElectoralVotes, loadParties } from '../lib/data-files.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { normaliseParty } from '../lib/party.ts';
-import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
 import { assignSlugs, loadSlugRegistry, officeIdentity } from '../lib/slug.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
@@ -58,6 +59,12 @@ import {
   memberTerms,
 } from '../sources/congress-terms.ts';
 import type { CongressMember } from '../sources/congress-terms.ts';
+import {
+  EXECUTIVE_DATASET,
+  ExecutiveUnreadableError,
+  currentHolders,
+  loadExecutive,
+} from '../sources/congress-executive.ts';
 import {
   DatasetFileMissingError,
   DatasetUnavailableError,
@@ -114,6 +121,9 @@ import {
   successorElectionYear,
 } from './federal.ts';
 import type { CongressPay, FederalMarks, FederalOffice } from './federal.ts';
+import { NATION_STATE, buildNational } from './national.ts';
+import type { NationalInput } from './national.ts';
+import { groundPresidency } from './presidency.ts';
 
 export type SlugRequest = { identity: string; base: string };
 export type SlugAssigner = (requests: readonly SlugRequest[]) => ReadonlyMap<string, string>;
@@ -197,6 +207,7 @@ export const S02_KNOWN_FILES = {
   elections: 'elections',
   districts: 'districts',
   geometry: 'geometry',
+  electorContests: 'elector_contests',
 } as const;
 
 type PowerDraft = Omit<BOfficePower, 'source_key' | 'office_key'>;
@@ -801,7 +812,7 @@ function federalEntryFields(
 }
 
 /** The member's Wikipedia page from `wikipedia_id`, spaces as underscores, URL-encoded. */
-function congressWikipedia(title: string | null): readonly string[] {
+export function congressWikipedia(title: string | null): readonly string[] {
   if (title === null) {
     return [];
   }
@@ -1612,14 +1623,122 @@ export function makeS02Known(deps: {
     return parsed;
   };
 
+  /** Step 4b: the President and the Vice President on the nation (D-943). */
+  const runNation = async (ctx: RunContext, opts: StageOptions): Promise<StageResult> => {
+    const checkedAt = ctx.now.toISOString();
+    const checks: StageResult['checks'][number][] = [];
+    // The holders' file (dataset congress-executive): one that cannot be had leaves the offices
+    // without holders, never the step failed.
+    let executive: NationalInput['executive'] = null;
+    try {
+      const file = await loadExecutive(ctx);
+      executive = {
+        people: file.people,
+        holders: currentHolders(file, ctx.today),
+        invalid: file.invalid,
+        checkedAt,
+      };
+    } catch (error) {
+      if (error instanceof DatasetUnavailableError) {
+        checks.push({
+          name: `${HOLDER_DATES_CHECK}:${EXECUTIVE_DATASET}`,
+          passed: false,
+          detail: error.reason,
+        });
+      } else if (
+        error instanceof DatasetFileMissingError ||
+        error instanceof ExecutiveUnreadableError
+      ) {
+        checks.push({
+          name: `${HOLDER_DATES_CHECK}:${EXECUTIVE_DATASET}`,
+          passed: false,
+          detail: error.name,
+        });
+      } else {
+        throw error;
+      }
+    }
+    // Counts only: never a person's name (D-084).
+    ctx.log.info('known.executive', {
+      read: executive !== null,
+      people: executive?.people.length ?? 0,
+      invalid: executive?.invalid ?? 0,
+      president: executive?.holders.president != null,
+      vicePresident: executive?.holders.vicePresident != null,
+      failure: checks[0]?.detail ?? null,
+    });
+    const marks = await groundPresidency(ctx);
+    const { relevance, parties } = await loadReference();
+    const rulesByState: Record<string, StateRules> = {};
+    for (const { code } of PIPELINE_STATES) {
+      const rules = deps.rulesFor(code);
+      if (rules !== null) rulesByState[code] = rules;
+    }
+    const failures: string[] = [];
+    const assigner =
+      (registry: SlugRegistry) =>
+      (requests: readonly SlugRequest[]): ReadonlyMap<string, string> => {
+        const result = assignSlugs(registry, requests);
+        failures.push(...result.failures);
+        return result.assigned;
+      };
+    const output = buildNational({
+      today: ctx.today,
+      now: ctx.now,
+      executive,
+      electoralVotes: await loadElectoralVotes(),
+      marks,
+      rulesByState,
+      relevanceDefaults: relevance,
+      parties,
+      assignSlugs: assigner(await loadSlugRegistry(ctx.bucket, 'offices')),
+      assignPersonSlugs: assigner(await loadSlugRegistry(ctx.bucket, 'people')),
+    });
+    const slugFailures = failures.length + output.slugFailures.length;
+    if (slugFailures > 0) {
+      return failed('slug_unique', `failures=${String(slugFailures)}`);
+    }
+    const files = [
+      await opts.out.writeRows(S02_KNOWN_FILES.offices, output.offices),
+      await opts.out.writeRows(S02_KNOWN_FILES.officePowers, output.officePowers),
+      await opts.out.writeRows(S02_KNOWN_FILES.people, output.people),
+      await opts.out.writeRows(S02_KNOWN_FILES.officeholders, output.officeholders),
+      await opts.out.writeRows(S02_KNOWN_FILES.personSources, output.personSources),
+      await opts.out.writeRows(S02_KNOWN_FILES.elections, output.elections),
+      await opts.out.writeRows(S02_KNOWN_FILES.electorContests, output.electorContests),
+    ];
+    if (!opts.dryRun) {
+      await replaceConflicts(ctx, 's02-known', NATION_STATE, output.conflicts);
+    }
+    ctx.log.info('known.counts', { state: NATION_STATE, ...output.counts });
+    return {
+      files,
+      checks: [
+        { name: 'slug_unique', passed: true, detail: 'failures=0' },
+        { name: 'known', passed: true, detail: countsDetail(output.counts) },
+        ...checks,
+      ],
+      datasets:
+        executive === null
+          ? {}
+          : { [EXECUTIVE_DATASET]: datasetEntry(ctx, EXECUTIVE_DATASET, ctx.today) },
+    };
+  };
+
   return {
     id: 's02-known',
     milestone: 2,
     blockingChecks: BLOCKING,
     async states(ctx) {
-      return (await listStageStates(ctx, 's01-base')).filter((state) => state !== 'US');
+      // The 51 first, then the nation (step 4b): the daily `known` job refreshes its holders too.
+      const listed = await listStageStates(ctx, 's01-base');
+      const states = listed.filter((state) => state !== NATION_STATE);
+      return listed.includes(NATION_STATE) ? [...states, NATION_STATE] : states;
     },
     async run(ctx, state, opts): Promise<StageResult> {
+      if (state === NATION_STATE) {
+        return runNation(ctx, opts);
+      }
       const districts = await loadStageRows(ctx, 's01-base', state, 'districts', BDistrictSchema);
       const jurisdictions = await loadStageRows(
         ctx,

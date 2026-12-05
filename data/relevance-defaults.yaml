@@ -1,6 +1,8 @@
 # Default relevance of each power for each office type (3 decides, 2 shares, 1 indirect). State templates override it; every default is low confidence until a statute quote supports it.
 us-senate: { federal-legislation: 3 }
 us-house: { federal-legislation: 3 }
+us-president: { federal-legislation: 2 }
+us-vice-president: { federal-legislation: 1 }
 governor: { state-legislation: 2 }
 state-senate: { state-legislation: 2, state-health-law: 2 }
 state-house: { state-legislation: 2, state-health-law: 2 }

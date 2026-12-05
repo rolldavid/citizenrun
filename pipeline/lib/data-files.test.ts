@@ -51,7 +51,8 @@ import type {
   SourceEntry,
 } from './data-files.ts';
 import { normaliseParty } from './party.ts';
-import { dataDir } from './paths.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../stages/shared/reference.ts';
+import { dataDir, repoRoot } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
 import { DataFileError, parseYamlWith } from './yaml.ts';
 
@@ -384,12 +385,12 @@ describe('SourcesFileSchema', () => {
     expect(problemsOf(sourceYaml({ publication }), SourcesFileSchema)).toEqual([
       expect.stringMatching(/\[0\]\.publication .*on_publication$/),
     ]);
-    // A gap of more than 1,100 days is refused.
+    // A gap of more than 3,700 days is refused (D-975: the decennial census needs about 3,680).
     expect(
       problemsOf(
         sourceYaml({
           cadence: 'on_publication',
-          publication: "{ name: 'Fixture release', every_days: 1101 }",
+          publication: "{ name: 'Fixture release', every_days: 3701 }",
         }),
         SourcesFileSchema,
       ),
@@ -1412,6 +1413,49 @@ describe('the start-of-command validation', () => {
     } finally {
       await copy.done();
     }
+  });
+});
+
+describe('data/office-types.yaml and data/relevance-defaults.yaml', () => {
+  it('the relevance file names only existing office types and powers', async () => {
+    const [relevance, { officeTypeIds, powerIds }] = await Promise.all([
+      loadRelevanceDefaults(repoRoot()),
+      loadReferenceIds(repoRoot()),
+    ]);
+    for (const [typeId, powers] of relevance) {
+      expect(officeTypeIds.has(typeId), typeId).toBe(true);
+      for (const powerId of powers.keys()) {
+        expect(powerIds.has(powerId), `${typeId} ${powerId}`).toBe(true);
+      }
+    }
+  });
+
+  it('the President and Vice President are federal office types with low national defaults', async () => {
+    const rows = parse(await readFile(join(dataDir(), 'office-types.yaml'), 'utf8')) as {
+      id: string;
+      level: string;
+      illustration: string;
+      electorate: string;
+    }[];
+    const national = rows
+      .filter((row) => row.id === 'us-president' || row.id === 'us-vice-president')
+      .map(({ id, level, illustration, electorate }) => ({ id, level, illustration, electorate }));
+    expect(national).toEqual([
+      { id: 'us-president', level: 'federal', illustration: 'us-president', electorate: 'public' },
+      {
+        id: 'us-vice-president',
+        level: 'federal',
+        illustration: 'us-vice-president',
+        electorate: 'public',
+      },
+    ]);
+    const relevance = await loadRelevanceDefaults(repoRoot());
+    expect(Object.fromEntries(relevance.get('us-president') ?? [])).toEqual({
+      'federal-legislation': 2,
+    });
+    expect(Object.fromEntries(relevance.get('us-vice-president') ?? [])).toEqual({
+      'federal-legislation': 1,
+    });
   });
 });
 

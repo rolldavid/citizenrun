@@ -1,13 +1,19 @@
 // The geometry products of PIPE-geometry (D-056, D-208): lookup geometry with its hash, land-clipped
-// display geometry, the outline and the label point, and the fallback and county-union forms.
+// display geometry, the outline and the label point, the fallback and county-union forms, and the
+// nation's union of the 50 states and DC (D-943).
+import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { BGeometrySchema } from '@citizenrun/shared';
-import type { BGeometry } from '@citizenrun/shared';
+import type { BGeometry, Logger } from '@citizenrun/shared';
+import { parse } from 'csv-parse/sync';
 import mapshaper from 'mapshaper';
+import { assertScratchDbName, createScratchDb, dropScratchDb } from '../../lib/scratch-db.ts';
+import { PIPELINE_STATES } from '../../lib/states.ts';
 import { geomHash, multiPolygonToWkb, toHex } from '../../lib/wkb.ts';
 import { listZip, openZipEntry } from '../../lib/zip.ts';
 import { outlineFor } from './outline.ts';
+import { multiPolygonFromWkbHex } from './zip-centroids.ts';
 
 /** The TIGER layers a district key names. */
 export type LayerId =
@@ -680,4 +686,195 @@ export async function buildGeometryRows(input: {
     droppedOutlines,
     unclippedDisplay: unclippedDisplay.sort(),
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The nation (PIPE-base-load's national step, D-943)
+
+/** The FIPS codes of the 50 states and DC, whose union is the nation; no territory. */
+export const NATION_STATE_FIPS: readonly string[] = PIPELINE_STATES.map((row) => row.fips);
+
+/** A union the scratch database could not make, or output the reader does not define. */
+export class NationUnionError extends Error {
+  override readonly name = 'NationUnionError';
+}
+
+/**
+ * The cartographic boundary file's features (`cb_2025_us_state_500k`, the land mask), every
+ * state and territory, cleaned once (steps 1 and 2); the id is GEOID, the name NAME.
+ */
+export async function readMaskStates(
+  maskZipPath: string,
+): Promise<{ features: LayerFeature[]; invalid: string[] }> {
+  const inputs = await shapefileInputs(maskZipPath);
+  const json = await runMapshaper(
+    `-i in.shp encoding=utf8 -clean -o out.json format=geojson ${OUTPUT_PRECISION}`,
+    inputs,
+  );
+  return featuresFromGeoJson(json, { layer: 'cb-state', fields: { id: 'GEOID', name: 'NAME' } });
+}
+
+function sqlLiteral(value: string): string {
+  if (!/^\d{2}$/.test(value)) {
+    throw new TypeError('a state FIPS code is two digits');
+  }
+  return `'${value}'`;
+}
+
+/**
+ * The SQL that unions the listed states' features of the `states` table into one MultiPolygon and
+ * writes `<states unioned>,<valid>,<hex WKB>` as one CSV line: `ST_Union` over the features whose
+ * GEOID is one of `stateFips` (the 50 states and DC by default), so a territory never joins it.
+ */
+export function nationUnionSql(stateFips: readonly string[] = NATION_STATE_FIPS): string {
+  const list = stateFips.map(sqlLiteral).join(', ');
+  return [
+    `create table nation as select count(*)::int as n, st_multi(st_collectionextract(st_union(st_makevalid(geom)), 3)) as geom from states where geoid in (${list});`,
+    "\\copy (select n, st_isvalid(geom), encode(st_asbinary(geom, 'NDR'), 'hex') from nation) to stdout with (format csv)",
+    '',
+  ].join('\n');
+}
+
+function csvField(value: string): string {
+  return `"${value.replaceAll('"', '""')}"`;
+}
+
+/** The whole psql script: the table, the features as CSV lines read by `\copy ... from stdin`, the union. */
+export function nationUnionScript(
+  features: readonly LayerFeature[],
+  stateFips: readonly string[] = NATION_STATE_FIPS,
+): string {
+  const lines = [
+    'create table states (geoid text primary key, wkb text not null);',
+    '\\copy states (geoid, wkb) from stdin with (format csv)',
+    ...features.map((f) => `${csvField(f.geoid)},${csvField(toHex(multiPolygonToWkb(f.coords)))}`),
+    '\\.',
+    'alter table states add column geom geometry(MultiPolygon, 4326);',
+    "update states set geom = st_multi(st_setsrid(st_geomfromwkb(decode(wkb, 'hex')), 4326));",
+  ];
+  return `${lines.join('\n')}\n${nationUnionSql(stateFips)}`;
+}
+
+/** Reads the union's one CSV line: how many states it joined, whether PostGIS finds it valid, the shape. */
+export function parseNationUnion(stdout: string): {
+  states: number;
+  valid: boolean;
+  coords: MultiPolygonCoords;
+} {
+  const records: string[][] = parse(stdout, { relax_column_count: true });
+  const [record] = records;
+  const [n, valid, hex] = record ?? [];
+  if (
+    records.length !== 1 ||
+    n === undefined ||
+    !/^\d+$/.test(n) ||
+    (valid !== 't' && valid !== 'f') ||
+    hex === undefined ||
+    !/^[0-9a-f]+$/.test(hex)
+  ) {
+    throw new NationUnionError('psql wrote no union the nation step defines');
+  }
+  return { states: Number(n), valid: valid === 't', coords: multiPolygonFromWkbHex(hex) };
+}
+
+const STDERR_DETAIL_CHARS = 300;
+
+/** Runs a psql script given on standard input against `database`; resolves to its standard output. */
+function psqlScript(database: string, script: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn('psql', ['-v', 'ON_ERROR_STOP=1', '-X', '-q', '-d', database], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    const out: Buffer[] = [];
+    const err: Buffer[] = [];
+    child.stdout.on('data', (chunk: Buffer) => out.push(chunk));
+    child.stderr.on('data', (chunk: Buffer) => err.push(chunk));
+    child.stdin.on('error', () => undefined);
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code === 0) {
+        resolve(Buffer.concat(out).toString('utf8'));
+        return;
+      }
+      // The first line only, and never a COPY context line, which quotes data.
+      const first = Buffer.concat(err).toString('utf8').split('\n', 1)[0] ?? '';
+      reject(
+        new NationUnionError(
+          `psql exited with code ${String(code)}: ${(/\bCOPY\b/.test(first) ? '' : first).slice(0, STDERR_DETAIL_CHARS)}`,
+        ),
+      );
+    });
+    child.stdin.end(script);
+  });
+}
+
+/** `pipeline_scratch_nus_<run id with every character outside a-z, 0-9 and _ as _>`, checked. */
+export function nationScratchName(runId: string): string {
+  const name = `pipeline_scratch_nus_${runId.toLowerCase().replace(/[^a-z0-9_]/g, '_')}`;
+  assertScratchDbName(name);
+  return name;
+}
+
+/**
+ * The union of the 50 states' and DC's features in a throwaway PostGIS database on the scratch
+ * server (the pipeline's one database, never an app database): created, used and dropped whether
+ * the union succeeded or not.
+ */
+export async function runNationUnion(
+  features: readonly LayerFeature[],
+  opts: { readonly server: string; readonly runId: string; readonly log?: Logger },
+): Promise<{ states: number; valid: boolean; coords: MultiPolygonCoords }> {
+  const name = nationScratchName(opts.runId);
+  const url = new URL(opts.server);
+  url.pathname = `/${encodeURIComponent(name)}`;
+  url.search = '';
+  const started = Date.now();
+  await createScratchDb(name, opts.server);
+  try {
+    await psqlScript(url.href, 'create extension postgis;\n');
+    const result = parseNationUnion(await psqlScript(url.href, nationUnionScript(features)));
+    opts.log?.info('nation.union', {
+      states: result.states,
+      valid: result.valid,
+      durationMs: Date.now() - started,
+    });
+    return result;
+  } finally {
+    await dropScratchDb(name, opts.server);
+  }
+}
+
+/**
+ * The nation's geometry row (steps 3 to 8 over the union): the union as lookup geometry and hash;
+ * as display geometry the union simplified at about 10 m (the land mask is the union itself, so
+ * there is nothing to clip); the outline and label point with the Aleutians east of 180 shifted
+ * beside the mainland (step 6's rule for Alaska, the only state with land east of 0).
+ */
+export async function nationGeometryRow(
+  key: string,
+  coords: MultiPolygonCoords,
+): Promise<GeometryRow> {
+  const simplified = coordsById(
+    await runMapshaper(
+      '-i layer.json -simplify interval=10 keep-shapes -o out.json format=geojson',
+      {
+        'layer.json': featureCollection([{ id: key, coords }]),
+      },
+    ),
+  ).get(key);
+  if (simplified === undefined || simplified === null) {
+    throw new NationUnionError('the union has no display geometry');
+  }
+  const lookupWkb = multiPolygonToWkb(coords);
+  const shifted = shiftForAlaska(simplified, ALASKA_FIPS);
+  const outline = outlineFor(shifted);
+  return BGeometrySchema.parse({
+    source_key: key,
+    lookup_wkb: toHex(lookupWkb),
+    display_wkb: toHex(multiPolygonToWkb(simplified)),
+    label_point: await labelPoint(shifted),
+    outline_svg: outline?.outline_svg ?? null,
+    outline_bbox: outline?.outline_bbox ?? null,
+    geom_hash: geomHash(lookupWkb),
+  });
 }

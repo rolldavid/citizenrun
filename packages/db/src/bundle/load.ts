@@ -1,10 +1,18 @@
 import { localDateTimeIn, newId } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import type { MediaAssetWriter } from './assets.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
+import {
+  beforeObject,
+  columnType,
+  loaderColumnNames,
+  rowKeyObject,
+  stagedValue,
+} from './columns.ts';
 import {
   DEADLINE_NOTICES_MAX,
   detectDeadlineChanges,
@@ -73,6 +81,7 @@ export const LOAD_ANALYZED_TABLES = [
   'search_synonyms',
   'forms',
   'parties',
+  'elector_contests',
   'zip_centroids',
 ] as const;
 
@@ -80,6 +89,55 @@ export const LOAD_ANALYZED_TABLES = [
 async function analyzeLoadedTables(db: Db): Promise<void> {
   const tables = LOAD_ANALYZED_TABLES.map((table) => sql.identifier(table));
   await db.execute(sql`analyze ${sql.join(tables, sql`, `)}`);
+}
+
+const ident = (name: string): SQL => sql`${sql.identifier(name)}`;
+
+/**
+ * B-elector_contests (T-elector_contests, D-943): every staged contest upserted by id, after the
+ * offices and elections of this load, with one bundle_changes row per insert and update, so a revert
+ * undoes it. The office and election ids come from their keys; a contest is never removed by a load,
+ * so a bundle without a year's contests keeps them, like results.
+ */
+async function applyElectorContests(tx: Tx, bundleId: string): Promise<void> {
+  const b = sql`${bundleId}::uuid`;
+  const columns = loaderColumnNames('elector_contests');
+  const values: Readonly<Record<string, SQL>> = {
+    office_id: sql`o.id`,
+    election_id: sql`case when s.data ->> 'election_key' is null then null else e.id end`,
+  };
+  const list = (items: readonly SQL[]): SQL => sql.join([...items], sql`, `);
+  const select = list(
+    columns.map(
+      (name) =>
+        sql`${values[name] ?? stagedValue('s', name, columnType('elector_contests', name))} as ${ident(name)}`,
+    ),
+  );
+  const all = list(columns.map(ident));
+  const set = list(columns.map((name) => sql`${ident(name)} = excluded.${ident(name)}`));
+  const live = list(columns.map((name) => sql`t.${ident(name)}`));
+  const incoming = list(columns.map((name) => sql`excluded.${ident(name)}`));
+  // index: bundle_rows_key; offices_source_key_key; elections_source_key_key; elector_contests_pkey
+  await tx.execute(
+    sql`with src as (
+          select s.id, ${select}
+          from staging.bundle_rows s
+          join offices o on o.source_key = s.data ->> 'office_key'
+          left join elections e on e.source_key = s.data ->> 'election_key'
+          where s.bundle_id = ${b} and s.file = 'elector_contests'),
+        prior as (select t.* from elector_contests t join src on src.id = t.id),
+        up as (
+          insert into elector_contests as t (id, ${all})
+          select id, ${all} from src
+          on conflict (id) do update set ${set}
+          where (${live}) is distinct from (${incoming})
+          returning t.id, (t.xmax = 0) as inserted)
+      insert into bundle_changes (bundle_id, table_name, row_key, op, before)
+      select ${b}, 'elector_contests', ${rowKeyObject('elector_contests', 'up')},
+             case when up.inserted then 'insert' else 'update' end,
+             case when up.inserted then null else ${beforeObject('elector_contests', 'prior')} end
+      from up left join prior on prior.id = up.id`,
+  );
 }
 
 /** What the parties step wrote: rows inserted and rows whose name, source or check time changed. */
@@ -339,6 +397,9 @@ export async function loadBundle(
     }
     if (files.has('parties')) {
       parties = await applyParties(tx, bundleId);
+    }
+    if (files.has('elector_contests')) {
+      await applyElectorContests(tx, bundleId);
     }
     if (prepared.manifest.kind === 'full') {
       // After every civic table and L-headline-deadline, so both read what this load wrote.

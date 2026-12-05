@@ -164,6 +164,56 @@ describe(`listOfficeRows (seed ${String(RANKED_SEED)})`, () => {
     }
   });
 
+  it('an NC filter returns the national offices', async () => {
+    const { db } = testApp.deps;
+    const nation = await insertJurisdiction(db, { kind: 'nation', state: 'US', timezone: null });
+    const district = await insertDistrict(db, { jurisdictionId: nation.id, level: 'federal' });
+    const national: string[] = [];
+    for (const officeTypeId of ['us-president', 'us-vice-president']) {
+      // Scored for Impact only: no Ease, no rank_base (L-score-office).
+      const office = await insertOffice(db, {
+        jurisdictionId: nation.id,
+        districtId: district.id,
+        officeTypeId,
+        state: 'US',
+        scale: '1',
+        pivot: '1',
+        termFactor: '1',
+        payAnnualCents: 40_000_000,
+      });
+      national.push(office.id);
+    }
+    const nc = await insertJurisdiction(db, { state: 'NC', name: 'Fixture NC City' });
+    const ncOffice = await insertOffice(db, {
+      jurisdictionId: nc.id,
+      state: 'NC',
+      scale: '0.5',
+      pivot: '1',
+      termFactor: '1',
+      ease: '50',
+      rankBase: '0.25',
+      payAnnualCents: 100,
+    });
+    const plain = await plainViewer();
+    // The bound scan (personal) and the index-order read (plain); the deadline sort lists only
+    // offices with a filing deadline, which the national offices never have.
+    for (const userId of [fixture.viewer.id, plain]) {
+      for (const sort of SORTS.filter((s) => s !== 'deadline')) {
+        const label = `${userId === plain ? 'plain' : 'personal'} ${sort}`;
+        const listed = await rows(userId, queryOf('state', sort, { state: 'NC' }), EVERYTHING);
+        expect(listed.rows.map((row) => row.id).sort(), label).toEqual(
+          [...national, ncOffice.id].sort(),
+        );
+      }
+    }
+    // Ease and Opportunity are null for the national offices: they sort after a scored office.
+    const byEase = await rows(plain, queryOf('state', 'ease', { state: 'NC' }), EVERYTHING);
+    expect(byEase.rows[0]?.id).toBe(ncOffice.id);
+    // Every state's list holds them, and none of NC's offices.
+    const wa = await rows(fixture.viewer.id, queryOf('state', 'pay', { state: 'WA' }), 10);
+    expect(wa.rows.map((row) => row.id).sort()).toEqual([...national].sort());
+  });
+
   it('the nation phase leaves out a state', async () => {
     const plain = await plainViewer();
     await setUserDistricts(testApp.deps.db, plain, await fixtureDistricts(['ZX', 'ZY', 'ZZ']));

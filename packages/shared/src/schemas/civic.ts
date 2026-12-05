@@ -46,6 +46,7 @@ export const JurisdictionKindSchema = z
     'special_district',
     'coop',
     'party',
+    'nation', // D-943: the one row of the President's and the Vice President's offices
   ])
   .meta({ id: 'JurisdictionKind' });
 
@@ -322,6 +323,34 @@ export const OfficeLastResultSchema = z
 
 export type OfficeLastResult = z.infer<typeof OfficeLastResultSchema>;
 
+/** The electoral college figures of the President's and the Vice President's offices (D-943). */
+export const ElectoralSummarySchema = z
+  .object({
+    /** The target election's date (offices.next_election_id); null when none. */
+    electionDate: nullableDate,
+    /** The sum of electoral_votes of that election's contests of this office. */
+    totalElectors: nullableInt,
+    /** L-electoral-votes-to-win of totalElectors; null with it. */
+    electoralVotesToWin: nullableInt,
+    /** The newest election with electoral votes recorded; null when none is. */
+    last: z
+      .object({
+        electionDate: IsoDateSchema,
+        /** The candidate with the most electoral votes of this office; null on a tie. */
+        winnerName: nullableText,
+        winnerParty: nullableText,
+        winnerElectoralVotes: nullableInt,
+        /** Electoral votes cast in that election for this office. */
+        totalElectoralVotes: nullableInt,
+        sourceUrl: nullableText,
+        checkedAt: InstantSchema.nullable(),
+      })
+      .nullable(),
+  })
+  .meta({ id: 'ElectoralSummary' });
+
+export type ElectoralSummary = z.infer<typeof ElectoralSummarySchema>;
+
 /** Card-level office data with the viewer's flags (L-office-summary). */
 export const OfficeSummarySchema = z
   .object({
@@ -386,6 +415,8 @@ export const OfficeSummarySchema = z
     featuredHolderParty: PartyLabelSchema.nullable(),
     openSeat: z.enum(['vacant', 'term_limited', 'not_running']).nullable(),
     lastResult: OfficeLastResultSchema.nullable(),
+    /** Non-null only for us-president and us-vice-president. */
+    electoral: ElectoralSummarySchema.nullable(),
     fieldMeta: z.object({
       payAnnualCents: FieldMetaSchema.optional(),
       payAmountCents: FieldMetaSchema.optional(),
@@ -529,6 +560,47 @@ export const ResultViewSchema = z
 
 export type ResultView = z.infer<typeof ResultViewSchema>;
 
+/** One state's (or one congressional district's) contest for the electors of a presidential election (T-elector_contests, D-943). */
+export const ElectorContestViewSchema = z
+  .object({
+    id: z.uuid(),
+    electionDate: IsoDateSchema,
+    state: z.string(),
+    /** 'state', or 'cd:<n>' for a district of a state that allocates by district. */
+    unit: z.string().regex(/^(state|cd:[0-9]{1,2})$/),
+    allocation: z.enum(['statewide', 'district']),
+    electoralVotes: z.number().int(),
+    /** The state's popular figures; null for the Vice President and for a district unit. */
+    totalVotes: nullableInt,
+    marginVotes: nullableInt,
+    /** 100 x marginVotes / totalVotes to one decimal (L-rounding); null when either is null or totalVotes is 0. */
+    marginPoints: z.number().nullable(),
+    candidates: z
+      .array(
+        z.object({
+          name: z.string(),
+          party: nullableText,
+          votes: nullableInt,
+          electoralVotes: nullableInt,
+          winner: z.boolean(),
+        }),
+      )
+      .nullable(),
+    certified: z.boolean(),
+    /** The ways onto the state's presidential ballot; null: not known yet. */
+    ballotAccess: z.array(FilingTrackSchema).nullable(),
+    sourceUrl: nullableText,
+    checkedAt: InstantSchema.nullable(),
+    fieldMeta: z.object({
+      electoralVotes: FieldMetaSchema.optional(),
+      allocation: FieldMetaSchema.optional(),
+      candidates: FieldMetaSchema.optional(),
+    }),
+  })
+  .meta({ id: 'ElectorContestView' });
+
+export type ElectorContestView = z.infer<typeof ElectorContestViewSchema>;
+
 /** The office page: every summary key and the page's own. */
 export const OfficeDetailSchema = OfficeSummarySchema.extend({
   officeTypeName: z.string(),
@@ -641,6 +713,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   nextElectionDetail: ElectionViewSchema.nullable(),
   upcomingElections: z.array(ElectionViewSchema),
   results: z.array(ResultViewSchema),
+  /** The two national offices: the target election's contests, then the newest past election's, each by state then unit; [] for every other office. */
+  electorContests: z.array(ElectorContestViewSchema),
   officeholders: z.array(
     z.object({
       person: PersonSummarySchema,

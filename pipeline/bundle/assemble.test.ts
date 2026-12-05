@@ -1,12 +1,20 @@
+import type { BElectorContest } from '@citizenrun/shared';
 import { BPartySchema } from '@citizenrun/shared';
 import type { BFiling, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { SourceSnapshot } from '../filings/state-files.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { fixtureFilingRow } from '../testing/filings.ts';
-import { assemble, combineRows, partyKeys, partyRows, statePartyLabels } from './assemble.ts';
+import {
+  assemble,
+  combineRows,
+  mergeElectorContests,
+  partyKeys,
+  partyRows,
+  statePartyLabels,
+} from './assemble.ts';
 import { integrityCheck } from './checks.ts';
-import type { BundleInputs, StateInputs } from './inputs.ts';
+import type { BundleInputs, NationInputs, StateInputs } from './inputs.ts';
 import {
   district,
   election,
@@ -307,6 +315,175 @@ describe('assemble', () => {
     const check = integrityCheck(rows, new Map(shapes.map((g) => [g.source_key, g])));
     expect(check.passed).toBe(false);
     expect(check.detail).toContain(`duplicate.districts=1 (${floterialKey})`);
+  });
+});
+
+const CHIEF = 'president-of-the-united-states';
+const NEXT = '2028-11-07';
+const LAST = '2024-11-05';
+
+/** A contest of the fixture President's office in ZZ, before any result. */
+function contest(date: string, extra: Partial<BElectorContest> = {}): BElectorContest {
+  return {
+    source_key: `${CHIEF}|${date}|ZZ`,
+    office_key: CHIEF,
+    election_key: `${CHIEF}|${date}|general|`,
+    election_date: date,
+    state: 'ZZ',
+    unit: 'state',
+    allocation: 'statewide',
+    electoral_votes: 5,
+    total_votes: null,
+    winner_votes: null,
+    margin_votes: null,
+    candidates: null,
+    certified: false,
+    ballot_tracks: null,
+    source_url: null,
+    checked_at: null,
+    field_meta: { electoral_votes: proof() },
+    ...extra,
+  };
+}
+
+/** A contest as stage 7 writes it with its popular and electoral figures. */
+function result(date: string, extra: Partial<BElectorContest> = {}): BElectorContest {
+  return contest(date, {
+    election_key: null,
+    total_votes: 1000,
+    winner_votes: 600,
+    margin_votes: 250,
+    candidates: [
+      { name: 'Fixture Candidate One', party: null, votes: 600, electoral_votes: 5, winner: true },
+      { name: 'Fixture Candidate Two', party: null, votes: 350, electoral_votes: 0, winner: false },
+    ],
+    certified: true,
+    source_url: 'https://example.test/fixture/electoral-results',
+    checked_at: '2026-11-20T00:00:00.000Z',
+    field_meta: { candidates: proof() },
+    ...extra,
+  });
+}
+
+function nationInputs(
+  contests: readonly BElectorContest[],
+  results: readonly BElectorContest[],
+  extra: { [K in keyof StateInputs]?: Partial<StateInputs[K]> } = {},
+): NationInputs {
+  return {
+    ...stateInputs({
+      state: 'US',
+      fips: null,
+      base: {
+        meta: stageMeta('s01-base', 'US'),
+        jurisdictions: [jurisdiction('nation:US', { kind: 'nation', state: 'US' })],
+        districts: [district('nation:US', { jurisdiction_key: 'nation:US', level: 'federal' })],
+        geometry: [geometry('nation:US')],
+      },
+      known: {
+        meta: stageMeta('s02-known', 'US'),
+        offices: [
+          office(CHIEF, {
+            jurisdiction_key: 'nation:US',
+            district_key: 'nation:US',
+            office_type_id: 'us-president',
+          }),
+        ],
+        elections: [election(CHIEF, NEXT, { turnout_class: 'presidential_general' })],
+        people: [person('uspres:900001')],
+        officeholders: [holder(CHIEF, 'uspres:900001')],
+      },
+      ...extra,
+    }),
+    electorContests: contests,
+    electorResults: {
+      meta: results.length === 0 ? null : stageMeta('s07-results', 'US'),
+      rows: results,
+    },
+  };
+}
+
+describe('the nation', () => {
+  it('elector contests are bundled with their results', () => {
+    const conflicted = result(LAST, {
+      source_key: `${CHIEF}|${LAST}|YY`,
+      state: 'YY',
+      field_meta: {
+        candidates: proof({
+          conflict: [
+            {
+              value: 'Fixture Candidate Two',
+              source_url: 'https://example.test/fixture/archives',
+              quote: null,
+              checked_at: '2026-11-20T00:00:00.000Z',
+            },
+          ],
+        }),
+      },
+    });
+    const out = assemble({
+      ...inputs(stateInputs()),
+      nation: nationInputs([contest(NEXT)], [result(NEXT), result(LAST), conflicted]),
+    });
+    expect(out.electorContests.map((c) => c.source_key)).toEqual([
+      `${CHIEF}|${LAST}|YY`,
+      `${CHIEF}|${LAST}|ZZ`,
+      `${CHIEF}|${NEXT}|ZZ`,
+    ]);
+    const next = out.electorContests.find((c) => c.election_date === NEXT);
+    // Stage 2's contest keeps its election, electors and their proof; the result fills the rest.
+    expect(next).toMatchObject({
+      election_key: `${CHIEF}|${NEXT}|general|`,
+      electoral_votes: 5,
+      total_votes: 1000,
+      winner_votes: 600,
+      margin_votes: 250,
+      certified: true,
+      source_url: 'https://example.test/fixture/electoral-results',
+    });
+    expect(Object.keys(next?.field_meta ?? {}).sort()).toEqual(['candidates', 'electoral_votes']);
+    expect(next?.candidates?.map((c) => c.name)).toEqual([
+      'Fixture Candidate One',
+      'Fixture Candidate Two',
+    ]);
+    // A past election's contest comes from stage 7 alone, with no election row.
+    expect(out.electorContests.find((c) => c.source_key === `${CHIEF}|${LAST}|ZZ`)).toEqual(
+      result(LAST),
+    );
+    const nation = out.states.find((s) => s.state === 'US');
+    expect(nation?.counts).toMatchObject({
+      nation_offices: 1,
+      elector_contests: 3,
+      elector_results: 3,
+      elector_conflicts: 1,
+    });
+  });
+
+  it('the nation comes after the states with its own geometry and no person twice', () => {
+    const out = assemble({
+      ...inputs(stateInputs({ known: { people: [person('uspres:900001')] } })),
+      nation: nationInputs([contest(NEXT)], []),
+    });
+    expect(out.states.map((s) => s.state)).toEqual(['ZZ', 'US']);
+    expect(out.geometry.get('US')?.map((g) => g.source_key)).toEqual(['nation:US']);
+    const rows = combineRows(out.states);
+    expect(rows.people.filter((p) => p.source_key === 'uspres:900001')).toHaveLength(1);
+    expect(rows.offices.map((o) => o.slug)).toContain(CHIEF);
+    expect(rows.jurisdictions.map((j) => j.source_key)).toContain('nation:US');
+    expect(out.electorContests).toEqual([contest(NEXT)]);
+  });
+
+  it('without a nation there is no elector contest', () => {
+    const out = assemble(inputs(stateInputs()));
+    expect(out.electorContests).toEqual([]);
+    expect(out.states.map((s) => s.state)).toEqual(['ZZ']);
+  });
+});
+
+describe('mergeElectorContests', () => {
+  it('counts the results and the contests whose candidates conflict', () => {
+    const merged = mergeElectorContests([contest(NEXT)], []);
+    expect(merged).toEqual({ rows: [contest(NEXT)], results: 0, conflicts: 0 });
   });
 });
 

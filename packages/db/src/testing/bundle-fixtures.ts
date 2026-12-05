@@ -586,7 +586,8 @@ export function zzBundle(
   const officeCount = options.offices ?? 20;
   const electionsPerOffice = options.electionsPerOffice ?? 2;
   const hashes = zzGeomHashes(options);
-  const rows: Required<FixtureRows> = {
+  // No elector contests: a test that needs them adds its own rows.
+  const rows: Required<Omit<FixtureRows, 'elector_contests'>> = {
     jurisdictions: [
       jurisdiction(STATE_KEY, 'state', 'Fixture State', null),
       jurisdiction(ALDER_KEY, 'county', 'Fixture Alder County', null),

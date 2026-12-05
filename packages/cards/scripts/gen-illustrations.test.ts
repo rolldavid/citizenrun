@@ -401,8 +401,8 @@ describe('readOfficeTypeIllustrations', () => {
 
   it('reads the data file', () => {
     const officeTypes = readOfficeTypeIllustrations(readFileSync(OFFICE_TYPES_PATH, 'utf8'));
-    expect(officeTypes).toHaveLength(46);
-    expect(new Set(officeTypes.map((officeType) => officeType.illustration)).size).toBe(39);
+    expect(officeTypes).toHaveLength(48);
+    expect(new Set(officeTypes.map((officeType) => officeType.illustration)).size).toBe(41);
   });
 
   it('refuses a record with no illustration', () => {

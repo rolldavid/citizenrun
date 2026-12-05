@@ -5,7 +5,9 @@ import type { Benefit } from './benefit.ts';
 import type { CandidacyView } from './candidacyView.ts';
 import type { DistrictRef } from './districtRef.ts';
 import type { ElectionView } from './electionView.ts';
+import type { ElectoralSummary } from './electoralSummary.ts';
 import type { Electorate } from './electorate.ts';
+import type { ElectorContestView } from './electorContestView.ts';
 import type { FilingStatus } from './filingStatus.ts';
 import type { FitsDayJob } from './fitsDayJob.ts';
 import type { JurisdictionRef } from './jurisdictionRef.ts';
@@ -123,6 +125,7 @@ export interface OfficeDetail {
   /** @nullable */
   openSeat: OfficeDetailOpenSeat;
   lastResult: OfficeLastResult | null;
+  electoral: ElectoralSummary | null;
   fieldMeta: OfficeDetailFieldMeta;
   /** @nullable */
   retiredAt: string | null;
@@ -169,6 +172,7 @@ export interface OfficeDetail {
   nextElectionDetail: ElectionView | null;
   upcomingElections: (ElectionView | null)[];
   results: ResultView[];
+  electorContests: ElectorContestView[];
   officeholders: OfficeDetailOfficeholdersItem[];
   /** @nullable */
   boardControl: OfficeDetailBoardControl;

@@ -1056,6 +1056,95 @@ describe('J-score.offices on federal offices', () => {
   });
 });
 
+describe('J-score.offices on the national offices', () => {
+  it('the President and the Vice President get Impact only and the 2028 general', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock('2026-12-05T17:00:00.000Z');
+    const nation = await insertJurisdiction(db, {
+      kind: 'nation',
+      name: 'United States',
+      state: 'US',
+      timezone: null,
+      population: 331_449_281,
+    });
+    const district = await insertDistrict(db, {
+      jurisdictionId: nation.id,
+      level: 'federal',
+      geometryQuality: 'exact',
+      population: 331_449_281,
+      population18: 258_327_312,
+    });
+    const scored: { officeId: string; general2028: string }[] = [];
+    for (const officeTypeId of ['us-president', 'us-vice-president']) {
+      const office = await insertOffice(db, {
+        jurisdictionId: nation.id,
+        districtId: district.id,
+        officeTypeId,
+        state: 'US',
+        partisan: null,
+        seats: 1,
+        bodySize: 1,
+        seatsUpNext: 1,
+        termYears: '4',
+        signaturesRequired: 5_000,
+        filingFeeCents: 100_000,
+      });
+      const ids: Record<string, string> = {};
+      for (const date of ['2024-11-05', '2028-11-07', '2032-11-02']) {
+        const row = await insertElection(db, {
+          officeId: office.id,
+          electionDate: date,
+          kind: 'general',
+          turnoutClass: 'presidential_general',
+        });
+        ids[date] = row.id;
+      }
+      // A popular result row never feeds these offices' scores (R1).
+      await insertResult(db, {
+        officeId: office.id,
+        electionDate: '2024-11-05',
+        kind: 'general',
+        turnoutClass: 'presidential_general',
+        contested: true,
+        winnerVotes: 77_000_000,
+        totalVotes: 152_000_000,
+        marginVotes: 2_000_000,
+        certified: true,
+        sourceUrl: 'https://example.test/fixture-national-result',
+        checkedAt: new Date(CHECKED_AT),
+      });
+      scored.push({ officeId: office.id, general2028: ids['2028-11-07'] ?? '' });
+    }
+
+    const result = await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(result.outcome).toBe('completed');
+
+    for (const { officeId, general2028 } of scored) {
+      const stored = await storedScores(officeId);
+      expect(stored).toMatchObject({
+        scale: 1,
+        pivot: 1,
+        term_factor: 1,
+        ease: null,
+        ease_inputs: null,
+        ease_confidence: null,
+        entrenched: null,
+        decided_in: null,
+        votes_to_win: null,
+        votes_low: null,
+        votes_high: null,
+        votes_estimated: null,
+        effort: null,
+        rank_base: null,
+        next_election_id: general2028,
+        next_filing_deadline: null,
+      });
+    }
+    // The nation's state never reaches the rules registry.
+    expect(vi.mocked(runPlanTemplate).mock.calls.some(([state]) => state === 'US')).toBe(false);
+  });
+});
+
 async function votesOnTheSample(db: Db): Promise<void> {
   const reader = diskReader(SAMPLE_MANIFEST);
   const manifest = await reader.readManifest('manifest.json');

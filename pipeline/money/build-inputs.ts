@@ -216,14 +216,21 @@ export async function loadBulkInputs(
     schema: z.ZodType<T>,
     keep?: (r: T) => boolean,
   ) => requiredFile(ctx, BULK_STAGE, bulkFileName(dataset, cycle), schema, keep);
+  // A bulk file holds hundreds of thousands of kept rows; spreading them as call arguments
+  // overflows the stack, so every file's rows are appended one by one.
+  const append = <T>(target: T[], rows: readonly T[] | null): void => {
+    for (const row of rows ?? []) {
+      target.push(row);
+    }
+  };
   for (const cycle of cycles) {
     for (const row of await required('fec-cm', cycle, CmRowSchema)) {
       cm.set(`${String(cycle)}|${row.committeeId}`, row);
       cmRows.push(row);
     }
-    ccl.push(...(await required('fec-ccl', cycle, CclRowSchema)));
-    txns.push(...(await required('fec-pas2', cycle, CommitteeTxnRowSchema, keepTxn)));
-    txns.push(...(await required('fec-oth', cycle, CommitteeTxnRowSchema, keepTxn)));
+    append(ccl, await required('fec-ccl', cycle, CclRowSchema));
+    append(txns, await required('fec-pas2', cycle, CommitteeTxnRowSchema, keepTxn));
+    append(txns, await required('fec-oth', cycle, CommitteeTxnRowSchema, keepTxn));
     for (const row of await required('fec-webk', cycle, WebkRowSchema)) {
       webk.set(`${String(cycle)}|${row.committeeId}`, row);
     }
@@ -251,9 +258,9 @@ export async function loadBulkInputs(
       bulkFileName('fec-ec', cycle),
       EcParsedRowSchema,
     );
-    ie.push(...(ieRows ?? []));
-    commCosts.push(...(ccRows ?? []));
-    ec.push(...(ecRows ?? []));
+    append(ie, ieRows);
+    append(commCosts, ccRows);
+    append(ec, ecRows);
     const dates = SPENDING_DATASETS.map((dataset) => {
       const entry = meta.datasets[`${dataset}@${String(cycle)}`];
       return entry === undefined ? null : editionDate(entry.edition);

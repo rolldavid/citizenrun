@@ -60,7 +60,7 @@ export const jurisdictions = pgTable(
     unique('jurisdictions_census_id_key').on(table.censusId),
     check(
       'jurisdictions_kind_check',
-      sql`${table.kind} in ('state', 'county', 'city', 'township', 'school_district', 'special_district', 'coop', 'party')`,
+      sql`${table.kind} in ('state', 'county', 'city', 'township', 'school_district', 'special_district', 'coop', 'party', 'nation')`,
     ),
     check('jurisdictions_state_check', sql`${table.state} ~ '^[A-Z]{2}$'`),
     check('jurisdictions_website_check', sql`${table.website} like 'https://%'`),

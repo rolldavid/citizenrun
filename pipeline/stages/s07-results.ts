@@ -6,17 +6,27 @@
 import { join } from 'node:path';
 import {
   BDistrictSchema,
+  BElectionSchema,
   BGeometrySchema,
   BOfficeSchema,
   RefIdSchema,
   text,
 } from '@citizenrun/shared';
 import { BResultSchema } from '@citizenrun/shared';
-import type { BDistrict, BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
+import type {
+  BDistrict,
+  BElectorContest,
+  BResult,
+  ElectionKind,
+  TurnoutClass,
+} from '@citizenrun/shared';
 import { classifyTurnout } from '@citizenrun/rules';
 import { z } from 'zod';
 import { loadParseContext } from '../filings/context.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
 import {
+  loadElectoralVotes,
   loadMedslOfficeMap,
   loadParties,
   loadSources,
@@ -25,6 +35,13 @@ import {
 import type { PartiesFile } from '../lib/data-files.ts';
 import { normaliseParty } from '../lib/party.ts';
 import { dataDir } from '../lib/paths.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
+import {
+  ARCHIVES_ELECTORAL_DATASET,
+  loadArchivesElectoral,
+  parseElectoralResults,
+} from '../sources/archives-electoral.ts';
+import { DatasetFileMissingError, DatasetUnavailableError } from '../sources/dataset.ts';
 import { readStageMeta, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
 import { scratchServerUrl, withScratchDb } from '../lib/scratch-db.ts';
@@ -82,6 +99,15 @@ import type {
   Unmapped,
 } from './s07-results-map.ts';
 import { computeOverlap } from './s07-results-overlap.ts';
+import {
+  ELECTOR_RESULTS_FILE,
+  PRESIDENT_DATAVERSE,
+  aggregatePresident,
+  electorContests,
+  electorYearSummary,
+  joinElectoral,
+} from './s07-results-president.ts';
+import type { ArchivesRead, ElectorConflictRow, PopularContest } from './s07-results-president.ts';
 import type { CurrentShape, PastShape } from './s07-results-overlap.ts';
 import { CERTIFICATION_FILE, CertificationRowSchema } from './deadlines/certification.ts';
 import { loadStateElections } from './shared/elections-io.ts';
@@ -459,11 +485,12 @@ function placeSubtotals(
 export async function scanPrecincts(
   lines: AsyncIterable<string>,
   state: string,
+  dataverses: ReadonlySet<string> = READ_DATAVERSES,
 ): Promise<PrecinctScan> {
   // County and jurisdiction, then the contest, then the precinct, then the candidate.
   const places = new Map<string, Map<string, Map<string, Map<string, ModeSums>>>>();
   for await (const item of readMedslRows(lines, state)) {
-    if ('skip' in item || !READ_DATAVERSES.has(item.dataverse) || item.precinctKey === null) {
+    if ('skip' in item || !dataverses.has(item.dataverse) || item.precinctKey === null) {
       continue;
     }
     const end = placeEnd(item.precinctKey);
@@ -694,7 +721,10 @@ export function makeS07Results(deps: S07ResultsDeps): StageModule {
     milestone: 3,
     blockingChecks: [MEDSL_YEARS_CHECK, RESULTS_EXPORT_FORMAT_CHECK],
     async states(ctx) {
-      return (await listStageStates(ctx, 's02-known')).filter((state) => state !== 'US');
+      // The national run (`US`, PIPE-results-money step 8) comes after the states stage 2 wrote.
+      const states = await listStageStates(ctx, 's02-known');
+      const withoutUs = states.filter((state) => state !== 'US');
+      return withoutUs.length === states.length ? withoutUs : [...withoutUs, 'US'];
     },
     async run(ctx, state, opts): Promise<StageResult> {
       return runPart(ctx, state, opts, deps);
@@ -854,6 +884,9 @@ async function runPart(
   deps: S07ResultsDeps,
 ): Promise<StageResult> {
   const part = opts.part ?? 'all';
+  if (state === 'US') {
+    return part === 'state' ? keepElectorOutput(ctx, opts) : electorPart(ctx, opts);
+  }
   const hosts = await (deps.resultsHosts ?? defaultResultsHosts)();
   const write = async (
     results: readonly Readonly<Record<string, unknown>>[],
@@ -1176,6 +1209,238 @@ async function medslPart(ctx: RunContext, state: string, deps: S07ResultsDeps): 
 
   // 10. Written by the part's caller.
   return { kind: 'rows', results, unmapped: unmappedRows, coverage, checks, datasets };
+}
+
+/** The presidential general elections among the MEDSL years. */
+const PRESIDENTIAL_YEARS: readonly MedslYear[] = MEDSL_YEARS.filter((year) => year % 4 === 0);
+const PRESIDENT_DATAVERSES: ReadonlySet<string> = new Set([PRESIDENT_DATAVERSE]);
+
+/** The national run's `--part state`: nothing to read, so its last output is written again. */
+async function keepElectorOutput(ctx: RunContext, opts: StageOptions): Promise<StageResult> {
+  const meta = await readStageMeta(ctx.bucket, 's07-results', 'US');
+  const load = async (name: string) =>
+    (await loadStageRows(ctx, 's07-results', 'US', name, StoredRowSchema)) ?? [];
+  return {
+    files: [
+      await opts.out.writeRows(ELECTOR_RESULTS_FILE, await load(ELECTOR_RESULTS_FILE)),
+      await opts.out.writeRows(S07_RESULTS_FILES.coverage, await load(S07_RESULTS_FILES.coverage)),
+    ],
+    checks: meta?.checks ?? [],
+    datasets: { ...(meta?.datasets ?? {}) },
+  };
+}
+
+/** One State's popular vote for President from its file of `year`, under the precinct rules. */
+async function readStatePresident(
+  source: Extract<MedslYearSource, { status: 'ok' }>,
+  state: string,
+  year: number,
+  x: { parties: PartiesFile; checkedAt: string; counts: Map<string, number> },
+): Promise<Awaited<ReturnType<typeof aggregatePresident>>> {
+  const scan = await scanPrecincts(source.lines(), state, PRESIDENT_DATAVERSES);
+  async function* rows(): AsyncIterable<MedslRow> {
+    for await (const item of readMedslRows(source.lines(), state)) {
+      if ('skip' in item || item.dataverse !== PRESIDENT_DATAVERSE) {
+        continue;
+      }
+      const verdict = scan.verdict(item);
+      if (verdict !== 'count') {
+        bump(x.counts, `president_rows_skipped:${verdict}`);
+        continue;
+      }
+      yield item;
+    }
+  }
+  return aggregatePresident(
+    new Map([[state, { rows: rows(), sourceUrl: source.sourceUrl }]]),
+    year,
+    {
+      parties: x.parties,
+      checkedAt: x.checkedAt,
+    },
+  );
+}
+
+/** The Archives' Electoral College results of `year`, or the failed check that says why not. */
+async function readArchives(
+  ctx: RunContext,
+  year: number,
+): Promise<{ archives: ArchivesRead | null; check: Check }> {
+  const name = `archives_electoral:${String(year)}`;
+  try {
+    const page = await loadArchivesElectoral(ctx, year);
+    const parsed = parseElectoralResults(page.html, year);
+    if (!parsed.ok) {
+      return {
+        archives: null,
+        check: { name, passed: false, detail: `${parsed.reason}:${parsed.detail}`.slice(0, 2000) },
+      };
+    }
+    return {
+      archives: { results: parsed.results, checkedAt: ctx.now.toISOString() },
+      check: { name, passed: true, detail: 'read' },
+    };
+  } catch (error) {
+    if (error instanceof DatasetUnavailableError) {
+      return {
+        archives: null,
+        check: { name, passed: false, detail: `unavailable:${error.reason}` },
+      };
+    }
+    if (error instanceof DatasetFileMissingError) {
+      return { archives: null, check: { name, passed: false, detail: 'unavailable:missing' } };
+    }
+    throw error;
+  }
+}
+
+/**
+ * The national run (PIPE-results-money step 8): for each presidential year whose MEDSL files are
+ * present (2024; 2020 once seeded), each State's popular vote for President, the Archives' electoral
+ * votes of that year and their agreement, written as `elector_results` keyed by elector contest
+ * source key, with `coverage` and, outside a dry run, the conflicts report. A year with no State's
+ * file read is skipped and reported; with none read, the last good output is kept.
+ */
+async function electorPart(ctx: RunContext, opts: StageOptions): Promise<StageResult> {
+  const register = await loadElectoralVotes();
+  const parties = await loadParties();
+  const electionKeys: ReadonlySet<string> = new Set(
+    ((await loadStageRows(ctx, 's02-known', 'US', 'elections', BElectionSchema)) ?? []).map(
+      (row) => row.source_key,
+    ),
+  );
+  const checkedAt = ctx.now.toISOString();
+  const checks: Check[] = [];
+  const datasets: Datasets = {};
+  const counts = new Map<string, number>();
+  const rows: BElectorContest[] = [];
+  const conflicts: ElectorConflictRow[] = [];
+  const yearsRead: number[] = [];
+  const addCounts = (from: ReadonlyMap<string, number>, year: number): void => {
+    for (const [name, value] of from) {
+      bump(counts, `${name}:${String(year)}`, value);
+      bump(counts, name, value);
+    }
+  };
+  for (const year of PRESIDENTIAL_YEARS) {
+    const popular = new Map<string, PopularContest>();
+    const statuses = new Map<string, number>();
+    const yearCounts = new Map<string, number>();
+    for (const { code } of PIPELINE_STATES) {
+      const source = await loadMedslYear(ctx, year, code);
+      if (source.status !== 'ok') {
+        bump(statuses, source.status);
+        continue;
+      }
+      try {
+        const read = await readStatePresident(source, code, year, {
+          parties,
+          checkedAt,
+          counts: yearCounts,
+        });
+        for (const [state, contest] of read.popular) {
+          popular.set(state, contest);
+        }
+        for (const [name, value] of read.counts) {
+          bump(yearCounts, name, value);
+        }
+        bump(statuses, 'read');
+        datasets[source.datasetId] = datasetEntry(ctx, source.datasetId, source.edition);
+      } catch (error) {
+        if (!(error instanceof MedslHeaderError) && !(error instanceof MedslFormatError)) {
+          throw error;
+        }
+        bump(statuses, 'failed_read');
+      }
+    }
+    const statesRead = statuses.get('read') ?? 0;
+    checks.push({
+      name: `dataset:medsl-precinct-${String(year)}:president`,
+      passed: statesRead > 0,
+      detail: [...statuses.entries()]
+        .sort(([a], [b]) => byteOrder(a, b))
+        .map(([status, n]) => `${status}=${String(n)}`)
+        .join(' '),
+    });
+    if (statesRead === 0) {
+      continue;
+    }
+    yearsRead.push(year);
+    const { archives, check } = await readArchives(ctx, year);
+    checks.push(check);
+    if (archives !== null) {
+      datasets[`${ARCHIVES_ELECTORAL_DATASET}:${String(year)}`] = datasetEntry(
+        ctx,
+        ARCHIVES_ELECTORAL_DATASET,
+        String(year),
+      );
+    }
+    const frames = electorContests({ year, register, archives, electionKeys, now: ctx.now });
+    const joined = joinElectoral(popular, archives, frames.contests, ctx.now);
+    const summary = electorYearSummary(year, joined.rows, joined.outcomes);
+    const statesWithResults = new Set([...summary.popular, ...summary.electoral]).size;
+    for (const from of [frames.counts, joined.counts]) {
+      for (const [name, value] of from) {
+        bump(yearCounts, name, value);
+      }
+    }
+    bump(yearCounts, 'elector_results', statesWithResults);
+    bump(yearCounts, 'elector_rows', joined.rows.length);
+    bump(yearCounts, 'elector_popular', summary.popular.length);
+    bump(yearCounts, 'elector_electoral', summary.electoral.length);
+    addCounts(yearCounts, year);
+    rows.push(...joined.rows);
+    conflicts.push(...joined.conflicts);
+    ctx.log.info('s07_results.electors', {
+      state: 'US',
+      year,
+      elector_results: statesWithResults,
+      elector_rows: joined.rows.length,
+      popular: summary.popular.length,
+      electoral: summary.electoral.length,
+      agreeing: summary.agreeing.length,
+      conflicting: summary.conflicting,
+      president_rows_unmatched: joined.counts.get('president_rows_unmatched') ?? 0,
+    });
+  }
+  checks.push({
+    name: MEDSL_YEARS_CHECK,
+    passed: yearsRead.length > 0,
+    detail: yearsRead.length === 0 ? 'none' : yearsRead.join(','),
+  });
+  if (yearsRead.length === 0) {
+    // The national run keeps its last good output.
+    return { files: [], checks, datasets };
+  }
+  // A conflicts row the report's schema refuses stays in the contest's field_meta only.
+  const reported = conflicts.flatMap((row) => {
+    const parsed = ConflictRowSchema.safeParse(row);
+    return parsed.success ? [parsed.data] : [];
+  });
+  bump(counts, 'elector_conflicts_unreported', conflicts.length - reported.length);
+  bump(counts, 'elector_conflicts', 0);
+  bump(counts, 'elector_results', 0);
+  bump(counts, 'president_rows_unmatched', 0);
+  if (!opts.dryRun) {
+    const key = bucketKeys.conflictsReport('s07-results', 'US');
+    if (reported.length > 0 || (await ctx.bucket.head(key)) !== null) {
+      await writeConflicts(ctx, 's07-results', 'US', reported);
+    }
+  }
+  const coverage = [...counts.entries()]
+    .map(([name, value]) => CoverageRowSchema.parse({ name, value }))
+    .sort((a, b) => byteOrder(a.name, b.name));
+  return {
+    files: [
+      await opts.out.writeRows(
+        ELECTOR_RESULTS_FILE,
+        [...rows].sort((a, b) => byteOrder(a.source_key, b.source_key)),
+      ),
+      await opts.out.writeRows(S07_RESULTS_FILES.coverage, coverage),
+    ],
+    checks,
+    datasets,
+  };
 }
 
 /** Stage 7's results step with the scratch PostGIS database. */

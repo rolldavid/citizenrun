@@ -20,6 +20,7 @@ import type {
   BDistrict,
   BDistrictFallback,
   BElection,
+  BElectorContest,
   BFieldReportResolution,
   BFilingTrack,
   BGeometry,
@@ -367,7 +368,57 @@ const fieldReportResolutions: BFieldReportResolution = {
   field: 'filing_fee_cents',
 };
 
-/** One valid row per file kind of bundle schema revisions 0 and 1, the resolutions row of revision 5 and the parties row of revision 8. */
+const ELECTOR_OFFICE_SLUG = 'zz-fixture-chief-executive';
+const ELECTOR_ELECTION_KEY = electionKey(ELECTOR_OFFICE_SLUG, '2028-11-07', 'general', null);
+
+const electorContests: BElectorContest = {
+  source_key: `${ELECTOR_OFFICE_SLUG}|2028-11-07|ZZ`,
+  office_key: ELECTOR_OFFICE_SLUG,
+  election_key: ELECTOR_ELECTION_KEY,
+  election_date: '2028-11-07',
+  state: 'ZZ',
+  unit: 'state',
+  allocation: 'statewide',
+  electoral_votes: 5,
+  total_votes: 1000,
+  winner_votes: 600,
+  margin_votes: 250,
+  candidates: [
+    {
+      name: 'Fixture Candidate One',
+      party: 'fixture_party',
+      votes: 600,
+      electoral_votes: 5,
+      winner: true,
+    },
+    { name: 'Fixture Candidate Two', party: null, votes: 350, electoral_votes: 0, winner: false },
+  ],
+  certified: true,
+  ballot_tracks: [
+    {
+      track: 'independent',
+      opens_on: null,
+      closes_on: '2028-08-01',
+      closes_time: null,
+      petition_opens: null,
+      petition_due: '2028-08-01',
+      fee_cents: null,
+      signatures: 500,
+      where_to_file: null,
+      basis: 'computed',
+      source_url: FIXTURE_SOURCE_URL,
+      quote: 'Fixture quote: an independent petition is due on the fixture date.',
+      rule_citation: 'Fixture Code 2-1',
+      confidence: 'medium',
+      checked_at: FIXTURE_CHECKED_AT,
+    },
+  ],
+  source_url: 'https://example.test/fixture-electoral-results',
+  checked_at: FIXTURE_CHECKED_AT,
+  field_meta: { electoral_votes: FIXTURE_PROOF, allocation: FIXTURE_PROOF },
+};
+
+/** One valid row per file kind of bundle schema revisions 0 and 1, the resolutions row of revision 5, the parties row of revision 8 and the elector contest row of revision 9. */
 export const ROW_FIXTURES = {
   jurisdictions,
   districts,
@@ -387,6 +438,7 @@ export const ROW_FIXTURES = {
   search_synonyms: searchSynonyms,
   field_report_resolutions: fieldReportResolutions,
   parties,
+  elector_contests: electorContests,
 };
 
 const file = (

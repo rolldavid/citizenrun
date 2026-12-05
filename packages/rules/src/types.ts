@@ -112,6 +112,16 @@ export interface StateRules {
   }): Computed<{ amountCents: number; period: 'year' | 'month' }> | null;
   /** The run-plan template in force on `on` for an office type and track, or null. */
   runPlan(officeTypeId: string, track: TrackKind | null, on: IsoDate): RunPlanTemplate | null;
+  /**
+   * The ways onto the state's ballot for President and Vice President at the presidential general
+   * election of `electionDate`: party nominee certification and independent petition, each with its
+   * deadlines, fee and signatures, cited like any filing track (D-943). Optional: a module that does
+   * not define it leaves the state's presidential ballot access "not known yet".
+   */
+  presidentialTracks?(input: {
+    readonly state: string;
+    readonly electionDate: IsoDate;
+  }): readonly TrackOut[];
 }
 
 export type RulesFixture = {

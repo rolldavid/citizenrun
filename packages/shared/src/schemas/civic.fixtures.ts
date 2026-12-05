@@ -3,6 +3,7 @@ import type {
   CandidacyView,
   DeclarationView,
   ElectionView,
+  ElectorContestView,
   FilingTrack,
   FormView,
   OfficeDetail,
@@ -38,6 +39,8 @@ const TERM_END_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6e';
 const RETENTION_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6f';
 const PARTY_PERSON_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f70';
 const FUSION_CANDIDACY_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f71';
+const ELECTORAL_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f72';
+const ELECTOR_CONTEST_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f73';
 
 export const FIXTURE_IDS = {
   office: OFFICE_ID,
@@ -121,9 +124,63 @@ export const officeSummaryFixture: OfficeSummary = {
   featuredHolderParty: null,
   openSeat: null,
   lastResult: null,
+  electoral: null,
   fieldMeta: {},
   retiredAt: null,
   viewer: { following: false, bookmarked: false, running: true, declarationId: DECLARATION_ID },
+};
+
+/** A fixture national office: 538 electors in the target election and a last election won with 300 of them. */
+export const officeSummaryElectoral: OfficeSummary = {
+  ...officeSummaryFixture,
+  id: ELECTORAL_OFFICE_ID,
+  slug: 'fixture-national-office',
+  title: 'Fixture National Office',
+  officeTypeId: 'us-president',
+  level: 'federal',
+  state: 'US',
+  electoral: {
+    electionDate: '2028-11-07',
+    totalElectors: 538,
+    electoralVotesToWin: 270,
+    last: {
+      electionDate: '2024-11-05',
+      winnerName: 'Fixture Candidate A',
+      winnerParty: 'fixture',
+      winnerElectoralVotes: 300,
+      totalElectoralVotes: 538,
+      sourceUrl: 'https://example.test/fixture-electoral',
+      checkedAt: '2027-01-15T10:00:00.000Z',
+    },
+  },
+};
+
+/** A fixture state contest of the fixture national office: 10 electors, won by 2,000 of 100,000 votes. */
+export const electorContestViewFixture: ElectorContestView = {
+  id: ELECTOR_CONTEST_ID,
+  electionDate: '2024-11-05',
+  state: 'ZZ',
+  unit: 'state',
+  allocation: 'statewide',
+  electoralVotes: 10,
+  totalVotes: 100000,
+  marginVotes: 2000,
+  marginPoints: 2,
+  candidates: [
+    {
+      name: 'Fixture Candidate A',
+      party: 'fixture',
+      votes: 51000,
+      electoralVotes: 10,
+      winner: true,
+    },
+    { name: 'Fixture Candidate B', party: null, votes: 49000, electoralVotes: 0, winner: false },
+  ],
+  certified: true,
+  ballotAccess: null,
+  sourceUrl: 'https://example.test/fixture-electoral',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  fieldMeta: { electoralVotes: SOURCE, candidates: SOURCE },
 };
 
 /** An office whose last general (2024) was won by 5,400 of 52,000 votes. */
@@ -469,6 +526,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   nextElectionDetail: null,
   upcomingElections: [],
   results: [],
+  electorContests: [],
   officeholders: [
     {
       person: personSummaryFixture,

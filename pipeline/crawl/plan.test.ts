@@ -20,7 +20,8 @@ import {
   siteDomains,
 } from './plan.ts';
 import { loadCrawlRegistries } from './registry-schema.ts';
-import { HOST_SPACING_SECONDS } from './sizing.ts';
+import { DISCOVERY_DAY_REQUESTS, REQUEST_SECONDS } from './sizing.ts';
+import { discoveryDue } from './watch.ts';
 
 const DAY = '2026-12-02';
 const LISTED = { source: 'fixture-list', page: 'https://www.zz-fixture-list.example.gov/' };
@@ -105,15 +106,16 @@ describe('planShards', () => {
   });
 
   it('a big state splits stably', () => {
-    // 350 sites on their own domains: each a lane of (12 + 30/7 + 1 robots) requests at 2 s.
+    // 350 sites on their own domains, none with a watch list, so each is due for discovery: a lane
+    // of the measured walk and robots.txt at the measured seconds a request.
     const sites = Array.from({ length: 350 }, (_, i) =>
       site('WY', `census:zz-wy-${String(i)}`, `www.zz-wy-${String(i)}.example.gov`),
     );
-    const lane = (siteRequests(undefined) + 1) * HOST_SPACING_SECONDS;
+    const lane = (siteRequests(undefined, true, 1) + 1) * REQUEST_SECONDS;
     const seconds = laneEstimateSeconds(sites.map(() => lane));
-    const sizing = { maxShards: 100, shardMinutes: 10 };
-    expect(seconds).toBeGreaterThan(2 * 600);
-    expect(seconds).toBeLessThanOrEqual(3 * 600);
+    const sizing = { maxShards: 100, shardMinutes: 20 };
+    expect(seconds).toBeGreaterThan(2 * 1200);
+    expect(seconds).toBeLessThanOrEqual(3 * 1200);
 
     const first = planShards(new Map([['WY', sites]]), sizing, { day: DAY });
     const again = planShards(new Map([['WY', [...sites].reverse()]]), sizing, { day: DAY });
@@ -143,7 +145,7 @@ describe('planShards', () => {
           : new Date(Date.parse('2026-10-20T04:30:00.000Z') + day * 3_600_000).toISOString(),
       );
     });
-    const lane = (siteRequests(undefined) + 1) * HOST_SPACING_SECONDS;
+    const lane = (siteRequests(undefined, true, 1) + 1) * REQUEST_SECONDS;
     const total = laneEstimateSeconds(sites.map(() => lane));
     const plan = planShards(
       new Map([['WY', sites]]),
@@ -175,6 +177,51 @@ describe('planShards', () => {
     expect(plan.shards.reduce((sum, shard) => sum + shard.sites, 0)).toBe(20);
     expect(kept).toContain('census:zz-wy-05');
     expect(plan.deferred).not.toContain('census:zz-wy-05');
+  });
+
+  it('a first day costs the measured discovery of every site', () => {
+    // 830 sites on their own hosts with no watch list: the three-state day that took 116.1 minutes.
+    const sites = Array.from({ length: 830 }, (_, i) =>
+      site('WY', `census:zz-m-${String(i)}`, `www.zz-m${String(i)}.example.gov`),
+    );
+    const plan = planShards(
+      new Map([['WY', sites]]),
+      { maxShards: 1, shardMinutes: 1000, windowMinutes: 1000 },
+      { day: DAY },
+    );
+    const minutes = plan.shards.reduce((sum, shard) => sum + shard.estimated_minutes, 0);
+    expect(siteRequests(undefined, true, 1)).toBe(DISCOVERY_DAY_REQUESTS);
+    expect(minutes).toBeGreaterThanOrEqual(112);
+    expect(minutes).toBeLessThanOrEqual(120);
+  });
+
+  it('a site off its discovery day costs its watched pages only', () => {
+    const due = Array.from({ length: 20 }, (_, i) => `census:zz-w-${String(i)}`).filter((key) =>
+      discoveryDue(key, DAY, true),
+    );
+    const notDue = Array.from({ length: 20 }, (_, i) => `census:zz-w-${String(i)}`).filter(
+      (key) => !discoveryDue(key, DAY, true),
+    );
+    expect(due.length).toBeGreaterThan(0);
+    const sites = [...due, ...notDue].map((key, i) =>
+      site('WY', key, `www.zz-w${String(i)}.example.gov`),
+    );
+    const watchedPages = new Map(sites.map((entry) => [entry.site_key, 2]));
+    const plan = planShards(
+      new Map([['WY', sites]]),
+      { maxShards: 1, shardMinutes: 1000, windowMinutes: 1000 },
+      { day: DAY, watchedPages },
+    );
+    const lanes = [
+      ...due.map(() => (DISCOVERY_DAY_REQUESTS + 1) * REQUEST_SECONDS),
+      ...notDue.map(() => (2 + 1) * REQUEST_SECONDS),
+    ];
+    expect(plan.shards[0]?.estimated_minutes).toBe(
+      Math.ceil(laneEstimateSeconds(lanes) / 60 - 1e-9),
+    );
+    expect(siteRequests(2, false, 1)).toBe(2);
+    // A site's inventory pages on its own domain beyond the home page are checked beside its walk.
+    expect(siteRequests(undefined, true, 4)).toBe(DISCOVERY_DAY_REQUESTS + 3);
   });
 
   it('a day with room defers nothing and keeps one state a shard', () => {

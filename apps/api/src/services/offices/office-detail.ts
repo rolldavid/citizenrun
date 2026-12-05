@@ -103,6 +103,8 @@ export type OfficeDetailInput = {
   nextElectionDetail: ElectionView | null;
   upcomingElections: ElectionView[];
   results: ResultView[];
+  /** loadElectorContests' list of the office; [] for every office but the two national ones (D-943). */
+  electorContests: OfficeDetail['electorContests'];
   officeholders: OfficeholderInput[];
   /** `people.party` of every current officeholder, for the party split. */
   holderParties: ReadonlyArray<string | null>;
@@ -321,6 +323,7 @@ export function buildOfficeDetail(
     nextElectionDetail: input.nextElectionDetail,
     upcomingElections: input.upcomingElections,
     results: input.results,
+    electorContests: input.electorContests,
     officeholders: input.officeholders.map((holder) => ({
       ...holder,
       partyLabel: partyLabelInOffice(

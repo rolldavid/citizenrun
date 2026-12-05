@@ -1656,6 +1656,337 @@ describe('loadBundle with term ends and retention', () => {
   });
 });
 
+// The nation and its two offices (D-943): fixture rows only; the offices' names and slugs are made up.
+const NATION_KEY = 'nation:US';
+const NATION_WKB = squareWkbHex(-41, 29, -39, 31);
+const CHIEF = 'zz-fixture-chief-executive';
+const DEPUTY = 'zz-fixture-deputy-chief-executive';
+const NEXT_DAY = '2028-11-07';
+const LAST_DAY = '2024-11-05';
+const ELECTORAL_PROOF = {
+  source_url: 'https://example.test/fixture-apportionment',
+  quote: 'Fixture quote: the fixture state has five electors.',
+  confidence: 'high',
+  checked_at: '2027-01-15T00:00:00.000Z',
+};
+
+function nationOffice(slug: string, typeId: string, title: string): Record<string, unknown> {
+  const [template] = rowsOf(zzBundle({ today: TODAY, offices: 1 }), 'offices');
+  return {
+    ...template,
+    source_key: slug,
+    slug,
+    jurisdiction_key: NATION_KEY,
+    district_key: NATION_KEY,
+    office_type_id: typeId,
+    title,
+    term_years: 4,
+  };
+}
+
+/** An elector contest of the fixture state for `slug` on `day`; the deputy's carries no popular figures. */
+function electorContest(slug: string, day: string, withElection: boolean): Record<string, unknown> {
+  const chief = slug === CHIEF;
+  return {
+    source_key: `${slug}|${day}|ZZ`,
+    office_key: slug,
+    election_key: withElection ? electionKey(slug, day, 'general', null) : null,
+    election_date: day,
+    state: 'ZZ',
+    unit: 'state',
+    allocation: 'statewide',
+    electoral_votes: 5,
+    total_votes: chief ? 1000 : null,
+    winner_votes: chief ? 600 : null,
+    margin_votes: chief ? 250 : null,
+    candidates: [
+      {
+        name: 'Fixture Candidate One',
+        party: null,
+        votes: chief ? 600 : null,
+        electoral_votes: 5,
+        winner: true,
+      },
+      {
+        name: 'Fixture Candidate Two',
+        party: null,
+        votes: chief ? 350 : null,
+        electoral_votes: 0,
+        winner: false,
+      },
+    ],
+    certified: true,
+    ballot_tracks: null,
+    source_url: 'https://example.test/fixture-electoral-results',
+    checked_at: '2027-01-15T00:00:00.000Z',
+    field_meta: { electoral_votes: ELECTORAL_PROOF },
+  };
+}
+
+/** The ZZ bundle with the nation, its district, the two offices with their next general, and `contests`. */
+function nationBundle(contests: readonly Record<string, unknown>[]): FixtureRows {
+  const files = zzBundle({ today: TODAY });
+  rowsOf(files, 'jurisdictions').push({
+    source_key: NATION_KEY,
+    kind: 'nation',
+    name: 'Fixture Nation',
+    state: 'US',
+    census_id: null,
+    parent_key: null,
+    population: null,
+    website: null,
+    timezone: null,
+    budget_cents: null,
+    budget_year: null,
+    census_active: null,
+    label_lng: null,
+    label_lat: null,
+    field_meta: {},
+  });
+  rowsOf(files, 'districts').push({
+    source_key: NATION_KEY,
+    jurisdiction_key: NATION_KEY,
+    name: 'Fixture Nation',
+    level: 'federal',
+    geometry_quality: 'exact',
+    geom_hash: sha256Hex(NATION_WKB),
+    population: null,
+    population_18: null,
+    lean: null,
+    lean_basis: null,
+    field_meta: {},
+  });
+  rowsOf(files, 'offices').push(
+    nationOffice(CHIEF, 'us-president', 'Fixture Chief Executive'),
+    nationOffice(DEPUTY, 'us-vice-president', 'Fixture Deputy Chief Executive'),
+  );
+  for (const slug of [CHIEF, DEPUTY]) {
+    rowsOf(files, 'elections').push({
+      source_key: electionKey(slug, NEXT_DAY, 'general', null),
+      office_key: slug,
+      election_date: NEXT_DAY,
+      kind: 'general',
+      party: null,
+      turnout_class: 'presidential_general',
+      deadline_conflict: null,
+      field_meta: {},
+    });
+  }
+  files.elector_contests = [...contests];
+  return files;
+}
+
+/** The ZZ geometry with the nation's square in a file of its own. */
+function nationGeometry(): NonNullable<FixtureBundleInput['geometry']> {
+  const geometry = zzGeometry();
+  geometry.states.US = [
+    {
+      source_key: NATION_KEY,
+      lookup_wkb: NATION_WKB,
+      display_wkb: NATION_WKB,
+      label_point: [-40, 30],
+      outline_svg: 'M0 0L1000 0L1000 1000L0 1000Z',
+      outline_bbox: [0, 0, 1000, 1000],
+      geom_hash: sha256Hex(NATION_WKB),
+    },
+  ];
+  return geometry;
+}
+
+function nationInput(minute: number, files: FixtureRows): FixtureBundleInput {
+  return { ...input(minute, files), geometry: nationGeometry() };
+}
+
+type StoredContest = {
+  id: string;
+  source_key: string;
+  office_id: string;
+  election_id: string | null;
+  election_date: string;
+  state: string;
+  total_votes: number | null;
+  candidates: unknown;
+  field_meta: unknown;
+};
+
+async function storedContests(): Promise<StoredContest[]> {
+  return query<StoredContest>(
+    sql`select id, source_key, office_id, election_id, election_date::text, state, total_votes,
+               candidates, field_meta
+        from elector_contests order by source_key`,
+  );
+}
+
+describe('loadBundle with the nation and elector contests', () => {
+  it('a bundle with the nation, two offices and two elector contests loads', async () => {
+    const db = getTestDb();
+    const files = nationBundle([
+      electorContest(CHIEF, LAST_DAY, false),
+      electorContest(CHIEF, NEXT_DAY, true),
+    ]);
+    const { bundleId, result } = await loadFixture(db, nationInput(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+
+    const [nation] = await query<{ id: string; kind: string; state: string }>(
+      sql`select id, kind, state from jurisdictions where source_key = ${NATION_KEY}`,
+    );
+    expect(nation).toEqual({
+      id: civicId('jurisdictions', NATION_KEY),
+      kind: 'nation',
+      state: 'US',
+    });
+    const offices = await query<{ slug: string; state: string; office_type_id: string }>(
+      sql`select slug, state, office_type_id from offices
+          where jurisdiction_id = ${civicId('jurisdictions', NATION_KEY)}::uuid order by slug`,
+    );
+    expect(offices).toEqual([
+      { slug: CHIEF, state: 'US', office_type_id: 'us-president' },
+      { slug: DEPUTY, state: 'US', office_type_id: 'us-vice-president' },
+    ]);
+
+    const contests = await storedContests();
+    expect(contests).toEqual([
+      {
+        id: civicId('elector_contests', `${CHIEF}|${LAST_DAY}|ZZ`),
+        source_key: `${CHIEF}|${LAST_DAY}|ZZ`,
+        office_id: civicId('offices', CHIEF),
+        election_id: null, // no election row of that year: the key is null
+        election_date: LAST_DAY,
+        state: 'ZZ',
+        total_votes: 1000,
+        candidates: electorContest(CHIEF, LAST_DAY, false).candidates,
+        field_meta: { electoral_votes: ELECTORAL_PROOF },
+      },
+      {
+        id: civicId('elector_contests', `${CHIEF}|${NEXT_DAY}|ZZ`),
+        source_key: `${CHIEF}|${NEXT_DAY}|ZZ`,
+        office_id: civicId('offices', CHIEF),
+        election_id: civicId('elections', electionKey(CHIEF, NEXT_DAY, 'general', null)),
+        election_date: NEXT_DAY,
+        state: 'ZZ',
+        total_votes: 1000,
+        candidates: electorContest(CHIEF, NEXT_DAY, true).candidates,
+        field_meta: { electoral_votes: ELECTORAL_PROOF },
+      },
+    ]);
+    expect(result.stats.counts.elector_contests).toEqual({
+      rows: 2,
+      inserted: 2,
+      updated: 0,
+      retired: 0,
+    });
+    const inserted = (await changesOf(bundleId)).filter(
+      (change) => change.table_name === 'elector_contests',
+    );
+    expect(inserted.map((change) => [change.op, change.before])).toEqual([
+      ['insert', null],
+      ['insert', null],
+    ]);
+
+    // The same rows again write nothing.
+    const again = await loadFixture(db, nationInput(1, files), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+  });
+
+  it('a second bundle without the 2024 contests keeps them', async () => {
+    const db = getTestDb();
+    await loadFixture(
+      db,
+      nationInput(
+        0,
+        nationBundle([
+          electorContest(CHIEF, LAST_DAY, false),
+          electorContest(DEPUTY, LAST_DAY, false),
+        ]),
+      ),
+      { now: NOW },
+    );
+    const before = await storedContests();
+    expect(before).toHaveLength(2);
+
+    const second = nationBundle([
+      electorContest(CHIEF, NEXT_DAY, true),
+      electorContest(DEPUTY, NEXT_DAY, true),
+    ]);
+    const { bundleId, result } = await loadFixture(db, nationInput(1, second), { now: LATER });
+    expect(result.status).toBe('loaded');
+    const after = await storedContests();
+    expect(after.map((row) => row.source_key)).toEqual([
+      `${CHIEF}|${LAST_DAY}|ZZ`,
+      `${CHIEF}|${NEXT_DAY}|ZZ`,
+      `${DEPUTY}|${LAST_DAY}|ZZ`,
+      `${DEPUTY}|${NEXT_DAY}|ZZ`,
+    ]);
+    // The 2024 rows are untouched, and the Vice President's carry no popular figures.
+    expect(after.filter((row) => row.election_date === LAST_DAY)).toEqual(before);
+    expect(after.find((row) => row.source_key === `${DEPUTY}|${LAST_DAY}|ZZ`)?.total_votes).toBe(
+      null,
+    );
+    expect(
+      (await changesOf(bundleId))
+        .filter((change) => change.table_name === 'elector_contests')
+        .map((change) => change.op),
+    ).toEqual(['insert', 'insert']);
+
+    // A revert removes what the second load inserted and keeps the first load's rows.
+    await revertBundle(db, bundleId, THIRD);
+    expect(await storedContests()).toEqual(before);
+  });
+
+  it('a changed contest is updated and a revert restores it', async () => {
+    const db = getTestDb();
+    const first = electorContest(CHIEF, LAST_DAY, false);
+    await loadFixture(db, nationInput(0, nationBundle([first])), { now: NOW });
+    const before = await storedContests();
+    const changed = { ...first, total_votes: 1001, winner_votes: 601 };
+    const { bundleId, result } = await loadFixture(db, nationInput(1, nationBundle([changed])), {
+      now: LATER,
+    });
+    expect(result.status).toBe('loaded');
+    expect(result.stats.counts.elector_contests).toEqual({
+      rows: 1,
+      inserted: 0,
+      updated: 1,
+      retired: 0,
+    });
+    const [update] = (await changesOf(bundleId)).filter(
+      (change) => change.table_name === 'elector_contests',
+    );
+    expect(update?.op).toBe('update');
+    expect(update?.before).toMatchObject({ total_votes: 1000, winner_votes: 600 });
+    expect((await storedContests())[0]?.total_votes).toBe(1001);
+    await revertBundle(db, bundleId, THIRD);
+    expect(await storedContests()).toEqual(before);
+  });
+
+  it('an elector contest with an unknown office key rejects the bundle', async () => {
+    const db = getTestDb();
+    const stray = {
+      ...electorContest(CHIEF, LAST_DAY, false),
+      office_key: 'zz-fixture-no-such-office',
+    };
+    const { result } = await loadFixture(db, nationInput(0, nationBundle([stray])), { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(result.stats.gates.find((gate) => gate.name === 'references')?.passed).toBe(false);
+    expect(await count('elector_contests')).toBe(0);
+  });
+
+  it('an elector contest candidate shaped like an address rejects the bundle', async () => {
+    const db = getTestDb();
+    const contest = electorContest(CHIEF, LAST_DAY, false);
+    const [candidate] = contest.candidates as { name: string }[];
+    if (candidate === undefined) {
+      throw new Error('No fixture candidate.');
+    }
+    candidate.name = 'Fixture 12 Main Street';
+    const { result } = await loadFixture(db, nationInput(0, nationBundle([contest])), { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(result.stats.gates.find((gate) => gate.name === 'personal_data')?.passed).toBe(false);
+    expect(await count('elector_contests')).toBe(0);
+  });
+});
+
 describe('loadBundle with party proof and parties', () => {
   const ROSTER_PROOF = {
     source_url: 'https://example.test/fixture-roster',

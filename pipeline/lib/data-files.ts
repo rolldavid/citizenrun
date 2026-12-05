@@ -172,7 +172,7 @@ export type Schedule = z.infer<typeof ScheduleSchema>;
 /** The release an `on_publication` source waits for, and the longest gap between two releases. */
 export const PublicationSchema = z.strictObject({
   name: text(200),
-  every_days: z.int().min(1).max(1100),
+  every_days: z.int().min(1).max(3700),
 });
 export type Publication = z.infer<typeof PublicationSchema>;
 
@@ -1095,6 +1095,89 @@ export async function loadMedslOfficeMap(
   ]);
   refuseProblems(MEDSL_OFFICE_MAP_FILE, checkMedslOfficeMap(rows, officeTypeIds));
   return deepFreeze(rows);
+}
+
+// --- data/electoral-votes.yaml (PIPE-data-registers, PIPE-known-bodies step 4b) ---
+
+/** The electors of all the States and the District together, 2020 apportionment (A2). */
+export const ELECTORS_TOTAL = 538;
+/** Each State's electors beyond its House seats: its two Senators (Article II, Section 1). */
+const SENATORS_PER_STATE = 2;
+/** The District's electors (Amendment XXIII). */
+const DC_ELECTORS_COUNT = 3;
+
+const CitedPageSchema = z.strictObject({
+  source_url: SafeUrlSchema,
+  quote: text(2000),
+});
+
+export const ElectoralVotesRowSchema = z.strictObject({
+  state: StateCodeSchema,
+  house_seats: z.int().min(0).max(60),
+  electoral_votes: z.int().min(1).max(60),
+});
+export type ElectoralVotesRow = z.infer<typeof ElectoralVotesRowSchema>;
+
+export const ElectoralVotesFileSchema = z.strictObject({
+  apportionment: z.strictObject({
+    census_year: z.int().min(1790).max(2200),
+    source_url: SafeUrlSchema,
+    quote: text(2000),
+    citation: text(300),
+    checked_against: CitedPageSchema,
+  }),
+  states: z.array(ElectoralVotesRowSchema).max(100),
+});
+export type ElectoralVotesFile = z.infer<typeof ElectoralVotesFileSchema>;
+
+const ELECTORAL_VOTES_FILE = 'electoral-votes.yaml';
+
+/**
+ * Every rule of the register: each of the 50 states and DC exactly once, a State's electors its
+ * House seats plus two, the District's three with no House seat, and 538 in all. Returns the
+ * problems, empty when valid.
+ */
+export function checkElectoralVotes(file: ElectoralVotesFile): readonly string[] {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  let total = 0;
+  file.states.forEach((row, i) => {
+    const where = `states[${String(i)}] (${row.state})`;
+    if (!PIPELINE_STATE_CODES.has(row.state)) {
+      problems.push(`${where}: not one of the 50 states or DC`);
+    }
+    if (seen.has(row.state)) {
+      problems.push(`${where}: the state is listed twice`);
+    }
+    seen.add(row.state);
+    if (row.state === 'DC') {
+      if (row.house_seats !== 0 || row.electoral_votes !== DC_ELECTORS_COUNT) {
+        problems.push(
+          `${where}: the District has no House seat and ${String(DC_ELECTORS_COUNT)} electors`,
+        );
+      }
+    } else if (row.electoral_votes !== row.house_seats + SENATORS_PER_STATE) {
+      problems.push(
+        `${where}: electoral_votes ${String(row.electoral_votes)} is not house_seats ${String(row.house_seats)} + ${String(SENATORS_PER_STATE)}`,
+      );
+    }
+    total += row.electoral_votes;
+  });
+  const missing = [...PIPELINE_STATE_CODES].filter((code) => !seen.has(code));
+  if (missing.length > 0) {
+    problems.push(`states: no row for ${missing.join(', ')}`);
+  }
+  if (total !== ELECTORS_TOTAL) {
+    problems.push(`states: the electors sum to ${String(total)}, not ${String(ELECTORS_TOTAL)}`);
+  }
+  return problems;
+}
+
+/** The register, validated by its schema and `checkElectoralVotes`; throws DataFileError. */
+export async function loadElectoralVotes(dir: string = dataDir()): Promise<ElectoralVotesFile> {
+  const file = await readYamlFile(join(dir, ELECTORAL_VOTES_FILE), ElectoralVotesFileSchema);
+  refuseProblems(ELECTORAL_VOTES_FILE, checkElectoralVotes(file));
+  return deepFreeze(file);
 }
 
 // --- data/funding/ (DATA-funding-*) ---

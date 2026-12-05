@@ -9,7 +9,12 @@ import { SafeUrlSchema, createLogger } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
-import { buildInventory, emptyCategoryCounts, loadInventoryRegisters } from './crawl/inventory.ts';
+import {
+  buildInventory,
+  emptyCategoryCounts,
+  loadInventoryRegisters,
+  registeredSourceHosts,
+} from './crawl/inventory.ts';
 import type { InventoryCounts, InventoryRegisters } from './crawl/inventory.ts';
 import { SHARD_KEY } from './crawl/change-events.ts';
 import { dryRunShard, makeDayPlan, reportTotals, runShard, writeDayPlan } from './crawl/daily.ts';
@@ -1033,6 +1038,10 @@ function inventoryLine(label: string, counts: Omit<InventoryCounts, 'state'>): s
     `dropped_excluded=${String(counts.droppedExcluded)}`,
     `dropped_refused=${String(counts.droppedRefused)}`,
     `merged=${String(counts.merged)}`,
+    `template_pages=${String(counts.templatePages)}`,
+    `template_pages_screened=${String(counts.templatePagesScreened)}`,
+    `template_pages_excluded=${String(counts.templatePagesExcluded)}`,
+    `template_pages_unplaced=${String(counts.templatePagesUnplaced)}`,
   ].join(' ');
 }
 
@@ -1076,6 +1085,10 @@ const crawlInventoryCommand: Command = {
       droppedExcluded: 0,
       droppedRefused: 0,
       merged: 0,
+      templatePages: 0,
+      templatePagesScreened: 0,
+      templatePagesExcluded: 0,
+      templatePagesUnplaced: 0,
     };
     for (const state of states) {
       const counts = await buildInventory(ctx, state, registers);
@@ -1089,6 +1102,10 @@ const crawlInventoryCommand: Command = {
       total.droppedExcluded += counts.droppedExcluded;
       total.droppedRefused += counts.droppedRefused;
       total.merged += counts.merged;
+      total.templatePages += counts.templatePages;
+      total.templatePagesScreened += counts.templatePagesScreened;
+      total.templatePagesExcluded += counts.templatePagesExcluded;
+      total.templatePagesUnplaced += counts.templatePagesUnplaced;
     }
     if (states.length > 1) {
       console.log(inventoryLine('total', total));
@@ -1228,9 +1245,11 @@ const crawlDailyCommand: Command = {
       return 0;
     }
     let decisions: ReadonlyMap<string, 'allow' | 'refuse'>;
+    let registeredHosts: ReadonlySet<string>;
     try {
       const { termsDecisions } = await loadCrawlRegistries();
       decisions = new Map(termsDecisions.map((row) => [row.host, row.decision]));
+      registeredHosts = registeredSourceHosts(await loadSources());
     } catch (error) {
       if (error instanceof DataFileError) {
         for (const problem of error.problems) console.error(problem);
@@ -1243,6 +1262,7 @@ const crawlDailyCommand: Command = {
       clock: systemClock,
       budgetMinutes: shardBudget(args.flags.get(BUDGET_FLAG)) ?? SHARD_MINUTES,
       termsDecisions: decisions,
+      registeredHosts,
     });
     if (outcome === null) {
       console.error(`the day's plan has no shard ${key}`);

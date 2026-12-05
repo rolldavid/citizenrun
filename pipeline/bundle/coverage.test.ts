@@ -18,7 +18,7 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { CRAWL_NOT_KNOWN, CoverageStatsSchema, coverageStats, crawlCoverage } from './coverage.ts';
 import type { CoverageInput, FilingCoverageInputs } from './coverage.ts';
 import { extractionCounts } from './inputs.ts';
-import type { BundleInputs, StateInputs } from './inputs.ts';
+import type { BundleInputs, NationInputs, StateInputs } from './inputs.ts';
 import {
   district,
   election,
@@ -846,6 +846,71 @@ describe('coverageStats: results', () => {
       unmapped: 2,
     });
     expect(stats['TX']?.results_export).toBeNull();
+  });
+});
+
+describe('coverageStats: the nation', () => {
+  const CHIEF = 'president-of-the-united-states';
+  const nation: NationInputs = {
+    ...stateInputs({
+      state: 'US',
+      fips: null,
+      base: {
+        meta: stageMeta('s01-base', 'US'),
+        jurisdictions: [jurisdiction('nation:US', { kind: 'nation', state: 'US' })],
+        districts: [district('nation:US', { jurisdiction_key: 'nation:US', level: 'federal' })],
+      },
+      known: {
+        meta: stageMeta('s02-known', 'US', {
+          checks: [
+            { name: 'known', passed: true, detail: 'nation_offices=2 elector_contests=112' },
+          ],
+        }),
+        offices: [
+          office(CHIEF, {
+            jurisdiction_key: 'nation:US',
+            district_key: 'nation:US',
+            office_type_id: 'us-president',
+          }),
+          office('vice-president-of-the-united-states', {
+            jurisdiction_key: 'nation:US',
+            district_key: 'nation:US',
+            office_type_id: 'us-vice-president',
+          }),
+        ],
+      },
+    }),
+    electorContests: [],
+    electorResults: { meta: null, rows: [] },
+  };
+
+  it('the nation is counted under US with its offices and elector counters', () => {
+    const stats = coverageStats(input(bundleInputs([zz()], { nation })));
+    expect(CoverageStatsSchema.parse(stats)).toEqual(stats);
+    const us = stats.states['US'];
+    expect(us?.offices).toEqual({ total: 2, placeholder: 0 });
+    expect(us?.by_office_type['us-president']?.offices).toBe(1);
+    expect(us?.units).toEqual({
+      county: 0,
+      city: 0,
+      township: 0,
+      school_district: 0,
+      special_district: 0,
+      coop: 0,
+      party: 0,
+    });
+    expect(us?.template).toBe('none');
+    expect(us?.reported).toMatchObject({
+      nation_offices: 2,
+      elector_contests: 112,
+      elector_results: 0,
+      elector_conflicts: 0,
+    });
+    expect(Object.keys(stats.states).sort()).toEqual(['US', 'ZZ']);
+  });
+
+  it('without a nation there is no US entry', () => {
+    expect(coverageStats(input(bundleInputs([zz()]))).states['US']).toBeUndefined();
   });
 });
 

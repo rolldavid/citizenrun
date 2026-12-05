@@ -33,6 +33,7 @@ export const BJurisdictionSchema = z.strictObject({
     'special_district',
     'coop',
     'party',
+    'nation', // D-943: the one row nation:US, which the President and Vice President belong to
   ]),
   name: text(200),
   state: StateCodeSchema,
@@ -266,6 +267,96 @@ export const BResultSchema = z
     'yes_votes, no_votes and retained only on a retention row',
   ); // results_retention_check
 export type BResult = z.infer<typeof BResultSchema>;
+
+/** The elector contest columns whose proof `field_meta` holds (D-943). */
+const ELECTOR_CONTEST_META_KEYS: ReadonlySet<string> = new Set([
+  'electoral_votes',
+  'allocation',
+  'candidates',
+]);
+
+/** One way onto a state's presidential ballot, from a rules module's presidentialTracks: a filing track without its keys. */
+export const BallotTrackSchema = z
+  .strictObject({
+    track: TrackSchema,
+    opens_on: IsoDateSchema.nullable(),
+    closes_on: IsoDateSchema.nullable(),
+    closes_time: LocalTimeSchema.nullable(), // null unless a source states the hour
+    petition_opens: IsoDateSchema.nullable(),
+    petition_due: IsoDateSchema.nullable(),
+    fee_cents: z.int().min(0).nullable(),
+    signatures: z.int().min(0).nullable(),
+    where_to_file: text(500).nullable(),
+    basis: z.enum(['computed', 'scraped', 'both']),
+    source_url: SafeUrlSchema.nullable(),
+    quote: text(2000).nullable(),
+    rule_citation: text(300).nullable(),
+    confidence: ConfidenceSchema,
+    checked_at: IsoInstantSchema,
+  })
+  .refine((t) => t.confidence === 'low' || (t.source_url !== null && t.quote !== null))
+  .refine(
+    (t) =>
+      t.source_url !== null ||
+      [
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.petition_opens,
+        t.petition_due,
+        t.fee_cents,
+        t.signatures,
+        t.where_to_file,
+      ].every((v) => v === null),
+  ) // a track that holds a value has its https source (D-598)
+  .refine((t) => t.opens_on === null || t.closes_on === null || t.opens_on <= t.closes_on)
+  .refine((t) => t.closes_time === null || t.closes_on !== null);
+export type BallotTrack = z.infer<typeof BallotTrackSchema>;
+
+/**
+ * One state's (or one congressional district's) contest for the electors of a presidential
+ * election, for the President or the Vice President (B-elector_contests, D-943). The popular
+ * figures are the state's; a Vice President's row carries electoral votes only.
+ */
+export const BElectorContestSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // '<office slug>|<YYYY-MM-DD>|<ST>' or '...|<ST>-cd<n>'
+    office_key: SlugSchema,
+    election_key: SourceKeySchema.nullable(),
+    election_date: IsoDateSchema,
+    state: StateCodeSchema,
+    unit: z.string().regex(/^(state|cd:[0-9]{1,2})$/), // elector_contests_unit_check
+    allocation: z.enum(['statewide', 'district']),
+    electoral_votes: z.int().min(1).max(60),
+    total_votes: z.int().min(0).nullable(),
+    winner_votes: z.int().min(0).nullable(),
+    margin_votes: z.int().min(0).nullable(),
+    candidates: z
+      .array(
+        z.strictObject({
+          name: text(200),
+          party: PartySchema.nullable(),
+          votes: z.int().min(0).nullable(), // null: no popular figure for this candidate
+          electoral_votes: z.int().min(0).max(60).nullable(), // null: the electors' votes not known yet
+          winner: z.boolean(),
+        }),
+      )
+      .max(200)
+      .nullable(),
+    certified: z.boolean(),
+    ballot_tracks: z.array(BallotTrackSchema).max(20).nullable(), // null: not known yet
+    source_url: SafeUrlSchema.nullable(),
+    checked_at: IsoInstantSchema.nullable(),
+    field_meta: FieldMetaMapSchema.refine(
+      (m) => Object.keys(m).every((key) => ELECTOR_CONTEST_META_KEYS.has(key)),
+      'elector contest field_meta holds electoral_votes, allocation and candidates only',
+    ),
+  })
+  .refine(
+    (c) => c.unit === 'state' || c.allocation === 'district',
+    'a district unit belongs to a state that allocates by district',
+  );
+export type BElectorContest = z.infer<typeof BElectorContestSchema>;
 
 export const BFilingTrackSchema = z
   .strictObject({

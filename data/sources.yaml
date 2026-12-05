@@ -183,6 +183,81 @@
     - terms[].class
   credit: false
 
+- id: congress-executive
+  kind: dataset
+  name: congress-legislators, executive.yaml
+  publisher: The unitedstates project
+  url: https://unitedstates.github.io/congress-legislators/executive.yaml
+  terms_url: https://github.com/unitedstates/congress-legislators
+  terms_read_on: 2026-12-05
+  basis: The repository is published under CC0-1.0.
+  licence_spdx: CC0-1.0
+  attribution: The unitedstates project, congress-legislators
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: The terms of every President and Vice President. unitedstates.github.io has no robots.txt (404). Downloaded through the fetcher on 2026-12-05 as text/yaml, 29,850 bytes, 80 people, Last-Modified Wed, 02 Dec 2026 19:24:02 GMT. Only the keys below are read; the other ids, the other name parts and the biography are dropped at parse.
+  cadence: daily
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+  fields:
+    - id.bioguide
+    - id.govtrack
+    - id.wikipedia
+    - name.first
+    - name.last
+    - name.official_full
+    - terms[].type
+    - terms[].start
+    - terms[].end
+    - terms[].party
+    - terms[].how
+  credit: false
+
+- id: archives-electoral-college
+  kind: dataset
+  name: Electoral College results by State
+  publisher: U.S. National Archives and Records Administration, Office of the Federal Register
+  url: https://www.archives.gov/electoral-college/2024
+  terms_url: https://www.archives.gov/global-pages/privacy.html
+  terms_read_on: 2026-12-05
+  basis: The copyright notice states that works of the U.S. Government produced by the National Archives are in the public domain and may be copied and distributed without permission.
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. National Archives and Records Administration
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: One page per presidential election year, https://www.archives.gov/electoral-college/<year>, each with a table of electoral votes by State for President and for Vice-President by candidate (2004, 2016, 2020 and 2024 read through the fetcher on 2026-12-05, text/html). robots.txt of www.archives.gov allows /electoral-college/ and asks for a crawl delay of 10 seconds.
+  url_template: https://www.archives.gov/electoral-college/{yyyy}
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
+  publication:
+    {
+      name: "the Archives' Electoral College results after each presidential election",
+      every_days: 1500,
+    }
+  credit: false
+
+- id: census-apportionment
+  kind: dataset
+  name: 2020 Census Apportionment Results, Table 1
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/apportionment-2020-table01.pdf
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: Linked from https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html. Read through the fetcher on 2026-12-05 as application/pdf, 59,074 bytes, with a text layer; its House seats per State are copied by hand into data/electoral-votes.yaml. robots.txt of www2.census.gov allows the file.
+  cadence: on_publication
+  fetch_class: dataset
+  schedule:
+    by_hand: 'Read through the fetcher when an apportionment is published, to write data/electoral-votes.yaml; no scheduled command fetches it.'
+  publication:
+    { name: 'Census Bureau apportionment results after each decennial census', every_days: 3680 }
+  credit: false
+
 - id: eia861
   kind: dataset
   name: Form EIA-861 detailed data files, 2025
@@ -2452,6 +2527,54 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves 5 U.S.C. 6103 (federal holidays), cited by the Texas rules module. No terms page found on 2026-11-28 (the home page redirects to the browse page, which links none).'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+
+- id: us-pay-schedule
+  kind: crawl_host
+  name: 'Executive order adjusting rates of pay, in the notes of 5 U.S.C. 5332'
+  publisher: 'Office of the Law Revision Counsel, U.S. House of Representatives'
+  url: https://uscode.house.gov/us/usc/t5/s5332/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Office of the Law Revision Counsel, U.S. House of Representatives'
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The pay schedule in force: the notes of 5 U.S.C. 5332 print the current executive order adjusting rates of pay (Executive Order 14368 of 2025-12-18 on 2026-12-05), whose Schedule 6 states the Vice President's salary under 3 U.S.C. 104. A new order each year replaces it. robots.txt of uscode.house.gov disallows only the user agent Slurp."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+
+- id: me-statutes
+  kind: crawl_host
+  name: 'Maine Revised Statutes'
+  publisher: 'Maine Legislature, Office of the Revisor of Statutes'
+  url: https://legislature.maine.gov/statutes/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Maine Legislature, Office of the Revisor of Statutes'
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Serves Title 21-A, section 802 (presidential electors by congressional district). The statute pages link a Maine Law and Disclaimer page (https://legislature.maine.gov/ros/LawsOfMaine/) that renders only by script, so no terms text was read. robots.txt of legislature.maine.gov disallows bill search and LawMakerWeb paths only.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+
+- id: ne-statutes
+  kind: crawl_host
+  name: 'Nebraska Revised Statutes'
+  publisher: 'Nebraska Legislature'
+  url: https://nebraskalegislature.gov/laws/statutes.php
+  terms_url: https://nebraskalegislature.gov/contact/disclaimer.php
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Nebraska Legislature'
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Serves section 32-1038 (presidential electors at large and by congressional district). The disclaimer asks readers to confirm content against the printed official publication; the footer reads Copyright Nebraska Legislature, all rights reserved, so statutes are quoted with a link and not republished. robots.txt of nebraskalegislature.gov disallows three search paths and asks for a crawl delay of 3 seconds.'
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
 

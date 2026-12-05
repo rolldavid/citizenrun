@@ -1,0 +1,114 @@
+- id:
+    bioguide: B000444
+    thomas: '01284'
+    lis: S010
+    govtrack: 300008
+    opensecrets: N00001669
+    votesmart: 53279
+    icpsr: 14101
+    fec:
+    - S8DE00012
+    cspan: 34
+    wikipedia: Joe Biden
+    wikidata: Q6279
+    google_entity_id: kg:/m/012gx2
+    ballotpedia: Joe Biden
+  name:
+    first: Joseph
+    middle: Robinette
+    last: Biden
+    suffix: Jr.
+    nickname: Joe
+  terms:
+  - type: viceprez
+    start: '2009-01-20'
+    end: '2013-01-20'
+    party: Democrat
+    how: election
+  - type: viceprez
+    start: '2013-01-20'
+    end: '2017-01-20'
+    party: Democrat
+    how: election
+  - type: prez
+    start: '2021-01-20'
+    end: '2025-01-20'
+    party: Democrat
+    how: election
+- id:
+    bioguide: O000167
+    thomas: '01763'
+    lis: S298
+    govtrack: 400629
+    opensecrets: N00009638
+    votesmart: 9490
+    wikidata: Q76
+    wikipedia: Barack Obama
+    google_entity_id: kg:/m/02mjmr
+    ballotpedia: Barack Obama
+    cspan: 55625
+  name:
+    first: Barack
+    middle: Hussein
+    last: Obama
+  terms:
+  - type: prez
+    start: '2009-01-20'
+    end: '2013-01-20'
+    party: Democrat
+    how: election
+  - type: prez
+    start: '2013-01-20'
+    end: '2017-01-20'
+    party: Democrat
+    how: election
+- id:
+    govtrack: 412733
+    opensecrets: N00023864
+    votesmart: 15723
+    fec:
+    - P80001571
+    wikipedia: Donald Trump
+    wikidata: Q22686
+    google_entity_id: kg:/m/0cqt90
+    ballotpedia: Donald Trump
+    cspan: 20967
+  name:
+    first: Donald
+    middle: J.
+    last: Trump
+  terms:
+  - type: prez
+    start: '2017-01-20'
+    end: '2021-01-20'
+    party: Republican
+    how: election
+  - type: prez
+    start: '2025-01-20'
+    end: '2029-01-20'
+    party: Republican
+    how: election
+- id:
+    bioguide: V000137
+    lis: S421
+    fec:
+    - S2OH00436
+    govtrack: 456876
+    opensecrets: N00048832
+    wikidata: Q28935729
+    wikipedia: JD Vance
+    google_entity_id: kg:/g/11c6v_wj1r
+    ballotpedia: J.D. Vance
+    pictorial: 13348
+    votesmart: 201794
+  name:
+    first: James David
+    nickname: J.D.
+    last: Vance
+    official_full: J.D. Vance
+  terms:
+  - type: viceprez
+    start: '2025-01-20'
+    end: '2029-01-20'
+    party: Republican
+    how: election

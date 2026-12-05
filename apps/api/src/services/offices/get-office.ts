@@ -14,6 +14,7 @@ import {
   civicReadContextOf,
   loadCandidacyViews,
   loadElectionViews,
+  loadElectorContests,
   loadOfficeSummaryEntries,
   loadResultViews,
 } from '../civic/loaders.ts';
@@ -374,6 +375,7 @@ export async function loadOfficeDetail(
     viewerIssues,
     runners,
     runnersCount,
+    electorContests,
   ] = await Promise.all([
     readDetailRow(db, officeId),
     readPowers(db, officeId),
@@ -392,6 +394,7 @@ export async function loadOfficeDetail(
       now,
     }),
     countDeclaredRunners(db, { officeId, now }),
+    loadElectorContests(db, { ids: [officeId], now, ctx }),
   ]);
   if (row === null) {
     return null;
@@ -425,6 +428,7 @@ export async function loadOfficeDetail(
       nextElectionDetail: elections.next,
       upcomingElections: elections.upcoming,
       results,
+      electorContests: electorContests.get(officeId) ?? [],
       officeholders: holders.officeholders,
       holderParties: holders.parties,
       candidates: candidates.candidates,

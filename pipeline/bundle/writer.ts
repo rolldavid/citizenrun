@@ -7,6 +7,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BFilingSchema,
   BFilingTrackSchema,
   BFormSchema,
@@ -27,8 +28,10 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
   FILE_FIRST_REVISION,
+  looksPersonal,
 } from '@citizenrun/shared';
 import type {
+  BElectorContest,
   BFieldReportResolution,
   BGeometry,
   BResult,
@@ -189,6 +192,60 @@ export function keepResults(
   return { results: kept, dropped: results.length - kept.length };
 }
 
+/**
+ * The elector contests kept for this bundle (B-elector_contests): only those whose office is in
+ * the bundle's offices, each with `election_key` kept when the bundle has that election and null
+ * otherwise (a past year's contests outlive its election rows). `dropped` counts the rest.
+ */
+export function keepElectorContests(
+  contests: readonly BElectorContest[],
+  rows: Pick<AssembledRows, 'offices' | 'elections'>,
+): { contests: BElectorContest[]; dropped: number } {
+  const offices = new Set(rows.offices.map((office) => office.slug));
+  const elections = new Set(rows.elections.map((election) => election.source_key));
+  const kept: BElectorContest[] = [];
+  for (const contest of contests) {
+    if (!offices.has(contest.office_key)) continue;
+    kept.push(
+      contest.election_key !== null && !elections.has(contest.election_key)
+        ? { ...contest, election_key: null }
+        : contest,
+    );
+  }
+  return { contests: kept, dropped: contests.length - kept.length };
+}
+
+/** The check `elector_contests_personal_data`: no candidate name of a contest looks personal (D-084). */
+function electorContestsPersonalCheck(contests: readonly BElectorContest[]): ManifestCheck {
+  const matches = contests
+    .filter((contest) => (contest.candidates ?? []).some((c) => looksPersonal(c.name)))
+    .map((contest) => contest.source_key);
+  return {
+    name: 'elector_contests_personal_data',
+    passed: matches.length === 0,
+    detail: matches.length === 0 ? 'none' : matches.slice(0, 20).join(' ').slice(0, 2000),
+  };
+}
+
+/** The nation's stage 1 check `geometry_valid:US`, as copyStage1Checks writes a state's. */
+function nationGeometryCheck(inputs: BundleInputs): ManifestCheck | null {
+  const nation = inputs.nation ?? null;
+  if (nation === null) return null;
+  const { meta, failure } = nation.base;
+  const failing =
+    failure !== null && failure.finishedAt > meta.finished_at
+      ? failure.failedChecks
+      : meta.checks.filter((check) => !check.passed).map((check) => check.name);
+  const bad = failing.some(
+    (name) => name === 'geometry_valid' || name.startsWith('geometry_valid:'),
+  );
+  return {
+    name: `geometry_valid:${nation.state}`,
+    passed: !bad,
+    detail: bad ? 'the newest stage 1 run failed geometry_valid' : 'passed',
+  };
+}
+
 /** The non-blocking check `results_without_office`: the count per state with a stage 7 output. */
 function resultsWithoutOfficeCheck(counts: ReadonlyMap<string, number>): ManifestCheck {
   const detail = [...counts.entries()]
@@ -338,7 +395,11 @@ function unionDatasets(metas: readonly (StageMeta | null)[], only?: ReadonlySet<
 }
 
 function stageMetas(inputs: BundleInputs): (StageMeta | null)[] {
+  const nation = inputs.nation ?? null;
   return [
+    ...(nation === null
+      ? []
+      : [nation.base.meta, nation.known.meta, nation.people.meta, nation.electorResults.meta]),
     ...inputs.states.flatMap((s) => [
       s.base.meta,
       s.known.meta,
@@ -525,6 +586,16 @@ export async function runBundle(
     counts.confidence_conflict = merged.conflicts;
     return { state: state.state, rows: { ...plausible.rows, results: kept.results }, counts };
   });
+  // The nation's elector contests, kept against its offices and elections after step 4.
+  const nationState = states.find((state) => state.state === inputs.nation?.state);
+  const electorContests = keepElectorContests(
+    assembled.electorContests,
+    nationState?.rows ?? { offices: [], elections: [] },
+  );
+  if (nationState !== undefined) {
+    nationState.counts['elector_contests_without_office'] = electorContests.dropped;
+    nationState.counts['elector_contests'] = electorContests.contests.length;
+  }
   const rows = combineRows(states, assembled.givenNameAliases, {
     powerPhrases: assembled.powerPhrases,
     searchSynonyms: assembled.searchSynonyms,
@@ -564,10 +635,14 @@ export async function runBundle(
   }
   const withForms = opts.kind === 'full' && fullFiles.includes('forms');
   const officeTypeIds = withForms ? (await loadReferenceIds(root)).officeTypeIds : null;
+  const withElectorContests = FILE_FIRST_REVISION.elector_contests <= deps.writerRevision;
+  const nationCheck = nationGeometryCheck(inputs);
   const stepChecks = [
     personalDataCheck(withFilings ? { ...rows, filings: filingRows } : rows),
     integrityCheck(rows, geometryIndex, officeTypeIds),
     ...copyStage1Checks(inputs),
+    ...(nationCheck === null ? [] : [nationCheck]),
+    ...(withElectorContests ? [electorContestsPersonalCheck(electorContests.contests)] : []),
   ];
   const stepFailed = [...failed, ...stepChecks.filter((c) => !c.passed).map((c) => c.name)];
   if (stepFailed.length > 0) return stop('checks_failed', stepFailed);
@@ -733,6 +808,25 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows['parties'] = encoded.rows;
+    }
+    // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
+    if (withElectorContests) {
+      const encoded = encodeFile(
+        electorContests.contests,
+        BElectorContestSchema,
+        'elector_contests',
+      );
+      const path = 'elector_contests.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name: 'elector_contests',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['elector_contests'] = encoded.rows;
     }
     const rules = new Map<
       string,

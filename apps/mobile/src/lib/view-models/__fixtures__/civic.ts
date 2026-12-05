@@ -129,6 +129,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     featuredHolderParty: null,
     openSeat: null,
     lastResult: LAST_RESULTS[overrides.id ?? TREASURER_ID] ?? null,
+    electoral: null,
     fieldMeta: {
       payAnnualCents: fixtureProof(
         'https://example.test/fixture-county/budget',

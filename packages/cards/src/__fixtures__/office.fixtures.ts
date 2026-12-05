@@ -145,6 +145,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   featuredHolderParty: CAROL_WYNN.partyLabel,
   openSeat: null,
   lastResult: null,
+  electoral: null,
   fieldMeta: {
     payAnnualCents: PAY_PROOF,
     hoursPerWeek: LOW_PROOF,

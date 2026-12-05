@@ -36,7 +36,8 @@ export type LoaderTable =
   | 'results'
   | 'powers'
   | 'search_synonyms'
-  | 'forms';
+  | 'forms'
+  | 'elector_contests';
 
 export type LoaderColumn = { readonly name: string; readonly type: ColumnType };
 
@@ -68,6 +69,7 @@ export const KEY_COLUMNS: { readonly [T in RevertTable]: readonly string[] } = {
   powers: ['id'], // text, the power id
   search_synonyms: ['term'],
   forms: ['id'],
+  elector_contests: ['id'],
   field_reports: ['id'],
 };
 
@@ -277,6 +279,26 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['status', 'text'],
     ['check_by_hand', 'bool'],
     ['checked_at', 'timestamptz'],
+  ),
+  // Every column but id and created_at (T-elector_contests, D-943).
+  elector_contests: cols(
+    ['source_key', 'text'],
+    ['office_id', 'uuid'],
+    ['election_id', 'uuid'],
+    ['election_date', 'date'],
+    ['state', 'text'],
+    ['unit', 'text'],
+    ['allocation', 'text'],
+    ['electoral_votes', 'int'],
+    ['total_votes', 'int'],
+    ['winner_votes', 'int'],
+    ['margin_votes', 'int'],
+    ['candidates', 'jsonb'],
+    ['certified', 'bool'],
+    ['ballot_tracks', 'jsonb'],
+    ['source_url', 'text'],
+    ['checked_at', 'timestamptz'],
+    ['field_meta', 'jsonb'],
   ),
 };
 
