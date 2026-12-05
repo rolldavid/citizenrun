@@ -1,8 +1,10 @@
-// Statute cases (D-967): the county deadlines of the cycles after the last published guide, worked
-// by hand from the sections themselves, as the Legislature's text of each act sets them out. No
-// Secretary of State calendar publishes these dates yet (the 2027 Candidate Qualifying Guide is
-// awaited), so they are not published fixtures (D-380) and are kept apart from
-// MS_COUNTIES_FIXTURES; the family and state tests run them only beside the roll declarations.
+// Statute cases (D-967, D-969): the county deadlines of the cycles after the last published guide,
+// worked by hand from the sections themselves, as the Legislature's text of each act sets them out.
+// No Secretary of State calendar publishes these dates yet (the 2027 Candidate Qualifying Guide is
+// awaited), so they are not published fixtures (D-380): each case is marked `statute_case: true`
+// and they are kept apart from MS_COUNTIES_FIXTURES; the family and state tests run them beside the
+// roll declarations.
+import type { StatuteCase } from '../../../testing/check-fixtures.ts';
 import type { ContestRef, RulesFixture } from '../../../types.ts';
 import { COMMISSIONER_DISTRICT_2, SHERIFF } from './offices.ts';
 
@@ -25,6 +27,76 @@ const GENERAL_2027: ContestRef = { date: '2027-11-02', kind: 'general', party: n
 const PRIMARY_2031: ContestRef = { date: '2031-08-05', kind: 'primary', party: 'democratic' };
 const GENERAL_2031: ContestRef = { date: '2031-11-04', kind: 'general', party: null };
 
+const QUALIFYING_CASES: readonly StatuteCase[] = [
+  // February 1, 2027 is a Monday.
+  {
+    id: 'ms-2027-statute-primary-sheriff',
+    office: SHERIFF,
+    contest: PRIMARY_2027,
+    expect: [{ track: 'party_primary', closesOn: '2027-02-01', closesTime: '17:00' }],
+    quote: PARTY,
+    statute_case: true,
+  },
+  {
+    id: 'ms-2027-statute-general-sheriff',
+    office: SHERIFF,
+    contest: GENERAL_2027,
+    expect: [
+      {
+        track: 'independent',
+        closesOn: '2027-02-01',
+        closesTime: '17:00',
+        petitionDue: '2027-02-01',
+      },
+    ],
+    quote: `${INDEPENDENT} ${PETITION}`,
+    statute_case: true,
+  },
+  // February 1, 2031 is a Saturday: the business day immediately following is Monday, February 3.
+  {
+    id: 'ms-2031-statute-primary-sheriff',
+    office: SHERIFF,
+    contest: PRIMARY_2031,
+    expect: [{ track: 'party_primary', closesOn: '2031-02-03', closesTime: '17:00' }],
+    quote: PARTY,
+    statute_case: true,
+  },
+  {
+    id: 'ms-2031-statute-general-sheriff',
+    office: SHERIFF,
+    contest: GENERAL_2031,
+    expect: [
+      {
+        track: 'independent',
+        closesOn: '2031-02-03',
+        closesTime: '17:00',
+        petitionDue: '2031-02-03',
+      },
+    ],
+    quote: `${INDEPENDENT} ${PETITION}`,
+    statute_case: true,
+  },
+];
+
+// Districts Two and Four stand in 2027 (23-15-213(2)); February 1, 2027 is a Monday.
+const COMMISSION_CASES: readonly StatuteCase[] = [
+  {
+    id: 'ms-2027-statute-general-election-commissioner-district-2',
+    office: COMMISSIONER_DISTRICT_2,
+    contest: GENERAL_2027,
+    expect: [
+      {
+        track: 'nonpartisan',
+        closesOn: '2027-02-01',
+        closesTime: '17:00',
+        petitionDue: '2027-02-01',
+      },
+    ],
+    quote: COMMISSION,
+    statute_case: true,
+  },
+];
+
 const qualifying: RulesFixture = {
   state: 'MS',
   source: {
@@ -35,52 +107,7 @@ const qualifying: RulesFixture = {
     sha256: 'f88a46ccd076b7906179e1514b9dd6f380f9919cbf0706a68edce154a2169616',
   },
   contests: [],
-  cases: [
-    // February 1, 2027 is a Monday.
-    {
-      id: 'ms-2027-statute-primary-sheriff',
-      office: SHERIFF,
-      contest: PRIMARY_2027,
-      expect: [{ track: 'party_primary', closesOn: '2027-02-01', closesTime: '17:00' }],
-      quote: PARTY,
-    },
-    {
-      id: 'ms-2027-statute-general-sheriff',
-      office: SHERIFF,
-      contest: GENERAL_2027,
-      expect: [
-        {
-          track: 'independent',
-          closesOn: '2027-02-01',
-          closesTime: '17:00',
-          petitionDue: '2027-02-01',
-        },
-      ],
-      quote: `${INDEPENDENT} ${PETITION}`,
-    },
-    // February 1, 2031 is a Saturday: the business day immediately following is Monday, February 3.
-    {
-      id: 'ms-2031-statute-primary-sheriff',
-      office: SHERIFF,
-      contest: PRIMARY_2031,
-      expect: [{ track: 'party_primary', closesOn: '2031-02-03', closesTime: '17:00' }],
-      quote: PARTY,
-    },
-    {
-      id: 'ms-2031-statute-general-sheriff',
-      office: SHERIFF,
-      contest: GENERAL_2031,
-      expect: [
-        {
-          track: 'independent',
-          closesOn: '2031-02-03',
-          closesTime: '17:00',
-          petitionDue: '2031-02-03',
-        },
-      ],
-      quote: `${INDEPENDENT} ${PETITION}`,
-    },
-  ],
+  cases: QUALIFYING_CASES,
 };
 
 const commission: RulesFixture = {
@@ -93,23 +120,7 @@ const commission: RulesFixture = {
     sha256: '1fc37df8b1effa7c9ed3b42929372d8e98f10a0d35bf92991076b679e516061b',
   },
   contests: [],
-  cases: [
-    // Districts Two and Four stand in 2027 (23-15-213(2)); February 1, 2027 is a Monday.
-    {
-      id: 'ms-2027-statute-general-election-commissioner-district-2',
-      office: COMMISSIONER_DISTRICT_2,
-      contest: GENERAL_2027,
-      expect: [
-        {
-          track: 'nonpartisan',
-          closesOn: '2027-02-01',
-          closesTime: '17:00',
-          petitionDue: '2027-02-01',
-        },
-      ],
-      quote: COMMISSION,
-    },
-  ],
+  cases: COMMISSION_CASES,
 };
 
 export const MS_COUNTIES_STATUTE_CASES: readonly RulesFixture[] = [qualifying, commission];
