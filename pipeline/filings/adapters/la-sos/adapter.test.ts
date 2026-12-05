@@ -5,9 +5,7 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../../../lib/bucket.ts';
 import { BrowserExportError } from '../../../lib/fetch/browser.ts';
-import type { ExportResult, RefusePath, SelectOption } from '../../../lib/fetch/browser.ts';
-import { parseRobots } from '../../../lib/fetch/robots.ts';
-import type { RobotsRules } from '../../../lib/fetch/robots.ts';
+import type { ExportResult, SelectOption } from '../../../lib/fetch/browser.ts';
 import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameFormatOf } from '../../name-parts.ts';
@@ -33,7 +31,6 @@ import {
   combineLaParts,
   electionsInRange,
   laPartUrl,
-  laRefusePath,
 } from './export.ts';
 import { LA_SOS_STATUS, laParty } from './status-map.ts';
 
@@ -394,21 +391,6 @@ describe('the Louisiana adapter', () => {
     ]);
   });
 
-  it('reads robots.txt with letter case ignored', () => {
-    const refuse = laRefusePath(
-      parseRobots(
-        'User-agent: *\nDisallow: /CandidateInquiry/Statewide/\nDisallow: /CandidateInquiry/Parish/\n',
-      ),
-    );
-    expect(refuse('voterportal.sos.la.gov', '/CANDIDATEINQUIRY/STATEWIDE/x')).toBe(true);
-    expect(refuse('voterportal.sos.la.gov', '/candidateinquiry/parish/Export')).toBe(true);
-    expect(refuse('voterportal.sos.la.gov', '/CandidateInquiry/StatewideCandidate/Export')).toBe(
-      false,
-    );
-    expect(refuse('voterportal.sos.la.gov', '/candidateinquiry')).toBe(false);
-    expect(refuse('other.example.test', '/CandidateInquiry/Statewide/x')).toBe(false);
-  });
-
   describe('fetch', () => {
     const NOW = '2026-12-04T11:37:00.000Z';
     const OPTIONS: readonly SelectOption[] = [
@@ -421,13 +403,12 @@ describe('the Louisiana adapter', () => {
       '345': exportCsv(fixtureRecords()),
     };
     type Fail = { step: 'options' | 'export'; error: Error };
-    const ROBOTS = parseRobots('User-agent: *\nDisallow: /CandidateInquiry/Statewide/\n');
 
-    function setup(opts: { fail?: Fail; robots?: RobotsRules | null; exportPath?: string }) {
+    function setup(opts: { fail?: Fail }) {
       const bucket = memoryBucket();
       const calls: string[] = [];
       let closed = 0;
-      let refusePathSeen: RefusePath | null = null;
+      let sessions = 0;
       const session: LaSosSession = {
         readSelectOptions(o) {
           calls.push(`options ${o.select}`);
@@ -439,13 +420,6 @@ describe('the Louisiana adapter', () => {
         exportAfterChoices(o) {
           const value = o.choices[0]?.value ?? '';
           calls.push(`export ${value} ${(o.presses ?? []).join(' > ')} > ${o.buttonText}`);
-          // The page's own request: refused before it leaves when its path is disallowed.
-          if (
-            opts.exportPath !== undefined &&
-            refusePathSeen?.('voterportal.sos.la.gov', opts.exportPath) === true
-          ) {
-            return Promise.reject(new BrowserExportError('disallowed', 'robots'));
-          }
           if (opts.fail?.step === 'export') {
             return Promise.reject(opts.fail.error);
           }
@@ -467,9 +441,8 @@ describe('the Louisiana adapter', () => {
         },
       };
       const adapter = createLaSos({
-        robots: () => Promise.resolve(opts.robots === undefined ? ROBOTS : opts.robots),
-        openSession: (_ctx, refusePath) => {
-          refusePathSeen = refusePath;
+        openSession: () => {
+          sessions += 1;
           return Promise.resolve(session);
         },
       });
@@ -478,12 +451,12 @@ describe('the Louisiana adapter', () => {
         parse: laParseContext,
         previous: null,
       };
-      return { bucket, calls, adapter, ctx, closed: () => closed };
+      return { bucket, calls, adapter, ctx, closed: () => closed, sessions: () => sessions };
     }
 
     it("fetch maps the fetch layer's refusals", async () => {
       const disallowed = setup({
-        fail: { step: 'options', error: new BrowserExportError('disallowed', 'robots') },
+        fail: { step: 'options', error: new BrowserExportError('disallowed', 'daily_cap') },
       });
       await expect(disallowed.adapter.fetch(disallowed.ctx)).rejects.toMatchObject({
         name: 'FilingFetchError',
@@ -506,21 +479,14 @@ describe('the Louisiana adapter', () => {
         name: 'FilingFetchError',
         reason: 'fetch_failed',
       });
-      const noRobots = setup({ robots: null });
-      await expect(noRobots.adapter.fetch(noRobots.ctx)).rejects.toMatchObject({
-        name: 'FilingFetchError',
-        reason: 'disallowed',
-      });
-      expect(noRobots.calls).toEqual([]);
     });
 
-    it('a disallowed export is refused, not retried', async () => {
-      const { adapter, ctx, calls } = setup({ exportPath: '/CANDIDATEINQUIRY/STATEWIDE/x' });
-      await expect(adapter.fetch(ctx)).rejects.toMatchObject({
-        name: 'FilingFetchError',
-        reason: 'disallowed',
-      });
-      expect(calls.filter((call) => call.startsWith('export'))).toHaveLength(1);
+    it('opens one session with no robots.txt refusal of its own (D-982)', async () => {
+      const { adapter, ctx, calls, sessions } = setup({});
+      await adapter.fetch(ctx);
+      expect(sessions()).toBe(1);
+      // Every current date is exported; robots.txt refuses none of them.
+      expect(calls.filter((call) => call.startsWith('export'))).toHaveLength(2);
     });
 
     it('a success stores one combined body with its parts', async () => {

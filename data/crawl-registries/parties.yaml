@@ -340,12 +340,13 @@
   site: https://lpwv.org/
   pages:
     - { url: https://lpwv.org/about/bylaws/, page_kind: site }
+    - { url: https://lpwv.org/events/, page_kind: calendar }
   listed_by:
     source: wv-sos-parties
     page: https://sos.wv.gov/recognized-political-parties
   read_on: '2026-12-05'
   terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
-  notes: robots.txt disallows the site's events pages, so the convention page is not watched.
+  notes: "robots.txt disallows the site's events pages; it is recorded and no longer limits a request (D-982), so the events page, where the convention is announced, is watched."
 
 - key: party-wv-mountain
   state: WV

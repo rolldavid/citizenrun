@@ -1882,16 +1882,20 @@
   state: IL
   name: 'Illinois state election office'
   site: 'https://www.elections.il.gov/'
-  pages: []
+  pages:
+    - url: 'https://www.elections.il.gov/Main/CalendarEventsAll.aspx'
+      page_kind: calendar
+    - url: 'https://www.elections.il.gov/CampaignDisclosure/DownloadCDDataFiles.aspx'
+      page_kind: finance
   listed_by:
     source: usagov-election-offices
     page: 'https://www.usa.gov/state-election-office'
   read_on: '2026-12-05'
   terms:
-    url: null
+    url: 'https://www.elections.il.gov/abouttheboard/privacy.aspx'
     read_on: '2026-12-05'
-    decision: no_terms_found
-  notes: "The host's robots.txt disallows every path, so the pipeline never requests it; the office page and its terms were not read."
+    decision: allow
+  notes: "robots.txt disallows every path; it no longer limits a request (D-982). The site's Privacy Notice, with its Disclaimer, is the only policy page found and places no limit on automated reading. Read through the fetcher on 2026-12-05 with no challenge. The home page carries a hidden link to /zInformationFolder/InformationForCrawlers.aspx, an empty page: it is not a watched page."
 - key: in-state-election-office
   state: IN
   name: 'Indiana state election office'
@@ -1960,17 +1964,23 @@
 - key: la-state-election-office
   state: LA
   name: 'Louisiana state election office'
-  site: 'https://www.sos.la.gov/ElectionsAndVoting/Pages/default.aspx'
-  pages: []
+  site: 'https://www.sos.la.gov/elections-voting'
+  pages:
+    - url: 'https://www.sos.la.gov/elections-voting/election-dates'
+      page_kind: calendar
+    - url: 'https://www.sos.la.gov/elections-voting/qualify-for-an-election'
+      page_kind: notice
+    - url: 'https://www.sos.la.gov/elections-voting/election-results-statistics'
+      page_kind: notice
   listed_by:
     source: usagov-election-offices
     page: 'https://www.usa.gov/state-election-office'
   read_on: '2026-12-05'
   terms:
-    url: null
+    url: 'https://www.sos.la.gov/disclaimer'
     read_on: '2026-12-05'
-    decision: no_terms_found
-  notes: "The host's robots.txt disallowed the office page on 2026-12-05; the page and its terms were not read."
+    decision: allow
+  notes: "robots.txt of www.sos.la.gov disallows every path; it is recorded and no longer limits a request (D-982). The office page moved to https://www.sos.la.gov/elections-voting (the old address answered 404 on 2026-12-05). The Secretary of State's disclaimer places no limit on automated reading."
 - key: ma-state-election-office
   state: MA
   name: 'Massachusetts state election office'
@@ -2196,6 +2206,20 @@
     url: 'https://www.stmaryscountymd.gov/IT/Legal/'
     read_on: '2026-12-05'
     decision: allow
+- key: md-somerset-county-board-of-elections
+  state: MD
+  name: 'Somerset County Board of Elections'
+  site: 'https://www.somersetmd.us/government/board_of_elections.php'
+  pages: []
+  listed_by:
+    source: md-county-election-offices
+    page: 'https://elections.maryland.gov/about/county_boards.html'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "robots.txt disallowed this office's page when the list was first read; it is recorded and no longer limits a request (D-982). Read through the fetcher on 2026-12-05 with no challenge. No terms page was found on the site."
 - key: md-talbot-county-board-of-elections
   state: MD
   name: 'Talbot County Board of Elections'
@@ -2444,6 +2468,20 @@
     url: 'https://bergencountynj.gov/terms-of-use/'
     read_on: '2026-12-05'
     decision: allow
+- key: nj-bergen-county-clerk
+  state: NJ
+  name: 'Bergen County Clerk'
+  site: 'https://www.bergencountyclerk.gov/'
+  pages: []
+  listed_by:
+    source: nj-county-election-offices
+    page: 'https://www.nj.gov/state/elections/vote-county-election-officials.shtml'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "robots.txt disallowed this office's page when the list was first read; it is recorded and no longer limits a request (D-982). Read through the fetcher on 2026-12-05 with no challenge. No terms page was found on the site."
 - key: nj-bergen-county-superintendent-of-elections
   state: NJ
   name: 'Bergen County Superintendent of Elections'
@@ -2652,6 +2690,20 @@
     url: 'https://www.hcnj.us/privacy-policy/'
     read_on: '2026-12-05'
     decision: allow
+- key: nj-hunterdon-county-board-of-elections
+  state: NJ
+  name: 'Hunterdon County Board of Elections'
+  site: 'https://nj-hunterdoncounty.civicplus.com/240/Board-of-Elections'
+  pages: []
+  listed_by:
+    source: nj-county-election-offices
+    page: 'https://www.nj.gov/state/elections/vote-county-election-officials.shtml'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "robots.txt disallowed this office's page when the list was first read; it is recorded and no longer limits a request (D-982). Read through the fetcher on 2026-12-05 with no challenge. The site's Privacy Policy link redirects to a sign-in page, which is not read, so no terms page was found."
 - key: nj-hunterdon-county-clerk
   state: NJ
   name: 'Hunterdon County Clerk'
@@ -5704,6 +5756,20 @@
     url: null
     read_on: '2026-12-05'
     decision: no_terms_found
+- key: wa-adams-county-elections
+  state: WA
+  name: 'Adams County elections office'
+  site: 'https://wa-adamscounty.civicplus.com/162/Elections-Elecciones'
+  pages: []
+  listed_by:
+    source: wa-county-election-offices
+    page: 'https://www.sos.wa.gov/elections/voters/voter-registration/county-elections-offices'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://wa-adamscounty.civicplus.com/privacy'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "robots.txt disallowed this office's page when the list was first read; it is recorded and no longer limits a request (D-982). Read through the fetcher on 2026-12-05 with no challenge. The site's privacy policy places no limit on automated reading."
 - key: wa-asotin-county-elections
   state: WA
   name: 'Asotin County elections office'
@@ -5938,6 +6004,20 @@
     url: 'https://www.pendoreille.gov/home-page/page/website-disclaimer-privacy-policy-accessibility-statement'
     read_on: '2026-12-05'
     decision: allow
+- key: wa-pacific-county-elections
+  state: WA
+  name: 'Pacific County elections office'
+  site: 'https://co.pacific.wa.us/auditor/elections.htm'
+  pages: []
+  listed_by:
+    source: wa-county-election-offices
+    page: 'https://www.sos.wa.gov/elections/voters/voter-registration/county-elections-offices'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "robots.txt disallowed this office's page when the list was first read; it is recorded and no longer limits a request (D-982). Read through the fetcher on 2026-12-05 with no challenge. No terms page was found on the site."
 - key: wa-san-juan-county-elections
   state: WA
   name: 'San Juan County elections office'

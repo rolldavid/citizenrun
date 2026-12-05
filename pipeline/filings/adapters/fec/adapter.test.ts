@@ -353,7 +353,7 @@ describe('the FEC adapter', () => {
 
   it('fetch maps the fetch layer refusals', async () => {
     const answers = [
-      [{ kind: 'disallowed', reason: 'robots' }, 'disallowed'],
+      [{ kind: 'disallowed', reason: 'blocked_host' }, 'disallowed'],
       [{ kind: 'challenge', status: 403 }, 'challenge'],
       [{ kind: 'error', status: null, reason: 'network' }, 'fetch_failed'],
       [{ kind: 'body', contentType: 'text/html', body: '<html></html>' }, 'fetch_failed'],

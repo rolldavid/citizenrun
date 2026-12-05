@@ -21,8 +21,10 @@ describe('docs/crawl-policy.md', () => {
   it('the crawl policy names the crawler', () => {
     const repository = BRAND.github.repository;
     expect(repository).not.toBeNull();
-    expect(POLICY).toContain(`${BRAND.displayName}Bot`);
-    expect(POLICY).toContain(`User-agent: ${BRAND.displayName}Bot`);
+    expect(POLICY).toContain(
+      `The product token we look for in robots.txt is \`${BRAND.displayName}Bot\`.`,
+    );
+    expect(POLICY).toContain('It never sends any other user agent.');
     expect(POLICY).toContain(`https://github.com/${repository}/issues`);
     expect(POLICY).toContain(
       `${BRAND.displayName}Bot/<version> (+https://github.com/${repository}/blob/main/docs/crawl-policy.md)`,
@@ -54,6 +56,31 @@ describe('docs/crawl-policy.md', () => {
       '503',
       'No requests to election results servers on election nights.',
       '400 days',
+    ]) {
+      expect(POLICY, rule).toContain(rule);
+    }
+  });
+
+  it('the crawl policy says robots.txt is read and recorded but does not limit requests', () => {
+    expect(POLICY).toContain('robots.txt does not limit our requests.');
+    expect(POLICY).toContain('we record each request that robots.txt disallows');
+    // No line still tells a site that robots.txt stops the crawler.
+    expect(POLICY).not.toContain('Disallow: /');
+    expect(POLICY).not.toContain('Named exceptions');
+    expect(POLICY.toLowerCase()).not.toContain('make no requests to that host');
+  });
+
+  it('the crawl policy keeps every limit that robots.txt no longer sets', () => {
+    for (const rule of [
+      'It never sends any other user agent.',
+      'At most one request every two seconds to each host, over one connection.',
+      'At most 2,000 requests to each host in a day.',
+      'back off and retry less often when a host answers 429 or 503',
+      'we stop',
+      'never sign in',
+      'get past a paywall',
+      'never follow links to sign-in, account or password pages',
+      'We do not use a source whose terms forbid automated collection or reuse of its data.',
     ]) {
       expect(POLICY, rule).toContain(rule);
     }

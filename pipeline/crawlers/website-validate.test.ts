@@ -95,11 +95,11 @@ describe('validateWebsite', () => {
     });
   });
 
-  it('a robots refusal or a challenge leaves it unchecked', async () => {
-    const robots = run({ kind: 'disallowed', reason: 'robots' });
-    await expect(validateWebsite(robots.fetcher, 'https://www.example.gov', 'NC')).resolves.toEqual(
-      { kind: 'unchecked', reason: 'robots' },
-    );
+  it('a crawl-policy refusal or a challenge leaves it unchecked', async () => {
+    const refused = run({ kind: 'disallowed', reason: 'blocked_host' });
+    await expect(
+      validateWebsite(refused.fetcher, 'https://www.example.gov', 'NC'),
+    ).resolves.toEqual({ kind: 'unchecked', reason: 'blocked_host' });
     const challenge = run({ kind: 'challenge', status: 403 });
     await expect(
       validateWebsite(challenge.fetcher, 'https://www.example.gov', 'NC'),

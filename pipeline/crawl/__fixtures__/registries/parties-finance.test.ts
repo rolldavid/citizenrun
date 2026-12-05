@@ -23,26 +23,24 @@ async function registry(file: string): Promise<CrawlRegistryEntry[]> {
 
 /**
  * The states and DC whose campaign-finance agency has no entry, each with the reason: the agency's
- * terms forbid automated collection, or its host refused the fetcher or showed its terms only in a
- * browser, so the terms could not be read (D-331, D-945).
+ * terms forbid automated collection, or its host challenged the fetcher, could not be reached or
+ * showed its terms only in a browser, so the terms could not be read (D-331, D-945). robots.txt
+ * keeps no agency out (D-982).
  */
 const FINANCE_NOT_LISTED: Readonly<Record<string, string>> = {
   AK: 'challenge',
   AL: 'terms_unread',
   AZ: 'challenge',
   CO: 'terms_forbid',
-  GA: 'robots',
   HI: 'terms_unread',
-  IL: 'never_fetched',
   MA: 'terms_unread',
   ME: 'challenge',
   MI: 'challenge',
-  MN: 'robots',
   MO: 'terms_unread',
   MS: 'challenge',
-  MT: 'robots_unavailable',
+  MT: 'unreachable',
   NE: 'terms_forbid',
-  NH: 'robots_unavailable',
+  NH: 'challenge',
   NJ: 'terms_unread',
   NV: 'challenge',
   NY: 'challenge',

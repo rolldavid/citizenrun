@@ -113,7 +113,10 @@ describe('buildWatchList', () => {
   });
 
   it('a page that did not answer is not watched as minutes', () => {
-    const refused = page('/zz-minutes', 'Minutes', null, { kind: 'disallowed', reason: 'robots' });
+    const refused = page('/zz-minutes', 'Minutes', null, {
+      kind: 'disallowed',
+      reason: 'blocked_host',
+    });
     const list = buildWatchList(site(), [refused], NO_TEMPLATE);
     expect(list).toEqual([{ url: HOME, page_kind: 'site' }]);
   });

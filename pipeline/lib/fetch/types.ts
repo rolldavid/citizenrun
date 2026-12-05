@@ -35,14 +35,9 @@ export type FetchResult =
   | { readonly kind: 'not_modified'; readonly finalUrl: string }
   | {
       readonly kind: 'disallowed';
+      /** `retry_later`: crawl only, the host asked for a wait over a minute (D-884). */
       readonly reason:
-        | 'robots'
-        | 'robots_unavailable'
-        | 'blocked_host'
-        | 'daily_cap'
-        | 'election_night'
-        | 'not_https'
-        | 'retry_later'; // crawl only: the host asked for a wait over a minute (D-884)
+        'blocked_host' | 'daily_cap' | 'election_night' | 'not_https' | 'retry_later';
     }
   | { readonly kind: 'challenge'; readonly status: number }
   | {

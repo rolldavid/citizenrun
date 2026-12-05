@@ -6,7 +6,7 @@
   office_types: null
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.la.gov/ElectionsAndVoting/PublishedDocuments/QualifyingForm.pdf
+  source_url: https://www.sos.la.gov/media/wkijy1fx/qualifying-form.pdf
   field_map: null
 - id: la-nominating-petition
   kind: petition
@@ -14,7 +14,7 @@
   office_types: null
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.la.gov/ElectionsAndVoting/PublishedDocuments/NominatingPetitions.pdf
+  source_url: https://www.sos.la.gov/media/xybjwcdf/nominating-petition-np-44-oes.pdf
   field_map: null
 - id: la-designation-of-campaign-committees
   kind: finance_registration

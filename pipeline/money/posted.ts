@@ -21,7 +21,7 @@ export type PostedFilingResult =
       readonly via: 'stored' | 'posted' | 'efiling_zip';
     }
   | { readonly kind: 'refused'; readonly host: string; readonly status: number | null }
-  | { readonly kind: 'deferred'; readonly reason: 'daily_cap' | 'robots_unavailable' }
+  | { readonly kind: 'deferred'; readonly reason: 'daily_cap' }
   | {
       readonly kind: 'unavailable';
       readonly reason: 'no_filing_date' | 'not_in_zip' | 'fetch_error';
@@ -130,11 +130,9 @@ function disallowedResult(
 ): PostedFilingResult {
   switch (reason) {
     case 'daily_cap':
-    case 'robots_unavailable':
       logOutcome(ctx, req, 'deferred', { reason });
       return { kind: 'deferred', reason };
     case 'blocked_host':
-    case 'robots':
       // A host stopped for this run, or marked from CI (the fetcher queued the URL then).
       logOutcome(ctx, req, 'refused', { reason });
       return { kind: 'refused', host: DOCQUERY_HOST, status: null };

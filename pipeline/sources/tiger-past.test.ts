@@ -56,10 +56,10 @@ describe('past TIGER layers', () => {
       status: 'missing',
       detail: 'no_file',
     });
-    const refused = scriptedRun(() => ({ kind: 'disallowed', reason: 'robots' }));
+    const refused = scriptedRun(() => ({ kind: 'disallowed', reason: 'blocked_host' }));
     await expect(loadPastLayer(refused.ctx, 2022, 'sldl', '37')).resolves.toEqual({
       status: 'failed',
-      detail: 'listing:robots',
+      detail: 'listing:blocked_host',
     });
   });
 

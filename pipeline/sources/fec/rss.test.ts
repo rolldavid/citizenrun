@@ -67,7 +67,7 @@ describe('the FEC RSS reader', () => {
   it('a refused feed fails with its reason', async () => {
     const bucket = createMemoryBucket();
     const fetcher = fakeFetcher(bucket, {
-      [RSS_ALL_URL]: { kind: 'disallowed', reason: 'robots' },
+      [RSS_ALL_URL]: { kind: 'disallowed', reason: 'blocked_host' },
     });
     const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-11-30T12:00:00.000Z') });
     await expect(fetchRssFilings(ctx, 'C00247403')).rejects.toBeInstanceOf(RssUnavailableError);

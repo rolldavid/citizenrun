@@ -1,9 +1,9 @@
 // The Texas Secretary of State's candidate-information application: a script-rendered page whose
 // election selector a visitor chooses before pressing its export control or paging its results
-// table. Read through the browser session of the fetch layer (D-325 class b, D-331): robots.txt on
-// every request, the product-token user agent, the host's pace, images and fonts blocked, a
-// challenge stops the host. A list may carry candidates' contact columns (D-084): nothing here logs
-// or parses a field, and the bytes go only to the source's raw/filings/ key.
+// table. Read through the browser session of the fetch layer (D-325 class b, D-331): robots.txt read
+// and recorded on every request (D-982), the product-token user agent, the host's pace, images and
+// fonts blocked, a challenge stops the host. A list may carry candidates' contact columns (D-084):
+// nothing here logs or parses a field, and the bytes go only to the source's raw/filings/ key.
 import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { loadSources } from '../../../lib/data-files.ts';
@@ -93,7 +93,7 @@ export async function loadTxSosPage(): Promise<TxSosPage | null> {
   );
 }
 
-/** The fetch layer's refusal as the adapter's: robots `disallowed`, a challenge `challenge`, anything else `fetch_failed`. */
+/** The fetch layer's refusal as the adapter's: a refusal `disallowed`, a challenge `challenge`, anything else `fetch_failed`. */
 function asFetchError(error: unknown): FilingFetchError {
   if (error instanceof FilingFetchError) {
     return error;

@@ -160,7 +160,7 @@ describe('classify', () => {
     );
     expect(classify(row(), { kind: 'error', status: null, reason: 'timeout' }, null)).toBe('error');
     expect(classify(row(), { kind: 'challenge', status: 403 }, null)).toBe('error');
-    expect(classify(row(), { kind: 'disallowed', reason: 'robots' }, null)).toBe('error');
+    expect(classify(row(), { kind: 'disallowed', reason: 'blocked_host' }, null)).toBe('error');
     expect(
       classify(row({ last_status: 404 }), { kind: 'disallowed', reason: 'daily_cap' }, null),
     ).toBe('error');

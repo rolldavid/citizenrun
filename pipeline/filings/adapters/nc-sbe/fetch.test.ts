@@ -153,7 +153,7 @@ describe('fetch uses conditional requests', () => {
 
     const robots = fakeFetcher({
       html: '',
-      pageResult: { kind: 'disallowed', reason: 'robots' },
+      pageResult: { kind: 'disallowed', reason: 'blocked_host' },
     });
     await expect(
       fetchNcList(adapterContext(robots.bucket, null), robots.fetcher),

@@ -464,16 +464,15 @@ function refusalOf(result: FetchResult): PageRefusal | null {
 
 /** A failure worth one more try at the end of the run: a timeout, a network or server error. */
 function retryable(result: FetchResult): boolean {
-  if (result.kind === 'disallowed') return result.reason === 'robots_unavailable';
   if (result.kind !== 'error') return false;
   if (result.status !== null && GONE_STATUSES.has(result.status)) return false;
   if (result.reason === 'timeout' || result.reason === 'network') return true;
   return result.reason === 'http_status' && result.status !== null && result.status >= 500;
 }
 
-/** A refusal that ends the host's run: a block, a challenge, the cap, a wait or no robots.txt. */
+/** A refusal that ends the host's run: a block, a challenge, the cap or a wait. */
 function stopsHost(reason: PageRefusal): boolean {
-  return reason !== 'robots' && reason !== 'election_night' && reason !== 'not_https';
+  return reason !== 'election_night' && reason !== 'not_https';
 }
 
 function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
@@ -966,8 +965,6 @@ class ShardRun {
     }
     this.count(site.host, found.requests);
     switch (found.stopped) {
-      case 'robots':
-        return;
       case 'blocked':
         host.stopped ??= 'blocked_host';
         return;
@@ -1052,8 +1049,6 @@ class ShardRun {
         host.stopped === 'retry_later'
       ) {
         this.defer(entry);
-      } else if (host.stopped === 'robots_unavailable' && !retry) {
-        this.retries.push(entry);
       } else {
         this.refuse(entry, host.stopped);
       }
@@ -1085,11 +1080,6 @@ class ShardRun {
       if (refusal === 'daily_cap' || refusal === 'retry_later') {
         this.stopOn(entry.host, refusal);
         this.defer(entry);
-        return;
-      }
-      if (refusal === 'robots_unavailable' && !retry) {
-        this.stopOn(entry.host, refusal);
-        this.retries.push(entry);
         return;
       }
       this.stopOn(entry.host, refusal);
@@ -1345,10 +1335,6 @@ class ShardRun {
 
     // One more try for the pages that failed, when time remains (PIPE-page-selection).
     const again = this.retries.splice(0);
-    for (const entry of again) {
-      const host = this.host(entry.host);
-      if (host.stopped === 'robots_unavailable') host.stopped = null;
-    }
     const byDomain = new Map<string, Entry[]>();
     for (const entry of again) {
       const list = byDomain.get(entry.domain) ?? [];

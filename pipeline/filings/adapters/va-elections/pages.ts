@@ -1,6 +1,8 @@
 // Virginia's candidate list pages (PIPE-adapter-va): the index links one HTML page per list, and
-// beside them spreadsheet copies of the same lists that robots.txt refuses (D-325). Discovery keeps
-// the HTML pages only; the adapter never builds or follows a spreadsheet link.
+// beside them spreadsheet copies of the same lists. Discovery keeps the HTML pages only; the adapter
+// never builds or follows a spreadsheet link. robots.txt disallows the spreadsheets, which no longer
+// limits a request (D-982); a list published only as a spreadsheet is not read, because the combined
+// body is built from HTML tables.
 import { load } from 'cheerio';
 
 export const VA_SOURCE_ID = 'va-elections';

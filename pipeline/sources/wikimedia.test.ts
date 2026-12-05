@@ -232,7 +232,7 @@ describe('wikipediaPageImages', () => {
 
   it('a refused batch leaves its titles out of the map', async () => {
     const bucket = createMemoryBucket();
-    const fetcher = scriptFetcher(bucket, () => ({ kind: 'disallowed', reason: 'robots' }));
+    const fetcher = scriptFetcher(bucket, () => ({ kind: 'disallowed', reason: 'blocked_host' }));
     const pages = await wikipediaPageImages(s09Context(bucket, fetcher), ['Fixture Senator']);
     expect(pages.size).toBe(0);
   });

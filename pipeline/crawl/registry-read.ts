@@ -49,8 +49,6 @@ export type RegistryList = z.infer<typeof RegistryListSchema>;
 
 /** Why no list was written: a crawl-policy refusal, a challenge, an error or an unreadable body. */
 export type RegistryReadRefusal =
-  | 'robots'
-  | 'robots_unavailable'
   | 'blocked_host'
   | 'forbidden_host'
   | 'daily_cap'

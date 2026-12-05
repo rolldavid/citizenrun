@@ -172,8 +172,9 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the four state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    // The six earlier hosts, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC and LegiScan (D-331).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(11);
+    // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
+    // and LegiScan (D-331); robots.txt alone forbids none (D-982).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(10);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -445,7 +446,7 @@ describe('sourceHostRules', () => {
     const rules = sourceHostRules(await loadSources());
     expect(rules.forbiddenHosts).toContain('ballotpedia.org');
     expect(rules.forbiddenHosts).toContain('www.ncsl.org');
-    expect(rules.forbiddenHosts).toContain('elections.il.gov');
+    expect(rules.forbiddenHosts).not.toContain('elections.il.gov');
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
     // The hosts of the four state results exports, refused on election night (7.1 rule 6).
     expect([...rules.resultsHosts].sort()).toEqual([
@@ -927,14 +928,11 @@ function coveredBy(url: string, hosts: readonly string[]): boolean {
   return hosts.some((banned) => host === banned || host.endsWith(`.${banned}`));
 }
 
-/** The hosts no source may point at: the State Board of Illinois's (D-325) and every forbidden row's. */
+/** The hosts no source may point at: every forbidden row's. */
 function forbiddenHosts(sources: readonly SourceEntry[]): string[] {
-  return [
-    'elections.il.gov',
-    ...sources
-      .filter((entry) => entry.forbidden)
-      .map((entry) => new URL(entry.url).hostname.toLowerCase()),
-  ];
+  return sources
+    .filter((entry) => entry.forbidden)
+    .map((entry) => new URL(entry.url).hostname.toLowerCase());
 }
 
 /** The URLs a snapshot entry's recipe requests, markers left out. */

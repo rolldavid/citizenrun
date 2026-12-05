@@ -217,21 +217,15 @@ async function probeOne(
         : 'allowed'
       : verdict.kind;
   const head = { ...base, robots_status: verdict.status, robots };
-  switch (robots) {
-    case 'challenge':
-      return {
-        ...head,
-        result: 'challenge',
-        ...NOTHING_SENT,
-        status: verdict.status,
-        challenge: true,
-      };
-    case 'disallowed':
-    case 'unavailable':
-      return { ...head, result: 'disallowed', ...NOTHING_SENT };
-    case 'allowed':
-    case 'absent':
-      break;
+  // robots.txt is recorded, never a refusal (D-982); a challenge in its place stops the host.
+  if (robots === 'challenge') {
+    return {
+      ...head,
+      result: 'challenge',
+      ...NOTHING_SENT,
+      status: verdict.status,
+      challenge: true,
+    };
   }
 
   switch (target.kind) {

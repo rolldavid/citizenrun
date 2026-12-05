@@ -147,7 +147,7 @@ describe("export maps the fetch layer's refusals", () => {
   const cases: readonly { name: string; error: Error; reason: string }[] = [
     {
       name: 'a robots refusal',
-      error: new BrowserExportError('disallowed', 'robots'),
+      error: new BrowserExportError('disallowed', 'refused_path'),
       reason: 'disallowed',
     },
     {

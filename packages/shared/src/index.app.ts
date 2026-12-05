@@ -66,3 +66,7 @@ export * from './run/steps.ts';
 export * from './notifications/settings.ts';
 export * from './notifications/deep-links.ts';
 export * from './party/index.ts';
+// The funding and record response shapes, as types only: the app's screens read them and they add
+// nothing to the web chunks (D-974).
+export type * from './schemas/funding.ts';
+export type * from './schemas/record.ts';

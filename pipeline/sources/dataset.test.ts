@@ -158,7 +158,7 @@ describe('ensureDatasetFile', () => {
 
   it('a refusal, a challenge or an error keeps the file and the record', async () => {
     const answers: Answer[] = [
-      { kind: 'disallowed', reason: 'robots' },
+      { kind: 'disallowed', reason: 'blocked_host' },
       { kind: 'challenge', status: 403 },
       { kind: 'error', status: 500, reason: 'http_status' },
     ];
@@ -174,7 +174,7 @@ describe('ensureDatasetFile', () => {
       await expect(requireDatasetFile(ctx, OPTS)).resolves.toBe(FILE_KEY);
     }
     expect(reasons).toEqual([
-      { failed: 'robots' },
+      { failed: 'blocked_host' },
       { failed: 'challenge' },
       { failed: 'http_status' },
     ]);

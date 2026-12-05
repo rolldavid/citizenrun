@@ -104,6 +104,22 @@
     decision: allow
   notes: 'Statute: Fla. Stat. § 106.07 (reports to the division), read on leg.state.fl.us.'
 
+- key: finance-ga
+  state: GA
+  name: Georgia State Ethics Commission
+  site: https://ethics.ga.gov/
+  pages:
+    - { url: https://ethics.ga.gov/candidate-information-statewide/, page_kind: finance }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://ethics.ga.gov/privacy-security/
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "Statute: not read. The Official Code of Georgia is published through LexisNexis; the Commission's Campaign Finance Law page (https://ethics.ga.gov/cfc-act/) was read. robots.txt of ethics.ga.gov disallows the crawler; it is recorded and no longer limits a request (D-982). The Commission's privacy and security statement places no limit on automated reading."
+
 - key: finance-ia
   state: IA
   name: Iowa Ethics and Campaign Disclosure Board
@@ -134,6 +150,25 @@
     read_on: '2026-12-05'
     decision: allow
   notes: 'Statute: Idaho Code § 67-6607 (reports are filed with the secretary of state), read on legislature.idaho.gov.'
+
+- key: finance-il
+  state: IL
+  name: Illinois State Board of Elections, Campaign Disclosure Division
+  site: https://www.elections.il.gov/
+  pages:
+    - {
+        url: https://www.elections.il.gov/CampaignDisclosure/DownloadCDDataFiles.aspx,
+        page_kind: finance,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "Statute: the Campaign Disclosure Act (Article 9 of the Election Code, 10 ILCS 5/9), which the Board's campaign disclosure page links as Campaign Disclosure Act and Rules. robots.txt of www.elections.il.gov disallows every path; it is recorded and no longer limits a request (D-982). The Board's Privacy Notice places no limit on automated reading."
 
 - key: finance-in
   state: IN
@@ -223,6 +258,25 @@
     read_on: '2026-12-05'
     decision: allow
   notes: 'Statute: Md. Code, Election Law § 13-304 (a campaign finance entity files its reports with the State Board), read on mgaleg.maryland.gov.'
+
+- key: finance-mn
+  state: MN
+  name: Minnesota Campaign Finance and Public Disclosure Board
+  site: https://cfb.mn.gov/
+  pages:
+    - {
+        url: https://cfb.mn.gov/filer-resources/complete-a-filing/campaign-finance-filings/campaign-finance-report/,
+        page_kind: finance,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://cfb.mn.gov/publications/legal/laws-rules-policy/data-access-policy-and-procedure
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "Statute: Minn. Stat. chapter 10A, section 10A.20 (campaign reports), read on revisor.mn.gov. robots.txt of cfb.mn.gov disallows every path; it is recorded and no longer limits a request (D-982). The Board's data access policy and its policies page place no limit on automated reading."
 
 - key: finance-nc
   state: NC

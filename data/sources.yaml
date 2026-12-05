@@ -321,7 +321,7 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of github.com disallows /openstates/people/archive/refs/heads/main.tar.gz for every user agent it does not name; codeload.github.com and api.github.com have no robots.txt (404). The tarball is read from GitHub's documented archive endpoint on api.github.com, which redirects to codeload.github.com, under the crawl policy's exception for documented public APIs.
+  notes: robots.txt of github.com disallows /openstates/people/archive/refs/heads/main.tar.gz for every user agent it does not name; codeload.github.com and api.github.com have no robots.txt (404). The tarball is read from GitHub's documented archive endpoint on api.github.com, which redirects to codeload.github.com; robots.txt is recorded but does not limit the request (crawl policy).
   hosts: [github.com, codeload.github.com, api.github.com]
   cadence: daily
   fetch_class: dataset
@@ -339,7 +339,7 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of query.wikidata.org disallows /sparql and /bigdata for every user agent. /sparql is read under the crawl policy's exception for documented public APIs.
+  notes: robots.txt of query.wikidata.org disallows /sparql and /bigdata for every user agent. /sparql is read; robots.txt is recorded but does not limit the request (crawl policy).
   cadence: daily
   fetch_class: api
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
@@ -1276,15 +1276,15 @@
   kind: dataset
   name: FEC status page
   publisher: Federal Election Commission
-  url: https://fecgov.statuspage.io/history.rss
+  url: https://fecgov.statuspage.io/api/v2/summary.json
   terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
   terms_read_on: 2026-12-04
   basis: "The FEC's public status page of its downloads, data refresh and API; it holds no contributor information."
   licence_spdx: null
   attribution: null
-  robots_checked_on: 2026-12-04
+  robots_checked_on: 2026-12-05
   ci_status: unknown
-  notes: "Read only as the FEC's own status of its downloads and API; no row of it is shown. The incident feed is read: an unresolved incident naming the bulk files or the API stops the run, and a feed that cannot be read is logged as unknown and the run proceeds. robots.txt of fecgov.statuspage.io, read on 2026-12-04, is User-agent: * Disallow: /api/ Disallow: /embed/, which allows /history.rss; the summary under /api/ is never fetched. No field list is verified for the feed."
+  notes: "Read only as the FEC's own status of its downloads and API; no row of it is shown. The status page's public JSON summary is read first: a component of the bulk files, the downloads, the data refresh or the openFEC API group that is not operational, or an unresolved incident or a maintenance in progress that names them, stops the run. When the summary cannot be read, the incident feed https://fecgov.statuspage.io/history.rss is read instead (D-961); when neither can be read the status is logged as unknown and the run proceeds. robots.txt of fecgov.statuspage.io (User-agent: * Disallow: /api/ Disallow: /embed/) is recorded and no longer limits the request (D-982). Read through the fetcher on 2026-12-05: the summary answered 200, application/json, with no challenge; the page links Atlassian's Cloud Terms of Service, which bind the page's owner and set no limit on reading it. No field list is verified."
   fetch_class: api
   credit: false
   cadence: weekly
@@ -1549,7 +1549,7 @@
         rule: null,
         checked_on: 2026-12-04,
       }
-  notes: 'The page https://www.ethics.state.tx.us/search/cf/ now redirects to the home page of www.ethics.texas.gov; the "Downloadable Database" page there says the zip holds .csv files of public information for reports filed with the Commission, "updated nightly containing data up to the previous day", and links "Downloadable Database ZIP File" to the URL above. Robots, prd.tecprd.ethicsefile.com (200): User-agent * reads Disallow /public/cf/, /public/lobby/ and /public/form1295/, so the pipeline does not request the zip: it was not downloaded on 2026-12-04 and its size, files and columns are not known yet; the zip waits for a person''s browser download, stored with datasets seed. The page''s "CSV Record Layout Definition of Database Records" and "Explanation of Codes used in Database Records" links point at a misspelled host (www.ethics.taxas.gov); the same paths on www.ethics.texas.gov answered 404 and on www.ethics.state.tx.us redirect to the home page, so the layout was not read either. Robots, www.ethics.texas.gov (200): User-agent * with Disallow /wp-admin/ only; www.ethics.state.tx.us has no robots.txt (404). No stable per-filer page of the Commission is known: the source page of a filer''s balance and registration is the campaign finance search page, https://www.ethics.texas.gov/data-reports/campaign-finance/search/.'
+  notes: 'The page https://www.ethics.state.tx.us/search/cf/ now redirects to the home page of www.ethics.texas.gov; the "Downloadable Database" page there says the zip holds .csv files of public information for reports filed with the Commission, "updated nightly containing data up to the previous day", and links "Downloadable Database ZIP File" to the URL above. Robots, prd.tecprd.ethicsefile.com (200): User-agent * reads Disallow /public/cf/, /public/lobby/ and /public/form1295/; robots.txt is recorded and no longer limits the request (D-982), so the zip is downloaded on the filings schedule. A HEAD through the fetcher on 2026-12-05 was redirected to https://dv2dphbeckkgm.cloudfront.net/TEC_CF_CSV.zip and answered 200, application/zip, with an ETag and Last-Modified and no challenge. Its files and columns are not read yet, so the readers return nothing until the layout is recorded. The page''s "CSV Record Layout Definition of Database Records" and "Explanation of Codes used in Database Records" links point at a misspelled host (www.ethics.taxas.gov); the same paths on www.ethics.texas.gov answered 404 and on www.ethics.state.tx.us redirect to the home page, so the layout was not read either. Robots, www.ethics.texas.gov (200): User-agent * with Disallow /wp-admin/ only; www.ethics.state.tx.us has no robots.txt (404). No stable per-filer page of the Commission is known: the source page of a filer''s balance and registration is the campaign finance search page, https://www.ethics.texas.gov/data-reports/campaign-finance/search/.'
   cadence: hourly_in_filing_window
   fetch_class: dataset
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
@@ -1787,7 +1787,7 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of en.wikipedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read under the crawl policy's exception for documented public APIs.
+  notes: robots.txt of en.wikipedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read; robots.txt is recorded but does not limit the request (crawl policy).
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
@@ -1803,7 +1803,7 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of commons.wikimedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read under the crawl policy's exception for documented public APIs.
+  notes: robots.txt of commons.wikimedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read; robots.txt is recorded but does not limit the request (crawl policy).
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
@@ -2414,7 +2414,7 @@
   attribution: 'Washington State Legislature'
   robots_checked_on: 2026-11-27
   ci_status: unknown
-  notes: 'Serves the Revised Code of Washington (app.leg.wa.gov, a named robots.txt exception, D-877) and the state constitution (leg.wa.gov) that the Washington template and rules module cite.'
+  notes: 'Serves the Revised Code of Washington (app.leg.wa.gov, whose robots.txt is recorded but does not limit the request) and the state constitution (leg.wa.gov) that the Washington template and rules module cite.'
   hosts: [app.leg.wa.gov, leg.wa.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -4331,16 +4331,17 @@
   name: Illinois State Board of Elections
   publisher: Illinois State Board of Elections
   url: https://www.elections.il.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: Never fetched.
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-05
+  basis: Public records of the State Board of Elections; its Privacy Notice says information on the site is public record open to inspection and copying (5 ILCS 140) and places no limit on automated reading.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: Illinois State Board of Elections
+  robots_checked_on: 2026-12-05
   ci_status: unknown
-  notes: 'Not fetched: robots.txt disallows every path.'
+  notes: 'robots.txt (User-agent * Disallow /) is read and recorded but no longer limits a request (D-982). Read through the fetcher on 2026-12-05: the home page, the Privacy Notice, the campaign disclosure page and its Downloadable Campaign Disclosure Data page answered 200 with no challenge. The home page holds a hidden link to /zInformationFolder/InformationForCrawlers.aspx, an empty page, which no entry watches.'
   hosts: [elections.il.gov, www.elections.il.gov]
-  forbidden: true
+  cadence: daily
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
 
 - id: lda-gov
   kind: crawl_host

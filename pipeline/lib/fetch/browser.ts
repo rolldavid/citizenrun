@@ -1,13 +1,14 @@
 // A headless browser for form-driven sources only (D-325 class b): pages whose list a visitor gets
 // by pressing an export control. Images, fonts and media are never loaded. Every request the page
-// makes passes `decideRoute`, so robots.txt, forbidden hosts, the host slot and the daily cap hold
-// for each of them (D-331); a challenge stops the host as the fetcher's own requests do (D-087).
+// makes passes `decideRoute`, so forbidden hosts, the host slot and the daily cap hold for each of
+// them (D-331); robots.txt is read but refuses nothing (D-982); a challenge, including one served in
+// place of robots.txt, stops the host as the fetcher's own requests do (D-087).
 import { load } from 'cheerio';
 import { chromium } from 'playwright';
 import type { Browser, BrowserContext, Locator, Page, Request, Route } from 'playwright';
 import type { Logger } from '@citizenrun/shared';
 import { isChallenge } from './challenge.ts';
-import type { PipelineFetcher } from './fetcher.ts';
+import type { PipelineFetcher, RobotsRecordValue } from './fetcher.ts';
 import { DailyCapError } from './rate.ts';
 
 /** Wait for the export's download (rule 10's page limit). */
@@ -44,29 +45,33 @@ export type RouteAbortReason =
   | 'refused_path'
   | 'other_host'
   | 'page_closed'
-  | 'robots'
-  | 'robots_unavailable'
   | 'challenge'
   | 'daily_cap';
 
 export type RouteDecision =
   | { readonly action: 'abort'; readonly reason: RouteAbortReason }
-  | { readonly action: 'continue'; readonly release: () => void };
+  | {
+      readonly action: 'continue';
+      readonly release: () => void;
+      /** What robots.txt says of the request, for the record (D-982). */
+      readonly robots: RobotsRecordValue;
+    };
 
 function abort(reason: RouteAbortReason): RouteDecision {
   return { action: 'abort', reason };
 }
 
 /**
- * A stricter reading of a host's robots.txt that a source asks for (a disallowed prefix matched with
- * letter case ignored, D-331): `path` is the request's path and query. True refuses the request.
+ * Paths a source asks the session never to request: `path` is the request's path and query. True
+ * refuses the request.
  */
 export type RefusePath = (host: string, path: string) => boolean;
 
 /**
  * The route handler's decision for one request: aborted when it is an image, font or media
  * request, not https, to a host outside `hosts` (when given), to a forbidden host, a path
- * `refusePath` refuses or a path robots.txt refuses; otherwise it continues once the host's slot is
+ * `refusePath` refuses or a host whose robots.txt answered a challenge (robots.txt itself refuses
+ * nothing, D-982); otherwise it continues once the host's slot is
  * granted, and `release` gives the slot back when the request ends. A request whose page closed while
  * it waited for the slot gives the slot back at once and is aborted.
  */
@@ -99,16 +104,19 @@ export async function decideRoute(
     return abort('refused_path');
   }
   const { verdict, decision } = await deps.robotsFor(url.href);
-  if (decision === 'disallowed') {
-    switch (verdict.kind) {
-      case 'challenge':
-        return abort('challenge');
-      case 'unavailable':
-        return abort('robots_unavailable');
-      case 'rules':
-      case 'absent':
-        return abort('robots');
-    }
+  let robots: RobotsRecordValue;
+  switch (verdict.kind) {
+    case 'challenge':
+      return abort('challenge');
+    case 'rules':
+      robots = decision === 'disallowed' ? 'disallowed_read' : 'allowed';
+      break;
+    case 'absent':
+      robots = 'absent';
+      break;
+    case 'unavailable':
+      robots = 'unavailable';
+      break;
   }
   try {
     const release = await deps.acquireHostSlot(host);
@@ -117,7 +125,7 @@ export async function decideRoute(
       release();
       return abort('page_closed');
     }
-    return { action: 'continue', release };
+    return { action: 'continue', release, robots };
   } catch (error) {
     if (error instanceof DailyCapError) {
       return abort('daily_cap');
@@ -139,15 +147,13 @@ export class BrowserExportError extends Error {
   }
 }
 
-/** What an aborted main document means for the export; a refused path ends it as robots does. */
+/** What an aborted main document means for the export. */
 export function mainDocumentError(reason: RouteAbortReason | 'failed'): BrowserExportError {
   switch (reason) {
     case 'challenge':
       return new BrowserExportError('challenge', 'robots_challenge');
     case 'refused_path':
-      return new BrowserExportError('disallowed', 'robots');
-    case 'robots':
-    case 'robots_unavailable':
+      return new BrowserExportError('disallowed', 'refused_path');
     case 'daily_cap':
     case 'not_https':
       return new BrowserExportError('disallowed', reason);
@@ -483,7 +489,7 @@ async function readCapped(
 
 /**
  * Opens one headless Chromium context with the fetcher's user agent, downloads accepted and no
- * stored state. A request `refusePath` refuses is aborted and ends the step as robots.txt does. With
+ * stored state. A request `refusePath` refuses is aborted and ends the step as `refused_path`. With
  * `hosts`, a request to any other host (a page's analytics) is aborted without being sent. The
  * caller closes the session.
  */
@@ -584,6 +590,14 @@ export async function openBrowserSession(
       await route.abort('blockedbyclient').catch(() => undefined);
       return;
     }
+    if (decision.robots === 'disallowed_read') {
+      // Recorded, never refused (D-982).
+      log.info('browser.request_read', {
+        host: hostOf(request.url()),
+        resourceType: request.resourceType(),
+        robots: decision.robots,
+      });
+    }
     const timer = setTimeout(() => {
       release(request);
     }, SLOT_HOLD_MAX_MS);
@@ -614,7 +628,7 @@ export async function openBrowserSession(
       throw mainDocumentError(refused);
     }
     if (refusedPath()) {
-      throw new BrowserExportError('disallowed', 'robots');
+      throw new BrowserExportError('disallowed', 'refused_path');
     }
     const status = lastMainStatus();
     if (status === null || (status >= 200 && status < 300)) {
@@ -680,7 +694,7 @@ export async function openBrowserSession(
     mainAbort = null;
     if (refusedPath()) {
       await closePage(page);
-      throw new BrowserExportError('disallowed', 'robots');
+      throw new BrowserExportError('disallowed', 'refused_path');
     }
     return page;
   };
@@ -758,7 +772,7 @@ export async function openBrowserSession(
     } catch {
       await closePopups();
       if (refusedPath()) {
-        throw new BrowserExportError('disallowed', 'robots');
+        throw new BrowserExportError('disallowed', 'refused_path');
       }
       const refused = refusedMain();
       throw refused === null

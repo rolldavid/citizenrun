@@ -1,16 +1,13 @@
 // Louisiana's candidate inquiry, statewide view: for each current election date, a visitor chooses
 // the date, presses "Select All" and "View Candidates for Selected Race(s)", then "Export to CSV".
-// The steps run in the browser session of the fetch layer (D-325 class b, D-331): robots.txt on every
-// request and, through `refusePath`, the host's disallowed prefixes with letter case ignored too; the
-// product-token user agent; the host's pace; images, fonts and other hosts' requests not sent; a
-// challenge stops the host. An export carries candidates' addresses, phones and emails (D-084):
-// nothing here logs or parses a field, and the bytes go only to the source's raw/filings/ key.
+// The steps run in the browser session of the fetch layer (D-325 class b, D-331): robots.txt read
+// and recorded on every request, refusing nothing (D-982); the product-token user agent; the host's
+// pace; images, fonts and other hosts' requests not sent; a challenge stops the host. An export
+// carries candidates' addresses, phones and emails (D-084): nothing here logs or parses a field, and
+// the bytes go only to the source's raw/filings/ key.
 import { parse as parseCsv } from 'csv-parse/sync';
 import { BrowserExportError } from '../../../lib/fetch/browser.ts';
-import type { FormBrowserSession, RefusePath, SelectOption } from '../../../lib/fetch/browser.ts';
-import { robotsDecision } from '../../../lib/fetch/robots.ts';
-import type { RobotsRules } from '../../../lib/fetch/robots.ts';
-import { productToken } from '../../../lib/fetch/user-agent.ts';
+import type { FormBrowserSession, SelectOption } from '../../../lib/fetch/browser.ts';
 import { addDays } from '@citizenrun/rules';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
 import { mergeParts } from '../../state-files.ts';
@@ -81,26 +78,6 @@ export type LaSosExportDeps = Pick<
   'readSelectOptions' | 'exportAfterChoices' | 'readTablePages'
 >;
 
-/**
- * The host's robots.txt read with letter case ignored (the portal answers several
- * spellings of a path): true refuses a request to the host whose path any group for our token, or
- * else `*`, disallows once both are lower-cased. Other hosts are left to the session.
- */
-export function laRefusePath(rules: RobotsRules): RefusePath {
-  const lowered: RobotsRules = {
-    groups: rules.groups.map((group) => ({
-      agents: group.agents,
-      rules: group.rules.map((rule) => ({
-        allow: rule.allow,
-        pattern: rule.pattern.toLowerCase(),
-      })),
-    })),
-  };
-  const token = productToken();
-  return (host, path) =>
-    host === LA_HOST && robotsDecision(lowered, token, path.toLowerCase()) === 'disallowed';
-}
-
 /** The Election Date options whose date lies from `today` minus 7 days to `today` plus 400 days, in page order. */
 export function electionsInRange(
   options: readonly SelectOption[],
@@ -122,7 +99,7 @@ export function laPartUrl(electionId: string): string {
   return `${LA_LIST_URL}#election=${encodeURIComponent(electionId)}`;
 }
 
-/** The fetch layer's refusal as the adapter's: robots `disallowed`, a challenge `challenge`, anything else `fetch_failed`. */
+/** The fetch layer's refusal as the adapter's: a refusal `disallowed`, a challenge `challenge`, anything else `fetch_failed`. */
 export function asLaFetchError(error: unknown): FilingFetchError {
   if (error instanceof FilingFetchError) {
     return error;

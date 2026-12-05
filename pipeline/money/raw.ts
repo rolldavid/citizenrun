@@ -927,7 +927,7 @@ async function readCommittee(
       filedOn: candidate.filedOn,
     };
     const result = await fetchPostedFiling(ctx, req);
-    if (result.kind === 'deferred' && result.reason === 'daily_cap') {
+    if (result.kind === 'deferred') {
       state.stopped = 'daily_cap';
       return { kind: 'not_reached' };
     }
