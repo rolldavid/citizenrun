@@ -23,6 +23,7 @@ import {
   checkValidFrom,
   checkZoneProof,
   fixtureOffice,
+  isStatuteCase,
 } from '../../testing/check-fixtures.ts';
 import type { StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
@@ -105,21 +106,25 @@ describe('Mississippi counties family rules', () => {
       `${MS_COUNTY_PARTISAN} independent`,
       `${MS_COUNTY_ELECTION_COMMISSION} nonpartisan`,
     ]);
-    // The party and independent rules pass as declared not yet rolled (2023, with the 2027 and 2031
-    // statute cases; roll case 2043). The election commissioners' February 1 is declared never to
-    // roll from its own section (D-967), which moves no day off a weekend; the checker proves a
-    // never-roll declaration by business days, so it still names the weekend February 1sts of
-    // District Two's cycle. Nothing else may fail.
-    const weekend = (field: string, date: string) =>
-      `ms.ms_county_election_commission.nonpartisan: rule ms.ms_county_election_commission.nonpartisan declared never to roll gives ${field} ${date}, which is not a business day`;
-    expect(checkThreeYearsAndRoll(suite).map((p) => `${p.where}: ${p.detail}`)).toEqual([
-      weekend('closesOn', '2031-02-01'),
-      weekend('petitionDue', '2031-02-01'),
-      weekend('closesOn', '2043-02-01'),
-      weekend('petitionDue', '2043-02-01'),
-      weekend('closesOn', '2059-02-01'),
-      weekend('petitionDue', '2059-02-01'),
+    // D-969: the party and independent rules are sparse (2023 published; the 2027 and 2031 statute
+    // cases make up three years) and roll on the 2031 statute case (Saturday, February 1, to
+    // Monday, February 3). The election commissioners' February 1 falls where it falls
+    // (23-15-213(3)): the checker walks the module to 2060 and finds it on February 1 every year,
+    // Saturday 2031 among them.
+    expect(MS_COUNTIES_DECLARED_RULES.map((rule) => Object.keys(rule.rolled)[0])).toEqual([
+      'sparse',
+      'sparse',
+      'fallsWhereItFalls',
     ]);
+    expect(checkThreeYearsAndRoll(suite)).toEqual([]);
+    // Without the statute cases the sparse rules have one contest year, and the checker says so.
+    const publishedOnly = checkThreeYearsAndRoll({
+      ...suite,
+      fixtures: MS_COUNTIES_FIXTURES,
+    }).map((p) => p.where);
+    expect(publishedOnly).toContain('ms.ms_county_partisan.party_primary');
+    expect(publishedOnly).toContain('ms.ms_county_partisan.independent');
+    expect(publishedOnly).not.toContain('ms.ms_county_election_commission.nonpartisan');
   });
 
   it('the statute cases are the sections worked by hand', () => {
@@ -134,6 +139,9 @@ describe('Mississippi counties family rules', () => {
     ]);
     const published = MS_COUNTIES_FIXTURES.flatMap((f) => f.cases.map((c) => c.id));
     expect(ids.filter((id) => published.includes(id))).toEqual([]);
+    // Every statute case is marked; no published case is.
+    expect(MS_COUNTIES_STATUTE_CASES.every((f) => f.cases.every(isStatuteCase))).toBe(true);
+    expect(MS_COUNTIES_FIXTURES.some((f) => f.cases.some(isStatuteCase))).toBe(false);
     // Saturday, February 1, 2031: 23-15-299(2) moves the party and independent deadline to Monday,
     // February 3; 23-15-213(3) leaves the commissioners' petition on the Saturday.
     const primary2031: ContestRef = { date: '2031-08-05', kind: 'primary', party: 'republican' };
