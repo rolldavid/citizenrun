@@ -10,7 +10,6 @@ import type { ConflictRow } from '../lib/conflicts.ts';
 import { resolve } from '../lib/confidence.ts';
 import type { Evidence } from '../lib/confidence.ts';
 import type { ElectoralVotesFile, PartiesFile } from '../lib/data-files.ts';
-import { normaliseParty } from '../lib/party.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { archivesElectoralUrl } from '../sources/archives-electoral.ts';
 import type {
@@ -20,7 +19,7 @@ import type {
 } from '../sources/archives-electoral.ts';
 import type { MedslRow } from '../sources/medsl.ts';
 import { DISTRICT_ALLOCATION } from './presidency.ts';
-import { ContestTally, buildResult } from './s07-results-aggregate.ts';
+import { ContestTally, buildResult, medslCandidateParty } from './s07-results-aggregate.ts';
 
 /** The two offices' slugs (PIPE-known-bodies step 4b). */
 export const PRESIDENT_SLUG = 'president-of-the-united-states';
@@ -49,14 +48,6 @@ function byteOrder(a: string, b: string): number {
 export function candidateKey(name: string): string | null {
   const parts = parseName(name, 'first_last');
   return nameKey(parts.first, parts.last);
-}
-
-/** A party_simplified label as a party key; OTHER and an empty value are null. */
-function partyKey(label: string, parties: PartiesFile): string | null {
-  const trimmed = label.trim();
-  return trimmed === '' || trimmed.toUpperCase() === 'OTHER'
-    ? null
-    : normaliseParty(trimmed, parties);
 }
 
 /** One candidate of a State's popular vote for President. */
@@ -116,7 +107,7 @@ export async function aggregatePresident(
         votes: row.votes,
         writein: row.writein,
         magnitude: row.magnitude,
-        party: partyKey(row.partySimplified, x.parties),
+        party: medslCandidateParty(row, x.parties),
       });
     }
     if (tally.rows === 0) {
