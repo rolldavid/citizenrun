@@ -64,7 +64,7 @@ export const STATES = {
       {
         id: 'platform-two',
         cells: {
-          name: known('Fixture Platform Two'),
+          name: known('Fixture Platform 2'),
           basis: known('Registered as a conduit that passes on earmarked contributions.'),
         },
         href: '/committees/C00000006',
