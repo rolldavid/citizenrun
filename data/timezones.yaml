@@ -161,3 +161,10 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-5.html
   quote: From the junction of the west line of McCreary County, Ky., with the Kentucky-Tennessee boundary westerly along that boundary to the west line of Scott County, Tenn.; thence southerly along the west line of Scott County, the north and west lines of Morgan County, and the north line of Roane County to the north line of Rhea County; thence northwesterly along the north line of Rhea County; and thence southwesterly along the west lines of Rhea and Hamilton Counties to the Tennessee-Georgia boundary.
   citation: 49 CFR 71.5(d)
+
+- state: MS
+  default: America/Chicago
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
+  quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
+  citation: 49 CFR 71.6
