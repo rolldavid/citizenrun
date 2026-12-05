@@ -81,33 +81,6 @@ async function readPointer(ctx: JobContext): Promise<Pointer> {
   return { kind: 'full', version: pointer.data.version };
 }
 
-/**
- * Sends the load of the pointer's bundle again when its row is still `loading` and no `bundle.load`
- * job for it is open: a load cut off after its upsert (a worker stopped mid-load) would otherwise
- * never record the bundle as loaded. The load core's upserts skip unchanged rows, so the retry is safe.
- */
-async function resendStoppedLoad(ctx: JobContext, version: string): Promise<boolean> {
-  // index: data_bundles_version_key
-  const [stopped] = await ctx.db.execute<{ id: string }>(
-    sql`select b.id from data_bundles b
-        where b.version = ${version} and b.kind = 'full' and b.status = 'loading'
-          and not exists (
-            select 1 from pgboss.job j
-            where j.name = 'bundle.load' and j.data->>'bundleId' = b.id::text
-              and j.state in ('created', 'retry', 'active'))`,
-    'objects',
-  );
-  if (stopped === undefined) {
-    return false;
-  }
-  await ctx.enqueue(
-    'bundle.load',
-    { bundleId: stopped.id, mode: 'new' },
-    { singletonKey: `bundle:${version}` },
-  );
-  return true;
-}
-
 /** Inserts the `loading` row and sends its load when `version` is newer than every real full bundle. */
 async function startNewer(ctx: JobContext, version: string): Promise<boolean> {
   // index: data_bundles_version_key. A sample- version sorts above every real one (D-458).
@@ -118,11 +91,8 @@ async function startNewer(ctx: JobContext, version: string): Promise<boolean> {
   );
   const latest = newest?.v ?? null;
   // String order is time order; a row of any status counts.
-  if (latest !== null && version < latest) {
+  if (latest !== null && version <= latest) {
     return false;
-  }
-  if (latest !== null && version === latest) {
-    return resendStoppedLoad(ctx, version);
   }
   const bundleId = await ctx.db.transaction(async (tx) => {
     const id = await insertLoadingBundle(tx, { version, kind: 'full' });
