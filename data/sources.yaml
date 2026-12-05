@@ -706,7 +706,7 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-12-04
   ci_status: unknown
-  notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/committee-master-file-description/ and cm26.zip: pipe-delimited, no header, line feed line ends, 15 fields in the order below; the zip holds one member, cm.txt. The file has no date field. Only CMTE_ID, CMTE_NM, CMTE_DSGN, CMTE_TP, CMTE_FILING_FREQ, ORG_TP, CONNECTED_ORG_NM and CAND_ID are kept; the treasurer and address fields are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/committee-master-file-description/ and cm26.zip: pipe-delimited, no header, line feed line ends, 15 fields in the order below; the zip holds one member, cm.txt. The file has no date field. Only CMTE_ID, CMTE_NM, CMTE_DSGN, CMTE_TP, CMTE_FILING_FREQ, ORG_TP, CONNECTED_ORG_NM and CAND_ID are kept; the treasurer and address fields are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files. The crawl registry read the 2026 file on 2026-12-05 for the state party committees (committee types X and Y); it has no website column, so it adds no crawl registry entry.'
   fetch_class: dataset
   fields:
     - CMTE_ID
@@ -1570,25 +1570,6 @@
   robots_checked_on: 2026-12-05
   ci_status: unknown
   notes: "Revised July 2025. Lists, for each state, the offices that receive state campaign finance reports and their websites; the crawl registry takes each agency's name and website only, never a person's name, phone or email. Read on 2026-12-05 through the fetcher as a dataset (www.fec.gov is a dataset host); robots.txt allowed it."
-  fetch_class: dataset
-  credit: false
-  cadence: weekly
-  schedule:
-    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
-
-- id: fec-cm
-  kind: dataset
-  name: Committee master file
-  publisher: Federal Election Commission
-  url: https://www.fec.gov/files/bulk-downloads/2026/cm26.zip
-  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
-  terms_read_on: 2026-12-05
-  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The committee master holds committee records, not individual contributors.
-  licence_spdx: LicenseRef-PD-USGov
-  attribution: Federal Election Commission
-  robots_checked_on: 2026-12-05
-  ci_status: unknown
-  notes: 'One file per two-year cycle; read on 2026-12-05 through the fetcher as a dataset for the state party committees (committee types X and Y). It has no website column, so it adds no crawl registry entry; the treasurer name column is never read. The link redirects to the FEC bucket on s3-us-gov-west-1.amazonaws.com.'
   fetch_class: dataset
   credit: false
   cadence: weekly
