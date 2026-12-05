@@ -1,6 +1,7 @@
 // Tennessee's template, the folder data/templates/tn/ merged from its family fragments, expanded in
 // process with the registered module composed from its family parts (PIPE-state-unit; D-950): over
-// each family's own saved units. Every expected value below is written by hand from the fragments,
+// each family's own saved units and the three metropolitan governments. Every expected value below is
+// written by hand from the fragments,
 // the captures' listing rows, the cited sections and the published calendars.
 import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
@@ -28,6 +29,7 @@ const CAPTURES = [
   'special-districts',
   'courts',
   'party',
+  'metro',
 ] as const;
 type Capture = (typeof CAPTURES)[number];
 
@@ -45,6 +47,9 @@ const MARYVILLE_HOUSING = 'census:205419';
 const INDIAN_CREEK_WATERSHED = 'census:134961';
 const BLOUNT_SOIL = 'census:156841';
 const DAVIDSON_DEMOCRATIC = 'party:TN:47037:democratic';
+const NASHVILLE_DAVIDSON = 'census:175728';
+const LYNCHBURG_MOORE = 'census:175805';
+const HARTSVILLE_TROUSDALE = 'census:175834';
 
 type Row = [string, string, number, boolean];
 type ElectionRow = [string, string, string | null];
@@ -256,10 +261,11 @@ describe('Tennessee, the merged template', () => {
       ['state-house', 'tn_state_federal', 'tn_partisan', [['A', 2, 2022]]],
     ]);
     // The county type: the counties family's 17 entries and the courts family's 8 Shelby County
-    // courts; the municipal type's 16; the school district type's 2.
+    // courts; the municipal type's 16 and the counties family's 6 metropolitan county officers; the
+    // school district type's 2.
     expect(template.government_types.map((t) => [t.key, t.kind, t.offices.length])).toEqual([
       ['county', 'county', 25],
-      ['municipality', 'city', 16],
+      ['municipality', 'city', 22],
       ['school-district', 'school_district', 2],
     ]);
     // One placeholder commission entry, with no count (contract gap 5).
@@ -520,6 +526,26 @@ describe('Tennessee, the merged template', () => {
     ]);
     for (const office of onUnions) {
       expect(electionsOf(r, office.slug), office.title).toEqual([]);
+    }
+  });
+
+  it('the metropolitan governments keep the county officers', () => {
+    const r = capture('metro');
+    for (const [key, name] of [
+      [NASHVILLE_DAVIDSON, 'Nashville-Davidson metropolitan government'],
+      [LYNCHBURG_MOORE, 'Lynchburg, Moore County metropolitan government'],
+      [HARTSVILLE_TROUSDALE, 'Hartsville/Trousdale County'],
+    ] as const) {
+      // The municipal family's placeholder governing body (no charter read) and the six officers
+      // every county elects but the county executive and legislative body (art. VII, sec. 1).
+      expect(rows(r, key), name).toEqual(
+        [
+          [`${name} Governing Body`, 'city-council', 1, true] as Row,
+          ...countyOfficers(name).filter((row) => row[1] !== 'county-executive'),
+        ].sort(byTitle),
+      );
+      expect(datesOf(r, key, `${name} Sheriff`), name).toEqual(COUNTY_2026);
+      expect(datesOf(r, key, `${name} Assessor of Property`), name).toEqual(COUNTY_2028);
     }
   });
 

@@ -924,4 +924,341 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+  # The county officers of the three metropolitan governments, which the listing holds as city units.
+  - key: 'municipality'
+    offices:
+      - key: 'metro-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(Nashville-Davidson metropolitan government|Lynchburg, Moore County metropolitan government|Hartsville/Trousdale County)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+            quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+            citation: 'Tenn. Const. art. VII, sec. 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '25'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'US Citizen; 25 years of age; qualified voter; county resident 1 year.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Sheriff'
+          - kind: 'residency'
+            value: 'county resident 1 year'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'US Citizen; 25 years of age; qualified voter; county resident 1 year.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Sheriff'
+          - kind: 'other'
+            value: 'high school diploma or GED equivalent'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'High school diploma or GED equivalent.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Sheriff'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'metro-trustee'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(Nashville-Davidson metropolitan government|Lynchburg, Moore County metropolitan government|Hartsville/Trousdale County)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Trustee'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+            quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+            citation: 'Tenn. Const. art. VII, sec. 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county 1 year before the qualifying deadline'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; resident of county 1 year prior to deadline.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'metro-register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Nashville-Davidson metropolitan government|Lynchburg, Moore County metropolitan government|Hartsville/Trousdale County)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+            quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+            citation: 'Tenn. Const. art. VII, sec. 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county 1 year before the qualifying deadline'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; resident of county 1 year prior to deadline.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'metro-county-clerk'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^(Nashville-Davidson metropolitan government|Lynchburg, Moore County metropolitan government|Hartsville/Trousdale County)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+            quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+            citation: 'Tenn. Const. art. VII, sec. 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county 1 year before the qualifying deadline'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; resident of county 1 year prior to deadline.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'metro-assessor-of-property'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^(Nashville-Davidson metropolitan government|Lynchburg, Moore County metropolitan government|Hartsville/Trousdale County)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor of Property'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+            quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+            citation: 'Tenn. Const. art. VII, sec. 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'county resident 1 year'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; county resident 1 year.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Assessor of Property'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'metro-circuit-court-clerk'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Nashville-Davidson metropolitan government|Lynchburg, Moore County metropolitan government|Hartsville/Trousdale County)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Circuit Court Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+            quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
+            citation: 'Tenn. Const. art. VI, sec. 13'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
+          citation: 'Tenn. Const. art. VI, sec. 13'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
+          citation: 'Tenn. Const. art. VI, sec. 13'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the county where the court is held'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Circuit Court Clerk must reside in the county wherein the court is held.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
 county_sets: []

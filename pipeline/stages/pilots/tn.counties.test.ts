@@ -1,6 +1,7 @@
 // Tennessee's counties fragment, alone (D-950, D-951): checked as a fragment and expanded over the
 // captured rows of Hamilton County (47065), Pickett County (47137, the least populous) and Shelby
-// County (47157), with the counties part composed alone on the federal holiday list. Every expected
+// County (47157), and of the three metropolitan governments the listing holds as city units, with
+// the counties part composed alone on the federal holiday list. Every expected
 // value is written by hand from the fragment, the cited sections and the capture's listing rows;
 // only this family's offices are asserted.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -27,10 +28,24 @@ const TODAY = '2026-01-15';
 const NOW = new Date('2026-01-15T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'tn', 'counties.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'tn', 'counties');
+const METRO_FIXTURE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'tn',
+  'metro',
+);
+/** The municipal family's city type, which the metropolitan officers' extension entries name. */
+const STUB_KINDS = { stubKinds: { municipality: 'city' } } as const;
 
 const HAMILTON_COUNTY = 'census:175675'; // population 386,256
 const PICKETT_COUNTY = 'census:175693'; // population 5,108
 const SHELBY_COUNTY = 'census:175697'; // population 910,530
+const NASHVILLE_DAVIDSON = 'census:175728'; // Nashville-Davidson metropolitan government
+const LYNCHBURG_MOORE = 'census:175805'; // Lynchburg, Moore County metropolitan government
+const HARTSVILLE_TROUSDALE = 'census:175834'; // Hartsville/Trousdale County
 
 const federal = (year: number) => ({ state: 'TN', year, holidays: federalHolidays(year) });
 
@@ -69,11 +84,12 @@ function withStubbedIds(template: StateTemplate): StateRules {
 let fragmentText: string;
 let rules: StateRules;
 let run: PilotRun;
+let metroRun: PilotRun;
 let tmp: string;
 
 beforeAll(async () => {
   fragmentText = await readFile(FRAGMENT, 'utf8');
-  const whole = await fragmentTemplateForTest(FRAGMENT);
+  const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
   rules = withStubbedIds(whole.template);
   tmp = await mkdtemp(join(tmpdir(), 'tn-counties-'));
   const templatePath = join(tmp, 'tn.yaml');
@@ -82,6 +98,13 @@ beforeAll(async () => {
     templatePath,
     rules,
     units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+  metroRun = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(METRO_FIXTURE),
     today: TODAY,
     now: NOW,
   });
@@ -190,7 +213,7 @@ describe('Tennessee counties fragment', () => {
     expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'TN' })).toEqual({
       ok: true,
     });
-    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
     const result = validateTemplateText(whole.text, {
       state: 'TN',
       officeTypeIds,
@@ -202,7 +225,7 @@ describe('Tennessee counties fragment', () => {
   });
 
   it("the fragment names every id of the part, and only the part's", async () => {
-    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
     const county = whole.template.government_types.filter((t) => t.kind === 'county');
     const offices = county.flatMap((t) => t.offices);
     expect(offices.map((o) => o.key)).toEqual([
@@ -240,8 +263,92 @@ describe('Tennessee counties fragment', () => {
     expect(officers.every((o) => o.pay !== null && 'local' in o.pay)).toBe(true);
   });
 
+  it('the metropolitan governments keep the county officers', async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
+    // The municipal family writes the city type; this fragment extends it with six entries.
+    expect(whole.stubbed).toContain('government_types:municipality');
+    const metro = whole.template.government_types.filter((t) => t.key === 'municipality');
+    expect(metro.map((t) => t.kind)).toEqual(['city']);
+    const entries = metro.flatMap((t) => t.offices);
+    expect(entries.map((o) => [o.key, o.office_type])).toEqual([
+      ['metro-sheriff', 'sheriff'],
+      ['metro-trustee', 'county-treasurer'],
+      ['metro-register-of-deeds', 'county-row-other'],
+      ['metro-county-clerk', 'county-clerk'],
+      ['metro-assessor-of-property', 'county-assessor'],
+      ['metro-circuit-court-clerk', 'county-row-other'],
+    ]);
+    // Each is the county type's entry of the same office, narrowed to the three listing names.
+    const county = new Map(
+      whole.template.government_types
+        .filter((t) => t.kind === 'county')
+        .flatMap((t) => t.offices)
+        .map((o) => [o.key, o]),
+    );
+    for (const entry of entries) {
+      expect(entry.applies_to).toEqual({
+        name_pattern:
+          '^(Nashville-Davidson metropolitan government|Lynchburg, Moore County metropolitan government|Hartsville/Trousdale County)$',
+        population_min: null,
+        population_max: null,
+      });
+      const own = county.get(entry.key.slice('metro-'.length));
+      expect({ ...entry, key: own?.key, applies_to: own?.applies_to }, entry.key).toEqual(own);
+    }
+  });
+
+  it('each metropolitan government expands to the six county officers', () => {
+    const officers = (name: string): [string, string, number, boolean][] =>
+      [
+        [`${name} Assessor of Property`, 'county-assessor', 1, false],
+        [`${name} Circuit Court Clerk`, 'county-row-other', 1, false],
+        [`${name} Clerk`, 'county-clerk', 1, false],
+        [`${name} Register of Deeds`, 'county-row-other', 1, false],
+        [`${name} Sheriff`, 'sheriff', 1, false],
+        [`${name} Trustee`, 'county-treasurer', 1, false],
+      ].sort(byTitle) as [string, string, number, boolean][];
+    const rowsOf = (key: string) =>
+      officesOf(metroRun, key)
+        .map((o): [string, string, number, boolean] => [
+          o.title,
+          o.office_type_id,
+          o.seats,
+          o.placeholder,
+        ])
+        .sort(byTitle);
+    expect(rowsOf(NASHVILLE_DAVIDSON)).toEqual(
+      officers('Nashville-Davidson metropolitan government'),
+    );
+    expect(rowsOf(LYNCHBURG_MOORE)).toEqual(
+      officers('Lynchburg, Moore County metropolitan government'),
+    );
+    expect(rowsOf(HARTSVILLE_TROUSDALE)).toEqual(officers('Hartsville/Trousdale County'));
+    // On the county cycles: the sheriff in 2026, the assessor of property in 2028.
+    const dates = (key: string, title: string) => {
+      const found = officesOf(metroRun, key).filter((o) => o.title === title);
+      expect(found).toHaveLength(1);
+      return electionsOf(metroRun, found[0]?.slug ?? '').map((e) => [
+        e.election_date,
+        e.kind,
+        e.party,
+      ]);
+    };
+    expect(dates(HARTSVILLE_TROUSDALE, 'Hartsville/Trousdale County Sheriff')).toEqual(
+      ELECTED_2026,
+    );
+    expect(
+      dates(NASHVILLE_DAVIDSON, 'Nashville-Davidson metropolitan government Assessor of Property'),
+    ).toEqual(ELECTED_2028);
+    expect(
+      officesOf(metroRun, NASHVILLE_DAVIDSON).every(
+        (o) => o.district_key === 'tiger:concity:4752004',
+      ),
+    ).toBe(true);
+    expect(metroRun.expand.checks.filter((c) => !c.passed).map((c) => c.name)).toEqual([]);
+  });
+
   it('the placeholder commission entry carries no count', async () => {
-    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
     const entries = whole.template.government_types
       .flatMap((t) => t.offices)
       .filter((o) => o.placeholder === true);
