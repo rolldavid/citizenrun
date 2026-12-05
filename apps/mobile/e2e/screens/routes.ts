@@ -2664,6 +2664,16 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeCandidatesAndDeclared',
     auth: 'none',
   },
+  {
+    id: 'office-slug-office-funding-pointers',
+    path: '/dev/screens/office-slug/officeFundingPointers',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-pointers-off',
+    path: '/dev/screens/office-slug/officePointersOff',
+    auth: 'none',
+  },
   // The run plan, in the app's shell with no item lit; a form sheet's fixture draws it open.
   {
     id: 'office-slug-run-run-plan-loading',
@@ -2845,6 +2855,27 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-person-text-scale',
     path: '/dev/screens/c-slug/personTextScale?textScale=1.3',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-sections-off', path: '/dev/screens/c-slug/personSectionsOff', auth: 'none' },
+  {
+    id: 'c-slug-person-funding-inline',
+    path: '/dev/screens/c-slug/personFundingInline',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-funding-entry',
+    path: '/dev/screens/c-slug/personFundingEntry',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-funding-donate',
+    path: '/dev/screens/c-slug/personFundingDonate',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-funding-not-covered',
+    path: '/dev/screens/c-slug/personFundingNotCovered',
     auth: 'none',
   },
   // Activity, a tab root in the app's shell with Activity active.
@@ -3739,6 +3770,263 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/corrections/correctionsStale',
     auth: 'none',
   },
+  // The person's Funding page, the committee page and the Funding section alone, each in the app's
+  // shell with no item lit.
+  {
+    id: 'c-slug-funding-person-funding-loading',
+    path: '/dev/screens/c-slug-funding/personFundingLoading',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-person-funding-ready',
+    path: '/dev/screens/c-slug-funding/personFundingReady',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-person-funding-row-link',
+    path: '/dev/screens/c-slug-funding/personFundingRowLink',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-person-funding-logged-out',
+    path: '/dev/screens/c-slug-funding/personFundingLoggedOut',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-person-funding-not-found',
+    path: '/dev/screens/c-slug-funding/personFundingNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-person-funding-error',
+    path: '/dev/screens/c-slug-funding/personFundingError',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-person-funding-offline',
+    path: '/dev/screens/c-slug-funding/personFundingOffline',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-person-funding-stale',
+    path: '/dev/screens/c-slug-funding/personFundingStale',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-loading',
+    path: '/dev/screens/committees-id/committeeLoading',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-ready',
+    path: '/dev/screens/committees-id/committeeReady',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-super-pac',
+    path: '/dev/screens/committees-id/committeeSuperPac',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-small-mix',
+    path: '/dev/screens/committees-id/committeeSmallMix',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-not-shown',
+    path: '/dev/screens/committees-id/committeeNotShown',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-all-unknown',
+    path: '/dev/screens/committees-id/committeeAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-not-found',
+    path: '/dev/screens/committees-id/committeeNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-logged-out',
+    path: '/dev/screens/committees-id/committeeLoggedOut',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-report-unavailable',
+    path: '/dev/screens/committees-id/reportUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-error',
+    path: '/dev/screens/committees-id/committeeError',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-offline',
+    path: '/dev/screens/committees-id/committeeOffline',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-stale',
+    path: '/dev/screens/committees-id/committeeStale',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-loading',
+    path: '/dev/screens/funding-section/fundingLoading',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-ready',
+    path: '/dev/screens/funding-section/fundingReady',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-senator-window',
+    path: '/dev/screens/funding-section/fundingSenatorWindow',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-two-campaigns',
+    path: '/dev/screens/funding-section/fundingTwoCampaigns',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-so-far',
+    path: '/dev/screens/funding-section/fundingSoFar',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-spending',
+    path: '/dev/screens/funding-section/fundingSpending',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-no-spending',
+    path: '/dev/screens/funding-section/fundingNoSpending',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-spending-unchecked',
+    path: '/dev/screens/funding-section/fundingSpendingUnchecked',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-none-under-review',
+    path: '/dev/screens/funding-section/fundingNoneUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-no-committee-money',
+    path: '/dev/screens/funding-section/fundingNoCommitteeMoney',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-type-breakdown',
+    path: '/dev/screens/funding-section/fundingTypeBreakdown',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-small-group',
+    path: '/dev/screens/funding-section/fundingSmallGroup',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-under-floor',
+    path: '/dev/screens/funding-section/fundingUnderFloor',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-leadership-jfc',
+    path: '/dev/screens/funding-section/fundingLeadershipJfc',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-refund-void',
+    path: '/dev/screens/funding-section/fundingRefundVoid',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-lagging',
+    path: '/dev/screens/funding-section/fundingLagging',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-not-shown',
+    path: '/dev/screens/funding-section/fundingNotShown',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-under-review',
+    path: '/dev/screens/funding-section/fundingUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-no-link',
+    path: '/dev/screens/funding-section/fundingNoLink',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-no-registration',
+    path: '/dev/screens/funding-section/fundingNoRegistration',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-race-pending',
+    path: '/dev/screens/funding-section/fundingRacePending',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-window-gap',
+    path: '/dev/screens/funding-section/fundingWindowGap',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-not-covered',
+    path: '/dev/screens/funding-section/fundingNotCovered',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-show-all-loading',
+    path: '/dev/screens/funding-section/fundingShowAllLoading',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-show-all-more-failed',
+    path: '/dev/screens/funding-section/fundingShowAllMoreFailed',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-newer-lines',
+    path: '/dev/screens/funding-section/fundingNewerLines',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-long-names',
+    path: '/dev/screens/funding-section/fundingLongNames',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-text-scale',
+    path: '/dev/screens/funding-section/fundingTextScale?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-all-unknown',
+    path: '/dev/screens/funding-section/fundingAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-error',
+    path: '/dev/screens/funding-section/fundingError',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-stale',
+    path: '/dev/screens/funding-section/fundingStale',
+    auth: 'none',
+  },
   {
     id: 'explore-explore-loading',
     path: '/dev/screens/explore/exploreLoading',
@@ -3992,6 +4280,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'corrections-corrections-list-x130',
     path: '/dev/screens/corrections/correctionsList?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-long-names-x130',
+    path: '/dev/screens/funding-section/fundingLongNames?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-person-funding-ready-x130',
+    path: '/dev/screens/c-slug-funding/personFundingReady?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-ready-x130',
+    path: '/dev/screens/committees-id/committeeReady?textScale=1.3',
     auth: 'none',
   },
   { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },

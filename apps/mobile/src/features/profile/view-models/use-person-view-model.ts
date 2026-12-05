@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { useFundingSection } from '@/features/funding';
 import { replaceWith } from '@/lib/navigation';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
@@ -7,7 +8,7 @@ import { links } from '@/platform/links';
 import { usePerson } from '../data/use-person';
 import { useSeatOffice } from '../data/use-seat-office';
 
-import { buildPerson } from './person.build';
+import { buildPerson, fundingInline } from './person.build';
 import type { PersonReadyData, PersonViewModel } from './person.types';
 
 /** SCR-c-slug. */
@@ -20,6 +21,14 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   // loads, and when it fails, the page is drawn without the party.
   const seatOffice = useSeatOffice(seatSlug);
   const online = useIsOnline();
+  // Called on every render; it reads nothing while the section is not drawn inline.
+  const fundingSection = useFundingSection({
+    personId: detail?.id ?? null,
+    // The "I'll help" control joins with the candidate tools; the page has none yet.
+    shown: detail !== undefined && fundingInline(detail, null),
+    focus: null,
+    cycle: null,
+  });
 
   // A merged person answers with the surviving person, whose page this then is. The route is
   // replaced, so Back never returns to the old slug.
@@ -49,6 +58,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
               void links.openExternal(url);
             },
             onRefresh,
+            fundingSection,
           }),
     online,
   );

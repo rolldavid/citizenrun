@@ -58,8 +58,28 @@ describe('the office fixtures', () => {
         'officeReportLinkInvalid',
         'officePrimaryDecides',
         'officeEntrenched',
+        'officeFundingPointers',
+        'officePointersOff',
       ].sort(),
     );
+  });
+
+  it('every listed person carries the same Funding pointer, or none does', () => {
+    const pointed = dataOf(officeFixtures.officeFundingPointers);
+    const listed = [
+      ...pointed.office.officeholders.map((each) => each.fundingPointer),
+      ...pointed.office.candidates.map((each) => each.fundingPointer),
+    ];
+    expect(listed).toHaveLength(3);
+    expect(listed).toEqual([{ cycle: 2026 }, { cycle: 2026 }, { cycle: 2026 }]);
+    // The page's own entries hold the candidacies the office sent, pointers included.
+    expect(pointed.candidates.entries.map((each) => each.candidacy)).toEqual(
+      pointed.office.candidates,
+    );
+    const off = dataOf(officeFixtures.officePointersOff);
+    expect(
+      [...off.office.officeholders, ...off.office.candidates].map((each) => each.fundingPointer),
+    ).toEqual([...off.office.officeholders, ...off.office.candidates].map(() => null));
   });
 
   it('the ready office carries every score with its inputs', () => {

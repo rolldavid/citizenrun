@@ -28,6 +28,8 @@ const BUILT_SHAPES: readonly string[] = [
   '/c/:slug',
   '/how-we-count',
   '/corrections',
+  '/c/:slug/funding',
+  '/committees/:fecId',
 ];
 /** The first segments whose routes must keep a frozen shape. */
 const FROZEN_FIRST_SEGMENTS: ReadonlySet<string> = new Set(['office', 'c', 'u', 'p']);
@@ -134,6 +136,8 @@ const BUILT = [
   'c/[slug]/index.tsx',
   'how-we-count.tsx',
   'corrections.tsx',
+  'c/[slug]/funding.tsx',
+  'committees/[fecId].tsx',
 ];
 
 describe('the URL freeze', () => {
@@ -149,7 +153,34 @@ describe('the URL freeze', () => {
     expect(files).toContain('corrections.tsx');
     expect(routeClassOf('/how-we-count')).toBe('record_page');
     expect(routeClassOf('/corrections')).toBe('record_page');
+    // The person's Funding page and the committee page: one route file each, no session needed.
+    expect(files).toContain('c/[slug]/funding.tsx');
+    expect(files).toContain('committees/[fecId].tsx');
+    expect(files.filter((file) => routeShape(file) === '/c/:slug/funding')).toEqual([
+      'c/[slug]/funding.tsx',
+    ]);
+    expect(files.filter((file) => routeShape(file) === '/committees/:fecId')).toEqual([
+      'committees/[fecId].tsx',
+    ]);
+    expect(routeClassOf('/c/x/funding')).toBe('record_page');
+    expect(routeClassOf('/committees/C00000001')).toBe('record_page');
     expect(urlFreezeProblems(files)).toEqual([]);
+  });
+
+  it('the Funding and committee pages need their route files', () => {
+    expect(urlFreezeProblems(BUILT.filter((file) => file !== 'c/[slug]/funding.tsx'))).toEqual([
+      '(a) /c/:slug/funding is the shape of no route file',
+    ]);
+    expect(urlFreezeProblems(BUILT.filter((file) => file !== 'committees/[fecId].tsx'))).toEqual([
+      '(a) /committees/:fecId is the shape of no route file',
+    ]);
+    // A renamed parameter is another shape.
+    expect(
+      urlFreezeProblems([
+        ...BUILT.filter((file) => file !== 'committees/[fecId].tsx'),
+        'committees/[id].tsx',
+      ]),
+    ).toEqual(['(a) /committees/:fecId is the shape of no route file']);
   });
 
   it('a method page needs its route file', () => {

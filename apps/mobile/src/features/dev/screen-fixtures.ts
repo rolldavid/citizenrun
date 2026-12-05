@@ -13,6 +13,14 @@ import {
 import { ExploreScreenView, exploreFixtures } from '@/features/explore';
 import { HomeScreenView, homeFixtures } from '@/features/feed';
 import {
+  CommitteeScreenView,
+  FundingSectionScreenView,
+  PersonFundingScreenView,
+  committeeFixtures,
+  fundingSectionFixtures,
+  personFundingFixtures,
+} from '@/features/funding';
+import {
   CorrectionsScreenView,
   HowWeCountScreenView,
   correctionsFixtures,
@@ -279,6 +287,20 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     active: null,
   }),
   corrections: defineScreen(CorrectionsScreenView, correctionsFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  // The person's Funding and a committee's page: pushed pages, no navigation item lit.
+  'c-slug-funding': defineScreen(PersonFundingScreenView, personFundingFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  'committees-id': defineScreen(CommitteeScreenView, committeeFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  // The Funding section alone in a page-wide frame, so each of its states has a capture.
+  'funding-section': defineScreen(FundingSectionScreenView, fundingSectionFixtures, {
     mode: 'app',
     active: null,
   }),
