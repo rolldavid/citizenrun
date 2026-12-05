@@ -223,7 +223,7 @@ describe('runMoneyBundle', () => {
     });
   });
 
-  it('the pointer is written after the manifest, and both parse with KindPointerSchema and KindManifestSchema at revision 6', async () => {
+  it('the pointer is written after the manifest, and both parse with KindPointerSchema and KindManifestSchema at the bundle schema revision', async () => {
     const { bucket: inner } = await getTestBucket('data');
     await writeBundleInputs(inner);
     const writes: string[] = [];
@@ -248,8 +248,8 @@ describe('runMoneyBundle', () => {
     const manifest = KindManifestSchema.parse(
       JSON.parse(Buffer.from((await inner.getBytes(manifestKey)) ?? []).toString('utf8')),
     );
-    expect(manifest.schema_revision).toBe(6);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(6);
+    expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(7);
     const pointer = KindPointerSchema.parse(
       JSON.parse(
         Buffer.from((await inner.getBytes('bundles/index/money.json')) ?? []).toString('utf8'),
@@ -258,14 +258,14 @@ describe('runMoneyBundle', () => {
     expect(pointer).toMatchObject({ kind: 'money', version: VERSION, manifest: manifestKey });
   });
 
-  it('no loader.json stops with loader_missing, and a revision-5 loader stops with loader_too_old, and nothing is written under bundles/', async () => {
+  it('no loader.json stops with loader_missing, and a loader one revision older stops with loader_too_old, and nothing is written under bundles/', async () => {
     const { bucket } = await getTestBucket('data');
     await writeBundleInputs(bucket, { revision: null });
     const missing = await run(bucket);
     expect(failedNames(missing)).toEqual(['loader_missing']);
     expect(moneyBundleExitCode(missing)).toBe(1);
     expect(await keysOf(bucket, 'bundles/')).toEqual([]);
-    await writeBundleInputs(bucket, { revision: 5 });
+    await writeBundleInputs(bucket, { revision: BUNDLE_SCHEMA_REVISION - 1 });
     const old = await run(bucket);
     expect(failedNames(old)).toEqual(['loader_too_old']);
     expect(await keysOf(bucket, 'bundles/')).toEqual(['bundles/index/loader.json']);

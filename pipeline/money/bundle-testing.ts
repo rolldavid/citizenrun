@@ -4,7 +4,7 @@
 // the worker's exports. Test code only; no command imports it.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BUNDLE_SCHEMA_VERSION } from '@citizenrun/shared';
+import { BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION } from '@citizenrun/shared';
 import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
 import type { KindManifest } from '@citizenrun/shared/kinds';
 import { gzipFixed, sha256Hex } from '../bundle/files.ts';
@@ -124,7 +124,7 @@ export async function writeBundleInputs(
       Buffer.from(
         JSON.stringify({
           schema_version: BUNDLE_SCHEMA_VERSION,
-          schema_revision: opts.revision ?? 6,
+          schema_revision: opts.revision ?? BUNDLE_SCHEMA_REVISION,
           updated_at: '2026-12-04T09:00:00.000Z',
         }),
       ),
