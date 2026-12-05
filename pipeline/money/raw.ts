@@ -253,8 +253,10 @@ export function rowsFromReads(
       .filter((read) => read.committeeId === committeeId)
       .sort((a, b) => a.fileNumber - b.fileNumber);
     const built = committeeRows(committeeId, own, mapping, inputs, now);
-    rows.push(...built.rows);
-    txn.push(...built.txn);
+    // A conduit committee files hundreds of thousands of rows; spreading them as call arguments
+    // overflows the stack, so they are appended one by one.
+    for (const row of built.rows) rows.push(row);
+    for (const row of built.txn) txn.push(row);
   }
   rows.sort((a, b) => a.source_key.localeCompare(b.source_key));
   txn.sort((a, b) => a.rowKey.localeCompare(b.rowKey) || a.fileNumber - b.fileNumber);
@@ -969,7 +971,7 @@ async function readCommittee(
     headers.push({ ...header, fileNumber: candidate.fileNumber });
     bytesOf.set(candidate.fileNumber, result.bytes);
   }
-  state.toDelete.push(...requests);
+  for (const request of requests) state.toDelete.push(request);
 
   const perCycle = new Map<number, CycleOutcome>();
   const reconciledReads: RawRead[] = [];
