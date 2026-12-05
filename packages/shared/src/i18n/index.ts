@@ -18,6 +18,9 @@ import { calendar } from './en/calendar.ts';
 import { run } from './en/run.ts';
 import { forms } from './en/forms.ts';
 import { activity } from './en/activity.ts';
+import { record } from './en/record.ts';
+import { funding } from './en/funding.ts';
+import { method } from './en/method.ts';
 
 export * from './format/index.ts';
 export { pluralCategory } from './format/plural-category.ts';
@@ -41,6 +44,10 @@ export const RESOURCES = {
     run,
     forms,
     activity,
+    // English only: these three fall back to English in every other locale (fallbackLng).
+    record,
+    funding,
+    method,
   },
 } as const;
 
@@ -62,6 +69,9 @@ export const NAMESPACES = [
   'run',
   'forms',
   'activity',
+  'record',
+  'funding',
+  'method',
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

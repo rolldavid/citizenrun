@@ -1,6 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { RATE_LIMIT_POLICIES } from './rate-limits.ts';
 
+// The records and funding rows, written out by hand.
+const RECORD_ROWS = {
+  'funding.read': [
+    { subject: 'user', action: 'funding_read', limit: 600, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'funding_read',
+      limit: 240,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+  ],
+  'record.read': [
+    { subject: 'user', action: 'record_read', limit: 600, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'record_read',
+      limit: 240,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+  ],
+  'record.report': [
+    { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
+  ],
+};
+
 describe('rate-limit policies', () => {
   it("the policies hold the registry's numbers", () => {
     expect(RATE_LIMIT_POLICIES).toEqual({
@@ -99,10 +128,26 @@ describe('rate-limit policies', () => {
       web_unsub_post: [
         { subject: 'ip', action: 'web_unsub_post', limit: 600, window: '1m', store: 'memory' },
       ],
+      'funding.read': RECORD_ROWS['funding.read'],
+      'record.read': RECORD_ROWS['record.read'],
+      'record.report': RECORD_ROWS['record.report'],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
       ],
     });
+  });
+
+  it('records and funding policies', () => {
+    const policies: Readonly<Record<string, unknown>> = RATE_LIMIT_POLICIES;
+    expect({
+      'funding.read': policies['funding.read'],
+      'record.read': policies['record.read'],
+      'record.report': policies['record.report'],
+    }).toEqual(RECORD_ROWS);
+    expect(
+      Object.keys(RATE_LIMIT_POLICIES).filter((name) => name.startsWith('recordAdmin.')),
+    ).toEqual([]);
+    expect(Object.hasOwn(RATE_LIMIT_POLICIES, 'record.reply')).toBe(false);
   });
 
   it('the run, calendar, notification and unsubscribe policies hold their rows', () => {

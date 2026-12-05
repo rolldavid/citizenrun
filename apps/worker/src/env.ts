@@ -22,6 +22,8 @@ export type WorkerEnv = Readonly<{
   LOG_LEVEL: 'debug' | 'info' | 'warn' | 'error';
   DATABASE_URL: string;
   PUBLIC_URL: string;
+  /** The admin host's origin, with which every `admin_alert` email's link starts (D-801). */
+  ADMIN_URL: string;
   BACKUPS_BUCKET: string;
   BACKUPS_ENDPOINT: string;
   BACKUPS_REGION: string;
@@ -191,6 +193,7 @@ const WorkerEnvSchema = z.object({
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   DATABASE_URL: urlWithProtocol(['postgres:', 'postgresql:']),
   PUBLIC_URL: originUrl,
+  ADMIN_URL: originUrl,
   BACKUPS_BUCKET: bucketValue,
   BACKUPS_ENDPOINT: urlWithProtocol(['http:', 'https:']),
   BACKUPS_REGION: bucketValue,
@@ -429,6 +432,9 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
   const owner = parseOwnerInputs(appEnv, values, problems);
   if (infra !== null && !isHttpsOnDeployed(appEnv, infra.PUBLIC_URL)) {
     problems.add('PUBLIC_URL');
+  }
+  if (infra !== null && !isHttpsOnDeployed(appEnv, infra.ADMIN_URL)) {
+    problems.add('ADMIN_URL');
   }
   if (infra === null || problems.size > 0) {
     throw new EnvError([...problems].sort());

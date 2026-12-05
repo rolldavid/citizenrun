@@ -10,6 +10,7 @@ import type {
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
+import { resolveRecordContext } from '../records/context.ts';
 import {
   civicReadContextOf,
   loadCandidacyViews,
@@ -28,6 +29,7 @@ import {
 import { buildImpactBlock } from './impact-office.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
 import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
+import { officeFundingPointer } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { resolveOffice } from './resolve-office.ts';
 
@@ -376,6 +378,7 @@ export async function loadOfficeDetail(
     runners,
     runnersCount,
     electorContests,
+    fundingPointer,
   ] = await Promise.all([
     readDetailRow(db, officeId),
     readPowers(db, officeId),
@@ -395,6 +398,12 @@ export async function loadOfficeDetail(
     }),
     countDeclaredRunners(db, { officeId, now }),
     loadElectorContests(db, { ids: [officeId], now, ctx }),
+    // Only a federal office carries a pointer, so no other office reads the record context.
+    office.level === 'federal'
+      ? resolveRecordContext(deps, now).then((recordCtx) =>
+          officeFundingPointer(db, recordCtx, { id: officeId, level: office.level, today }),
+        )
+      : null,
   ]);
   if (row === null) {
     return null;
@@ -433,6 +442,7 @@ export async function loadOfficeDetail(
       holderParties: holders.parties,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
+      fundingPointer,
       declaredRunners: runners.items,
       declaredRunnersCount: runnersCount,
     },

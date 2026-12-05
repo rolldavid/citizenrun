@@ -52,7 +52,7 @@ describe('the export file', () => {
     const user = await userRow(kind.user.id);
     expect(user.avatarKey).not.toBeNull();
 
-    const file = await buildExportFile(getTestDb(), media, kind.user.id, now);
+    const file = await buildExportFile(getTestDb(), media, kind.user.id, now, []);
 
     expect(file.formatVersion).toBe(1);
     expect(file.generatedAt).toBe(now.toISOString());
@@ -94,7 +94,7 @@ describe('the export file', () => {
       { now },
     );
 
-    const file = await buildExportFile(getTestDb(), await getTestBucket('media'), user.id, now);
+    const file = await buildExportFile(getTestDb(), await getTestBucket('media'), user.id, now, []);
 
     expect(file.account.age).toEqual({
       method: 'store_signal',
@@ -113,7 +113,7 @@ describe('the export file', () => {
       { now },
     );
 
-    const file = await buildExportFile(getTestDb(), await getTestBucket('media'), user.id, now);
+    const file = await buildExportFile(getTestDb(), await getTestBucket('media'), user.id, now, []);
 
     expect(file.account.avatarUrl).toBeNull();
     expect(file.account.age).toBeNull();
@@ -136,7 +136,7 @@ describe('the export file', () => {
     const kind = await insertEveryKind(getTestDb(), media, testKeys(), now);
     const user = await userRow(kind.user.id);
 
-    const file = await buildExportFile(getTestDb(), media, kind.user.id, now);
+    const file = await buildExportFile(getTestDb(), media, kind.user.id, now, []);
 
     expect(file.signInMethods).toEqual([
       { provider: 'email', email: kind.user.email, createdAt: user.createdAt.toISOString() },
@@ -167,7 +167,7 @@ describe('the export file', () => {
       granted: false,
     });
 
-    const file = await buildExportFile(getTestDb(), media, kind.user.id, now);
+    const file = await buildExportFile(getTestDb(), media, kind.user.id, now, []);
 
     expect(file.consents.map((consent) => [consent.kind, consent.granted])).toEqual([
       ['terms', true],
@@ -189,7 +189,7 @@ describe('the export file', () => {
     const media = await getTestBucket('media');
     const kind = await insertEveryKind(getTestDb(), media, testKeys(), now);
 
-    const file = await buildExportFile(getTestDb(), media, kind.user.id, now);
+    const file = await buildExportFile(getTestDb(), media, kind.user.id, now, []);
 
     expect(file.districts).toEqual([
       { id: kind.civic.districtIds[0], name: 'Fixture District One' },
@@ -202,7 +202,7 @@ describe('the export file', () => {
     const media = await getTestBucket('media');
     const kind = await insertEveryKind(getTestDb(), media, testKeys(), now);
 
-    const file = await buildExportFile(getTestDb(), media, kind.user.id, now);
+    const file = await buildExportFile(getTestDb(), media, kind.user.id, now, []);
 
     expect(file.follows).toEqual([
       { targetType: 'office', targetId: kind.civic.officeId, createdAt: now.toISOString() },
@@ -218,7 +218,7 @@ describe('the export file', () => {
       .from(offices)
       .where(eq(offices.id, kind.civic.officeId));
 
-    const file = await buildExportFile(getTestDb(), media, kind.user.id, now);
+    const file = await buildExportFile(getTestDb(), media, kind.user.id, now, []);
 
     expect(file.bookmarks).toEqual([
       { officeId: kind.civic.officeId, slug: office?.slug, createdAt: now.toISOString() },
@@ -230,7 +230,7 @@ describe('the export file', () => {
     const media = await getTestBucket('media');
     const kind = await insertEveryKind(getTestDb(), media, testKeys(), now);
 
-    const file = await buildExportFile(getTestDb(), media, kind.user.id, now);
+    const file = await buildExportFile(getTestDb(), media, kind.user.id, now, []);
 
     expect(file.fieldReportsFiled).toEqual([
       {
@@ -265,7 +265,7 @@ describe('the export file', () => {
     expect(theirBookmarks).toHaveLength(1);
     expect(theirReports).toHaveLength(1);
 
-    const file = await buildExportFile(getTestDb(), media, kind.user.id, now);
+    const file = await buildExportFile(getTestDb(), media, kind.user.id, now, []);
 
     const text = JSON.stringify(file);
     for (const value of [
@@ -313,7 +313,7 @@ describe('the export file', () => {
     // Another user's declaration is never in the file.
     const other = await insertDeclaration(db, { officeId: first.id, public: true });
 
-    const file = await buildExportFile(db, await getTestBucket('media'), user.id, now);
+    const file = await buildExportFile(db, await getTestBucket('media'), user.id, now, []);
 
     const expected = [open, ended, hidden]
       .sort((a, b) => (a.id < b.id ? -1 : 1))
@@ -366,8 +366,8 @@ describe('the export file', () => {
     const media = await getTestBucket('media');
     const defaults = resolveNotificationSettings({});
 
-    const file = await buildExportFile(db, media, sparse.id, now);
-    const plain = await buildExportFile(db, media, empty.id, now);
+    const file = await buildExportFile(db, media, sparse.id, now, []);
+    const plain = await buildExportFile(db, media, empty.id, now, []);
 
     const settings = file.account.notificationSettings;
     expect(settings.items).toHaveLength(16);

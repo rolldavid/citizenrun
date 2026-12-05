@@ -60,7 +60,10 @@ export type OfficeDetailRow = {
 };
 
 /** One current officeholder as read, before its party is put in this office's context. */
-export type OfficeholderInput = Omit<OfficeDetail['officeholders'][number], 'partyLabel'>;
+export type OfficeholderInput = Omit<
+  OfficeDetail['officeholders'][number],
+  'partyLabel' | 'fundingPointer'
+>;
 
 /**
  * A person's own PartyLabel in an office's context (L-party-label, D-944): an office whose
@@ -110,6 +113,8 @@ export type OfficeDetailInput = {
   holderParties: ReadonlyArray<string | null>;
   candidates: CandidacyView[];
   candidatesCount: number;
+  /** The one Funding pointer of every person listed (officeFundingPointer). */
+  fundingPointer: OfficeDetail['candidates'][number]['fundingPointer'];
   /** The first page of public declared runners (E-OFF-10's rule and order). */
   declaredRunners: PublicDeclarationView[];
   declaredRunnersCount: number;
@@ -331,9 +336,13 @@ export function buildOfficeDetail(
         { partisan: summary.partisan, partisanMeta: fieldMeta.partisan ?? null },
         input.now,
       ),
+      fundingPointer: input.fundingPointer,
     })),
     boardControl: boardControlOf(summary, input.holderParties),
-    candidates: input.candidates,
+    candidates: input.candidates.map((candidacy) => ({
+      ...candidacy,
+      fundingPointer: input.fundingPointer,
+    })),
     candidatesCount: input.candidatesCount,
     // No declaration exists yet, so no one is a declared runner.
     declaredRunners: input.declaredRunners,

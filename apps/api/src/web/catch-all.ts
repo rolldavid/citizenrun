@@ -1,5 +1,6 @@
 import type { Context, Env, MiddlewareHandler } from 'hono';
 import { brandVariant, createI18n, routeClassOf } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import type { Deps } from '../deps.ts';
 import { isV1Path } from '../middleware/route-meta.ts';
 import {
@@ -10,7 +11,9 @@ import {
 import { readSessionCookie } from '../middleware/session-cookie.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
 import { webAssetsFor } from './assets.ts';
-import { fillShell } from './shell.ts';
+import type { WebAssets } from './assets.ts';
+import { resolveRecordPage } from './record-pages.ts';
+import { fillShell, fillShellParts, pageDataBlock, renderPageHead } from './shell.ts';
 
 const PLAIN_TEXT = 'text/plain; charset=utf-8';
 const HTML = 'text/html; charset=utf-8';
@@ -39,6 +42,84 @@ function englishT(): ReturnType<typeof createI18n>['t'] {
   return i18n.getFixedT('en');
 }
 
+// One English translator per display name, whose default `appName` is the variant's (the record
+// pages' titles).
+const pageTranslators = new Map<string, TFunction>();
+
+function pageT(appName: string): TFunction {
+  let t = pageTranslators.get(appName);
+  if (t === undefined) {
+    // The meta builders take a plain translate function over the catalogs' keys.
+    const loose = createI18n({ lng: 'en', appName }).getFixedT('en') as unknown as TFunction;
+    t = (key, vars) => loose(key, vars);
+    pageTranslators.set(appName, t);
+  }
+  return t;
+}
+
+/** A shell response: the HTML with its length, `no-cache`, `Vary: Cookie` and the shell's policy. */
+function shellResponse(
+  c: Context<RouterEnv>,
+  assets: WebAssets,
+  html: string,
+  status: 200 | 404,
+): Response {
+  return c.body(html, status, {
+    'Content-Type': HTML,
+    'Content-Length': String(Buffer.byteLength(html, 'utf8')),
+    'Cache-Control': 'no-cache',
+    Vary: 'Cookie',
+    [assets.csp.header]: assets.csp.value,
+  });
+}
+
+/** The `unknown` class's answer: the shell with status 404, the not-found title and `noindex`. */
+function notFoundShell(c: Context<RouterEnv>, assets: WebAssets, appName: string): Response {
+  c.set('errorCode', 'not_found');
+  const html = fillShell(assets.shell, {
+    title: englishT()('common:notFound.title', { appName }),
+    noindex: true,
+  });
+  return shellResponse(c, assets, html, 404);
+}
+
+/**
+ * The `record_page` class (E-RWEB-01 to E-RWEB-04, D-949): the page with its head and data block, indexed; a 301
+ * for an upper-case slug or a merged person; otherwise the not-found shell.
+ */
+async function recordPageShell(
+  c: Context<RouterEnv>,
+  deps: Deps,
+  assets: WebAssets,
+  appName: string,
+): Promise<Response> {
+  const result = await resolveRecordPage(
+    {
+      deps,
+      now: deps.clock.now(),
+      t: pageT(appName),
+      origin: new URL(deps.env.PUBLIC_URL).origin,
+    },
+    c.req.path,
+  );
+  if (result.kind === 'redirect') {
+    return c.body(null, 301, {
+      Location: result.location,
+      'Cache-Control': 'no-store',
+      Vary: 'Cookie',
+    });
+  }
+  if (result.kind === 'not_found') {
+    return notFoundShell(c, assets, appName);
+  }
+  const html = fillShellParts(
+    assets.shell,
+    renderPageHead(result.meta, appName),
+    pageDataBlock(result.data),
+  );
+  return shellResponse(c, assets, html, 200);
+}
+
 /**
  * Whether the request carries a valid session cookie (D-461). The cookie is read only through
  * `readSessionCookie`, which picks the `__Host-` name on an https `PUBLIC_URL`; a bearer header is
@@ -60,7 +141,8 @@ async function hasViewer(c: Context<RouterEnv>, deps: Deps): Promise<boolean> {
  * session cookie answers 302 to `/?next=<path>`, an `onboarding` path 302 to `/welcome`; an
  * `unknown` path, and a `dev` path while dev routes are off, get the shell with status 404, the
  * not-found title and `noindex`; everything else gets the plain shell with the variant's display
- * name as its title. The query string never reaches `next`, and the shell sets no cookie.
+ * name as its title. A `record_page` path gets its page. The query string never reaches
+ * `next`, and the shell sets no cookie.
  */
 export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
   return async (c, next) => {
@@ -84,22 +166,12 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
       });
     }
     const appName = brandVariant(deps.env.variant).displayName;
-    const notFound = routeClass === 'unknown' || (routeClass === 'dev' && !deps.env.devRoutes);
-    if (notFound) {
-      c.set('errorCode', 'not_found');
+    if (routeClass === 'record_page') {
+      return recordPageShell(c, deps, assets, appName);
     }
-    const html = notFound
-      ? fillShell(assets.shell, {
-          title: englishT()('common:notFound.title', { appName }),
-          noindex: true,
-        })
-      : fillShell(assets.shell, { title: appName });
-    return c.body(html, notFound ? 404 : 200, {
-      'Content-Type': HTML,
-      'Content-Length': String(Buffer.byteLength(html, 'utf8')),
-      'Cache-Control': 'no-cache',
-      Vary: 'Cookie',
-      [assets.csp.header]: assets.csp.value,
-    });
+    if (routeClass === 'unknown' || (routeClass === 'dev' && !deps.env.devRoutes)) {
+      return notFoundShell(c, assets, appName);
+    }
+    return shellResponse(c, assets, fillShell(assets.shell, { title: appName }), 200);
   };
 }

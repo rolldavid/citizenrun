@@ -1,11 +1,14 @@
 export {
   AccountNoticeSubjectTypeSchema,
   AccountNoticeTargetSchema,
+  AdminAlertSubjectTypeSchema,
+  AdminAlertTargetSchema,
   DeadlineChangedTargetSchema,
   DeadlineReminderTargetSchema,
   PublicDeclarationTargetSchema,
   REMINDER_THRESHOLDS,
   accountNoticeRow,
+  adminAlertRow,
   deadlineChangedRow,
   deadlineReminderRow,
   publicDeclarationRow,
@@ -13,6 +16,8 @@ export {
 export type {
   AccountNoticeSubjectType,
   AccountNoticeTarget,
+  AdminAlertSubjectType,
+  AdminAlertTarget,
   DeadlineChangedTarget,
   DeadlineReminderTarget,
   NotificationRowInput,

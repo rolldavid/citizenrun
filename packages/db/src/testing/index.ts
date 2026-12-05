@@ -74,3 +74,15 @@ export {
   type TileWorldDistrictKey,
   type TileWorldOfficeKey,
 } from './tile-world.ts';
+export {
+  FEATURE_TABLES,
+  captureStatements,
+  statementsNamingFeatureTables,
+} from './statement-capture.ts';
+export {
+  MONEY_MARKER_CENTS,
+  MONEY_MARKER_NAME,
+  clearMoneyTables,
+  insertMoneySurfaceFixture,
+} from './money-surface-fixture.ts';
+export type { MoneySurfaceFixture } from './money-surface-fixture.ts';

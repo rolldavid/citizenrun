@@ -66,11 +66,20 @@ export const TILE_WARMING_GRACE_SECONDS = 7200; // J-cleanup.retention N15
 export const PUSH_TOKEN_UNSEEN_DAYS = 180; // J-cleanup.retention N16
 /** A notification is kept 180 days. */
 export const NOTIFICATION_KEEP_DAYS = 180; // J-cleanup.retention N17
+/** A record report is kept a year after its decision. */
+export const RECORD_REPORT_KEEP_YEARS = 1; // J-cleanup.retention N31
+/** A record hold is kept a year after its release. */
+export const RECORD_HOLD_KEEP_YEARS = 1; // J-cleanup.retention N32
+/** A record override is kept a year after its retirement. */
+export const RECORD_OVERRIDE_KEEP_YEARS = 1; // J-cleanup.retention N33
+/** Record-report export folders are kept ninety days after their date. */
+export const RECORD_REPORT_EXPORTS_KEEP_DAYS = 90; // J-cleanup.retention N34
 
 // The largest manifest N9 reads.
 const MANIFEST_MAX_BYTES = 10_000_000; // J-cleanup.retention N9
 const BUNDLES_PREFIX = 'bundles/';
 const FIELD_REPORTS_PREFIX = 'field-reports/';
+const RECORD_REPORTS_PREFIX = 'record-reports/';
 // A bundle folder's name (B-manifest "Version"); `index`, a `sample-` version and anything else
 // never match, so they are never deleted.
 const BUNDLE_VERSION =
@@ -107,7 +116,11 @@ export type RetentionRuleId =
   | 'N14'
   | 'N15'
   | 'N16'
-  | 'N17';
+  | 'N17'
+  | 'N31'
+  | 'N32'
+  | 'N33'
+  | 'N34';
 
 /** One retention rule: the tables whose rows it ages, and its run, which returns the rows it changed. */
 export type RetentionRule = {
@@ -676,27 +689,37 @@ function daysBefore(date: string, now: Date): number | null {
   return Math.round((today - at) / DAY_MS);
 }
 
+// Deletes every object of each dated export folder under `root` in `data` whose date is more than
+// `keepDays` before today in UTC; a folder whose name is no date is kept. Returns the objects deleted.
+async function deleteOldExportFolders(
+  ctx: JobContext,
+  now: Date,
+  root: string,
+  keepDays: number,
+): Promise<number> {
+  const old: string[] = [];
+  for await (const prefix of listPrefixes(ctx.storage.data, root, ctx.signal)) {
+    const days = daysBefore(prefix.slice(root.length, -1), now);
+    if (days !== null && days > keepDays) {
+      old.push(prefix);
+    }
+  }
+  let deleted = 0;
+  for (const prefix of old) {
+    deleted += await deletePrefix(ctx.storage.data, prefix, {
+      signal: ctx.signal,
+      afterBatch: () => ctx.touch(),
+    });
+  }
+  return deleted;
+}
+
 const N11: RetentionRule = {
   id: 'N11',
   scope: 'nightly',
   tables: [],
-  run: async (ctx, now) => {
-    const old: string[] = [];
-    for await (const prefix of listPrefixes(ctx.storage.data, FIELD_REPORTS_PREFIX, ctx.signal)) {
-      const days = daysBefore(prefix.slice(FIELD_REPORTS_PREFIX.length, -1), now);
-      if (days !== null && days > FIELD_REPORT_EXPORTS_KEEP_DAYS) {
-        old.push(prefix);
-      }
-    }
-    let deleted = 0;
-    for (const prefix of old) {
-      deleted += await deletePrefix(ctx.storage.data, prefix, {
-        signal: ctx.signal,
-        afterBatch: () => ctx.touch(),
-      });
-    }
-    return deleted;
-  },
+  run: (ctx, now) =>
+    deleteOldExportFolders(ctx, now, FIELD_REPORTS_PREFIX, FIELD_REPORT_EXPORTS_KEEP_DAYS),
 };
 
 const N12: RetentionRule = {
@@ -865,6 +888,75 @@ const N17: RetentionRule = {
   },
 };
 
+// J-cleanup.retention N31: an open report is never deleted by age (its decided_at is null).
+const N31: RetentionRule = {
+  id: 'N31',
+  scope: 'nightly',
+  tables: ['record_reports'],
+  run: (ctx, now) =>
+    runBatches(
+      () =>
+        // index: record_reports_decided
+        changed(
+          ctx,
+          sql`delete from record_reports where id in (
+                select id from record_reports
+                where decided_at < ${instant(now)} - make_interval(years => ${RECORD_REPORT_KEEP_YEARS}::int)
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    ),
+};
+
+// J-cleanup.retention N32: an active hold is never deleted by age (its released_at is null).
+const N32: RetentionRule = {
+  id: 'N32',
+  scope: 'nightly',
+  tables: ['record_holds'],
+  run: (ctx, now) =>
+    runBatches(
+      () =>
+        // index: record_holds_released
+        changed(
+          ctx,
+          sql`delete from record_holds where id in (
+                select id from record_holds
+                where released_at < ${instant(now)} - make_interval(years => ${RECORD_HOLD_KEEP_YEARS}::int)
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    ),
+};
+
+// J-cleanup.retention N33: an active override is never deleted by age (its retired_at is null).
+const N33: RetentionRule = {
+  id: 'N33',
+  scope: 'nightly',
+  tables: ['record_overrides'],
+  run: (ctx, now) =>
+    runBatches(
+      () =>
+        // index: record_overrides_retired
+        changed(
+          ctx,
+          sql`delete from record_overrides where id in (
+                select id from record_overrides
+                where retired_at < ${instant(now)} - make_interval(years => ${RECORD_OVERRIDE_KEEP_YEARS}::int)
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    ),
+};
+
+// J-cleanup.retention N34, with N11's helper.
+const N34: RetentionRule = {
+  id: 'N34',
+  scope: 'nightly',
+  tables: [],
+  run: (ctx, now) =>
+    deleteOldExportFolders(ctx, now, RECORD_REPORTS_PREFIX, RECORD_REPORT_EXPORTS_KEEP_DAYS),
+};
+
 /** Every retention rule, in the order a run applies them. */
 export const RETENTION_RULES: readonly RetentionRule[] = [
   H1,
@@ -890,6 +982,10 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N15,
   N16,
   N17,
+  N31,
+  N32,
+  N33,
+  N34,
 ];
 
 /**

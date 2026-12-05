@@ -108,12 +108,17 @@ async function accountOf(
   };
 }
 
-/** Reads the user's exported rows and returns them parsed with ExportFileSchema. */
+/**
+ * Reads the user's exported rows and returns them parsed with ExportFileSchema. The user's record
+ * reports are read by J-account.export, the one file of this folder that reads the feature's
+ * tables (CTL-109), and passed in.
+ */
 export async function buildExportFile(
   db: Db,
   media: Bucket,
   userId: string,
   now: Date,
+  recordReportsFiled: ExportFile['recordReportsFiled'],
 ): Promise<ExportFile> {
   const account = await accountOf(db, media, userId, now);
 
@@ -252,6 +257,7 @@ export async function buildExportFile(
       status: report.status,
       createdAt: report.createdAt.toISOString(),
     })),
+    recordReportsFiled,
   };
   // A parse failure is a defect: thrown, retried and then dead-lettered.
   return ExportFileSchema.parse(file);

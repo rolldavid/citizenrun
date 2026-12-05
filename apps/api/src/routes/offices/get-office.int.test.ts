@@ -31,6 +31,11 @@ import { asc, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
 import {
+  insertCoveredCycle,
+  insertFederalScope,
+  turnFundingOn,
+} from '../../services/funding/testing/worked-examples.ts';
+import {
   countDeclaredRunners,
   listDeclaredRunners,
 } from '../../services/offices/declared-runners.ts';
@@ -1166,5 +1171,39 @@ describe('GET /v1/offices/:idOrSlug declared runners', () => {
     const forMany = testApp.statementCount();
     expect(forOne).toBe(forNone + 2);
     expect(forMany).toBe(forOne);
+  });
+});
+
+describe('GET /v1/offices/:idOrSlug funding pointer', () => {
+  it('every listed person carries the pointer', async () => {
+    const { db } = testApp.deps;
+    const office = await insertOffice(db, { officeTypeId: 'us-house' });
+    const election = await insertElection(db, { officeId: office.id, electionDate: day(60) });
+    const holder = await insertPerson(db);
+    await insertOfficeholder(db, { personId: holder.id, officeId: office.id });
+    const candidates = [await insertPerson(db), await insertPerson(db)];
+    for (const person of candidates) {
+      await insertCandidacy(db, { personId: person.id, electionId: election.id });
+    }
+    for (const person of [holder, ...candidates]) {
+      await insertCoveredCycle(db, { id: person.id, sourceKey: person.sourceKey });
+    }
+    await insertFederalScope(db);
+    const pointers = (detail: OfficeDetail) => [
+      ...detail.officeholders.map((h) => h.fundingPointer),
+      ...detail.candidates.map((c) => c.fundingPointer),
+    ];
+    expect(pointers(await detailOf(office.slug))).toEqual([null, null, null]);
+    await turnFundingOn(testApp);
+    expect(pointers(await detailOf(office.slug))).toEqual([
+      { cycle: 2026 },
+      { cycle: 2026 },
+      { cycle: 2026 },
+    ]);
+    // An office that is not federal carries no pointer.
+    const city = await cityOffice();
+    const cityHolder = await insertPerson(db);
+    await insertOfficeholder(db, { personId: cityHolder.id, officeId: city.id });
+    expect(pointers(await detailOf(city.slug))).toEqual([null]);
   });
 });

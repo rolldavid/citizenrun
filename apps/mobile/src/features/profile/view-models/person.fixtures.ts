@@ -88,6 +88,7 @@ const CAROL_WYNN: PersonDetail = {
   followerCount: 0,
   tools: { claims: false, links: false, help: false },
   help: null,
+  funding: null,
   viewer: {
     following: false,
     isOwner: false,

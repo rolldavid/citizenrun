@@ -44,6 +44,7 @@ describe('user agent', () => {
           userAgent: userAgent('0.0.0'),
           repoRoot: dir,
           hostRules: EMPTY_RULES,
+          apiKeys: {},
           zoneForState: () => null,
           electionDatesForState: () => [],
           stateDir: dir,

@@ -144,6 +144,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,
+    fundingPointer: null,
   };
 }
 
@@ -1090,7 +1091,7 @@ export const officePartySelection: OfficeViewModel = ready(
 
 export const officeCandidates: OfficeViewModel = ready({
   ...withOffice({
-    candidates: [LUIS_FILED, DANA_COMMITTEE],
+    candidates: [LUIS_FILED, DANA_COMMITTEE].map((each) => ({ ...each, fundingPointer: null })),
     candidatesCount: 3,
     nextElectionDetail: { ...ELECTION, candidatesCount: 3 },
     upcomingElections: [{ ...ELECTION, candidatesCount: 3 }],
@@ -1148,7 +1149,7 @@ export const officeCandidatesAndDeclared: OfficeViewModel = (() => {
     ...data,
     office: {
       ...data.office,
-      candidates: [LUIS_FILED],
+      candidates: [{ ...LUIS_FILED, fundingPointer: null }],
       candidatesCount: 1,
       nextElectionDetail: { ...ELECTION, candidatesCount: 1 },
       upcomingElections: [{ ...ELECTION, candidatesCount: 1 }],

@@ -366,6 +366,7 @@ export function workerRunArgs(): string[] {
     LOG_LEVEL: 'info',
     DATABASE_URL: CI_DATABASE_URL,
     PUBLIC_URL: `http://localhost:${String(API_HOST_PORT)}`,
+    ADMIN_URL: 'http://localhost:8070',
     BACKUPS_BUCKET: BACKUP_BUCKET,
     BACKUPS_ENDPOINT: 'http://seaweedfs:8333',
     BACKUPS_REGION: 'us-east-1',

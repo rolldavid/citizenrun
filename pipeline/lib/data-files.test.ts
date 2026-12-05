@@ -468,7 +468,114 @@ describe('sourceHostRules', () => {
     expect(sourceHostRules(entries)).toEqual({
       forbiddenHosts: ['example.com'],
       resultsHosts: ['example.com'],
+      keyedApis: [],
     });
+  });
+
+  it('the crawl policy lists every keyed API host', async () => {
+    const policy = await readFile(join(repoRoot(), 'docs/crawl-policy.md'), 'utf8');
+    for (const keyed of sourceHostRules(await loadSources()).keyedApis) {
+      expect(policy).toContain(`\`https://${keyed.host}/\``);
+    }
+  });
+
+  it('lists the OpenFEC host as a keyed API with its key and hourly limit (D-981)', async () => {
+    const rules = sourceHostRules(await loadSources());
+    expect(rules.keyedApis).toEqual([
+      {
+        host: 'api.open.fec.gov',
+        keyVariable: 'FEC_API_KEY',
+        keyHeader: 'X-Api-Key',
+        limitPerHour: 1000,
+      },
+    ]);
+  });
+});
+
+describe('keyed_api (D-981)', () => {
+  const KEYED = '{ key_variable: FEC_API_KEY, key_header: X-Api-Key, limit_per_hour: 1000 }';
+
+  function expectInvalid(text: string, message: string): void {
+    expect(problemsOf(text, SourcesFileSchema)).toContainEqual(expect.stringContaining(message));
+  }
+
+  it('an api entry with keyed_api gives its hosts to the fetcher', () => {
+    const entries = parseYamlWith(
+      sourceYaml({ fetch_class: 'api', keyed_api: KEYED }),
+      'data/fixture.yaml',
+      SourcesFileSchema,
+    );
+    expect(entries[0]?.keyed_api).toEqual({
+      key_variable: 'FEC_API_KEY',
+      key_header: 'X-Api-Key',
+      limit_per_hour: 1000,
+    });
+    expect(sourceHostRules(entries).keyedApis).toEqual([
+      {
+        host: 'example.com',
+        keyVariable: 'FEC_API_KEY',
+        keyHeader: 'X-Api-Key',
+        limitPerHour: 1000,
+      },
+    ]);
+  });
+
+  it('keyed_api needs fetch_class api', () => {
+    expectInvalid(
+      sourceYaml({ fetch_class: 'dataset', keyed_api: KEYED }),
+      'a keyed_api entry is read and has fetch_class api',
+    );
+  });
+
+  it('a forbidden or link-only entry has no keyed_api', () => {
+    expectInvalid(
+      `${sourceYaml({ fetch_class: 'api', keyed_api: KEYED })}\n  forbidden: true`,
+      'a keyed_api entry is read and has fetch_class api',
+    );
+    expectInvalid(
+      `${sourceYaml({ fetch_class: 'api', keyed_api: KEYED })}\n  link_only: true`,
+      'a keyed_api entry is read and has fetch_class api',
+    );
+  });
+
+  it('a host has at most one keyed_api entry', () => {
+    const one = sourceYaml({ fetch_class: 'api', keyed_api: KEYED });
+    const two = sourceYaml({ id: 'fixture-two', fetch_class: 'api', keyed_api: KEYED });
+    expectInvalid(`${one}\n${two}`, 'a host has at most one keyed_api entry');
+  });
+
+  it('a keyed_api entry has one host, and a key serves one entry', () => {
+    expectInvalid(
+      sourceYaml({ fetch_class: 'api', keyed_api: KEYED, hosts: '[example.com, api.example.com]' }),
+      'a keyed_api entry has one host',
+    );
+    const one = sourceYaml({ fetch_class: 'api', keyed_api: KEYED });
+    const two = sourceYaml({
+      id: 'fixture-two',
+      url: 'https://api.example.org/',
+      fetch_class: 'api',
+      keyed_api: KEYED,
+    });
+    expectInvalid(`${one}\n${two}`, 'a key variable serves one keyed_api entry');
+  });
+
+  it('an unknown key variable, a Cookie or Authorization header, a zero limit and an unknown key fail', () => {
+    for (const keyed of [
+      '{ key_variable: OTHER_KEY, key_header: X-Api-Key, limit_per_hour: 1000 }',
+      '{ key_variable: FEC_API_KEY, key_header: Cookie, limit_per_hour: 1000 }',
+      '{ key_variable: FEC_API_KEY, key_header: authorization, limit_per_hour: 1000 }',
+      "{ key_variable: FEC_API_KEY, key_header: 'X Api Key', limit_per_hour: 1000 }",
+      '{ key_variable: FEC_API_KEY, key_header: X-Api-Key, limit_per_hour: 0 }',
+      '{ key_variable: FEC_API_KEY, key_header: X-Api-Key, limit_per_hour: 1000, key: abc }',
+    ]) {
+      expect(() =>
+        parseYamlWith(
+          sourceYaml({ fetch_class: 'api', keyed_api: keyed }),
+          'data/fixture.yaml',
+          SourcesFileSchema,
+        ),
+      ).toThrow(DataFileError);
+    }
   });
 });
 

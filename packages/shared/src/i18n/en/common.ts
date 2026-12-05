@@ -73,6 +73,13 @@ export const common = {
     unsubscribeDone:
       "You're unsubscribed. You can turn these emails back on in Settings in the app.",
     unsubscribeInvalid: 'This link no longer works. You can change email settings in the app.',
+    supportKindMoney:
+      'A money row, a "none" line in Funding, a committee\'s topic, group or platform status',
+    fieldItemUrl: 'Link to the item',
+    fieldSourceUrl: 'Link to the official page or filing',
+    fieldErrorItemUrl:
+      'Use the item\'s own link on this site, from "Report a problem" or the share menu.',
+    fieldErrorSourceUrl: 'Use a link that starts with https:// to the official page or filing.',
   },
   states: {
     errorTitle: "This didn't load.",

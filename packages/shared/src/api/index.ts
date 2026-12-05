@@ -3,12 +3,14 @@
  */
 export * from './auth/auth.ts';
 export * from './explore/explore.ts';
+export * from './funding/funding.ts';
 export * from './geo/geo.ts';
 export * from './map/map.ts';
 export * from './me/me.ts';
 export * from './notifications/notifications.ts';
 export * from './offices/offices.ts';
 export * from './people/people.ts';
+export * from './records/records.ts';
 export * from './reference/reference.ts';
 export * from './run/run.ts';
 export * from './safety/safety.ts';

@@ -1,6 +1,7 @@
 import { assertNever } from '@citizenrun/shared';
-import type { DeadlineChangeField, EmailMessage } from '@citizenrun/shared';
+import type { AdminAlertKind, DeadlineChangeField, EmailMessage } from '@citizenrun/shared';
 import { accountDeletedParts } from './account-deleted.ts';
+import { adminAlertParts } from './admin-alert.ts';
 import { deadlineChangedParts } from './deadline-changed.ts';
 import { deadlineReminderParts } from './deadline-reminder.ts';
 import { renderLayout, renderLayoutText } from './layout.ts';
@@ -50,6 +51,8 @@ export type EmailTemplateData = {
     named: { office: string; slug: string } | null;
     fields: readonly DeadlineChangeField[];
   };
+  // `link` is ADMIN_URL followed by the item's admin path.
+  admin_alert: { locale: string; contacts: EmailContacts; kind: AdminAlertKind; link: string };
 };
 
 export type EmailTemplate = keyof EmailTemplateData;
@@ -87,6 +90,8 @@ function partsOf<T extends EmailTemplate>(
       return deadlineReminderParts(data as EmailTemplateData['deadline_reminder'], t); // T is this member here
     case 'deadline_changed':
       return deadlineChangedParts(data as EmailTemplateData['deadline_changed'], t); // T is this member here
+    case 'admin_alert':
+      return adminAlertParts(data as EmailTemplateData['admin_alert'], t); // T is this member here
     default:
       return assertNever(name);
   }

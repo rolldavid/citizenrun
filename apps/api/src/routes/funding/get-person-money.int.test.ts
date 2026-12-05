@@ -1,0 +1,618 @@
+import { insertPerson, insertRecordHold, insertRecordOverride } from '@citizenrun/db/testing';
+import { PersonMoneySchema } from '@citizenrun/shared';
+import type { MoneyGroup, MoneyPeriod, PersonMoney } from '@citizenrun/shared';
+import { fundingNoneKey } from '@citizenrun/shared/record';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  earlyInMinute,
+  expectEnvelope,
+  fillFundingWindow,
+  invalidFields,
+  keysOf,
+  okBody,
+  UNKNOWN_ID,
+  viewerAuth,
+} from '../../services/funding/testing/routes.ts';
+import type { insertCoveredCycle } from '../../services/funding/testing/worked-examples.ts';
+import {
+  insertDirect,
+  insertEarmarked,
+  insertFiling,
+  insertFundedPerson,
+  insertGiver,
+  insertWorkedExamples,
+  turnFundingOn,
+} from '../../services/funding/testing/worked-examples.ts';
+import type { WorkedExamples } from '../../services/funding/testing/worked-examples.ts';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// E-FND-01: TEST-api-FND for GET /v1/people/:id/money, on the worked examples' fixture rows.
+
+let testApp: TestApp;
+let w: WorkedExamples;
+
+beforeEach(async () => {
+  testApp = await createTestApp();
+  earlyInMinute(testApp);
+  w = await insertWorkedExamples(testApp.deps.db);
+});
+
+function get(id: string, query = '', options: TestRequestOptions = {}): Promise<TestResponse> {
+  return testApp.request.get(`/v1/people/${id}/money${query}`, options);
+}
+
+async function moneyOf(id: string, query = ''): Promise<PersonMoney> {
+  return PersonMoneySchema.parse(await okBody(await get(id, query)));
+}
+
+function periodOf(money: PersonMoney, cycle = 2026): MoneyPeriod {
+  const period = money.periods.find((p) => p.cycle === cycle);
+  if (period === undefined) {
+    throw new Error(`no period ${String(cycle)}`);
+  }
+  return period;
+}
+
+function groupOf(period: MoneyPeriod, name: MoneyGroup['group']): MoneyGroup | undefined {
+  return period.groups.find((g) => g.group === name);
+}
+
+let giverSeq = 100;
+
+/** A fresh rule-M committee `C99000<nnn>` with a filing of its own. */
+async function newGiver(fileNumber: number) {
+  giverSeq += 1;
+  const fecId = `C99000${String(giverSeq).padStart(3, '0')}`;
+  const giver = await insertGiver(testApp.deps.db, {
+    fecId,
+    name: `FIXTURE GIVER ${String(giverSeq)}`,
+    type: 'Q',
+  });
+  await insertFiling(testApp.deps.db, fileNumber, fecId);
+  return giver;
+}
+
+let personSeq = 0;
+
+/** A covered person with one campaign committee of its own. */
+async function fundedPerson(cycle: Parameters<typeof insertCoveredCycle>[2] = {}) {
+  personSeq += 1;
+  const n = String(personSeq).padStart(2, '0');
+  return insertFundedPerson(testApp.deps.db, {
+    name: `Fixture Funded${n}`,
+    slug: `fixture-funded-${n}`,
+    campaign: {
+      fecId: `C990003${n}`,
+      name: `FIXTURE CAMPAIGN ${n}`,
+      candidateId: `H9ZZ003${n}`,
+      group: 'house',
+    },
+    cycle,
+  });
+}
+
+describe('GET /v1/people/:id/money', () => {
+  it('ok', async () => {
+    await turnFundingOn(testApp);
+    const money = await moneyOf(w.people.gottheimer.person.id);
+    expect(money).toMatchObject({
+      personId: w.people.gottheimer.person.id,
+      name: 'Josh Gottheimer',
+      scope: 'federal',
+      scopes: ['federal'],
+      coverage: 'covered',
+      coverageLine: null,
+      defaultCycle: 2026,
+      stateSummary: null,
+      asFiled: false,
+      stateSiteUrl: null,
+      footer: { template: 'money.limits', values: {} },
+      itemUrl: '/c/josh-gottheimer/funding',
+    });
+    expect(money.periods.map((p) => p.cycle)).toEqual([2026]);
+    expect(periodOf(money).raised).toEqual({
+      template: 'money.raised',
+      values: { name: 'Josh Gottheimer', totalCents: 500_000_000, cycle: 2026 },
+    });
+  });
+
+  it('rejects invalid input', async () => {
+    await turnFundingOn(testApp);
+    expect(await invalidFields(await get('not-a-uuid'))).toEqual(['id']);
+    const id = w.people.gottheimer.person.id;
+    expect(await invalidFields(await get(id, '?cycle=2025'))).toEqual(['cycle']);
+    expect(await invalidFields(await get(id, '?cycle=abc'))).toEqual(['cycle']);
+    expect(await invalidFields(await get(id, '?cycle=1998'))).toEqual(['cycle']);
+    expect(await invalidFields(await get(id, '?scope=federalx'))).toEqual(['scope']);
+  });
+
+  it('envelope on every error', async () => {
+    await turnFundingOn(testApp);
+    await expectEnvelope(await get('not-a-uuid'), 'invalid_request');
+    await expectEnvelope(await get(UNKNOWN_ID), 'not_found');
+    await expectEnvelope(await get(w.people.gottheimer.person.id, '?cycle=2030'), 'not_found');
+  });
+
+  it('allows logged-out reads', async () => {
+    await turnFundingOn(testApp);
+    const id = w.people.gottheimer.person.id;
+    const loggedOut = await get(id);
+    expect(loggedOut.status).toBe(200);
+    const { auth } = await viewerAuth(testApp);
+    const signedIn = await get(id, '', { auth });
+    expect(await signedIn.text()).toBe(await loggedOut.text());
+  });
+
+  it('hides what the viewer may not see', async () => {
+    await turnFundingOn(testApp);
+    const unknown = await (await get(UNKNOWN_ID)).text();
+    const director = await insertPerson(testApp.deps.db, { rosterOnly: true });
+    const roster = await get(director.id);
+    expect(roster.status).toBe(404);
+    expect(await roster.text()).toBe(unknown);
+  });
+
+  it('rate-limited', async () => {
+    await turnFundingOn(testApp);
+    const { userId, auth } = await viewerAuth(testApp);
+    const left = await fillFundingWindow(testApp, userId);
+    const response = await get(w.people.gottheimer.person.id, '', { auth });
+    await expectEnvelope(response, 'rate_limited');
+    expect(response.headers.get('retry-after')).toBe(String(left));
+  });
+
+  it('switch off is 404', async () => {
+    const off = await get(w.people.gottheimer.person.id);
+    expect(off.status).toBe(404);
+    const offText = await off.text();
+    await turnFundingOn(testApp);
+    expect(offText).toBe(await (await get(UNKNOWN_ID)).text());
+    expect((await get(w.people.gottheimer.person.id)).status).toBe(200);
+  });
+
+  it('no-store', async () => {
+    await expectEnvelope(await get(w.people.gottheimer.person.id), 'not_found');
+    await turnFundingOn(testApp);
+    expect((await get(w.people.gottheimer.person.id)).headers.get('cache-control')).toBe(
+      'no-store',
+    );
+    await expectEnvelope(await get(UNKNOWN_ID), 'not_found');
+  });
+
+  it('no forbidden key', async () => {
+    await turnFundingOn(testApp);
+    for (const person of Object.values(w.people)) {
+      await okBody(await get(person.person.id));
+    }
+  });
+
+  it("Gottheimer's period lists the committee's own row with the multicandidate limit, the earmarked row with 602 contributions and the House median, and NORPAC's earmarked row with no count and its amount", async () => {
+    await turnFundingOn(testApp);
+    const period = periodOf(await moneyOf(w.people.gottheimer.person.id));
+    expect(period.groups.map((g) => g.group)).toEqual(['campaign', 'earmarked', 'others']);
+    const [direct] = groupOf(period, 'campaign')?.rows ?? [];
+    expect(direct).toMatchObject({
+      key: w.rows.gottheimerDirect.sourceKey,
+      channel: 'direct',
+      recipientKind: 'campaign',
+      recipientCommittee: { fecId: 'C99000011', name: 'Josh for Jersey' },
+      committee: { fecId: 'C99000001', name: 'AIPAC PAC', hasPage: true },
+      amountCents: 1_000_000,
+      line: {
+        template: 'money.direct',
+        values: {
+          committee: 'AIPAC PAC',
+          amountCents: 1_000_000,
+          recipientCommittee: 'Josh for Jersey',
+          cycle: 2026,
+        },
+      },
+      sideLine: {
+        template: 'money.limit_multicandidate',
+        values: { committee: 'AIPAC PAC', limitCents: 500_000 },
+      },
+      underReview: false,
+      matchedByName: false,
+      reportTarget: { targetType: 'money_row', targetKey: w.rows.gottheimerDirect.sourceKey },
+    });
+    expect(direct?.links.map((l) => l.host)).toEqual(['docquery.fec.gov', 'www.fec.gov']);
+    expect(direct?.itemUrl).toBe(
+      `/c/josh-gottheimer/funding?row=${encodeURIComponent(w.rows.gottheimerDirect.sourceKey)}`,
+    );
+    const earmarked = groupOf(period, 'earmarked')?.rows ?? [];
+    expect(earmarked.map((r) => r.committee.name)).toEqual(['AIPAC PAC', 'NORPAC']);
+    expect(earmarked[0]).toMatchObject({
+      amountCents: 80_711_400,
+      count: 602,
+      line: { template: 'money.earmarked', values: { count: 602, amountCents: 80_711_400 } },
+      sideLine: {
+        template: 'money.earmark_median_house',
+        values: { medianCents: 3_357_700, floorCents: 100_000, cycle: 2026 },
+      },
+    });
+    expect(earmarked[1]).toMatchObject({
+      amountCents: 2_824_000,
+      count: null,
+      line: { template: 'money.earmarked_no_count', values: { amountCents: 2_824_000 } },
+      sideLine: null,
+    });
+  });
+
+  it("Collins's earmarked row carries 2,123 contributions and the 2026 Senate median, and no rank anywhere", async () => {
+    await turnFundingOn(testApp);
+    const money = await moneyOf(w.people.collins.person.id);
+    const [row] = groupOf(periodOf(money), 'earmarked')?.rows ?? [];
+    expect(row).toMatchObject({
+      count: 2_123,
+      amountCents: 338_257_500,
+      sideLine: {
+        template: 'money.earmark_median_senate_year',
+        values: { year: 2026, medianCents: 23_844_800 },
+      },
+    });
+    expect(money.seat).toEqual({
+      senateClass: 2,
+      upInCycle: true,
+      nextElectionYear: 2026,
+      line: { template: 'money.seat_window', values: { nextElectionYear: 2026 } },
+    });
+    const keys = keysOf(money);
+    expect(keys.has('rank')).toBe(false);
+    expect(keys.has('position')).toBe(false);
+  });
+
+  it("Rosen's periods are 2026 and 2024, newest first", async () => {
+    await turnFundingOn(testApp);
+    const money = await moneyOf(w.people.rosen.person.id);
+    expect(money.periods.map((p) => p.cycle)).toEqual([2026, 2024]);
+    expect(money.defaultCycle).toBe(2026);
+    expect(money.seat?.nextElectionYear).toBe(2030);
+    const [row] = groupOf(periodOf(money, 2024), 'earmarked')?.rows ?? [];
+    expect(row).toMatchObject({ cycle: 2024, count: 1_449, amountCents: 181_256_500 });
+    const only = await moneyOf(w.people.rosen.person.id, '?cycle=2024');
+    expect(only.periods.map((p) => p.cycle)).toEqual([2024]);
+    expect(only.defaultCycle).toBe(2026);
+  });
+
+  it("Massie's and Gallrein's spending rows use the same template", async () => {
+    await turnFundingOn(testApp);
+    const [massie] =
+      groupOf(periodOf(await moneyOf(w.people.massie.person.id)), 'others')?.rows ?? [];
+    const [gallrein] =
+      groupOf(periodOf(await moneyOf(w.people.gallrein.person.id)), 'others')?.rows ?? [];
+    expect(massie?.line.template).toBe('money.ie_oppose');
+    expect(gallrein?.line.template).toBe('money.ie_support');
+    expect(Object.keys(massie?.line.values ?? {})).toEqual(
+      Object.keys(gallrein?.line.values ?? {}),
+    );
+    expect(massie?.line.values).toMatchObject({
+      amountCents: 357_696_600,
+      name: 'Thomas Massie',
+      election: 'primary',
+      year: 2026,
+    });
+    expect(gallrein?.line.values).toMatchObject({ amountCents: 57_931_600, name: 'Ed Gallrein' });
+    expect(massie?.sideLine).toEqual(gallrein?.sideLine);
+    expect(massie?.sideLine?.template).toBe('money.ie_context_partial');
+    expect(massie?.notes).toEqual([
+      { template: 'money.ie_partial', values: { committee: 'United Democracy Project' } },
+    ]);
+    expect(massie?.recipientCommittee).toEqual({
+      fecId: 'C99000017',
+      name: 'FIXTURE MASSIE CAMPAIGN',
+    });
+    expect(massie?.election).toBe('primary');
+  });
+
+  it("Sanders's row reads as under $1,000", async () => {
+    await turnFundingOn(testApp);
+    const group = groupOf(periodOf(await moneyOf(w.people.sanders.person.id)), 'earmarked');
+    expect(group).toMatchObject({
+      rows: [],
+      rowCount: 1,
+      showAll: { channels: ['earmarked_through'], recipientKind: 'campaign' },
+    });
+    const response = await testApp.request.get(
+      `/v1/people/${w.people.sanders.person.id}/money/rows?cycle=2026&channel=earmarked_through&recipientKind=campaign`,
+    );
+    const page = (await okBody(response)) as { items: Array<Record<string, unknown>> };
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0]).toMatchObject({
+      amountCents: null,
+      underFloor: true,
+      smallGroup: false,
+      line: { template: 'money.under_earmarked', values: { floorCents: 100_000 } },
+    });
+  });
+
+  it('the voided member shows no row for 2026', async () => {
+    await turnFundingOn(testApp);
+    const period = periodOf(await moneyOf(w.people.voided.person.id));
+    expect(period.groups).toEqual([
+      expect.objectContaining({ group: 'others', rows: [], rowCount: 0, showAll: null }),
+    ]);
+  });
+
+  it('a small group has no amount, count or filing link and one committee link', async () => {
+    await turnFundingOn(testApp);
+    const person = await fundedPerson();
+    await insertEarmarked(
+      testApp.deps.db,
+      w.committees.jstreet,
+      person.link.fecCommitteeId ?? '',
+      null,
+      null,
+      {
+        small: true,
+      },
+    );
+    const [row] = groupOf(periodOf(await moneyOf(person.person.id)), 'earmarked')?.rows ?? [];
+    expect(row).toMatchObject({
+      smallGroup: true,
+      amountCents: null,
+      count: null,
+      line: { template: 'money.earmarked_small' },
+      sideLine: null,
+    });
+    expect(row?.links).toEqual([
+      {
+        url: 'https://www.fec.gov/data/committee/C99000004/?cycle=2026',
+        host: 'www.fec.gov',
+        label: { template: 'money.link_committee', values: { committee: 'JStreetPAC' } },
+      },
+    ]);
+  });
+
+  it('race pending, window gap, no committee link and no registration give their line and no rows', async () => {
+    await turnFundingOn(testApp);
+    const expected = {
+      race_pending: 'money.race_pending',
+      window_gap: 'money.window_gap',
+      no_committee_link: 'money.no_link',
+      no_registration: 'money.no_registration',
+    } as const;
+    for (const [coverage, template] of Object.entries(expected)) {
+      const person = await fundedPerson({ coverage });
+      await insertDirect(
+        testApp.deps.db,
+        w.committees.aipac,
+        person.link.fecCommitteeId ?? '',
+        2_000_000,
+      );
+      const money = await moneyOf(person.person.id);
+      expect(money.coverage).toBe(coverage);
+      expect(money.coverageLine?.template).toBe(template);
+      expect(periodOf(money)).toMatchObject({
+        coverage,
+        coverageLine: { template },
+        groups: [],
+        raised: null,
+        ieNone: null,
+        typeBreakdownRows: [],
+        noneItemUrls: { ie: null, committeeMoney: null },
+        noneReportTargets: { ie: null, committeeMoney: null },
+      });
+    }
+  });
+
+  it('committee money at zero prints no committee money', async () => {
+    await turnFundingOn(testApp);
+    const person = await fundedPerson({ committeeMoneyCents: 0, typeBreakdown: [] });
+    const period = periodOf(await moneyOf(person.person.id));
+    expect(period.noCommitteeMoney).toEqual({
+      template: 'money.no_committee_money',
+      values: { cycle: 2026 },
+    });
+    expect(period.typeBreakdown).toBeNull();
+    const key = fundingNoneKey(person.person.sourceKey, 'federal', 2026, 'no_committee_money');
+    expect(period.noneReportTargets.committeeMoney).toEqual({
+      targetType: 'funding_none',
+      targetKey: key,
+    });
+    expect(period.noneItemUrls.committeeMoney).toBe(
+      `/c/${person.person.slug}/funding?none=no_committee_money&cycle=2026`,
+    );
+  });
+
+  it('under 5% prints no breakdown and at 5% the lead line and one row per stored kind', async () => {
+    await turnFundingOn(testApp);
+    const kinds = [
+      { fec_kind: 'pac_labor', cents: 12_000_000 },
+      { fec_kind: 'party', cents: 8_000_000 },
+    ];
+    const under = await fundedPerson({ committeeMoneyCents: 19_999_999, typeBreakdown: kinds });
+    const at = await fundedPerson({ committeeMoneyCents: 20_000_000, typeBreakdown: kinds });
+    const below = periodOf(await moneyOf(under.person.id));
+    expect(below.typeBreakdown).toBeNull();
+    expect(below.typeBreakdownRows).toEqual([]);
+    const from = periodOf(await moneyOf(at.person.id));
+    expect(from.typeBreakdown).toEqual({
+      template: 'money.type_breakdown',
+      values: { committeeCents: 20_000_000, cycle: 2026 },
+    });
+    expect(from.typeBreakdownRows).toEqual([
+      {
+        template: 'money.type_breakdown_row',
+        values: { kind: 'pac_labor', amountCents: 12_000_000 },
+      },
+      { template: 'money.type_breakdown_row', values: { kind: 'party', amountCents: 8_000_000 } },
+    ]);
+  });
+
+  it('a reported none line reads under review', async () => {
+    await turnFundingOn(testApp);
+    const person = w.people.gottheimer.person;
+    const before = periodOf(await moneyOf(person.id));
+    expect(before.ieNone).toEqual({
+      template: 'money.ie_none',
+      values: { name: 'Josh Gottheimer', through: '2026-10-14' },
+    });
+    const key = fundingNoneKey(person.sourceKey, 'federal', 2026, 'ie_none');
+    expect(before.noneReportTargets.ie).toEqual({ targetType: 'funding_none', targetKey: key });
+    expect(before.noneItemUrls.ie).toBe('/c/josh-gottheimer/funding?none=ie_none&cycle=2026');
+    await insertRecordHold(testApp.deps.db, {
+      targetType: 'funding_none',
+      targetKey: key,
+      targetId: null,
+      personId: person.id,
+    });
+    const after = periodOf(await moneyOf(person.id));
+    expect(after.ieNone).toEqual({ template: 'money.under_review', values: {} });
+    expect(after.noneItemUrls.ie).toBeNull();
+    expect(after.noneReportTargets.ie).toBeNull();
+  });
+
+  it('a covered period with spending not loaded is unchecked', async () => {
+    await turnFundingOn(testApp);
+    await testApp.deps.db.execute(
+      sql`update money_scopes set periods = jsonb_set(periods, '{1,spending_through}', 'null'::jsonb)`,
+    );
+    const period = periodOf(await moneyOf(w.people.gottheimer.person.id));
+    expect(period.ieNone).toEqual({ template: 'money.ie_unchecked', values: {} });
+    expect(period.noneItemUrls.ie).toBeNull();
+  });
+
+  it('a held row reads under review in place', async () => {
+    await turnFundingOn(testApp);
+    const row = w.rows.gottheimerEarmarked;
+    await insertRecordHold(testApp.deps.db, { targetKey: row.sourceKey, targetId: row.id });
+    const earmarked =
+      groupOf(periodOf(await moneyOf(w.people.gottheimer.person.id)), 'earmarked')?.rows ?? [];
+    expect(earmarked.map((r) => r.key)).toEqual([row.sourceKey, w.rows.gottheimerNorpac.sourceKey]);
+    expect(earmarked[0]).toMatchObject({
+      underReview: true,
+      amountCents: null,
+      count: null,
+      line: { template: 'money.under_review', values: {} },
+      sideLine: null,
+      notes: [],
+      links: [],
+      filerAsOf: null,
+    });
+    expect(earmarked[1]?.underReview).toBe(false);
+  });
+
+  it('a held finance link turns every row it carries under review', async () => {
+    await turnFundingOn(testApp);
+    const { link, person } = w.people.gottheimer;
+    await insertRecordHold(testApp.deps.db, {
+      targetType: 'finance_link',
+      targetKey: link.sourceKey,
+      targetId: link.id,
+      personId: person.id,
+    });
+    const period = periodOf(await moneyOf(person.id));
+    const rows = period.groups.flatMap((g) => g.rows);
+    expect(rows).toHaveLength(3);
+    expect(rows.every((r) => r.underReview && r.line.template === 'money.under_review')).toBe(true);
+  });
+
+  it('a withdrawn row is gone', async () => {
+    await turnFundingOn(testApp);
+    const row = w.rows.gottheimerNorpac;
+    await insertRecordOverride(testApp.deps.db, { targetKey: row.sourceKey, targetId: row.id });
+    const group = groupOf(periodOf(await moneyOf(w.people.gottheimer.person.id)), 'earmarked');
+    expect(group?.rows.map((r) => r.key)).toEqual([w.rows.gottheimerEarmarked.sourceKey]);
+    expect(group?.rowCount).toBe(1);
+  });
+
+  it('a person with no money rows is not covered', async () => {
+    await turnFundingOn(testApp);
+    const person = await insertPerson(testApp.deps.db);
+    const money = await moneyOf(person.id);
+    expect(money).toEqual({
+      personId: person.id,
+      name: person.name,
+      scope: 'federal',
+      scopes: ['federal'],
+      coverage: 'not_covered',
+      coverageLine: { template: 'money.not_covered', values: {} },
+      seat: null,
+      defaultCycle: null,
+      periods: [],
+      notShown: null,
+      stateSummary: null,
+      asFiled: false,
+      stateSiteUrl: null,
+      footer: { template: 'money.limits', values: {} },
+      itemUrl: `/c/${person.slug}/funding`,
+    });
+  });
+
+  it('a cycle outside the window is 404', async () => {
+    await turnFundingOn(testApp);
+    await expectEnvelope(await get(w.people.gottheimer.person.id, '?cycle=2024'), 'not_found');
+    expect((await get(w.people.rosen.person.id, '?cycle=2024')).status).toBe(200);
+  });
+
+  it('a state scope is 404', async () => {
+    await turnFundingOn(testApp);
+    await expectEnvelope(await get(w.people.gottheimer.person.id, '?scope=NJ'), 'not_found');
+    expect((await get(w.people.gottheimer.person.id, '?scope=federal')).status).toBe(200);
+  });
+
+  it('one candidate pending makes the race pending for both', async () => {
+    await turnFundingOn(testApp);
+    expect((await moneyOf(w.people.massie.person.id)).coverage).toBe('covered');
+    await testApp.deps.db.execute(
+      sql`update money_person_cycles set coverage = 'race_pending'
+          where id = ${w.people.gallrein.cycle.id}::uuid`,
+    );
+    const massie = await moneyOf(w.people.massie.person.id);
+    expect(massie.coverage).toBe('race_pending');
+    expect(massie.coverageLine).toEqual({ template: 'money.race_pending', values: {} });
+    expect(periodOf(massie).groups).toEqual([]);
+  });
+
+  it('a merged person answers the survivor', async () => {
+    await turnFundingOn(testApp);
+    const merged = await insertPerson(testApp.deps.db, {
+      mergedInto: w.people.gottheimer.person.id,
+    });
+    expect((await moneyOf(merged.id)).personId).toBe(w.people.gottheimer.person.id);
+  });
+
+  it('an unreconciled committee is counted on every page', async () => {
+    await turnFundingOn(testApp);
+    await testApp.deps.db.execute(
+      sql`update money_filers set line23_status = 'unreconciled'
+          where entity_id = ${w.committees.norpac.id}::uuid`,
+    );
+    for (const person of [w.people.gottheimer, w.people.wahab]) {
+      expect((await moneyOf(person.person.id)).notShown).toEqual({
+        template: 'money.not_shown',
+        values: { count: 1 },
+      });
+    }
+  });
+
+  it('twenty rows load in the same number of statements as one', async () => {
+    await turnFundingOn(testApp);
+    const one = await fundedPerson();
+    const twenty = await fundedPerson();
+    for (let index = 0; index < 20; index += 1) {
+      const giver = await newGiver(9_910_000 + index);
+      const recipient = (index === 0 ? one : twenty).link.fecCommitteeId ?? '';
+      await insertDirect(testApp.deps.db, giver, recipient, 2_000_000 + index, {
+        files: [9_910_000 + index],
+      });
+      if (index === 0) {
+        await insertDirect(testApp.deps.db, giver, twenty.link.fecCommitteeId ?? '', 2_000_000, {
+          files: [9_910_000],
+        });
+      }
+    }
+    // The first request reads the record context, which the next ones take from its cache.
+    await moneyOf(one.person.id);
+    testApp.resetStatementCount();
+    const forOne = periodOf(await moneyOf(one.person.id));
+    const oneCount = testApp.statementCount();
+    const forTwenty = periodOf(await moneyOf(twenty.person.id));
+    expect(groupOf(forOne, 'campaign')?.rowCount).toBe(1);
+    expect(groupOf(forTwenty, 'campaign')?.rowCount).toBe(20);
+    expect(testApp.statementCount()).toBe(oneCount);
+  });
+});

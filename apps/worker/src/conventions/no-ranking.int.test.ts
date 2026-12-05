@@ -1,0 +1,185 @@
+import { gunzipSync } from 'node:zlib';
+import {
+  captureStatements,
+  clearMoneyTables,
+  getTestDb,
+  getTestObject,
+  insertDeclaration,
+  insertFollow,
+  insertMoneySurfaceFixture,
+  insertTileWorld,
+  insertUser,
+  listTestKeys,
+  resetStorage,
+  statementsNamingFeatureTables,
+} from '@citizenrun/db/testing';
+import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
+import type { JobName, JobPayload } from '@citizenrun/shared';
+import { FakeClock } from '@citizenrun/shared/testing';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { notifyEvent } from '../jobs/notify/event.ts';
+import { scoreIssues } from '../jobs/score/issues.ts';
+import { scoreOffices } from '../jobs/score/offices.ts';
+import { tilesPrewarmJob } from '../jobs/tiles/prewarm.ts';
+import type { JobDefinition } from '../jobs/types.ts';
+import { runJob } from '../testing/job.ts';
+
+// TEST-money-no-ranking, the worker paths (CTL-109, INV-73, INV-85, as
+// D-948 reads them), which the API may not import. No job here reads a money table yet: each reads
+// no table of the feature and writes the same with those tables emptied. A change that adds a reader
+// to one of them replaces its case with one proving the reader applies the switch, the holds and
+// the race rule. J-sitemap.build, J-suggestions.build and J-ml.export are built later; their cases
+// join this file with them.
+
+const NOW = '2027-03-02T15:00:00.000Z';
+const RUN_TIMEOUT_MS = 180_000;
+
+let fixture: MoneySurfaceFixture;
+
+beforeEach(async () => {
+  await resetStorage();
+  fixture = await insertMoneySurfaceFixture(getTestDb());
+});
+
+async function runCaptured<N extends JobName>(
+  job: JobDefinition<N>,
+  payload: JobPayload<N>,
+): Promise<string[]> {
+  const { result, statements } = await captureStatements(() =>
+    runJob(job, payload, { clock: new FakeClock(NOW) }),
+  );
+  expect(result.outcome, String(result.error)).toBe('completed');
+  return statements;
+}
+
+/** The score columns J-score.offices writes, for every office, in id order. */
+async function officeScores(): Promise<unknown[]> {
+  return getTestDb().execute(
+    sql`select id, scale, pivot, term_factor, ease, ease_inputs, ease_confidence, entrenched,
+               decided_in, votes_to_win, votes_low, votes_high, votes_estimated, rank_base,
+               next_election_id, next_filing_deadline
+        from offices order by id`,
+    'objects',
+  );
+}
+
+async function officeIssues(): Promise<unknown[]> {
+  return getTestDb().execute(
+    sql`select office_id, issue_id, relevance from office_issues order by office_id, issue_id`,
+    'objects',
+  );
+}
+
+/** The notification rows' user, type, target and dedupe key, sorted. */
+async function notificationRows(): Promise<string[]> {
+  const rows = await getTestDb().execute<{ row: string }>(
+    sql`select json_build_array(user_id, type, target, dedupe_key)::text as row from notifications`,
+    'objects',
+  );
+  return rows.map((each) => each.row).sort();
+}
+
+/** Every tile object under `tiles/`, its version folder dropped, with its unzipped bytes. */
+async function tileObjects(): Promise<Map<string, string>> {
+  const objects = new Map<string, string>();
+  for (const key of await listTestKeys('media', 'tiles/')) {
+    const bytes = Buffer.from((await getTestObject('media', key)) ?? new Uint8Array());
+    const plain = bytes.length === 0 ? bytes : gunzipSync(bytes);
+    objects.set(key.split('/').slice(2).join('/'), plain.toString('base64'));
+  }
+  return objects;
+}
+
+/** Empties the feature's tables and the stored objects, so a second run starts from the same state. */
+async function emptyFeature(): Promise<void> {
+  await clearMoneyTables(getTestDb());
+  await resetStorage();
+}
+
+describe('J-score.offices and J-score.issues', () => {
+  it('reads no table of the feature', async () => {
+    const statements = [
+      ...(await runCaptured(scoreOffices, { scope: 'all', reason: 'nightly' })),
+      ...(await runCaptured(scoreIssues, { scope: 'all' })),
+    ];
+    expect(statements.length).toBeGreaterThan(0);
+    expect(statementsNamingFeatureTables(statements)).toEqual([]);
+  });
+
+  it("the same output with the feature's tables emptied", async () => {
+    await runCaptured(scoreOffices, { scope: 'all', reason: 'nightly' });
+    await runCaptured(scoreIssues, { scope: 'all' });
+    const filled = { scores: await officeScores(), issues: await officeIssues() };
+    expect(JSON.stringify(filled.scores)).toContain(fixture.officeId);
+    await emptyFeature();
+    await getTestDb().execute(sql`delete from office_issues`);
+    await runCaptured(scoreOffices, { scope: 'all', reason: 'nightly' });
+    await runCaptured(scoreIssues, { scope: 'all' });
+    expect({ scores: await officeScores(), issues: await officeIssues() }).toEqual(filled);
+  });
+});
+
+describe('J-tiles.prewarm', () => {
+  it(
+    'reads no table of the feature, and writes the same tiles with them emptied',
+    { timeout: RUN_TIMEOUT_MS },
+    async () => {
+      await insertTileWorld(getTestDb());
+      const statements = await runCaptured(tilesPrewarmJob, { reason: 'score' });
+      expect(statements.length).toBeGreaterThan(0);
+      expect(statementsNamingFeatureTables(statements)).toEqual([]);
+      const filled = await tileObjects();
+      expect(filled.size).toBeGreaterThan(0);
+      await emptyFeature();
+      await getTestDb().execute(sql`delete from tile_versions`);
+      await runCaptured(tilesPrewarmJob, { reason: 'score' });
+      expect(await tileObjects()).toEqual(filled);
+    },
+  );
+});
+
+describe('J-notify.event', () => {
+  // A public declaration on the fixture office, followed by a user, and a deadline change of it.
+  async function scene(): Promise<{ declarationId: string }> {
+    const db = getTestDb();
+    const declarer = await insertUser(db);
+    const follower = await insertUser(db);
+    await insertFollow(db, {
+      followerId: follower.id,
+      targetType: 'office',
+      targetId: fixture.officeId,
+    });
+    const declaration = await insertDeclaration(db, {
+      userId: declarer.id,
+      officeId: fixture.officeId,
+      public: true,
+      announcedAt: null,
+    });
+    return { declarationId: declaration.id };
+  }
+
+  it('reads no table of the feature', async () => {
+    const { declarationId } = await scene();
+    const statements = await runCaptured(notifyEvent, {
+      event: 'public_declaration',
+      declarationId,
+    });
+    expect(statements.length).toBeGreaterThan(0);
+    expect(statementsNamingFeatureTables(statements)).toEqual([]);
+  });
+
+  it("the same output with the feature's tables emptied", async () => {
+    const { declarationId } = await scene();
+    await runCaptured(notifyEvent, { event: 'public_declaration', declarationId });
+    const filled = await notificationRows();
+    expect(filled.length).toBeGreaterThan(0);
+    await getTestDb().execute(sql`delete from notifications`);
+    await getTestDb().execute(
+      sql`update declarations set announced_at = null where id = ${declarationId}::uuid`,
+    );
+    await emptyFeature();
+    await runCaptured(notifyEvent, { event: 'public_declaration', declarationId });
+    expect(await notificationRows()).toEqual(filled);
+  });
+});

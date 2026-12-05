@@ -11,6 +11,8 @@ import {
   assertPathAllowed,
   HostRegistrySchema,
   isForbiddenHost,
+  keyedApiFor,
+  keyedApiGapMs,
   queueForLocalFetch,
   readQueue,
   removeFromQueue,
@@ -82,18 +84,24 @@ describe('blocked hosts are marked, not evaded', () => {
   });
 
   it('forbidden matches subdomains', () => {
-    const rules = { forbiddenHosts: ['ballotpedia.org'], resultsHosts: [] };
+    const rules = { forbiddenHosts: ['ballotpedia.org'], resultsHosts: [], keyedApis: [] };
     expect(isForbiddenHost('ballotpedia.org', rules)).toBe(true);
     expect(isForbiddenHost('www.ballotpedia.org', rules)).toBe(true);
     expect(isForbiddenHost('WWW.Ballotpedia.org', rules)).toBe(true);
     expect(isForbiddenHost('notballotpedia.org', rules)).toBe(false);
-    expect(isForbiddenHost('elections.il.gov', { forbiddenHosts: [], resultsHosts: [] })).toBe(
-      true,
+    expect(
+      isForbiddenHost('elections.il.gov', { forbiddenHosts: [], resultsHosts: [], keyedApis: [] }),
+    ).toBe(true);
+    expect(
+      isForbiddenHost('www.elections.il.gov', {
+        forbiddenHosts: [],
+        resultsHosts: [],
+        keyedApis: [],
+      }),
+    ).toBe(true);
+    expect(isForbiddenHost('il.gov', { forbiddenHosts: [], resultsHosts: [], keyedApis: [] })).toBe(
+      false,
     );
-    expect(isForbiddenHost('www.elections.il.gov', { forbiddenHosts: [], resultsHosts: [] })).toBe(
-      true,
-    );
-    expect(isForbiddenHost('il.gov', { forbiddenHosts: [], resultsHosts: [] })).toBe(false);
   });
 });
 
@@ -213,5 +221,33 @@ describe('record hosts and the docquery path rule', () => {
         (await fetcher.fetch({ url: `https://unlisted.example.test/${cls}`, class: cls })).kind,
       ).toBe('ok');
     }
+  });
+});
+
+describe('keyed API hosts (D-981)', () => {
+  const rules = {
+    forbiddenHosts: [],
+    resultsHosts: [],
+    keyedApis: [
+      {
+        host: 'api.open.fec.gov',
+        keyVariable: 'FEC_API_KEY' as const,
+        keyHeader: 'X-Api-Key',
+        limitPerHour: 1000,
+      },
+    ],
+  };
+
+  it('keyedApiFor matches the exact host only, in any case', () => {
+    expect(keyedApiFor('API.open.fec.gov', rules)?.limitPerHour).toBe(1000);
+    expect(keyedApiFor('sub.api.open.fec.gov', rules)).toBeNull();
+    expect(keyedApiFor('open.fec.gov', rules)).toBeNull();
+  });
+
+  it('keyedApiGapMs spaces starts for 90 percent of the hourly limit, never under the floor', () => {
+    expect(keyedApiGapMs(1000, 2000)).toBe(4000);
+    expect(Math.floor(3_600_000 / keyedApiGapMs(1000, 2000))).toBeLessThanOrEqual(900);
+    expect(keyedApiGapMs(100_000, 2000)).toBe(2000);
+    expect(keyedApiGapMs(1, 2000)).toBe(3_600_000);
   });
 });

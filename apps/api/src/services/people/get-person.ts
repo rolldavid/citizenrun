@@ -7,6 +7,8 @@ import { civicReadContextOf, loadCandidacyViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { partyLabelInOffice } from '../offices/office-detail.ts';
+import { resolveRecordContext } from '../records/context.ts';
+import { personFunding } from './record-keys.ts';
 import { resolvePerson } from './resolve-person.ts';
 
 // E-PPL-01: the person page of an officeholder or candidate. The claim, link and
@@ -177,10 +179,12 @@ export async function loadPersonDetail(
   if (summary === undefined) {
     return null;
   }
-  const [detail, seats, candidacies] = await Promise.all([
+  const [detail, seats, candidacies, funding] = await Promise.all([
     readDetail(db, summary.id),
     readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
     readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
+    // The record context is resolved once for the request.
+    resolveRecordContext(deps, now).then((recordCtx) => personFunding(db, recordCtx, summary.id)),
   ]);
   if (detail === null) {
     return null;
@@ -206,6 +210,7 @@ export async function loadPersonDetail(
     fieldMeta: proof.entries,
     seats,
     candidacies,
+    funding,
     claimedBy: null,
     followerCount: detail.followerCount,
     tools: { claims: false, links: false, help: false },

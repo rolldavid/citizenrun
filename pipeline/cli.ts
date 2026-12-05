@@ -2106,6 +2106,7 @@ export function defaultCliDeps(): CliDeps {
         userAgent: userAgent(pipelineVersion()),
         repoRoot: repoRoot(),
         hostRules: sourceHostRules(sources),
+        apiKeys: { FEC_API_KEY: env.FEC_API_KEY },
         zoneForState: (st) => zoneForState(register, st),
         // no source is marked results_host yet
         electionDatesForState: () => [],

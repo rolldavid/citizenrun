@@ -1,4 +1,6 @@
+import { insertMoneySurfaceFixture } from '@citizenrun/db/testing';
 import { describe, expect, it } from 'vitest';
+import { resetRecordContextCache } from '../services/records/context.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import type { TestResponse } from '../testing/request.ts';
@@ -97,5 +99,30 @@ describe('robots and indexing', () => {
     expect(await refused.text()).toBe('Too many requests');
     const other = await robots(testApp, '203.0.113.33');
     expect(other.status).toBe(200);
+  });
+});
+
+describe('the record pages and indexing', () => {
+  it('no record page sends noindex', async () => {
+    // Production indexes the record pages (D-949): no robots meta and no robots header.
+    const testApp = await deployedApp('production');
+    const fixture = await insertMoneySurfaceFixture(testApp.deps.db);
+    resetRecordContextCache();
+    testApp.deps.clock.advance(30_000);
+    const pages = [
+      `/c/${fixture.personSlugs[0] ?? ''}/funding`,
+      `/c/${fixture.personSlugs[1] ?? ''}/funding`,
+      `/committees/${fixture.fecId}`,
+      '/how-we-count',
+      '/corrections',
+    ];
+    for (const path of pages) {
+      const response = await testApp.request.get(path, { client: null, ip: '203.0.113.34' });
+      const html = await response.text();
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('x-robots-tag'), path).toBeNull();
+      expect(html, path).not.toContain('noindex');
+      expect(html, path).toContain('<link rel="canonical"');
+    }
   });
 });
