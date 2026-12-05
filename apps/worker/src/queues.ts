@@ -28,6 +28,8 @@ import { opsDeadJob } from './jobs/ops/dead.ts';
 import { opsHeartbeatJob } from './jobs/ops/heartbeat.ts';
 import { moneyLoad } from './jobs/records/money-load.ts';
 import { moneyPoll } from './jobs/records/money-poll.ts';
+import { recordOverridesExport } from './jobs/records/record-overrides-export.ts';
+import { recordReportsExport } from './jobs/records/record-reports-export.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
 import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
@@ -73,6 +75,8 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   notifyDeadlines,
   moneyPoll,
   moneyLoad,
+  recordReportsExport,
+  recordOverridesExport,
 ];
 
 /** Every schedule, crons in UTC; nothing else calls pg-boss `schedule`. */
@@ -195,6 +199,24 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'skip',
+  },
+  // Daily, before the pipeline's dispute loop reads the bucket.
+  {
+    id: 'S-record-reports.export',
+    queue: 'record-reports.export',
+    cron: '40 5 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
+  },
+  // Daily, besides the sends of the routes and loads that change an override.
+  {
+    id: 'S-record-overrides.export',
+    queue: 'record-overrides.export',
+    cron: '45 5 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
   },
 ];
 

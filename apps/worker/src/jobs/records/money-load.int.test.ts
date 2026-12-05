@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import type { Enqueue } from '@citizenrun/db';
 import {
   MONEY_GATE_CASES,
@@ -10,6 +11,7 @@ import {
   fixtureEnqueue,
   getTestBucket,
   getTestDb,
+  getTestObject,
   insertDataBundle,
   insertMoneyWorld,
   putMoneyFixture,
@@ -33,6 +35,7 @@ import { peekQueue, runJob } from '../../testing/job.ts';
 import type { RunJobResult } from '../../testing/job.ts';
 import { moneyLoad } from './money-load.ts';
 import { MONEY_POINTER_KEY, moneyPoll } from './money-poll.ts';
+import { RECORD_OVERRIDES_KEY, recordOverridesExport } from './record-overrides-export.ts';
 
 // TEST-record-jobs: J-money.load over the money load core, on fixture bundles in the test bucket.
 
@@ -381,8 +384,65 @@ describe('J-money.load', () => {
       });
       expect(overrides.find((entry) => entry.id === bucket)?.status).toBe('active');
       expect(events('bundle.loaded').at(-1)?.overridesRetired).toBe(1);
-      // record-overrides.export joins the job list later; nothing is sent for it yet.
-      expect(await allJobs()).toEqual([]);
+      // The retirement sends the override export, and nothing else.
+      expect(await allJobs()).toEqual([{ name: 'record-overrides.export', data: {} }]);
+    });
+
+    it('the job queue holds no job but record-overrides.export after a load', async () => {
+      await loadThroughJob(baseMoneyRows(world), 1);
+      const direct2026 = directKey(2026);
+      const carried = await insertOverride(direct2026);
+      await loadThroughJob(
+        withChange(world, (rows) => {
+          rows.override_resolutions = [
+            {
+              source_key: carried,
+              override_id: carried,
+              target_type: 'money_row',
+              target_key: direct2026,
+              source: 'repository',
+            },
+          ];
+        }),
+        2,
+      );
+      // runJob runs the money.load handler in process, so no money.load row of the run is queued.
+      const jobs = await getTestDb().execute<{
+        name: string;
+        data: unknown;
+        singleton_key: string | null;
+      }>(
+        sql`select name, data, singleton_key from pgboss.job where name <> 'money.load'`,
+        'objects',
+      );
+      expect(jobs).toEqual([
+        { name: 'record-overrides.export', data: {}, singleton_key: 'record-overrides' },
+      ]);
+
+      const queued = await peekQueue('record-overrides.export');
+      expect(queued).toHaveLength(1);
+      const exported = await runJob(
+        recordOverridesExport,
+        {},
+        { clock: new FakeClock(MONEY_LOAD_NOW), jobId: queued[0]?.id ?? newId() },
+      );
+      expect(exported.outcome).toBe('completed');
+      const bytes = await getTestObject('data', RECORD_OVERRIDES_KEY);
+      expect(bytes).not.toBeNull();
+      const text = gunzipSync(bytes ?? new Uint8Array()).toString('utf8');
+      expect(text).toBe('');
+      expect(text).not.toContain(carried);
+    });
+
+    it('a load that retires no override queues no export', async () => {
+      await insertOverride(directKey(2026));
+      await loadThroughJob(baseMoneyRows(world), 1);
+      expect(await peekQueue('record-overrides.export')).toEqual([]);
+      const jobs = await getTestDb().execute<{ name: string }>(
+        sql`select name from pgboss.job where name <> 'money.load'`,
+        'objects',
+      );
+      expect(jobs).toEqual([]);
     });
 
     it('a fixed resolution decides its correction-form request', async () => {

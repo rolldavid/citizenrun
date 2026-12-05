@@ -8,6 +8,7 @@ import {
   GroupedPushTypeSchema,
   JOB_NAMES,
   JOB_PAYLOADS,
+  JOB_POLICIES,
   NotifyEventSchema,
   NotifyPushSchema,
   OpsAlertKindSchema,
@@ -124,6 +125,8 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'notify.deadlines': {},
   'money.poll': {},
   'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
+  'record-reports.export': {},
+  'record-overrides.export': {},
 };
 
 const LONG = 'a'.repeat(65);
@@ -425,6 +428,21 @@ describe('the job list', () => {
       expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
     }
   });
+
+  it('each new job takes an empty payload and refuses a key', () => {
+    for (const name of ['record-reports.export', 'record-overrides.export'] as const) {
+      expect(JOB_NAMES, name).toContain(name);
+      expect(JOB_POLICIES[name], name).toBe('stately');
+      expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
+      expect(JOB_PAYLOADS[name].safeParse({ reportId: SAMPLE_ID }).success, name).toBe(false);
+    }
+    // The money load's names come first; the dispute clock's job is not a name before its handler.
+    expect(JOB_NAMES.slice(JOB_NAMES.indexOf('money.load'))).toEqual([
+      'money.load',
+      'record-reports.export',
+      'record-overrides.export',
+    ]);
+  });
 });
 
 describe('the notification vocabularies', () => {
@@ -466,6 +484,8 @@ describe('the notification vocabularies', () => {
       'removal_due',
       'removal_overdue',
       'cybertip_task',
+      'record_report_due',
+      'record_report_overdue',
     ]);
     expect(GroupedPushTypeSchema.options).toEqual(['public_declaration']);
     expect(DeadlineChangeSchema.shape.field.options).toHaveLength(11);

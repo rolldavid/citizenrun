@@ -452,4 +452,38 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 5, // J-money.load
     },
   },
+  'record-reports.export': {
+    queue: {
+      policy: JOB_POLICIES['record-reports.export'], // J-record-reports.export
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-record-reports.export
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-record-reports.export
+      expireInSeconds: 600, // J-record-reports.export
+      heartbeatSeconds: null, // J-record-reports.export
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-record-reports.export
+      pollingIntervalSeconds: 10, // J-record-reports.export
+    },
+  },
+  'record-overrides.export': {
+    queue: {
+      policy: JOB_POLICIES['record-overrides.export'], // J-record-overrides.export
+      retryLimit: 2, // D-238
+      retryDelay: 60, // J-record-overrides.export
+      retryBackoff: true, // D-238
+      retryDelayMax: 900, // J-record-overrides.export
+      expireInSeconds: 300, // J-record-overrides.export
+      heartbeatSeconds: null, // J-record-overrides.export
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-record-overrides.export
+      pollingIntervalSeconds: 5, // J-record-overrides.export
+    },
+  },
 };
