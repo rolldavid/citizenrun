@@ -72,6 +72,7 @@ export const LOAD_ANALYZED_TABLES = [
   'powers',
   'search_synonyms',
   'forms',
+  'parties',
   'zip_centroids',
 ] as const;
 
@@ -79,6 +80,33 @@ export const LOAD_ANALYZED_TABLES = [
 async function analyzeLoadedTables(db: Db): Promise<void> {
   const tables = LOAD_ANALYZED_TABLES.map((table) => sql.identifier(table));
   await db.execute(sql`analyze ${sql.join(tables, sql`, `)}`);
+}
+
+/** What the parties step wrote: rows inserted and rows whose name, source or check time changed. */
+type PartyCounts = { readonly inserted: number; readonly updated: number };
+
+/**
+ * B-parties (T-parties, D-944): every staged party upserted by key, inside the upsert transaction.
+ * A key the bundle no longer carries is kept, because candidacies and results may still name it, and
+ * no change is recorded in bundle_changes, so a revert never removes a name either.
+ */
+async function applyParties(tx: Tx, bundleId: string): Promise<PartyCounts> {
+  // index: bundle_rows_key; parties_pkey
+  const rows = await tx.execute<{ inserted: boolean }>(
+    sql`insert into parties as t (key, name, source_url, checked_at)
+        select s.data ->> 'key', s.data ->> 'name', s.data ->> 'source_url',
+               (s.data ->> 'checked_at')::timestamptz
+        from staging.bundle_rows s
+        where s.bundle_id = ${bundleId}::uuid and s.file = 'parties'
+        on conflict (key) do update
+          set name = excluded.name, source_url = excluded.source_url, checked_at = excluded.checked_at
+          where (t.name, t.source_url, t.checked_at)
+                is distinct from (excluded.name, excluded.source_url, excluded.checked_at)
+        returning (t.xmax = 0) as inserted`,
+    'objects',
+  );
+  const inserted = rows.filter((row) => row.inserted).length;
+  return { inserted, updated: rows.length - inserted };
 }
 
 /** J-bundle.poll's insert: on conflict (version) do nothing; returns the new id or null. */
@@ -155,7 +183,11 @@ function withAssetFailure(stats: BundleStats, detail: string): BundleStats {
  * label is a change row of its own but no update of the office the bundle carries, so it is not
  * counted in `offices`.
  */
-async function countChanges(tx: Tx, prepared: PreparedLoad): Promise<BundleStats['counts']> {
+async function countChanges(
+  tx: Tx,
+  prepared: PreparedLoad,
+  parties: PartyCounts | null,
+): Promise<BundleStats['counts']> {
   const counts: BundleStats['counts'] = {};
   for (const [file, rows] of Object.entries(prepared.rows)) {
     counts[countKey(file)] = { rows, inserted: 0, updated: 0, retired: 0 };
@@ -179,11 +211,22 @@ async function countChanges(tx: Tx, prepared: PreparedLoad): Promise<BundleStats
       entry.retired += row.n;
     }
   }
+  // The parties step records no bundle_changes; its own counts stand in for them.
+  const partyEntry = counts.parties;
+  if (parties !== null && partyEntry !== undefined) {
+    partyEntry.inserted = parties.inserted;
+    partyEntry.updated = parties.updated;
+  }
   return counts;
 }
 
 /** The record of PIPE-loader, in one transaction: the score.issues jobs, a full load's score.offices job, the stats and status, the staged rows dropped. */
-async function record(db: Db, prepared: PreparedLoad, opts: LoadOptions): Promise<BundleStats> {
+async function record(
+  db: Db,
+  prepared: PreparedLoad,
+  opts: LoadOptions,
+  parties: PartyCounts | null,
+): Promise<BundleStats> {
   return db.transaction(async (tx) => {
     // index: bundle_changes_bundle
     const changed = await tx.execute<{ id: string }>(
@@ -217,7 +260,7 @@ async function record(db: Db, prepared: PreparedLoad, opts: LoadOptions): Promis
     const notices = prepared.stats.notices ?? { deadline_changed: 0, new_candidacies: 0 };
     const stats: BundleStats = {
       ...prepared.stats,
-      counts: await countChanges(tx, prepared),
+      counts: await countChanges(tx, prepared, parties),
       notices: {
         ...notices,
         deadline_changed: Math.max(notices.deadline_changed, stored?.n ?? 0),
@@ -288,10 +331,14 @@ export async function loadBundle(
   const files = new Set<FullFile>(
     prepared.manifest.files.map((file) => file.name).filter(isFullFile),
   );
+  let parties: PartyCounts | null = null;
   await db.transaction(async (tx) => {
     await applyUpsert(tx, { bundleId, now: opts.now, files, photos });
     if (files.has('forms')) {
       await applyForms(tx, bundleId);
+    }
+    if (files.has('parties')) {
+      parties = await applyParties(tx, bundleId);
     }
     if (prepared.manifest.kind === 'full') {
       // After every civic table and L-headline-deadline, so both read what this load wrote.
@@ -309,6 +356,6 @@ export async function loadBundle(
   // After the merge has committed and before record() enqueues score.offices.
   await analyzeLoadedTables(db);
 
-  const stats = await record(db, prepared, opts);
+  const stats = await record(db, prepared, opts, parties);
   return { status: 'loaded', stats };
 }

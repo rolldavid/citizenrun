@@ -128,6 +128,12 @@ describe('the loader columns', () => {
     );
   });
 
+  it("records the proof of a person's party", () => {
+    const person = LOADER_COLUMNS.people.map((column) => [column.name, column.type]);
+    expect(person).toEqual(expect.arrayContaining([['field_meta', 'jsonb']]));
+    expect(columnType('people', 'field_meta')).toBe('jsonb');
+  });
+
   it('nothing private is recorded', () => {
     for (const table of Object.keys(TABLES) as LoaderTable[]) {
       const recorded = LOADER_COLUMNS[table].map((column) => column.name);

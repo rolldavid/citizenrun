@@ -27,10 +27,19 @@ describe('the staged files', () => {
       'power_phrases',
       'search_synonyms',
       'forms',
+      'parties',
     ]);
     expect(isFullFile('forms')).toBe(true);
     expect(isFullFile('filings')).toBe(false);
     expect(CIVIC_ID_TABLE.forms).toBe('forms');
     expect(ROW_SCHEMAS.forms).toBeDefined();
+  });
+
+  it('stage the parties file last, keyed by the party key', () => {
+    expect(isFullFile('parties')).toBe(true);
+    expect(CIVIC_ID_TABLE.parties).toBeNull();
+    expect(ROW_SCHEMAS.parties.safeParse({ source_key: 'x_party', key: 'y_party' }).success).toBe(
+      false,
+    );
   });
 });
