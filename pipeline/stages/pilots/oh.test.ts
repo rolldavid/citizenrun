@@ -275,7 +275,7 @@ describe('Ohio pilot expansion', () => {
   it('a township gets three trustees and a fiscal officer', () => {
     expect(offices(BLACK_CREEK_TOWNSHIP)).toEqual([
       ['Black Creek township Board of Trustees', 'township-board', 3, false],
-      ['Black Creek township Fiscal Officer', 'city-officer', 1, false],
+      ['Black Creek township Fiscal Officer', 'township-officer', 1, false],
     ]);
   });
 
