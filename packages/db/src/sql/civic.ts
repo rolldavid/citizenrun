@@ -3,6 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import type { BuildAliasTable } from 'drizzle-orm/pg-core';
 import {
   assertNever,
+  ELECTORAL_OFFICE_TYPES,
   IMPACT_WEIGHT_OTHER,
   IMPACT_WEIGHT_STARRED,
   roundHalfAwayFromZero,
@@ -179,6 +180,14 @@ export type OfficeSummaryRow = {
   lastResultCertified: boolean | null;
   lastResultSourceUrl: string | null;
   lastResultCheckedAt: string | null;
+  /** The President and the Vice President only (D-943); null on every other office. The date of offices.next_election_id. */
+  electoralElectionDate: string | null;
+  /** The sum of electoral_votes of the contests of offices.next_election_id; null when it has none. */
+  electoralTotalElectors: number | null;
+  /** The newest election_date whose contests record electoral votes; null when none does. */
+  electoralLastElectionDate: string | null;
+  /** That election's contests in state then unit order: `{ state, unit, candidates, source_url, checked_at }` with candidates as stored. */
+  electoralLastContests: unknown;
 };
 
 type NumericText = string | number;
@@ -279,6 +288,9 @@ export async function officeSummaryRows(
   // index: follows_pkey, bookmarks_pkey, declarations_one_open, office_issues_pkey, user_issues_pkey
   // index: officeholders_office, people_pkey
   // index: results_contest_key (office prefix), L-office-summary step 8b
+  // index: elections_pkey, elector_contests_election, elector_contests_contest_key (office prefix)
+  // The electoral figures are read only for the President's and the Vice President's offices (D-943).
+  const electoral = sql`o.office_type_id = any(${sql.param([...ELECTORAL_OFFICE_TYPES])}::text[])`;
   const rows = await db.execute<OfficeSummaryDbRow>(
     sql`with vi as (
           select exists (select 1 from user_issues where user_id = ${viewer}) as has_issues
@@ -361,7 +373,11 @@ export async function officeSummaryRows(
           lr.contested as "lastResultContested",
           lr.certified as "lastResultCertified",
           lr.source_url as "lastResultSourceUrl",
-          ${isoInstant(sql`lr.checked_at`)} as "lastResultCheckedAt"
+          ${isoInstant(sql`lr.checked_at`)} as "lastResultCheckedAt",
+          el.election_date::text as "electoralElectionDate",
+          el.total_electors as "electoralTotalElectors",
+          ll.election_date::text as "electoralLastElectionDate",
+          ll.contests as "electoralLastContests"
         from offices o
         join office_types t on t.id = o.office_type_id
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -482,6 +498,35 @@ export async function officeSummaryRows(
           order by r.election_date desc, r.certified desc, r.id
           limit 1
         ) lr on true
+        left join lateral (
+          select (select e4.election_date from elections e4 where e4.id = o.next_election_id)
+                   as election_date,
+                 (select sum(ec.electoral_votes)::int from elector_contests ec
+                   where ec.election_id = o.next_election_id and ec.office_id = o.id)
+                   as total_electors
+          where ${electoral}
+        ) el on true
+        left join lateral (
+          select lc.election_date,
+                 (select jsonb_agg(jsonb_build_object(
+                           'state', ec.state::text,
+                           'unit', ec.unit,
+                           'candidates', ec.candidates,
+                           'source_url', ec.source_url,
+                           'checked_at', ${isoInstant(sql`ec.checked_at`)})
+                         order by ec.state, ec.unit)
+                  from elector_contests ec
+                  where ec.office_id = o.id and ec.election_date = lc.election_date) as contests
+          from (
+            select max(ec.election_date) as election_date
+            from elector_contests ec
+            where ${electoral} and ec.office_id = o.id
+              and jsonb_typeof(ec.candidates) = 'array'
+              and exists (select 1 from jsonb_array_elements(ec.candidates) c
+                          where jsonb_typeof(c -> 'electoral_votes') = 'number')
+          ) lc
+          where lc.election_date is not null
+        ) ll on true
         where o.id = any(${sql.param(officeIds)}::uuid[])`,
     'objects',
   );
@@ -591,6 +636,9 @@ export type OfficeListRow = {
 };
 
 export const SET_PATH_MAX = 5_000; // PB-10
+
+/** The state code of the nation's offices, the President and the Vice President (D-943). */
+export const NATION_STATE = 'US';
 
 type OfficeListDbRow = {
   id: string;
@@ -754,7 +802,8 @@ function setPredicate(set: OfficeListSet, keepPlaceholders: boolean): SQL {
     parts.push(sql`o.jurisdiction_id = ${set.jurisdictionId}::uuid`);
   }
   if (set.state !== null) {
-    parts.push(sql`o.state = ${set.state}`);
+    // The President and the Vice President (state US) are listed in every state (D-943).
+    parts.push(sql`(o.state = ${set.state} or o.state = ${NATION_STATE})`);
   }
   const near = set.near ?? null;
   if (near !== null) {
@@ -1036,13 +1085,13 @@ export async function officeListRankedPage(
   }
   const outerOrder =
     key.order === null ? sql`x.id` : sql`${keyOrder(sql`x.sk`, key.direction)}, x.id`;
-  // index: state_rules_pkey, offices_state_ease, offices_state_pay, offices_state_deadline,
-  // offices_state_rank, offices_state_spt
+  // The states as given, so the nation's US, which has no state_rules row, is read too (D-943).
+  // index: offices_state_ease, offices_state_pay, offices_state_deadline, offices_state_rank,
+  // offices_state_spt
   const rows = await db.execute<OfficeListDbRow>(
     sql`select x.id, x.k, x.p, x."nextFilingDeadline", x.timezone, x.total
-        from state_rules s
+        from (select distinct state from unnest(${sql.param(input.states)}::char(2)[]) as u(state)) s
         cross join lateral (${inner(sql`s.state`)}) x
-        where s.state::text = any(${sql.param(input.states)}::text[])
         order by ${outerOrder}
         limit ${input.limit + 1}`,
     'objects',

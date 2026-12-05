@@ -67,6 +67,9 @@ const PREFILTER_ZONE = 'Pacific/Pago_Pago';
 
 type Scope = 'mine' | 'state' | 'nation';
 
+/** The state code of the President's and the Vice President's offices (D-943). */
+const NATION_STATE = 'US';
+
 /** Whether the viewer has a user_issues row: personal Impact, else single-issue (E-EXP-01 step 2). */
 async function hasIssues(db: Db, userId: string): Promise<boolean> {
   // index: user_issues_pkey
@@ -275,7 +278,8 @@ export async function listOfficeRows(
         withTotal,
       });
   } else {
-    const read = scope === 'state' && state !== null ? [state] : await everyState(db);
+    // A state's list includes the nation's offices, the President and the Vice President (D-943).
+    const read = scope === 'state' && state !== null ? [state, NATION_STATE] : await everyState(db);
     // L-explore-mix's nation phase reads no row of the states it leaves out.
     const states = read.filter((code) => !options.excludeStates.includes(code));
     const sort = query.sort;

@@ -5,10 +5,13 @@ import {
   TILE_LAYERS,
   TILE_LAYER_ZOOMS,
   TILE_PLACE_MIN_ZOOM,
+  UNDRAWN_DISTRICT_KEY_PREFIX,
+  UNDRAWN_OFFICE_STATE,
   districtBandForZoom,
   districtLayer,
   layerShowsZoom,
   maskBandForZoom,
+  neverInTile,
   tileObjectKey,
   tileVersionFromId,
   tileVersionPrefix,
@@ -88,5 +91,18 @@ describe('the tile layer table', () => {
   it('version from id', () => {
     expect(tileVersionFromId('0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f60')).toBe('0195d2c47a1e');
     expect(() => tileVersionFromId('not-a-uuid')).toThrow(RangeError);
+  });
+});
+
+describe('the nation is never drawn', () => {
+  it('no feature for nation:US or a US office', () => {
+    expect(UNDRAWN_DISTRICT_KEY_PREFIX).toBe('nation:');
+    expect(UNDRAWN_OFFICE_STATE).toBe('US');
+    expect(neverInTile({ sourceKey: 'nation:US', state: 'US' })).toBe(true);
+    expect(neverInTile({ sourceKey: 'fixture:office:1', state: 'US' })).toBe(true);
+    expect(neverInTile({ sourceKey: 'tiger:state:37', state: 'NC' })).toBe(false);
+    expect(neverInTile({ sourceKey: 'tiger:cd:3701', state: 'NC' })).toBe(false);
+    // A key that merely contains the word is drawn.
+    expect(neverInTile({ sourceKey: 'ocd:nation-park', state: 'WA' })).toBe(false);
   });
 });
