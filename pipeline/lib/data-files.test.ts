@@ -10,6 +10,7 @@ import { renderPhrasesYaml } from '../extract/phrases-draft.ts';
 import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
 import {
   DATA_FILE_LOADERS,
+  PartiesFileSchema,
   REGISTER_FILES,
   SnapshotSourcesFileSchema,
   SourcesFileSchema,
@@ -49,6 +50,7 @@ import type {
   SnapshotSource,
   SourceEntry,
 } from './data-files.ts';
+import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
 import { DataFileError, parseYamlWith } from './yaml.ts';
@@ -1402,5 +1404,85 @@ describe('the start-of-command validation', () => {
     } finally {
       await copy.done();
     }
+  });
+});
+
+describe('the parties register', () => {
+  const FEC_TABLE = 'https://www.fec.gov/campaign-finance-data/party-code-descriptions/';
+  const named = (name: string, extra: Record<string, unknown> = {}) => ({
+    name,
+    source_url: FEC_TABLE,
+    quote: `XXX ${name}`,
+    retrieved_on: '2026-12-05',
+    ...extra,
+  });
+  const file = (names: Record<string, unknown>, aliases: Record<string, string[]> = {}) => ({
+    aliases: { independent: ['ind', 'independent'], ...aliases },
+    nonpartisan: ['nonpartisan'],
+    names,
+  });
+
+  it('names parses, each with its name, source, quote and date', async () => {
+    const parsed = PartiesFileSchema.parse(file({ green: named('Green Party') }));
+    expect(parsed.names).toEqual({ green: named('Green Party') });
+    const parties = await loadParties();
+    expect(parties.names.democratic).toEqual({
+      name: 'Democratic Party',
+      source_url: FEC_TABLE,
+      quote: 'DEM Democratic Party',
+      retrieved_on: '2026-12-05',
+    });
+    expect(Object.keys(parties.names).length).toBeGreaterThan(50);
+  });
+
+  it('refuses a name that does not normalise to its key', () => {
+    const result = PartiesFileSchema.safeParse(file({ democratic: named('Republican Party') }));
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
+      'names.democratic.name',
+    ]);
+  });
+
+  it('accepts a name whose label is an alias of its key', () => {
+    expect(PartiesFileSchema.safeParse(file({ democratic: named('Democrats') })).success).toBe(
+      false,
+    );
+    expect(
+      PartiesFileSchema.safeParse(
+        file({ democratic: named('Democrats') }, { democratic: ['democrats'] }),
+      ).success,
+    ).toBe(true);
+  });
+
+  it('refuses a name for independent, which is never a party', () => {
+    const result = PartiesFileSchema.safeParse(file({ independent: named('Independent') }));
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe('independent is not a party and has no name');
+  });
+
+  it.each([
+    ['a key that is not a party key', { 'Green-Party': named('Green Party') }],
+    [
+      'a source that is not https',
+      { green: named('Green Party', { source_url: 'http://example.org/' }) },
+    ],
+    [
+      'a date that is not a date',
+      { green: named('Green Party', { retrieved_on: '5 December 2026' }) },
+    ],
+    ['an empty quote', { green: named('Green Party', { quote: '' }) }],
+    ['a name over 120 characters', { green: named(`Green ${'x'.repeat(120)}`) }],
+    ['an unknown field', { green: named('Green Party', { note: 'x' }) }],
+  ])('refuses %s', (_, names) => {
+    expect(PartiesFileSchema.safeParse(file(names)).success).toBe(false);
+  });
+
+  it('every register name normalises to its key and no label is listed twice', async () => {
+    const parties = await loadParties();
+    for (const [key, entry] of Object.entries(parties.names)) {
+      expect(normaliseParty(entry.name, parties)).toBe(key);
+    }
+    const labels = [...Object.values(parties.aliases).flat(), ...parties.nonpartisan];
+    expect(new Set(labels).size).toBe(labels.length);
   });
 });

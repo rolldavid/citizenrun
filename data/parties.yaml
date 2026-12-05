@@ -1,8 +1,525 @@
-# Party labels: the aliases of each party key, and the labels that mean no party.
+# Party labels: the aliases of each party key, the labels that mean no party, and the official
+# display name of each key that an official list of parties names (D-944). A key with no entry
+# under names shows the label the most official source printed for it.
 aliases:
   democratic: [dem, democrat, democratic]
   republican: [rep, gop, republican]
   libertarian: [lib, libertarian]
   green: [gre, grn, green]
-  independent: [ind, independent, una, unaffiliated, no party preference, npp, nonaffiliated]
-nonpartisan: [nonpartisan, non-partisan, np]
+  independent:
+    [ind, independent, una, unaffiliated, no party preference, npp, nonaffiliated, ip, nop, un]
+  # The FEC's party codes (https://www.fec.gov/campaign-finance-data/party-code-descriptions/,
+  # read on 2026-12-05), each to the key of its description; a code whose description names no
+  # party is under nonpartisan. NPP keeps its alias above, and D/C is not a label this file holds.
+  alaskan_independence: [aki]
+  american_independent_conservative: [aic]
+  american_independent: [aip]
+  american: [amp]
+  american_people_s_freedom: [apf]
+  americans_elect: [ae]
+  citizens: [cit]
+  commandments: [cmd]
+  commonwealth_party_of_the_u_s: [cmp]
+  communist: [com]
+  concerned_citizens_party_of_connecticut: [cnc]
+  conservative: [crv]
+  constitution: [con]
+  constitutional: [cst]
+  country: [cou]
+  d_c_statehood_green: [dcg]
+  democratic_nonpartisan_league: [dnl]
+  democratic_farmer_labor: [dfl]
+  desert_green: [dgr]
+  federalist: [fed]
+  freedom_labor: [flp]
+  freedom: [fre]
+  george_wallace: [gwp]
+  grassroots: [grt]
+  green_rainbow: [gr]
+  human_rights: [hrp]
+  independence: [idp]
+  independent_american: [iap]
+  independent_conservative_democratic: [icd]
+  independent_green: [igr]
+  independent_party_of_delaware: [ide]
+  industrial_government: [igd]
+  jewish_christian_national: [jcn]
+  justice: [jus]
+  la_raza_unida: [lru]
+  labor: [lbr]
+  less_federal_taxes: [lft]
+  liberal: [lbl]
+  liberty_union: [lbu]
+  mountain: [mtp]
+  national_democratic: [ndp]
+  natural_law: [nlp]
+  new_alliance: [na]
+  new_jersey_conservative: [njc]
+  one_earth: [oe]
+  pacific_green: [pg]
+  party_for_socialism_and_liberation: [psl]
+  peace_and_freedom: [paf, pfp]
+  peace_freedom: [pfd]
+  people_over_politics: [pop]
+  people_s: [ppy]
+  personal_choice: [pch]
+  popular_democratic: [ppd]
+  progressive: [pro]
+  prohibition: [nap]
+  puerto_rican_independence: [pri]
+  raza_unida: [rup]
+  reform: [ref]
+  resource: [res]
+  right_to_life: [rtl]
+  socialist_equality: [sep]
+  socialist_labor: [slp]
+  socialist: [sus]
+  socialist_party_u_s_a: [soc]
+  socialist_workers: [swp]
+  taxpayers: [tx]
+  taxpayers_without_representation: [twr]
+  theo_democratic: [thd]
+  u_s_labor: [lab]
+  u_s_people_s: [usp]
+  u_s_taxpayers: [ust]
+  united_citizen: [uc]
+  united: [uni]
+  veterans: [vet]
+  we_the_people: [wtp]
+nonpartisan:
+  [
+    nonpartisan,
+    non-partisan,
+    np,
+    npa,
+    no party affiliation,
+    nne,
+    none,
+    n,
+    non,
+    non-party,
+    oth,
+    other,
+    unk,
+    unknown,
+    w,
+    write-in,
+  ]
+# Every party key the FEC's party code table names, with the name as the table prints it
+# (independent is a kind of label, never a party name).
+names:
+  ace:
+    name: Ace Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: ACE Ace Party
+    retrieved_on: 2026-12-05
+  alaskan_independence:
+    name: Alaskan Independence Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: AKI Alaskan Independence Party
+    retrieved_on: 2026-12-05
+  american:
+    name: American Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: AMP American Party
+    retrieved_on: 2026-12-05
+  american_independent:
+    name: American Independent Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: AIP American Independent Party
+    retrieved_on: 2026-12-05
+  american_independent_conservative:
+    name: American Independent Conservative
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: AIC American Independent Conservative
+    retrieved_on: 2026-12-05
+  american_people_s_freedom:
+    name: "American People's Freedom Party"
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: "APF American People's Freedom Party"
+    retrieved_on: 2026-12-05
+  americans_elect:
+    name: Americans Elect
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: AE Americans Elect
+    retrieved_on: 2026-12-05
+  citizens:
+    name: "Citizens' Party"
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: "CIT Citizens' Party"
+    retrieved_on: 2026-12-05
+  commandments:
+    name: Commandments Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: CMD Commandments Party
+    retrieved_on: 2026-12-05
+  commonwealth_party_of_the_u_s:
+    name: Commonwealth Party of the U.S.
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: CMP Commonwealth Party of the U.S.
+    retrieved_on: 2026-12-05
+  communist:
+    name: Communist Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: COM Communist Party
+    retrieved_on: 2026-12-05
+  concerned_citizens_party_of_connecticut:
+    name: Concerned Citizens Party Of Connecticut
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: CNC Concerned Citizens Party Of Connecticut
+    retrieved_on: 2026-12-05
+  conservative:
+    name: Conservative Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: CRV Conservative Party
+    retrieved_on: 2026-12-05
+  constitution:
+    name: Constitution Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: CON Constitution Party
+    retrieved_on: 2026-12-05
+  constitutional:
+    name: Constitutional
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: CST Constitutional
+    retrieved_on: 2026-12-05
+  country:
+    name: Country
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: COU Country
+    retrieved_on: 2026-12-05
+  d_c_statehood_green:
+    name: D.C. Statehood Green Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: DCG D.C. Statehood Green Party
+    retrieved_on: 2026-12-05
+  democratic:
+    name: Democratic Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: DEM Democratic Party
+    retrieved_on: 2026-12-05
+  democratic_conservative:
+    name: Democratic/Conservative
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: D/C Democratic/Conservative
+    retrieved_on: 2026-12-05
+  democratic_farmer_labor:
+    name: Democratic-Farmer-Labor
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: DFL Democratic-Farmer-Labor
+    retrieved_on: 2026-12-05
+  democratic_nonpartisan_league:
+    name: Democratic -Nonpartisan League
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: DNL Democratic -Nonpartisan League
+    retrieved_on: 2026-12-05
+  desert_green:
+    name: Desert Green Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: DGR Desert Green Party
+    retrieved_on: 2026-12-05
+  federalist:
+    name: Federalist
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: FED Federalist
+    retrieved_on: 2026-12-05
+  freedom:
+    name: Freedom Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: FRE Freedom Party
+    retrieved_on: 2026-12-05
+  freedom_labor:
+    name: Freedom Labor Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: FLP Freedom Labor Party
+    retrieved_on: 2026-12-05
+  george_wallace:
+    name: George Wallace Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: GWP George Wallace Party
+    retrieved_on: 2026-12-05
+  grassroots:
+    name: Grassroots
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: GRT Grassroots
+    retrieved_on: 2026-12-05
+  green:
+    name: Green Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: GRE Green Party
+    retrieved_on: 2026-12-05
+  green_rainbow:
+    name: Green-Rainbow
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: GR Green-Rainbow
+    retrieved_on: 2026-12-05
+  human_rights:
+    name: Human Rights Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: HRP Human Rights Party
+    retrieved_on: 2026-12-05
+  independence:
+    name: Independence Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: IDP Independence Party
+    retrieved_on: 2026-12-05
+  independent_american:
+    name: Independent American Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: IAP Independent American Party
+    retrieved_on: 2026-12-05
+  independent_conservative_democratic:
+    name: Independent Conservative Democratic
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: ICD Independent Conservative Democratic
+    retrieved_on: 2026-12-05
+  independent_green:
+    name: Independent Green
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: IGR Independent Green
+    retrieved_on: 2026-12-05
+  independent_party_of_delaware:
+    name: Independent Party of Delaware
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: IDE Independent Party of Delaware
+    retrieved_on: 2026-12-05
+  industrial_government:
+    name: Industrial Government Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: IGD Industrial Government Party
+    retrieved_on: 2026-12-05
+  jewish_christian_national:
+    name: Jewish/Christian National
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: JCN Jewish/Christian National
+    retrieved_on: 2026-12-05
+  justice:
+    name: Justice Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: JUS Justice Party
+    retrieved_on: 2026-12-05
+  la_raza_unida:
+    name: La Raza Unida
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: LRU La Raza Unida
+    retrieved_on: 2026-12-05
+  labor:
+    name: Labor Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: LBR Labor Party
+    retrieved_on: 2026-12-05
+  less_federal_taxes:
+    name: Less Federal Taxes
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: LFT Less Federal Taxes
+    retrieved_on: 2026-12-05
+  liberal:
+    name: Liberal Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: LBL Liberal Party
+    retrieved_on: 2026-12-05
+  libertarian:
+    name: Libertarian Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: LIB Libertarian Party
+    retrieved_on: 2026-12-05
+  liberty_union:
+    name: Liberty Union Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: LBU Liberty Union Party
+    retrieved_on: 2026-12-05
+  mountain:
+    name: Mountain Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: MTP Mountain Party
+    retrieved_on: 2026-12-05
+  national_democratic:
+    name: National Democratic Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: NDP National Democratic Party
+    retrieved_on: 2026-12-05
+  natural_law:
+    name: Natural Law Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: NLP Natural Law Party
+    retrieved_on: 2026-12-05
+  new_alliance:
+    name: New Alliance
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: NA New Alliance
+    retrieved_on: 2026-12-05
+  new_jersey_conservative:
+    name: New Jersey Conservative Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: NJC New Jersey Conservative Party
+    retrieved_on: 2026-12-05
+  new_progressive:
+    name: New Progressive Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: NPP New Progressive Party
+    retrieved_on: 2026-12-05
+  one_earth:
+    name: One Earth Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: OE One Earth Party
+    retrieved_on: 2026-12-05
+  pacific_green:
+    name: Pacific Green
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: PG Pacific Green
+    retrieved_on: 2026-12-05
+  party_for_socialism_and_liberation:
+    name: Party for Socialism and Liberation
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: PSL Party for Socialism and Liberation
+    retrieved_on: 2026-12-05
+  peace_and_freedom:
+    name: Peace And Freedom Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: PFP Peace And Freedom Party
+    retrieved_on: 2026-12-05
+  peace_freedom:
+    name: Peace Freedom Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: PFD Peace Freedom Party
+    retrieved_on: 2026-12-05
+  people_over_politics:
+    name: People Over Politics
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: POP People Over Politics
+    retrieved_on: 2026-12-05
+  people_s:
+    name: "People's Party"
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: "PPY People's Party"
+    retrieved_on: 2026-12-05
+  personal_choice:
+    name: Personal Choice Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: PCH Personal Choice Party
+    retrieved_on: 2026-12-05
+  popular_democratic:
+    name: Popular Democratic Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: PPD Popular Democratic Party
+    retrieved_on: 2026-12-05
+  progressive:
+    name: Progressive Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: PRO Progressive Party
+    retrieved_on: 2026-12-05
+  prohibition:
+    name: Prohibition Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: NAP Prohibition Party
+    retrieved_on: 2026-12-05
+  puerto_rican_independence:
+    name: Puerto Rican Independence Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: PRI Puerto Rican Independence Party
+    retrieved_on: 2026-12-05
+  raza_unida:
+    name: Raza Unida Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: RUP Raza Unida Party
+    retrieved_on: 2026-12-05
+  reform:
+    name: Reform Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: REF Reform Party
+    retrieved_on: 2026-12-05
+  republican:
+    name: Republican Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: REP Republican Party
+    retrieved_on: 2026-12-05
+  resource:
+    name: Resource Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: RES Resource Party
+    retrieved_on: 2026-12-05
+  right_to_life:
+    name: Right To Life
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: RTL Right To Life
+    retrieved_on: 2026-12-05
+  socialist:
+    name: Socialist Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: SUS Socialist Party
+    retrieved_on: 2026-12-05
+  socialist_equality:
+    name: Socialist Equality Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: SEP Socialist Equality Party
+    retrieved_on: 2026-12-05
+  socialist_labor:
+    name: Socialist Labor Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: SLP Socialist Labor Party
+    retrieved_on: 2026-12-05
+  socialist_party_u_s_a:
+    name: Socialist Party U.S.A.
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: SOC Socialist Party U.S.A.
+    retrieved_on: 2026-12-05
+  socialist_workers:
+    name: Socialist Workers Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: SWP Socialist Workers Party
+    retrieved_on: 2026-12-05
+  taxpayers:
+    name: Taxpayers
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: TX Taxpayers
+    retrieved_on: 2026-12-05
+  taxpayers_without_representation:
+    name: Taxpayers Without Representation
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: TWR Taxpayers Without Representation
+    retrieved_on: 2026-12-05
+  tea:
+    name: Tea Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: TEA Tea Party
+    retrieved_on: 2026-12-05
+  theo_democratic:
+    name: Theo-Democratic
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: THD Theo-Democratic
+    retrieved_on: 2026-12-05
+  u_s_labor:
+    name: U.S. Labor Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: LAB U.S. Labor Party
+    retrieved_on: 2026-12-05
+  u_s_people_s:
+    name: "U.S. People's Party"
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: "USP U.S. People's Party"
+    retrieved_on: 2026-12-05
+  u_s_taxpayers:
+    name: U.S. Taxpayers Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: UST U.S. Taxpayers Party
+    retrieved_on: 2026-12-05
+  united:
+    name: United Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: UNI United Party
+    retrieved_on: 2026-12-05
+  united_citizen:
+    name: United Citizen
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: UC United Citizen
+    retrieved_on: 2026-12-05
+  veterans:
+    name: Veterans Party
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: VET Veterans Party
+    retrieved_on: 2026-12-05
+  we_the_people:
+    name: We the People
+    source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
+    quote: WTP We the People
+    retrieved_on: 2026-12-05

@@ -32,6 +32,7 @@ import {
 } from './data-files-records.ts';
 import type { SourceHostRules } from './fetch/hosts.ts';
 import type { FetchClass } from './fetch/types.ts';
+import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
 import { waveJurisdictions } from './waves.ts';
@@ -488,10 +489,23 @@ const PartyLabelSchema = z
   .max(60)
   .regex(/^[a-z0-9]+([ -][a-z0-9]+)*$/, 'not a lower-case label');
 
+/** A party's display name as an official list of parties prints it (PIPE-data-parties, D-944). */
+export const PartyNameSchema = z.strictObject({
+  name: text(120),
+  source_url: SafeUrlSchema,
+  quote: text(500),
+  retrieved_on: IsoDateSchema,
+});
+export type PartyName = z.infer<typeof PartyNameSchema>;
+
+/** The key no official name is ever given: independent is a label kind, never a party (D-944). */
+const UNNAMED_PARTY_KEY = 'independent';
+
 export const PartiesFileSchema = z
   .strictObject({
     aliases: z.record(PartySchema, z.array(PartyLabelSchema).min(1).max(50)),
     nonpartisan: z.array(PartyLabelSchema).max(50),
+    names: z.record(PartySchema, PartyNameSchema),
   })
   .superRefine((file, ctx) => {
     const seen = new Set<string>(file.nonpartisan);
@@ -506,6 +520,24 @@ export const PartiesFileSchema = z
         }
         seen.add(label);
       });
+    }
+    for (const [key, entry] of Object.entries(file.names)) {
+      if (key === UNNAMED_PARTY_KEY) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['names', key],
+          message: 'independent is not a party and has no name',
+        });
+        continue;
+      }
+      // The name must give its own key, directly or through an alias of that key.
+      if (normaliseParty(entry.name, file) !== key) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['names', key, 'name'],
+          message: 'the name does not normalise to its key and no alias of the key lists it',
+        });
+      }
     }
   });
 export type PartiesFile = z.infer<typeof PartiesFileSchema>;
