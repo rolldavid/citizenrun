@@ -594,7 +594,10 @@ function stateStats(
 /** The coverage stats of a full bundle. */
 export function coverageStats(input: CoverageInput): CoverageStats {
   const states: Record<string, StateStats> = {};
-  for (const state of input.inputs.states) {
+  // The nation (D-943) is counted under `US` like a state, with its counters `nation_offices`,
+  // `elector_contests`, `elector_results` and `elector_conflicts` among those reported.
+  const nation = input.inputs.nation ?? null;
+  for (const state of [...input.inputs.states, ...(nation === null ? [] : [nation])]) {
     const built = input.states.find((s) => s.state === state.state);
     if (built === undefined) continue;
     states[state.state] = stateStats(state, built.rows, built.counts, input);

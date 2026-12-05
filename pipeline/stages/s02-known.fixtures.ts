@@ -4,8 +4,10 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import type { BDistrict } from '@citizenrun/shared';
-import { loadParties } from '../lib/data-files.ts';
+import { loadElectoralVotes, loadParties } from '../lib/data-files.ts';
 import { assignSlugs } from '../lib/slug.ts';
+import { currentHolders } from '../sources/congress-executive.ts';
+import type { ExecutivePerson, ExecutiveTerm } from '../sources/congress-executive.ts';
 import type { OpenStatesPerson } from '../sources/openstates.ts';
 import { readDbfFile } from '../sources/tiger.ts';
 import { ZZ_RULES } from '../templates/__fixtures__/zz-rules.ts';
@@ -15,6 +17,9 @@ import type { TemplateOutput } from '../templates/output.ts';
 import { validateTemplateText } from '../templates/validate.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import type { FederalMarks } from './federal.ts';
+import type { NationalInput } from './national.ts';
+import { PRESIDENCY_PATHS } from './presidency.ts';
+import type { PresidencyMarkKey, PresidencyMarks } from './presidency.ts';
 import type { KnownInput, SlugAssigner } from './s02-known.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
@@ -226,6 +231,80 @@ export async function knownInput(overrides: Partial<KnownInput>): Promise<KnownI
     assignPersonSlugs: freshSlugs,
     openStatesCheckedAt: FIXTURE_NOW.toISOString(),
     legislatorsCheckedAt: FIXTURE_NOW.toISOString(),
+    ...overrides,
+  };
+}
+
+/** Presidency marks, every quote grounded unless `overrides` names it. */
+export function presidencyMarks(overrides: Partial<PresidencyMarks> = {}): PresidencyMarks {
+  const marks = {} as Record<PresidencyMarkKey, GroundedMark>; // filled for every key below
+  for (const key of Object.keys(PRESIDENCY_PATHS)) {
+    marks[key as PresidencyMarkKey] = GROUNDED; // Object.keys widens the key
+  }
+  return { ...marks, ...overrides };
+}
+
+/** A made-up person of `executive.yaml` with the given terms. */
+export function fixtureExecutive(
+  govtrack: number,
+  first: string,
+  terms: readonly ExecutiveTerm[],
+  bioguide: string | null = null,
+): ExecutivePerson {
+  return {
+    bioguide,
+    govtrack,
+    wikipedia: null,
+    firstName: first,
+    lastName: 'Fixture',
+    officialFull: `${first} Fixture`,
+    terms,
+  };
+}
+
+/** A fixture President and Vice President, both in office from 2025-01-20 to 2029-01-20. */
+export const FIXTURE_EXECUTIVE: readonly ExecutivePerson[] = [
+  fixtureExecutive(900001, 'Chief', [
+    { type: 'prez', start: '2025-01-20', end: '2029-01-20', party: 'Republican', how: 'election' },
+  ]),
+  fixtureExecutive(
+    900002,
+    'Deputy',
+    [
+      {
+        type: 'viceprez',
+        start: '2025-01-20',
+        end: '2029-01-20',
+        party: 'Democrat',
+        how: 'election',
+      },
+    ],
+    'Z000099',
+  ),
+];
+
+/** A NationalInput at `today` with the fixture executive, the real register and grounded marks. */
+export async function nationalInput(
+  today: string,
+  overrides: Partial<NationalInput> = {},
+): Promise<NationalInput> {
+  const now = new Date(`${today}T15:00:00.000Z`);
+  return {
+    today,
+    now,
+    executive: {
+      people: FIXTURE_EXECUTIVE,
+      holders: currentHolders({ people: FIXTURE_EXECUTIVE }, today),
+      invalid: 0,
+      checkedAt: now.toISOString(),
+    },
+    electoralVotes: await loadElectoralVotes(),
+    marks: presidencyMarks(),
+    rulesByState: {},
+    relevanceDefaults: await loadRelevanceDefaults(repoRoot()),
+    parties: await loadParties(),
+    assignSlugs: freshSlugs,
+    assignPersonSlugs: freshSlugs,
     ...overrides,
   };
 }

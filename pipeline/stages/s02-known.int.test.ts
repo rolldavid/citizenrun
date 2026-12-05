@@ -270,7 +270,12 @@ describe('stage 2 known bodies', () => {
 
     const meta = await readStageMeta(bucket, 's02-known', 'ZZ');
     expect(meta?.run_id).toBe(first.runId);
-    expect(meta?.files.map((f) => f.name).sort()).toEqual(Object.values(S02_KNOWN_FILES).sort());
+    // A state writes every file of the stage but the nation's elector contests.
+    expect(meta?.files.map((f) => f.name).sort()).toEqual(
+      Object.values(S02_KNOWN_FILES)
+        .filter((name) => name !== S02_KNOWN_FILES.electorContests)
+        .sort(),
+    );
     const check = meta?.checks.find((c) => c.name === 'known');
     expect(check?.passed).toBe(true);
     expect(check?.detail).toContain('legislators=3');

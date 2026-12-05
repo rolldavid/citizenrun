@@ -6,14 +6,16 @@ import type {
   BDistrictFallback,
   BJurisdiction,
   BZipCentroid,
+  FieldMetaMap,
   FieldMetaRow,
 } from '@citizenrun/shared';
-import { BGeometrySchema, BJurisdictionSchema } from '@citizenrun/shared';
+import { BDistrictSchema, BGeometrySchema, BJurisdictionSchema } from '@citizenrun/shared';
 import { validateWebsite, websiteOutcome } from '../crawlers/website-validate.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { loadBoundarySources, loadUnitOverrides } from '../lib/data-files.ts';
 import type { BoundarySource, UnitOverride } from '../lib/data-files.ts';
 import { readStageMeta, readStageRows } from '../lib/runner.ts';
+import { scratchServerUrl } from '../lib/scratch-db.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES, stateByCode } from '../lib/states.ts';
 import { loadTimezoneRegister } from '../lib/timezones.ts';
@@ -99,7 +101,15 @@ import {
   readNameLayer,
 } from './base/districts.ts';
 import type { ApproxUnit, Level } from './base/districts.ts';
-import { buildGeometryRows, buildLandMask, readLayer } from './base/geometry.ts';
+import {
+  NATION_STATE_FIPS,
+  buildGeometryRows,
+  buildLandMask,
+  nationGeometryRow,
+  readLayer,
+  readMaskStates,
+  runNationUnion,
+} from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
 import {
   JOIN_KINDS,
@@ -134,6 +144,7 @@ import { buildWardDistricts } from './base/wards.ts';
 import type { WardDistrict } from './base/wards.ts';
 import { assignZctas, stateGeometryRow, stateShape } from './base/zip-centroids.ts';
 import type { StateShape } from './base/zip-centroids.ts';
+import { NATION_KEY, NATION_NAME, NATION_STATE } from './national.ts';
 
 export const BLOCKING_CHECKS = ['listing_header', 'unit_counts', 'join_rate', 'geometry_valid'];
 /** Website checks run at once; each host keeps its own pace in the fetcher. */
@@ -942,19 +953,184 @@ export async function runState(
 // ---------------------------------------------------------------------------------------------
 // The national run
 
-/** `base --state US`: the ZIP centroids from the national ZCTA table and each state's stage 1 geometry. */
+/** One state's value of a population field and its proof, or a null value when it has none. */
+export type PopulationPart = {
+  readonly value: number | null;
+  readonly meta: FieldMetaRow | undefined;
+};
+
+const CONFIDENCE_ORDER = ['low', 'medium', 'high'] as const;
+const BLOCKS_COVERED = /^blocks covered: (\d+)$/;
+const QUOTE_MAX = 2000;
+
+/**
+ * The nation's value of a population field (D-943): the sum of the 51 state rows' values, null when
+ * any is missing or null. Its proof is that of the rows when they share one population source and
+ * year: their lowest confidence, newest check, common URL (for block sums of different state files,
+ * the 2020 redistricting directory that holds them all) and their quotes together; rows of
+ * different sources give the sum no proof.
+ */
+export function nationPopulation(
+  parts: readonly PopulationPart[],
+  expected: number = PIPELINE_STATES.length,
+): { value: number | null; meta: FieldMetaRow | null } {
+  if (parts.length !== expected || parts.some((part) => part.value === null)) {
+    return { value: null, meta: null };
+  }
+  const value = parts.reduce((sum, part) => sum + (part.value ?? 0), 0);
+  const metas = parts.flatMap((part) => (part.meta === undefined ? [] : [part.meta]));
+  const [first] = metas;
+  if (
+    first === undefined ||
+    metas.length !== parts.length ||
+    metas.some(
+      (meta) =>
+        meta.population_source !== first.population_source ||
+        meta.population_year !== first.population_year,
+    )
+  ) {
+    return { value, meta: null };
+  }
+  const urls = new Set(metas.map((meta) => meta.source_url));
+  const sourceUrl =
+    urls.size === 1
+      ? first.source_url
+      : first.population_source === 'pl94171-block-sum'
+        ? PL_ROOT
+        : null;
+  const blocks = metas.map((meta) => BLOCKS_COVERED.exec(meta.quote ?? '')?.[1]);
+  const joined = metas.map((meta) => meta.quote ?? '').join('; ');
+  const quote = blocks.every((n) => n !== undefined)
+    ? `blocks covered: ${String(blocks.reduce((sum, n) => sum + Number(n), 0))}`
+    : joined.length <= QUOTE_MAX
+      ? joined
+      : `the ${String(parts.length)} state rows summed`;
+  const lowest = Math.min(...metas.map((meta) => CONFIDENCE_ORDER.indexOf(meta.confidence)));
+  const checkedAt = metas.reduce(
+    (newest, meta) => (meta.checked_at > newest ? meta.checked_at : newest),
+    first.checked_at,
+  );
+  const meta: FieldMetaRow = {
+    source_url: sourceUrl,
+    quote,
+    confidence: sourceUrl === null ? 'low' : (CONFIDENCE_ORDER[lowest] ?? 'low'),
+    checked_at: checkedAt,
+  };
+  if (first.population_source !== undefined) meta.population_source = first.population_source;
+  if (first.population_year !== undefined) meta.population_year = first.population_year;
+  return { value, meta };
+}
+
+/** Each state's state row and state district, as far as its complete stage 1 output has them. */
+type StatePopulations = {
+  readonly jurisdictions: PopulationPart[];
+  readonly population: PopulationPart[];
+  readonly population18: PopulationPart[];
+};
+
+/** The nation's jurisdiction and district rows (D-943), from the union's geometry row and the states' sums. */
+export function nationRows(
+  geometry: GeometryRow,
+  populations: StatePopulations,
+): { jurisdiction: BJurisdiction; district: BDistrict } {
+  const jurisdictionPopulation = nationPopulation(populations.jurisdictions);
+  const population = nationPopulation(populations.population);
+  const population18 = nationPopulation(populations.population18);
+  const jurisdictionMeta: FieldMetaMap = {};
+  if (jurisdictionPopulation.meta !== null) {
+    jurisdictionMeta['population'] = jurisdictionPopulation.meta;
+  }
+  const districtMeta: FieldMetaMap = {};
+  if (population.meta !== null) districtMeta['population'] = population.meta;
+  if (population18.meta !== null) districtMeta['population_18'] = population18.meta;
+  return {
+    jurisdiction: BJurisdictionSchema.parse({
+      source_key: NATION_KEY,
+      kind: 'nation',
+      name: NATION_NAME,
+      state: NATION_STATE,
+      census_id: null,
+      parent_key: null,
+      population: jurisdictionPopulation.value,
+      website: null,
+      // No zone: the nation spans many, so its dates take the fallback zone rule.
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: null,
+      label_lng: geometry.label_point?.[0] ?? null,
+      label_lat: geometry.label_point?.[1] ?? null,
+      field_meta: jurisdictionMeta,
+    } satisfies BJurisdiction),
+    district: BDistrictSchema.parse({
+      source_key: NATION_KEY,
+      jurisdiction_key: NATION_KEY,
+      name: NATION_NAME,
+      level: 'federal',
+      geometry_quality: 'exact',
+      geom_hash: geometry.geom_hash,
+      population: population.value,
+      population_18: population18.value,
+      lean: null,
+      lean_basis: null,
+      field_meta: districtMeta,
+    } satisfies BDistrict),
+  };
+}
+
+/** The state row and state district of one state's complete stage 1 output, as population parts. */
+async function statePopulations(
+  ctx: RunContext,
+  code: string,
+  fips: string,
+  into: StatePopulations,
+): Promise<void> {
+  for await (const row of readStageRows(
+    ctx.bucket,
+    's01-base',
+    code,
+    'jurisdictions',
+    BJurisdictionSchema,
+  )) {
+    if (row.source_key === stateKey(code)) {
+      into.jurisdictions.push({ value: row.population, meta: row.field_meta['population'] });
+      break;
+    }
+  }
+  for await (const row of readStageRows(
+    ctx.bucket,
+    's01-base',
+    code,
+    'districts',
+    BDistrictSchema,
+  )) {
+    if (row.source_key === districtKey('state', fips)) {
+      into.population.push({ value: row.population, meta: row.field_meta['population'] });
+      into.population18.push({ value: row.population_18, meta: row.field_meta['population_18'] });
+      break;
+    }
+  }
+}
+
+/**
+ * `base --state US`: the ZIP centroids from the national ZCTA table and each state's stage 1
+ * geometry, and the nation (D-943): its jurisdiction and district, with the union of the 50 states'
+ * and DC's `cb-state` features as geometry and the sums of the 51 state rows as populations.
+ */
 export async function runNational(ctx: RunContext, opts: StageOptions): Promise<StageResult> {
   const key = await ensureLayerFile(ctx, tigerLayer('zcta520'), 'us');
   if (key === null) throw new StateTableError('TIGER lists no national ZCTA520 file');
   const table = await readDbf(key, ctx, ['ZCTA5CE20', 'INTPTLAT20', 'INTPTLON20']);
   const display: StateShape[] = [];
   const lookup: StateShape[] = [];
+  const populations: StatePopulations = { jurisdictions: [], population: [], population18: [] };
   let missing = 0;
   for (const { code, fips } of PIPELINE_STATES) {
     if ((await readStageMeta(ctx.bucket, 's01-base', code)) === null) {
       missing += 1;
       continue;
     }
+    await statePopulations(ctx, code, fips, populations);
     const row = await stateGeometryRow(
       readStageRows(ctx.bucket, 's01-base', code, 'geometry', BGeometrySchema),
       fips,
@@ -977,14 +1153,45 @@ export async function runNational(ctx: RunContext, opts: StageOptions): Promise<
     unassigned,
     statesWithoutBase: missing,
   });
+
+  // The nation: the union of the 50 states' and DC's cartographic boundaries in the scratch
+  // database, then PIPE-geometry's steps over it.
+  const maskKey = await ensureMaskFile(ctx);
+  const mask = await withTemp(ctx, maskKey, (path) => readMaskStates(path));
+  const union = await runNationUnion(mask.features, {
+    server: scratchServerUrl(ctx.env),
+    runId: ctx.runId,
+    log: ctx.log,
+  });
+  const unionValid = union.valid && union.states === NATION_STATE_FIPS.length;
+  const checks: Check[] = [
+    {
+      name: `geometry_valid:${NATION_STATE}`,
+      passed: unionValid,
+      detail: `the union of ${String(union.states)} of ${String(NATION_STATE_FIPS.length)} state features is ${union.valid ? 'valid' : 'invalid'}`,
+    },
+  ];
+  if (!unionValid) {
+    return { files: [], checks, datasets: {} };
+  }
+  const nationGeometry = await nationGeometryRow(NATION_KEY, union.coords);
+  const nation = nationRows(nationGeometry, populations);
+  coverage.set('nation_population_known', nation.jurisdiction.population === null ? 0 : 1);
+
   const files = [
     await opts.out.writeRows('zip_centroids', rows satisfies BZipCentroid[]),
+    await opts.out.writeRows('jurisdictions', [nation.jurisdiction]),
+    await opts.out.writeRows('districts', [nation.district]),
+    await opts.out.writeRows('geometry', [nationGeometry]),
     await opts.out.writeRows('coverage', coverage.rows()),
   ];
   return {
     files,
-    checks: [],
-    datasets: datasetEntries(ctx, [[TIGER_DATASET, TIGER_EDITION]]),
+    checks,
+    datasets: datasetEntries(ctx, [
+      [TIGER_DATASET, TIGER_EDITION],
+      [CB_STATE_DATASET, CB_STATE_EDITION],
+    ]),
   };
 }
 

@@ -5,6 +5,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BFieldReportResolutionSchema,
   BFilingSchema,
   BFilingTrackSchema,
@@ -27,6 +28,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   BElection,
+  BElectorContest,
   BFiling,
   BFilingTrack,
   BForm,
@@ -70,6 +72,7 @@ import {
   ZZ_TEMPLATE_FIXTURE,
   fixtureStage,
   rewriteStageOutput,
+  writeZzNationOutputs,
   writeZzStageOutputs,
   zzBundleDeps,
   zzContext,
@@ -1315,7 +1318,7 @@ describe('the bundle writer at revision 2', () => {
     const { bucket, deps } = await setupR2();
     await runBundle(await context(bucket, T1), NO_RERUN, deps);
     expect((await manifestOf(bucket, R2)).schema_revision).toBe(2);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(7);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(9);
   });
 
   it('a loader at revision 1 refuses with loader_too_old', async () => {
@@ -1748,5 +1751,118 @@ describe('the bundle writer at revision 5', () => {
       failed: [],
     });
     await expectNothingPublished(bucket);
+  });
+});
+
+const LOADER_R9 = { ...LOADER, schema_revision: 9 };
+const R9 = '20261126T160000Z-full';
+const CHIEF = 'president-of-the-united-states';
+const DEPUTY = 'vice-president-of-the-united-states';
+
+/** Stage 7's result of the fixture President's 2024 contest in Alabama, an election stage 2 does not write. */
+const RESULT_2024: BElectorContest = {
+  source_key: `${CHIEF}|2024-11-05|AL`,
+  office_key: CHIEF,
+  election_key: null,
+  election_date: '2024-11-05',
+  state: 'AL',
+  unit: 'state',
+  allocation: 'statewide',
+  electoral_votes: 9,
+  total_votes: 1000,
+  winner_votes: 600,
+  margin_votes: 250,
+  candidates: [
+    { name: 'Fixture Candidate One', party: null, votes: 600, electoral_votes: 9, winner: true },
+    { name: 'Fixture Candidate Two', party: null, votes: 350, electoral_votes: 0, winner: false },
+  ],
+  certified: true,
+  ballot_tracks: null,
+  source_url: 'https://example.test/fixture/electoral-results',
+  checked_at: '2026-11-20T00:00:00.000Z',
+  field_meta: {},
+};
+
+async function setupR9(writerRevision = 9): Promise<{ bucket: DataBucket; deps: BundleDeps }> {
+  const { bucket } = await getTestBucket('data');
+  await writeZzStageOutputs(bucket);
+  await writeZzNationOutputs(bucket, { electorResults: [RESULT_2024] });
+  await writeLoader(bucket, LOADER_R9);
+  return { bucket, deps: zzBundleDeps(await zzTemplatesDir(), { writerRevision }) };
+}
+
+describe('the bundle writer with the nation', () => {
+  it('writes the elector contests file and its manifest count', async () => {
+    const { bucket, deps } = await setupR9();
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R9);
+    expect(manifest.schema_revision).toBe(9);
+    expect(manifest.files.map((file) => file.name)).toEqual([
+      ...FULL_FILES,
+      'filings',
+      'field_report_resolutions',
+      'elector_contests',
+    ]);
+    const entry = manifest.files.find((file) => file.name === 'elector_contests');
+    // 56 units for each office at the 2028 general, and stage 7's 2024 contest.
+    expect(entry).toMatchObject({ state: null, path: 'elector_contests.ndjson.gz', rows: 113 });
+    const bytes = await bucket.getBytes(`bundles/${R9}/elector_contests.ndjson.gz`);
+    expect(bytes?.byteLength).toBe(entry?.bytes);
+    expect(
+      createHash('sha256')
+        .update(bytes ?? new Uint8Array())
+        .digest('hex'),
+    ).toBe(entry?.sha256);
+    const contests = await bundleRows(bucket, R9, 'elector_contests', BElectorContestSchema);
+    expect(contests).toHaveLength(113);
+    expect(contests.find((c) => c.source_key === RESULT_2024.source_key)).toEqual(RESULT_2024);
+    const elections = await bundleRows(bucket, R9, 'elections', BElectionSchema);
+    const electionKeys = new Set(elections.map((e) => e.source_key));
+    for (const contest of contests.filter((c) => c.election_date === '2028-11-07')) {
+      expect(electionKeys.has(contest.election_key ?? '')).toBe(true);
+    }
+    expect(contests.filter((c) => c.office_key === DEPUTY)).toHaveLength(56);
+
+    const offices = await bundleRows(bucket, R9, 'offices', BOfficeSchema);
+    expect(offices.filter((o) => o.jurisdiction_key === 'nation:US').map((o) => o.slug)).toEqual([
+      CHIEF,
+      DEPUTY,
+    ]);
+    const jurisdictions = await bundleRows(bucket, R9, 'jurisdictions', BJurisdictionSchema);
+    expect(jurisdictions.filter((j) => j.kind === 'nation').map((j) => j.source_key)).toEqual([
+      'nation:US',
+    ]);
+    const holders = await bundleRows(bucket, R9, 'officeholders', BOfficeholderSchema);
+    expect(
+      holders
+        .filter((h) => h.office_key === CHIEF || h.office_key === DEPUTY)
+        .map((h) => h.term_end),
+    ).toEqual(['2029-01-20', '2029-01-20']);
+    expect(manifest.checks.every((check) => check.passed)).toBe(true);
+    expect(manifest.checks.map((check) => check.name)).toContain('geometry_valid:US');
+
+    // The nation's geometry is a file of its own in the geometry bundle.
+    const geometry = await manifestOf(bucket, '20261126T160000Z-geometry');
+    expect(geometry.states).toContain('US');
+    expect(geometry.files.some((file) => file.name === 'geometry' && file.state === 'US')).toBe(
+      true,
+    );
+    const coverage = CoverageStatsSchema.parse(
+      await json(bucket, 'reports/coverage/20261126T160000Z-full.json'),
+    );
+    expect(coverage.states['US']?.reported).toMatchObject({
+      nation_offices: 2,
+      elector_contests: 113,
+      elector_results: 1,
+      elector_conflicts: 0,
+    });
+  });
+
+  it('a writer below revision 9 writes no elector contests file', async () => {
+    const { bucket, deps } = await setupR9(8);
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R9);
+    expect(manifest.files.some((file) => file.name === 'elector_contests')).toBe(false);
+    expect(await bucket.getBytes(`bundles/${R9}/elector_contests.ndjson.gz`)).toBeNull();
   });
 });
