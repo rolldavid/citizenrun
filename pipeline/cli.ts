@@ -102,6 +102,8 @@ import { s11Lean } from './stages/s11-lean.ts';
 import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir } from './templates/load.ts';
+import { emptyRegroundCounts, regroundStates } from './templates/reground.ts';
+import type { RegroundCounts } from './templates/reground.ts';
 
 /** The commands that run one stage module over states, each with `--plan-out`. */
 export type StageCommandName =
@@ -1257,6 +1259,77 @@ const crawlDailyCommand: Command = {
   },
 };
 
+const TEMPLATES_REGROUND_USAGE =
+  'templates-reground --state <ST,ST|all> --since <YYYY-MM-DD> [--dry-run]';
+const SINCE_FLAG = 'since';
+
+/** A UTC day written `YYYY-MM-DD` that the calendar has. */
+function isDay(value: string | undefined): value is string {
+  if (value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function regroundLine(counts: RegroundCounts): string {
+  return [
+    `nodes=${String(counts.nodes)}`,
+    `pages_checked=${String(counts.pages_checked)}`,
+    `pages_changed=${String(counts.pages_changed)}`,
+    `still_grounded=${String(counts.still_grounded)}`,
+    `source_changed=${String(counts.source_changed)}`,
+    `rechecked=${String(counts.rechecked)}`,
+    `not_checked=${String(counts.not_checked)}`,
+    `never_grounded=${String(counts.never_grounded)}`,
+    `text_missing=${String(counts.text_missing)}`,
+  ].join(' ');
+}
+
+/**
+ * `templates-reground` (PIPE-templates, re-grounding on change): re-grounds the template values of
+ * the given states whose source page changed since `--since` and records the unchanged re-checks,
+ * then prints one line of counts per state with a template output and the totals. `--dry-run`
+ * reads everything and writes nothing.
+ */
+const templatesRegroundCommand: Command = {
+  name: 'templates-reground',
+  usage: TEMPLATES_REGROUND_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (
+      args.states === null ||
+      [...args.flags.keys()].some((flag) => flag !== SINCE_FLAG) ||
+      !isDay(args.flags.get(SINCE_FLAG))
+    ) {
+      console.error(`usage: pnpm run pipeline ${TEMPLATES_REGROUND_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const since = args.flags.get(SINCE_FLAG);
+    if (args.states === null || !isDay(since)) {
+      return 2;
+    }
+    const results = await regroundStates(ctx, args.states, since);
+    const total = emptyRegroundCounts();
+    let regrounded = 0;
+    let listed = 0;
+    for (const result of results) {
+      if (!result.regrounded) continue;
+      regrounded += 1;
+      listed += result.listed;
+      console.log(`state=${result.state} ${regroundLine(result.counts)}`);
+      for (const key of Object.keys(total) as (keyof RegroundCounts)[]) {
+        total[key] += result.counts[key];
+      }
+    }
+    console.log(
+      `states=${String(regrounded)} skipped=${String(results.length - regrounded)} ${regroundLine(total)} listed=${String(listed)}`,
+    );
+    return 0;
+  },
+};
+
 const SECOND_PASS_USAGE =
   'second-pass [--endpoint <url>] [--model <name>] [--texts <file> --out <dir> [--labels <file>]] [--dry-run]';
 const SECOND_PASS_FLAGS: ReadonlySet<string> = new Set([
@@ -1602,6 +1675,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     crawlInventoryCommand,
     crawlRegistryCommand,
     crawlDailyCommand,
+    templatesRegroundCommand,
     secondPassCommand,
   ];
 }

@@ -77,3 +77,24 @@ jobs:
       - env:
           SHARD: ${{ matrix.shard }}
         run: pnpm run pipeline crawl-daily --shard "$SHARD"
+
+  # Re-grounds the template values whose source page changed and records the unchanged re-checks
+  # (PIPE-templates). It runs after every shard, whether or not each one finished, because a
+  # failed shard leaves the others' events to read.
+  reground:
+    needs: crawl
+    if: always() && vars.RAILWAY_STAGING_READY == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 60
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline templates-reground --state all --since "$(date -u -d yesterday +%F)"
