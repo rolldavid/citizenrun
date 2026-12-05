@@ -1,0 +1,572 @@
+# State judiciaries watched by the daily crawl (PIPE-data-registers): the judges, vacancy and
+# election or retention pages of each. Each entry was read on the official list it cites;
+# notes cite the constitution or statute provision on judicial selection and where it was read.
+- key: judiciary-al
+  state: AL
+  name: 'Alabama Unified Judicial System'
+  site: 'https://judicial.alabama.gov/'
+  pages:
+    - { url: 'https://judicial.alabama.gov/Appellate/SupremeCourt', page_kind: roster }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/alabama.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the Constitution of Alabama 2022 at https://alaleg.gov/constitution loads its text with script (2026-12-05).'
+- key: judiciary-ak
+  state: AK
+  name: 'Alaska Court System'
+  site: 'https://courts.alaska.gov/'
+  pages:
+    - { url: 'https://courts.alaska.gov/judges/index.htm', page_kind: roster }
+    - { url: 'https://courts.alaska.gov/notices/index.htm', page_kind: notice }
+  listed_by: { source: usagov-states, page: 'https://alaska.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the Constitution of the State of Alaska at https://ltgov.alaska.gov/information/alaskas-constitution/ was unreachable (robots.txt network error, 2026-12-05).'
+- key: judiciary-az
+  state: AZ
+  name: 'Arizona Judicial Branch'
+  site: 'https://www.azcourts.gov/'
+  pages:
+    - { url: 'https://www.azcourts.gov/MeetTheJustices/', page_kind: roster }
+    - { url: 'https://www.azcourts.gov/judicialjobs', page_kind: notice }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/arizona.htm' }
+  read_on: '2026-12-05'
+  terms:
+    { url: 'https://www.azcourts.gov/PrivacyNotice.aspx', read_on: '2026-12-05', decision: allow }
+  notes: 'Selection provision not read: the Arizona Constitution, article 6, at https://www.azleg.gov/constitution/?article=6 loads its text with script (2026-12-05).'
+- key: judiciary-ar
+  state: AR
+  name: 'Arkansas Judiciary'
+  site: 'https://arcourts.gov/'
+  pages:
+    - { url: 'https://arcourts.gov/courts/supreme-court', page_kind: roster }
+    - { url: 'https://arcourts.gov/directories/circuit-judges', page_kind: roster }
+  listed_by: { source: usagov-states, page: 'https://portal.arkansas.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://arcourts.gov/policies', read_on: '2026-12-05', decision: allow }
+  notes: "Selection provision not read: the Arkansas Constitution has no official code site that answered; the Justice Department's Arkansas page links it on a commercial publisher's site, not fetched."
+- key: judiciary-ct
+  state: CT
+  name: 'Connecticut Judicial Branch'
+  site: 'https://www.jud.ct.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://portal.ct.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the Constitution of Connecticut on the code site www.cga.ct.gov was unreachable (robots.txt network error, 2026-12-05).'
+- key: judiciary-de
+  state: DE
+  name: 'Delaware Courts'
+  site: 'https://courts.delaware.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://delaware.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://courts.delaware.gov/terms.aspx', read_on: '2026-12-05', decision: allow }
+  notes: 'Del. Const. art. IV (https://delcode.delaware.gov/constitution/constitution-05.html, read 2026-12-05): justices and judges are appointed by the Governor with the consent of the Senate; no popular election.'
+- key: judiciary-dc
+  state: DC
+  name: 'District of Columbia Courts'
+  site: 'https://www.dccourts.gov/'
+  pages:
+    - {
+        url: 'https://www.dccourts.gov/court-of-appeals/court-of-appeals-judges',
+        page_kind: roster,
+      }
+  listed_by: { source: usagov-states, page: 'https://dc.gov/page/laws-regulations-and-courts' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://www.dccourts.gov/dc-courts/policies/disclaimer',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: 'D.C. Code sec. 1-204.31 (https://code.dccouncil.gov/us/dc/council/code/sections/1-204.31, read 2026-12-05): judges of the District of Columbia courts are appointed for fifteen-year terms; no popular election.'
+- key: judiciary-fl
+  state: FL
+  name: 'Supreme Court of Florida'
+  site: 'https://supremecourt.flcourts.gov/'
+  pages: []
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/florida.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Fla. Const. art. V, sec. 10 (https://www.flsenate.gov/Laws/Constitution, read 2026-12-05): justices and district court of appeal judges stand for retention by the electors; circuit judges are elected. robots.txt of flcourts.gov and supremecourt.flcourts.gov disallowed the crawler on 2026-12-05.'
+- key: judiciary-ga
+  state: GA
+  name: 'Judicial Council of Georgia'
+  site: 'https://georgiacourts.gov/'
+  pages:
+    - { url: 'https://www.gasupreme.us/', page_kind: site }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/georgia.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the Constitution of the State of Georgia at https://sos.ga.gov/sites/default/files/2022-02/state_constitution.pdf answered a challenge (2026-12-05).'
+- key: judiciary-hi
+  state: HI
+  name: 'Hawaii State Judiciary'
+  site: 'https://www.courts.state.hi.us/'
+  pages:
+    - {
+        url: 'https://www.courts.state.hi.us/courts/judicial_selection_commission',
+        page_kind: notice,
+      }
+    - { url: 'https://www.courts.state.hi.us/category/our-judges', page_kind: notice }
+  listed_by:
+    { source: usagov-states, page: 'https://portal.ehawaii.gov/government/hawaii-judiciary' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Haw. Const. art. VI, sec. 3 (https://lrb.hawaii.gov/constitution, read 2026-12-05): the governor, with the consent of the senate, fills a vacancy from the judicial selection commission's nominees; no popular election."
+- key: judiciary-id
+  state: ID
+  name: 'Idaho Supreme Court'
+  site: 'https://isc.idaho.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://idaho.gov/government/legislative-branch/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Idaho Const. art. V, sec. 6 (https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect6, read 2026-12-05): the justices of the Supreme Court are elected by the electors of the state at large. The portal's Judicial Branch link redirects here."
+- key: judiciary-il
+  state: IL
+  name: 'Illinois Courts'
+  site: 'https://www.illinoiscourts.gov/'
+  pages:
+    - {
+        url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/',
+        page_kind: roster,
+      }
+    - { url: 'https://www.illinoiscourts.gov/eservices/judicial-vacancies/', page_kind: notice }
+    - {
+        url: 'https://www.illinoiscourts.gov/courts-directory/interactive-map/by-court-type',
+        page_kind: site,
+      }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/illinois.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the Illinois Constitution at https://www.ilga.gov/commission/lrb/conent.htm was unreachable (robots.txt network error, 2026-12-05).'
+- key: judiciary-in
+  state: IN
+  name: 'Indiana Judicial Branch'
+  site: 'https://www.in.gov/courts/'
+  pages:
+    - { url: 'https://www.in.gov/courts/directory', page_kind: site }
+    - { url: 'https://www.in.gov/courts/selection', page_kind: notice }
+  listed_by: { source: usagov-states, page: 'https://www.in.gov/core/government.html' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Selection provision not read: the Constitution of Indiana at https://iga.in.gov/legislative/laws/const/ loads with script; the judiciary's page https://www.in.gov/courts/selection (read 2026-12-05) describes how judges are selected."
+- key: judiciary-ia
+  state: IA
+  name: 'Iowa Judicial Branch'
+  site: 'https://www.iowacourts.gov/'
+  pages:
+    - { url: 'https://www.iowacourts.gov/iowa-courts/supreme-court/justices/', page_kind: roster }
+    - { url: 'https://www.iowacourts.gov/iowa-courts/court-of-appeals/judges/', page_kind: roster }
+    - { url: 'https://www.iowacourts.gov/iowa-courts/court-directory/', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.iowa.gov/your-government' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Iowa Const. art. V (https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf, read 2026-12-05): judges stand for retention in office on a separate ballot at the judicial election.'
+- key: judiciary-ks
+  state: KS
+  name: 'Kansas Judicial Branch'
+  site: 'https://kscourts.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://portal.kansas.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Selection provision not read: no official copy of the Kansas Constitution answered (the legislature's site answered a challenge, the Secretary of State's publication page an error; 2026-12-05). The judiciary's site answered a challenge."
+- key: judiciary-ky
+  state: KY
+  name: 'Kentucky Court of Justice'
+  site: 'https://www.kycourts.gov/'
+  pages:
+    - { url: 'https://www.kycourts.gov/Courts/Pages/Judicial-Vacancies.aspx', page_kind: notice }
+  listed_by:
+    { source: usagov-states, page: 'https://www.kentucky.gov/government/Pages/default.aspx' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Ky. Const. sec. 117 (https://apps.legislature.ky.gov/law/constitution, read 2026-12-05): Election of justices and judges; sections 117 to 139 govern their offices.'
+- key: judiciary-la
+  state: LA
+  name: 'Louisiana Supreme Court'
+  site: 'https://www.lasc.org/'
+  pages: []
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/louisiana.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the Louisiana Constitution at https://legis.la.gov/legis/Laws_Toc.aspx?folder=72 gave no text to the extractor (2026-12-05).'
+- key: judiciary-me
+  state: ME
+  name: 'Maine Judicial Branch'
+  site: 'https://www.courts.maine.gov/'
+  pages:
+    - { url: 'https://www.courts.maine.gov/courts/find-a-court.html', page_kind: site }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/maine.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Me. Const. art. VI, sec. 6 (https://legislature.maine.gov/ros/LawsOfMaine/Content/documents/2024%20Constitution%20of%20Maine.pdf, read 2026-12-05): judges and registers of probate are elected by the people of their counties.'
+- key: judiciary-md
+  state: MD
+  name: 'Maryland Judiciary'
+  site: 'https://www.mdcourts.gov/'
+  pages: []
+  listed_by:
+    { source: usagov-states, page: 'https://www.maryland.gov/your-government/state-government' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Md. Const. art. IV (https://msa.maryland.gov/msa/mdmanual/43const/html/04art4.html, read 2026-12-05): sec. 5A governs filling a vacancy of an appellate justice or judge. The judiciary's site answered a challenge on 2026-12-05."
+- key: judiciary-ma
+  state: MA
+  name: 'Massachusetts Court System'
+  site: 'https://www.mass.gov/orgs/massachusetts-court-system'
+  pages:
+    - { url: 'https://www.mass.gov/courthouse-locator', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.mass.gov/topics/judicial-branch' }
+  read_on: '2026-12-05'
+  terms:
+    { url: 'https://www.mass.gov/massgov-site-policies', read_on: '2026-12-05', decision: allow }
+  notes: 'Mass. Const. pt. 2, c. 2, s. 1, art. IX (https://malegislature.gov/Laws/Constitution, read 2026-12-05): all judicial officers are nominated and appointed by the governor; no popular election.'
+- key: judiciary-mi
+  state: MI
+  name: 'Michigan Courts'
+  site: 'https://www.courts.michigan.gov/'
+  pages: []
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/michigan.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the Michigan Constitution at https://legislature.mi.gov/Laws/Constitution failed with a network error (2026-12-05).'
+- key: judiciary-mn
+  state: MN
+  name: 'Minnesota Judicial Branch'
+  site: 'https://mncourts.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://mn.gov/portal/government/legal/index.jsp' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Minn. Const. art. VI, sec. 7 (https://www.revisor.mn.gov/constitution/, read 2026-12-05): Term of office; election of judges, six-year terms. The judiciary's site answered a challenge on 2026-12-05."
+- key: judiciary-ms
+  state: MS
+  name: 'Mississippi Judiciary'
+  site: 'https://courts.ms.gov/'
+  pages: []
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/mississippi.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Selection provision not read: no official copy of the Mississippi Constitution was read (2026-12-05). The judiciary's site answered a challenge."
+- key: judiciary-mo
+  state: MO
+  name: 'Missouri Courts'
+  site: 'https://www.courts.mo.gov/'
+  pages:
+    - { url: 'https://www.courts.mo.gov/page.jsp?id=603', page_kind: notice }
+    - { url: 'https://www.courts.mo.gov/mcw/findacourt/findACourt.htm', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://mo.gov/government' }
+  read_on: '2026-12-05'
+  terms:
+    { url: 'https://www.courts.mo.gov/page.jsp?id=161876', read_on: '2026-12-05', decision: allow }
+  notes: 'Selection provision not read: the Missouri Constitution index at https://revisor.mo.gov/main/Home.aspx?constit=y was read (2026-12-05) but not its article V text.'
+- key: judiciary-mt
+  state: MT
+  name: 'Montana Judicial Branch'
+  site: 'https://courts.mt.gov/'
+  pages:
+    - { url: 'https://courts.mt.gov/courts/supreme', page_kind: roster }
+  listed_by: { source: usagov-states, page: 'https://mt.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Mont. Const. art. VII, sec. 8 (https://mca.legmt.gov/bills/mca/title_0000/article_0070/part_0010/section_0080/0000-0070-0010-0080.html, read 2026-12-05): supreme court justices and district court judges are elected by the qualified electors.'
+- key: judiciary-ne
+  state: NE
+  name: 'Nebraska Judicial Branch'
+  site: 'https://nebraskajudicial.gov/'
+  pages:
+    - { url: 'https://nebraskajudicial.gov/directories/district-court-judges', page_kind: roster }
+    - { url: 'https://nebraskajudicial.gov/directories/county-court-judges', page_kind: roster }
+    - {
+        url: 'https://nebraskajudicial.gov/administration/committees-commissions/judicial-nominating-commissions',
+        page_kind: notice,
+      }
+  listed_by: { source: usagov-states, page: 'https://www.nebraska.gov/featured/courts-legal/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the Nebraska Constitution at https://nebraskalegislature.gov/laws/browse-constitution.php was read as its table of contents only (2026-12-05). The portal links supremecourt.ne.gov, which redirects here.'
+- key: judiciary-nv
+  state: NV
+  name: 'Nevada Judiciary'
+  site: 'https://nvcourts.gov/'
+  pages: []
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/nevada.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Nev. Const. art. 6, secs. 3 and 5 (https://www.leg.state.nv.us/Const/NVConst.html, read 2026-12-05): justices of the Supreme Court and district judges are elected by the qualified electors. The judiciary's site answered a challenge."
+- key: judiciary-nh
+  state: NH
+  name: 'New Hampshire Judicial Branch'
+  site: 'https://www.courts.nh.gov/'
+  pages: []
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/newhampshire.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Selection provision not read: the New Hampshire Constitution at https://www.nh.gov/glance/state-constitution answered a challenge, as did the judiciary's site (2026-12-05)."
+- key: judiciary-nj
+  state: NJ
+  name: 'New Jersey Courts'
+  site: 'https://www.njcourts.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://www.nj.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "N.J. Const. art. VI, sec. VI (https://www.njleg.state.nj.us/constitution, read 2026-12-05): justices and Superior Court judges serve initial seven-year terms and on reappointment during good behavior; no popular election. The judiciary's site answered a challenge."
+- key: judiciary-nm
+  state: NM
+  name: 'New Mexico Courts'
+  site: 'https://www.nmcourts.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://www.nm.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the New Mexico Constitution on https://nmonesource.com/nmos/c/en/nav_date.do loads with script (2026-12-05).'
+- key: judiciary-ny
+  state: NY
+  name: 'New York State Unified Court System'
+  site: 'https://www.nycourts.gov/'
+  pages: []
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/newyork.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Selection provision not read: the New York Constitution at https://www.nysenate.gov/legislation/laws/CNS answered a challenge, as did the judiciary's site (2026-12-05)."
+- key: judiciary-nc
+  state: NC
+  name: 'North Carolina Judicial Branch'
+  site: 'https://www.nccourts.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://www.nc.gov/your-government/judicial' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "N.C. Const. art. IV, sec. 16 (https://www.ncleg.gov/Laws/Constitution/Article4, read 2026-12-05): justices, Court of Appeals judges and Superior Court judges are elected by the qualified voters for eight-year terms. The judiciary's site answered a challenge."
+- key: judiciary-nd
+  state: ND
+  name: 'North Dakota Court System'
+  site: 'https://www.ndcourts.gov/'
+  pages:
+    - { url: 'https://www.ndcourts.gov/supreme-court/justices', page_kind: roster }
+    - { url: 'https://www.ndcourts.gov/district-court/district-court-judges', page_kind: roster }
+    - { url: 'https://www.ndcourts.gov/court-locations', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.nd.gov/government/state-government' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'N.D. Const. art. VI, sec. 7 (https://ndlegis.gov/constit/a06.pdf, read 2026-12-05): the justices of the supreme court are chosen by the electors for ten-year terms.'
+- key: judiciary-oh
+  state: OH
+  name: 'Supreme Court of Ohio and the Ohio Judicial System'
+  site: 'https://www.supremecourt.ohio.gov/'
+  pages:
+    - {
+        url: 'https://www.supremecourt.ohio.gov/courts/judicial-system/supreme-court-of-ohio/justices-overview/',
+        page_kind: roster,
+      }
+    - {
+        url: 'https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/',
+        page_kind: roster,
+      }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/ohio.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Ohio Const. art. IV, sec. 6 (https://codes.ohio.gov/ohio-constitution/article-4, read 2026-12-05): the chief justice and justices, the courts of appeals judges and the common pleas judges are elected by the electors.'
+- key: judiciary-or
+  state: OR
+  name: 'Oregon Judicial Department'
+  site: 'https://www.courts.oregon.gov/'
+  pages:
+    - { url: 'https://www.courts.oregon.gov/courts/Pages/default.aspx', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.oregon.gov/pages/government.aspx' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the Oregon Constitution at https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx gave no text to the extractor (2026-12-05).'
+- key: judiciary-pa
+  state: PA
+  name: 'Unified Judicial System of Pennsylvania'
+  site: 'https://www.pacourts.us/'
+  pages:
+    - {
+        url: 'https://www.pacourts.us/courts/supreme-court/supreme-court-justices',
+        page_kind: roster,
+      }
+    - {
+        url: 'https://www.pacourts.us/courts/superior-court/superior-court-judges',
+        page_kind: roster,
+      }
+    - { url: 'https://www.pacourts.us/courts/commonwealth-court-judges', page_kind: roster }
+    - {
+        url: 'https://www.pacourts.us/courts/courts-of-common-pleas/common-pleas-judges',
+        page_kind: roster,
+      }
+    - {
+        url: 'https://www.pacourts.us/courts/minor-courts/magisterial-district-judges',
+        page_kind: roster,
+      }
+    - { url: 'https://www.pacourts.us/learn/how-judges-are-elected', page_kind: notice }
+  listed_by: { source: usagov-states, page: 'https://www.pa.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Pa. Const. art. V (https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=0, read 2026-12-05 as its table of contents); the judiciary's page https://www.pacourts.us/learn/how-judges-are-elected (read 2026-12-05) describes election and the constitution's merit retention provision."
+- key: judiciary-ri
+  state: RI
+  name: 'Rhode Island Judiciary'
+  site: 'https://www.courts.ri.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://www.ri.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'R.I. Const. art. X, sec. 4 (https://www.rilegislature.gov/riconstitution/Constitution/C10.aspx, read 2026-12-05): the governor fills a vacancy of a justice or judge by nomination and appointment with the advice and consent of the General Assembly; no popular election.'
+- key: judiciary-sc
+  state: SC
+  name: 'South Carolina Judicial Branch'
+  site: 'https://www.sccourts.org/'
+  pages: []
+  listed_by:
+    {
+      source: usagov-states,
+      page: 'https://sc.gov/government/getting-know-your-government/state-government',
+    }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'S.C. Const. art. V (https://www.scstatehouse.gov/scconstitution/A05.pdf, read 2026-12-05): Supreme Court and Court of Appeals members are elected by a joint public vote of the General Assembly. S.C. Code sec. 14-23-1020 (https://www.scstatehouse.gov/code/t14c023.php, read 2026-12-05): probate judges are elected by the qualified electors of each county. robots.txt of www.sccourts.org disallowed the crawler.'
+- key: judiciary-sd
+  state: SD
+  name: 'South Dakota Unified Judicial System'
+  site: 'https://ujs.sd.gov/'
+  pages:
+    - { url: 'https://ujs.sd.gov/sd-unified-judicial-system-directory/', page_kind: roster }
+    - { url: 'https://ujs.sd.gov/judicial-elections-committee/', page_kind: notice }
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/southdakota.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the South Dakota Constitution at https://sdlegislature.gov/Constitution loads with script (2026-12-05).'
+- key: judiciary-tn
+  state: TN
+  name: 'Tennessee State Courts'
+  site: 'https://www.tncourts.gov/'
+  pages: []
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/tennessee.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Selection provision not read: the Tennessee Constitution on the legislature's site (www.capitol.tn.gov) was not read, as that host disallows all robots; the judiciary's site answered a browser validation page (2026-12-05)."
+- key: judiciary-tx
+  state: TX
+  name: 'Texas Judicial Branch'
+  site: 'https://www.txcourts.gov/'
+  pages:
+    - { url: 'https://www.txcourts.gov/judicial-directory/', page_kind: roster }
+    - { url: 'https://www.txcourts.gov/tcjs/', page_kind: notice }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/texas.htm' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.txcourts.gov/site-policies/', read_on: '2026-12-05', decision: allow }
+  notes: 'Tex. Const. art. 5, secs. 2 and 7 (https://tlc.texas.gov/docs/legref/TxConst.pdf, read 2026-12-05): Supreme Court justices are elected by the qualified voters of the state; sec. 7 provides for district judges.'
+- key: judiciary-ut
+  state: UT
+  name: 'Utah State Courts'
+  site: 'https://www.utcourts.gov/'
+  pages:
+    - {
+        url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios.html',
+        page_kind: roster,
+      }
+    - {
+        url: 'https://www.utcourts.gov/en/about/miscellaneous/directory/court-details.html',
+        page_kind: site,
+      }
+  listed_by: { source: usagov-states, page: 'https://www.utah.gov/government/' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.utcourts.gov/privacy.html', read_on: '2026-12-05', decision: allow }
+  notes: 'Selection provision not read: the Utah Constitution at https://le.utah.gov/xcode/constitution.html loads with script (2026-12-05).'
+- key: judiciary-vt
+  state: VT
+  name: 'Vermont Judiciary'
+  site: 'https://www.vtcourts.gov/'
+  pages:
+    - {
+        url: 'https://www.vtcourts.gov/attorneys/judicial-nominating-information',
+        page_kind: notice,
+      }
+    - { url: 'https://www.vtcourts.gov/court-locations', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.vermont.gov/' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://www.vtcourts.gov/about-vermont-judiciary/terms-use',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: 'Vt. Const. ch. II (https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont, read 2026-12-05): assistant judges and judges of probate are elected biennially; other judges hold six-year terms. The portal links www.vermontjudiciary.org, which redirects here.'
+- key: judiciary-va
+  state: VA
+  name: "Virginia's Judicial System"
+  site: 'https://www.vacourts.gov/'
+  pages:
+    - { url: 'https://www.vacourts.gov/programs/jpe/home', page_kind: notice }
+  listed_by:
+    {
+      source: usagov-states,
+      page: 'https://www.virginia.gov/services/government/law-and-legislation/',
+    }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Va. Const. art. VI, sec. 7 (https://law.lis.virginia.gov/constitution/article6/section7/, read 2026-12-05): justices and the judges of all other courts of record are chosen by a majority of the members elected to each house of the General Assembly; no popular election.'
+- key: judiciary-wa
+  state: WA
+  name: 'Washington Courts'
+  site: 'https://www.courts.wa.gov/'
+  pages: []
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/washington.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Wash. Const. art. IV, sec. 3 (https://leg.wa.gov/state-laws-and-rules/washington-state-constitution/, read 2026-12-05 as its section headings): election and terms of supreme court judges. The judiciary's home answered an error page on 2026-12-05."
+- key: judiciary-wv
+  state: WV
+  name: 'West Virginia Judiciary'
+  site: 'https://www.courtswv.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://www.wv.gov/Pages/default.aspx' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.courtswv.gov/terms-use', read_on: '2026-12-05', decision: allow }
+  notes: "Selection provision not read: the West Virginia Constitution on the legislature's site was disallowed by robots.txt or unreachable (2026-12-05)."
+- key: judiciary-wi
+  state: WI
+  name: 'Wisconsin Court System'
+  site: 'https://www.wicourts.gov/'
+  pages:
+    - { url: 'https://www.wicourts.gov/courts/supreme/justices/index.htm', page_kind: roster }
+    - { url: 'https://www.wicourts.gov/courts/appeals/judges/index.htm', page_kind: roster }
+    - { url: 'https://www.wicourts.gov/contact/directories.htm', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.wisconsin.gov/Pages/government.aspx' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Wis. Const. art. VII (https://docs.legis.wisconsin.gov/constitution/wi/000007, read 2026-12-05); the judiciary's justices page (read 2026-12-05) says the seven justices are elected to ten-year terms in statewide nonpartisan April elections."
+- key: judiciary-wy
+  state: WY
+  name: 'Wyoming Judicial Branch'
+  site: 'https://www.wyocourts.gov/'
+  pages:
+    - { url: 'https://www.wyocourts.gov/supreme-court/', page_kind: roster }
+    - { url: 'https://www.wyocourts.gov/find-a-court/', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.wyo.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Selection provision not read: the Wyoming Constitution on wyoleg.gov loads with script (2026-12-05). The portal links www.courts.state.wy.us, which redirects here.'
+- key: probate-courts-ct
+  state: CT
+  name: 'Connecticut Probate Courts'
+  site: 'https://www.ctprobate.gov/'
+  pages:
+    - { url: 'https://www.ctprobate.gov/court-locator', page_kind: site }
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/connecticut.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "Selection provision not read: the General Statutes of Connecticut and the Constitution of Connecticut on www.cga.ct.gov were unreachable (robots.txt network error, 2026-12-05); probate judges' selection is not known yet from a read source."
