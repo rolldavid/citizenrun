@@ -82,10 +82,10 @@
 - source: ca-sos
   state: CA
   always: true
-  blocked: true
   recipe:
-    kind: get
-    url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/cert-list-candidates.pdf
+    kind: discover_get
+    page: https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026
+    link_pattern: '/statewide-elections/[a-z0-9-]+/cert-list-candidates\.pdf$'
 
 - source: dc-boe-general
   state: DC

@@ -32,6 +32,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0: https://doi.org/
 - MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20: https://doi.org/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
+- California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
 - North Carolina State Board of Elections: https://s3.amazonaws.com/
 - Washington Secretary of State: https://results.vote.wa.gov/
 - Louisiana Secretary of State: https://voterportal.sos.la.gov/

@@ -26,6 +26,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0', url: 'https://doi.org/' },
   { name: 'MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20', url: 'https://doi.org/' },
   { name: 'Texas Ethics Commission', url: 'https://prd.tecprd.ethicsefile.com/' },
+  { name: 'California Secretary of State', url: 'https://campaignfinance.cdn.sos.ca.gov/' },
   { name: 'North Carolina State Board of Elections', url: 'https://s3.amazonaws.com/' },
   { name: 'Washington Secretary of State', url: 'https://results.vote.wa.gov/' },
   { name: 'Louisiana Secretary of State', url: 'https://voterportal.sos.la.gov/' },

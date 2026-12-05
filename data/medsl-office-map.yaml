@@ -1,7 +1,7 @@
 # MEDSL office strings, as the precinct returns write them, mapped to office types per state.
 # An entry exists only when the string names exactly one office type and the state holds an office of that type.
-# TX RAILROAD COMMISSIONER and WA STATE AUDITOR meet that rule but have no entry: the state's one office
-# of their type is another office (the General Land Office commissioner, the lieutenant governor).
+# IL COMPTROLLER, TX RAILROAD COMMISSIONER and WA STATE AUDITOR meet that rule but have no entry: the state's one office
+# of their type is another office (the Treasurer, the General Land Office commissioner, the lieutenant governor).
 - { state: AK, office: STATE HOUSE, office_type_id: state-house }
 - { state: AK, office: STATE SENATE, office_type_id: state-senate }
 - { state: AL, office: STATE HOUSE, office_type_id: state-house }
@@ -10,8 +10,14 @@
 - { state: AR, office: STATE SENATE, office_type_id: state-senate }
 - { state: AZ, office: STATE HOUSE, office_type_id: state-house }
 - { state: AZ, office: STATE SENATE, office_type_id: state-senate }
+- { state: CA, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: CA, office: GOVERNOR, office_type_id: governor }
+- { state: CA, office: INSURANCE COMMISSIONER, office_type_id: insurance-commissioner }
+- { state: CA, office: LIEUTENANT GOVERNOR, office_type_id: statewide-executive-other }
+- { state: CA, office: STATE CONTROLLER, office_type_id: state-treasurer }
 - { state: CA, office: STATE HOUSE, office_type_id: state-house }
 - { state: CA, office: STATE SENATE, office_type_id: state-senate }
+- { state: CA, office: US HOUSE, office_type_id: us-house }
 - { state: CO, office: STATE HOUSE, office_type_id: state-house }
 - { state: CO, office: STATE SENATE, office_type_id: state-senate }
 - { state: CT, office: STATE HOUSE, office_type_id: state-house }
@@ -28,6 +34,10 @@
 - { state: IA, office: STATE SENATE, office_type_id: state-senate }
 - { state: ID, office: STATE HOUSE, office_type_id: state-house }
 - { state: ID, office: STATE SENATE, office_type_id: state-senate }
+- { state: IL, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: IL, office: GOVERNOR, office_type_id: governor }
+- { state: IL, office: LIEUTENANT GOVERNOR, office_type_id: statewide-executive-other }
+- { state: IL, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
 - { state: IL, office: STATE HOUSE, office_type_id: state-house }
 - { state: IL, office: STATE SENATE, office_type_id: state-senate }
 - { state: IN, office: STATE HOUSE, office_type_id: state-house }
@@ -69,8 +79,13 @@
 - { state: NV, office: STATE SENATE, office_type_id: state-senate }
 - { state: NY, office: STATE HOUSE, office_type_id: state-house }
 - { state: NY, office: STATE SENATE, office_type_id: state-senate }
+- { state: OH, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: OH, office: AUDITOR OF STATE, office_type_id: statewide-executive-other }
+- { state: OH, office: GOVERNOR, office_type_id: governor }
+- { state: OH, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
 - { state: OH, office: STATE HOUSE, office_type_id: state-house }
 - { state: OH, office: STATE SENATE, office_type_id: state-senate }
+- { state: OH, office: TREASURER OF STATE, office_type_id: state-treasurer }
 - { state: OK, office: STATE HOUSE, office_type_id: state-house }
 - { state: OK, office: STATE SENATE, office_type_id: state-senate }
 - { state: OR, office: STATE HOUSE, office_type_id: state-house }
