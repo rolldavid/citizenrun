@@ -83,7 +83,8 @@ import { spikeLabelsCommand } from './spike/22/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import { s07Money } from './stages/s07-money.ts';
-import { s07Results } from './stages/s07-results.ts';
+import { runResults, s07Results } from './stages/s07-results.ts';
+import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
 import { s11Lean } from './stages/s11-lean.ts';
 import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
@@ -217,6 +218,55 @@ const PackageVersionSchema = z.object({ version: z.string().min(1).max(64) });
 function pipelineVersion(): string {
   const raw: unknown = JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), 'utf8'));
   return PackageVersionSchema.parse(raw).version;
+}
+
+const PART = 'part';
+const RESULTS_PARTS: readonly ResultsPart[] = ['medsl', 'state', 'all'];
+/** The commands that take `--part`: `results` (its parts) and `spike-labels` (its own). */
+const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
+
+/**
+ * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
+ * runs only for the four export states (runResults).
+ */
+function resultsCommand(module: StageModule): Command {
+  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all]`;
+  return {
+    name: 'results',
+    usage,
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    async run(ctx, args) {
+      const part = args.flags.get(PART) ?? 'all';
+      const known = RESULTS_PARTS.find((value) => value === part);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== PART) ||
+        known === undefined
+      ) {
+        console.error(`usage: pnpm run pipeline ${usage}`);
+        return 2;
+      }
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        const all = await module.states(ctx);
+        const wanted = args.states;
+        const states =
+          wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        return 0;
+      }
+      const { exitCode, summaries } = await runResults(module, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+        part: known,
+      });
+      if (args.dryRun) {
+        for (const summary of summaries) {
+          const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+          console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+        }
+      }
+      return exitCode;
+    },
+  };
 }
 
 const SEED_LINE = 'datasets seed --dataset <id> --edition <e> --file <path> --source-url <url>';
@@ -871,12 +921,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.people,
     }),
-    stageCommand({
-      name: 'results',
-      states: 'ST,ST|all',
-      needsFetcher: true,
-      module: stages.results,
-    }),
+    resultsCommand(stages.results),
     stageCommand({
       name: 'money',
       states: 'ST,ST|all',
@@ -1391,6 +1436,11 @@ export async function main(
   const command = commands.find((entry) => entry.name === name);
   if (command === undefined) {
     console.error(usage(commands));
+    return 2;
+  }
+  if (args.flags.has(PART) && !PART_COMMANDS.has(name)) {
+    console.error(`--part is an option of results and spike-labels only`);
+    console.error(`usage: pnpm run pipeline ${command.usage}`);
     return 2;
   }
   if (command.runWithoutEnv !== undefined) {

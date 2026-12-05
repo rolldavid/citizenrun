@@ -5,8 +5,10 @@ import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
 import { StageMetaSchema } from '../lib/runner.ts';
+import { FINANCE_ADAPTERS } from '../sources/finance-adapters.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import {
+  FIXTURE_LIST_URL,
   fakeAdapter,
   filingsRunContext,
   fixtureParsedFiling,
@@ -14,8 +16,12 @@ import {
   writeStageOutput,
 } from '../testing/filings.ts';
 import { FILING_ADAPTERS } from './adapters/index.ts';
-import { buildFilingRows, dueReason, runFilings } from './run.ts';
+import { NATIONAL_ROW_STATES, buildFilingRows, dueReason, runFilings } from './run.ts';
+import { filingKey } from './filing-key.ts';
+import { putRawSnapshot } from './raw-snapshot.ts';
 import {
+  SourceFailureSchema,
+  SourceSnapshotSchema,
   metaFileName,
   readAttempts,
   readPublished,
@@ -542,8 +548,15 @@ describe('runFilings', () => {
 
 describe('the adapter registry', () => {
   it('every registered adapter has a sources entry', async () => {
+    // A finance source's registrations are read from its dataset (tx-tec is one entry, kind dataset).
+    const finance = new Set(FINANCE_ADAPTERS.map((entry) => entry.adapter.id));
     const adapters = new Set(
-      (await loadSources()).filter((entry) => entry.kind === 'adapter').map((entry) => entry.id),
+      (await loadSources())
+        .filter(
+          (entry) =>
+            entry.kind === 'adapter' || (entry.kind === 'dataset' && finance.has(entry.id)),
+        )
+        .map((entry) => entry.id),
     );
     for (const registered of FILING_ADAPTERS) {
       expect(adapters.has(registered.id), registered.id).toBe(true);
@@ -738,4 +751,231 @@ describe('publishing', () => {
     expect(next.changedSources).toEqual(['zz-alpha']);
     expect(next.publication).toEqual({ status: 'deferred' });
   });
+});
+
+describe('a national source', () => {
+  const MONDAY = '2027-05-03T09:29:00.000Z';
+  // These runs write the files of all 51 states; a slow runner gets more than the default time.
+  const NATIONAL_TIMEOUT_MS = 30_000;
+
+  /** A national adapter (`state` US): each fetch stores one body, and `rows` parses it. */
+  function national(
+    rows: () => ParseResult,
+    fetch?: () => Promise<never>,
+  ): FilingAdapter & { fetches(): number } {
+    let calls = 0;
+    return {
+      id: 'fec',
+      state: 'US',
+      class: 'single_file',
+      conditional: false,
+      coversLocalOffices: false,
+      fetches: () => calls,
+      async fetch(ctx) {
+        calls += 1;
+        if (fetch !== undefined) {
+          return fetch();
+        }
+        return putRawSnapshot(ctx.run.bucket, {
+          state: 'US',
+          source: 'fec',
+          now: ctx.run.now,
+          ext: 'txt',
+          body: Buffer.from(`fixture body ${String(calls)}`),
+          url: FIXTURE_LIST_URL,
+          status: 200,
+        });
+      },
+      parse: () => rows(),
+    };
+  }
+
+  const stateRows = (...states: string[]): ParseResult => ({
+    rows: states.map((state, i) =>
+      fixtureParsedFiling({ name: `Fixture Person ${String(i)}`, jurisdiction_text: state }),
+    ),
+    errors: 0,
+    partyLabels: [],
+    statusLabels: [],
+  });
+
+  async function stateFile(bucket: DataBucket, state: string): Promise<string[]> {
+    const bytes = await bucket.getBytes(sourceFileKey(state, 'fec', 'rows'));
+    expect(bytes, state).not.toBeNull();
+    return gunzipSync(bytes ?? new Uint8Array())
+      .toString('utf8')
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => BFilingSchema.parse(JSON.parse(line)).state);
+  }
+
+  it(
+    'a national source is written per state',
+    async () => {
+      const bucket = memoryBucket();
+      const result = await runFilings(filingsRunContext({ bucket, now: MONDAY }), {
+        ...RUN,
+        adapters: [national(() => stateRows('NC', 'WA', 'NC'))],
+      });
+      expect(result.outcomes[0]).toMatchObject({
+        source: 'fec',
+        state: 'US',
+        outcome: 'full',
+        rows: 3,
+      });
+      expect(await stateFile(bucket, 'NC')).toEqual(['NC', 'NC']);
+      expect(await stateFile(bucket, 'WA')).toEqual(['WA']);
+      expect(NATIONAL_ROW_STATES).toHaveLength(51);
+      for (const state of NATIONAL_ROW_STATES) {
+        if (state !== 'NC' && state !== 'WA') {
+          expect(await stateFile(bucket, state)).toEqual([]);
+        }
+        const meta = await bucket.getJson(
+          bucketKeys.stageMeta('s08-filings', state),
+          StageMetaSchema,
+        );
+        expect(meta?.files.map((file) => file.name)).toEqual(['fec', 'fec_facts', 'fec_snapshot']);
+        expect(meta?.files.find((file) => file.name === 'fec_facts')?.rows).toBe(0);
+      }
+      const nc = await bucket.getJson(sourceFileKey('NC', 'fec', 'snapshot'), SourceSnapshotSchema);
+      expect(nc).toMatchObject({ state: 'NC', rows: 2 });
+      // One attempt for the source, as the national state.
+      expect((await readAttempts(bucket))['fec']).toMatchObject({ state: 'US', outcome: 'full' });
+      expect(bucket.keys().some((key) => key.startsWith('stage-out/s08-filings/US/'))).toBe(false);
+    },
+    NATIONAL_TIMEOUT_MS,
+  );
+
+  it('a national row needs a state', () => {
+    const built = buildFilingRows({ id: 'fec', state: 'US' }, stateRows('NC', 'PR', 'Texas', 'DC'));
+    expect(built.rows.map((row) => row.state)).toEqual(['NC', 'DC']);
+    expect(built.dropped).toBe(2);
+    // The key is built with the row's state.
+    for (const row of built.rows) {
+      expect(row.source_key).toBe(
+        filingKey({
+          state: row.state,
+          source: 'fec',
+          electionDate: row.raw.election_date,
+          officeText: row.raw.office_text,
+          rawName: row.raw.name,
+        }),
+      );
+    }
+  });
+
+  it(
+    'a national row needs a state: dropped rows are counted in errors',
+    async () => {
+      const bucket = memoryBucket();
+      const rows = (): ParseResult => {
+        const good = stateRows(...Array.from({ length: 300 }, () => 'NC'));
+        return { ...good, rows: [...good.rows, ...stateRows('PR', 'Texas').rows] };
+      };
+      const result = await runFilings(filingsRunContext({ bucket, now: MONDAY }), {
+        ...RUN,
+        adapters: [national(rows)],
+      });
+      expect(result.outcomes[0]).toMatchObject({ outcome: 'full', rows: 300, errors: 2 });
+      expect(await stateFile(bucket, 'NC')).toHaveLength(300);
+    },
+    NATIONAL_TIMEOUT_MS,
+  );
+
+  it(
+    'a refused national fetch changes no state',
+    async () => {
+      const bucket = memoryBucket();
+      await runFilings(filingsRunContext({ bucket, now: MONDAY }), {
+        ...RUN,
+        adapters: [national(() => stateRows('NC'))],
+      });
+      const before = new Map<string, Uint8Array | null>();
+      for (const state of NATIONAL_ROW_STATES) {
+        for (const key of [
+          sourceFileKey(state, 'fec', 'rows'),
+          sourceFileKey(state, 'fec', 'snapshot'),
+          bucketKeys.stageMeta('s08-filings', state),
+        ]) {
+          before.set(key, await bucket.getBytes(key));
+        }
+      }
+      const refused = national(
+        () => stateRows('NC'),
+        () => Promise.reject(new FilingFetchError('disallowed')),
+      );
+      const result = await runFilings(
+        filingsRunContext({ bucket, now: '2027-05-10T09:29:00.000Z', runId: 'refused-run' }),
+        { ...RUN, adapters: [refused] },
+      );
+      expect(result.outcomes[0]).toMatchObject({ outcome: 'none', reason: 'disallowed' });
+      expect(result.exitCode).toBe(1);
+      const failed = await bucket.getJson(
+        bucketKeys.stageFailed('s08-filings', 'US', 'refused-run'),
+        SourceFailureSchema,
+      );
+      expect(failed).toMatchObject({ state: 'US', source: 'fec', reason: 'disallowed' });
+      for (const [key, bytes] of before) {
+        expect(await bucket.getBytes(key), key).toEqual(bytes);
+      }
+    },
+    NATIONAL_TIMEOUT_MS,
+  );
+
+  it('the FEC is due on Mondays', () => {
+    const fec = national(() => stateRows());
+    const parse = { ...context(false), state: 'US' };
+    const due = (now: string) =>
+      dueReason({ adapter: fec, parse, now: new Date(now), lastAttemptAt: null, forced: false });
+    expect(due('2027-06-07T09:29:00.000Z')).toBe('weekly');
+    expect(due('2027-06-08T09:29:00.000Z')).toBeNull();
+  });
+
+  it(
+    'a changed national source is published once, with an entry in every state',
+    async () => {
+      const bucket = memoryBucket();
+      await bucket.putJson(
+        bucketKeys.loaderInfo(),
+        { schema_version: 1, schema_revision: 3, updated_at: '2027-05-01T00:00:00.000Z' },
+        LoaderInfoSchema,
+      );
+      const result = await runFilings(filingsRunContext({ bucket, now: MONDAY }), {
+        ...RUN,
+        writerRevision: 3,
+        adapters: [national(() => stateRows('NC', 'WA'))],
+      });
+      expect(result.publication).toEqual({
+        status: 'published',
+        version: '20270503T092900Z-filings',
+      });
+      const manifest = await bucket.getJson(
+        'bundles/20270503T092900Z-filings/manifest.json',
+        BundleManifestSchema,
+      );
+      expect(manifest?.filing_sources).toHaveLength(51);
+      expect(manifest?.states).toEqual(NATIONAL_ROW_STATES);
+      expect(
+        manifest?.filing_sources
+          .filter((entry) => entry.rows > 0)
+          .map((entry) => [entry.source, entry.state, entry.snapshot, entry.rows]),
+      ).toEqual([
+        ['fec', 'NC', 'full', 1],
+        ['fec', 'WA', 'full', 1],
+      ]);
+      expect((await readPublished(bucket))['fec']).toMatchObject({ state: 'US', rows: 2 });
+      // The same rows the next week change nothing.
+      const again = await runFilings(
+        filingsRunContext({ bucket, now: '2027-05-10T09:29:00.000Z' }),
+        {
+          ...RUN,
+          writerRevision: 3,
+          adapters: [national(() => stateRows('NC', 'WA'))],
+        },
+      );
+      expect(again.changedSources).toEqual([]);
+      expect(again.publication).toEqual({ status: 'none' });
+    },
+    NATIONAL_TIMEOUT_MS,
+  );
 });

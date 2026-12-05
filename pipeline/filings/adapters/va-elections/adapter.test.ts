@@ -1,0 +1,518 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { AllowedFilingRowSchema } from '@citizenrun/shared';
+import { parse as parseCsv } from 'csv-parse/sync';
+import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../../../lib/bucket.ts';
+import type { FetchResult, Fetcher } from '../../../lib/fetch/types.ts';
+import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
+import { mergeFacts } from '../../cross-check.ts';
+import { filingKey } from '../../filing-key.ts';
+import { nameFormatOf } from '../../name-parts.ts';
+import { FilingSidecarSchema } from '../../raw-snapshot.ts';
+import { PartsFileSchema } from '../../state-files.ts';
+import { UnmappedStatusError, mapStatus } from '../../status-map.ts';
+import { FilingFormatError } from '../../types.ts';
+import type { ParseResult, RawPart } from '../../types.ts';
+import { vaParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
+import {
+  VA_COLUMNS,
+  VA_CONTACT_COLUMNS,
+  VA_FEDERAL_COLUMNS,
+  VA_NAME_FORMAT,
+  combineVaParts,
+  createVaElections,
+  vaElections,
+} from './adapter.ts';
+import { VA_INDEX_URL } from './pages.ts';
+import { VA_STATUS, vaParty } from './status-map.ts';
+
+const FIXTURES = join(import.meta.dirname, '__fixtures__');
+const LIST = readFileSync(join(FIXTURES, 'va-elections-2026-12-04.csv'));
+const MALFORMED = readFileSync(join(FIXTURES, 'va-elections-malformed.csv'));
+const INDEX = readFileSync(join(FIXTURES, 'va-elections-index.html'));
+
+const HEADER = ['PartUrl', 'PartLabel', ...VA_COLUMNS];
+const PAGES = 'https://www.elections.virginia.gov/casting-a-ballot/candidate-list/';
+const ALL_URL = `${PAGES}november-3-2026-gen-elect-all-offices/`;
+const FEDERAL_URL = `${PAGES}november-3-2026-gen-elect-federal-offices/`;
+const LOCAL_URL = `${PAGES}november-3-2026-gen-elect-local-offices/`;
+
+/** The fixture's data records, each a row of the combined body. */
+function fixtureRecords(): string[][] {
+  const records: string[][] = parseCsv(LIST.toString('utf8'), { relax_column_count: true });
+  return records.slice(1);
+}
+
+function field(record: readonly string[], column: string): string {
+  return record[HEADER.indexOf(column)] ?? '';
+}
+
+function withField(record: readonly string[], column: string, value: string): string[] {
+  const copy = [...record];
+  copy[HEADER.indexOf(column)] = value;
+  return copy;
+}
+
+function line(fields: readonly string[]): string {
+  return fields.map((value) => `"${value.replaceAll('"', '""')}"`).join(',');
+}
+
+/** A combined body of the header and the given records, as `combineParts` writes it. */
+function body(records: readonly (readonly string[])[]): Uint8Array {
+  return new TextEncoder().encode([HEADER, ...records].map((r) => `${line(r)}\r\n`).join(''));
+}
+
+function recordOf(name: string): string[] {
+  const found = fixtureRecords().find((record) => field(record, 'Candidate Name') === name);
+  if (found === undefined) {
+    throw new Error('the fixture has no such record');
+  }
+  return found;
+}
+
+/** A list page holding one table of `columns` with the given records' cells, as the Department writes it. */
+function page(
+  columns: readonly string[],
+  records: readonly (readonly string[])[],
+  heading: string,
+): Uint8Array {
+  const row = (cells: readonly string[]): string =>
+    `<tr>${cells.map((cell) => `<td>${cell.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</td>`).join('')}</tr>`;
+  const rows = records.map((record) => row(columns.map((column) => field(record, column))));
+  return new TextEncoder().encode(
+    `<html><body><h1>${heading}</h1><table class="excel">${row(columns)}${rows.join('')}</table></body></html>`,
+  );
+}
+
+const FEDERAL = fixtureRecords().filter((record) => field(record, 'PartUrl') === FEDERAL_URL);
+const LOCAL = fixtureRecords().filter((record) => field(record, 'PartUrl') === LOCAL_URL);
+
+function part(url: string, label: string | null, bytes: Uint8Array): RawPart {
+  return { url, label, fetchedAt: '2026-12-04T05:25:37.000Z', body: bytes };
+}
+
+const parsed: ParseResult = vaElections.parse(LIST, vaParseContext);
+
+describe('the Virginia adapter', () => {
+  it('parses the saved list', () => {
+    expect(fixtureRecords()).toHaveLength(19);
+    expect(parsed.rows).toHaveLength(19);
+    expect(parsed.errors).toBe(0);
+    for (const filing of parsed.rows) {
+      expect(AllowedFilingRowSchema.safeParse(filing.row).success).toBe(true);
+    }
+  });
+
+  it('reads the row fields from their columns', () => {
+    expect(parsed.rows.find((filing) => filing.row.name === 'Mark R. Warner')).toEqual({
+      row: {
+        name: 'Mark R. Warner',
+        first_name: 'Mark',
+        middle_name: 'R.',
+        last_name: 'Warner',
+        suffix: null,
+        office_text: 'Member, United States Senate',
+        district_text: 'Statewide',
+        jurisdiction_text: 'Virginia',
+        party: 'democratic',
+        filed_on: null,
+        status: 'qualified',
+        election_date: '2026-11-03',
+        source_url: FEDERAL_URL,
+      },
+      electionKind: 'general',
+      officeHint: 'va-virginia-u-s-senator-class-2',
+      facts: [],
+    });
+    const sheriff = parsed.rows.find((filing) => filing.row.name === 'Gary C. Hash');
+    expect(sheriff?.row).toMatchObject({
+      office_text: 'Sheriff',
+      district_text: 'Galax City, Grayson County',
+      jurisdiction_text: 'GALAX CITY',
+      party: 'republican',
+      source_url: LOCAL_URL,
+    });
+    expect(sheriff?.officeHint).toBe('va-galax-city-sheriff');
+  });
+
+  it('refuses a changed header', () => {
+    expect(() => vaElections.parse(MALFORMED, vaParseContext)).toThrow(FilingFormatError);
+  });
+
+  it('refuses an HTML error page', () => {
+    expect(() =>
+      vaElections.parse(
+        new TextEncoder().encode('<html><body>Service Unavailable</body></html>'),
+        vaParseContext,
+      ),
+    ).toThrow(FilingFormatError);
+    expect(() => vaElections.parse(new TextEncoder().encode(''), vaParseContext)).toThrow(
+      FilingFormatError,
+    );
+  });
+
+  it('no personal data in any row', () => {
+    expectNoPersonalData(parsed.rows);
+    const synthetic: Record<string, string> = {
+      'Campaign Email': 'fixture@example.test',
+      'Campaign Phone': '919-555-0100',
+      'Campaign Address Line 1': '123 Fixture St, Testville, ZZ 00000',
+      'Campaign Address Line 2': '123 Fixture St, Testville, ZZ 00000',
+      'Campaign City': '123 Fixture St, Testville, ZZ 00000',
+      'Campaign State': '123 Fixture St, Testville, ZZ 00000',
+      'Campaign Zip': '123 Fixture St, Testville, ZZ 00000',
+    };
+    expect(Object.keys(synthetic)).toEqual(VA_CONTACT_COLUMNS);
+    let record = recordOf('Gary C. Hash');
+    for (const [column, value] of Object.entries(synthetic)) {
+      record = withField(record, column, value);
+    }
+    const result = vaElections.parse(body([record]), vaParseContext);
+    expect(result.rows).toHaveLength(1);
+    expectNoPersonalData(result.rows);
+    const text = JSON.stringify(result);
+    for (const value of ['123 Fixture St', '919-555-0100', 'fixture@example.test']) {
+      expect(text).not.toContain(value);
+    }
+  });
+
+  it('email and phone are never read', () => {
+    const fixture = LIST.toString('utf8');
+    expect(fixture).toContain('fixture@example.test');
+    expect(fixture).toContain('555-0100');
+    const text = JSON.stringify(parsed);
+    expect(text).not.toContain('fixture@example.test');
+    expect(text).not.toContain('555-0100');
+  });
+
+  it('name parts of five rows', () => {
+    const expected = [
+      { name: 'Mark R. Warner', first: 'Mark', middle: 'R.', last: 'Warner', suffix: null },
+      { name: 'Edwin Rivera, Jr.', first: 'Edwin', middle: null, last: 'Rivera', suffix: 'jr' },
+      { name: 'James Vell Rives IV', first: 'James', middle: 'Vell', last: 'Rives', suffix: 'iv' },
+      {
+        name: 'Charles W. "Chad" Simmons',
+        first: 'Charles',
+        middle: 'W.',
+        last: 'Simmons',
+        suffix: null,
+      },
+      { name: 'Robert B. Giles Sr.', first: 'Robert', middle: 'B.', last: 'Giles', suffix: 'sr' },
+    ];
+    for (const e of expected) {
+      const row = parsed.rows.find((filing) => filing.row.name === e.name)?.row;
+      expect({
+        first: row?.first_name,
+        middle: row?.middle_name,
+        last: row?.last_name,
+        suffix: row?.suffix,
+      }).toEqual({ first: e.first, middle: e.middle, last: e.last, suffix: e.suffix });
+    }
+    expect(nameFormatOf(fixtureRecords().map((record) => field(record, 'Candidate Name')))).toBe(
+      VA_NAME_FORMAT,
+    );
+  });
+
+  it('every status label is mapped', () => {
+    // The pages have no status column: every row is present on a list of qualified candidates.
+    expect(parsed.statusLabels).toEqual([]);
+    expect(new Set(parsed.rows.map((filing) => filing.row.status))).toEqual(new Set(['qualified']));
+  });
+
+  it('an unknown status label fails', () => {
+    expect(() => mapStatus(VA_STATUS, 'FIXTURE STATUS')).toThrow(UnmappedStatusError);
+  });
+
+  it('every party label is listed', () => {
+    expect(parsed.partyLabels).toEqual([
+      'Democratic',
+      'Green',
+      'Independent',
+      'Libertarian',
+      'Republican',
+    ]);
+    expect(parsed.partyLabels.map((label) => vaParty(label))).toEqual([
+      'democratic',
+      'green',
+      'independent',
+      'libertarian',
+      'republican',
+    ]);
+  });
+
+  it('the election comes from the part label', () => {
+    const primary = '2027 June Democratic Primary Candidate List';
+    const records = fixtureRecords().map((record) =>
+      field(record, 'PartUrl') === FEDERAL_URL ? withField(record, 'PartLabel', primary) : record,
+    );
+    const result = vaElections.parse(body(records), vaParseContext);
+    expect(result.errors).toBe(0);
+    for (const filing of result.rows) {
+      if (filing.row.source_url === FEDERAL_URL) {
+        expect([filing.row.election_date, filing.electionKind]).toEqual(['2027-06-15', 'primary']);
+      } else {
+        expect([filing.row.election_date, filing.electionKind]).toEqual(['2026-11-03', 'general']);
+      }
+    }
+    // A label that names no election the context holds drops the row as an error.
+    const unreadable = vaElections.parse(
+      body([withField(recordOf('Gary C. Hash'), 'PartLabel', 'Candidate List')]),
+      vaParseContext,
+    );
+    expect([unreadable.rows.length, unreadable.errors]).toEqual([0, 1]);
+  });
+
+  it('a row outside the rules keeps a null hint', () => {
+    const recorder = parsed.rows.find((filing) => filing.row.office_text === 'Recorder');
+    expect(recorder?.officeHint).toBeNull();
+    expect(recorder?.row.name).toBe('Savanna S. Cornett');
+  });
+
+  it('filing key of one row', () => {
+    const warner = parsed.rows.find((filing) => filing.row.name === 'Mark R. Warner')?.row;
+    expect(warner).toBeDefined();
+    expect(
+      filingKey({
+        state: 'VA',
+        source: 'va-elections',
+        electionDate: warner?.election_date ?? '',
+        officeText: warner?.office_text ?? '',
+        rawName: warner?.name ?? '',
+      }),
+    ).toBe('VA|va-elections|2026-11-03|member, united states senate|Mark R. Warner');
+  });
+
+  it('combining parts is stable', () => {
+    const local = part(LOCAL_URL, 'Local', page(VA_COLUMNS, LOCAL.slice(0, 3), 'Local Offices'));
+    const federal = part(
+      FEDERAL_URL,
+      'Federal',
+      page(VA_FEDERAL_COLUMNS, FEDERAL.slice(0, 2), 'Federal Offices'),
+    );
+    const one = combineVaParts([local, federal]);
+    expect(Buffer.from(combineVaParts([federal, local])).equals(Buffer.from(one))).toBe(true);
+    const text = Buffer.from(one).toString('utf8');
+    expect(text.split('\r\n')[0]).toBe(line(HEADER));
+    // The federal page's rows sit under VA_COLUMNS with no locality, ballot order, seats or term.
+    const records: string[][] = parseCsv(text, { relax_column_count: true });
+    expect(records).toHaveLength(6);
+    const firstFederal = records[1] ?? [];
+    expect(field(firstFederal, 'PartUrl')).toBe(FEDERAL_URL);
+    expect(field(firstFederal, 'Locality')).toBe('');
+    expect(field(firstFederal, 'Candidate Name')).toBe(field(FEDERAL[0] ?? [], 'Candidate Name'));
+    // A part with another header is refused.
+    const other = part(
+      LOCAL_URL,
+      'Local',
+      page(['Locality', 'Office', 'Candidate'], LOCAL.slice(0, 1), 'x'),
+    );
+    expect(() => combineVaParts([federal, other])).toThrow(FilingFormatError);
+    expect(() => combineVaParts([])).toThrow(FilingFormatError);
+  });
+
+  it('a part with no label takes the page heading', () => {
+    const local = part(
+      LOCAL_URL,
+      null,
+      page(VA_COLUMNS, LOCAL.slice(0, 1), 'November 3, 2026 - Local Offices'),
+    );
+    const result = vaElections.parse(combineVaParts([local]), vaParseContext);
+    expect(result.rows[0]?.row.election_date).toBe('2026-11-03');
+    expect(result.errors).toBe(0);
+  });
+
+  it('a filing on several pages and localities is one row', () => {
+    const warner = recordOf('Mark R. Warner');
+    const inAccomack = withField(
+      withField(withField(warner, 'PartUrl', ALL_URL), 'Locality', 'ACCOMACK COUNTY'),
+      'PartLabel',
+      '2026 November All Offices Candidate List',
+    );
+    const once = vaElections.parse(body([warner, inAccomack]), vaParseContext);
+    expect(once.rows).toHaveLength(1);
+    expect(once.errors).toBe(0);
+    expect(once.rows[0]?.row.jurisdiction_text).toBe('Virginia');
+    // The same local filing in two localities keeps no locality.
+    const scottsville = recordOf('Edward A. Payne Jr.');
+    const twice = vaElections.parse(
+      body([scottsville, withField(scottsville, 'Locality', 'FLUVANNA COUNTY')]),
+      vaParseContext,
+    );
+    expect(twice.rows.map((filing) => filing.row.jurisdiction_text)).toEqual([null]);
+    // A copy that disagrees is counted, not kept.
+    const disagreeing = vaElections.parse(
+      body([warner, withField(inAccomack, 'Candidate Party', 'Republican')]),
+      vaParseContext,
+    );
+    expect([disagreeing.rows.length, disagreeing.errors]).toEqual([1, 1]);
+  });
+
+  it('reads a row cut short after its allow-listed cells, and counts a misaligned one', () => {
+    // The saved Port Royal row lacks its last contact cell.
+    const short = recordOf('Robert B. Giles Sr.');
+    expect(short.length).toBe(HEADER.length - 1);
+    expect(parsed.rows.some((filing) => filing.row.name === 'Robert B. Giles Sr.')).toBe(true);
+    const result = vaElections.parse(
+      body([
+        short.slice(0, HEADER.indexOf('Incumbent')),
+        withField(short, 'Incumbent', 'fixture@example.test'),
+        withField(short, 'Candidate Name', ' '),
+        withField(short, 'Office Title', ''),
+      ]),
+      vaParseContext,
+    );
+    expect([result.rows.length, result.errors]).toEqual([0, 4]);
+  });
+
+  it('filed date is unknown', () => {
+    expect(parsed.rows.every((filing) => filing.row.filed_on === null)).toBe(true);
+  });
+
+  it('office facts ride on the rows of their office', () => {
+    const sheriff = parsed.rows.find((filing) => filing.row.name === 'Gary C. Hash');
+    expect(sheriff?.facts.map((fact) => [fact.field, fact.value, fact.key])).toEqual([
+      ['seats', 1, 'va-galax-city-sheriff'],
+      ['term_years', 4, 'va-galax-city-sheriff'],
+    ]);
+    // A placeholder office (a town council with no template) gets none.
+    expect(parsed.rows.find((filing) => filing.row.name === 'Anne F. Brown')?.facts).toEqual([]);
+    const merged = mergeFacts(parsed.rows.flatMap((filing) => filing.facts));
+    expect(merged.conflicts).toBe(0);
+    expect(merged.facts.filter((fact) => fact.field === 'seats')).toHaveLength(5);
+  });
+
+  describe('fetch', () => {
+    const NOW = '2026-12-04T05:25:00.000Z';
+    const PAGES_BY_URL: Readonly<Record<string, Uint8Array>> = {
+      [ALL_URL]: page(VA_COLUMNS, [...FEDERAL, ...LOCAL], 'November 3, 2026 - All Offices'),
+      [FEDERAL_URL]: page(VA_FEDERAL_COLUMNS, FEDERAL, 'November 3, 2026 - Federal Offices'),
+      [LOCAL_URL]: page(VA_COLUMNS, LOCAL, 'November 3, 2026 - Local Offices'),
+    };
+    type Refusal = Exclude<FetchResult, { kind: 'ok' }>;
+
+    function setup(refuse: { index?: Refusal; page?: Refusal }) {
+      const bucket = memoryBucket();
+      const calls: { method: 'fetch' | 'download'; url: string; key: string | null }[] = [];
+      const fetcher: Fetcher = {
+        async fetch(req) {
+          calls.push({ method: 'fetch', url: req.url, key: null });
+          if (refuse.index !== undefined) {
+            return refuse.index;
+          }
+          const stored = await bucket.putBytes('cache/raw/fixture-index.html', INDEX, 'text/html');
+          return {
+            kind: 'ok',
+            finalUrl: VA_INDEX_URL,
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            sha256: stored.sha256,
+            bytes: stored.bytes,
+            cacheKey: 'cache/raw/fixture-index.html',
+          };
+        },
+        async download(req, key) {
+          calls.push({ method: 'download', url: req.url, key });
+          if (refuse.page !== undefined) {
+            return refuse.page;
+          }
+          const bytes = PAGES_BY_URL[req.url];
+          if (bytes === undefined) {
+            return { kind: 'error', status: 404, reason: 'http_status' };
+          }
+          const stored = await bucket.putBytes(key, bytes, 'text/html');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: 'Tue, 10 Nov 2026 14:49:13 GMT',
+            sha256: stored.sha256,
+            bytes: stored.bytes,
+            cacheKey: key,
+          };
+        },
+        stream() {
+          return Promise.reject(new Error('stream is not used'));
+        },
+      };
+      const adapter = createVaElections({ fetcher, clock: () => new Date(NOW) });
+      const ctx = {
+        run: filingsRunContext({ bucket, now: NOW }),
+        parse: vaParseContext,
+        previous: null,
+      };
+      return { bucket, calls, adapter, ctx };
+    }
+
+    it("fetch maps the fetch layer's refusals", async () => {
+      const disallowed = setup({ index: { kind: 'disallowed', reason: 'robots' } });
+      await expect(disallowed.adapter.fetch(disallowed.ctx)).rejects.toMatchObject({
+        name: 'FilingFetchError',
+        reason: 'disallowed',
+      });
+      const challenge = setup({ page: { kind: 'challenge', status: 403 } });
+      await expect(challenge.adapter.fetch(challenge.ctx)).rejects.toMatchObject({
+        name: 'FilingFetchError',
+        reason: 'challenge',
+      });
+      // A refused page is never retried by another URL.
+      expect(challenge.calls.map((call) => call.method)).toEqual(['fetch', 'download']);
+      const failed = setup({ page: { kind: 'error', status: null, reason: 'network' } });
+      await expect(failed.adapter.fetch(failed.ctx)).rejects.toMatchObject({
+        name: 'FilingFetchError',
+        reason: 'fetch_failed',
+      });
+    });
+
+    it('a success stores each page and one combined body with its parts', async () => {
+      const { bucket, calls, adapter, ctx } = setup({});
+      const snapshot = await adapter.fetch(ctx);
+      expect(snapshot).not.toBeNull();
+      expect(calls.map((call) => [call.method, call.url])).toEqual([
+        ['fetch', VA_INDEX_URL],
+        ['download', ALL_URL],
+        ['download', FEDERAL_URL],
+        ['download', LOCAL_URL],
+      ]);
+      // Never a spreadsheet, and each page straight into raw/filings/ under its own key.
+      expect(calls.some((call) => /\.(?:csv|xlsx?|json)$/iu.test(call.url))).toBe(false);
+      expect(calls.filter((call) => call.method === 'download').map((call) => call.key)).toEqual([
+        'raw/filings/VA/2026-12-04/va-elections/052500Z.html',
+        'raw/filings/VA/2026-12-04/va-elections/052501Z.html',
+        'raw/filings/VA/2026-12-04/va-elections/052502Z.html',
+      ]);
+      expect(snapshot?.bodyKey).toBe('raw/filings/VA/2026-12-04/va-elections/052500Z.csv');
+      const sidecar = FilingSidecarSchema.parse(
+        JSON.parse(
+          Buffer.from(
+            (await bucket.getBytes('raw/filings/VA/2026-12-04/va-elections/052500Z.json')) ?? [],
+          ).toString('utf8'),
+        ),
+      );
+      expect(sidecar.parts).toEqual([ALL_URL, FEDERAL_URL, LOCAL_URL]);
+      expect(sidecar.url).toBe(VA_INDEX_URL);
+      const parts = await bucket.getJson(bucketKeys.filingsParts('va-elections'), PartsFileSchema);
+      expect(parts?.[FEDERAL_URL]?.label).toBe('2026 November Federal Offices Candidate List');
+      expect(Object.keys(parts ?? {}).sort()).toEqual([ALL_URL, FEDERAL_URL, LOCAL_URL]);
+      // The stored body parses: every filing once, the federal ones listed in several places too.
+      const combined = await bucket.getBytes(snapshot?.bodyKey ?? '');
+      const result = vaElections.parse(combined ?? new Uint8Array(), vaParseContext);
+      expect([result.rows.length, result.errors]).toEqual([19, 0]);
+    });
+  });
+
+  it('declares the source', () => {
+    expect(vaElections).toMatchObject({
+      id: 'va-elections',
+      state: 'VA',
+      class: 'single_file',
+      conditional: false,
+      coversLocalOffices: true,
+    });
+    expect(typeof vaElections.combineParts).toBe('function');
+  });
+});

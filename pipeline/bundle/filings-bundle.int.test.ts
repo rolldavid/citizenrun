@@ -304,6 +304,58 @@ describe('publishFilingsBundle', () => {
     expect((await fileRows(bucket, VERSION)).map((row) => row.raw.name)).toEqual(['Alpha One']);
   });
 
+  it('a national source gives one entry per state', async () => {
+    const bucket = await bucketWithLoader(3);
+    const all = buildFilingRows(
+      { id: 'fec', state: 'US' },
+      {
+        rows: [
+          fixtureParsedFiling({ name: 'Fixture North', jurisdiction_text: 'NC' }),
+          fixtureParsedFiling({ name: 'Fixture West', jurisdiction_text: 'WA' }),
+        ],
+        errors: 0,
+        partyLabels: [],
+        statusLabels: [],
+      },
+    ).rows;
+    const fetchedAt = '2027-05-03T09:29:00.000Z';
+    const of = (state: string): FilingsBundleSource => ({
+      source: 'fec',
+      state,
+      fetchedAt,
+      rows: all.filter((row) => row.state === state),
+      national: true,
+    });
+    const result = await publishFilingsBundle(
+      filingsRunContext({ bucket, now: NOW }),
+      [of('WA'), of('NC')],
+      R3,
+    );
+    expect(result).toEqual({ status: 'published', version: VERSION });
+    expect(
+      (await fileRows(bucket, VERSION)).map((row) => [row.state, row.raw.name]).sort(),
+    ).toEqual([
+      ['NC', 'Fixture North'],
+      ['WA', 'Fixture West'],
+    ]);
+    const manifest = BundleManifestSchema.parse(
+      await bucket.getJson(`bundles/${VERSION}/manifest.json`, BundleManifestSchema),
+    );
+    expect(manifest.states).toEqual(['NC', 'WA']);
+    expect(manifest.filing_sources).toEqual([
+      { source: 'fec', state: 'NC', snapshot: 'full', fetched_at: fetchedAt, rows: 1 },
+      { source: 'fec', state: 'WA', snapshot: 'full', fetched_at: fetchedAt, rows: 1 },
+    ]);
+    // published.json keeps one entry for the national source: state US, every state's rows.
+    expect((await readPublished(bucket))['fec']).toEqual({
+      state: 'US',
+      rows: 2,
+      rows_sha256: rowsSha256(all),
+      version: VERSION,
+      published_at: expect.any(String),
+    });
+  });
+
   it('no source publishes nothing', async () => {
     const bucket = await bucketWithLoader(3);
     expect(await publishFilingsBundle(filingsRunContext({ bucket, now: NOW }), [], R3)).toEqual({

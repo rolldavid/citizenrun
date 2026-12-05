@@ -1,0 +1,12 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2016_11_08/results_pct_20161108.zip",
+  "fetchedAt": "2026-12-04T06:07:45.738Z",
+  "sha256": "2859b49dc534bfe919bcd262011ac2f38b328e918c98ef95a1b14ee1c857ffaf",
+  "contentType": "application/zip",
+  "originalSha256": "b6e9e002e03e8173e339154cea943a062936090a17337985bc555ca48018406a",
+  "transformations": [
+    "kept the entry results_pct_20161108.txt only: its header line and the 6 rows of the contests named below, unchanged and in file order",
+    "contest kept: ALEXANDER COUNTY BOARD OF EDUCATION DISTRICT 3",
+    "re-zipped with deflate"
+  ]
+}

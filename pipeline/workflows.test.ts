@@ -1088,7 +1088,13 @@ describe('pipeline-results.yml', () => {
   it('pipeline-results.yml has the cron 37 11 * * * and no push trigger', () => {
     expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 11 * * *']);
     expect(Object.keys(results.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
-    expect(Object.keys(results.jobs)).toEqual(['plan', 'results', 'money', 'spike-fec-selftest']);
+    expect(Object.keys(results.jobs)).toEqual([
+      'plan',
+      'results',
+      'state-results',
+      'money',
+      'spike-fec-selftest',
+    ]);
   });
 
   it('the dispatch command input offers all, results, money and spike-fec-selftest', () => {
@@ -1113,6 +1119,7 @@ describe('pipeline-results.yml', () => {
     }
     expect(job(results, 'plan')['timeout-minutes']).toBe(15);
     expect(job(results, 'results')['timeout-minutes']).toBe(360);
+    expect(job(results, 'state-results')['timeout-minutes']).toBe(180);
     expect(job(results, 'money')['timeout-minutes']).toBe(60);
     expect(job(results, 'spike-fec-selftest')['timeout-minutes']).toBe(300);
     expect(job(results, 'plan').if).toBe(READY);
@@ -1120,6 +1127,11 @@ describe('pipeline-results.yml', () => {
       `${READY} && needs.plan.outputs.run_results == 'true' && needs.plan.outputs.states != '[]'`,
     );
     expect(job(results, 'money').if).toBe(`${READY} && needs.plan.outputs.run_money == 'true'`);
+    // The state exports run daily, after the MEDSL matrix whether it ran or was skipped.
+    expect(job(results, 'state-results').if).toBe(
+      `${READY} && always() && (github.event_name == 'schedule' || inputs.command == 'all' || inputs.command == 'results')`,
+    );
+    expect(job(results, 'state-results').needs).toEqual(['plan', 'results']);
     expect(job(results, 'results').needs).toBe('plan');
     expect(job(results, 'money').needs).toBe('plan');
   });
@@ -1151,7 +1163,11 @@ describe('pipeline-results.yml', () => {
       'sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y',
       'sudo apt-get install -y --no-install-recommends postgresql-client-17',
       'echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"',
-      'pnpm run pipeline results --state "${{ matrix.state }}"',
+      'pnpm run pipeline results --state "${{ matrix.state }}" --part medsl',
+    ]);
+    expect(job(results, 'state-results').services).toBeUndefined();
+    expect(runs(results, 'state-results')).toEqual([
+      'pnpm run pipeline results --state NC,WA,LA,VA --part state',
     ]);
     expect(runs(results, 'money')).toEqual(['pnpm run pipeline money --state "$STATES"']);
   });
@@ -1195,7 +1211,7 @@ describe('pipeline-results.yml', () => {
     const lines = text('pipeline-results.yml')
       .split('\n')
       .filter((row) => /uses: (?!\.\/)/.test(row));
-    expect(lines).toHaveLength(4);
+    expect(lines).toHaveLength(5);
     for (const line of lines) {
       expect(line).toMatch(
         /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/,
@@ -1297,7 +1313,7 @@ describe('pipeline-results.yml', () => {
   });
 
   it('every job keeps the RAILWAY_STAGING_READY condition', () => {
-    expect(Object.keys(results.jobs)).toHaveLength(4);
+    expect(Object.keys(results.jobs)).toHaveLength(5);
     for (const [id, entry] of Object.entries(results.jobs)) {
       expect(entry.if.startsWith(READY), id).toBe(true);
     }

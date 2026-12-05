@@ -1,13 +1,24 @@
 // Stage 7, money (PIPE-results-money, D-324): the ending cash of incumbent members of Congress from
 // the FEC all-candidates files, as facts on their current officeholder rows. Cash is the summary
-// file's COH_COP, never a sum of transactions.
-import { BOfficeSchema, BOfficeholderSchema } from '@citizenrun/shared';
+// file's COH_COP, never a sum of transactions. A state with a registered finance adapter then
+// adds its officeholders' ending balances (PIPE-state-finance), also never a sum.
+import { BOfficeSchema, BOfficeholderSchema, BPersonSchema } from '@citizenrun/shared';
 import type { BOfficeholder } from '@citizenrun/shared';
 import { z } from 'zod';
+import { loadParseContext } from '../filings/context.ts';
+import type { ContestOffice } from '../filings/types.ts';
+import { bucketKeys } from '../lib/bucket.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { loadLegislators } from '../sources/congress.ts';
+import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
+import { FINANCE_ADAPTERS } from '../sources/finance-adapters.ts';
+import type { RegisteredFinanceAdapter } from '../sources/finance-adapters.ts';
+import { balanceFacts } from '../sources/finance.ts';
+import type { FinanceBalance, OfficeholderRef } from '../sources/finance.ts';
+import { TX_TEC_ID, ensureTxTecEdition } from '../sources/tx-tec.ts';
+import type { TxTecEdition } from '../sources/tx-tec.ts';
 import {
   WeballArchiveError,
   WeballFormatError,
@@ -22,6 +33,12 @@ export const S07_MONEY_FILES = Object.freeze({ facts: 'facts', coverage: 'covera
 
 /** The blocking check: both cycle files parsed. */
 export const WEBALL_FORMAT_CHECK = 'weball_format';
+
+/** The blocking check of a finance state: an edition of its finance dataset is stored. */
+export const FINANCE_EDITION_CHECK = 'finance_edition';
+
+/** The check of a finance state's matched balances, with its counts as JSON. */
+export const FINANCE_BALANCES_CHECK = 'finance_balances';
 
 const CoverageRowSchema = z.strictObject({
   name: z.string().min(1).max(200),
@@ -185,10 +202,22 @@ export function cashFacts(input: {
   };
 }
 
+/** A finance dataset's stored edition: the edition, the object it is read from and its URL. */
+export type FinanceEdition = Pick<TxTecEdition, 'edition' | 'objectKey' | 'sourceUrl'>;
+
 export type S07MoneyDeps = {
   readonly loadWeball: typeof loadWeball;
   readonly loadLegislators: typeof loadLegislators;
+  /** The registered finance adapters; FINANCE_ADAPTERS unless a test gives others. */
+  readonly financeAdapters?: readonly RegisteredFinanceAdapter[];
+  /** The stored edition a finance adapter reads, or null when there is none. */
+  readonly financeEdition?: (ctx: RunContext, adapterId: string) => Promise<FinanceEdition | null>;
 };
+
+/** The edition of a registered finance adapter's dataset; null for an adapter with none. */
+async function financeEdition(ctx: RunContext, adapterId: string): Promise<FinanceEdition | null> {
+  return adapterId === TX_TEC_ID ? ensureTxTecEdition(ctx) : null;
+}
 
 const DEFAULT_DEPS: S07MoneyDeps = { loadWeball, loadLegislators };
 
@@ -197,7 +226,7 @@ export function makeS07Money(deps: S07MoneyDeps = DEFAULT_DEPS): StageModule {
   return {
     id: 's07-money',
     milestone: 3,
-    blockingChecks: [WEBALL_FORMAT_CHECK],
+    blockingChecks: [WEBALL_FORMAT_CHECK, FINANCE_EDITION_CHECK],
     async states(ctx) {
       return listStageStates(ctx, 's02-known');
     },
@@ -254,11 +283,182 @@ async function runState(
   const checks = [
     { name: WEBALL_FORMAT_CHECK, passed: true, detail: `rows=${String(weball.rows.length)}` },
   ];
+  const datasets: Record<string, { edition: string; downloaded_on: string; source_url: string }> = {
+    ...weball.datasets,
+  };
+  const registered = (deps.financeAdapters ?? FINANCE_ADAPTERS).find(
+    (entry) => entry.adapter.state === state,
+  );
+  let financeFacts: readonly Fact[] = [];
+  if (registered !== undefined) {
+    const finance = await financeStep(ctx, state, registered, deps);
+    checks.push(...finance.checks);
+    if (finance.dataset !== null) {
+      datasets[registered.adapter.id] = finance.dataset;
+    }
+    if (finance.facts === null) {
+      // No edition: the blocking check keeps the state's last good output.
+      return { files: [], checks, datasets };
+    }
+    financeFacts = finance.facts;
+  }
   const files = [
-    await opts.out.writeRows(S07_MONEY_FILES.facts, facts),
+    // The FEC facts, then the finance facts: federal and state officeholders have different keys.
+    await opts.out.writeRows(S07_MONEY_FILES.facts, [...facts, ...financeFacts]),
     await opts.out.writeRows(S07_MONEY_FILES.coverage, coverage),
   ];
-  return { files, checks, datasets: weball.datasets };
+  return { files, checks, datasets };
+}
+
+const PersonNameFields = z.object({
+  source_key: BPersonSchema.shape.source_key,
+  first_name: BPersonSchema.shape.first_name,
+  last_name: BPersonSchema.shape.last_name,
+});
+const OfficeholderFields = z.object({
+  source_key: z.string(),
+  office_key: z.string(),
+  person_key: z.string(),
+  until: z.string().nullable(),
+});
+const OfficeFields = z.object({
+  slug: z.string(),
+  title: z.string(),
+  jurisdiction_key: z.string(),
+  district_key: z.string(),
+  office_type_id: z.string(),
+  seats: z.int().nullable(),
+  placeholder: z.boolean(),
+});
+
+/** The edition record's download date, or the edition itself when the record is unreadable. */
+async function downloadedOn(ctx: RunContext, dataset: string, edition: string): Promise<string> {
+  const record = await ctx.bucket.readIndexFile(
+    bucketKeys.dataset(dataset, edition, EDITION_RECORD_FILE),
+    EditionRecordSchema,
+  );
+  return record?.downloaded_on ?? edition;
+}
+
+/**
+ * A finance state's step (PIPE-state-finance): the adapter's balances matched to the state's current
+ * officeholders by name key and office. `facts` is null when the dataset has no edition, with the
+ * blocking `finance_edition:<ST>` check failed. Logs counts only, never a name or an amount.
+ */
+async function financeStep(
+  ctx: RunContext,
+  state: string,
+  registered: RegisteredFinanceAdapter,
+  deps: S07MoneyDeps,
+): Promise<{
+  facts: readonly Fact[] | null;
+  checks: { name: string; passed: boolean; detail: string }[];
+  dataset: { edition: string; downloaded_on: string; source_url: string } | null;
+}> {
+  const { adapter } = registered;
+  const edition = await (deps.financeEdition ?? financeEdition)(ctx, adapter.id);
+  if (edition === null) {
+    ctx.log.warn('finance.no_edition', { adapter: adapter.id, state });
+    return {
+      facts: null,
+      checks: [{ name: `${FINANCE_EDITION_CHECK}:${state}`, passed: false, detail: 'no edition' }],
+      dataset: null,
+    };
+  }
+  const dataset = {
+    edition: edition.edition,
+    downloaded_on: await downloadedOn(ctx, adapter.id, edition.edition),
+    source_url: edition.sourceUrl,
+  };
+
+  // The state's offices and current holders: stage 9's and the expanded offices, and the known
+  // offices and holders of stage 2 (legislators among them), the first row of each key kept.
+  const parse = await loadParseContext(ctx, state, ctx.today);
+  const offices = new Map<string, ContestOffice>(parse.offices.map((o) => [o.slug, o]));
+  for (const row of (await loadStageRows(ctx, 's02-known', state, 'offices', OfficeFields)) ?? []) {
+    if (!offices.has(row.slug)) {
+      offices.set(row.slug, {
+        slug: row.slug,
+        title: row.title,
+        jurisdictionKey: row.jurisdiction_key,
+        districtKey: row.district_key,
+        officeTypeId: row.office_type_id,
+        seats: row.seats,
+        placeholder: row.placeholder,
+      });
+    }
+  }
+  const holders = new Map<string, { officeSlug: string; personKey: string; until: string | null }>(
+    parse.officeholders.map((h) => [
+      h.key,
+      { officeSlug: h.officeSlug, personKey: h.personKey, until: h.until },
+    ]),
+  );
+  const knownHolders =
+    (await loadStageRows(ctx, 's02-known', state, 'officeholders', OfficeholderFields)) ?? [];
+  for (const row of knownHolders) {
+    if (!holders.has(row.source_key)) {
+      holders.set(row.source_key, {
+        officeSlug: row.office_key,
+        personKey: row.person_key,
+        until: row.until,
+      });
+    }
+  }
+  const names = new Map<string, { first: string | null; last: string | null }>();
+  for (const stage of ['s09-people', 's02-known'] as const) {
+    for (const person of (await loadStageRows(ctx, stage, state, 'people', PersonNameFields)) ??
+      []) {
+      if (!names.has(person.source_key)) {
+        names.set(person.source_key, { first: person.first_name, last: person.last_name });
+      }
+    }
+  }
+  const refs: OfficeholderRef[] = [...holders.entries()]
+    .sort(([a], [b]) => byteOrder(a, b))
+    .map(([key, holder]) => ({
+      sourceKey: key,
+      officeSlug: holder.officeSlug,
+      firstName: names.get(holder.personKey)?.first ?? null,
+      lastName: names.get(holder.personKey)?.last ?? null,
+      current: holder.until === null,
+    }));
+
+  const balances: FinanceBalance[] = [];
+  for await (const balance of adapter.balances(ctx)) {
+    balances.push(balance);
+  }
+  const officeList = [...offices.values()];
+  const result = balanceFacts({
+    balances,
+    officeholders: refs,
+    resolveOffice: (text) => registered.resolveOffice(text, officeList),
+    checkedAt: ctx.now.toISOString(),
+  });
+  const counts = {
+    matched: result.matched,
+    unmatchedOffice: result.unmatchedOffice,
+    unmatchedName: result.unmatchedName,
+    ambiguous: result.ambiguous,
+  };
+  ctx.log.info('finance.done', {
+    adapter: adapter.id,
+    state,
+    balances: balances.length,
+    ...counts,
+  });
+  return {
+    facts: result.facts,
+    checks: [
+      {
+        name: `${FINANCE_EDITION_CHECK}:${state}`,
+        passed: true,
+        detail: `edition ${edition.edition}`,
+      },
+      { name: `${FINANCE_BALANCES_CHECK}:${state}`, passed: true, detail: JSON.stringify(counts) },
+    ],
+    dataset,
+  };
 }
 
 /** Stage 7's money step with the FEC files and the legislators file. */

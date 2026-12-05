@@ -60,6 +60,12 @@ describe('template families', () => {
     }
   });
 
+  it('justices of the peace are courts entries', async () => {
+    expect(await officeTypeIds()).toContain('justice-of-the-peace');
+    expect(FAMILY_OFFICE_TYPES.courts).toContain('justice-of-the-peace');
+    expect(familyOfOfficeType('justice-of-the-peace')).toBe('courts');
+  });
+
   it('every template key is carried by some fragment', () => {
     const carried = new Set([
       'schema_version',

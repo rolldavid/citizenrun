@@ -25,6 +25,58 @@ export type WeballRow = {
   cycle: number;
 };
 
+/** The file's 30 columns in order, as the all-candidates file description names them. */
+export const WEBALL_COLUMNS = [
+  'CAND_ID',
+  'CAND_NAME',
+  'CAND_ICI',
+  'PTY_CD',
+  'CAND_PTY_AFFILIATION',
+  'TTL_RECEIPTS',
+  'TRANS_FROM_AUTH',
+  'TTL_DISB',
+  'TRANS_TO_AUTH',
+  'COH_BOP',
+  'COH_COP',
+  'CAND_CONTRIB',
+  'CAND_LOANS',
+  'OTHER_LOANS',
+  'CAND_LOAN_REPAY',
+  'OTHER_LOAN_REPAY',
+  'DEBTS_OWED_BY',
+  'TTL_INDIV_CONTRIB',
+  'CAND_OFFICE_ST',
+  'CAND_OFFICE_DISTRICT',
+  'SPEC_ELECTION',
+  'PRIM_ELECTION',
+  'RUN_ELECTION',
+  'GEN_ELECTION',
+  'GEN_ELECTION_PRECENT',
+  'OTHER_POL_CMTE_CONTRIB',
+  'POL_PTY_CONTRIB',
+  'CVG_END_DT',
+  'INDIV_REFUNDS',
+  'CMTE_REFUNDS',
+] as const;
+export type WeballColumn = (typeof WEBALL_COLUMNS)[number];
+export type WeballFullRow = Readonly<Record<WeballColumn, string>>;
+
+/** Pipe-delimited, no header, exactly 30 fields (PIPE-results-money); each field as written. */
+export function parseWeballFullLine(
+  line: string,
+):
+  | { readonly ok: true; readonly row: WeballFullRow }
+  | { readonly ok: false; readonly fields: number } {
+  const fields = line.split('|');
+  if (fields.length !== WEBALL_COLUMNS.length) {
+    return { ok: false, fields: fields.length };
+  }
+  const row = Object.fromEntries(
+    WEBALL_COLUMNS.map((column, index) => [column, fields[index] ?? '']),
+  ) as Record<WeballColumn, string>;
+  return { ok: true, row };
+}
+
 /** A line whose field count is not WEBALL_FIELDS: the file is wrong. */
 export class WeballFormatError extends Error {
   override readonly name = 'WeballFormatError';

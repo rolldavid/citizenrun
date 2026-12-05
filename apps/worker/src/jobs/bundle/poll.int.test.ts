@@ -1,5 +1,7 @@
+import { emptyStats } from '@citizenrun/db/bundle';
 import {
   captureLogs,
+  fixtureEnqueue,
   fixtureVersion,
   getTestDb,
   getTestObject,
@@ -9,11 +11,12 @@ import {
   writeFixtureBundle,
   zzBundle,
 } from '@citizenrun/db/testing';
-import { LOADER_SCHEMA_REVISION, LoaderInfoSchema } from '@citizenrun/shared';
+import { LOADER_SCHEMA_REVISION, LoaderInfoSchema, newId } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { peekQueue, runJob } from '../../testing/job.ts';
+import { ABANDONED_LOAD_MINUTES, emptyKindStats } from './load-failed.ts';
 import { FULL_POINTER_KEY, LOADER_INFO_KEY, bundlePoll } from './poll.ts';
 
 // TEST-bundle-poll.
@@ -78,6 +81,57 @@ async function staleAlerts(): Promise<unknown[]> {
 beforeEach(async () => {
   await resetStorage();
 });
+
+const MINUTE_MS = 60_000;
+const DAY_MS = 24 * HOUR_MS;
+
+/** A `loading` row created `ageMs` before NOW. */
+async function loadingRow(
+  ageMs: number,
+  overrides: { kind?: 'full' | 'money'; version?: string; stats?: Record<string, unknown> } = {},
+): Promise<string> {
+  const row = await insertDataBundle(getTestDb(), {
+    status: 'loading',
+    loadedAt: null,
+    createdAt: new Date(NOW.getTime() - ageMs),
+    ...overrides,
+  });
+  return row.id;
+}
+
+async function rowOf(bundleId: string): Promise<{ status: string; stats: unknown }> {
+  const [found] = await getTestDb().execute<{ status: string; stats: unknown }>(
+    sql`select status, stats from data_bundles where id = ${bundleId}::uuid`,
+    'objects',
+  );
+  if (found === undefined) {
+    throw new Error('No such bundle.');
+  }
+  return found;
+}
+
+async function setJobState(jobId: string | null, state: string): Promise<void> {
+  if (jobId === null) {
+    throw new Error('The job was not sent.');
+  }
+  await getTestDb().execute(
+    sql`update pgboss.job set state = ${state}::pgboss.job_state where id = ${jobId}::uuid`,
+  );
+}
+
+async function rejectedAlerts(): Promise<{ data: unknown; singletonKey: string | null }[]> {
+  return (await peekQueue('ops.alert'))
+    .filter(
+      (job) =>
+        typeof job.data === 'object' &&
+        job.data !== null &&
+        'kind' in job.data &&
+        job.data.kind === 'bundle_rejected',
+    )
+    .map((job) => ({ data: job.data, singletonKey: job.singletonKey }));
+}
+
+const LOAD_FAILED = { name: 'load_failed', passed: false, detail: 'no_open_job' };
 
 describe('J-bundle.poll', () => {
   it('a newer pointer inserts one loading row and one job', async () => {
@@ -217,10 +271,10 @@ describe('J-bundle.poll', () => {
     expect(second.updated_at).toBe(clock.now().toISOString());
   });
 
-  it('loader.json holds revision 2', async () => {
+  it('loader.json holds revision 6', async () => {
     await poll(new FakeClock(NOW));
     const info = await loaderInfo();
-    expect(LOADER_SCHEMA_REVISION).toBe(2);
+    expect(LOADER_SCHEMA_REVISION).toBe(6);
     expect(info.schema_revision).toBe(LOADER_SCHEMA_REVISION);
     expect(info.schema_version).toBe(1);
   });
@@ -256,6 +310,107 @@ describe('J-bundle.poll', () => {
     });
     await poll();
     expect(await staleAlerts()).toEqual([]);
+  });
+
+  it('rejects a loading row with no open job once it is older than the threshold', async () => {
+    const old = await loadingRow((ABANDONED_LOAD_MINUTES + 1) * MINUTE_MS, { version: OLDER });
+    const young = await loadingRow((ABANDONED_LOAD_MINUTES - 1) * MINUTE_MS);
+    await poll();
+    expect(await rowOf(old)).toEqual({
+      status: 'rejected',
+      stats: { ...emptyStats(), gates: [LOAD_FAILED] },
+    });
+    expect((await rowOf(young)).status).toBe('loading');
+    expect(await rejectedAlerts()).toEqual([
+      {
+        data: {
+          kind: 'bundle_rejected',
+          values: { bundleId: old, version: OLDER, gate: 'load_failed' },
+        },
+        singletonKey: `bundle_rejected:${old}`,
+      },
+    ]);
+    const logged = captureLogs().lines.filter((line) => line.parsed.event === 'bundle.rejected');
+    expect(
+      logged.map((line) => [line.parsed.level, line.parsed.bundleId, line.parsed.gate]),
+    ).toEqual([['warn', old, 'load_failed']]);
+    // The next run finds nothing more to do.
+    await poll();
+    expect(await rejectedAlerts()).toHaveLength(1);
+    expect((await rowOf(young)).status).toBe('loading');
+  });
+
+  it('leaves a loading row alone while an open job names it', async () => {
+    const enqueue = await fixtureEnqueue();
+    const age = 3 * DAY_MS;
+    const created = await loadingRow(age);
+    await enqueue('bundle.load', { bundleId: created, mode: 'reload' });
+    const retrying = await loadingRow(age);
+    await setJobState(await enqueue('bundle.load', { bundleId: retrying, mode: 'new' }), 'retry');
+    const active = await loadingRow(age);
+    await setJobState(
+      await enqueue('bundle.load', { bundleId: active, mode: 'approved' }),
+      'active',
+    );
+    const reverting = await loadingRow(age);
+    await enqueue('bundle.revert', { bundleId: reverting, adminId: newId() });
+    const money = await loadingRow(age, { kind: 'money', version: '20270101T000000Z-money' });
+    await enqueue('money.load', { bundleId: money, mode: 'new' });
+    // A job that has finished, or one naming another bundle, keeps nothing alive.
+    const failed = await loadingRow(age);
+    await setJobState(await enqueue('bundle.load', { bundleId: failed, mode: 'new' }), 'failed');
+    const completed = await loadingRow(age);
+    await setJobState(
+      await enqueue('bundle.load', { bundleId: completed, mode: 'new' }),
+      'completed',
+    );
+    const other = await loadingRow(age);
+    await enqueue('bundle.load', { bundleId: newId(), mode: 'new' });
+
+    await poll();
+    for (const id of [created, retrying, active, reverting, money]) {
+      expect(await rowOf(id), id).toEqual({ status: 'loading', stats: null });
+    }
+    for (const id of [failed, completed, other]) {
+      expect(await rowOf(id), id).toEqual({
+        status: 'rejected',
+        stats: { ...emptyStats(), gates: [LOAD_FAILED] },
+      });
+    }
+    expect(await rejectedAlerts()).toHaveLength(3);
+  });
+
+  it('rejects an abandoned money row with the money alert', async () => {
+    const version = '20270101T000000Z-money';
+    const money = await loadingRow(DAY_MS, { kind: 'money', version });
+    await poll();
+    expect(await rowOf(money)).toEqual({
+      status: 'rejected',
+      stats: { ...emptyKindStats(), gates: [LOAD_FAILED] },
+    });
+    expect(await rejectedAlerts()).toEqual([
+      {
+        data: {
+          kind: 'bundle_rejected',
+          values: { kind: 'money', bundleId: money, version, gate: 'load_failed' },
+        },
+        singletonKey: `money:${money}`,
+      },
+    ]);
+  });
+
+  it('appends the gate to the stats of a reloaded row', async () => {
+    const stats = {
+      ...emptyStats(),
+      gates: [{ name: 'checksums', passed: true, detail: null }],
+      holds: ['future_deadlines'],
+    };
+    const reloaded = await loadingRow(10 * DAY_MS, { stats });
+    await poll();
+    expect(await rowOf(reloaded)).toEqual({
+      status: 'rejected',
+      stats: { ...stats, gates: [...stats.gates, LOAD_FAILED] },
+    });
   });
 
   it('is idempotent', async () => {

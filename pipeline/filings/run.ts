@@ -13,8 +13,9 @@ import type { Fact } from '../lib/facts.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import { StageMetaSchema } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageResult } from '../lib/runner.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import { FILING_ADAPTERS } from './adapters/index.ts';
-import { hasOpenFilingWindow, loadParseContext } from './context.ts';
+import { hasOpenFilingWindow, loadNationalParseContext, loadParseContext } from './context.ts';
 import { mergeFacts } from './cross-check.ts';
 import { filingKey } from './filing-key.ts';
 import {
@@ -106,6 +107,16 @@ const FEC_SOURCE = 'fec';
 const MAX_ERROR_PERCENT = 1;
 const LABELS_MAX = 1000;
 const LABEL_MAX_LENGTH = 200;
+/** The `state` of an adapter whose list spans states: its rows carry their own state. */
+export const NATIONAL_STATE = 'US';
+/** The office types a national adapter reads (the FEC: House and Senate). */
+export const NATIONAL_OFFICE_TYPES: readonly string[] = ['us-house', 'us-senate'];
+/** The states a national source's rows are written to: the 50 states and DC, in byte order. */
+export const NATIONAL_ROW_STATES: readonly string[] = PIPELINE_STATES.map(
+  (state) => state.code,
+).sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+const ROW_STATES: ReadonlySet<string> = new Set(NATIONAL_ROW_STATES);
+const STATE_CODE = /^[A-Z]{2}$/;
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
@@ -152,6 +163,8 @@ export function dueReason(input: {
 /**
  * The rows of a parse (step 5): each keyed and checked with BFilingSchema; a row that fails, and
  * the second and later rows with an equal key, are dropped and counted. Facts of kept rows only.
+ * A national adapter's row takes the state of its `jurisdiction_text`, which must be one of the 50
+ * states or DC; any other row is dropped and counted.
  */
 export function buildFilingRows(
   adapter: Pick<FilingAdapter, 'id' | 'state'>,
@@ -162,10 +175,19 @@ export function buildFilingRows(
   const seen = new Set<string>();
   let dropped = 0;
   for (const parsed of result.rows) {
+    let state = adapter.state;
+    if (adapter.state === NATIONAL_STATE) {
+      const text = parsed.row.jurisdiction_text ?? '';
+      if (!STATE_CODE.test(text) || !ROW_STATES.has(text)) {
+        dropped += 1;
+        continue;
+      }
+      state = text;
+    }
     let key: string;
     try {
       key = filingKey({
-        state: adapter.state,
+        state,
         source: adapter.id,
         electionDate: parsed.row.election_date,
         officeText: parsed.row.office_text,
@@ -179,7 +201,7 @@ export function buildFilingRows(
       source_key: key,
       filing_key: key,
       source: adapter.id,
-      state: adapter.state,
+      state,
       election_kind: parsed.electionKind,
       office_hint: parsed.officeHint,
       raw: parsed.row,
@@ -306,10 +328,10 @@ function sha256(bytes: Uint8Array): string {
 }
 
 /**
- * Writes a `full` source's three files through parts (PIPE-runner rule 1), then `_meta.json` last
- * listing every source file of the state: these and, unchanged, the other sources' files.
+ * Writes a source's three files of one state through parts (PIPE-runner rule 1): each part, then
+ * each final name; returns their `_meta.json` entries.
  */
-async function writeFullSource(
+async function writeSourceFiles(
   ctx: RunContext,
   input: {
     state: string;
@@ -317,8 +339,6 @@ async function writeFullSource(
     rows: readonly BFiling[];
     facts: readonly Fact[];
     record: SourceSnapshot;
-    checks: readonly Check[];
-    startedAt: string;
   },
 ): Promise<FileEntry[]> {
   const { state, source } = input;
@@ -361,7 +381,22 @@ async function writeFullSource(
     entries.push({ name: metaFileName(source, file.kind), rows: file.rows, sha256: sha256(part) });
   }
   await ctx.bucket.delete(files.map((file) => partKey(file.kind)));
+  return entries;
+}
 
+/** Rewrites the state's `_meta.json` last, listing these entries and, unchanged, the other sources' files. */
+async function writeStateMeta(
+  ctx: RunContext,
+  input: {
+    state: string;
+    entries: readonly FileEntry[];
+    checks: readonly Check[];
+    startedAt: string;
+    /** The checkout's commit, read once by a caller that writes many states. */
+    gitSha?: string | null;
+  },
+): Promise<void> {
+  const { state, entries } = input;
   const previous = await readFilingsMeta(ctx.bucket, state);
   const own = new Set(entries.map((entry) => entry.name));
   const ownChecks = new Set(input.checks.map((check) => check.name));
@@ -371,7 +406,7 @@ async function writeFullSource(
     run_id: ctx.runId,
     started_at: input.startedAt,
     finished_at: new Date().toISOString(),
-    git_sha: checkoutGitSha(),
+    git_sha: input.gitSha === undefined ? checkoutGitSha() : input.gitSha,
     files: [...(previous?.files ?? []).filter((file) => !own.has(file.name)), ...entries].sort(
       (a, b) => byteOrder(a.name, b.name),
     ),
@@ -382,10 +417,100 @@ async function writeFullSource(
     datasets: {},
   };
   await ctx.bucket.putJson(bucketKeys.stageMeta(FILINGS_STAGE, state), meta, StageMetaSchema);
+}
+
+/**
+ * Writes a `full` source's three files through parts (PIPE-runner rule 1), then `_meta.json` last
+ * listing every source file of the state: these and, unchanged, the other sources' files.
+ */
+async function writeFullSource(
+  ctx: RunContext,
+  input: {
+    state: string;
+    source: string;
+    rows: readonly BFiling[];
+    facts: readonly Fact[];
+    record: SourceSnapshot;
+    checks: readonly Check[];
+    startedAt: string;
+  },
+): Promise<FileEntry[]> {
+  const entries = await writeSourceFiles(ctx, input);
+  await writeStateMeta(ctx, {
+    state: input.state,
+    entries,
+    checks: input.checks,
+    startedAt: input.startedAt,
+  });
   return entries;
 }
 
-type SourceRun = { outcome: SourceOutcome; files: FileEntry[]; checks: Check[] };
+/**
+ * A national source's `full` snapshot, one per state of the 50 and DC: each state's rows (an empty
+ * file for a state with none), an empty facts file and its own record; every state's files first,
+ * then each state's `_meta.json`.
+ */
+async function writeNationalSource(
+  ctx: RunContext,
+  input: {
+    source: string;
+    rows: readonly BFiling[];
+    record: Omit<SourceSnapshot, 'state' | 'rows' | 'rows_sha256'>;
+    checks: readonly Check[];
+    startedAt: string;
+  },
+): Promise<Map<string, FileEntry[]>> {
+  const byState = new Map<string, BFiling[]>();
+  for (const row of input.rows) {
+    const list = byState.get(row.state) ?? [];
+    list.push(row);
+    byState.set(row.state, list);
+  }
+  const written = new Map<string, FileEntry[]>();
+  for (const state of NATIONAL_ROW_STATES) {
+    const rows = byState.get(state) ?? [];
+    written.set(
+      state,
+      await writeSourceFiles(ctx, {
+        state,
+        source: input.source,
+        rows,
+        facts: [],
+        record: { ...input.record, state, rows: rows.length, rows_sha256: rowsSha256(rows) },
+      }),
+    );
+  }
+  const gitSha = checkoutGitSha();
+  for (const [state, entries] of written) {
+    await writeStateMeta(ctx, {
+      state,
+      entries,
+      checks: input.checks,
+      startedAt: input.startedAt,
+      gitSha,
+    });
+  }
+  return written;
+}
+
+/** The previous snapshot of a national source: the record of the first state that has one. */
+async function nationalSnapshot(ctx: RunContext, source: string): Promise<SourceSnapshot | null> {
+  for (const state of NATIONAL_ROW_STATES) {
+    const record = await readSourceSnapshot(ctx.bucket, state, source);
+    if (record !== null) {
+      return record;
+    }
+  }
+  return null;
+}
+
+type SourceRun = {
+  outcome: SourceOutcome;
+  files: FileEntry[];
+  checks: Check[];
+  /** A national source's files and checks by the state they were written to. */
+  byState?: Map<string, FileEntry[]>;
+};
 
 async function runSource(
   ctx: RunContext,
@@ -469,9 +594,14 @@ async function runSource(
     return { outcome, files: [], checks };
   };
 
+  const national = state === NATIONAL_STATE;
   const previous =
     attempt !== undefined && (attempt.outcome === 'full' || attempt.outcome === 'not_modified')
-      ? previousOf(await readSourceSnapshot(ctx.bucket, state, source))
+      ? previousOf(
+          national
+            ? await nationalSnapshot(ctx, source)
+            : await readSourceSnapshot(ctx.bucket, state, source),
+        )
       : null;
   const fetched = await fetchSource(ctx, adapter, parse, previous, opts);
   if (fetched.kind === 'not_modified') {
@@ -519,29 +649,36 @@ async function runSource(
   const digest = rowsSha256(built.rows);
   const changed = published[source]?.rows_sha256 !== digest;
   let files: FileEntry[] = [];
-  if (!opts.dryRun) {
+  let byState: Map<string, FileEntry[]> | undefined;
+  const record = {
+    source,
+    snapshot: 'full' as const,
+    url: fetched.snapshot.url,
+    fetched_at: fetched.snapshot.fetchedAt,
+    parse_errors: errors,
+    raw_key: fetched.snapshot.bodyKey,
+    raw_sha256: fetched.snapshot.sha256,
+    etag: fetched.snapshot.etag,
+    last_modified: fetched.snapshot.lastModified,
+    party_labels: cleanLabels(result.partyLabels),
+    status_labels: cleanLabels(result.statusLabels),
+    run_id: ctx.runId,
+  };
+  if (!opts.dryRun && national) {
+    byState = await writeNationalSource(ctx, {
+      source,
+      rows: built.rows,
+      record,
+      checks,
+      startedAt,
+    });
+  } else if (!opts.dryRun) {
     files = await writeFullSource(ctx, {
       state,
       source,
       rows: built.rows,
       facts: mergeFacts(built.facts).facts,
-      record: {
-        source,
-        state,
-        snapshot: 'full',
-        url: fetched.snapshot.url,
-        fetched_at: fetched.snapshot.fetchedAt,
-        rows,
-        rows_sha256: digest,
-        parse_errors: errors,
-        raw_key: fetched.snapshot.bodyKey,
-        raw_sha256: fetched.snapshot.sha256,
-        etag: fetched.snapshot.etag,
-        last_modified: fetched.snapshot.lastModified,
-        party_labels: cleanLabels(result.partyLabels),
-        status_labels: cleanLabels(result.statusLabels),
-        run_id: ctx.runId,
-      },
+      record: { ...record, state, rows, rows_sha256: digest },
       checks,
       startedAt,
     });
@@ -549,7 +686,7 @@ async function runSource(
   await recordAttempt('full');
   const outcome = outcomeOf('full', { rows, errors, changed });
   log(outcome);
-  return { outcome, files, checks };
+  return byState === undefined ? { outcome, files, checks } : { outcome, files, checks, byState };
 }
 
 /** The adapters a run selects, in `id` order: by `--source` and by `--state`. */
@@ -588,7 +725,10 @@ export async function runFilingsDetailed(
   for (const adapter of selected) {
     let parse = contexts.get(adapter.state);
     if (parse === undefined) {
-      parse = await loadParseContext(ctx, adapter.state, ctx.today);
+      parse =
+        adapter.state === NATIONAL_STATE
+          ? await loadNationalParseContext(ctx, ctx.today, NATIONAL_OFFICE_TYPES)
+          : await loadParseContext(ctx, adapter.state, ctx.today);
       contexts.set(adapter.state, parse);
     }
     const reason = dueReason({
@@ -644,6 +784,13 @@ export async function runFilingsDetailed(
     entry.files.push(...run.files);
     entry.checks.push(...run.checks);
     states.set(adapter.state, entry);
+    // A national source's files are each state's; its checks are in each state's `_meta.json`.
+    for (const [state, files] of run.byState ?? []) {
+      const into = states.get(state) ?? { files: [], checks: [] };
+      into.files.push(...files);
+      into.checks.push(...run.checks);
+      states.set(state, into);
+    }
   }
   const changed = outcomes.filter((outcome) => outcome.outcome === 'full' && outcome.changed);
   const publication = opts.dryRun ? { status: 'none' as const } : await publish(ctx, changed, opts);
@@ -683,18 +830,23 @@ async function publish(
   }
   const sources: FilingsBundleSource[] = [];
   for (const outcome of changed) {
-    const read = await readSourceRows(ctx.bucket, outcome.state, outcome.source);
-    if (read === null) {
-      // The run just wrote these files; a mismatch is a defect, so nothing is published.
-      ctx.log.error('filings.publish_unreadable', { source: outcome.source, state: outcome.state });
-      return { status: 'unreadable' };
+    const national = outcome.state === NATIONAL_STATE;
+    // A national source is one full source in every state (one `filing_sources` entry each).
+    for (const state of national ? NATIONAL_ROW_STATES : [outcome.state]) {
+      const read = await readSourceRows(ctx.bucket, state, outcome.source);
+      if (read === null) {
+        // The run just wrote these files; a mismatch is a defect, so nothing is published.
+        ctx.log.error('filings.publish_unreadable', { source: outcome.source, state });
+        return { status: 'unreadable' };
+      }
+      sources.push({
+        source: outcome.source,
+        state,
+        fetchedAt: read.snapshot.fetched_at,
+        rows: read.rows,
+        ...(national ? { national: true } : {}),
+      });
     }
-    sources.push({
-      source: outcome.source,
-      state: outcome.state,
-      fetchedAt: read.snapshot.fetched_at,
-      rows: read.rows,
-    });
   }
   return publishFilingsBundle(ctx, sources, { writerRevision });
 }

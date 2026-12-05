@@ -181,6 +181,7 @@ export const cards = {
     countyAssessor: 'Assessor',
     boardOfReview: 'Board of Review',
     trialJudge: 'Trial Court Judge',
+    justiceOfThePeace: 'Justice of the Peace',
     countyRowOther: 'County office',
     schoolSuperintendent: 'School Superintendent',
     mayor: 'Mayor',

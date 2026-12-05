@@ -148,6 +148,31 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   notifications: { rules: ['N17'] },
   declarations: 'until_account_deleted',
   forms: { none: 'deleted by a bundle load when the bundle no longer has the form' },
+  // The money tables: retired or replaced by each money bundle, never aged.
+  entity_groups: 'permanent',
+  donor_entities: 'permanent',
+  donor_entity_names: { none: 'follows its entity' },
+  entity_links: { none: 'replaced by each money bundle load' },
+  money_scopes: { none: 'replaced by each money bundle load' },
+  money_filers: { none: 'replaced by each money bundle load' },
+  money_filings: { none: 'replaced by each money bundle load' },
+  finance_filer_links: { none: 'replaced by each money bundle load' },
+  money_receipts: { none: 'replaced by each money bundle load' },
+  money_person_cycles: { none: 'replaced by each money bundle load' },
+  money_comparisons: { none: 'replaced by each money bundle load' },
+  // The switches, the removal log and the dispute tables.
+  app_flags: 'permanent',
+  suppressions: 'permanent',
+  removal_requests: { none: 'kept as the decision log; no age rule deletes its rows' },
+  record_reports: {
+    none: 'aged a year after the decision by N31, which comes with the report jobs',
+  },
+  record_holds: { none: 'aged a year after release by N32, which comes with the report jobs' },
+  record_overrides: {
+    none: 'aged a year after retirement by N33, which comes with the report jobs',
+  },
+  label_changes: 'permanent',
+  record_notices: 'permanent',
 };
 
 let sequence = 0;
@@ -172,7 +197,7 @@ function isoDay(at: Date): string {
 }
 
 // A bundle version at `at`: `YYYYMMDDTHHMMSSZ-<kind>` (B-manifest "Version").
-function versionAt(at: Date, kind: 'full' | 'filings' | 'geometry'): string {
+function versionAt(at: Date, kind: 'full' | 'filings' | 'geometry' | 'money' | 'records'): string {
   const iso = at.toISOString();
   return `${iso.slice(0, 4)}${iso.slice(5, 7)}${iso.slice(8, 10)}T${iso.slice(11, 13)}${iso.slice(14, 16)}${iso.slice(17, 19)}Z-${kind}`;
 }
@@ -795,6 +820,53 @@ describe('J-cleanup.retention', () => {
     expect(
       captureLogs().lines.some((line) => line.parsed.event === 'retention.manifest_unreadable'),
     ).toBe(false);
+  });
+
+  it('N9 prunes money folders and keeps the two newest loaded', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const daysAgo = (days: number, kind: 'money' | 'records'): string =>
+      versionAt(shift(now, -days * DAY_MS), kind);
+
+    const loaded40 = daysAgo(40, 'money');
+    const loaded35 = daysAgo(35, 'money');
+    const loaded31 = daysAgo(31, 'money');
+    const held45 = daysAgo(45, 'money');
+    const recent10 = daysAgo(10, 'money');
+    const records40 = daysAgo(40, 'records');
+    const kindManifest = new TextEncoder().encode('{"fixture":"kind manifest"}');
+    for (const version of [loaded40, loaded35, loaded31, held45, recent10, records40]) {
+      await putBundleFolder(version, kindManifest);
+    }
+    await putDataObject('bundles/index/money.json');
+
+    for (const [version, days] of [
+      [loaded40, 40],
+      [loaded35, 35],
+      [loaded31, 31],
+    ] as const) {
+      await insertDataBundle(getTestDb(), {
+        version,
+        kind: 'money',
+        status: 'loaded',
+        loadedAt: shift(now, -days * DAY_MS),
+      });
+    }
+    await insertDataBundle(getTestDb(), {
+      version: held45,
+      kind: 'money',
+      status: 'held',
+      loadedAt: null,
+    });
+    await runScope('nightly', clock);
+
+    expect(await bundleVersionsLeft()).toEqual(
+      [loaded35, loaded31, held45, recent10, records40, 'index'].sort(),
+    );
+    expect(await getTestObject('data', 'bundles/index/money.json')).not.toBeNull();
+    // The data file and the manifest of the one folder deleted.
+    expect(await listTestKeys('data', `bundles/${loaded40}/`)).toEqual([]);
+    expect(ruleRows()['N9']).toBe(2);
   });
 
   it('N9 keeps every geometry folder when a kept manifest is unreadable', async () => {

@@ -1,0 +1,280 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BResultSchema } from '@citizenrun/shared';
+import type { BResult } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { choiceRole, tallyToResult } from './aggregate.ts';
+import { ncEnrs } from './nc.ts';
+import type { ContestTally } from './types.ts';
+
+const FIXTURES = join(import.meta.dirname, '../../__fixtures__/state-results');
+const SOURCE_URL = 'https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip';
+const CHECKED_AT = '2026-12-04T12:00:00.000Z';
+
+/** A made-up tally for the aggregation rules: names and counts are fixture values. */
+function tally(
+  candidates: readonly [name: string, votes: number, writeIn?: boolean][],
+  writeInTotal = 0,
+): ContestTally {
+  return {
+    contestName: 'FIXTURE CONTEST',
+    jurisdictionText: null,
+    districtText: null,
+    partyText: null,
+    electionLabel: null,
+    magnitude: null,
+    candidates: candidates.map(([name, votes, writeIn]) => ({
+      name,
+      partyText: null,
+      votes,
+      writeIn: writeIn ?? false,
+    })),
+    writeInTotal,
+  };
+}
+
+function build(
+  contest: ContestTally,
+  magnitude = 1,
+  overrides: Partial<Parameters<typeof tallyToResult>[0]> = {},
+): ReturnType<typeof tallyToResult> {
+  return tallyToResult({
+    tally: contest,
+    officeSlug: 'nc-fixture-office',
+    electionDate: '2025-11-04',
+    kind: 'general',
+    party: null,
+    magnitude,
+    electionKey: null,
+    turnoutClass: 'odd_year_general',
+    certified: false,
+    sourceUrl: SOURCE_URL,
+    checkedAt: CHECKED_AT,
+    ...overrides,
+  });
+}
+
+function row(result: ReturnType<typeof tallyToResult>): BResult {
+  if ('skipped' in result) {
+    throw new Error(`expected a row, got ${result.skipped}`);
+  }
+  return result;
+}
+
+describe('tallyToResult', () => {
+  it('sums precincts and modes', async () => {
+    const tallies = await ncEnrs.parse(
+      new Uint8Array(readFileSync(join(FIXTURES, 'nc/results_pct_20251104.zip'))),
+      '2025-11-04',
+    );
+    const mayor = tallies.find((t) => t.contestName === 'CITY OF CHARLOTTE MAYOR');
+    expect(mayor).toBeDefined();
+    const result = row(build(mayor as ContestTally));
+    // Hand-computed from the file: the Total Votes cells of the contest's 1,204 precinct rows.
+    expect(result.total_votes).toBe(131342);
+    expect(result.candidates).toEqual([
+      { name: 'Vi Lyles', party: 'democratic', votes: 92537, winner: true },
+      { name: 'Terrie D. Donovan', party: 'republican', votes: 33533, winner: false },
+      { name: 'Rob Yates', party: 'libertarian', votes: 4717, winner: false },
+    ]);
+    expect(result.winner_votes).toBe(92537);
+    expect(result.margin_votes).toBe(92537 - 33533);
+  });
+
+  it('two seats', () => {
+    const result = row(
+      build(
+        tally([
+          ['A', 50],
+          ['B', 40],
+          ['C', 30],
+        ]),
+        2,
+      ),
+    );
+    expect(result.winner_votes).toBe(40);
+    expect(result.margin_votes).toBe(10);
+    expect(result.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['A', true],
+      ['B', true],
+      ['C', false],
+    ]);
+  });
+
+  it('margin and contested', () => {
+    const result = row(
+      build(
+        tally([
+          ['A', 50],
+          ['B', 40],
+          ['C', 30],
+        ]),
+      ),
+    );
+    expect(result.margin_votes).toBe(10);
+    expect(result.contested).toBe(true);
+  });
+
+  it('nobody lost', () => {
+    const result = row(build(tally([['A', 50]])));
+    expect(result.margin_votes).toBeNull();
+    expect(result.contested).toBe(false);
+    expect(result.winner_votes).toBe(50);
+  });
+
+  it('write-ins count only in the total', () => {
+    const result = row(
+      build(
+        tally(
+          [
+            ['A', 50],
+            ['B', 40],
+          ],
+          505,
+        ),
+      ),
+    );
+    expect(result.total_votes).toBe(595);
+    expect(result.candidates?.map((c) => c.name)).toEqual(['A', 'B']);
+    expect(result.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual(['A']);
+  });
+
+  it('a named write-in who wins is listed and one who loses is not', () => {
+    const wins = row(
+      build(
+        tally([
+          ['W', 70, true],
+          ['A', 50],
+          ['B', 40],
+        ]),
+      ),
+    );
+    expect(wins.candidates).toContainEqual({ name: 'W', party: null, votes: 70, winner: true });
+    expect(wins.total_votes).toBe(160);
+    const loses = row(
+      build(
+        tally([
+          ['A', 50],
+          ['W', 45, true],
+          ['B', 40],
+        ]),
+      ),
+    );
+    expect(loses.candidates?.map((c) => c.name)).toEqual(['A', 'B']);
+    // Only A and B are not write-ins: two candidates for one seat.
+    expect(loses.contested).toBe(true);
+    const alone = row(
+      build(
+        tally([
+          ['A', 50],
+          ['W', 45, true],
+        ]),
+      ),
+    );
+    expect(alone.contested).toBe(false);
+    expect(alone.margin_votes).toBe(5);
+  });
+
+  it('a tie at the last place', () => {
+    expect(
+      build(
+        tally([
+          ['A', 40],
+          ['B', 40],
+        ]),
+      ),
+    ).toEqual({ skipped: 'tie' });
+    expect(
+      build(
+        tally([
+          ['A', 60],
+          ['B', 40],
+          ['C', 40],
+        ]),
+        2,
+      ),
+    ).toEqual({ skipped: 'tie' });
+  });
+
+  it('ties are broken by name only below the last place', () => {
+    const result = row(
+      build(
+        tally([
+          ['Zed', 30],
+          ['A', 50],
+          ['Bea', 30],
+        ]),
+      ),
+    );
+    expect(result.candidates?.map((c) => c.name)).toEqual(['A', 'Bea', 'Zed']);
+    expect(result.margin_votes).toBe(20);
+  });
+
+  it('party only in a primary', () => {
+    const contest = tally([
+      ['A', 50],
+      ['B', 40],
+    ]);
+    const general = row(build(contest, 1, { party: 'democratic' }));
+    const primary = row(build(contest, 1, { kind: 'primary', party: 'democratic' }));
+    expect(general.party).toBeNull();
+    expect(primary.party).toBe('democratic');
+    expect(general.source_key).toBe('nc-fixture-office|2025-11-04|general|');
+    expect(primary.source_key).toBe('nc-fixture-office|2025-11-04|primary|democratic');
+  });
+
+  it('more than 200 listed candidates are skipped', () => {
+    const many = Array.from({ length: 201 }, (_, i): [string, number] => [
+      `Candidate ${String(i).padStart(3, '0')}`,
+      1000 - i,
+    ]);
+    expect(build(tally(many))).toEqual({ skipped: 'too_many_candidates' });
+  });
+
+  it('a candidate party is a party key', () => {
+    const contest: ContestTally = {
+      ...tally([]),
+      candidates: [
+        { name: 'A', partyText: 'DEM', votes: 50, writeIn: false },
+        { name: 'B', partyText: 'Prefers Republican Party', votes: 40, writeIn: false },
+      ],
+    };
+    expect(row(build(contest)).candidates?.map((c) => c.party)).toEqual([
+      'democratic',
+      'republican',
+    ]);
+  });
+
+  it('the row parses', () => {
+    const result = row(
+      build(
+        tally(
+          [
+            ['A', 50],
+            ['B', 40],
+          ],
+          3,
+        ),
+        1,
+        { certified: true },
+      ),
+    );
+    expect(BResultSchema.parse(result)).toEqual(result);
+    expect(result.certified).toBe(true);
+    expect(result.source_url).toBe(SOURCE_URL);
+    expect(result.checked_at).toBe(CHECKED_AT);
+  });
+});
+
+describe('choiceRole', () => {
+  it('knows the exports’ write-in lines and count lines', () => {
+    expect(choiceRole('Write-In (Miscellaneous)')).toBe('aggregate_writein');
+    expect(choiceRole('Miscellaneous (Write-In)')).toBe('aggregate_writein');
+    expect(choiceRole('WRITE-IN')).toBe('aggregate_writein');
+    expect(choiceRole('Write-in')).toBe('aggregate_writein');
+    expect(choiceRole('Write-Ins')).toBe('aggregate_writein');
+    expect(choiceRole('Total Votes Cast')).toBe('non_vote');
+    expect(choiceRole('Total Ballots Cast')).toBe('non_vote');
+    expect(choiceRole('Vi Lyles')).toBe('candidate');
+  });
+});

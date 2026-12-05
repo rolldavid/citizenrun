@@ -9,7 +9,7 @@ import {
   parseContextFromFile,
   writeStageOutput,
 } from '../testing/filings.ts';
-import { hasOpenFilingWindow, loadParseContext } from './context.ts';
+import { hasOpenFilingWindow, loadNationalParseContext, loadParseContext } from './context.ts';
 import type { ParseContext } from './types.ts';
 
 const OFFICE = 'zz-fixture-county-commissioner';
@@ -262,5 +262,83 @@ describe('parseContextFromFile', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('loadNationalParseContext', () => {
+  const office = (state: string, slug: string, type: string) => ({
+    slug,
+    title: `Fixture ${slug}`,
+    jurisdiction_key: `state:${state}`,
+    district_key: `tiger:fixture:${slug}`,
+    office_type_id: type,
+    seats: 1,
+    placeholder: false,
+  });
+  const election = (slug: string) => ({
+    source_key: `${slug}|2028-11-07|general|`,
+    office_key: slug,
+    election_date: '2028-11-07',
+    kind: 'general',
+    party: null,
+  });
+  const track = (slug: string) => ({
+    election_key: `${slug}|2028-11-07|general|`,
+    opens_on: '2027-12-01',
+    closes_on: '2027-12-11',
+  });
+
+  it('the national context holds federal offices only', async () => {
+    const bucket = memoryBucket();
+    // Two states: the House and Senate offices are known offices, a county office is expanded.
+    for (const state of ['ZY', 'ZZ']) {
+      const lower = state.toLowerCase();
+      const house = `${lower}-us-representative-district-1`;
+      const senate = `${lower}-us-senator-class-1`;
+      const county = `${lower}-county-commissioner`;
+      await writeStageOutput(bucket, 's02-known', state, {
+        offices: [office(state, house, 'us-house'), office(state, senate, 'us-senate')],
+        elections: [election(house), election(senate)],
+        officeholders: [
+          {
+            source_key: `${house}|bioguide:Z000001|`,
+            office_key: house,
+            person_key: 'bioguide:Z000001',
+            seat_label: null,
+            seat_up_next: true,
+            until: null,
+          },
+        ],
+      });
+      await writeStageOutput(bucket, 's04-expand', state, {
+        offices: [office(state, county, 'county-commission')],
+        elections: [election(county)],
+        jurisdictions: [
+          { source_key: `state:${state}`, kind: 'state', name: 'Fixture', parent_key: null },
+        ],
+      });
+      await writeStageOutput(bucket, 's05-deadlines', state, {
+        filing_tracks: [track(house), track(county)],
+      });
+    }
+    const ctx = filingsRunContext({ bucket, now: '2027-12-06T09:29:00.000Z' });
+    const parse = await loadNationalParseContext(ctx, '2027-12-06', ['us-house', 'us-senate']);
+    expect(parse.state).toBe('US');
+    expect(parse.today).toBe('2027-12-06');
+    expect(parse.checkedAt).toBe('2027-12-06T09:29:00.000Z');
+    expect(parse.offices.map((o) => [o.slug, o.officeTypeId])).toEqual([
+      ['zy-us-representative-district-1', 'us-house'],
+      ['zy-us-senator-class-1', 'us-senate'],
+      ['zz-us-representative-district-1', 'us-house'],
+      ['zz-us-senator-class-1', 'us-senate'],
+    ]);
+    expect(parse.elections.map((e) => e.officeSlug)).toEqual(parse.offices.map((o) => o.slug));
+    expect(parse.tracks.map((t) => t.electionKey)).toEqual([
+      'zy-us-representative-district-1|2028-11-07|general|',
+      'zz-us-representative-district-1|2028-11-07|general|',
+    ]);
+    expect(parse.jurisdictions).toEqual([]);
+    expect(parse.districts).toEqual([]);
+    expect(parse.officeholders).toEqual([]);
   });
 });

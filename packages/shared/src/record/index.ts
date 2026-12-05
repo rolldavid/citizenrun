@@ -7,3 +7,4 @@ export type { ClaimCounts, CountabilityInput, CountedVote } from './claim-rule.t
 export { SMALLEST_PASSING, wilsonInterval } from './wilson.ts';
 export * from './lines.ts';
 export * from './never-used.ts';
+export * from './source-hosts.ts';

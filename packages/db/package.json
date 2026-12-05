@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./bundle": "./src/bundle/index.ts",
+    "./records": "./src/records.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {

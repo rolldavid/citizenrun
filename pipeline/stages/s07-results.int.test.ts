@@ -2,6 +2,7 @@
 // file as the 2024 file of a Dataverse by-state release, finds no other year and lists no past
 // TIGER file, so every House row is district_overlap. The scratch database helper is the real one.
 import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -10,6 +11,7 @@ import {
   BGeometrySchema,
   BResultSchema,
 } from '@citizenrun/shared';
+import type { BResult } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ZodType } from 'zod';
 import type { PipelineEnv } from '../env.ts';
@@ -31,7 +33,9 @@ import { zzTemplateOutput } from '../__fixtures__/s04/zz-template-output.ts';
 import type { Answer } from '../sources/dataset.fixtures.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { getTestBucket, resetStorage, testRunId, testScratchUrl } from '../testing/setup.ts';
-import { CoverageRowSchema, UnmappedRowSchema, makeS07Results } from './s07-results.ts';
+import { ResultsFormatError } from '../sources/state-results/index.ts';
+import type { StateResultsOutcome, runStateResults } from '../sources/state-results/index.ts';
+import { CoverageRowSchema, UnmappedRowSchema, makeS07Results, runResults } from './s07-results.ts';
 import { OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 
@@ -526,5 +530,268 @@ describe('s07-results', () => {
       passed: false,
       detail: `not_found:no_file:${DOI}`,
     });
+  });
+});
+
+describe('s07-results parts', () => {
+  const EXPORT_HOST = 'results.example.test';
+  const hosts = () => Promise.resolve(new Set([EXPORT_HOST]));
+  const noScratch = (() =>
+    Promise.reject(
+      new Error('the state part never runs MEDSL'),
+    )) as unknown as typeof withScratchDb;
+
+  function result(slug: string, over: Partial<BResult> = {}): BResult {
+    return BResultSchema.parse({
+      source_key: `${slug}|2024-11-05|general|`,
+      office_key: slug,
+      election_key: null,
+      election_date: '2024-11-05',
+      kind: 'general',
+      party: null,
+      turnout_class: 'presidential_general',
+      total_votes: 1000,
+      winner_votes: 600,
+      margin_votes: 200,
+      contested: true,
+      candidates: null,
+      certified: true,
+      source_url: 'https://doi.org/10.7910/DVN/FIXTURE',
+      checked_at: '2026-11-01T00:00:00.000Z',
+      ...over,
+    });
+  }
+
+  /** A state-export row: its source is a results host. */
+  function exportRow(slug: string, certified: boolean): BResult {
+    return result(slug, {
+      certified,
+      winner_votes: 650,
+      source_url: `https://${EXPORT_HOST}/2024-11-05/export.csv`,
+    });
+  }
+
+  /** A fake state part: `rows`, its check and dataset, or a format error. */
+  function fakeExports(
+    rows: readonly BResult[] | 'format',
+  ): typeof runStateResults & { calls(): number } {
+    let calls = 0;
+    const fake = (_ctx: RunContext, state: string): Promise<StateResultsOutcome> => {
+      calls += 1;
+      if (rows === 'format') {
+        return Promise.reject(new ResultsFormatError('nc-enrs', 'unknown header'));
+      }
+      return Promise.resolve({
+        rows,
+        datasets: {
+          'nc-enrs': {
+            edition: '2024-11-05',
+            downloaded_on: '2026-11-29',
+            source_url: `https://${EXPORT_HOST}/2024-11-05/export.csv`,
+          },
+        },
+        check: {
+          name: `results_export:${state}`,
+          passed: true,
+          detail: JSON.stringify({
+            source: 'nc-enrs',
+            status: 'loaded',
+            dates: 1,
+            contests: rows.length,
+            mapped: rows.length,
+            unmapped: 0,
+            skipped: { too_many_candidates: 0, tie: 0 },
+          }),
+        },
+        coverage: {
+          status: 'loaded',
+          dates: 1,
+          contests: rows.length,
+          mapped: rows.length,
+          unmapped: 0,
+          skipped: 0,
+        },
+      });
+    };
+    return Object.assign(fake, { calls: () => calls });
+  }
+
+  /** Writes a complete s07-results output of `state` through the runner. */
+  async function previous(
+    ctx: RunContext,
+    state: string,
+    results: readonly BResult[],
+  ): Promise<void> {
+    const module: StageModule = {
+      id: 's07-results',
+      milestone: 3,
+      blockingChecks: [],
+      states: () => Promise.resolve([state]),
+      async run(_ctx, _state, opts) {
+        return {
+          files: [
+            await opts.out.writeRows('results', results),
+            await opts.out.writeRows('unmapped', []),
+            await opts.out.writeRows('coverage', [{ name: 'results', value: results.length }]),
+          ],
+          checks: [{ name: 'medsl_years', passed: true, detail: '2024' }],
+          datasets: {
+            'medsl-precinct-2024': {
+              edition: '2026-05-04',
+              downloaded_on: '2026-11-01',
+              source_url: 'https://doi.org/10.7910/DVN/FIXTURE',
+            },
+          },
+        };
+      },
+    };
+    expect((await runStage(module, ctx, [state], { dryRun: false })).exitCode).toBe(0);
+  }
+
+  async function lines(bucket: DataBucket, state: string): Promise<string[]> {
+    const bytes = await bucket.getBytes(
+      bucketKeys.stageOut('s07-results', state, 'results.ndjson.gz'),
+    );
+    return gunzipSync(bytes ?? new Uint8Array())
+      .toString('utf8')
+      .split('\n')
+      .filter((line) => line !== '');
+  }
+
+  function stateStage(rows: readonly BResult[] | 'format') {
+    const exports = fakeExports(rows);
+    return {
+      exports,
+      module: makeS07Results({
+        withScratchDb: noScratch,
+        runStateResults: exports,
+        resultsHosts: hosts,
+      }),
+    };
+  }
+
+  it('the state part keeps the MEDSL rows', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    await previous(ctx, 'NC', [result('nc-office-a'), result('nc-office-c')]);
+    const before = await lines(bucket, 'NC');
+    const { module, exports } = stateStage([exportRow('nc-office-b', true)]);
+    const run = await runResults(module, ctx, ['NC'], { dryRun: false, part: 'state' });
+    expect(run.exitCode).toBe(0);
+    expect(exports.calls()).toBe(1);
+    const after = await lines(bucket, 'NC');
+    expect(after).toHaveLength(3);
+    // The two MEDSL rows byte for byte, the state row between them by source_key.
+    expect(after[0]).toBe(before[0]);
+    expect(after[2]).toBe(before[1]);
+    expect(BResultSchema.parse(JSON.parse(after[1] ?? '')).office_key).toBe('nc-office-b');
+    const meta = await readStageMeta(bucket, 's07-results', 'NC');
+    expect(meta?.files.map((file) => file.name)).toEqual(['results', 'unmapped', 'coverage']);
+    expect(meta?.checks.map((check) => check.name)).toEqual([
+      'medsl_years',
+      'results_export:NC',
+      'results_export_format:NC',
+    ]);
+    expect(Object.keys(meta?.datasets ?? {}).sort()).toEqual(['medsl-precinct-2024', 'nc-enrs']);
+  });
+
+  it('the MEDSL part keeps the state rows', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    await seed(ctx);
+    await previous(ctx, 'ZZ', [exportRow('zz-state-export-office', true)]);
+    const module = makeS07Results({ withScratchDb, resultsHosts: hosts });
+    const run = await runResults(module, ctx, ['ZZ'], { dryRun: false, part: 'medsl' });
+    expect(run.exitCode).toBe(0);
+    const results = await rows(bucket, 'results', BResultSchema);
+    expect(results.map((row) => row.source_key)).toEqual([
+      'zz-state-export-office|2024-11-05|general|',
+      'zz-us-senator-class-1|2018-11-06|general|',
+      'zz-us-senator-class-1|2024-11-05|general|',
+      'zz-us-senator-class-2|2018-11-06|special|',
+    ]);
+  });
+
+  it('a certified state row replaces the MEDSL row', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    await previous(ctx, 'NC', [result('nc-office-a'), result('nc-office-b')]);
+    const certified = stateStage([exportRow('nc-office-a', true), exportRow('nc-office-b', false)]);
+    await runResults(certified.module, ctx, ['NC'], { dryRun: false, part: 'state' });
+    const after = (await lines(bucket, 'NC')).map((line) => BResultSchema.parse(JSON.parse(line)));
+    expect(after.map((row) => [row.office_key, row.source_url, row.certified])).toEqual([
+      // The certified state row wins its key; an uncertified one does not.
+      ['nc-office-a', `https://${EXPORT_HOST}/2024-11-05/export.csv`, true],
+      ['nc-office-b', 'https://doi.org/10.7910/DVN/FIXTURE', true],
+    ]);
+  });
+
+  it('outside the four states the state part does nothing', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    const { module, exports } = stateStage([exportRow('tx-office', true)]);
+    const run = await runResults(module, ctx, ['TX'], { dryRun: false, part: 'state' });
+    expect(run.exitCode).toBe(0);
+    expect(exports.calls()).toBe(0);
+    const written: string[] = [];
+    for await (const info of bucket.list('stage-out/s07-results/')) written.push(info.key);
+    expect(written).toEqual([]);
+  });
+
+  it('the export check is recorded', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    const { module } = stateStage([exportRow('nc-office-b', true)]);
+    expect((await runResults(module, ctx, ['NC'], { dryRun: false, part: 'state' })).exitCode).toBe(
+      0,
+    );
+    const meta = await readStageMeta(bucket, 's07-results', 'NC');
+    const check = meta?.checks.find((entry) => entry.name === 'results_export:NC');
+    expect(check?.passed).toBe(true);
+    expect(JSON.parse(check?.detail ?? '{}')).toMatchObject({
+      source: 'nc-enrs',
+      status: 'loaded',
+      dates: 1,
+      mapped: 1,
+      unmapped: 0,
+    });
+  });
+
+  it('a broken export keeps the last good output', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    await previous(ctx, 'NC', [result('nc-office-a')]);
+    const before = await readStageMeta(bucket, 's07-results', 'NC');
+    const beforeLines = await lines(bucket, 'NC');
+    const { module } = stateStage('format');
+    const run = await runResults(module, ctx, ['NC'], { dryRun: false, part: 'state' });
+    expect(run.exitCode).toBe(1);
+    expect(run.summaries[0]?.failedChecks).toEqual(['results_export_format:NC']);
+    expect(await readStageMeta(bucket, 's07-results', 'NC')).toEqual(before);
+    expect(await lines(bucket, 'NC')).toEqual(beforeLines);
+    const failed = await bucket.getJson(
+      bucketKeys.stageFailed('s07-results', 'NC', ctx.runId),
+      StageFailedSchema,
+    );
+    expect(failed?.checks.find((entry) => entry.name === 'results_export_format:NC')?.passed).toBe(
+      false,
+    );
+  });
+
+  it('a format error on the newest stored export keeps the last good output', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    await previous(ctx, 'NC', [result('nc-office-a')]);
+    const before = await readStageMeta(bucket, 's07-results', 'NC');
+    const module = makeS07Results({
+      withScratchDb: noScratch,
+      runStateResults: fakeExports([exportRow('nc-office-b', true)]),
+      resultsHosts: hosts,
+      readNewestExport: () => Promise.reject(new ResultsFormatError('nc-enrs', 'unknown header')),
+    });
+    const run = await runResults(module, ctx, ['NC'], { dryRun: false, part: 'state' });
+    expect(run.exitCode).toBe(1);
+    expect(run.summaries[0]?.failedChecks).toEqual(['results_export_format:NC']);
+    expect(await readStageMeta(bucket, 's07-results', 'NC')).toEqual(before);
   });
 });

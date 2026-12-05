@@ -56,6 +56,7 @@ const SHARED_ILLUSTRATIONS: Readonly<Record<string, readonly string[]>> = {
   'school-board': ['school-board', 'school-superintendent'],
   'state-education-board': ['state-education-board', 'university-regent'],
   'township-board': ['township-board', 'township-officer'],
+  'trial-judge': ['justice-of-the-peace', 'trial-judge'],
 };
 
 const SPECIAL_TYPES = [
@@ -84,6 +85,7 @@ const TYPES_WITHOUT_DEFAULT = [
   'school-superintendent',
   'university-regent',
   'township-officer',
+  'justice-of-the-peace',
 ];
 
 function sorted(values: Iterable<string>): string[] {
@@ -94,7 +96,7 @@ describe('the reference data files', () => {
   it('the lists have their sizes', () => {
     expect(powers).toHaveLength(41);
     expect(powers.reduce((total, power) => total + power.issues.length, 0)).toBe(78);
-    expect(officeTypes).toHaveLength(45);
+    expect(officeTypes).toHaveLength(46);
     expect(new Set(officeTypes.map((type) => type.illustration)).size).toBe(39);
     expect(Object.keys(relevance)).toHaveLength(34);
     expect(
@@ -140,7 +142,7 @@ describe('the reference data files', () => {
       sorted(officeTypes.filter((type) => type.electorate === electorate).map((type) => type.id));
     expect(idsWith('members')).toEqual(['coop-board', 'pension-board']);
     expect(idsWith('party')).toEqual(['party-committee', 'party-precinct-committee']);
-    expect(idsWith('public')).toHaveLength(41);
+    expect(idsWith('public')).toHaveLength(42);
     expect(idsWith('members').length + idsWith('party').length + idsWith('public').length).toBe(
       officeTypes.length,
     );
@@ -167,7 +169,7 @@ describe('the reference data files', () => {
     }
   });
 
-  it('the eleven types without a default are the listed ones', () => {
+  it('the twelve types without a default are the listed ones', () => {
     const withDefault = new Set(Object.keys(relevance));
     expect(sorted(officeTypes.map((type) => type.id).filter((id) => !withDefault.has(id)))).toEqual(
       sorted(TYPES_WITHOUT_DEFAULT),

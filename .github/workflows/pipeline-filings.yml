@@ -23,7 +23,7 @@ jobs:
     if: vars.RAILWAY_STAGING_READY == 'true'
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 55
+    timeout-minutes: 90
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
     env:
@@ -41,4 +41,4 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       # Logs print counts only; the run uploads no artifact (D-116).
-      - run: pnpm pipeline filings --state "$STATES"
+      - run: pnpm run pipeline filings --state "$STATES"

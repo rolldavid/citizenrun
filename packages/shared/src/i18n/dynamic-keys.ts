@@ -70,6 +70,7 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'cards:officeType.countyAssessor', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.boardOfReview', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.trialJudge', reason: OFFICE_TYPE_SHORT },
+  { key: 'cards:officeType.justiceOfThePeace', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.countyRowOther', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.schoolSuperintendent', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.mayor', reason: OFFICE_TYPE_SHORT },

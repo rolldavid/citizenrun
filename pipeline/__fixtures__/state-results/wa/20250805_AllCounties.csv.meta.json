@@ -1,0 +1,10 @@
+{
+  "url": "https://results.vote.wa.gov/results/20250805/export/20250805_AllCounties.csv",
+  "fetchedAt": "2026-12-04T05:46:51.667Z",
+  "sha256": "3480592a9bb3c90e09e08f9c8dedf6851aa17091edb72f585d6fec957afa1f99",
+  "contentType": "text/csv",
+  "originalSha256": "6be21274dd3838b680b40883088f1bef9ab227b7453e7a8652d2ef64e8dc6c60",
+  "transformations": [
+    "CRLF line ends converted to LF"
+  ]
+}

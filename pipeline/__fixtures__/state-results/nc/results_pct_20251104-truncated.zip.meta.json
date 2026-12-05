@@ -1,0 +1,10 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip",
+  "fetchedAt": "2026-12-04T05:46:25.091Z",
+  "sha256": "cc59c818bdc8fc3cbbf279ae7c2b2236febaccbff51ca889f7e1648817fbedd6",
+  "contentType": "application/zip",
+  "originalSha256": "4750ece9c5db7cef29305eeac1631821c817608093a8c7591638efcdb2177672",
+  "transformations": [
+    "kept the first 150000 bytes of 296353, so the archive has no central directory"
+  ]
+}

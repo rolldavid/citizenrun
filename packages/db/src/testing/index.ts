@@ -49,6 +49,22 @@ export { idAt, uuidFloorAt } from './ids.ts';
 export { registerScanValue, registerScanSource, scanForLeaks, PrivacyLeakError } from './scan.ts';
 export { KEEP_TABLES } from './keep-tables.ts';
 export * from './factories/index.ts';
+export * from './factories-money.ts';
+export {
+  MONEY_GATE_CASES,
+  baseMoneyRows,
+  buildMoneyFixture,
+  corruptFile,
+  putMoneyFixture,
+  withChange,
+} from '../bundle/__fixtures__/money/build.ts';
+export type { MoneyFixtureOptions, MoneyFixtureRows } from '../bundle/__fixtures__/money/build.ts';
+export {
+  MONEY_LIVE_TABLES,
+  MONEY_LOAD_NOW,
+  insertMoneyWorld,
+} from '../bundle/__fixtures__/money/world.ts';
+export type { InsertedMoneyWorld } from '../bundle/__fixtures__/money/world.ts';
 export type { BucketKind } from './names.ts';
 export {
   TILE_WORLD_BOXES,

@@ -98,7 +98,7 @@ export const FAMILY_OFFICE_TYPES: Readonly<Record<TemplateFamily, readonly strin
     'special-district-other',
     'coop-board',
   ],
-  courts: ['state-appellate-judge', 'trial-judge'],
+  courts: ['state-appellate-judge', 'trial-judge', 'justice-of-the-peace'],
   party: ['party-precinct-committee', 'party-committee'],
 };
 

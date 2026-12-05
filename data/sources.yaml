@@ -912,6 +912,201 @@
   schedule: { workflow: pipeline-base.yml, job: lean, cron: '23 6 20 10 *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
+- id: tx-tec
+  kind: dataset
+  name: Texas Ethics Commission campaign finance downloadable database
+  publisher: Texas Ethics Commission
+  url: https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip
+  terms_url: https://www.ethics.texas.gov/sitepolicies/
+  terms_read_on: 2026-12-04
+  basis: Reports filed with the Texas Ethics Commission, published by the Commission as public information; its site policies say all information it collects or maintains is subject to the Texas Public Information Act and state no reuse restriction.
+  licence_spdx: null
+  attribution: Texas Ethics Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  state: TX
+  list_format: zip_csv
+  robots_decisions:
+    - {
+        url: 'https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip',
+        decision: disallowed,
+        rule: 'Disallow: /public/cf/',
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://www.ethics.texas.gov/data-reports/campaign-finance/downloadable-database/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+  notes: 'The page https://www.ethics.state.tx.us/search/cf/ now redirects to the home page of www.ethics.texas.gov; the "Downloadable Database" page there says the zip holds .csv files of public information for reports filed with the Commission, "updated nightly containing data up to the previous day", and links "Downloadable Database ZIP File" to the URL above. Robots, prd.tecprd.ethicsefile.com (200): User-agent * reads Disallow /public/cf/, /public/lobby/ and /public/form1295/, so the pipeline does not request the zip: it was not downloaded on 2026-12-04 and its size, files and columns are not known yet; the zip waits for a person''s browser download, stored with datasets seed. The page''s "CSV Record Layout Definition of Database Records" and "Explanation of Codes used in Database Records" links point at a misspelled host (www.ethics.taxas.gov); the same paths on www.ethics.texas.gov answered 404 and on www.ethics.state.tx.us redirect to the home page, so the layout was not read either. Robots, www.ethics.texas.gov (200): User-agent * with Disallow /wp-admin/ only; www.ethics.state.tx.us has no robots.txt (404). No stable per-filer page of the Commission is known: the source page of a filer''s balance and registration is the campaign finance search page, https://www.ethics.texas.gov/data-reports/campaign-finance/search/.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: nc-enrs
+  kind: dataset
+  name: North Carolina election results by precinct (ENRS)
+  publisher: North Carolina State Board of Elections
+  url: https://s3.amazonaws.com/dl.ncsbe.gov?delimiter=/&prefix=ENRS/
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-02
+  basis: Election results published by the State Board of Elections; the State's website terms permit copying non-image information for non-commercial use, unaltered and with the source cited.
+  licence_spdx: null
+  attribution: North Carolina State Board of Elections
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  results_host: true
+  state: NC
+  url_template: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/{yyyy_mm_dd}/results_pct_{yyyymmdd}.zip
+  list_format: zip_csv
+  robots_decisions:
+    - {
+        url: 'https://s3.amazonaws.com/dl.ncsbe.gov?delimiter=/&prefix=ENRS/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+  notes: "Robots, s3.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge page), so every path is allowed (RFC 9309, 4xx). The listing (one request on 2026-12-04, not truncated) holds 87 date folders ENRS/<YYYY_MM_DD>/ from ENRS/1990_11_06/ to ENRS/2026_11_03/, the first from 2010 being ENRS/2010_05_04/, plus the folders ENRS/Request/, ENRS/recount/ and ENRS/sample_audit/. A date folder is listed with ?prefix=ENRS/<YYYY_MM_DD>/; the newest, ENRS/2026_11_03/, holds results_pct_20261103.zip beside absentee, polling place, provisional and history files. Each date's precinct zip (date folders saved on 2026-12-04) holds results_pct_<YYYYMMDD>.txt, whose header has these layouts: 2010 to 2013 (quoted, comma-delimited), 2014 to 2016, November 2016, 2018 to 2023 with and without a trailing tab, 2024 and March 2026 with it, and 2025 to November 2026 without it."
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+
+- id: wa-results
+  kind: dataset
+  name: Washington election results exports
+  publisher: Washington Secretary of State
+  url: https://results.vote.wa.gov/results/20251104/export.html
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: Records of the Secretary of State, available for public inspection and copying under the Public Records Act, as the office's privacy policy states; no other terms of use are stated.
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  hosts: [results.vote.wa.gov, results.votewa.gov]
+  results_host: true
+  state: WA
+  url_template: https://results.vote.wa.gov/results/{yyyymmdd}/export/{yyyymmdd}_AllCounties.csv
+  list_format: csv_file
+  robots_decisions:
+    - {
+        url: 'https://results.vote.wa.gov/results/20251104/export.html',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://results.vote.wa.gov/results/20251104/export/20251104_AllCounties.csv',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://results.votewa.gov/results/public/washington',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-04 }
+  fields: [County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName]
+  notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName."
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+
+- id: la-results
+  kind: dataset
+  name: Louisiana election results
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/static/
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-04
+  basis: Election results published by the Secretary of State; the portal's disclaimer states no reuse terms.
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  hosts: [voterportal.sos.la.gov, s3-us-west-2.amazonaws.com]
+  results_host: true
+  state: LA
+  list_format: xlsx_file
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/static/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectionResults/ElectionResults/Data',
+        decision: disallowed,
+        rule: 'Disallow: /ElectionResults/ElectionResults/Data*',
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/20261103/Election+Results+(11-03-2026).xlsx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
+  notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia"). Each sheet opens with the rows "Louisiana Secretary of State", "Election Results" and "Election Date: <date>" (the workbook of 2026-06-27, saved on 2026-12-04).'
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+
+- id: va-results
+  kind: dataset
+  name: Virginia historical elections database
+  publisher: Virginia Department of Elections
+  url: https://historical.elections.virginia.gov/
+  terms_url: https://www.elections.virginia.gov/about-us/policies-and-guidelines/
+  terms_read_on: 2026-12-04
+  basis: Election results published by the Department of Elections; the site's policies page states no reuse terms, and its footer reads "All rights reserved".
+  licence_spdx: null
+  attribution: Virginia Department of Elections
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  results_host: true
+  state: VA
+  robots_decisions:
+    - {
+        url: 'https://historical.elections.virginia.gov/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+  validators: { etag: true, last_modified: false, checked_on: 2026-12-04 }
+  hosts: [historical.elections.virginia.gov, va2.elstats.civera.com]
+  list_format: csv_file
+  fields:
+    - contest_id
+    - election_id
+    - election_date
+    - election_type
+    - primary_party
+    - question_text
+    - question_type
+    - office_id
+    - office_name
+    - office_modifier
+    - district_id
+    - district_type
+    - district_name
+    - candidate_id
+    - candidate_name
+    - retention_candidate_id
+    - retention_candidate_name
+    - division_id
+    - division_type
+    - division_name
+    - vote_channel
+    - is_winner
+    - number_seats
+    - candidate_party_id
+    - candidate_party_name
+    - votes
+  notes: 'Linked from https://www.elections.virginia.gov/resultsreports/election-results/ as "1924 to Current". Robots, historical.elections.virginia.gov (200): a group naming GPTBot, ClaudeBot and other AI crawlers disallows /; the User-agent * group has an empty Disallow, so every path is allowed for the product token. On 2026-12-04 the database was a rendered application whose home page offers a search box and links only to /about; the older route forms (/elections/search/year_from:2025/year_to:2025/office_id:5 and /elections/view/168046/) answered 404, and no election page or per-election download link was reached without typing a search, so the search page, an election page, its download link, the list format and the headers are not known yet. The same results page links bulk CSV files on apps.elections.virginia.gov (SBE_CSV/ELECTIONS/ELECTIONRESULTS/), whose robots.txt and directory answered an Access Denied page with a reference number (403) to the pipeline, so that host was not requested again. Later on 2026-12-04 the search''s download was read: https://va2.elstats.civera.com/api/download_search.csv?search=<the search as JSON>, a CSV with the 26 columns of fields (saved for the 2025-11-04 election), requested through the fetch layer; its host is in hosts, so it is a results host.'
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+
 # --- photo sources ---
 
 - id: congress-portraits
@@ -1018,15 +1213,56 @@
   publisher: Louisiana Secretary of State
   url: https://voterportal.sos.la.gov/candidateinquiry
   terms_url: https://voterportal.sos.la.gov/Disclaimer
-  terms_read_on: 2026-11-26
-  basis: Candidate information published by the Secretary of State; the portal's disclaimer states no reuse terms.
+  terms_read_on: 2026-12-04
+  basis: Candidate information published by the Secretary of State; the portal's disclaimer states no reuse terms, only "Copyright © 2026 Louisiana Department of State."
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-11-26
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-04
   ci_status: unknown
-  notes: "robots.txt of voterportal.sos.la.gov disallows /CandidateInquiry/Parish/, /CandidateInquiry/Statewide/ and /candidateinquiryhttps*, and allows /candidateinquiry. The page's Export to CSV control posts to /CandidateInquiry/StatewideCandidate/Export or requests /CandidateInquiry/ParishCandidate/Export, both outside the disallowed prefixes (checked 2026-11-26), but it exports only after offices or a parish are chosen on the page, which no recipe kind does: the snapshot entry holds a marker for the export text and the archiver refuses it."
+  state: LA
+  list_format: csv_export
+  export_control: Export to CSV
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/candidateinquiry',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/CandidateInquiry/StatewideCandidate/OfficeList',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/CandidateInquiry/StatewideCandidate/CandidateList',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/CandidateInquiry/StatewideCandidate/Export',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/CandidateInquiry/Statewide/',
+        decision: disallowed,
+        rule: 'Disallow: /CandidateInquiry/Statewide/',
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/CandidateInquiry/Parish/',
+        decision: disallowed,
+        rule: 'Disallow: /CandidateInquiry/Parish/',
+        checked_on: 2026-12-04,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-04 }
+  notes: 'Adapter class form_driven, read from the statewide view''s own export. Robots, voterportal.sos.la.gov (200): one User-agent * group with Disallow /ElectionResults/ElectionResults/Data*, /candidateinquiryhttps*, /SampleBallothttps*, /CandidateInquiry/Parish/, /CandidateInquiry/Statewide/ and /Parish/Print*; no line matches /candidateinquiry. The statewide tab ("Statewide/Multi-Parish", the default) lists, per Election Date (select id ElectionId, labels MM/DD/YYYY), the offices of statewide and multi-parish races as checkboxes with "Select All | Reset" and a "View Candidates for Selected Race(s)" button. The page script (Scripts/candidateInquiry.js) posts the checked office ids to /CandidateInquiry/StatewideCandidate/CandidateList for the view, and the "Export to CSV" button (id exportCSV) posts them through a form to /CandidateInquiry/StatewideCandidate/Export, which answers a CSV download (for 12/12/2026, CandidateInquiryStatewide_12_12_2026.csv). Neither path matches a disallowed prefix, with letter case ignored too, because both continue "Statewide" with "Candidate" and not "/". Read 2026-12-04: the export header is Election, OfficeTitle, OfficeTitleDescription, NumberToBeElected, BallotFirstName, BallotLastName, BallotSuffix, Address, City, State, Zip, Address Mismatch, Phone, Email Address, Party, Race, Gender, Filed Date, Outcome; the address, phone, email, race and gender columns are never read. 12/12/2026 had 13 offices and 26 candidates; 02/06/2027, 04/17/2027 and 10/09/2027 had offices and no candidates yet. A race within one parish is only on the "Races in a Parish" tab, which the adapter does not read. No snapshot entry: no recipe kind checks offices, so the adapter''s own fetch makes the copies.'
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: va-elections
   kind: adapter
@@ -1034,29 +1270,71 @@
   publisher: Virginia Department of Elections
   url: https://www.elections.virginia.gov/casting-a-ballot/candidate-list/
   terms_url: https://www.elections.virginia.gov/about-us/policies-and-guidelines/
-  terms_read_on: 2026-11-26
+  terms_read_on: 2026-12-04
   basis: Candidate lists published by the Department of Elections; the site's policies page states no reuse terms, and its footer reads "All rights reserved".
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-11-26
+  attribution: Virginia Department of Elections
+  robots_checked_on: 2026-12-04
   ci_status: unknown
-  notes: robots.txt of www.elections.virginia.gov disallows *.json, *.csv, *.xls and *.xlsx, and allows /casting-a-ballot/candidate-list/. The snapshot archives the all-offices list page of the next general election (november-3-2026-gen-elect-all-offices on 2026-11-26), an HTML page; the recipe moves to the next election's page when it is published.
+  state: VA
+  list_format: html_table
+  robots_decisions:
+    - {
+        url: 'https://www.elections.virginia.gov/casting-a-ballot/candidate-list/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://www.elections.virginia.gov/casting-a-ballot/candidate-list/november-3-2026-gen-elect-all-offices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://www.elections.virginia.gov/casting-a-ballot/candidate-list/november-3-2026-gen-elect-federal-offices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://www.elections.virginia.gov/casting-a-ballot/candidate-list/november-3-2026-gen-elect-local-offices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+    - {
+        url: 'https://www.elections.virginia.gov/media/castyourballot/candidatelist/2026/2026-November-HD20-Candidate-List.xlsx',
+        decision: disallowed,
+        rule: 'Disallow: *.xlsx',
+        checked_on: 2026-12-04,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-04 }
+  notes: 'Adapter class single_file: the HTML list pages only, never the spreadsheet links. Robots, www.elections.virginia.gov (200): one User-agent * group with Disallow /GREBHandbook/, /FOIA/, /beta-home/, /registration/voting-systems/, *.json, *.csv, *.xls, *.xlsx and /cfr-footer/; no line matches the index or the list pages, and the lines "Disallow: *.csv", "Disallow: *.xls", "Disallow: *.xlsx" and "Disallow: *.json" refuse every spreadsheet or data link. The index lists, as linked on 2026-12-04: "2026 November All Offices Candidate List" (/casting-a-ballot/candidate-list/november-3-2026-gen-elect-all-offices/), "2026 November Federal Offices Candidate List" (.../november-3-2026-gen-elect-federal-offices/), "2026 November Local Offices Candidate List" (.../november-3-2026-gen-elect-local-offices/), "2026 November Virginia House of Delegates, District 20 Special Election" (an .xlsx file, disallowed) and "2026 November Proposed Constitutional Amendments and Local Referendums" (not a candidate list); the page titles are the part labels, for example "November 3, 2026 - All Offices". The all-offices page holds one table without th cells: its first row is the header, 19 cells, Locality, Office Ballot Order, Party Ballot Order, Office Title, District, Number of Seats, Office Term, Special Office Unexpired Term End Date, Candidate Party, Candidate Name, Incumbent, Campaign Email, Campaign Website, Campaign Phone, Campaign Address Line 1, Campaign Address Line 2, Campaign City, Campaign State, Campaign Zip (2,010 rows in the copy archived on 2026-11-26). Personal-data columns: Campaign Email, Campaign Phone and the five Campaign Address and City, State, Zip columns. Validators: the index answered Last-Modified and no ETag; the archived all-offices page answered Last-Modified (Tue, 10 Nov 2026 14:49:13 GMT) and no ETag. The snapshot archives the all-offices page; the recipe moves to the next election''s page when it is published.'
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: tx-sos
   kind: adapter
   name: Texas candidate information
   publisher: Texas Secretary of State
   url: https://goelect.txelections.civixapps.com/ivis-cbp-ui/candidate-information
-  terms_url: https://www.sos.texas.gov/disclaimer.shtml
-  terms_read_on: 2026-11-26
-  basis: Candidate information published by the Secretary of State; the site disclaimer governs use of the site and states no reuse restriction.
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-04
+  basis: Candidate information published by the Secretary of State; the site disclaimer ("Limitations on use of site content") governs use of the site, disclaims warranties and states no reuse restriction.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-11-26
+  attribution: Texas Secretary of State
+  robots_checked_on: 2026-12-04
   ci_status: unknown
-  notes: "The candidate-information page links to an application at goelect.txelections.civixapps.com, whose robots.txt allows /ivis-cbp-ui/candidate-information. On 2026-11-26 the application answered the pipeline's browser with a Cloudflare block page (status 403), so its export control was not seen: the snapshot entry keeps the marker for the export text, the archiver refuses it, and no further request goes to the host from this machine."
+  state: TX
+  robots_decisions:
+    - {
+        url: 'https://goelect.txelections.civixapps.com/ivis-cbp-ui/candidate-information',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-04,
+      }
+  notes: 'Adapter class fragmented: state and district offices. The Secretary of State''s candidates page, https://www.sos.texas.gov/elections/candidates/index.shtml, answered 404 on 2026-12-04 (the Secretary of State''s site was redesigned; its old disclaimer page is now /policies/disclaimer); the application''s address is the one recorded on 2026-11-26 and the one the Tarrant County elections office links as "Candidate Listing Information (from the SOS Website)". Robots, goelect.txelections.civixapps.com (200): the User-agent * group reads "Content-Signal: search=yes,ai-train=no,use=reference" and "Allow: /"; the groups that disallow everything name other crawlers. On 2026-12-04, as on 2026-11-26, the application answered the pipeline''s fetcher with a Cloudflare challenge (status 403), so no further request went to the host: the election selector''s options, the table or export columns, the personal-data columns, the paging, whether precinct chairs appear, the export control and the list format are not known yet, and list_format and export_control are left out. The snapshot entries tx-sos and tx-2027-05-01 keep blocked: true and their export-text marker until the list is seen in a browser.'
   cadence: hourly_in_filing_window
   schedule:
     by_hand: 'The host refuses automated requests, so the list is copied only by pnpm pipeline fetch --hosts blocked on the owner machine (OI-local-fetches).'
@@ -1066,17 +1344,196 @@
   name: Texas candidate information, filing window for the May 1, 2027 election
   publisher: Texas Secretary of State
   url: https://goelect.txelections.civixapps.com/ivis-cbp-ui/candidate-information
-  terms_url: https://www.sos.texas.gov/disclaimer.shtml
-  terms_read_on: 2026-11-26
-  basis: Candidate information published by the Secretary of State; the site disclaimer governs use of the site and states no reuse restriction.
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-04
+  basis: Candidate information published by the Secretary of State; the site disclaimer ("Limitations on use of site content") governs use of the site, disclaims warranties and states no reuse restriction.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-11-26
+  attribution: Texas Secretary of State
+  robots_checked_on: 2026-12-04
   ci_status: unknown
-  notes: 'The same application as tx-sos, archived during the filing window only. Its export text is not recorded for the same reason as tx-sos: on 2026-11-26 the application answered with a Cloudflare block page (status 403).'
+  state: TX
+  notes: 'The same application as tx-sos, archived during the filing window only. Its export text is not recorded for the same reason as tx-sos: on 2026-11-26 and again on 2026-12-04 the application answered with a Cloudflare challenge (status 403).'
   cadence: hourly_in_filing_window
   schedule:
     by_hand: 'The host refuses automated requests, so the list is copied only by pnpm pipeline fetch --hosts blocked on the owner machine (OI-local-fetches).'
+
+- id: tx-harris
+  kind: adapter
+  name: Harris County candidates page
+  publisher: Harris County Clerk's Office, Elections Department
+  url: https://www.harrisvotes.com/Candidates
+  adapter: none
+  reason: pdf_only
+  terms_url: https://www.harrisvotes.com/Privacy-Policy
+  terms_read_on: 2026-12-04
+  basis: 'Public records; the office''s privacy policy says its information "is subject to the Texas Public Information act (chapter 552, Texas Government code)" and restricts only the use of the department''s seal; no terms of use are published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  state: TX
+  county_geoid: '48201'
+  robots_decisions:
+    - {
+        url: 'https://www.harrisvotes.com/Candidates',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+  notes: "The county publishes its candidates only inside PDF files (sample ballots and declared write-in candidate lists), with no HTML table, CSV or XLSX list: the Candidates page links filing resources only, and the election pages link a PDF sample ballot and an address lookup. Checked 2026-12-04: the page answered the pipeline's fetcher with 200 and no challenge; robots.txt (200) has a User-agent * group whose Disallow lines (/admin/, /Portals/, /js/ and other system folders) do not match /Candidates."
+
+- id: tx-dallas-county
+  kind: adapter
+  name: Dallas County Elections Department site
+  publisher: Dallas County Elections Department
+  url: https://www.dallascountyvotes.org/
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: TX
+  county_geoid: '48113'
+  notes: "On 2026-12-04 the elections office's site answered both robots.txt and its home page with status 202 and an empty body to the pipeline's fetcher, a bot-protection answer that shows no page, and answered another client with 403; no list page was seen and no further request was made."
+
+- id: tx-tarrant
+  kind: adapter
+  name: Tarrant County current election information
+  publisher: Tarrant County Elections Administration
+  url: https://www.tarrantcountytx.gov/en/elections/current-election-information.html
+  adapter: none
+  reason: pdf_only
+  terms_url: https://www.tarrantcountytx.gov/en/county/website-use.html
+  terms_read_on: 2026-12-04
+  basis: "Public records; the county's website-use page publishes no terms of use, only a link disclaimer and its Public Information Act page."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  state: TX
+  county_geoid: '48439'
+  robots_decisions:
+    - {
+        url: 'https://www.tarrantcountytx.gov/en/elections/current-election-information.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+  notes: 'The county''s own candidate list is the "List of Declared Write-In Candidates", published as a PDF per election (May 2, 2026 and November 3, 2026 seen); the "Candidate Lists" section of each election page otherwise links the Secretary of State''s candidate-information application (tx-sos). Checked 2026-12-04: the page answered 200 with ETag and Last-Modified and no challenge; robots.txt (200) is User-agent * with Disallow /en/search.html and Crawl-delay 30, which do not match the page.'
+
+- id: tx-bexar
+  kind: adapter
+  name: Bexar County election information
+  publisher: Bexar County Elections Department
+  url: https://elections.bexar.gov/163/Election-Information
+  adapter: none
+  reason: pdf_only
+  terms_url: https://elections.bexar.gov/copyright
+  terms_read_on: 2026-12-04
+  basis: 'Public records; the site''s copyright notice reads "All content © 2006-2026 Bexar County Elections, TX and its representatives. All rights reserved." and states no terms on automated access or reuse.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  state: TX
+  county_geoid: '48029'
+  robots_decisions:
+    - {
+        url: 'https://elections.bexar.gov/163/Election-Information',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+  notes: 'The county publishes its candidates only on PDF sample ballots ("General Election Generic Sample Ballot", "Generic Sample Ballot (PDF)" for May 2, 2026) and through a per-voter ballot lookup; no candidate list as an HTML table, CSV or XLSX is linked from the election or historical pages. Checked 2026-12-04: the page answered 200 with no challenge (www.bexar.org/elections redirects here); robots.txt (200) is a CivicPlus file whose User-agent * Disallow lines (/admin, /search.aspx, /map.aspx and others) do not match /163/.'
+
+- id: tx-travis
+  kind: adapter
+  name: Travis County Clerk current election page
+  publisher: Travis County Clerk, Elections Division
+  url: https://votetravis.gov/current-election-information/current-election/
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: 2026-12-04
+  basis: public records, no terms published
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  state: TX
+  county_geoid: '48453'
+  robots_decisions:
+    - {
+        url: 'https://votetravis.gov/current-election-information/current-election/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+  notes: 'The county publishes its candidates only on PDF "bedsheet" sample ballots, one per election (the December 12th, 2026 Consolidated Sample Ballot on this page), and through an accessible-ballot application; the Candidates & Office Holders page lists elected officials and campaign finance only. The footer''s "Legal Disclaimer" link has no target, so no terms are published. Checked 2026-12-04: the page answered 200 with no challenge; robots.txt (200) is User-agent * with Disallow /wp-admin/ and Allow /wp-admin/admin-ajax.php.'
+
+- id: fec
+  kind: adapter
+  name: FEC all candidates file, read for candidates
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/campaign-finance-data/all-candidates-file-description/
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-11-29
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; this file holds candidate summary totals and no contributor.
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  state: US
+  url_template: https://www.fec.gov/files/bulk-downloads/{yyyy}/weball{yy}.zip
+  list_format: zip_csv
+  fields:
+    [
+      CAND_ID,
+      CAND_NAME,
+      CAND_ICI,
+      PTY_CD,
+      CAND_PTY_AFFILIATION,
+      TTL_RECEIPTS,
+      TRANS_FROM_AUTH,
+      TTL_DISB,
+      TRANS_TO_AUTH,
+      COH_BOP,
+      COH_COP,
+      CAND_CONTRIB,
+      CAND_LOANS,
+      OTHER_LOANS,
+      CAND_LOAN_REPAY,
+      OTHER_LOAN_REPAY,
+      DEBTS_OWED_BY,
+      TTL_INDIV_CONTRIB,
+      CAND_OFFICE_ST,
+      CAND_OFFICE_DISTRICT,
+      SPEC_ELECTION,
+      PRIM_ELECTION,
+      RUN_ELECTION,
+      GEN_ELECTION,
+      GEN_ELECTION_PRECENT,
+      OTHER_POL_CMTE_CONTRIB,
+      POL_PTY_CONTRIB,
+      CVG_END_DT,
+      INDIV_REFUNDS,
+      CMTE_REFUNDS,
+    ]
+  robots_decisions:
+    - {
+        url: 'https://www.fec.gov/files/bulk-downloads/2026/weball26.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-04,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
+  notes: "The file of fec-weball, read for its House and Senate candidates (status committee_registered). Pipe-delimited, no header, 30 fields as fields lists them; one member per zip (weball26.zip holds weball26.txt). It holds no address, phone or email. Robots, www.fec.gov (200): the User-agent * group disallows only search and data query paths, none matching /files/bulk-downloads/. On 2026-12-04 a HEAD request for weball26.zip redirected to the FEC bucket (cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, no robots.txt) and answered 200 with ETag and Last-Modified (Thu, 03 Dec 2026 06:39:14 GMT). No FEC API request is made. The FEC's party codes are read from https://www.fec.gov/campaign-finance-data/party-code-descriptions/ (read on 2026-12-04). On 2026-12-04 weball28.zip, the file of the 2027-2028 cycle the adapter reads after the 2026 general, answered 404, so the source ends none (fetch_failed) until the FEC publishes it."
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: pa-dos
   kind: adapter

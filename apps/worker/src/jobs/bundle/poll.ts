@@ -11,9 +11,11 @@ import { ObjectTooLargeError, getObjectBytes, putObject } from '../../lib/bucket
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 import { isMissingObject } from './io.ts';
+import { rejectAbandonedLoads } from './load-failed.ts';
 
 // J-bundle.poll: writes the loader's revision for the bundle writer, starts the load of a newer
-// full bundle the pointer names, and raises the stale-bundle alarm (D-145, D-458).
+// full bundle the pointer names, rejects a `loading` row no job is left to settle, and raises the
+// stale-bundle alarm (D-145, D-458).
 
 export const LOADER_INFO_KEY = 'bundles/index/loader.json';
 export const FULL_POINTER_KEY = 'bundles/index/full.json';
@@ -145,6 +147,9 @@ export const bundlePoll: JobDefinition<'bundle.poll'> = {
     if (pointer.kind === 'full') {
       outcome = (await startNewer(ctx, pointer.version)) ? 'new' : 'current';
     }
+    // A load job that died or ran out of attempts would leave its row `loading` for ever, and a
+    // `loading` row refuses every admin approve, reject and reload.
+    await rejectAbandonedLoads(ctx);
     await checkStale(ctx);
     if (outcome === 'new' && pointer.kind === 'full') {
       ctx.log.info('bundle.poll.done', { pointer: outcome, version: pointer.version });

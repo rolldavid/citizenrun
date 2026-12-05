@@ -1,0 +1,256 @@
+import { existsSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createLogger } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  baseMoneyRows,
+  buildMoneyFixture,
+  writeMoneyFixture,
+} from '../../bundle/__fixtures__/money/build.ts';
+import {
+  MONEY_LIVE_TABLES,
+  MONEY_LOAD_NOW,
+  insertMoneyWorld,
+} from '../../bundle/__fixtures__/money/world.ts';
+import type { Db } from '../../client.ts';
+import type { Enqueue } from '../../queue/enqueue.ts';
+import {
+  captureLogs,
+  fixtureEnqueue,
+  getTestBucket,
+  getTestDb,
+  insertUser,
+} from '../../testing/index.ts';
+import { SEED_USER_IDS, seedId } from '../ids.ts';
+import { MONEY_SAMPLE_MANIFEST, seedMoneyRecords, step } from './090-money-records.ts';
+
+// TEST-seed-sample-bundle: seed step 090-money-records.
+
+const SAMPLE_VERSION = 'sample-20261116T120000Z-money';
+// A Monday: five business days later is the next Monday at the same time of day.
+const ANCHOR = MONEY_LOAD_NOW;
+const LATER = new Date(ANCHOR.getTime() + 3_600_000);
+
+let db: Db;
+let dir: string;
+let enqueue: Enqueue;
+
+beforeEach(async () => {
+  db = getTestDb();
+  dir = await mkdtemp(join(tmpdir(), 'seed-money-'));
+  enqueue = await fixtureEnqueue();
+});
+
+afterEach(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+async function count(table: string, where = sql``): Promise<number> {
+  const [row] = await db.execute<{ n: number }>(
+    sql`select count(*)::int as n from ${sql.identifier(table)} ${where}`,
+    'objects',
+  );
+  return row?.n ?? -1;
+}
+
+async function fundingOn(): Promise<boolean | null> {
+  const [row] = await db.execute<{ enabled: boolean }>(
+    sql`select enabled from app_flags where key = 'funding_on'`,
+    'objects',
+  );
+  return row?.enabled ?? null;
+}
+
+/** Every money table's row count, the bundle rows and the dispute rows included. */
+async function moneyCounts(): Promise<Record<string, number>> {
+  const counts: Record<string, number> = {};
+  for (const table of [...MONEY_LIVE_TABLES, 'data_bundles']) {
+    counts[table] = await count(table);
+  }
+  return counts;
+}
+
+/** The seed users the step names: seed_user_01 and seed_admin, by step 010's ids. */
+async function insertSeedUsers(): Promise<void> {
+  await insertUser(db, { id: SEED_USER_IDS['01'] });
+  await insertUser(db, { id: SEED_USER_IDS.admin });
+}
+
+/** Writes the base rows of the fixture world as the sample folder and returns its manifest path. */
+async function writeSample(): Promise<string> {
+  await insertSeedUsers();
+  const world = await insertMoneyWorld(db);
+  return writeMoneyFixture(
+    buildMoneyFixture(baseMoneyRows(world), { version: SAMPLE_VERSION }),
+    dir,
+  );
+}
+
+type Receipt = {
+  id: string;
+  source_key: string;
+  source_url: string;
+  amount_net_cents: number;
+  count: number | null;
+};
+
+/** The first two receipts that are not small groups, by key. */
+async function firstTwoReceipts(): Promise<Receipt[]> {
+  return db.execute<Receipt>(
+    sql`select id, source_key, source_url, amount_net_cents::float8 as amount_net_cents, count
+        from money_receipts where not small_group
+        order by source_key collate "C" limit 2`,
+    'objects',
+  );
+}
+
+describe('seed step 090-money-records', () => {
+  it('does nothing without the folder', async () => {
+    const before = await moneyCounts();
+    const result = await seedMoneyRecords(db, ANCHOR, {
+      moneyManifestPath: join(dir, 'missing', 'manifest.json'),
+      enqueue,
+    });
+    expect(result).toEqual({ loaded: false });
+    expect(await moneyCounts()).toEqual(before);
+    for (const [table, rows] of Object.entries(await moneyCounts())) {
+      expect(rows, table).toBe(0);
+    }
+    expect(await fundingOn()).toBe(false);
+  });
+
+  it('the step logs its skip while no sample folder is committed', async () => {
+    expect(existsSync(MONEY_SAMPLE_MANIFEST)).toBe(false);
+    const media = await getTestBucket('media');
+    await db.transaction(async (tx) => {
+      await step.run(tx, {
+        anchor: ANCHOR,
+        media,
+        enqueue,
+        log: createLogger({ service: 'api', level: 'info', sink: captureLogs().sink }),
+      });
+    });
+    const skipped = captureLogs().lines.filter(
+      (line) => line.parsed.event === 'seed.money_records_skipped',
+    );
+    expect(skipped.map((line) => line.parsed.level)).toEqual(['info']);
+    expect(await fundingOn()).toBe(false);
+    expect(await count('data_bundles')).toBe(0);
+  });
+
+  it('loads a folder and switches Funding on', async () => {
+    const path = await writeSample();
+    const result = await seedMoneyRecords(db, ANCHOR, { moneyManifestPath: path, enqueue });
+    expect(result).toEqual({ loaded: true });
+
+    const [bundle] = await db.execute<{ kind: string; status: string }>(
+      sql`select kind, status from data_bundles where version = ${SAMPLE_VERSION}`,
+      'objects',
+    );
+    expect(bundle).toEqual({ kind: 'money', status: 'loaded' });
+
+    const [first, second] = await firstTwoReceipts();
+    if (first === undefined || second === undefined) {
+      throw new Error('The sample holds fewer than two receipts that are not small groups.');
+    }
+    const reports = await db.execute<{
+      id: string;
+      reporter_id: string;
+      channel: string;
+      target_type: string;
+      target_id: string;
+      target_key: string;
+      source_url: string;
+      source_host: string;
+      reason: string;
+      status: string;
+      due_ms: number;
+    }>(
+      sql`select id, reporter_id, channel, target_type, target_id, target_key, source_url, source_host,
+                 reason, status, (extract(epoch from due_at) * 1000)::float8 as due_ms
+          from record_reports`,
+      'objects',
+    );
+    expect(reports).toEqual([
+      {
+        id: seedId('record_report', 1, ANCHOR),
+        reporter_id: SEED_USER_IDS['01'],
+        channel: 'app',
+        target_type: 'money_row',
+        target_id: first.id,
+        target_key: first.source_key,
+        source_url: first.source_url,
+        source_host: new URL(first.source_url).hostname,
+        reason: 'wrong_value',
+        status: 'open',
+        // Five business days from a Monday noon UTC: the next Monday, same New York time.
+        due_ms: Date.parse('2026-06-08T12:00:00.000Z'),
+      },
+    ]);
+    const holds = await db.execute<{
+      report_id: string;
+      target_key: string;
+      status: string;
+      placed_by: string;
+    }>(sql`select report_id, target_key, status, placed_by from record_holds`, 'objects');
+    expect(holds).toEqual([
+      {
+        report_id: seedId('record_report', 1, ANCHOR),
+        target_key: first.source_key,
+        status: 'active',
+        placed_by: 'report',
+      },
+    ]);
+    const overrides = await db.execute<{
+      created_by: string;
+      target_key: string;
+      action: string;
+      value: unknown;
+      source_url: string;
+      status: string;
+      report_id: string | null;
+    }>(
+      sql`select created_by, target_key, action, value, source_url, status, report_id
+          from record_overrides`,
+      'objects',
+    );
+    expect(overrides).toEqual([
+      {
+        created_by: SEED_USER_IDS.admin,
+        target_key: second.source_key,
+        action: 'set',
+        // The row's own figures: nothing invented, the page unchanged.
+        value: {
+          target_type: 'money_row',
+          action: 'set',
+          amount_net_cents: second.amount_net_cents,
+          count: second.count,
+        },
+        source_url: second.source_url,
+        status: 'active',
+        report_id: null,
+      },
+    ]);
+    expect(await fundingOn()).toBe(true);
+  });
+
+  it('runs twice and keeps one copy', async () => {
+    const path = await writeSample();
+    await seedMoneyRecords(db, ANCHOR, { moneyManifestPath: path, enqueue });
+    const first = await moneyCounts();
+    await seedMoneyRecords(db, LATER, { moneyManifestPath: path, enqueue });
+    expect(await moneyCounts()).toEqual(first);
+    expect(await count('record_reports')).toBe(1);
+    expect(await count('record_holds')).toBe(1);
+    expect(await count('record_overrides')).toBe(1);
+    const [report] = await db.execute<{ id: string }>(
+      sql`select id from record_reports`,
+      'objects',
+    );
+    expect(report?.id).toBe(seedId('record_report', 1, LATER));
+    expect(await fundingOn()).toBe(true);
+  });
+});

@@ -1,0 +1,12 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2022_11_08/results_pct_20221108.zip",
+  "fetchedAt": "2026-12-04T05:45:21.750Z",
+  "sha256": "bcdb26cbbb0eb6cf68c1a05c4e701e5808f85ed77e5d46b49575c23d38406a25",
+  "contentType": "application/zip",
+  "originalSha256": "2024bf67243ef173f54e625c3bace4c8b6f80947fa7d67df26796c2c85d3e9f1",
+  "transformations": [
+    "kept the entry results_pct_20221108.txt only: its header line and the 22 rows of the contests named below, unchanged and in file order",
+    "contest kept: CITY OF ARCHDALE MAYOR",
+    "re-zipped with deflate"
+  ]
+}

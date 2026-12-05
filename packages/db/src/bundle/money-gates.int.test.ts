@@ -1,0 +1,643 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { newId } from '@citizenrun/shared';
+import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
+import { comparisonKey, filerKey, moneyRowKey } from '@citizenrun/shared/funding';
+import { sql } from 'drizzle-orm';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { Db } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
+import { fixtureEnqueue, getTestDb } from '../testing/index.ts';
+import {
+  FIXTURE_CAMPAIGN,
+  FIXTURE_CANDIDATE,
+  FIXTURE_CONDUIT,
+  FIXTURE_GIVER,
+  MONEY_GATE_CASES,
+  baseMoneyRows,
+  buildMoneyFixture,
+  campaignLink,
+  closedCycleRows,
+  directReceipt,
+  earmarkedReceipt,
+  filerRow,
+  personCycle,
+  replaceRow,
+  withChange,
+  writeMoneyFixture,
+} from './__fixtures__/money/build.ts';
+import type { MoneyFixtureRows } from './__fixtures__/money/build.ts';
+import {
+  MONEY_LOAD_NOW,
+  firstFailedGate,
+  insertLoadingMoneyBundle,
+  insertMoneyWorld,
+  loadMoneyFixture,
+  snapshotMoney,
+  stagedCount,
+} from './__fixtures__/money/world.ts';
+import type { InsertedMoneyWorld, MoneyLoadInput } from './__fixtures__/money/world.ts';
+import { loadMoneyBundle } from './load-money.ts';
+import {
+  moneyGate04,
+  moneyGate05,
+  moneyGate06,
+  moneyGate07,
+  MONEY_GATE_ORDER,
+} from './money-gates.ts';
+import type { MoneyGateContext } from './money-gates.ts';
+import { diskReader } from './reader.ts';
+
+// TEST-money-bundle-gates (INV-70): one failing bundle per gate a revision 6 bundle can fail, each
+// leaving every live money table as it was and no staged row behind.
+
+const fec = (id: string): string => `fec:${id}`;
+const DIRECT_2026 = String(
+  directReceipt(FIXTURE_GIVER, FIXTURE_CAMPAIGN, 2026, 90000001).source_key,
+);
+
+let db: Db;
+let dir: string;
+let world: InsertedMoneyWorld;
+let enqueue: Enqueue;
+
+beforeEach(async () => {
+  db = getTestDb();
+  dir = await mkdtemp(join(tmpdir(), 'money-gates-'));
+  world = await insertMoneyWorld(db);
+  enqueue = await fixtureEnqueue();
+});
+
+afterEach(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+let minute = 0;
+/** A fresh version for each bundle of a test. */
+function nextVersion(): string {
+  minute += 1;
+  return `20260601T11${String(minute % 60).padStart(2, '0')}${String(Math.floor(minute / 60) % 60).padStart(2, '0')}Z-money`;
+}
+
+async function load(input: MoneyLoadInput, approved = false) {
+  return loadMoneyFixture(
+    db,
+    dir,
+    { ...input, options: { version: nextVersion(), ...input.options } },
+    { enqueue, approved },
+  );
+}
+
+/** Loads `rows` and expects a rejection by `gate`, with every live table unchanged and no staged row. */
+async function expectRejected(input: MoneyLoadInput, gate: string): Promise<string | null> {
+  const before = await snapshotMoney(db);
+  const { bundleId, result } = await load(input);
+  expect(result.status).toBe('rejected');
+  expect(firstFailedGate(result)).toBe(gate);
+  expect(await snapshotMoney(db)).toEqual(before);
+  expect(await stagedCount(db, bundleId)).toBe(0);
+  const [row] = await db.execute<{ status: string }>(
+    sql`select status from data_bundles where id = ${bundleId}::uuid`,
+    'objects',
+  );
+  expect(row?.status).toBe('rejected');
+  return result.stats.gates.find((entry) => entry.name === gate)?.detail ?? null;
+}
+
+async function expectLoaded(rows: MoneyFixtureRows, approved = false): Promise<void> {
+  const { bundleId, result } = await load({ rows }, approved);
+  expect(firstFailedGate(result)).toBeNull();
+  expect(result.status).toBe('loaded');
+  expect(await stagedCount(db, bundleId)).toBe(0);
+}
+
+describe('loadMoneyBundle gates', () => {
+  it('the base bundle loads', async () => {
+    const { result } = await load({ rows: baseMoneyRows(world) });
+    expect(result.status).toBe('loaded');
+    const names = result.stats.gates.map((gate) => gate.name);
+    expect(names).toEqual([
+      'schema_compatible',
+      'pipeline_checks',
+      'checksums',
+      'schema_valid',
+      'references',
+      ...MONEY_GATE_ORDER,
+    ]);
+    expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
+    expect(result.stats.gates.find((gate) => gate.name === 'money_gate_10')?.detail).toBe(
+      'no entity_topic_links file at revision 6',
+    );
+    expect(names).not.toContain('money_gate_08');
+  });
+
+  describe('every gate case fails as stated', () => {
+    for (const gateCase of MONEY_GATE_CASES) {
+      it(gateCase.gate, async () => {
+        if (gateCase.preload !== undefined) {
+          await expectLoaded(gateCase.preload(world));
+        }
+        const before = await snapshotMoney(db);
+        const { bundleId, result } = await load(gateCase.build(world));
+        expect(result.status).toBe(gateCase.outcome);
+        if (gateCase.outcome === 'held') {
+          expect(result.stats.holds).toContain(`${gateCase.gate}:federal:2024`);
+          expect(firstFailedGate(result)).toBeNull();
+        } else {
+          expect(firstFailedGate(result)).toBe(gateCase.gate);
+        }
+        expect(await snapshotMoney(db)).toEqual(before);
+        expect(await stagedCount(db, bundleId)).toBe(0);
+      });
+    }
+  });
+
+  describe('schema_valid', () => {
+    it('names an unknown key by file and line, never its value', async () => {
+      const detail = await expectRejected(
+        {
+          rows: withChange(world, (rows) => {
+            replaceRow(rows, 'money_receipts', DIRECT_2026, (row) => ({
+              ...row,
+              memo_text: 'FIXTURE MEMO 4471',
+            }));
+          }),
+        },
+        'schema_valid',
+      );
+      expect(detail).toContain('money_receipts:1');
+      expect(detail).not.toContain('FIXTURE MEMO');
+      expect(detail).not.toContain('4471');
+    });
+
+    it('rejects a receipt whose key does not match its fields', async () => {
+      await expectRejected(
+        {
+          rows: withChange(world, (rows) => {
+            replaceRow(rows, 'money_receipts', DIRECT_2026, (row) => ({
+              ...row,
+              recipient_committee_id: 'C99999812',
+            }));
+          }),
+        },
+        'schema_valid',
+      );
+    });
+
+    it('rejects a manifest of kind records', async () => {
+      const detail = await expectRejected(
+        { rows: baseMoneyRows(world), options: { kind: 'records' } },
+        'schema_valid',
+      );
+      expect(detail).toBe('manifest kind');
+    });
+
+    it('rejects a manifest listing entity_topic_links', async () => {
+      const fx = buildMoneyFixture(baseMoneyRows(world), { version: nextVersion() });
+      const extra = fx.manifest.files.find((file) => file.name === 'label_changes');
+      if (extra === undefined) {
+        throw new Error('no label_changes entry');
+      }
+      const manifest: KindManifest = {
+        ...fx.manifest,
+        files: [...fx.manifest.files, { ...extra, name: 'entity_topic_links' }],
+      };
+      const path = await writeMoneyFixture({ ...fx, manifest }, dir);
+      const bundleId = await insertLoadingMoneyBundle(db, fx.version);
+      const before = await snapshotMoney(db);
+      const result = await loadMoneyBundle(db, diskReader(path), path, {
+        bundleId,
+        approved: false,
+        now: MONEY_LOAD_NOW,
+        enqueue,
+      });
+      expect(result.status).toBe('rejected');
+      expect(firstFailedGate(result)).toBe('schema_valid');
+      expect(result.stats.gates.at(-1)?.detail).toBe('entity_topic_links');
+      expect(await snapshotMoney(db)).toEqual(before);
+    });
+  });
+
+  describe('references', () => {
+    it('rejects a link to a person no row has', async () => {
+      const missing = 'fixture:people:missing';
+      await expectRejected(
+        {
+          rows: withChange(world, (rows) => {
+            rows.finance_filer_links.push(campaignLink(missing, 'C99999813', 2026));
+          }),
+        },
+        'references',
+      );
+    });
+
+    it('rejects two person cycles that resolve to one person', async () => {
+      await db.execute(
+        sql`update people set merged_into = ${world.personBId}::uuid where id = ${world.personAId}::uuid`,
+      );
+      await expectRejected(
+        {
+          rows: withChange(world, (rows) => {
+            rows.money_person_cycles.push(personCycle(world.personB, 2026));
+          }),
+        },
+        'references',
+      );
+    });
+  });
+
+  describe('money_gate_01', () => {
+    it('rejects a source_url off the FEC hosts', async () => {
+      await expectRejected(
+        {
+          rows: withChange(world, (rows) => {
+            replaceRow(rows, 'money_receipts', DIRECT_2026, (row) => ({
+              ...row,
+              source_url: 'https://example.test/fixture',
+            }));
+          }),
+        },
+        'money_gate_01',
+      );
+    });
+
+    it('rejects a file number with no filing row', async () => {
+      await expectRejected(
+        {
+          rows: withChange(world, (rows) => {
+            replaceRow(rows, 'money_receipts', DIRECT_2026, (row) => ({
+              ...row,
+              source_files: [90000099],
+            }));
+          }),
+        },
+        'money_gate_01',
+      );
+    });
+
+    it('rejects a receipt whose giver has no filer for its cycle', async () => {
+      await expectRejected(
+        {
+          rows: withChange(world, (rows) => {
+            rows.money_filers = rows.money_filers.filter(
+              (row) => row.source_key !== filerKey(fec(FIXTURE_GIVER), 2026),
+            );
+          }),
+        },
+        'money_gate_01',
+      );
+    });
+  });
+
+  describe('money_gate_03', () => {
+    const rawFiling = (rowsCents: number) => ({
+      file_number: 90000011,
+      form: 'F3X',
+      coverage_from: '2026-01-01',
+      coverage_through: '2026-03-31',
+      amends: null,
+      line23_cents: 600_000,
+      rows_cents: rowsCents,
+      rows: 12,
+      own_cents: 0,
+      earmark_cents: rowsCents,
+    });
+    const conduit = filerKey(fec(FIXTURE_CONDUIT), 2026);
+    const giver = filerKey(fec(FIXTURE_GIVER), 2026);
+
+    it('passes a raw filing within its recorded tolerance', async () => {
+      await expectLoaded(
+        withChange(world, (rows) => {
+          replaceRow(rows, 'money_filers', conduit, (row) => ({
+            ...row,
+            raw_filings: [rawFiling(599_999)],
+            tolerance_bp: 10,
+          }));
+        }),
+      );
+    });
+
+    it('rejects a complete filer more than 0.1% from its summary and passes the boundary', async () => {
+      await expectRejected(
+        {
+          rows: withChange(world, (rows) => {
+            replaceRow(rows, 'money_filers', giver, (row) => ({
+              ...row,
+              line23_itemised_cents: 1_001_001,
+            }));
+          }),
+        },
+        'money_gate_03',
+      );
+      await expectLoaded(
+        withChange(world, (rows) => {
+          replaceRow(rows, 'money_filers', giver, (row) => ({
+            ...row,
+            line23_itemised_cents: 1_001_000,
+          }));
+        }),
+      );
+    });
+  });
+
+  describe('money_gate_05', () => {
+    function withNotice(periodicThrough: string) {
+      return withChange(world, (rows) => {
+        replaceRow(rows, 'money_filers', filerKey(fec(FIXTURE_GIVER), 2026), (row) => ({
+          ...row,
+          spend_status: 'complete',
+          ie_summary_cents: 10_000,
+          ie_itemised_cents: 10_000,
+          ie_summary_through: '2026-03-31',
+          ie_periodic_through: periodicThrough,
+        }));
+        rows.money_receipts.push({
+          ...directReceipt(FIXTURE_GIVER, FIXTURE_CAMPAIGN, 2026, 90000001),
+          source_key: moneyRowKey({
+            form: 'federal_spending',
+            cycle: 2026,
+            candidateId: FIXTURE_CANDIDATE,
+            committeeId: FIXTURE_GIVER,
+            channel: 'ie_support',
+            election: 'general',
+          }),
+          channel: 'ie_support',
+          election: 'general',
+          election_year: 2026,
+          recipient_committee_id: null,
+          recipient_kind: null,
+          candidate_id: FIXTURE_CANDIDATE,
+          amount_net_cents: 10_000,
+          gross_cents: 10_000,
+          count: null,
+          count_kind: 'none',
+          notice_cents: 10_000,
+          notices_from: '2026-03-31',
+        });
+      });
+    }
+
+    it('rejects a notice dated within the periodic reports and passes one after them', async () => {
+      await expectRejected({ rows: withNotice('2026-03-31') }, 'money_gate_05');
+      await expectLoaded(withNotice('2026-03-30'));
+    });
+  });
+
+  describe('money_gate_12', () => {
+    it('rejects a covered cycle with no campaign link', async () => {
+      await expectRejected(
+        {
+          rows: withChange(world, (rows) => {
+            rows.money_person_cycles.push(personCycle(world.personB, 2026));
+          }),
+        },
+        'money_gate_12',
+      );
+    });
+
+    it('rejects a race covered for one candidate and not another', async () => {
+      await expectRejected(
+        {
+          rows: withChange(world, (rows) => {
+            rows.money_person_cycles.push(
+              personCycle(world.personB, 2026, {
+                election_key: world.electionKey,
+                coverage: 'no_committee_link',
+                linked_committees: [],
+                candidate_ids: [],
+              }),
+            );
+          }),
+        },
+        'money_gate_12',
+      );
+    });
+  });
+
+  describe('money_gate_13', () => {
+    const recipients = [
+      'C99999812',
+      'C99999813',
+      'C99999814',
+      'C99999815',
+      'C99999816',
+      'C99999817',
+      'C99999818',
+      'C99999819',
+      'C99999820',
+    ];
+    function tenCampaigns(median: number) {
+      return withChange(world, (rows) => {
+        recipients.forEach((recipient, i) => {
+          const amount = (i + 1) * 100_000;
+          rows.finance_filer_links.push(campaignLink(world.personA, recipient, 2026));
+          rows.money_receipts.push(
+            earmarkedReceipt({
+              source_key: moneyRowKey({
+                form: 'federal_contribution',
+                cycle: 2026,
+                recipientCommitteeId: recipient,
+                committeeId: FIXTURE_CONDUIT,
+                channel: 'earmarked_through',
+                jfcCommitteeId: null,
+              }),
+              recipient_committee_id: recipient,
+              amount_net_cents: amount,
+              gross_cents: amount,
+            }),
+          );
+        });
+        replaceRow(
+          rows,
+          'money_comparisons',
+          comparisonKey({
+            entityKey: fec(FIXTURE_CONDUIT),
+            cycle: 2026,
+            channel: 'earmarked_through',
+            campaignGroup: 'house',
+          }),
+          (row) => ({ ...row, campaigns_count: 10, median_cents: median }),
+        );
+      });
+    }
+
+    it('rejects a median stated wrongly by one cent and loads the right one', async () => {
+      // The ten amounts: 100,000 to 900,000 by 100,000, and the base row's 600,000.
+      await expectRejected({ rows: tenCampaigns(550_001) }, 'money_gate_13');
+      await expectLoaded(tenCampaigns(550_000));
+    });
+  });
+
+  describe('money_gate_14', () => {
+    it('loads a held drop when approved', async () => {
+      await expectLoaded(closedCycleRows(world, 19));
+      await expectLoaded(closedCycleRows(world, 17), true);
+    });
+
+    it('loads 19 of 20 rows of a closed cycle', async () => {
+      await expectLoaded(closedCycleRows(world, 19));
+      await expectLoaded(closedCycleRows(world, 18));
+    });
+
+    it('never holds a drop in the current cycle', async () => {
+      const many = withChange(world, (rows) => {
+        for (let n = 0; n < 19; n += 1) {
+          const recipient = `C999998${String(20 + n)}`;
+          rows.finance_filer_links.push(campaignLink(world.personA, recipient, 2026));
+          rows.money_receipts.push(directReceipt(FIXTURE_GIVER, recipient, 2026, 90000001));
+        }
+      });
+      await expectLoaded(many);
+      await expectLoaded(baseMoneyRows(world));
+    });
+  });
+
+  it('the gate cases name every gate a revision 6 bundle can fail', () => {
+    expect(MONEY_GATE_CASES.map((gateCase) => gateCase.gate)).toEqual([
+      'schema_compatible',
+      'pipeline_checks',
+      'checksums',
+      'schema_valid',
+      'references',
+      'money_gate_01',
+      'money_gate_02',
+      'money_gate_03',
+      'money_gate_04',
+      'money_gate_05',
+      'money_gate_07',
+      'money_gate_09',
+      'money_gate_11',
+      'money_gate_12',
+      'money_gate_13',
+      'money_gate_14',
+      'personal_data',
+    ]);
+  });
+});
+
+describe('gate rules the row schemas also enforce, on rows staged directly', () => {
+  const bundleId = newId();
+
+  function context(): MoneyGateContext {
+    return {
+      db,
+      bundleId,
+      manifest: buildMoneyFixture({}).manifest,
+      now: MONEY_LOAD_NOW,
+      persons: new Map(),
+    };
+  }
+
+  async function stage(file: MoneyFileName, rows: Record<string, unknown>[]): Promise<void> {
+    await db.execute(
+      sql`delete from staging.money_records_rows where bundle_id = ${bundleId}::uuid`,
+    );
+    for (const [index, row] of rows.entries()) {
+      await db.execute(
+        sql`insert into staging.money_records_rows (bundle_id, kind, file, part, line, id, source_key, data)
+            values (${bundleId}::uuid, 'money', ${file}, '', ${index + 1}, null, ${String(row.source_key)},
+                    ${JSON.stringify(row)}::jsonb)`,
+      );
+    }
+  }
+
+  afterEach(async () => {
+    await db.execute(
+      sql`delete from staging.money_records_rows where bundle_id = ${bundleId}::uuid`,
+    );
+  });
+
+  async function expectGate(
+    gate: (
+      c: MoneyGateContext,
+    ) => Promise<{ passed: boolean; failures: readonly { line: number }[] }>,
+    file: MoneyFileName,
+    bad: Record<string, unknown>,
+    good: Record<string, unknown>,
+  ): Promise<void> {
+    await stage(file, [good, bad]);
+    const failing = await gate(context());
+    expect(failing.passed).toBe(false);
+    expect(failing.failures.map((failure) => failure.line)).toEqual([2]);
+    await stage(file, [good]);
+    expect((await gate(context())).passed).toBe(true);
+  }
+
+  it('money_gate_04: an earmarked row not built from a raw filing', async () => {
+    await expectGate(
+      moneyGate04,
+      'money_receipts',
+      earmarkedReceipt({ built_from: 'bulk_pas2' }),
+      earmarkedReceipt(),
+    );
+  });
+
+  it('money_gate_05: a single expenditure over $50 million', async () => {
+    const base = directReceipt(FIXTURE_GIVER, FIXTURE_CAMPAIGN, 2026, 90000001);
+    await expectGate(
+      moneyGate05,
+      'money_receipts',
+      {
+        ...directReceipt(FIXTURE_GIVER, 'C99999813', 2026, 90000001),
+        max_single_cents: 5_000_000_001,
+      },
+      { ...base, max_single_cents: 5_000_000_000 },
+    );
+  });
+
+  it('money_gate_06: a net that is not its parts, and a refund with no source', async () => {
+    const base = directReceipt(FIXTURE_GIVER, FIXTURE_CAMPAIGN, 2026, 90000001);
+    await expectGate(moneyGate06, 'money_receipts', { ...base, amount_net_cents: 499_999 }, base);
+    await expectGate(
+      moneyGate06,
+      'money_receipts',
+      { ...base, amount_net_cents: 400_000, refunds_cents: 100_000, refund_source: null },
+      {
+        ...base,
+        amount_net_cents: 400_000,
+        refunds_cents: 100_000,
+        refund_source: 'recipient_22z',
+      },
+    );
+  });
+
+  it('money_gate_07: counts of individuals under five', async () => {
+    await expectGate(
+      moneyGate07,
+      'money_receipts',
+      earmarkedReceipt({ count: 4 }),
+      earmarkedReceipt({ count: 5 }),
+    );
+    await expectGate(
+      moneyGate07,
+      'money_person_cycles',
+      personCycle('fixture:people:direct', 2026, {
+        form3l_lobbyist_count: 4,
+        form3l_lobbyist_cents: 1,
+      }),
+      personCycle('fixture:people:direct', 2026, {
+        form3l_lobbyist_count: 5,
+        form3l_lobbyist_cents: 1,
+      }),
+    );
+    await expectGate(
+      moneyGate07,
+      'money_filers',
+      filerRow(FIXTURE_GIVER, 2026, {
+        receipts_individuals_cents: 1,
+        receipts_individual_contributors: null,
+      }),
+      filerRow(FIXTURE_GIVER, 2026, {
+        receipts_individuals_cents: 1,
+        receipts_individual_contributors: 5,
+      }),
+    );
+    await expectGate(
+      moneyGate07,
+      'money_filers',
+      filerRow(FIXTURE_GIVER, 2026, { receipts_individual_contributors: 4 }),
+      filerRow(FIXTURE_GIVER, 2026, { receipts_individual_contributors: 5 }),
+    );
+  });
+});

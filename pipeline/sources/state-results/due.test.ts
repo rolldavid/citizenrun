@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { dueElectionDates, isElectionNight, localDateTime } from './due.ts';
+
+const LOS_ANGELES = 'America/Los_Angeles';
+const NEW_YORK = 'America/New_York';
+const ELECTION = '2027-08-03';
+
+function due(now: string, zone = LOS_ANGELES, dates = [ELECTION]): readonly string[] {
+  return dueElectionDates({ electionDates: dates, now: new Date(now), zone });
+}
+
+function night(now: string): boolean {
+  return isElectionNight({ electionDates: [ELECTION], now: new Date(now), zone: LOS_ANGELES });
+}
+
+describe('localDateTime', () => {
+  it('gives the local date and minutes since local midnight', () => {
+    expect(localDateTime(new Date('2027-08-04T12:59:00.000Z'), LOS_ANGELES)).toEqual({
+      date: '2027-08-04',
+      minutes: 5 * 60 + 59,
+    });
+  });
+});
+
+describe('dueElectionDates', () => {
+  it('not before six on the day after', () => {
+    expect(due('2027-08-04T12:59:00.000Z')).toEqual([]);
+  });
+
+  it('six on the day after is due', () => {
+    expect(due('2027-08-04T13:00:00.000Z')).toEqual(['2027-08-03']);
+  });
+
+  it('forty-five days past is due', () => {
+    // 12:00 in Los Angeles on 2027-09-17.
+    expect(due('2027-09-17T19:00:00.000Z')).toEqual(['2027-08-03']);
+  });
+
+  it('forty-six days past is not', () => {
+    expect(due('2027-09-18T19:00:00.000Z')).toEqual([]);
+  });
+
+  it('election day itself is not due', () => {
+    // 10:00 in Los Angeles on the election date.
+    expect(due('2027-08-03T17:00:00.000Z')).toEqual([]);
+  });
+
+  it('a future election is not due', () => {
+    expect(due('2027-07-30T19:00:00.000Z')).toEqual([]);
+  });
+
+  it('daylight saving change', () => {
+    const dates = ['2027-11-06'];
+    // Standard time starts at 06:00Z on 2027-11-07: 10:59Z is 05:59 EST, 11:00Z is 06:00 EST.
+    expect(due('2027-11-07T10:59:00.000Z', NEW_YORK, dates)).toEqual([]);
+    expect(due('2027-11-07T11:00:00.000Z', NEW_YORK, dates)).toEqual(['2027-11-06']);
+    // A fixed UTC-4 offset would read 06:30 here and call the date due.
+    expect(due('2027-11-07T10:30:00.000Z', NEW_YORK, dates)).toEqual([]);
+  });
+});
+
+describe('isElectionNight', () => {
+  it('election night', () => {
+    // 17:00 on the election date and 05:59 the next day, Los Angeles (UTC-7 in August).
+    expect(night('2027-08-04T00:00:00.000Z')).toBe(true);
+    expect(night('2027-08-04T12:59:00.000Z')).toBe(true);
+    // 16:59 on the election date and 06:00 the next day.
+    expect(night('2027-08-03T23:59:00.000Z')).toBe(false);
+    expect(night('2027-08-04T13:00:00.000Z')).toBe(false);
+  });
+});
