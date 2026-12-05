@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { crawlIndexKey } from '../crawl/daily.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { DataBucket } from './bucket.ts';
@@ -326,6 +327,53 @@ describe('field families', () => {
       },
     );
     expect(await statusOf()).toEqual([['openstates-people', '2027-03-10T00:00:00.000Z', 'fresh']]);
+  });
+
+  it("the daily crawl's page index is the last fetch of crawl-daily", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: ['crawl-daily'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    expect(await statusOf()).toEqual([['crawl-daily', null, 'never_fetched']]);
+    const page = (url: string, checkedAt: string | null) => ({
+      url,
+      host: 'www.example.gov',
+      site_key: 'fixture-site',
+      state: 'NC',
+      category: 'unit',
+      page_kind: 'site',
+      etag: null,
+      last_modified: null,
+      change_sha256: null,
+      text_sha256: null,
+      checked_at: checkedAt,
+      last_changed_at: null,
+      consecutive_failures: 0,
+      last_status: checkedAt === null ? null : 200,
+    });
+    // The newest checked_at of any shard counts; a page never checked adds nothing.
+    await bucket.putBytes(
+      crawlIndexKey('NC-0'),
+      encodeNdjsonGz([
+        page('https://www.example.gov/', daysAgo(3)),
+        page('https://www.example.gov/a', null),
+      ]),
+      'application/gzip',
+    );
+    expect(await statusOf()).toEqual([['crawl-daily', daysAgo(3), 'stale']]);
+    await bucket.putBytes(
+      crawlIndexKey('NC-1'),
+      encodeNdjsonGz([page('https://www.example.gov/b', ago(2))]),
+      'application/gzip',
+    );
+    expect(await statusOf()).toEqual([['crawl-daily', ago(2), 'fresh']]);
   });
 
   it('a source not in the register is refused', async () => {
