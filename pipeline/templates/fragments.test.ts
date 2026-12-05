@@ -343,6 +343,72 @@ describe('checkFragment', () => {
     });
   });
 
+  it('allows district attorneys and public defenders in the courts fragment only on a county union', async () => {
+    const reference = await loadReferenceIds(repoRoot());
+    const text = await zzFragment('courts.yaml');
+    const first = 'office_type: trial-judge\n    applies_to: null\n    title: Trial Judge,';
+    expect(text).toContain(first);
+    // On the east judicial district, the union the fragment defines: allowed.
+    for (const type of ['district-attorney', 'county-row-other']) {
+      const onUnion = text.replace(first, first.replace('trial-judge', type));
+      expect(checkFragment(onUnion, 'courts', reference), type).toEqual({ ok: true });
+    }
+    // The same entry with no county union: refused.
+    const district = 'district: { county_union: east }\n    wikidata_position: Q4115189';
+    expect(text).toContain(district);
+    const statewide = text
+      .replace(first, first.replace('trial-judge', 'district-attorney'))
+      .replace(district, district.replace('{ county_union: east }', 'null'));
+    expect(checkFragment(statewide, 'courts', reference)).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'courts.yaml: statewide.0.office_type',
+          message:
+            'office type district-attorney belongs to the counties family, not the courts family',
+        },
+      ],
+    });
+    // Another county office on a union: refused.
+    const sheriff = text.replace(first, first.replace('trial-judge', 'sheriff'));
+    expect(checkFragment(sheriff, 'courts', reference)).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'courts.yaml: statewide.0.office_type',
+          message: 'office type sheriff belongs to the counties family, not the courts family',
+        },
+      ],
+    });
+    // In an extension entry of the county type: refused, the county unit is not a district.
+    const county = await zzFragment('counties.yaml');
+    const start = county.indexOf('    offices:\n');
+    const end = county.indexOf('      - key: sheriff');
+    expect([start > 0, end > start]).toEqual([true, true]);
+    const office = county
+      .slice(start, end)
+      .replace('office_type: county-commission', 'office_type: district-attorney');
+    const extension = `${header()}government_types:\n  - key: county\n${office}`;
+    expect(checkFragment(extension, 'courts', reference)).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'courts.yaml: government_types.0.offices.0.office_type',
+          message:
+            'office type district-attorney belongs to the counties family, not the courts family',
+        },
+      ],
+    });
+    // The counties fragment keeps its own district attorneys in its government type.
+    expect(
+      checkFragment(
+        county.replace('office_type: sheriff', 'office_type: district-attorney'),
+        'counties',
+        reference,
+      ),
+    ).toEqual({ ok: true });
+  });
+
   it('allows a local pension board in a government type of any family', async () => {
     const reference = await loadReferenceIds(repoRoot());
     const text = await zzFragment('counties.yaml');

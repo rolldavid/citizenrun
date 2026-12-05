@@ -116,6 +116,18 @@ export const NO_FAMILY_OFFICE_TYPES: readonly string[] = [
  */
 export const LOCAL_OFFICE_TYPES_ANY_FAMILY: readonly string[] = ['pension-board'];
 
+/**
+ * Office types a family may give only as `statewide` entries on a `county_union` it defines,
+ * although another family owns them: offices elected by judicial district (a district attorney, a
+ * district public defender, which takes the counties family's closest type) stand with the courts
+ * on the judicial districts the courts fragment writes.
+ */
+export const COUNTY_UNION_OFFICE_TYPES: Readonly<
+  Partial<Record<TemplateFamily, readonly string[]>>
+> = {
+  courts: ['district-attorney', 'county-row-other'],
+};
+
 /** The prefix of a family's schedule and track-set ids, after `<st>_`. */
 export const SCHEDULE_PREFIX: Readonly<Record<TemplateFamily, string>> = {
   statewide: '',
