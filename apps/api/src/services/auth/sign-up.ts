@@ -62,9 +62,12 @@ async function checkAddressLimit(db: Db | Tx, addrHash: string, now: Date): Prom
   }
 }
 
+/** The two per-state rule readers of the flag helper, all the creation checks ask. */
+type StateRuleFlags = Pick<FlagReader, 'stateRule' | 'stateRulesAtLaunchDefault'>;
+
 // Check 7: the per-state rules, only while some state differs from the launch default (D-463,
 // D-530). The state is read here and never stored.
-async function checkStateRules(signup: SignupDetails, flags: FlagReader): Promise<void> {
+async function checkStateRules(signup: SignupDetails, flags: StateRuleFlags): Promise<void> {
   if (await flags.stateRulesAtLaunchDefault()) {
     return;
   }
@@ -92,9 +95,9 @@ function notReadAhead(): Promise<never> {
  * holds a client (D-138: one client per request).
  */
 export async function readStateRulesAhead(
-  flags: FlagReader,
+  flags: StateRuleFlags,
   signup: SignupDetails | null,
-): Promise<FlagReader> {
+): Promise<StateRuleFlags> {
   if (signup === null) {
     // Check 2 refuses before check 7 asks anything.
     return { stateRulesAtLaunchDefault: notReadAhead, stateRule: notReadAhead };
@@ -118,7 +121,7 @@ export async function checkCreationPreconditions(
     signup: SignupDetails | null;
     platform: Platform;
     addrHash: string;
-    flags: FlagReader;
+    flags: StateRuleFlags;
     now: Date;
   },
 ): Promise<void> {
