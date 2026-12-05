@@ -283,8 +283,11 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       const meta = await readStageMeta(ctx.bucket, stage, state);
       if (meta === null) continue;
       for (const [id, dataset] of Object.entries(meta.datasets)) {
-        const at = downloadedAt(dataset.downloaded_on);
-        if (at !== null) newer(datasets, id, at);
+        // The later of the download and a revalidation that found the edition unchanged (D-968).
+        for (const day of [dataset.downloaded_on, dataset.confirmed_on]) {
+          const at = day === undefined ? null : downloadedAt(day);
+          if (at !== null) newer(datasets, id, at);
+        }
       }
       if (stage === 's09-people' && (people === null || meta.finished_at > people)) {
         people = meta.finished_at;

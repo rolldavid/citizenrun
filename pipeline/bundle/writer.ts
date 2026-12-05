@@ -301,7 +301,13 @@ function unionDatasets(metas: readonly (StageMeta | null)[], only?: ReadonlySet<
     for (const [id, entry] of Object.entries(meta.datasets)) {
       if (only !== undefined && !only.has(id)) continue;
       const before = out[id];
-      if (before === undefined || newer(entry, before)) out[id] = entry;
+      // The manifest names the download; a stage's `confirmed_on` stays in its _meta.json.
+      const used = {
+        edition: entry.edition,
+        downloaded_on: entry.downloaded_on,
+        source_url: entry.source_url,
+      };
+      if (before === undefined || newer(used, before)) out[id] = used;
     }
   }
   const sorted: Record<string, DatasetEntry> = {};

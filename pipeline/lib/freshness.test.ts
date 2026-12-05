@@ -38,7 +38,10 @@ async function writeOutput(
   state: string,
   files: Readonly<Record<string, readonly Readonly<Record<string, unknown>>[]>>,
   extra: {
-    datasets?: Record<string, { edition: string; downloaded_on: string; source_url: string }>;
+    datasets?: Record<
+      string,
+      { edition: string; downloaded_on: string; source_url: string; confirmed_on?: string }
+    >;
   } = {},
 ): Promise<void> {
   const entries = [];
@@ -275,6 +278,54 @@ describe('field families', () => {
     });
     expect(none.report.families).toEqual([]);
     expect(FreshnessReportSchema.parse(none.report)).toEqual(none.report);
+  });
+
+  it('a revalidation counts as the last fetch of a dataset', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const people = {
+      edition: 'f'.repeat(40),
+      downloaded_on: '2027-03-01',
+      source_url: 'https://api.github.com/repos/openstates/people/tarball/main',
+    };
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: ['openstates-people'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    // Downloaded nine days ago and never confirmed since: stale for a daily cadence.
+    await writeOutput(bucket, 's02-known', 'ZZ', {}, { datasets: { 'openstates-people': people } });
+    expect(await statusOf()).toEqual([['openstates-people', '2027-03-01T00:00:00.000Z', 'stale']]);
+    // Confirmed unchanged today (HTTP 304 on the same commit): the later of the two dates counts.
+    await writeOutput(
+      bucket,
+      's02-known',
+      'ZZ',
+      {},
+      { datasets: { 'openstates-people': { ...people, confirmed_on: '2027-03-10' } } },
+    );
+    expect(await statusOf()).toEqual([['openstates-people', '2027-03-10T00:00:00.000Z', 'fresh']]);
+    // A confirmation older than the download never moves the last fetch back.
+    await writeOutput(
+      bucket,
+      's02-known',
+      'ZZ',
+      {},
+      {
+        datasets: {
+          'openstates-people': {
+            ...people,
+            downloaded_on: '2027-03-10',
+            confirmed_on: '2027-03-01',
+          },
+        },
+      },
+    );
+    expect(await statusOf()).toEqual([['openstates-people', '2027-03-10T00:00:00.000Z', 'fresh']]);
   });
 
   it('a source not in the register is refused', async () => {
