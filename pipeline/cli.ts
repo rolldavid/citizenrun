@@ -5,10 +5,15 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { fileURLToPath } from 'node:url';
 import { createAiClient } from '@citizenrun/ai';
 import { rulesFor, toDayNumber } from '@citizenrun/rules';
-import { createLogger } from '@citizenrun/shared';
+import { SafeUrlSchema, createLogger } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
+import { buildInventory, emptyCategoryCounts, loadInventoryRegisters } from './crawl/inventory.ts';
+import type { InventoryCounts, InventoryRegisters } from './crawl/inventory.ts';
+import { crawlRegistry } from './crawl/registry-read.ts';
+import { CRAWL_CATEGORIES } from './crawl/registry-schema.ts';
+import type { CrawlCategory } from './crawl/registry-schema.ts';
 import { gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleDeps, BundleRunResult } from './bundle/writer.ts';
@@ -991,6 +996,146 @@ const crawlSizeCommand: Command = {
   },
 };
 
+const CRAWL_INVENTORY_USAGE = 'crawl-inventory --state <ST,ST|all> [--dry-run]';
+
+/** One line of counts: the state, its sites by category and what was dropped or merged. */
+function inventoryLine(label: string, counts: Omit<InventoryCounts, 'state'>): string {
+  const categories = CRAWL_CATEGORIES.map(
+    (category) =>
+      `${category}=${category === 'unit' && !counts.unitsKnown ? 'not known yet' : String(counts.byCategory[category])}`,
+  );
+  return [
+    label,
+    `units_with_website=${counts.unitsKnown ? String(counts.unitsWithWebsite) : 'not known yet'}`,
+    `sites=${String(counts.sites)}`,
+    ...categories,
+    `dropped_excluded=${String(counts.droppedExcluded)}`,
+    `dropped_refused=${String(counts.droppedRefused)}`,
+    `merged=${String(counts.merged)}`,
+  ].join(' ');
+}
+
+/**
+ * `crawl-inventory` (PIPE-page-selection; D-945): writes each state's site inventory from stage 1's
+ * units and the crawl registries (`US` takes the national entries) and prints its units with a
+ * validated website and its sites by category (units on one site merge into one), with
+ * `not known yet` for the units of a state with no complete stage 1 output. It makes no request.
+ */
+const crawlInventoryCommand: Command = {
+  name: 'crawl-inventory',
+  usage: CRAWL_INVENTORY_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (args.flags.size > 0 || args.states === null) {
+      console.error(`usage: pnpm run pipeline ${CRAWL_INVENTORY_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    let registers: InventoryRegisters;
+    try {
+      registers = await loadInventoryRegisters();
+    } catch (error) {
+      if (error instanceof DataFileError) {
+        for (const problem of error.problems) {
+          console.error(problem);
+        }
+        return 1;
+      }
+      throw error;
+    }
+    const states =
+      args.states === 'all' ? [...sortedStateCodes(), 'US'] : [...(args.states ?? [])].sort();
+    const total = {
+      unitsKnown: true,
+      unitsWithWebsite: 0,
+      byCategory: emptyCategoryCounts(),
+      sites: 0,
+      droppedExcluded: 0,
+      droppedRefused: 0,
+      merged: 0,
+    };
+    for (const state of states) {
+      const counts = await buildInventory(ctx, state, registers);
+      console.log(inventoryLine(state, counts));
+      total.unitsKnown &&= counts.unitsKnown;
+      total.unitsWithWebsite += counts.unitsWithWebsite;
+      for (const category of CRAWL_CATEGORIES) {
+        total.byCategory[category] += counts.byCategory[category];
+      }
+      total.sites += counts.sites;
+      total.droppedExcluded += counts.droppedExcluded;
+      total.droppedRefused += counts.droppedRefused;
+      total.merged += counts.merged;
+    }
+    if (states.length > 1) {
+      console.log(inventoryLine('total', total));
+    }
+    return 0;
+  },
+};
+
+const CRAWL_REGISTRY_USAGE =
+  'crawl-registry --category <category> --url <official list URL> --out <dir>';
+const CRAWL_REGISTRY_FLAGS: ReadonlySet<string> = new Set(['category', 'url', 'out']);
+const REGISTRY_CATEGORIES: readonly string[] = CRAWL_CATEGORIES.filter(
+  (category) => category !== 'unit',
+);
+
+function registryCategory(value: string | undefined): CrawlCategory | null {
+  return CRAWL_CATEGORIES.find((category) => category === value && category !== 'unit') ?? null;
+}
+
+/**
+ * `crawl-registry` (D-945): reads one official list through the fetcher and writes its text and
+ * links as JSON to `--out` (a relative path from the repository root), so a crawl registry cites
+ * what the list says. Exit 1 with the reason when the crawl policy refuses the list or it cannot be
+ * read; it writes nothing else.
+ */
+const crawlRegistryCommand: Command = {
+  name: 'crawl-registry',
+  usage: CRAWL_REGISTRY_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    const url = args.flags.get('url');
+    const out = args.flags.get('out');
+    if (
+      [...args.flags.keys()].some((flag) => !CRAWL_REGISTRY_FLAGS.has(flag)) ||
+      args.states !== null ||
+      args.dryRun ||
+      registryCategory(args.flags.get('category')) === null ||
+      url === undefined ||
+      !SafeUrlSchema.safeParse(url).success ||
+      out === undefined ||
+      out === ''
+    ) {
+      console.error(`usage: pnpm run pipeline ${CRAWL_REGISTRY_USAGE}`);
+      console.error(`categories: ${REGISTRY_CATEGORIES.join(', ')}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args, fetcher) {
+    const category = registryCategory(args.flags.get('category'));
+    const out = args.flags.get('out') ?? '';
+    if (category === null) {
+      return 2;
+    }
+    const { exitCode, line } = await crawlRegistry(
+      { fetcher: requireFetcher(fetcher), bucket: ctx.bucket, now: ctx.now },
+      { category, url: args.flags.get('url') ?? '' },
+      isAbsolute(out) ? out : resolve(repoRoot(), out),
+    );
+    if (exitCode === 0) {
+      console.log(line);
+    } else {
+      console.error(line);
+    }
+    return exitCode;
+  },
+};
+
 const SECOND_PASS_USAGE =
   'second-pass [--endpoint <url>] [--model <name>] [--texts <file> --out <dir> [--labels <file>]] [--dry-run]';
 const SECOND_PASS_FLAGS: ReadonlySet<string> = new Set([
@@ -1333,6 +1478,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     replayCommand(deps),
     coverageCommand,
     crawlSizeCommand,
+    crawlInventoryCommand,
+    crawlRegistryCommand,
     secondPassCommand,
   ];
 }
