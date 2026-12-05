@@ -1276,15 +1276,15 @@
   kind: dataset
   name: FEC status page
   publisher: Federal Election Commission
-  url: https://fecgov.statuspage.io/history.rss
+  url: https://fecgov.statuspage.io/api/v2/summary.json
   terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
   terms_read_on: 2026-12-04
   basis: "The FEC's public status page of its downloads, data refresh and API; it holds no contributor information."
   licence_spdx: null
   attribution: null
-  robots_checked_on: 2026-12-04
+  robots_checked_on: 2026-12-05
   ci_status: unknown
-  notes: "Read only as the FEC's own status of its downloads and API; no row of it is shown. The incident feed is read: an unresolved incident naming the bulk files or the API stops the run, and a feed that cannot be read is logged as unknown and the run proceeds. robots.txt of fecgov.statuspage.io, read on 2026-12-04, is User-agent: * Disallow: /api/ Disallow: /embed/, which allows /history.rss; the summary under /api/ is never fetched. No field list is verified for the feed."
+  notes: "Read only as the FEC's own status of its downloads and API; no row of it is shown. The status page's public JSON summary is read first: a component of the bulk files, the downloads, the data refresh or the openFEC API group that is not operational, or an unresolved incident or a maintenance in progress that names them, stops the run. When the summary cannot be read, the incident feed https://fecgov.statuspage.io/history.rss is read instead (D-961); when neither can be read the status is logged as unknown and the run proceeds. robots.txt of fecgov.statuspage.io (User-agent: * Disallow: /api/ Disallow: /embed/) is recorded and no longer limits the request (D-982). Read through the fetcher on 2026-12-05: the summary answered 200, application/json, with no challenge; the page links Atlassian's Cloud Terms of Service, which bind the page's owner and set no limit on reading it. No field list is verified."
   fetch_class: api
   credit: false
   cadence: weekly
