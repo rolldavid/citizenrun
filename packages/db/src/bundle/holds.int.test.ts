@@ -142,10 +142,17 @@ function fourOffices(): FixtureRows {
   return zzBundle({ today: TODAY, offices: 4 });
 }
 
-/** The material-change hold of a second load of `edit(rows)` after a first load of four offices. */
-async function secondLoad(edit: (rows: FixtureRows) => void) {
+/**
+ * The material-change hold of a second load of `edit(rows)` after a first load of four offices,
+ * whose rows `first` edits before they load.
+ */
+async function secondLoad(
+  edit: (rows: FixtureRows) => void,
+  first: (rows: FixtureRows) => void = () => undefined,
+) {
   const db = getTestDb();
   const files = fourOffices();
+  first(files);
   expect((await loadFixture(db, input(0, files), { now: NOW })).result.status).toBe('loaded');
   const next = structuredClone(files);
   edit(next);
@@ -223,6 +230,103 @@ describe('the material change of an officeholder', { timeout: TWO_LOADS_MS }, ()
         throw new Error('No holder in the fixture.');
       }
       holder.until = '2027-01-10';
+    });
+    expect(result.status).toBe('held');
+    expect(result.stats.holds).toEqual(['offices_changed:ZZ']);
+  });
+});
+
+/** A re-check's proof, dated the day of the second load. */
+const RECHECK_PROOF = {
+  source_url: 'https://example.test/fixture-notice',
+  quote: 'Fixture notice',
+  confidence: 'high',
+  checked_at: '2027-01-16T05:00:00.000Z',
+};
+
+/** A deadline conflict of the fixture's nonpartisan track, read at `checkedAt`. */
+function deadlineConflict(checkedAt: string) {
+  return [
+    {
+      track: 'nonpartisan',
+      field: 'closes_on',
+      computed: { value: '2027-03-01', rule_citation: 'Fixture Code 1-1' },
+      scraped: {
+        value: '2027-02-28',
+        source_url: 'https://example.test/fixture-notice',
+        quote: 'Fixture notice',
+        checked_at: checkedAt,
+      },
+    },
+  ];
+}
+
+function withConflicts(checkedAt: string) {
+  return (rows: FixtureRows): void => {
+    for (const election of rows.elections ?? []) {
+      election.deadline_conflict = deadlineConflict(checkedAt);
+    }
+  };
+}
+
+describe('the material change of an election or a filing track', { timeout: TWO_LOADS_MS }, () => {
+  it('a re-check that changes only the proof and its date holds nothing', async () => {
+    const result = await secondLoad((rows) => {
+      withConflicts('2027-01-16T05:00:00.000Z')(rows);
+      for (const election of rows.elections ?? []) {
+        election.field_meta = { election_date: RECHECK_PROOF };
+      }
+      for (const track of rows.filing_tracks ?? []) {
+        track.basis = 'both';
+        track.source_url = RECHECK_PROOF.source_url;
+        track.quote = RECHECK_PROOF.quote;
+        track.rule_citation = 'Fixture Code 1-1';
+        track.confidence = 'high';
+        track.checked_at = RECHECK_PROOF.checked_at;
+        track.field_meta = { closes_on: RECHECK_PROOF };
+      }
+    }, withConflicts('2027-01-15T05:00:00.000Z'));
+    // Every election and track of the four offices is re-checked: 4 of 4 if they counted.
+    expect(result.status).toBe('loaded');
+    expect(result.stats.holds).toEqual([]);
+    const tracks = await getTestDb().execute<{ checked_at: string; proof: string[] }>(
+      sql`select checked_at::text,
+                 array(select jsonb_object_keys(field_meta) order by 1) as proof
+          from filing_tracks`,
+      'objects',
+    );
+    expect(tracks.length).toBeGreaterThan(0);
+    for (const track of tracks) {
+      expect(track.proof).toEqual(['closes_on']);
+      expect(new Date(track.checked_at).toISOString()).toBe(RECHECK_PROOF.checked_at);
+    }
+  });
+
+  it('a moved filing deadline is', async () => {
+    const result = await secondLoad((rows) => {
+      const track = rows.filing_tracks?.[0];
+      if (track === undefined) {
+        throw new Error('No track in the fixture.');
+      }
+      // One day later than the first load's deadline.
+      const moved = new Date(`${String(track.closes_on)}T00:00:00Z`);
+      moved.setUTCDate(moved.getUTCDate() + 1);
+      track.closes_on = moved.toISOString().slice(0, 10);
+      track.checked_at = RECHECK_PROOF.checked_at;
+    });
+    // One office of four: 1 of 4.
+    expect(result.status).toBe('held');
+    expect(result.stats.holds).toEqual(['offices_changed:ZZ']);
+  });
+
+  it('a changed turnout class is', async () => {
+    const result = await secondLoad((rows) => {
+      const election = rows.elections?.[0];
+      if (election === undefined) {
+        throw new Error('No election in the fixture.');
+      }
+      election.turnout_class = 'presidential_general';
+      election.field_meta = { election_date: RECHECK_PROOF };
     });
     expect(result.status).toBe('held');
     expect(result.stats.holds).toEqual(['offices_changed:ZZ']);

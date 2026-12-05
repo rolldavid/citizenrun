@@ -18,6 +18,37 @@ export const OFFICES_CHANGED_PERCENT = 20; // PIPE-loader-hold-revert
  */
 const MATERIAL_HOLDER_COLUMNS = ['person_id', 'seat_label', 'until'] as const;
 
+/**
+ * The election columns whose change is material (D-968): never `field_meta` or
+ * `deadline_conflict`, the proof a daily re-check rewrites with its new `checked_at`.
+ */
+const MATERIAL_ELECTION_COLUMNS = [
+  'office_id',
+  'election_date',
+  'kind',
+  'party',
+  'turnout_class',
+  'retired_at',
+] as const;
+
+/**
+ * The filing track columns whose change is material (D-968): the dates, fee, signatures and place;
+ * never the proof (`basis`, `source_url`, `quote`, `rule_citation`, `confidence`, `checked_at`,
+ * `field_meta`), which a re-check confirms with a new date.
+ */
+const MATERIAL_TRACK_COLUMNS = [
+  'election_id',
+  'track',
+  'opens_on',
+  'closes_on',
+  'closes_time',
+  'petition_opens',
+  'petition_due',
+  'fee_cents',
+  'signatures',
+  'where_to_file',
+] as const;
+
 /** The office columns whose change is material (T-offices). */
 const MATERIAL_OFFICE_COLUMNS = [
   'title',
@@ -117,7 +148,13 @@ export function materialChangeQuery(bundleId: string): SQL {
       left join elections l on l.source_key = e.source_key
       left join offices lo on lo.source_key = e.data ->> 'office_key'
       where e.bundle_id = ${b} and e.file = 'elections'
-        and (l.id is null or ${recordedDiffers('elections', 'l', 'e', { office_id: sql`lo.id` })})
+        and (l.id is null or ${recordedDiffers(
+          'elections',
+          'l',
+          'e',
+          { office_id: sql`lo.id` },
+          MATERIAL_ELECTION_COLUMNS,
+        )})
       group by 1),
     track_offices as (
       select t.source_key, t.data,
@@ -133,7 +170,13 @@ export function materialChangeQuery(bundleId: string): SQL {
       from track_offices t
       left join filing_tracks l on l.source_key = t.source_key
       left join elections le on le.source_key = t.data ->> 'election_key'
-      where l.id is null or ${recordedDiffers('filing_tracks', 'l', 't', { election_id: sql`le.id` })}
+      where l.id is null or ${recordedDiffers(
+        'filing_tracks',
+        'l',
+        't',
+        { election_id: sql`le.id` },
+        MATERIAL_TRACK_COLUMNS,
+      )}
       group by 1),
     removed_tracks as (
       select se.data ->> 'office_key' as office_key
