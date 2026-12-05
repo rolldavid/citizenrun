@@ -1,0 +1,339 @@
+# Illinois's official candidate forms (PIPE-forms, D-334): the State Board of Elections' own files. The Board's
+# host is never requested (D-325), so each URL is the link an Illinois county clerk publishes to the Board's file,
+# and every form is link only until it is seeded by hand. The forms of one body (the Chicago Board of Education,
+# the Fox Waterway Agency, the Fox Metro Water Reclamation District) and the Statement of Organization have no entry.
+- id: il-statement-of-candidacy
+  kind: declaration
+  title: Statement of Candidacy (SBE Form P-1)
+  office_types: &partisan
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-executive
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - county-assessor
+    - board-of-review
+    - county-row-other
+    - school-superintendent
+    - water-district-board
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - party-committee
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Statement%20of%20Candidacy%20Forms/Statement%20of%20Candidacy%20P-1.pdf
+  field_map: null
+- id: il-statement-of-candidacy-nonpartisan
+  kind: declaration
+  title: Statement of Candidacy (Nonpartisan) (SBE Form P-1A)
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+    - school-board
+    - community-college-board
+    - water-district-board
+    - fire-district-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Statement%20of%20Candidacy%20Forms/Statement%20of%20Candidacy%20(Nonpartisan)%20P-1A.pdf
+  field_map: null
+- id: il-statement-of-candidacy-independent
+  kind: declaration
+  title: Statement of Candidacy (Independent) (SBE Form P-1B)
+  office_types: *partisan
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.elections.il.gov/agencyforms/3%20Statement%20of%20Candidacy%20Forms/Statement%20of%20Candidacy%20(Independent)%20P-1B.pdf
+  field_map: null
+- id: il-statement-of-candidacy-new-party
+  kind: declaration
+  title: Statement of Candidacy (New Political Party) (SBE Form P-1D)
+  office_types: *partisan
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Statement%20of%20Candidacy%20Forms/Statement%20of%20Candidacy%20(New%20Political%20Party)%20P-1D.pdf
+  field_map: null
+- id: il-statement-of-candidacy-caucus
+  kind: declaration
+  title: Statement of Candidacy (Nomination by Caucus) (SBE Form P-1K)
+  office_types:
+    - township-board
+    - city-officer
+    - mayor
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Statement%20of%20Candidacy%20Forms/Statement%20of%20Candidacy%20(Nomination%20by%20Caucus)%20P-1K.pdf
+  field_map: null
+- id: il-write-in-declaration-of-intent
+  kind: declaration
+  title: Declaration of Intent to be a Write-in Candidate (SBE Form P-1F)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.elections.il.gov/agencyforms/4%20WRITE-IN%20CANDIDATES/Declaration%20of%20Intent%20to%20be%20a%20Write-in%20Candidate%20P-1F.pdf
+  field_map: null
+- id: il-loyalty-oath
+  kind: other
+  title: Loyalty Oath (SBE Form P-1C)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Loyalty%20Oath/Loyalty%20Oath%20P-1C.pdf
+  field_map: null
+- id: il-petition-general-primary
+  kind: petition
+  title: Petition for Nomination, General Primary, Established Party (SBE Form P-10)
+  office_types:
+    - us-senate
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - county-commission
+    - county-executive
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - county-assessor
+    - board-of-review
+    - county-row-other
+    - school-superintendent
+    - water-district-board
+    - mayor
+    - city-council
+    - city-officer
+    - party-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-10%20General%20established%20party%20petition%20fillable.pdf
+  field_map: null
+- id: il-petition-representative-in-congress
+  kind: petition
+  title: Petition for Nomination, Representative in Congress, Established Party (SBE Form P-11)
+  office_types: [us-house]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-11%20Rep%20in%20congress%20fillable.pdf
+  field_map: null
+- id: il-petition-state-senator
+  kind: petition
+  title: Petition for Nomination, State Senator, Established Party (SBE Form P-12)
+  office_types: [state-senate]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-12%20state%20senate%20fillable.pdf
+  field_map: null
+- id: il-petition-state-representative
+  kind: petition
+  title: Petition for Nomination, State Representative, Established Party (SBE Form P-13)
+  office_types: [state-house]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-13%20State%20Rep%20fillable.pdf
+  field_map: null
+- id: il-petition-supreme-court
+  kind: petition
+  title: Petition for Nomination, Supreme Court Judge, Established Party (SBE Form P-14)
+  office_types: [state-appellate-judge]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-14%20Supreme.%20fillablepdf.pdf
+  field_map: null
+- id: il-petition-appellate-court
+  kind: petition
+  title: Petition for Nomination, Appellate Court Judge, Established Party (SBE Form P-15)
+  office_types: [state-appellate-judge]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-15%20Appellate%20fillable.pdf
+  field_map: null
+- id: il-petition-circuit-court-cook
+  kind: petition
+  title: Petition for Nomination, Circuit Court Judge, Cook County, Established Party (SBE Form P-16)
+  office_types: [trial-judge]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-16%20Cook%20Circuit%20court%20fillable.pdf
+  field_map: null
+- id: il-petition-circuit-court-subcircuit
+  kind: petition
+  title: Petition for Nomination, Circuit Court Judge, Subcircuit, Established Party (SBE Form P-16A)
+  office_types: [trial-judge]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-16A%20Subcircuit%20fillable.pdf
+  field_map: null
+- id: il-petition-circuit-court
+  kind: petition
+  title: Petition for Nomination, Circuit Court Judge, Excluding Cook County, Established Party (SBE Form P-17)
+  office_types: [trial-judge]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-17%20Circuit%20not%20cook%20fillable.pdf
+  field_map: null
+- id: il-petition-resident-circuit-court
+  kind: petition
+  title: Petition for Nomination, Resident Circuit Court Judge, Established Party (SBE Form P-18)
+  office_types: [trial-judge]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-18%20Resident%20Circuit%20fillable.pdf
+  field_map: null
+- id: il-petition-multi-county-superintendent
+  kind: petition
+  title: Petition for Nomination, Multi-County Regional Superintendent of Schools, Established Party (SBE Form P-20)
+  office_types: [school-superintendent]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-20%20Multi%20county%20Superintendent%20of%20school%20petition%20fillable.pdf
+  field_map: null
+- id: il-petition-county-board-by-district
+  kind: petition
+  title: Petition for Nomination, County Board by District, Established Party (SBE Form P-26)
+  office_types: [county-commission]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-26%20County%20Board%20fillable.pdf
+  field_map: null
+- id: il-petition-precinct-committeeperson
+  kind: petition
+  title: Petition for Nomination, Precinct Committeeperson (SBE Form P-27)
+  office_types: [party-precinct-committee]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.il.gov/agencyforms/Candidate%20fillable%20forms%20updated/P-27%20Prec%20Commperson%20fillable.pdf
+  field_map: null
+- id: il-petition-independent
+  kind: petition
+  title: Independent Candidate Petition (SBE Form P-3)
+  office_types: *partisan
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/Independent%20Candidate%20Petition%20P-3.pdf
+  field_map: null
+- id: il-petition-new-party
+  kind: petition
+  title: New Political Party Petition (SBE Form P-8)
+  office_types: *partisan
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/New%20Political%20Party%20Petition%20P-8.pdf
+  field_map: null
+- id: il-petition-new-party-municipal
+  kind: petition
+  title: New Political Party (City, Town or Village) Petition (SBE Form P-8A)
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/New%20Political%20Party%20(City,%20Town%20or%20Village)%20Petition%20P-8A.pdf
+  field_map: null
+- id: il-petition-new-party-county
+  kind: petition
+  title: New Political Party (County) Petition (SBE Form P-8B)
+  office_types: [county-commission]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/New%20Political%20Party%20(County)%20Petition%20P-8B.pdf
+  field_map: null
+- id: il-petition-nonpartisan
+  kind: petition
+  title: Nonpartisan Petition (Non-Municipal and Commission Form of Municipality) (SBE Form P-4)
+  office_types:
+    - mayor
+    - city-council
+    - water-district-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/Nonpartisan%20Petition%20(Non-Municipal%20and%20Commission%20Form%20of%20Municipality)%20P-4.pdf
+  field_map: null
+- id: il-petition-nonpartisan-municipal-primary
+  kind: petition
+  title: Primary Petition (Nonpartisan - Municipality other than Commission form) (SBE Form P-5)
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/Primary%20Petition%20(Nonpartisan%20-%20Municipality%20other%20than%20Commission%20form)%20P-5.pdf
+  field_map: null
+- id: il-petition-fire-protection-district
+  kind: petition
+  title: Fire Protection District Petition (SBE Form P-4-2)
+  office_types: [fire-district-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/Fire%20Protection%20District%20Petition%20P-4-2.pdf
+  field_map: null
+- id: il-petition-community-college-at-large
+  kind: petition
+  title: Community College Trustee (At Large) Petition (SBE Form P-6)
+  office_types: [community-college-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/Community%20College%20Trustee%20(At%20Large)%20Petition%20P-6.pdf
+  field_map: null
+- id: il-petition-community-college-district
+  kind: petition
+  title: Community College Trustee (District) Petition (SBE Form P-6A)
+  office_types: [community-college-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/Community%20College%20Trustee%20(District)%20Petition%20P-6A.pdf
+  field_map: null
+- id: il-petition-board-of-education-at-large
+  kind: petition
+  title: Board of Education or Board of Directors (At Large) Petition (SBE Form P-7)
+  office_types: [school-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/Board%20of%20Education%20or%20Board%20of%20Directors%20(At%20Large)%20Petition%20P-7.pdf
+  field_map: null
+- id: il-petition-board-of-education-district
+  kind: petition
+  title: Board of Education or Board of Directors (District) Petition (SBE Form P-7A)
+  office_types: [school-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/Board%20of%20Education%20or%20Board%20of%20Directors%20(District)%20Petition%20P-7A.pdf
+  field_map: null
+- id: il-petition-regional-school-trustee-single-county
+  kind: petition
+  title: Regional School Trustee (Single County) Petition (SBE Form P-21A)
+  office_types: [school-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/Regional%20School%20Trustee%20(Single%20County)%20Petition%20P-21A.pdf
+  field_map: null
+- id: il-petition-regional-school-trustee-multi-county
+  kind: petition
+  title: Regional School Trustee (Multi-County) Petition (SBE Form P-21)
+  office_types: [school-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.il.gov/agencyforms/3%20Petition%20Forms/Regional%20School%20Trustee%20(Multi-County)%20Petition%20P-21.pdf
+  field_map: null
