@@ -1,4 +1,4 @@
-import type { CandidacyView, OfficeDetail } from '@citizenrun/shared';
+import type { OfficeDetail } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -106,8 +106,10 @@ function requests(method: string, path: string) {
   return stub.requests.filter((request) => request.method === method && request.path === path);
 }
 
-function candidacies(count: number): CandidacyView[] {
-  const [first] = readyOf(officeCandidates).office.candidates as [CandidacyView];
+function candidacies(count: number): OfficeDetail['candidates'] {
+  const [first] = readyOf(officeCandidates).office.candidates as [
+    OfficeDetail['candidates'][number],
+  ];
   return Array.from({ length: count }, (_each, index) => ({
     ...first,
     id: `01890000-0000-7000-8000-${String(200 + index).padStart(12, '0')}`,

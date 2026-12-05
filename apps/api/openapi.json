@@ -407,7 +407,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CandidacyView"
+              "$ref": "#/components/schemas/OfficeCandidateView"
             }
           },
           "nextCursor": {
@@ -447,6 +447,417 @@
           "file",
           "line",
           "column"
+        ]
+      },
+      "CommitteeDetail": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "fecId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameAsFiled": {
+            "type": "string"
+          },
+          "fecKind": {
+            "type": "object",
+            "properties": {
+              "committeeType": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "designation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "organisationType": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "isLobbyistRegistrant": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "isMulticandidate": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "committeeType",
+              "designation",
+              "organisationType",
+              "isLobbyistRegistrant",
+              "isMulticandidate"
+            ]
+          },
+          "connectedOrganisation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "bulk_cm",
+                  "form1",
+                  "api"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "source"
+            ]
+          },
+          "reportTarget": {
+            "$ref": "#/components/schemas/ReportTarget"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issueId": {
+                  "type": "string"
+                },
+                "topicName": {
+                  "type": "string"
+                },
+                "basis": {
+                  "$ref": "#/components/schemas/TopicBasis"
+                },
+                "line": {
+                  "$ref": "#/components/schemas/RenderedLine"
+                },
+                "underReview": {
+                  "type": "boolean"
+                },
+                "itemUrl": {
+                  "type": "string"
+                },
+                "reportTarget": {
+                  "$ref": "#/components/schemas/ReportTarget"
+                }
+              },
+              "required": [
+                "issueId",
+                "topicName",
+                "basis",
+                "line",
+                "underReview",
+                "itemUrl",
+                "reportTarget"
+              ]
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "$ref": "#/components/schemas/RenderedLine"
+                },
+                "reportTarget": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ReportTarget"
+                    },
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  ]
+                },
+                "itemUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "line",
+                "reportTarget",
+                "itemUrl"
+              ]
+            }
+          },
+          "reported": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycle": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                },
+                "line23Cents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "line23Through": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "ieCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "ieThrough": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                }
+              },
+              "required": [
+                "cycle",
+                "line23Cents",
+                "line23Through",
+                "ieCents",
+                "ieThrough"
+              ]
+            }
+          },
+          "shownTotals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycle": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                },
+                "channel": {
+                  "$ref": "#/components/schemas/MoneyChannel"
+                },
+                "amountCents": {
+                  "type": "integer"
+                },
+                "rows": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "cycle",
+                "channel",
+                "amountCents",
+                "rows"
+              ]
+            }
+          },
+          "reach": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycle": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                },
+                "channel": {
+                  "$ref": "#/components/schemas/MoneyChannel"
+                },
+                "house": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "senate": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "cycle",
+                "channel",
+                "house",
+                "senate"
+              ]
+            }
+          },
+          "transfers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycle": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                },
+                "to": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "fecId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "hasPage": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "fecId",
+                    "name",
+                    "hasPage"
+                  ]
+                },
+                "amountCents": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "cycle",
+                "to",
+                "amountCents"
+              ]
+            }
+          },
+          "filers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycle": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                },
+                "line23Status": {
+                  "$ref": "#/components/schemas/FilerStatus"
+                },
+                "spendStatus": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/FilerStatus"
+                    },
+                    {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  ]
+                },
+                "filerAsOf": {
+                  "$ref": "#/components/schemas/RenderedLine"
+                },
+                "notShown": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "cycle",
+                "line23Status",
+                "spendStatus",
+                "filerAsOf",
+                "notShown"
+              ]
+            }
+          },
+          "registrant": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "issueCodes": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "issueCodes"
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLink"
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CorrectionItem"
+            }
+          },
+          "itemUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "fecId",
+          "name",
+          "nameAsFiled",
+          "fecKind",
+          "connectedOrganisation",
+          "reportTarget",
+          "topics",
+          "facts",
+          "reported",
+          "shownTotals",
+          "reach",
+          "transfers",
+          "filers",
+          "registrant",
+          "links",
+          "changes",
+          "itemUrl"
         ]
       },
       "Confidence": {
@@ -494,6 +905,100 @@
           "contentPolicy",
           "privacyPolicy",
           "needed"
+        ]
+      },
+      "CorrectionItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "label_change",
+              "correction"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "targetType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordTargetType"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "entity_display_name"
+                ]
+              }
+            ]
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "measure",
+                  "committee",
+                  "person"
+                ]
+              },
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "href": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "key",
+              "name",
+              "href"
+            ]
+          },
+          "line": {
+            "$ref": "#/components/schemas/RenderedLine"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "date",
+          "targetType",
+          "subject",
+          "line"
+        ]
+      },
+      "CorrectionsPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CorrectionItem"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "Coverage": {
@@ -920,6 +1425,21 @@
         "required": [
           "agreedVersion",
           "currentVersion"
+        ]
+      },
+      "ElectionCode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "primary",
+          "general",
+          "runoff",
+          "special",
+          "convention",
+          "other",
+          null
         ]
       },
       "ElectionKind": {
@@ -1456,7 +1976,8 @@
                   "public_limit",
                   "declaration_hidden",
                   "declaration_ended",
-                  "ballot_line_invalid"
+                  "ballot_line_invalid",
+                  "source_not_official"
                 ]
               },
               "message": {
@@ -1704,6 +2225,20 @@
             "maxLength": 2048
           }
         }
+      },
+      "FilerStatus": {
+        "type": "string",
+        "enum": [
+          "reconciled",
+          "complete",
+          "lagging",
+          "over_itemised",
+          "no_report",
+          "not_yet_due",
+          "unreconciled",
+          "held",
+          "partial"
+        ]
       },
       "FilingStatus": {
         "type": "string",
@@ -2985,6 +3520,713 @@
           "weekends"
         ]
       },
+      "MoneyChannel": {
+        "type": "string",
+        "enum": [
+          "direct",
+          "earmarked_through",
+          "ie_support",
+          "ie_oppose",
+          "comm_cost_support",
+          "comm_cost_oppose",
+          "ec",
+          "via_jfc",
+          "jfc_transfer",
+          "bundled_3l",
+          "state_direct",
+          "state_ie"
+        ]
+      },
+      "MoneyCoverage": {
+        "type": "string",
+        "enum": [
+          "covered",
+          "no_committee_link",
+          "no_registration",
+          "race_pending",
+          "window_gap",
+          "not_covered",
+          "no_data_source"
+        ]
+      },
+      "MoneyGroup": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/MoneyGroupName"
+          },
+          "heading": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyRow"
+            }
+          },
+          "rowCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "showAll": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MoneyChannel"
+                },
+                "minItems": 1
+              },
+              "recipientKind": {
+                "$ref": "#/components/schemas/RecipientKind"
+              }
+            },
+            "required": [
+              "channels",
+              "recipientKind"
+            ]
+          }
+        },
+        "required": [
+          "group",
+          "heading",
+          "rows",
+          "rowCount",
+          "showAll"
+        ]
+      },
+      "MoneyGroupName": {
+        "type": "string",
+        "enum": [
+          "campaign",
+          "earmarked",
+          "others",
+          "leadership",
+          "jfc",
+          "bundled",
+          "state"
+        ]
+      },
+      "MoneyMethod": {
+        "type": "object",
+        "properties": {
+          "ruleM": {
+            "type": "object",
+            "properties": {
+              "directCents": {
+                "type": "integer"
+              },
+              "independentCents": {
+                "type": "integer"
+              },
+              "earmarkedCents": {
+                "type": "integer"
+              },
+              "cycles": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                }
+              }
+            },
+            "required": [
+              "directCents",
+              "independentCents",
+              "earmarkedCents",
+              "cycles"
+            ]
+          },
+          "thresholds": {
+            "type": "object",
+            "properties": {
+              "rowFloorCents": {
+                "type": "integer"
+              },
+              "smallGroup": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "medianMinCampaigns": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "shortListDirectMinCents": {
+                "type": "integer"
+              },
+              "shortListDirectMax": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "shortListSpendingMinCents": {
+                "type": "integer"
+              },
+              "typeBreakdownMinBp": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "rowFloorCents",
+              "smallGroup",
+              "medianMinCampaigns",
+              "shortListDirectMinCents",
+              "shortListDirectMax",
+              "shortListSpendingMinCents",
+              "typeBreakdownMinBp"
+            ]
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "basis": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "basis"
+              ]
+            }
+          },
+          "filersByStatus": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycle": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                },
+                "line": {
+                  "type": "string",
+                  "enum": [
+                    "line23",
+                    "spending"
+                  ]
+                },
+                "status": {
+                  "$ref": "#/components/schemas/FilerStatus"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "cycle",
+                "line",
+                "status",
+                "count"
+              ]
+            }
+          },
+          "notShown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycle": {
+                  "type": "integer",
+                  "minimum": 1976,
+                  "maximum": 2100
+                },
+                "committee": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "name"
+                  ]
+                },
+                "differenceBp": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "line": {
+                  "$ref": "#/components/schemas/RenderedLine"
+                }
+              },
+              "required": [
+                "cycle",
+                "committee",
+                "differenceBp",
+                "line"
+              ]
+            }
+          },
+          "topics": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "issueId": {
+                  "type": "string"
+                },
+                "topicName": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "scanTerms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "exclusions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "queued": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "listed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rejected": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "equalTreatment": {
+                  "type": "object",
+                  "properties": {
+                    "committeesListed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "peopleNamedByParty": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "party": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "party",
+                          "count"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "committeesListed",
+                    "peopleNamedByParty"
+                  ]
+                }
+              },
+              "required": [
+                "issueId",
+                "topicName",
+                "subject",
+                "scanTerms",
+                "exclusions",
+                "queued",
+                "listed",
+                "rejected",
+                "equalTreatment"
+              ]
+            }
+          },
+          "loaded": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "loadedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "version",
+              "loadedAt"
+            ]
+          }
+        },
+        "required": [
+          "ruleM",
+          "thresholds",
+          "platforms",
+          "filersByStatus",
+          "notShown",
+          "topics",
+          "loaded"
+        ]
+      },
+      "MoneyPeriod": {
+        "type": "object",
+        "properties": {
+          "cycle": {
+            "type": "integer",
+            "minimum": 1976,
+            "maximum": 2100
+          },
+          "soFar": {
+            "type": "boolean"
+          },
+          "heading": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/MoneyCoverage"
+          },
+          "coverageLine": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "officeholder",
+              "candidate",
+              "both"
+            ]
+          },
+          "through": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "raised": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "noCommitteeMoney": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "typeBreakdown": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "typeBreakdownRows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderedLine"
+            }
+          },
+          "registrantTotal": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "individualsTotal": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyGroup"
+            }
+          },
+          "ieNone": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "noneItemUrls": {
+            "type": "object",
+            "properties": {
+              "ie": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "committeeMoney": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ie",
+              "committeeMoney"
+            ]
+          },
+          "noneReportTargets": {
+            "type": "object",
+            "properties": {
+              "ie": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ReportTarget"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              },
+              "committeeMoney": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ReportTarget"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "ie",
+              "committeeMoney"
+            ]
+          }
+        },
+        "required": [
+          "cycle",
+          "soFar",
+          "heading",
+          "coverage",
+          "coverageLine",
+          "role",
+          "through",
+          "raised",
+          "noCommitteeMoney",
+          "typeBreakdown",
+          "typeBreakdownRows",
+          "registrantTotal",
+          "individualsTotal",
+          "groups",
+          "ieNone",
+          "noneItemUrls",
+          "noneReportTargets"
+        ]
+      },
+      "MoneyRow": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "reportTarget": {
+            "$ref": "#/components/schemas/ReportTarget"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MoneyChannel"
+          },
+          "recipientKind": {
+            "$ref": "#/components/schemas/RecipientKind"
+          },
+          "recipientCommittee": {
+            "type": "object",
+            "properties": {
+              "fecId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fecId",
+              "name"
+            ]
+          },
+          "committee": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "fecId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "nameAsFiled": {
+                "type": "string"
+              },
+              "fecKind": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "designation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hasPage": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "key",
+              "fecId",
+              "name",
+              "nameAsFiled",
+              "fecKind",
+              "designation",
+              "hasPage"
+            ]
+          },
+          "cycle": {
+            "type": "integer",
+            "minimum": 1976,
+            "maximum": 2100
+          },
+          "election": {
+            "$ref": "#/components/schemas/ElectionCode"
+          },
+          "amountCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "smallGroup": {
+            "type": "boolean"
+          },
+          "underFloor": {
+            "type": "boolean"
+          },
+          "line": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "sideLine": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderedLine"
+            }
+          },
+          "filerStatus": {
+            "$ref": "#/components/schemas/FilerStatus"
+          },
+          "filerAsOf": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "through": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLink"
+            }
+          },
+          "underReview": {
+            "type": "boolean"
+          },
+          "matchedByName": {
+            "type": "boolean"
+          },
+          "itemUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "reportTarget",
+          "channel",
+          "recipientKind",
+          "recipientCommittee",
+          "committee",
+          "cycle",
+          "election",
+          "amountCents",
+          "count",
+          "smallGroup",
+          "underFloor",
+          "line",
+          "sideLine",
+          "notes",
+          "filerStatus",
+          "filerAsOf",
+          "through",
+          "links",
+          "underReview",
+          "matchedByName",
+          "itemUrl"
+        ]
+      },
+      "MoneyRowPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyRow"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "NearFilter": {
         "type": "object",
         "properties": {
@@ -4078,6 +5320,122 @@
           "bookmarked"
         ]
       },
+      "OfficeCandidateView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "office": {
+            "$ref": "#/components/schemas/OfficeRef"
+          },
+          "electionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "electionDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "electionKind": {
+            "$ref": "#/components/schemas/ElectionKind"
+          },
+          "electionParty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partyLabel": {
+            "$ref": "#/components/schemas/PartyLabel"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CandidacyStatus"
+          },
+          "statusHistory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/components/schemas/CandidacyStatus"
+                },
+                "on": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "sourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "on",
+                "sourceUrl"
+              ]
+            }
+          },
+          "filedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fundingPointer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "cycle": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "cycle"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "office",
+          "electionId",
+          "electionDate",
+          "electionKind",
+          "electionParty",
+          "party",
+          "partyLabel",
+          "status",
+          "statusHistory",
+          "filedOn",
+          "sourceUrl",
+          "fundingPointer"
+        ]
+      },
       "OfficeDetail": {
         "type": "object",
         "properties": {
@@ -5132,6 +6490,23 @@
                     "string",
                     "null"
                   ]
+                },
+                "fundingPointer": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "cycle": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "cycle"
+                  ]
                 }
               },
               "required": [
@@ -5146,7 +6521,8 @@
                 "notRunning",
                 "cashOnHandCents",
                 "cashAsOf",
-                "cashSourceUrl"
+                "cashSourceUrl",
+                "fundingPointer"
               ]
             }
           },
@@ -5214,7 +6590,7 @@
           "candidates": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CandidacyView"
+              "$ref": "#/components/schemas/OfficeCandidateView"
             }
           },
           "candidatesCount": {
@@ -6443,6 +7819,23 @@
               "$ref": "#/components/schemas/CandidacyView"
             }
           },
+          "funding": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "cycle": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "cycle"
+            ]
+          },
           "claimedBy": {
             "type": "null"
           },
@@ -6511,10 +7904,137 @@
           "fieldMeta",
           "seats",
           "candidacies",
+          "funding",
           "claimedBy",
           "followerCount",
           "tools",
           "help"
+        ]
+      },
+      "PersonMoney": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(federal|[A-Z]{2})$"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(federal|[A-Z]{2})$"
+            }
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/MoneyCoverage"
+          },
+          "coverageLine": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "seat": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "senateClass": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "enum": [
+                      1
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      2
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      3
+                    ]
+                  }
+                ]
+              },
+              "upInCycle": {
+                "type": "boolean"
+              },
+              "nextElectionYear": {
+                "type": "integer"
+              },
+              "line": {
+                "$ref": "#/components/schemas/RenderedLine"
+              }
+            },
+            "required": [
+              "senateClass",
+              "upInCycle",
+              "nextElectionYear",
+              "line"
+            ]
+          },
+          "defaultCycle": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1976,
+            "maximum": 2100
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyPeriod"
+            }
+          },
+          "notShown": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "stateSummary": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "asFiled": {
+            "type": "boolean"
+          },
+          "stateSiteUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "footer": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "itemUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "personId",
+          "name",
+          "scope",
+          "scopes",
+          "coverage",
+          "coverageLine",
+          "seat",
+          "defaultCycle",
+          "periods",
+          "notShown",
+          "stateSummary",
+          "asFiled",
+          "stateSiteUrl",
+          "footer",
+          "itemUrl"
         ]
       },
       "PersonSummary": {
@@ -6783,6 +8303,25 @@
           "worker"
         ]
       },
+      "ReceiptLink": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "url": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url",
+          "host"
+        ]
+      },
       "ReceiveAppleNotificationResponse": {
         "type": "object",
         "properties": {}
@@ -6818,6 +8357,14 @@
       "ReceiveResendWebhookResponse": {
         "type": "object",
         "properties": {}
+      },
+      "RecipientKind": {
+        "type": "string",
+        "enum": [
+          "campaign",
+          "leadership_pac",
+          "jfc"
+        ]
       },
       "RecordAgeSignalBody": {
         "type": "object",
@@ -6864,6 +8411,74 @@
           "granted"
         ]
       },
+      "RecordReportCreated": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "held": {
+            "type": "boolean"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "held",
+          "dueAt"
+        ]
+      },
+      "RecordReportInput": {
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "$ref": "#/components/schemas/RecordTargetType"
+          },
+          "targetKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "sourceUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "reason": {
+            "$ref": "#/components/schemas/RecordReportReason"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "targetType",
+          "targetKey",
+          "sourceUrl",
+          "reason"
+        ]
+      },
+      "RecordReportReason": {
+        "type": "string",
+        "enum": [
+          "wrong_value",
+          "wrong_person",
+          "wrong_placement",
+          "not_netted",
+          "not_theirs",
+          "newer_statement",
+          "missing"
+        ]
+      },
       "RecordSearchClickBody": {
         "type": "object",
         "properties": {
@@ -6874,6 +8489,22 @@
         },
         "required": [
           "officeId"
+        ]
+      },
+      "RecordTargetType": {
+        "type": "string",
+        "enum": [
+          "member_vote",
+          "measure_label",
+          "claim",
+          "person_quote",
+          "money_row",
+          "topic_line",
+          "funding_none",
+          "entity_topic_link",
+          "entity_link",
+          "entity_platform",
+          "finance_link"
         ]
       },
       "RegisterPushTokenBody": {
@@ -6892,6 +8523,146 @@
         "required": [
           "token",
           "timezone"
+        ]
+      },
+      "RenderedLine": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "template": {
+            "type": "string",
+            "enum": [
+              "money.raised",
+              "money.raised_campaigns",
+              "money.direct",
+              "money.limit_multicandidate",
+              "money.limit_other",
+              "money.earmarked",
+              "money.earmarked_no_count",
+              "money.earmarked_small",
+              "money.earmark_median_house",
+              "money.earmark_median_senate_year",
+              "money.earmark_median_senate_later",
+              "money.others_heading",
+              "money.ie_support",
+              "money.ie_oppose",
+              "money.ie_partial",
+              "money.ie_context",
+              "money.ie_context_partial",
+              "money.comm_cost_support",
+              "money.comm_cost_oppose",
+              "money.ec",
+              "money.via_jfc",
+              "money.jfc_heading",
+              "money.jfc_transfer",
+              "money.jfc_line",
+              "money.leadership_heading",
+              "money.leadership",
+              "money.under_direct",
+              "money.under_earmarked",
+              "money.refunded_by_recipient",
+              "money.refunded_by_giver",
+              "money.voided",
+              "money.filer_asof_complete",
+              "money.filer_asof_lagging",
+              "money.filer_asof_over_itemised",
+              "money.funded",
+              "money.receipts_mix",
+              "money.receipts_mix_small",
+              "money.affiliated",
+              "money.own_words",
+              "money.not_shown",
+              "money.not_shown_item",
+              "money.no_link",
+              "money.race_pending",
+              "money.window_gap",
+              "money.not_covered",
+              "money.limits",
+              "money.no_committee_money",
+              "money.ie_none",
+              "money.ie_unchecked",
+              "money.so_far",
+              "money.no_registration",
+              "money.office_pointer",
+              "money.office_pointer_no_period",
+              "money.under_review",
+              "money.type_breakdown",
+              "money.type_breakdown_row",
+              "money.registrant_total",
+              "money.individuals_total",
+              "money.seat_window",
+              "money.link_report",
+              "money.link_report_receipts",
+              "money.link_disbursements",
+              "money.link_spending",
+              "money.link_form7",
+              "money.link_form9",
+              "money.link_committee",
+              "record.direction_line",
+              "record.all_for",
+              "record.all_against",
+              "record.fast_track_note",
+              "record.body_line",
+              "record.side_line",
+              "record.side_rule",
+              "record.category_for",
+              "record.category_against",
+              "record.too_few",
+              "record.one_or_two",
+              "record.listed_only",
+              "record.absences",
+              "record.composition",
+              "record.composition_procedural",
+              "record.yes_stopped_measure",
+              "record.procedural_vote",
+              "record.effect",
+              "record.sponsored",
+              "record.label_changed",
+              "record.correction_in_force"
+            ]
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "template",
+          "values"
+        ]
+      },
+      "ReportTarget": {
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "$ref": "#/components/schemas/RecordTargetType"
+          },
+          "targetKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "targetType",
+          "targetKey"
         ]
       },
       "RequestExportBody": {
@@ -8241,6 +10012,14 @@
           "under_18",
           "legal",
           "other"
+        ]
+      },
+      "TopicBasis": {
+        "type": "string",
+        "enum": [
+          "name",
+          "own_statement",
+          "connected_org_statement"
         ]
       },
       "TrackKind": {
@@ -9767,6 +11546,220 @@
           },
           "413": {
             "description": "The body is over 4,096 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/committees/{fecId}": {
+      "get": {
+        "operationId": "getCommittee",
+        "tags": [
+          "funding"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "funding.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^C\\d{8}$"
+            },
+            "required": true,
+            "name": "fecId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Facts about the committee; never a list of recipients.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitteeDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Funding is off, there is no such committee, or the committee has no page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/corrections": {
+      "get": {
+        "operationId": "listCorrections",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RecordTargetType"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "entity_display_name"
+                  ]
+                }
+              ]
+            },
+            "required": false,
+            "name": "targetType",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the change log, by date then id, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Funding is off.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12667,6 +14660,76 @@
         }
       }
     },
+    "/v1/money/method": {
+      "get": {
+        "operationId": "getMoneyMethod",
+        "tags": [
+          "funding"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "funding.read",
+          "public": true
+        },
+        "x-errors": [
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "Rule M, the thresholds, the platforms and the committees by status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoneyMethod"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Funding is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/notifications": {
       "get": {
         "operationId": "listNotifications",
@@ -14478,6 +16541,390 @@
           },
           "429": {
             "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/money": {
+      "get": {
+        "operationId": "getPersonMoney",
+        "tags": [
+          "funding"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "funding.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 2100
+            },
+            "required": false,
+            "name": "cycle",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(federal|[A-Z]{2})$"
+            },
+            "required": false,
+            "name": "scope",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's Funding: every period of the window, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonMoney"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, Funding is off, the scope is not loaded, or the period is not in the window.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/money/rows": {
+      "get": {
+        "operationId": "listPersonMoneyRows",
+        "tags": [
+          "funding"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "funding.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 2100
+            },
+            "required": true,
+            "name": "cycle",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(direct|earmarked_through|ie_support|ie_oppose|comm_cost_support|comm_cost_oppose|ec|via_jfc|jfc_transfer|bundled_3l|state_direct|state_ie)(,(direct|earmarked_through|ie_support|ie_oppose|comm_cost_support|comm_cost_oppose|ec|via_jfc|jfc_transfer|bundled_3l|state_direct|state_ie)){0,11}$"
+            },
+            "required": true,
+            "name": "channel",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/RecipientKind"
+            },
+            "required": true,
+            "name": "recipientKind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^fec:C\\d{8}(,fec:C\\d{8}){0,19}$"
+            },
+            "required": false,
+            "name": "committee",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(federal|[A-Z]{2})$"
+            },
+            "required": false,
+            "name": "scope",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of rows in the published order, rows under the floor included.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoneyRowPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, Funding is off, the scope is not loaded, or the period is not one of the person’s.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/record-reports": {
+      "post": {
+        "operationId": "createRecordReport",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "record.report"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "account_too_new",
+          "link_invalid",
+          "source_not_official",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordReportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The report is stored, with its hold when the source places one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordReportCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the target does not take the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The target does not resolve, does not show, or Funding is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The account is under a day old, the link is not a safe https link, or its host is not an official source for the target.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily report limit is reached, or too many requests.",
             "content": {
               "application/json": {
                 "schema": {

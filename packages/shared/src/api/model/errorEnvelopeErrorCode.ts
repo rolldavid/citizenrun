@@ -69,4 +69,5 @@ export const ErrorEnvelopeErrorCode = {
   declaration_hidden: 'declaration_hidden',
   declaration_ended: 'declaration_ended',
   ballot_line_invalid: 'ballot_line_invalid',
+  source_not_official: 'source_not_official',
 } as const;
