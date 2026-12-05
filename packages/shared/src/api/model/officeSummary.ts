@@ -12,6 +12,7 @@ import type { LocalDeadline } from './localDeadline.ts';
 import type { OfficeLastResult } from './officeLastResult.ts';
 import type { OfficeSummaryCompleteness } from './officeSummaryCompleteness.ts';
 import type { OfficeSummaryEaseConfidence } from './officeSummaryEaseConfidence.ts';
+import type { OfficeSummaryFeaturedHolderParty } from './officeSummaryFeaturedHolderParty.ts';
 import type { OfficeSummaryFieldMeta } from './officeSummaryFieldMeta.ts';
 import type { OfficeSummaryImpactMode } from './officeSummaryImpactMode.ts';
 import type { OfficeSummaryIssuesItem } from './officeSummaryIssuesItem.ts';
@@ -99,6 +100,7 @@ export interface OfficeSummary {
    * @pattern ^\d{4}-\d{2}-\d{2}$
    */
   featuredHolderTermEnd: string | null;
+  featuredHolderParty: OfficeSummaryFeaturedHolderParty;
   /** @nullable */
   openSeat: OfficeSummaryOpenSeat;
   lastResult: OfficeLastResult | null;

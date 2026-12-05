@@ -7,6 +7,16 @@ import {
 } from '@citizenrun/shared';
 import type { BResult, FreshnessFamily } from '@citizenrun/shared';
 import { z } from 'zod';
+import type { CrawlPage } from '../crawl/change.ts';
+import { CRAWL_CATEGORIES, changeEventKeys, readChangeEvents } from '../crawl/change-events.ts';
+import { readAllIndexRows } from '../crawl/daily.ts';
+import { readInventory } from '../crawl/inventory.ts';
+import {
+  SITE_REFUSALS,
+  latestReportDay,
+  readCrawlReports,
+  siteUnreachable,
+} from '../crawl/report.ts';
 import { FILINGS_STAGE, SourceFailureSchema } from '../filings/state-files.ts';
 import type { SourceFailure } from '../filings/state-files.ts';
 import { readConflicts } from '../lib/conflicts.ts';
@@ -29,6 +39,30 @@ const FreshnessCountsSchema = z.record(
   z.enum(FRESHNESS_FAMILIES),
   z.strictObject({ fields: n, past_target: n }),
 );
+
+/**
+ * The daily crawl's counts of a state (D-945, PIPE-coverage-stats): sites in its inventory by
+ * category, sites checked on the bundle's day, sites refused by reason on the latest crawl day,
+ * sites unreachable for seven days or more and pages changed in the last seven days. A count the
+ * home cannot give is null, which the report reads as "not known yet".
+ */
+export const CrawlCoverageSchema = z.strictObject({
+  sites: z.record(z.enum(CRAWL_CATEGORIES), n).nullable(),
+  sites_checked_on_day: n.nullable(),
+  sites_refused: z.record(z.enum(SITE_REFUSALS), n).nullable(),
+  sites_unreachable_7_days: n.nullable(),
+  changed_pages_7_days: n.nullable(),
+});
+export type CrawlCoverage = z.infer<typeof CrawlCoverageSchema>;
+
+/** Every daily crawl count not known yet. */
+export const CRAWL_NOT_KNOWN: CrawlCoverage = Object.freeze({
+  sites: null,
+  sites_checked_on_day: null,
+  sites_refused: null,
+  sites_unreachable_7_days: null,
+  changed_pages_7_days: null,
+});
 
 const ByOfficeTypeSchema = z.strictObject({
   offices: n,
@@ -92,6 +126,8 @@ const StateStatsSchema = z.strictObject({
   freshness: FreshnessCountsSchema,
   /** The rows of the state's reports/conflicts/<stage>/<ST>.ndjson.gz files. */
   conflicts: n,
+  /** The daily crawl's counts, present when the writer read them (`crawlCoverage`). */
+  crawl: CrawlCoverageSchema.optional(),
 });
 
 /** PIPE-coverage-stats, with each state's `filing_adapters` and `results_export`. */
@@ -155,6 +191,8 @@ export type CoverageInput = {
   readonly filingCoverage?: FilingCoverageInputs;
   /** Each state's conflict rows (`conflictCounts`); a state not in the map has none. */
   readonly conflicts?: ReadonlyMap<string, number>;
+  /** Each state's daily crawl counts (`crawlCoverage`); a state not in the map has none known. */
+  readonly crawl?: ReadonlyMap<string, CrawlCoverage>;
 };
 
 /** The number of conflict rows of each state, read from reports/conflicts/ (PIPE-coverage-stats). */
@@ -165,6 +203,100 @@ export async function conflictCounts(
   const out = new Map<string, number>();
   for (const state of states) {
     out.set(state, (await readConflicts(ctx, state)).length);
+  }
+  return out;
+}
+
+const DAY_MS = 86_400_000;
+const CRAWL_WINDOW_DAYS = 7;
+
+function dayBefore(today: string, days: number): string {
+  return new Date(Date.parse(`${today}T00:00:00.000Z`) - days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** True when the state has a change file of a day from `since` on. */
+async function hasChangeFiles(
+  ctx: Pick<RunContext, 'bucket'>,
+  state: string,
+  since: string,
+): Promise<boolean> {
+  const prefix = changeEventKeys.statePrefix(state);
+  for await (const info of ctx.bucket.list(prefix)) {
+    const day = info.key.slice(prefix.length, prefix.length + 10);
+    if (day >= since && info.key.endsWith('.ndjson.gz')) return true;
+  }
+  return false;
+}
+
+/**
+ * The daily crawl's counts per state (D-945, PIPE-coverage-stats): from each state's
+ * inventory, every crawl index file, the latest day's run reports and the last seven days of
+ * change events. A count with nothing to read stays null ("not known yet").
+ */
+export async function crawlCoverage(
+  ctx: RunContext,
+  states: readonly string[],
+): Promise<ReadonlyMap<string, CrawlCoverage>> {
+  const rowsByState = new Map<string, Map<string, CrawlPage[]>>();
+  for (const row of await readAllIndexRows(ctx.bucket)) {
+    const bySite = rowsByState.get(row.state) ?? new Map<string, CrawlPage[]>();
+    bySite.set(row.site_key, [...(bySite.get(row.site_key) ?? []), row]);
+    rowsByState.set(row.state, bySite);
+  }
+  const reportDay = await latestReportDay(ctx.bucket, ctx.today);
+  const reports = reportDay === null ? [] : await readCrawlReports(ctx.bucket, reportDay);
+  const since = dayBefore(ctx.today, CRAWL_WINDOW_DAYS - 1);
+  const out = new Map<string, CrawlCoverage>();
+  for (const state of states) {
+    const inventory = await readInventory(ctx.bucket, state);
+    let sites: CrawlCoverage['sites'] = null;
+    if (inventory !== null) {
+      const counts = Object.fromEntries(
+        CRAWL_CATEGORIES.map((category) => [category, 0]),
+      ) as Record<(typeof CRAWL_CATEGORIES)[number], number>;
+      for (const site of inventory) counts[site.category] += 1;
+      sites = counts;
+    }
+    const bySite = rowsByState.get(state);
+    const siteRows = bySite === undefined ? null : [...bySite.values()];
+    let refused: CrawlCoverage['sites_refused'] = null;
+    for (const report of reports) {
+      const entry = report.states[state];
+      if (entry === undefined) continue;
+      const sum: Record<(typeof SITE_REFUSALS)[number], number> = {
+        robots: 0,
+        terms: 0,
+        blocked: 0,
+        robots_unavailable: 0,
+        ...refused,
+      };
+      for (const reason of SITE_REFUSALS) {
+        sum[reason] += entry.refused_sites[reason];
+      }
+      refused = sum;
+    }
+    let changed: number | null = null;
+    if (await hasChangeFiles(ctx, state, since)) {
+      changed = 0;
+      for await (const event of readChangeEvents(ctx, state, since)) {
+        if (event.kind === 'changed') changed += 1;
+      }
+    }
+    out.set(state, {
+      sites,
+      sites_checked_on_day:
+        siteRows === null
+          ? null
+          : siteRows.filter((rows) =>
+              rows.some((row) => row.checked_at?.slice(0, 10) === ctx.today),
+            ).length,
+      sites_refused: refused,
+      sites_unreachable_7_days:
+        siteRows === null
+          ? null
+          : siteRows.filter((rows) => siteUnreachable(rows, ctx.today)).length,
+      changed_pages_7_days: changed,
+    });
   }
   return out;
 }
@@ -454,6 +586,46 @@ function reportChecks(
   }
 }
 
+/** The party counters of PIPE-coverage-stats (D-944), each written to `reported` under its own name. */
+export const PARTY_COUNTERS = [
+  'party_known',
+  'party_nonpartisan_office',
+  'party_two_sources',
+  'party_conflict',
+  'party_unknown',
+] as const;
+type PartyCounter = (typeof PARTY_COUNTERS)[number];
+
+/**
+ * The party counters over a state's current holders (`until` null), one count per holder row: a
+ * holder of an office whose `partisan` is false counts `party_nonpartisan_office`; any other holder
+ * counts `party_known` when the person's party is set and `party_unknown` otherwise. Every holder
+ * whose person's party proof names a second source counts `party_two_sources`, and one whose proof
+ * keeps another source's value counts `party_conflict`.
+ */
+export function partyCounts(
+  rows: Pick<AssembledRows, 'offices' | 'people' | 'officeholders'>,
+): Record<PartyCounter, number> {
+  const counts = Object.fromEntries(PARTY_COUNTERS.map((name) => [name, 0])) as Record<
+    PartyCounter,
+    number
+  >;
+  const offices = new Map(rows.offices.map((office) => [office.source_key, office]));
+  const people = new Map(rows.people.map((person) => [person.source_key, person]));
+  for (const holder of rows.officeholders) {
+    if (holder.until !== null) continue;
+    const person = people.get(holder.person_key);
+    const party = person?.party ?? null;
+    if (offices.get(holder.office_key)?.partisan === false) counts.party_nonpartisan_office += 1;
+    else if (party !== null) counts.party_known += 1;
+    else counts.party_unknown += 1;
+    const proof = party === null ? undefined : person?.field_meta?.party;
+    if (proof?.second_source_url !== undefined) counts.party_two_sources += 1;
+    if ((proof?.conflict?.length ?? 0) > 0) counts.party_conflict += 1;
+  }
+  return counts;
+}
+
 function templateStatus(input: StateInputs, hasFile: boolean): StateStats['template'] {
   if (!hasFile) return 'none';
   const { meta, failure, output } = input.templates;
@@ -555,6 +727,8 @@ function stateStats(
     if (!STAGE1_FIELDS.test(row.name)) keep(reported, row.name, row.value);
   }
   for (const [name, value] of Object.entries(counts)) keep(reported, name, value);
+  // The bundle's own party counters replace any stage count of the same name.
+  Object.assign(reported, partyCounts(rows));
 
   return {
     units,
@@ -588,6 +762,7 @@ function stateStats(
     reported,
     freshness: freshnessCounts(input.state, rows, ctx),
     conflicts: ctx.conflicts?.get(input.state) ?? 0,
+    ...(ctx.crawl === undefined ? {} : { crawl: ctx.crawl.get(input.state) ?? CRAWL_NOT_KNOWN }),
   };
 }
 

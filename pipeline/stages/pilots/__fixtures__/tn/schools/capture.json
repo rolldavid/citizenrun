@@ -1,0 +1,24 @@
+{
+  "state": "TN",
+  "counties": [
+    "47017",
+    "47157"
+  ],
+  "captured_at": "2026-12-04T18:13:00.164Z",
+  "stage1_finished_at": "2026-11-27T17:49:27.102Z",
+  "stage2_finished_at": "2026-12-04T11:39:15.975Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 7,
+    "district_fallbacks": 1,
+    "geometry": 7,
+    "listing": 5,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 5 units chosen by PID6 in the counties 47017, 47157.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the school board offices read none."
+  ]
+}

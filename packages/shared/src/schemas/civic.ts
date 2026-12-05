@@ -8,6 +8,7 @@ import {
   TurnoutClassSchema,
 } from '../bundle/common.ts';
 import type { MeetingTime } from '../bundle/fits-day-job.ts';
+import { PartyLabelSchema } from '../party/label.ts';
 import { LIMITS } from '../policy/limits.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
 import {
@@ -247,6 +248,8 @@ export const PersonSummarySchema = z
     slug: z.string(),
     name: z.string(),
     party: nullableText,
+    /** The person's own party, never `nonpartisan` (L-party-label without an office, D-944). */
+    partyLabel: PartyLabelSchema,
     photo: MediaSchema.nullable(),
     photoCredit: nullableText,
     claimed: z.boolean(),
@@ -269,6 +272,8 @@ export const CandidacyViewSchema = z
     electionKind: ElectionKindComponent,
     electionParty: nullableText,
     party: nullableText,
+    /** `candidacies.party` in the office's context, with the fusion lines of the same person and election (D-944). */
+    partyLabel: PartyLabelSchema,
     status: CandidacyStatusSchema,
     statusHistory: z.array(
       z.object({ status: CandidacyStatusSchema, on: IsoDateSchema, sourceUrl: nullableText }),
@@ -406,6 +411,8 @@ export const OfficeSummarySchema = z
     featuredHolderSince: nullableDate,
     /** officeholders.term_end of the featured officeholder; null when there is none or it is not known. */
     featuredHolderTermEnd: nullableDate,
+    /** The featured officeholder's party in this office's context; null with featuredOfficeholder (D-944). */
+    featuredHolderParty: PartyLabelSchema.nullable(),
     openSeat: z.enum(['vacant', 'term_limited', 'not_running']).nullable(),
     lastResult: OfficeLastResultSchema.nullable(),
     /** Non-null only for us-president and us-vice-president. */
@@ -711,6 +718,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   officeholders: z.array(
     z.object({
       person: PersonSummarySchema,
+      /** The holder's party in this office's context (D-944). */
+      partyLabel: PartyLabelSchema,
       seatLabel: nullableText,
       since: nullableDate,
       termEnd: nullableDate,
@@ -1030,6 +1039,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
       requestedAt: InstantSchema,
     })
     .nullable(),
+  /** The proof of `party` (`people.field_meta.party`), with a second source or a conflict (D-944). */
+  fieldMeta: z.object({ party: FieldMetaSchema.optional() }),
   seats: z.array(
     z.object({
       office: OfficeRefSchema,
@@ -1038,6 +1049,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
       until: nullableDate,
       termEnd: nullableDate,
       current: z.boolean(),
+      /** The person's party in that seat's office's context (D-944). */
+      partyLabel: PartyLabelSchema,
     }),
   ),
   candidacies: z.array(CandidacyViewSchema),

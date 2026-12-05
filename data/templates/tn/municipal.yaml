@@ -1,0 +1,726 @@
+schema_version: 1
+state: TN
+calendar_pages:
+  - url: https://www.electionsshelbytn.gov/upcoming-elections/
+    scope: city
+    notes: The Shelby County Election Commission's page of upcoming elections, which lists the municipal elections it conducts and their key dates.
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.capitol.tn.gov/Bills/113/Amend/SA0906.pdf
+      quote: "Candidates in municipal elections held in conjunction with the regular August election shall file their nominating petitions no later than twelve o'clock (12:00) noon, prevailing time, on the second Tuesday in March."
+      citation: 'Tenn. Code Ann. 2-5-101(a)(4)'
+    offices:
+      - key: bartlett-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Bartlett city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://electionsshelbytn.gov/wp-content/uploads/2026/03/Nov-3-2026-Key-Dates-3.3.26.pdf
+            quote: 'City of Bartlett Mayor'
+            citation: 'Shelby County Election Commission, offices to be elected, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://electionsshelbytn.gov/wp-content/uploads/2026/03/Nov-3-2026-Key-Dates-3.3.26.pdf
+          quote: 'City of Bartlett Mayor'
+          citation: 'Shelby County Election Commission, offices to be elected, November 3, 2026'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2022
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_november
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: bartlett-aldermen
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Bartlett city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+            quote: 'Bartlett Alderman, Position 4 Bartlett Alderman, Position 5 Bartlett Alderman, Position 6'
+            citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+          quote: 'Bartlett Alderman, Position 4 Bartlett Alderman, Position 5 Bartlett Alderman, Position 6'
+          citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2022
+          - group: B
+            seats: 3
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_november
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: collierville-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Collierville town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+            quote: 'Town of Collierville Mayor'
+            citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+          quote: 'Town of Collierville Mayor'
+          citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_november
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: collierville-aldermen
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Collierville town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+            quote: 'Collierville Alderman, Position 3 Collierville Alderman, Position 5'
+            citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+          quote: 'Collierville Alderman, Position 3 Collierville Alderman, Position 5'
+          citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2022
+          - group: B
+            seats: 2
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_november
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: germantown-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Germantown city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://electionsshelbytn.gov/wp-content/uploads/2026/03/Nov-3-2026-Key-Dates-3.3.26.pdf
+            quote: 'City of Germantown Mayor'
+            citation: 'Shelby County Election Commission, offices to be elected, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://electionsshelbytn.gov/wp-content/uploads/2026/03/Nov-3-2026-Key-Dates-3.3.26.pdf
+          quote: 'City of Germantown Mayor'
+          citation: 'Shelby County Election Commission, offices to be elected, November 3, 2026'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2022
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_november
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: germantown-aldermen
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Germantown city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+            quote: 'Germantown Alderman, Position 3 Germantown Alderman, Position 4 Germantown Alderman, Position 5'
+            citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+          quote: 'Germantown Alderman, Position 3 Germantown Alderman, Position 4 Germantown Alderman, Position 5'
+          citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2022
+          - group: B
+            seats: 3
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_november
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lakeland-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Lakeland city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://electionsshelbytn.gov/wp-content/uploads/2026/03/Nov-3-2026-Key-Dates-3.3.26.pdf
+            quote: 'City of Lakeland Mayor'
+            citation: 'Shelby County Election Commission, offices to be elected, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://electionsshelbytn.gov/wp-content/uploads/2026/03/Nov-3-2026-Key-Dates-3.3.26.pdf
+          quote: 'City of Lakeland Mayor'
+          citation: 'Shelby County Election Commission, offices to be elected, November 3, 2026'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2022
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_november
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: millington-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Millington city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+            quote: 'City of Millington Mayor'
+            citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+          quote: 'City of Millington Mayor'
+          citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_november
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: millington-aldermen
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Millington city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+            quote: 'Millington Alderman, Position 5 Millington Alderman, Position 6 Millington Alderman, Position 7'
+            citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Nov-2024-Key-Dates-Logo-letterhead-rev-4.1.24.pdf
+          quote: 'Millington Alderman, Position 5 Millington Alderman, Position 6 Millington Alderman, Position 7'
+          citation: 'Shelby County Election Commission, offices to be elected, November 5, 2024'
+        stagger:
+          - group: A
+            seats: 4
+            every: 4
+            first: 2022
+          - group: B
+            seats: 3
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_november
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: arlington-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Arlington town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-Aug-1-2024-w-logo-rev-02.02.24.pdf
+            quote: 'Town of Arlington – Mayor, Board of Aldermen Positions 1, 2, 3'
+            citation: 'Shelby County Election Commission, offices to be elected, August 1, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-Aug-1-2024-w-logo-rev-02.02.24.pdf
+          quote: 'Town of Arlington – Mayor, Board of Aldermen Positions 1, 2, 3'
+          citation: 'Shelby County Election Commission, offices to be elected, August 1, 2024'
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_august
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: arlington-aldermen
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Arlington town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://electionsshelbytn.gov/wp-content/uploads/2025/12/Key-Dates-and-Offices-to-be-Elected-August-2026-11.13.25-inter.pdf
+            quote: 'Arlington Municipal Election Alderman, Position 4 Alderman, Position 5 Alderman, Position 6'
+            citation: 'Shelby County Election Commission, offices to be elected, August 6, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://electionsshelbytn.gov/wp-content/uploads/2025/12/Key-Dates-and-Offices-to-be-Elected-August-2026-11.13.25-inter.pdf
+          quote: 'Arlington Municipal Election Alderman, Position 4 Alderman, Position 5 Alderman, Position 6'
+          citation: 'Shelby County Election Commission, offices to be elected, August 6, 2026'
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2022
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_august
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chattanooga-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Chattanooga city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'City of Chattanooga Mayor: Resident of the city for 1 year prior; 30 years of age.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'City of Chattanooga Mayor: Resident of the city for 1 year prior; 30 years of age.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          - kind: residency
+            value: 'resident of the city for 1 year before the election'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'City of Chattanooga Mayor: Resident of the city for 1 year prior; 30 years of age.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: east-ridge-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^East Ridge city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'City of East Ridge Mayor & Council: 21 years of age; citizens of the United States and the State of Tennessee; resident/registered voter of city for 1 year;'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Mayor & Council: 21 years of age; citizens of the United States and the State of Tennessee; resident/registered voter of city for 1 year;'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          - kind: residency
+            value: 'resident and registered voter of the city for 1 year'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Mayor & Council: 21 years of age; citizens of the United States and the State of Tennessee; resident/registered voter of city for 1 year;'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: east-ridge-court-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^East Ridge city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Court Clerk: 21 years of age; resident/registered voter of city for 1 year; no conviction of crime involving moral turpitude.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Court Clerk: 21 years of age; resident/registered voter of city for 1 year; no conviction of crime involving moral turpitude.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          - kind: residency
+            value: 'resident and registered voter of the city for 1 year'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Court Clerk: 21 years of age; resident/registered voter of city for 1 year; no conviction of crime involving moral turpitude.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: walden-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Walden town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Town of Walden Mayor: Must reside within the municipality for 1 year prior to election (T.C.A. § 6-3-103).'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resident of the municipality for 1 year before the election'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Town of Walden Mayor: Must reside within the municipality for 1 year prior to election (T.C.A. § 6-3-103).'
+            citation: 'Tenn. Code Ann. 6-3-103'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-governing-body
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

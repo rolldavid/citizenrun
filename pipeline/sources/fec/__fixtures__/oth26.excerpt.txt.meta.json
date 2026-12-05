@@ -7,7 +7,7 @@
   "transformations": [
     "kept rows of C00797670, C00441949, C00247403, C00004036, C00799031, C00710848 as givers: transaction types 24*, entity types COM, PAC, PTY, CCM, ORG",
     "at most 33 rows a committee, 195 rows in file order, each byte for byte but for the rows below",
-    "rebuilt the MEMO_TEXT of 20 rows that pass the earmark test as EARMARK OF FIXTURE PERSON",
+    "redacted: rebuilt the MEMO_TEXT of 20 rows that pass the earmark test as EARMARK OF FIXTURE PERSON",
     "replaced 60 TRAN_ID, SUB_ID and IMAGE_NUM values of those rows with FIXTURE-<n>, the same original by the same n"
   ]
 }

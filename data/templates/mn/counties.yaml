@@ -1,0 +1,594 @@
+# Minnesota: counties and county row offices (PIPE-template-schema; the counties fragment, D-950).
+schema_version: 1
+state: 'MN'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.ramseycountymn.gov/residents/elections-voting/candidates/key-election-dates-candidates'
+    scope: 'county'
+    notes: 'Ramsey County Elections: key election dates for candidates, with the filing periods and election days of the year'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/375.025'
+      quote: 'One commissioner shall be elected in each district who, at the time of the election, is a resident of the district.'
+      citation: 'Minn. Stat. 375.025, subd. 4'
+    offices:
+      - key: 'county-commissioner'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(Anoka County|Hennepin County|Ramsey County|St\. Louis County|Dakota County|Olmsted County)$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/375.01'
+            quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
+            citation: 'Minn. Stat. 375.01'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/375.01'
+          quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
+          citation: 'Minn. Stat. 375.01'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/375.01'
+          quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
+          citation: 'Minn. Stat. 375.01'
+        term_limit_terms: null
+        schedule: 'mn_county_commission'
+        track_set: 'mn_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. 200.02, subd. 28'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'eligible voter'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(1) is an eligible voter;'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(1)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district at the time of the election'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/375.025'
+            quote: 'One commissioner shall be elected in each district who, at the time of the election, is a resident of the district.'
+            citation: 'Minn. Stat. 375.025, subd. 4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioner-seven'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(Anoka County|Hennepin County|Ramsey County|St\. Louis County)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/375.01'
+            quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
+            citation: 'Minn. Stat. 375.01'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/375.01'
+          quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
+          citation: 'Minn. Stat. 375.01'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/375.01'
+          quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
+          citation: 'Minn. Stat. 375.01'
+        term_limit_terms: null
+        schedule: 'mn_county_commission'
+        track_set: 'mn_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. 200.02, subd. 28'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'eligible voter'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(1) is an eligible voter;'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(1)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district at the time of the election'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/375.025'
+            quote: 'One commissioner shall be elected in each district who, at the time of the election, is a resident of the district.'
+            citation: 'Minn. Stat. 375.025, subd. 4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioner-dakota'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Dakota County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://www.house.mn.gov/hrd/pubs/optcntygov.pdf'
+            quote: 'After first becoming eligible after the 1980 census, Dakota County adopted a resolution to increase its board to seven members in March 1992, and the seven-member board began serving in 1993.'
+            citation: 'Minnesota House Research Department, Options in County Government Structure (January 2020)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://www.house.mn.gov/hrd/pubs/optcntygov.pdf'
+          quote: 'After first becoming eligible after the 1980 census, Dakota County adopted a resolution to increase its board to seven members in March 1992, and the seven-member board began serving in 1993.'
+          citation: 'Minnesota House Research Department, Options in County Government Structure (January 2020)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/375.01'
+          quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
+          citation: 'Minn. Stat. 375.01'
+        term_limit_terms: null
+        schedule: 'mn_county_commission'
+        track_set: 'mn_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. 200.02, subd. 28'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'eligible voter'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(1) is an eligible voter;'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(1)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district at the time of the election'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/375.025'
+            quote: 'One commissioner shall be elected in each district who, at the time of the election, is a resident of the district.'
+            citation: 'Minn. Stat. 375.025, subd. 4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioner-olmsted'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Olmsted County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://www.olmstedcounty.gov/government/county-boards-commissions/board-of-commissioners'
+            quote: 'Olmsted County has seven commissioners, each representing their county district.'
+            citation: 'Olmsted County, Board of Commissioners'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://www.olmstedcounty.gov/government/county-boards-commissions/board-of-commissioners'
+          quote: 'Olmsted County has seven commissioners, each representing their county district.'
+          citation: 'Olmsted County, Board of Commissioners'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/375.01'
+          quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
+          citation: 'Minn. Stat. 375.01'
+        term_limit_terms: null
+        schedule: 'mn_county_commission'
+        track_set: 'mn_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. 200.02, subd. 28'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'eligible voter'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(1) is an eligible voter;'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(1)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district at the time of the election'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/375.025'
+            quote: 'One commissioner shall be elected in each district who, at the time of the election, is a resident of the district.'
+            citation: 'Minn. Stat. 375.025, subd. 4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-auditor'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^(?!(Hennepin County|Ramsey County)$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/384.01'
+            quote: 'A county auditor shall be elected in each county.'
+            citation: 'Minn. Stat. 384.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'In every county in this state there shall be elected at the general election in 1918 a county auditor, a county treasurer, sheriff, county recorder, county attorney, and coroner.'
+          citation: 'Minn. Stat. 382.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
+          citation: 'Minn. Stat. 382.01'
+        term_limit_terms: null
+        schedule: 'mn_county_officers'
+        track_set: 'mn_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. 200.02, subd. 28'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'eligible voter'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(1) is an eligible voter;'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(1)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'residency'
+            value: 'resident of the county for 30 days before the general election'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'other'
+            value: 'not the county surveyor or the county treasurer'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/384.01'
+            quote: 'No county surveyor or county treasurer is eligible to such office.'
+            citation: 'Minn. Stat. 384.01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!(Hennepin County|Ramsey County)$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/385.01'
+            quote: 'A county treasurer shall be elected in each county.'
+            citation: 'Minn. Stat. 385.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'In every county in this state there shall be elected at the general election in 1918 a county auditor, a county treasurer, sheriff, county recorder, county attorney, and coroner.'
+          citation: 'Minn. Stat. 382.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
+          citation: 'Minn. Stat. 382.01'
+        term_limit_terms: null
+        schedule: 'mn_county_officers'
+        track_set: 'mn_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. 200.02, subd. 28'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'eligible voter'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(1) is an eligible voter;'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(1)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'residency'
+            value: 'resident of the county for 30 days before the general election'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'other'
+            value: 'not the county attorney, sheriff, recorder, auditor or a commissioner at the time of the election'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/385.01'
+            quote: 'Any person holding the office of county attorney, sheriff, county recorder, county auditor, or county commissioner at the time of any election at which a county treasurer is to be elected is not eligible to the office of county treasurer at that election.'
+            citation: 'Minn. Stat. 385.01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-recorder'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!(Hennepin County|Ramsey County)$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+            quote: 'In every county in this state there shall be elected at the general election in 1918 a county auditor, a county treasurer, sheriff, county recorder, county attorney, and coroner.'
+            citation: 'Minn. Stat. 382.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'In every county in this state there shall be elected at the general election in 1918 a county auditor, a county treasurer, sheriff, county recorder, county attorney, and coroner.'
+          citation: 'Minn. Stat. 382.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
+          citation: 'Minn. Stat. 382.01'
+        term_limit_terms: null
+        schedule: 'mn_county_officers'
+        track_set: 'mn_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. 200.02, subd. 28'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'eligible voter'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(1) is an eligible voter;'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(1)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'residency'
+            value: 'resident of the county for 30 days before the general election'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+            quote: 'In every county in this state there shall be elected at the general election in 1918 a county auditor, a county treasurer, sheriff, county recorder, county attorney, and coroner.'
+            citation: 'Minn. Stat. 382.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'In every county in this state there shall be elected at the general election in 1918 a county auditor, a county treasurer, sheriff, county recorder, county attorney, and coroner.'
+          citation: 'Minn. Stat. 382.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
+          citation: 'Minn. Stat. 382.01'
+        term_limit_terms: null
+        schedule: 'mn_county_officers'
+        track_set: 'mn_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. 200.02, subd. 28'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'eligible voter'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(1) is an eligible voter;'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(1)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'residency'
+            value: 'resident of the county for 30 days before the general election'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'other'
+            value: 'licensed as a peace officer in Minnesota'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/387.01'
+            quote: 'Every person who files as a candidate for county sheriff must be licensed as a peace officer in this state.'
+            citation: 'Minn. Stat. 387.01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: '{jurisdiction} Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/388.01'
+            quote: 'There shall be elected in each county a county attorney who shall be licensed to practice law in this state, and whose term of office shall be four years and until a successor qualifies.'
+            citation: 'Minn. Stat. 388.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'In every county in this state there shall be elected at the general election in 1918 a county auditor, a county treasurer, sheriff, county recorder, county attorney, and coroner.'
+          citation: 'Minn. Stat. 382.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
+          citation: 'Minn. Stat. 382.01'
+        term_limit_terms: null
+        schedule: 'mn_county_officers'
+        track_set: 'mn_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. 200.02, subd. 28'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'eligible voter'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(1) is an eligible voter;'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(1)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'residency'
+            value: 'resident of the county for 30 days before the general election'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+            quote: '(3) is, or will be on assuming the office, 21 years of age or more, and will have maintained residence in the district from which the candidate seeks election for 30 days before the general election.'
+            citation: 'Minn. Stat. 204B.06, subd. 1(a)(3)'
+          - kind: 'other'
+            value: 'licensed to practice law in Minnesota'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/388.01'
+            quote: 'There shall be elected in each county a county attorney who shall be licensed to practice law in this state, and whose term of office shall be four years and until a successor qualifies.'
+            citation: 'Minn. Stat. 388.01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets: []

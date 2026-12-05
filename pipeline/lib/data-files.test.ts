@@ -10,6 +10,7 @@ import { renderPhrasesYaml } from '../extract/phrases-draft.ts';
 import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
 import {
   DATA_FILE_LOADERS,
+  PartiesFileSchema,
   REGISTER_FILES,
   SnapshotSourcesFileSchema,
   SourcesFileSchema,
@@ -49,6 +50,7 @@ import type {
   SnapshotSource,
   SourceEntry,
 } from './data-files.ts';
+import { normaliseParty } from './party.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../stages/shared/reference.ts';
 import { dataDir, repoRoot } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
@@ -90,6 +92,7 @@ function sourceYaml(overrides: Record<string, string> = {}): string {
     notes: 'null',
     cadence: 'yearly',
     schedule: "{ none: 'Fixture schedule.' }",
+    fetch_class: 'dataset',
     ...overrides,
   };
   return Object.entries(fields)
@@ -132,9 +135,16 @@ describe('the register files', () => {
       'CA',
       'IL',
       'LA',
+      'ME',
+      'MN',
+      'MS',
       'NC',
+      'NE',
       'OH',
+      'SD',
+      'TN',
       'TX',
+      'UT',
       'VA',
       'WA',
     ]);
@@ -162,7 +172,8 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the four state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(6);
+    // The six earlier hosts, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC and LegiScan (D-331).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(11);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -220,7 +231,7 @@ describe('SourcesFileSchema', () => {
     const text = `${sourceYaml()}\n  notes2: something private`;
     const problems = problemsOf(text, SourcesFileSchema);
     expect(problems).toEqual([
-      expect.stringMatching(/^data\/fixture\.yaml: \[0\]\.notes2 \(line 16\): /),
+      expect.stringMatching(/^data\/fixture\.yaml: \[0\]\.notes2 \(line 17\): /),
     ]);
     expect(problems[0]).not.toContain('something private');
   });
@@ -228,7 +239,7 @@ describe('SourcesFileSchema', () => {
   it('a duplicate source id is refused', () => {
     const problems = problemsOf(`${sourceYaml()}\n${sourceYaml()}`, SourcesFileSchema);
     expect(problems).toEqual([
-      expect.stringMatching(/\[1\]\.id \(line 16\): duplicate source id$/),
+      expect.stringMatching(/\[1\]\.id \(line 17\): duplicate source id$/),
     ]);
   });
 
@@ -275,15 +286,14 @@ describe('SourcesFileSchema', () => {
 
   it('a source entry accepts cadence, fetch_class, fields and credit false', () => {
     const text = [
-      sourceYaml({ cadence: 'monthly' }),
-      '  fetch_class: dataset',
+      sourceYaml({ cadence: 'monthly', fetch_class: 'adapter' }),
       '  fields: [congress, chamber, "opencivicdata_bill: id, identifier"]',
       '  credit: false',
     ].join('\n');
     expect(problemsOf(text, SourcesFileSchema)).toEqual([]);
     const [entry] = parseYamlWith(text, 'data/fixture.yaml', SourcesFileSchema);
     expect(entry?.cadence).toBe('monthly');
-    expect(entry?.fetch_class).toBe('dataset');
+    expect(entry?.fetch_class).toBe('adapter');
     expect(entry?.fields).toEqual(['congress', 'chamber', 'opencivicdata_bill: id, identifier']);
     expect(entry?.credit).toBe(false);
     // Without the keys the entry is credited as before.
@@ -294,20 +304,20 @@ describe('SourcesFileSchema', () => {
 
   it('credit true is refused', () => {
     expect(problemsOf(`${sourceYaml()}\n  credit: true`, SourcesFileSchema)).toEqual([
-      expect.stringMatching(/\[0\]\.credit \(line 16\): /),
+      expect.stringMatching(/\[0\]\.credit \(line 17\): /),
     ]);
   });
 
   it('credit false is refused on an entry that is not a dataset', () => {
     expect(
       problemsOf(`${sourceYaml({ kind: 'photo_source' })}\n  credit: false`, SourcesFileSchema),
-    ).toEqual([expect.stringMatching(/\[0\]\.credit \(line 16\): .*kind dataset/)]);
+    ).toEqual([expect.stringMatching(/\[0\]\.credit \(line 17\): .*kind dataset/)]);
   });
 
   it('a forbidden entry with fields is refused', () => {
     const forbidden = `${sourceYaml()}\n  forbidden: true\n  fields: [a, b]`;
     expect(problemsOf(forbidden, SourcesFileSchema)).toEqual([
-      expect.stringMatching(/\[0\]\.fields \(line 17\): .*forbidden/),
+      expect.stringMatching(/\[0\]\.fields \(line 18\): .*forbidden/),
     ]);
   });
 
@@ -315,16 +325,16 @@ describe('SourcesFileSchema', () => {
     expect(problemsOf(`${sourceYaml()}\n  fields: []`, SourcesFileSchema)).toHaveLength(1);
     expect(problemsOf(`${sourceYaml()}\n  fields: ['']`, SourcesFileSchema)).toHaveLength(1);
     expect(problemsOf(sourceYaml({ cadence: 'hourly' }), SourcesFileSchema)).toHaveLength(1);
-    expect(problemsOf(`${sourceYaml()}\n  fetch_class: browser`, SourcesFileSchema)).toHaveLength(
-      1,
-    );
+    expect(problemsOf(sourceYaml({ fetch_class: 'browser' }), SourcesFileSchema)).toHaveLength(1);
     const many = Array.from({ length: 401 }, (_, i) => `c${String(i)}`).join(', ');
     expect(problemsOf(`${sourceYaml()}\n  fields: [${many}]`, SourcesFileSchema)).toHaveLength(1);
   });
 
   it('every read source has a cadence and a schedule', async () => {
     const sources = await loadSources();
-    const read = sources.filter((entry) => !entry.forbidden && entry.adapter !== 'none');
+    const read = sources.filter(
+      (entry) => !entry.forbidden && entry.link_only !== true && entry.adapter !== 'none',
+    );
     expect(read.length).toBeGreaterThan(100);
     for (const entry of read) {
       expect(entry.cadence, entry.id).toBeDefined();
@@ -415,7 +425,7 @@ describe('SourcesFileSchema', () => {
 
   it('refuses a host name that is not lower-case', () => {
     const problems = problemsOf(`${sourceYaml()}\n  hosts: [Example.com]`, SourcesFileSchema);
-    expect(problems).toEqual([expect.stringMatching(/\[0\]\.hosts\[0\] \(line 16\): /)]);
+    expect(problems).toEqual([expect.stringMatching(/\[0\]\.hosts\[0\] \(line 17\): /)]);
   });
 
   it('refuses an http url', () => {
@@ -1446,5 +1456,85 @@ describe('data/office-types.yaml and data/relevance-defaults.yaml', () => {
     expect(Object.fromEntries(relevance.get('us-vice-president') ?? [])).toEqual({
       'federal-legislation': 1,
     });
+  });
+});
+
+describe('the parties register', () => {
+  const FEC_TABLE = 'https://www.fec.gov/campaign-finance-data/party-code-descriptions/';
+  const named = (name: string, extra: Record<string, unknown> = {}) => ({
+    name,
+    source_url: FEC_TABLE,
+    quote: `XXX ${name}`,
+    retrieved_on: '2026-12-05',
+    ...extra,
+  });
+  const file = (names: Record<string, unknown>, aliases: Record<string, string[]> = {}) => ({
+    aliases: { independent: ['ind', 'independent'], ...aliases },
+    nonpartisan: ['nonpartisan'],
+    names,
+  });
+
+  it('names parses, each with its name, source, quote and date', async () => {
+    const parsed = PartiesFileSchema.parse(file({ green: named('Green Party') }));
+    expect(parsed.names).toEqual({ green: named('Green Party') });
+    const parties = await loadParties();
+    expect(parties.names.democratic).toEqual({
+      name: 'Democratic Party',
+      source_url: FEC_TABLE,
+      quote: 'DEM Democratic Party',
+      retrieved_on: '2026-12-05',
+    });
+    expect(Object.keys(parties.names).length).toBeGreaterThan(50);
+  });
+
+  it('refuses a name that does not normalise to its key', () => {
+    const result = PartiesFileSchema.safeParse(file({ democratic: named('Republican Party') }));
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
+      'names.democratic.name',
+    ]);
+  });
+
+  it('accepts a name whose label is an alias of its key', () => {
+    expect(PartiesFileSchema.safeParse(file({ democratic: named('Democrats') })).success).toBe(
+      false,
+    );
+    expect(
+      PartiesFileSchema.safeParse(
+        file({ democratic: named('Democrats') }, { democratic: ['democrats'] }),
+      ).success,
+    ).toBe(true);
+  });
+
+  it('refuses a name for independent, which is never a party', () => {
+    const result = PartiesFileSchema.safeParse(file({ independent: named('Independent') }));
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe('independent is not a party and has no name');
+  });
+
+  it.each([
+    ['a key that is not a party key', { 'Green-Party': named('Green Party') }],
+    [
+      'a source that is not https',
+      { green: named('Green Party', { source_url: 'http://example.org/' }) },
+    ],
+    [
+      'a date that is not a date',
+      { green: named('Green Party', { retrieved_on: '5 December 2026' }) },
+    ],
+    ['an empty quote', { green: named('Green Party', { quote: '' }) }],
+    ['a name over 120 characters', { green: named(`Green ${'x'.repeat(120)}`) }],
+    ['an unknown field', { green: named('Green Party', { note: 'x' }) }],
+  ])('refuses %s', (_, names) => {
+    expect(PartiesFileSchema.safeParse(file(names)).success).toBe(false);
+  });
+
+  it('every register name normalises to its key and no label is listed twice', async () => {
+    const parties = await loadParties();
+    for (const [key, entry] of Object.entries(parties.names)) {
+      expect(normaliseParty(entry.name, parties)).toBe(key);
+    }
+    const labels = [...Object.values(parties.aliases).flat(), ...parties.nonpartisan];
+    expect(new Set(labels).size).toBe(labels.length);
   });
 });

@@ -339,6 +339,9 @@
               "null"
             ]
           },
+          "partyLabel": {
+            "$ref": "#/components/schemas/PartyLabel"
+          },
           "status": {
             "$ref": "#/components/schemas/CandidacyStatus"
           },
@@ -391,6 +394,7 @@
           "electionKind",
           "electionParty",
           "party",
+          "partyLabel",
           "status",
           "statusHistory",
           "filedOn",
@@ -4372,6 +4376,19 @@
             ],
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
+          "featuredHolderParty": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PartyLabel"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
           "openSeat": {
             "type": [
               "string",
@@ -5045,6 +5062,9 @@
                 "person": {
                   "$ref": "#/components/schemas/PersonSummary"
                 },
+                "partyLabel": {
+                  "$ref": "#/components/schemas/PartyLabel"
+                },
                 "seatLabel": {
                   "type": [
                     "string",
@@ -5116,6 +5136,7 @@
               },
               "required": [
                 "person",
+                "partyLabel",
                 "seatLabel",
                 "since",
                 "termEnd",
@@ -5260,6 +5281,7 @@
           "featuredOfficeholder",
           "featuredHolderSince",
           "featuredHolderTermEnd",
+          "featuredHolderParty",
           "openSeat",
           "lastResult",
           "electoral",
@@ -5812,6 +5834,19 @@
             ],
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
+          "featuredHolderParty": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PartyLabel"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
           "openSeat": {
             "type": [
               "string",
@@ -5936,6 +5971,7 @@
           "featuredOfficeholder",
           "featuredHolderSince",
           "featuredHolderTermEnd",
+          "featuredHolderParty",
           "openSeat",
           "lastResult",
           "electoral",
@@ -6041,6 +6077,79 @@
         "type": "object",
         "additionalProperties": {}
       },
+      "PartyLabel": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "party",
+              "independent",
+              "nonpartisan",
+              "unknown"
+            ]
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "name"
+              ]
+            }
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "asOf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "conflict": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "name",
+          "lines",
+          "sourceUrl",
+          "asOf",
+          "stale",
+          "conflict"
+        ]
+      },
       "PartySelection": {
         "type": [
           "string",
@@ -6096,6 +6205,9 @@
               "string",
               "null"
             ]
+          },
+          "partyLabel": {
+            "$ref": "#/components/schemas/PartyLabel"
           },
           "photo": {
             "$ref": "#/components/schemas/Media"
@@ -6264,6 +6376,14 @@
               "requestedAt"
             ]
           },
+          "fieldMeta": {
+            "type": "object",
+            "properties": {
+              "party": {
+                "$ref": "#/components/schemas/FieldMeta"
+              }
+            }
+          },
           "seats": {
             "type": "array",
             "items": {
@@ -6301,6 +6421,9 @@
                 },
                 "current": {
                   "type": "boolean"
+                },
+                "partyLabel": {
+                  "$ref": "#/components/schemas/PartyLabel"
                 }
               },
               "required": [
@@ -6309,7 +6432,8 @@
                 "since",
                 "until",
                 "termEnd",
-                "current"
+                "current",
+                "partyLabel"
               ]
             }
           },
@@ -6369,6 +6493,7 @@
           "slug",
           "name",
           "party",
+          "partyLabel",
           "photo",
           "photoCredit",
           "claimed",
@@ -6383,6 +6508,7 @@
           "donateUrl",
           "volunteerUrl",
           "pendingLinks",
+          "fieldMeta",
           "seats",
           "candidacies",
           "claimedBy",
@@ -6412,6 +6538,9 @@
               "string",
               "null"
             ]
+          },
+          "partyLabel": {
+            "$ref": "#/components/schemas/PartyLabel"
           },
           "photo": {
             "$ref": "#/components/schemas/Media"
@@ -6452,6 +6581,7 @@
           "slug",
           "name",
           "party",
+          "partyLabel",
           "photo",
           "photoCredit",
           "claimed",

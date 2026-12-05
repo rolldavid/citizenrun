@@ -9,6 +9,7 @@ import type { Answer } from './dataset.fixtures.ts';
 import {
   DATAVERSE_SEARCH_URL,
   MEDSL_COLUMNS,
+  MEDSL_PARTY_DETAILED_FROM,
   MedslHeaderError,
   isByStateRelease,
   loadMedslYear,
@@ -20,6 +21,7 @@ import {
 import type { DataverseDataset, MedslRow, MedslSkip } from './medsl.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
+const MEDSL_FIXTURES = join(import.meta.dirname, '__fixtures__', 'medsl');
 const CODES: ReadonlySet<string> = new Set(['NC', 'WA', 'MD', 'IN']);
 
 function linesOf(text: string): AsyncIterable<string> {
@@ -37,9 +39,13 @@ async function sample(name: string): Promise<string> {
   return Buffer.from((await readSavedSample(join(FIXTURES, name))).bytes).toString('utf8');
 }
 
-async function collect(text: string, state: string): Promise<(MedslRow | MedslSkip)[]> {
+async function collect(
+  text: string,
+  state: string,
+  year: number | null = null,
+): Promise<(MedslRow | MedslSkip)[]> {
   const out: (MedslRow | MedslSkip)[] = [];
-  for await (const item of readMedslRows(linesOf(text), state)) {
+  for await (const item of readMedslRows(linesOf(text), state, year)) {
     out.push(item);
   }
   return out;
@@ -53,6 +59,7 @@ const ROW_KEYS = [
   'magnitude',
   'mode',
   'office',
+  'partyDetailed',
   'partySimplified',
   'precinctKey',
   'special',
@@ -153,6 +160,55 @@ describe('MEDSL header and rows', () => {
       mode: null,
       precinctKey: null,
     });
+  });
+});
+
+describe('the exact party (party_detailed)', () => {
+  it('a row with party_detailed WORKING FAMILIES keeps it beside party_simplified', async () => {
+    const text = await readFile(join(MEDSL_FIXTURES, 'zz-party-detailed.fixtures.csv'), 'utf8');
+    const rows = (await collect(text, 'ZZ', 2024)) as MedslRow[];
+    expect(rows.map((row) => [row.candidate, row.partyDetailed, row.partySimplified])).toEqual([
+      ['Fixture Hotel', 'WORKING FAMILIES', 'OTHER'],
+      ['Fixture India', 'LIBERTARIAN', 'LIBERTARIAN'],
+      ['Fixture Juliet', 'DEMOCRAT / WORKING FAMILIES', 'DEMOCRAT'],
+      ['Fixture Kilo', '', 'OTHER'],
+      ['Fixture Lima', '', 'REPUBLICAN'],
+    ]);
+  });
+
+  it('the saved 2022 excerpt reads the exact label where party_simplified says OTHER', async () => {
+    const rows = (await collect(await sample('medsl-2022-nj-house-1-excerpt.csv'), 'NJ')).filter(
+      (row): row is MedslRow => !('skip' in row),
+    );
+    const labels = new Set(rows.map((row) => `${row.partyDetailed ?? ''}|${row.partySimplified}`));
+    expect(labels).toContain('LIBERTARIAN PARTY|OTHER');
+    expect(labels).toContain('FOR THE PEOPLE|OTHER');
+  });
+
+  it('a 2018-style header without party_detailed parses with partyDetailed null', async () => {
+    const text = await readFile(join(MEDSL_FIXTURES, 'zz-2018-layout.fixtures.csv'), 'utf8');
+    for (const year of [null, 2018, 2020, 2022]) {
+      const rows = (await collect(text, 'ZZ', year)) as MedslRow[];
+      expect(rows.map((row) => [row.candidate, row.partyDetailed, row.partySimplified])).toEqual([
+        ['Fixture Hotel', null, 'OTHER'],
+        ['Fixture India', null, 'LIBERTARIAN'],
+      ]);
+    }
+  });
+
+  it('a 2024 header without party_detailed fails with the column named', async () => {
+    expect(MEDSL_PARTY_DETAILED_FROM).toBe(2024);
+    const text = await readFile(join(MEDSL_FIXTURES, 'zz-2018-layout.fixtures.csv'), 'utf8');
+    const header = (text.split('\n')[0] ?? '').split(',');
+    expect(missingMedslColumns(header)).toEqual([]);
+    expect(missingMedslColumns(header, 2022)).toEqual([]);
+    expect(missingMedslColumns(header, 2024)).toEqual(['party_detailed']);
+    const failure = await collect(text, 'ZZ', 2024).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(MedslHeaderError);
+    expect((failure as MedslHeaderError).missing).toEqual(['party_detailed']);
   });
 });
 
@@ -471,6 +527,32 @@ describe('loadMedslYear', () => {
     const lines = await linesFrom(year);
     expect(lines[0]).toBe(csv.split('\n')[0]);
     expect(lines).toHaveLength(32);
+  });
+
+  it('a 2024 file without party_detailed fails its header check when read', async () => {
+    const csv = await readFile(join(MEDSL_FIXTURES, 'zz-2018-layout.fixtures.csv'), 'utf8');
+    const md5 = createHash('md5').update(csv).digest('hex');
+    const { ctx } = scriptedRun(
+      dataverse({ kind: 'body', contentType: 'text/csv', body: csv }, { md5 }),
+    );
+    const year = await loadMedslYear(ctx, 2024, 'ZZ');
+    expect(year).toMatchObject({ status: 'ok' });
+    if (year.status !== 'ok') throw new Error('not ok');
+    const failure = await linesFrom(year).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(MedslHeaderError);
+    expect((failure as MedslHeaderError).missing).toEqual(['party_detailed']);
+    const rows = await (async () => {
+      const out: unknown[] = [];
+      for await (const row of readMedslRows(year.lines(), 'ZZ')) out.push(row);
+      return out;
+    })().then(
+      () => null,
+      (error: unknown) => error,
+    );
+    expect(rows).toBeInstanceOf(MedslHeaderError);
   });
 
   it('an ingested table is downloaded in its original format, stored under its original name and checked against its MD5', async () => {

@@ -1,7 +1,9 @@
 // MAP-attribution: the rules that restyle the web map's attribution control (D-207, D-446). The text
 // reads CSS custom properties only, so every value comes from the tokens through mapWebCssVariables.
-import { FONT_STACKS, mapStyle, radius, rule, shadow, space } from '../design/index.ts';
-import type { ShadowLayer, ThemeColors, ThemeName, TypeRoleSpec } from '../design/index.ts';
+import { mapStyle, radius, rule, shadow, space } from '../design/tokens.ts';
+import type { ShadowLayer, ThemeColors, ThemeName } from '../design/tokens.ts';
+import { FONT_STACKS } from '../design/type.ts';
+import type { TypeRoleSpec } from '../design/type.ts';
 
 const CONTROL = '.maplibregl-ctrl-bottom-right .maplibregl-ctrl.maplibregl-ctrl-attrib';
 const COMPACT = `${CONTROL}.maplibregl-compact`;

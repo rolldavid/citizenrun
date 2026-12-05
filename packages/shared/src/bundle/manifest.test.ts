@@ -79,6 +79,7 @@ describe('BundleManifestSchema', () => {
       'forms',
       'filings',
       'field_report_resolutions',
+      'parties',
       'elector_contests',
       'zip_centroids',
       'geometry',

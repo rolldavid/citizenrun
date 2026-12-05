@@ -13,6 +13,7 @@ import {
   BOfficeholderSchema,
   BOfficePowerSchema,
   BOfficeSchema,
+  BPartySchema,
   BPersonAliasSchema,
   BPersonSchema,
   BPowerPhrasesSchema,
@@ -42,6 +43,7 @@ const STAGING_ORDER = [
   'power_phrases',
   'search_synonyms',
   'forms',
+  'parties',
   'elector_contests',
 ] as const satisfies readonly BundleFileName[];
 
@@ -71,6 +73,7 @@ export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometr
   power_phrases: BPowerPhrasesSchema,
   search_synonyms: BSearchSynonymSchema,
   forms: BFormSchema,
+  parties: BPartySchema,
   elector_contests: BElectorContestSchema,
   zip_centroids: BZipCentroidSchema,
   geometry: BGeometrySchema,
@@ -93,6 +96,7 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
   power_phrases: null, // keyed by the power id
   search_synonyms: null, // keyed by the term
   forms: 'forms',
+  parties: null, // keyed by the party key
   elector_contests: 'elector_contests',
   zip_centroids: null,
 };

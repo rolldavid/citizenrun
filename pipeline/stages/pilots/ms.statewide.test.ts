@@ -1,0 +1,235 @@
+// Mississippi's statewide family (D-950, D-951): its fragment checked alone, validated with the
+// family's rules part, and expanded over the saved state unit and stage 2's office refs. Every
+// expected value is written by hand from the fragment, the saved units and the cited sections, never
+// computed by the code under test. The test asserts only on this family's offices.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { msHolidays } from '@citizenrun/rules/states/ms/holidays';
+import { msStatewidePart } from '@citizenrun/rules/states/ms/statewide';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
+import { checkFragment } from '../../templates/fragments.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import type { FragmentTemplate } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ms', 'statewide.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ms', 'statewide');
+const TODAY = '2026-12-01';
+const NOW = new Date('2026-12-01T12:00:00.000Z');
+const STATE = 'state:MS';
+
+/**
+ * The ids of the sections `fragmentTemplateForTest` takes from the fixture template (its
+ * government types, special districts and party committee), answered with no contest and no track:
+ * no assertion reads them.
+ */
+const stubSections: StateRulesPart = {
+  family: 'stubbed-sections',
+  schedules: ['ms_county_general', 'ms_local_odd', 'ms_state_primary'],
+  trackSets: ['ms_nonpartisan', 'ms_party'],
+  runPlanOfficeTypes: [],
+  contests: () => [],
+  filingTracks: () => [],
+  certificationDate: () => null,
+  runPlan: () => null,
+};
+
+const rules: StateRules = composeStateRules({
+  state: 'MS',
+  holidays: msHolidays,
+  parts: [msStatewidePart, stubSections],
+});
+
+let fragment: FragmentTemplate;
+let run: PilotRun;
+let dir: string;
+
+beforeAll(async () => {
+  fragment = await fragmentTemplateForTest(FRAGMENT);
+  dir = await mkdtemp(join(tmpdir(), 'ms-statewide-'));
+  const templatePath = join(dir, 'ms.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function office(title: string) {
+  const found = officesOf(run, STATE).filter((o) => o.title === title);
+  expect(found, title).toHaveLength(1);
+  const [only] = found;
+  if (only === undefined) {
+    throw new Error(`no office ${title}`);
+  }
+  return only;
+}
+
+function dates(title: string): readonly string[] {
+  return electionsOf(run, office(title).slug).map(
+    (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+  );
+}
+
+const EXECUTIVES = [
+  ['Governor of Mississippi', 'governor'],
+  ['Lieutenant Governor of Mississippi', 'statewide-executive-other'],
+  ['Mississippi Secretary of State', 'secretary-of-state'],
+  ['Mississippi Attorney General', 'attorney-general'],
+  ['Mississippi State Treasurer', 'state-treasurer'],
+  ['Mississippi State Auditor', 'statewide-executive-other'],
+  ['Mississippi Commissioner of Agriculture and Commerce', 'statewide-executive-other'],
+  ['Mississippi Commissioner of Insurance', 'insurance-commissioner'],
+] as const;
+
+const DISTRICTS = ['Northern', 'Central', 'Southern'] as const;
+const commission = (body: 'Public Service' | 'Transportation', district: string) =>
+  `${body} Commissioner, ${district} District`;
+
+/**
+ * The 2027 cycle inside the window (to 2029-11-30): the first and second primaries of each party
+ * (23-15-191; the Register's Democratic and Republican primaries), the general and the general
+ * runoff (Const. sec. 140, 23-15-193(2) as amended by Laws 2025, HB 291), in the harness's order.
+ */
+const CYCLE_2027 = [
+  '2027-08-03 primary democratic',
+  '2027-08-03 primary republican',
+  '2027-08-31 primary_runoff democratic',
+  '2027-08-31 primary_runoff republican',
+  '2027-11-02 general',
+  '2027-11-30 general_runoff',
+];
+
+describe('MS statewide family', () => {
+  it('the fragment checks alone', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    const reference = await loadReferenceIds(repoRoot());
+    expect(checkFragment(text, 'statewide', reference, { state: 'MS' })).toEqual({ ok: true });
+  });
+
+  it('the template validates', async () => {
+    const reference = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(fragment.text, {
+      state: 'MS',
+      ...reference,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((error) => error.path)).toEqual([]);
+    expect(fragment.stubbed).not.toContain('statewide');
+    expect(fragment.stubbed).not.toContain('legislature');
+    expect(fragment.template.legislature.map((chamber) => chamber.office_type)).toEqual([
+      'state-senate',
+      'state-house',
+    ]);
+  });
+
+  it("every id of the part is named by the fragment, and every id it names is the part's", async () => {
+    const own = parseYaml(await readFile(FRAGMENT, 'utf8'), 'statewide.yaml');
+    const text = JSON.stringify(own);
+    const named = new Set(
+      [...text.matchAll(/"(?:schedule|track_set)":"([a-z0-9_]+)"/g)].map((m) => m[1]),
+    );
+    expect([...named].sort()).toEqual(
+      [...new Set([...msStatewidePart.schedules, ...msStatewidePart.trackSets])].sort(),
+    );
+  });
+
+  it('each saved unit expands to its offices', () => {
+    for (const [title, type] of EXECUTIVES) {
+      const found = office(title);
+      expect([found.office_type_id, found.seats, found.district_key], title).toEqual([
+        type,
+        1,
+        'tiger:state:28',
+      ]);
+    }
+    expect(office('Governor of Mississippi').partisan).toBe(true);
+  });
+
+  it('appellate seats by district', () => {
+    // The commissioners are elected from the three Supreme Court districts; with no loaded layer
+    // each district is a fallback on the state keyed by its label ('Northern District'), so both
+    // commissions of one district share it.
+    for (const district of DISTRICTS) {
+      const key = `parent_fallback:${STATE}:${district.toLowerCase()}-district`;
+      const psc = office(commission('Public Service', district));
+      expect([psc.office_type_id, psc.seats, psc.district_key]).toEqual([
+        'utility-commission',
+        1,
+        key,
+      ]);
+      const mtc = office(commission('Transportation', district));
+      expect([mtc.office_type_id, mtc.seats, mtc.district_key]).toEqual([
+        'statewide-executive-other',
+        1,
+        key,
+      ]);
+    }
+  });
+
+  it('the retirement system trustees are one office of eight seats', () => {
+    const trustees = office(
+      "Public Employees' Retirement System Board of Trustees, members elected by the members of the system",
+    );
+    expect([trustees.office_type_id, trustees.seats, trustees.partisan]).toEqual([
+      'pension-board',
+      8,
+      null,
+    ]);
+    // The system's board sets its own election dates: no election is generated.
+    expect(electionsOf(run, trustees.slug)).toEqual([]);
+  });
+
+  it('stage 2 holds both chambers and the federal offices', async () => {
+    // Miss. Const. art. 4, secs. 33 to 35: a Senate and a House of Representatives; the saved refs
+    // come from stage 2 (52 Senate and 122 House districts, four congressional districts).
+    const units = await loadPilotUnits(UNITS);
+    const count = (type: string) => units.knownRefs.filter((r) => r.office_type_id === type).length;
+    expect([
+      count('state-senate'),
+      count('state-house'),
+      count('us-house'),
+      count('us-senate'),
+    ]).toEqual([52, 122, 4, 2]);
+  });
+
+  it('elections follow the schedules', () => {
+    for (const [title] of EXECUTIVES) {
+      expect(dates(title), title).toEqual(CYCLE_2027);
+    }
+    for (const district of DISTRICTS) {
+      expect(dates(commission('Public Service', district))).toEqual(CYCLE_2027);
+      expect(dates(commission('Transportation', district))).toEqual(CYCLE_2027);
+    }
+  });
+
+  it('the 2027 qualifying window comes from the code', () => {
+    const governor = office('Governor of Mississippi');
+    const primary = electionsOf(run, governor.slug).find(
+      (e) => e.kind === 'primary' && e.party === 'republican',
+    );
+    const tracks = run.deadlines.tracks
+      .filter((t) => t.election_key === primary?.source_key)
+      .map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time]);
+    // 23-15-299(1)(a): not before January 1, by 5:00 p.m. on February 1 (a Monday in 2027).
+    expect(tracks).toEqual([['party_primary', '2027-01-01', '2027-02-01', '17:00']]);
+    const runoff = electionsOf(run, governor.slug).find((e) => e.kind === 'general_runoff');
+    expect(run.deadlines.tracks.filter((t) => t.election_key === runoff?.source_key)).toEqual([]);
+  });
+});

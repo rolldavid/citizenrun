@@ -104,6 +104,7 @@ const OFFICE: OfficeSummary = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderParty: null,
   openSeat: null,
   lastResult: null,
   electoral: null,

@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../../lib/bucket.ts';
+import { streetAddressesIn } from '../../money/bulk-test-support.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
@@ -8,8 +9,14 @@ import {
   RSS_ALL_URL,
   RssUnavailableError,
   fetchRssFilings,
+  isLoggedForm,
+  mergeFilingsLog,
+  parseFilingsFeed,
   parseRss,
   parseRssCounted,
+  readFilingsFeed,
+  rssGapOf,
+  rssInstant,
 } from './rss.ts';
 
 const FILE = join(import.meta.dirname, '__fixtures__', 'rss-all.xml');
@@ -64,5 +71,92 @@ describe('the FEC RSS reader', () => {
     });
     const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-11-30T12:00:00.000Z') });
     await expect(fetchRssFilings(ctx, 'C00247403')).rejects.toBeInstanceOf(RssUnavailableError);
+  });
+});
+
+describe('the filings log of the money pipeline', () => {
+  const SEEN = '2026-12-04T12:00:00.000Z';
+
+  it('the saved excerpt parses with the expected fields', async () => {
+    const { filings } = parseFilingsFeed(await feed());
+    expect(filings).toHaveLength(1907);
+    // The first item: F3XN of C00872325, published Mon, 30 Nov 2026 20:00:47 GMT.
+    expect(filings[0]).toEqual({
+      committeeId: 'C00872325',
+      fileNumber: 2_050_775,
+      formType: 'F3XN',
+      coverageFrom: '2026-10-01',
+      coverageThrough: '2026-11-23',
+      reportType: 'POST-GENERAL',
+      publishedAt: '2026-11-30T20:00:47.000Z',
+      filedOn: '2026-11-30',
+    });
+  });
+
+  it('reads publication dates with their zone', () => {
+    expect(rssInstant('Mon, 30 Nov 2026 20:00:47 GMT')).toBe('2026-11-30T20:00:47.000Z');
+    expect(rssInstant('Fri, 30 Oct 2026 22:48:48 -0400')).toBe('2026-10-31T02:48:48.000Z');
+    expect(rssInstant('Fri, 31 Feb 2026 22:48:48 GMT')).toBeNull();
+    expect(rssInstant('yesterday')).toBeNull();
+  });
+
+  it('an F3X item of the saved feed is logged and an F3 item is not; an F99 item is not logged', async () => {
+    const { filings } = parseFilingsFeed(await feed());
+    const { entries, appended } = mergeFilingsLog([], filings, SEEN);
+    const logged = filings.filter((filing) => isLoggedForm(filing.formType));
+    expect(appended).toBe(logged.length);
+    expect(entries.map((entry) => entry.fileNumber)).toContain(2_050_775);
+    // F3N of C00890921 (2050719) and F99 2050734 are not logged; F1N of C00676544 (2050769) is.
+    expect(entries.some((entry) => entry.fileNumber === 2_050_719)).toBe(false);
+    expect(entries.some((entry) => entry.fileNumber === 2_050_734)).toBe(false);
+    expect(entries.find((entry) => entry.fileNumber === 2_050_769)).toMatchObject({
+      committeeId: 'C00676544',
+      form: 'F1N',
+      filedOn: '2026-11-30',
+      seenAt: SEEN,
+    });
+    expect(new Set(entries.map((entry) => entry.form.slice(0, 3)))).toEqual(
+      new Set(['F3X', 'F1A', 'F1N', 'F1M']),
+    );
+    expect(isLoggedForm('F3L')).toBe(true);
+    expect(isLoggedForm('F13')).toBe(false);
+    expect(isLoggedForm('F3')).toBe(false);
+  });
+
+  it('an item whose file number is already logged keeps its first sighting', async () => {
+    const { filings } = parseFilingsFeed(await feed());
+    const first = mergeFilingsLog([], filings.slice(0, 1), '2026-11-30T21:00:00.000Z');
+    const again = mergeFilingsLog(first.entries, filings, SEEN);
+    expect(again.appended).toBe(
+      filings.filter((filing) => isLoggedForm(filing.formType)).length - 1,
+    );
+    expect(again.entries.find((entry) => entry.fileNumber === 2_050_775)?.seenAt).toBe(
+      '2026-11-30T21:00:00.000Z',
+    );
+    const thrice = mergeFilingsLog(again.entries, filings, '2026-12-05T12:00:00.000Z');
+    expect(thrice.appended).toBe(0);
+    expect(thrice.entries).toEqual(again.entries);
+  });
+
+  it('rss_gap is recorded when the feed oldest item is later than the previous read', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [RSS_ALL_URL]: { body: await feed(), contentType: 'application/rss+xml' },
+    });
+    const read = await readFilingsFeed(
+      fixtureContext({ bucket, fetcher, now: new Date('2026-11-30T21:00:00.000Z') }),
+    );
+    expect(read.oldestPublishedAt).toBe('2026-11-22T05:16:49.000Z');
+    expect(rssGapOf('2026-11-15T12:00:00.000Z', read.oldestPublishedAt)).toEqual({
+      from: '2026-11-15T12:00:00.000Z',
+      to: '2026-11-22T05:16:49.000Z',
+    });
+    expect(rssGapOf('2026-11-25T12:00:00.000Z', read.oldestPublishedAt)).toBeNull();
+    expect(rssGapOf(null, read.oldestPublishedAt)).toBeNull();
+  });
+
+  it('no street-address pattern appears in any log entry', async () => {
+    const { entries } = mergeFilingsLog([], parseFilingsFeed(await feed()).filings, SEEN);
+    expect(streetAddressesIn(entries)).toEqual([]);
   });
 });

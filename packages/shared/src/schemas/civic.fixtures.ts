@@ -1,4 +1,6 @@
+import type { PartyLabel } from '../party/label.ts';
 import type {
+  CandidacyView,
   DeclarationView,
   ElectionView,
   ElectorContestView,
@@ -6,6 +8,7 @@ import type {
   FormView,
   OfficeDetail,
   OfficeSummary,
+  PersonDetail,
   PersonSummary,
   PublicDeclarationView,
   ResultView,
@@ -34,8 +37,10 @@ const UNOPPOSED_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6c';
 const UNOPPOSED_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6d';
 const TERM_END_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6e';
 const RETENTION_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6f';
-const ELECTORAL_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f70';
-const ELECTOR_CONTEST_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f71';
+const PARTY_PERSON_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f70';
+const FUSION_CANDIDACY_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f71';
+const ELECTORAL_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f72';
+const ELECTOR_CONTEST_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f73';
 
 export const FIXTURE_IDS = {
   office: OFFICE_ID,
@@ -116,6 +121,7 @@ export const officeSummaryFixture: OfficeSummary = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderParty: null,
   openSeat: null,
   lastResult: null,
   electoral: null,
@@ -288,11 +294,48 @@ export const userSummaryWithAvatarFixture: UserSummary = {
   viewer: { following: true },
 };
 
+/** The label of a person no source gives a party: "not known yet" (L-party-label). */
+export const partyLabelUnknownFixture: PartyLabel = {
+  kind: 'unknown',
+  key: null,
+  name: null,
+  lines: [],
+  sourceUrl: null,
+  asOf: null,
+  stale: false,
+  conflict: false,
+};
+
+/** A party read on a fixture roster, which a second fixture source disagrees with (D-944). */
+export const partyLabelPartyFixture: PartyLabel = {
+  kind: 'party',
+  key: 'democratic',
+  name: 'Fixture Democratic Party',
+  lines: [],
+  sourceUrl: 'https://example.test/fixture-roster',
+  asOf: '2027-01-15',
+  stale: false,
+  conflict: true,
+};
+
+/** A holder of a nonpartisan office, with the proof of the office's `partisan`. */
+export const partyLabelNonpartisanFixture: PartyLabel = {
+  kind: 'nonpartisan',
+  key: null,
+  name: null,
+  lines: [],
+  sourceUrl: 'https://example.test/fixture-charter',
+  asOf: '2027-01-14',
+  stale: false,
+  conflict: false,
+};
+
 export const personSummaryFixture: PersonSummary = {
   id: PERSON_ID,
   slug: 'fixture-person',
   name: 'Fixture Person',
   party: null,
+  partyLabel: partyLabelUnknownFixture,
   photo: null,
   photoCredit: null,
   claimed: false,
@@ -328,6 +371,117 @@ const TERM_END_PROOF: FieldMeta = {
   ],
 };
 
+/** A person with a party whose sources disagree. */
+export const personSummaryWithPartyFixture: PersonSummary = {
+  ...personSummaryFixture,
+  id: PARTY_PERSON_ID,
+  slug: 'fixture-party-person',
+  name: 'Fixture Party Person',
+  party: 'democratic',
+  partyLabel: partyLabelPartyFixture,
+};
+
+/** The proof of that party, with the value of the source that disagrees (D-944). */
+const PARTY_PROOF: FieldMeta = {
+  sourceUrl: 'https://example.test/fixture-roster',
+  quote: 'Fixture roster party quote.',
+  confidence: 'medium',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  ruleCitation: null,
+  asOf: '2027-01-15',
+  stale: false,
+  secondSourceUrl: null,
+  conflict: [
+    {
+      value: 'working_families',
+      sourceUrl: 'https://example.test/fixture-results',
+      checkedAt: '2027-01-10T10:00:00.000Z',
+    },
+  ],
+};
+
+/** A fusion candidate on two lines of one election, the earlier filed first. */
+export const candidacyViewFusionFixture: CandidacyView = {
+  id: FUSION_CANDIDACY_ID,
+  person: personSummaryWithPartyFixture,
+  office: {
+    id: OFFICE_ID,
+    slug: 'fixture-county-treasurer',
+    title: 'Treasurer',
+    state: 'ZZ',
+    jurisdictionName: 'Fixture County',
+    retiredAt: null,
+  },
+  electionId: ELECTION_ID,
+  electionDate: '2027-11-02',
+  electionKind: 'general',
+  electionParty: null,
+  party: 'democratic',
+  partyLabel: {
+    kind: 'party',
+    key: 'democratic',
+    name: 'Fixture Democratic Party',
+    lines: [
+      { key: 'democratic', name: 'Fixture Democratic Party' },
+      { key: 'working_families', name: 'Fixture Working Families Party' },
+    ],
+    sourceUrl: 'https://example.test/fixture-list',
+    asOf: '2027-01-15',
+    stale: true,
+    conflict: false,
+  },
+  status: 'filed',
+  statusHistory: [
+    { status: 'filed', on: '2027-01-12', sourceUrl: 'https://example.test/fixture-list' },
+  ],
+  filedOn: '2027-01-12',
+  sourceUrl: 'https://example.test/fixture-list',
+};
+
+/** The person page of that person: the proof of party, and a seat on a nonpartisan board. */
+export const personDetailWithPartyFixture: PersonDetail = {
+  ...personSummaryWithPartyFixture,
+  photoLicense: null,
+  photoSourceUrl: null,
+  photoSource: null,
+  origin: 'bundle',
+  website: null,
+  donateUrl: null,
+  volunteerUrl: null,
+  pendingLinks: null,
+  fieldMeta: { party: PARTY_PROOF },
+  seats: [
+    {
+      office: {
+        id: TERM_END_OFFICE_ID,
+        slug: 'fixture-school-board',
+        title: 'School board member',
+        state: 'ZZ',
+        jurisdictionName: 'Fixture County',
+        retiredAt: null,
+      },
+      seatLabel: 'Seat 2',
+      since: '2023-01-02',
+      until: null,
+      termEnd: null,
+      current: true,
+      partyLabel: partyLabelNonpartisanFixture,
+    },
+  ],
+  candidacies: [candidacyViewFusionFixture],
+  claimedBy: null,
+  followerCount: 0,
+  tools: { claims: false, links: false, help: false },
+  help: null,
+  viewer: {
+    following: false,
+    isOwner: false,
+    claimStatus: null,
+    photoPending: false,
+    pendingClaim: null,
+  },
+};
+
 /** A single-seat office whose holder took office on 2023-01-02 and whose term ends on 2027-01-04. */
 export const officeDetailWithTermEnd: OfficeDetail = {
   ...officeSummaryFixture,
@@ -337,6 +491,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   featuredOfficeholder: personSummaryFixture,
   featuredHolderSince: '2023-01-02',
   featuredHolderTermEnd: '2027-01-04',
+  featuredHolderParty: partyLabelUnknownFixture,
   officeTypeName: 'County clerk',
   termYears: 4,
   termLimitTerms: null,
@@ -375,6 +530,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   officeholders: [
     {
       person: personSummaryFixture,
+      partyLabel: partyLabelUnknownFixture,
       seatLabel: null,
       since: '2023-01-02',
       termEnd: '2027-01-04',

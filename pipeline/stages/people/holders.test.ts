@@ -10,6 +10,7 @@ import type { PersonSourceRow } from '../shared/person-source.ts';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import { buildHolders, executiveTerms } from './holders.ts';
+import { resolveParty } from './party.ts';
 import type { PeopleInput } from './holders.ts';
 
 let template: TemplateOutput;
@@ -381,5 +382,34 @@ describe('buildHolders', () => {
     walk([out.people, out.aliases, out.officeholders]);
     expect(strings.length).toBeGreaterThan(0);
     expect(strings.filter((s) => looksPersonal(s))).toEqual([]);
+  });
+});
+
+describe('party evidence', () => {
+  it("an executive's evidence reaches the resolver", () => {
+    const out = buildHolders(input());
+    const key = `openstates:${GOVERNOR.id}`;
+    const evidence = out.partyEvidence.get(key) ?? [];
+    expect(evidence).toEqual([
+      {
+        family: 'openstates',
+        partyKey: 'democratic',
+        label: 'Democratic',
+        sourceUrl: EXECUTIVE_TREE,
+        quote: `${GOVERNOR.id}, party Democratic`,
+        checkedAt: '2026-11-26T15:00:00.000Z',
+        rank: 2,
+      },
+    ]);
+    const resolved = resolveParty(key, evidence, new Date('2026-11-26T15:00:00.000Z'));
+    expect(resolved.party).toBe('democratic');
+    expect(resolved.meta).toMatchObject({ confidence: 'medium', source_url: EXECUTIVE_TREE });
+    // Only the executive files state a party here: the Wikidata holder and stage 2's people have none.
+    expect([...out.partyEvidence.keys()]).toEqual([key]);
+  });
+
+  it('an executive file with no current party gives no evidence', () => {
+    const out = buildHolders(input({ executives: [{ ...GOVERNOR, party: null }] }));
+    expect(out.partyEvidence.size).toBe(0);
   });
 });

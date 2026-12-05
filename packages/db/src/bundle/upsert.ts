@@ -470,6 +470,10 @@ export function peopleKept(name: string): SQL | null {
   if (name === 'source_key' || name === 'retired_at') {
     return null;
   }
+  if (name === 'field_meta') {
+    // The proof of party stays with an overridden party (D-944).
+    return sql`(t.overrides ? ${nameLiteral(name)} or t.overrides ? ${nameLiteral('party')})`;
+  }
   if ((PHOTO_COLUMNS as readonly string[]).includes(name)) {
     // An owner's or an admin's photo keeps its size, credit, licence and source with it.
     return sql`(t.overrides ? ${nameLiteral(name)}

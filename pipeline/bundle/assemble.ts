@@ -1,9 +1,12 @@
-// Step 2 of the bundle writer: each bundle file's rows from the stages that own them.
+// Step 2 of the bundle writer: each bundle file's rows from the stages that own them, and the
+// parties file's rows from the party keys those rows name (B-parties, D-944).
+import { BPartySchema } from '@citizenrun/shared';
 import type {
   BDistrict,
   BDistrictFallback,
   BElection,
   BElectorContest,
+  BFiling,
   BFilingTrack,
   BForm,
   BGeometry,
@@ -12,6 +15,7 @@ import type {
   BOffice,
   BOfficePower,
   BOfficeholder,
+  BParty,
   BPerson,
   BPersonAlias,
   BPowerPhrases,
@@ -19,7 +23,10 @@ import type {
   BSearchSynonym,
   BZipCentroid,
 } from '@citizenrun/shared';
+import type { PartiesFile } from '../lib/data-files.ts';
 import type { Fact } from '../lib/facts.ts';
+import { PARTY_LABEL_RANK, normaliseParty, partyName } from '../lib/party.ts';
+import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
 import type { StageId, StageMeta } from '../lib/runner.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
@@ -391,4 +398,120 @@ export function assemble(inputs: BundleInputs): Assembled {
       return asset === undefined ? [] : [asset];
     }),
   };
+}
+
+/** A printed party label with the time its source was read: a parties row's `checked_at`. */
+export type DatedPartyLabel = PrintedPartyLabel & { readonly checked_at: string };
+
+/**
+ * The party labels a state's sources printed, each dated: stage 9's `party_labels` (dated by that
+ * output's run), and each carried filing source's snapshot labels, normalised by `normaliseParty`
+ * and ranked as filings (dated by the snapshot's fetch).
+ */
+export function statePartyLabels(input: StateInputs, aliases: PartyAliases): DatedPartyLabel[] {
+  const out: DatedPartyLabel[] = [];
+  const finished = input.people.meta?.finished_at;
+  if (finished !== undefined) {
+    for (const label of input.people.party_labels ?? []) {
+      out.push({ ...label, checked_at: finished });
+    }
+  }
+  for (const source of input.filings?.sources ?? []) {
+    for (const label of source.snapshot.party_labels) {
+      const key = normaliseParty(label, aliases);
+      if (key === null) continue;
+      out.push({
+        key,
+        label,
+        source_url: source.snapshot.url,
+        rank: PARTY_LABEL_RANK.filings,
+        checked_at: source.snapshot.fetched_at,
+      });
+    }
+  }
+  return out;
+}
+
+/** The key that is a label kind and never a party, so it has no parties row (D-944). */
+const NOT_A_PARTY = 'independent';
+
+/** Every party key the people, the results (each row and each candidate) and the filings name, apart from `independent`. */
+export function partyKeys(
+  rows: Pick<AssembledRows, 'people' | 'results'>,
+  filings: readonly BFiling[],
+): Set<string> {
+  const keys = new Set<string>();
+  const add = (key: string | null): void => {
+    if (key !== null && key !== NOT_A_PARTY) keys.add(key);
+  };
+  for (const person of rows.people) add(person.party);
+  for (const result of rows.results) {
+    add(result.party);
+    for (const candidate of result.candidates ?? []) add(candidate.party);
+  }
+  for (const filing of filings) add(filing.raw.party);
+  return keys;
+}
+
+/** The register entry's date as an instant: the start of the day it was read. */
+function dayStart(date: string): string {
+  return `${date}T00:00:00.000Z`;
+}
+
+/**
+ * One parties row per key (B-parties): the register's official name, else the label the most
+ * official source printed (`partyName`), with the source's URL and when it was read. A label is
+ * used only when it makes a valid row (an https source and a name of at most 120 characters), so
+ * no row is written without a source or a name (rule 2); a key with neither a register name nor
+ * such a label is left out and listed in `missing`.
+ */
+export function partyRows(
+  keys: ReadonlySet<string>,
+  register: Pick<PartiesFile, 'names'>,
+  labels: readonly DatedPartyLabel[],
+): { parties: BParty[]; missing: string[] } {
+  const usable = new Map<string, DatedPartyLabel[]>();
+  for (const label of labels) {
+    if (!keys.has(label.key)) continue;
+    const row = BPartySchema.safeParse({
+      source_key: label.key,
+      key: label.key,
+      name: label.label.trim(),
+      source_url: label.source_url,
+      checked_at: label.checked_at,
+    });
+    if (!row.success) continue;
+    const list = usable.get(label.key) ?? [];
+    list.push(label);
+    usable.set(label.key, list);
+  }
+  const parties: BParty[] = [];
+  const missing: string[] = [];
+  for (const key of [...keys].sort(byteOrder)) {
+    const printed = usable.get(key) ?? [];
+    const named = partyName(key, register, printed);
+    const entry = Object.hasOwn(register.names, key) ? register.names[key] : undefined;
+    let checkedAt: string | null = null;
+    if (entry !== undefined) {
+      checkedAt = dayStart(entry.retrieved_on);
+    } else if (named !== null) {
+      // The newest read of the winning label at the winning source.
+      for (const label of printed) {
+        if (label.label.trim() !== named.name || label.source_url !== named.source_url) continue;
+        if (checkedAt === null || label.checked_at > checkedAt) checkedAt = label.checked_at;
+      }
+    }
+    if (named === null || named.source_url === null || checkedAt === null) {
+      missing.push(key);
+      continue;
+    }
+    parties.push({
+      source_key: key,
+      key,
+      name: named.name,
+      source_url: named.source_url,
+      checked_at: checkedAt,
+    });
+  }
+  return { parties, missing };
 }

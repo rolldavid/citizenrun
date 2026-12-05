@@ -218,6 +218,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['website', 'text'],
     ['roster_only', 'bool'],
     ['origin', 'jsonb'],
+    ['field_meta', 'jsonb'],
     ['retired_at', 'timestamptz'],
   ),
   // Insert-only (T-person_aliases): `before` is always null.

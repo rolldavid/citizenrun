@@ -75,6 +75,7 @@ import {
   candidatesCut,
   dropDuplicateContests,
   dropSpecialsWonByRegularWinner,
+  medslCandidateParty,
   medslKind,
   resultKey,
 } from './s07-results-aggregate.ts';
@@ -653,7 +654,7 @@ function accumulate(
     votes: item.votes,
     writein: item.writein,
     magnitude: item.magnitude,
-    party: partyKey(item.partySimplified, parties),
+    party: medslCandidateParty(item, parties),
   });
   acc.origin.rows = acc.tally.rows;
 }

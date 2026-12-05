@@ -5,7 +5,12 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "react-native": "./src/index.app.ts",
+      "browser": "./src/index.app.ts",
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
     "./api": "./src/api/index.ts",
     "./storage": "./src/storage/index.ts",
     "./crypto": "./src/crypto/index.ts",

@@ -1,0 +1,1169 @@
+schema_version: 1
+state: 'NE'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://votedouglascounty-ne.gov/deadlines.aspx'
+    scope: 'county'
+    notes: "Douglas County Election Commission: election deadlines for the county's candidates and voters"
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-521'
+      quote: 'A county treasurer shall be elected in each county at the statewide general election in 1990 and each four years thereafter.'
+      citation: 'Neb. Rev. Stat. 32-521'
+    offices:
+      - key: 'county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(Boyd|Burt|Butler|Clay|Cuming|Custer|Dixon|Dodge|Fillmore|Franklin|Gage|Harlan|Holt|Knox|Merrick|Nance|Platte|Saunders|Thurston|Valley|Washington) County$).* County$'
+          population_min: null
+          population_max: 400000
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+            quote: 'Each county under commissioner organization having not more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into (a) three districts numbered respectively, one, two, and three,'
+            citation: 'Neb. Rev. Stat. 23-151(1)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-148'
+          quote: 'The county board of commissioners in all counties having not more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall consist of three persons except as follows:'
+          citation: 'Neb. Rev. Stat. 23-148'
+        stagger:
+          - group: 'A'
+            seats: 2
+            every: 4
+            first: 1994
+          - group: 'B'
+            seats: 1
+            every: 4
+            first: 1996
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'The county commissioners shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'douglas-commissioner-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 400001
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+            quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+            citation: 'Neb. Rev. Stat. 23-151(1)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 7
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+          quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+          citation: 'Neb. Rev. Stat. 23-151(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'The county commissioners shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resided in the district for at least six months before the filing deadline'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'Beginning in 1992, any person seeking nomination or election to the county board of commissioners in a county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall have resided within the district he or she seeks to represent for at least six months immediately prior to the date on which he or she is required to file as a candidate for such office.'
+            citation: 'Neb. Rev. Stat. 23-150(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'douglas-commissioner-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 400001
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+            quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+            citation: 'Neb. Rev. Stat. 23-151(1)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 7
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+          quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+          citation: 'Neb. Rev. Stat. 23-151(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'The county commissioners shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resided in the district for at least six months before the filing deadline'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'Beginning in 1992, any person seeking nomination or election to the county board of commissioners in a county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall have resided within the district he or she seeks to represent for at least six months immediately prior to the date on which he or she is required to file as a candidate for such office.'
+            citation: 'Neb. Rev. Stat. 23-150(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'douglas-commissioner-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 400001
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+            quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+            citation: 'Neb. Rev. Stat. 23-151(1)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 7
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+          quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+          citation: 'Neb. Rev. Stat. 23-151(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'The county commissioners shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resided in the district for at least six months before the filing deadline'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'Beginning in 1992, any person seeking nomination or election to the county board of commissioners in a county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall have resided within the district he or she seeks to represent for at least six months immediately prior to the date on which he or she is required to file as a candidate for such office.'
+            citation: 'Neb. Rev. Stat. 23-150(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'douglas-commissioner-district-4'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 400001
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+            quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+            citation: 'Neb. Rev. Stat. 23-151(1)'
+          label_pattern: 'District 4'
+        body_size:
+          value: 7
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+          quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+          citation: 'Neb. Rev. Stat. 23-151(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'The county commissioners shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resided in the district for at least six months before the filing deadline'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'Beginning in 1992, any person seeking nomination or election to the county board of commissioners in a county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall have resided within the district he or she seeks to represent for at least six months immediately prior to the date on which he or she is required to file as a candidate for such office.'
+            citation: 'Neb. Rev. Stat. 23-150(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'douglas-commissioner-district-5'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 400001
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+            quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+            citation: 'Neb. Rev. Stat. 23-151(1)'
+          label_pattern: 'District 5'
+        body_size:
+          value: 7
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+          quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+          citation: 'Neb. Rev. Stat. 23-151(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'The county commissioners shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resided in the district for at least six months before the filing deadline'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'Beginning in 1992, any person seeking nomination or election to the county board of commissioners in a county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall have resided within the district he or she seeks to represent for at least six months immediately prior to the date on which he or she is required to file as a candidate for such office.'
+            citation: 'Neb. Rev. Stat. 23-150(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'douglas-commissioner-district-6'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 400001
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+            quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+            citation: 'Neb. Rev. Stat. 23-151(1)'
+          label_pattern: 'District 6'
+        body_size:
+          value: 7
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+          quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+          citation: 'Neb. Rev. Stat. 23-151(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'The county commissioners shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resided in the district for at least six months before the filing deadline'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'Beginning in 1992, any person seeking nomination or election to the county board of commissioners in a county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall have resided within the district he or she seeks to represent for at least six months immediately prior to the date on which he or she is required to file as a candidate for such office.'
+            citation: 'Neb. Rev. Stat. 23-150(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'douglas-commissioner-district-7'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 400001
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+            quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+            citation: 'Neb. Rev. Stat. 23-151(1)'
+          label_pattern: 'District 7'
+        body_size:
+          value: 7
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-151'
+          quote: 'Each county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall be divided into seven districts numbered respectively, one, two, three, four, five, six, and seven.'
+          citation: 'Neb. Rev. Stat. 23-151(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'The county commissioners shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resided in the district for at least six months before the filing deadline'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'Beginning in 1992, any person seeking nomination or election to the county board of commissioners in a county having more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall have resided within the district he or she seeks to represent for at least six months immediately prior to the date on which he or she is required to file as a candidate for such office.'
+            citation: 'Neb. Rev. Stat. 23-150(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-supervisors'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(Boyd|Burt|Butler|Clay|Cuming|Custer|Dixon|Dodge|Fillmore|Franklin|Gage|Harlan|Holt|Knox|Merrick|Nance|Platte|Saunders|Thurston|Valley|Washington) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-204'
+            quote: 'divide such county into seven districts to be known as supervisor districts.'
+            citation: 'Neb. Rev. Stat. 23-204'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-204'
+          quote: 'divide such county into seven districts to be known as supervisor districts.'
+          citation: 'Neb. Rev. Stat. 23-204'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-529'
+          quote: 'Except for supervisors first elected after the county has adopted township organization, the term of each county supervisor shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-529'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-529'
+          quote: 'The county supervisors shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-529'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisor district while in office'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-268'
+            quote: 'A supervisor elected after November 1986 need not be a resident of the district when he or she files for election as a supervisor from a given district, but a supervisor shall reside in the district in which he or she holds office.'
+            citation: 'Neb. Rev. Stat. 23-268'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: 400000
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
+            quote: 'Except as provided in section 22-417, a county clerk shall be elected in each county having a population of four hundred thousand inhabitants or less at the statewide general election in 1994 and each four years thereafter and in counties having a population in excess of four hundred thousand inhabitants at the statewide general election in 1996 and each four years thereafter.'
+            citation: 'Neb. Rev. Stat. 32-517'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
+          quote: 'Except as provided in section 22-417, a county clerk shall be elected in each county having a population of four hundred thousand inhabitants or less at the statewide general election in 1994 and each four years thereafter and in counties having a population in excess of four hundred thousand inhabitants at the statewide general election in 1996 and each four years thereafter.'
+          citation: 'Neb. Rev. Stat. 32-517'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1994
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
+          quote: 'The county clerk shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-517'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county while in office'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1301'
+            quote: 'A county clerk elected after November 1986 need not be a resident of the county when he or she files for election as county clerk, but a county clerk shall reside in a county for which he or she holds office.'
+            citation: 'Neb. Rev. Stat. 23-1301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk-over-400000'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: null
+          population_min: 400001
+          population_max: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
+            quote: 'Except as provided in section 22-417, a county clerk shall be elected in each county having a population of four hundred thousand inhabitants or less at the statewide general election in 1994 and each four years thereafter and in counties having a population in excess of four hundred thousand inhabitants at the statewide general election in 1996 and each four years thereafter.'
+            citation: 'Neb. Rev. Stat. 32-517'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
+          quote: 'Except as provided in section 22-417, a county clerk shall be elected in each county having a population of four hundred thousand inhabitants or less at the statewide general election in 1994 and each four years thereafter and in counties having a population in excess of four hundred thousand inhabitants at the statewide general election in 1996 and each four years thereafter.'
+          citation: 'Neb. Rev. Stat. 32-517'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1996
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
+          quote: 'The county clerk shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-517'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county while in office'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1301'
+            quote: 'A county clerk elected after November 1986 need not be a resident of the county when he or she files for election as county clerk, but a county clerk shall reside in a county for which he or she holds office.'
+            citation: 'Neb. Rev. Stat. 23-1301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-521'
+            quote: 'A county treasurer shall be elected in each county at the statewide general election in 1990 and each four years thereafter.'
+            citation: 'Neb. Rev. Stat. 32-521'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-521'
+          quote: 'A county treasurer shall be elected in each county at the statewide general election in 1990 and each four years thereafter.'
+          citation: 'Neb. Rev. Stat. 32-521'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-521'
+          quote: 'The term of the county treasurer shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-521'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-521'
+          quote: 'The county treasurer shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-521'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county while in office'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1601.01'
+            quote: 'A county treasurer elected after November 1986 need not be a resident of the county when he or she files for election as county treasurer, but a county treasurer shall reside in a county for which he or she holds office.'
+            citation: 'Neb. Rev. Stat. 23-1601.01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-520'
+            quote: 'Except as provided in section 23-1701, a county sheriff shall be elected in each county at the statewide general election in 1990 and each four years thereafter.'
+            citation: 'Neb. Rev. Stat. 32-520'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-520'
+          quote: 'Except as provided in section 23-1701, a county sheriff shall be elected in each county at the statewide general election in 1990 and each four years thereafter.'
+          citation: 'Neb. Rev. Stat. 32-520'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-520'
+          quote: 'The term of the county sheriff shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-520'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-520'
+          quote: 'The county sheriff shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-520'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county while in office'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1701'
+            quote: 'a sheriff need not be a resident of the county when he or she files for election as sheriff, but a sheriff shall reside in the county for which he or she holds office.'
+            citation: 'Neb. Rev. Stat. 23-1701(2)'
+          - kind: 'other'
+            value: 'holds a law enforcement officer certificate or diploma of the Nebraska Commission on Law Enforcement and Criminal Justice'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1701.01'
+            quote: 'Any candidate for the office of sheriff and any sheriff appointed under subsection (4) of section 23-1701 shall possess a law enforcement officer certificate or diploma issued by the Nebraska Commission on Law Enforcement and Criminal Justice.'
+            citation: 'Neb. Rev. Stat. 23-1701.01(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: '{jurisdiction} Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-522'
+            quote: 'Except as provided in section 23-1201.01, a county attorney shall be elected in each county at the statewide general election in 1990 and each four years thereafter.'
+            citation: 'Neb. Rev. Stat. 32-522'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-522'
+          quote: 'Except as provided in section 23-1201.01, a county attorney shall be elected in each county at the statewide general election in 1990 and each four years thereafter.'
+          citation: 'Neb. Rev. Stat. 32-522'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-522'
+          quote: 'The term of the county attorney shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-522'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-522'
+          quote: 'The county attorney shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-522'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to the practice of law in Nebraska'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1201.02'
+            quote: 'No person shall seek nomination or appointment for the office of county attorney, nor serve in that capacity, unless he or she has been admitted to the practice of law in this state.'
+            citation: 'Neb. Rev. Stat. 23-1201.02(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: null
+          population_min: 3501
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-519'
+            quote: 'at the statewide general election in 1990 and each four years thereafter, a county assessor shall be elected in each county having a population of more than three thousand five hundred inhabitants and more than one thousand two hundred tax returns.'
+            citation: 'Neb. Rev. Stat. 32-519(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-519'
+          quote: 'at the statewide general election in 1990 and each four years thereafter, a county assessor shall be elected in each county having a population of more than three thousand five hundred inhabitants and more than one thousand two hundred tax returns.'
+          citation: 'Neb. Rev. Stat. 32-519(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-519'
+          quote: 'The county assessor shall serve for a term of four years.'
+          citation: 'Neb. Rev. Stat. 32-519(1)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-519'
+          quote: 'The county assessor shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-519(3)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds a county assessor certificate'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3202'
+            quote: 'No person shall be eligible to file for, be appointed to, or hold the office of county assessor or serve as deputy assessor in any county of this state unless he or she holds a county assessor certificate issued pursuant to section 77-422.'
+            citation: 'Neb. Rev. Stat. 23-3202'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: 20001
+          population_max: 400000
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-518'
+            quote: 'a register of deeds shall be elected in each county having a population of more than twenty thousand and not more than four hundred thousand inhabitants at the statewide general election in 1962 and each four years thereafter and in counties having a population in excess of four hundred thousand inhabitants at the statewide general election in 1964 and each four years thereafter'
+            citation: 'Neb. Rev. Stat. 32-518'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-518'
+          quote: 'a register of deeds shall be elected in each county having a population of more than twenty thousand and not more than four hundred thousand inhabitants at the statewide general election in 1962 and each four years thereafter and in counties having a population in excess of four hundred thousand inhabitants at the statewide general election in 1964 and each four years thereafter'
+          citation: 'Neb. Rev. Stat. 32-518'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-518'
+          quote: 'The term of the register of deeds shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-518'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-518'
+          quote: 'The register of deeds shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-518'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county while in office'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1501'
+            quote: 'A register of deeds elected after November 1986 need not be a resident of the county when he or she files for election as register of deeds, but a register of deeds shall reside in a county for which he or she holds office.'
+            citation: 'Neb. Rev. Stat. 23-1501'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'register-of-deeds-over-400000'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: 400001
+          population_max: null
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-518'
+            quote: 'a register of deeds shall be elected in each county having a population of more than twenty thousand and not more than four hundred thousand inhabitants at the statewide general election in 1962 and each four years thereafter and in counties having a population in excess of four hundred thousand inhabitants at the statewide general election in 1964 and each four years thereafter'
+            citation: 'Neb. Rev. Stat. 32-518'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-518'
+          quote: 'a register of deeds shall be elected in each county having a population of more than twenty thousand and not more than four hundred thousand inhabitants at the statewide general election in 1962 and each four years thereafter and in counties having a population in excess of four hundred thousand inhabitants at the statewide general election in 1964 and each four years thereafter'
+          citation: 'Neb. Rev. Stat. 32-518'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-518'
+          quote: 'The term of the register of deeds shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-518'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-518'
+          quote: 'The register of deeds shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-518'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county while in office'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1501'
+            quote: 'A register of deeds elected after November 1986 need not be a resident of the county when he or she files for election as register of deeds, but a register of deeds shall reside in a county for which he or she holds office.'
+            citation: 'Neb. Rev. Stat. 23-1501'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-the-district-court'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: 7000
+          population_max: null
+        title: '{jurisdiction} Clerk of the District Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-524'
+            quote: 'In counties having a population of seven thousand inhabitants or more, there shall be elected one clerk of the district court at the statewide general election in 1962 and every four years thereafter; and'
+            citation: 'Neb. Rev. Stat. 32-524(1)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-524'
+          quote: 'In counties having a population of seven thousand inhabitants or more, there shall be elected one clerk of the district court at the statewide general election in 1962 and every four years thereafter; and'
+          citation: 'Neb. Rev. Stat. 32-524(1)(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-524'
+          quote: 'The term of the clerk of the district court shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-524(5)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-524'
+          quote: 'The clerk of the district court shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-524(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-surveyor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: 149999
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-525'
+            quote: 'a county surveyor on either a full-time or part-time basis, as determined by the county board in accordance with section 23-1901, shall be elected in each county having a population of less than one hundred fifty thousand inhabitants at the statewide general election in 1990 and each four years thereafter.'
+            citation: 'Neb. Rev. Stat. 32-525(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-525'
+          quote: 'a county surveyor on either a full-time or part-time basis, as determined by the county board in accordance with section 23-1901, shall be elected in each county having a population of less than one hundred fifty thousand inhabitants at the statewide general election in 1990 and each four years thereafter.'
+          citation: 'Neb. Rev. Stat. 32-525(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-525'
+          quote: 'The term of the county surveyor shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-525(5)'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-525'
+          quote: 'The county surveyor shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-525(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-engineer'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: 150000
+          population_max: null
+        title: '{jurisdiction} Engineer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-526'
+            quote: 'Except as provided in section 22-417, a county engineer shall be elected in each county having a population of one hundred fifty thousand inhabitants or more at the statewide general election in 1990 and each four years thereafter.'
+            citation: 'Neb. Rev. Stat. 32-526'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-526'
+          quote: 'Except as provided in section 22-417, a county engineer shall be elected in each county having a population of one hundred fifty thousand inhabitants or more at the statewide general election in 1990 and each four years thereafter.'
+          citation: 'Neb. Rev. Stat. 32-526'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-526'
+          quote: 'The term of the county engineer shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-526'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-526'
+          quote: 'The county engineer shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-526'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'public-defender'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: 100001
+          population_max: null
+        title: '{jurisdiction} Public Defender'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3401'
+            quote: 'There is hereby created the office of public defender in counties that have or that attain a population in excess of one hundred thousand inhabitants and in other counties upon approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-3401(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3401'
+          quote: 'There is hereby created the office of public defender in counties that have or that attain a population in excess of one hundred thousand inhabitants and in other counties upon approval by the county board.'
+          citation: 'Neb. Rev. Stat. 23-3401(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-523'
+          quote: 'The term of the public defender shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-523'
+        term_limit_terms: null
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-523'
+          quote: 'The public defender shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-523'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a lawyer licensed to practice law in Nebraska'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3401'
+            quote: 'The public defender shall be a lawyer licensed to practice law in this state.'
+            citation: 'Neb. Rev. Stat. 23-3401(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets: []

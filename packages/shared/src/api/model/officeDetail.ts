@@ -22,6 +22,7 @@ import type { OfficeDetailEaseConfidence } from './officeDetailEaseConfidence.ts
 import type { OfficeDetailEaseInputsItem } from './officeDetailEaseInputsItem.ts';
 import type { OfficeDetailEffort } from './officeDetailEffort.ts';
 import type { OfficeDetailEligibilityItem } from './officeDetailEligibilityItem.ts';
+import type { OfficeDetailFeaturedHolderParty } from './officeDetailFeaturedHolderParty.ts';
 import type { OfficeDetailFieldMeta } from './officeDetailFieldMeta.ts';
 import type { OfficeDetailHeadlineIssue } from './officeDetailHeadlineIssue.ts';
 import type { OfficeDetailImpactInputs } from './officeDetailImpactInputs.ts';
@@ -120,6 +121,7 @@ export interface OfficeDetail {
    * @pattern ^\d{4}-\d{2}-\d{2}$
    */
   featuredHolderTermEnd: string | null;
+  featuredHolderParty: OfficeDetailFeaturedHolderParty;
   /** @nullable */
   openSeat: OfficeDetailOpenSeat;
   lastResult: OfficeLastResult | null;

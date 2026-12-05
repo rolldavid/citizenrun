@@ -22,21 +22,46 @@ const DIR = join(import.meta.dirname, '__fixtures__');
 const mapping = loadFecMapping(repoRoot());
 const READ_TYPES: readonly FecLineType[] = ['SB23', 'SA11AI', 'SA16', 'SE', 'SA3L'];
 
+/** The money stages' redacted filings, read here too; cut files are kept apart. */
+const MONEY_RAW = join(import.meta.dirname, '..', '..', 'money', '__fixtures__', 'raw');
+
 type Fixture = { name: string; fileNumber: number; bytes: Uint8Array; types: FecLineType[] };
 
-async function fixtures(): Promise<Fixture[]> {
-  const names = (await readdir(DIR)).filter((name) => name.endsWith('.redacted.fec')).sort();
-  const out: Fixture[] = [];
-  for (const name of names) {
-    const { bytes } = await readSavedSample(join(DIR, name));
-    const types = new Set<FecLineType>();
-    for (const line of splitLines(bytes)) {
-      const type = recordTypeOf(splitFields(line.text));
-      if (type !== null && type !== 'HDR' && type !== 'F3X' && type !== 'F1') types.add(type);
+let loaded: { whole: Fixture[]; cut: string[] } | null = null;
+
+/** Every redacted fixture filing of both folders, split into whole files and cut files. */
+async function allFixtures(): Promise<{ whole: Fixture[]; cut: string[] }> {
+  if (loaded !== null) return loaded;
+  const whole: Fixture[] = [];
+  const cut: string[] = [];
+  for (const dir of [DIR, MONEY_RAW]) {
+    const names = (await readdir(dir)).filter((name) => name.endsWith('.redacted.fec')).sort();
+    for (const name of names) {
+      const { bytes, meta } = await readSavedSample(join(dir, name));
+      // A cut file keeps the summary lines and only some rows, so it no longer reconciles.
+      if ((meta.transformations ?? []).some((line) => line.startsWith('cut to '))) {
+        cut.push(name);
+        continue;
+      }
+      const types = new Set<FecLineType>();
+      for (const line of splitLines(bytes)) {
+        const type = recordTypeOf(splitFields(line.text));
+        if (type !== null && type !== 'HDR' && type !== 'F3X' && type !== 'F1') types.add(type);
+      }
+      whole.push({
+        name,
+        fileNumber: Number(/_(\d+)\./.exec(name)?.[1]),
+        bytes,
+        types: [...types],
+      });
     }
-    out.push({ name, fileNumber: Number(/_(\d+)\./.exec(name)?.[1]), bytes, types: [...types] });
   }
-  return out;
+  loaded = { whole, cut };
+  return loaded;
+}
+
+async function fixtures(): Promise<Fixture[]> {
+  return (await allFixtures()).whole;
 }
 
 async function fixture(name: string): Promise<Fixture> {
@@ -77,8 +102,15 @@ function recipientsOf(bytes: Uint8Array): Map<string, string> {
 
 describe('readFiling on the redacted fixtures', () => {
   it('every fixture filing reconciles to the cent on every line it reads', async () => {
-    const all = await fixtures();
+    const { whole: all, cut } = await allFixtures();
     expect(all.length).toBeGreaterThanOrEqual(8);
+    // The cut files are excluded and listed: AIPAC PAC's 20 filings cut to Josh for Jersey's rows.
+    expect(cut).toHaveLength(20);
+    expect(cut.every((name) => name.startsWith('C00797670_'))).toBe(true);
+    const lines = new Set(all.flatMap((entry) => entry.types));
+    for (const type of ['SB23', 'SA16', 'SA11AI', 'SE'] as const) {
+      expect(lines.has(type), type).toBe(true);
+    }
     for (const entry of all) {
       const read = ok(
         readFiling(entry.bytes, mapping, { fileNumber: entry.fileNumber, lines: entry.types }),
@@ -197,7 +229,7 @@ describe('readFiling on the redacted fixtures', () => {
         designation: null,
         committeeType: 'E',
         connectedOrgName: 'J Street',
-        connectedOrgRelationship: 'ORG',
+        connectedOrgRelationship: 'connected_organization',
         sponsorCandidateId: null,
       },
     ]);
@@ -510,9 +542,144 @@ describe('readFiling on built filings', () => {
         designation: null,
         committeeType: 'E',
         connectedOrgName: 'Fixture Organisation',
-        connectedOrgRelationship: 'ORG',
+        connectedOrgRelationship: 'connected_organization',
         sponsorCandidateId: 'H0ZZ00001',
       },
+    ]);
+  });
+
+  it('a Form 1 header gives the connected organisation and the relationship value, and no treasurer field', async () => {
+    const jstreet = await fixture('C00441949_1892580.redacted.fec');
+    const read = ok(readFiling(jstreet.bytes, mapping, { fileNumber: 1892580, lines: ['F1'] }));
+    expect(read.rows).toEqual([
+      expect.objectContaining({
+        type: 'F1',
+        connectedOrgName: 'J Street',
+        connectedOrgRelationship: 'connected_organization',
+      }),
+    ]);
+    const serialised = JSON.stringify(read);
+    expect(serialised).not.toMatch(/treasurer|custodian|Fixture|Person|Treasurer/);
+    expect(Object.keys(read.rows[0] ?? {}).sort()).toEqual([
+      'committeeId',
+      'committeeType',
+      'connectedOrgName',
+      'connectedOrgRelationship',
+      'designation',
+      'sponsorCandidateId',
+      'type',
+    ]);
+
+    const relationshipOf = (code: string) =>
+      ok(
+        readFiling(
+          filingBytes([
+            hdrLine('8.4'),
+            fecLine(
+              mapping,
+              'F1N',
+              {
+                filer_committee_id_number: FIXTURE_FILER,
+                committee_type: 'E',
+                affiliated_committee_name: 'Fixture Organisation',
+                affiliated_relationship_code: code,
+                treasurer_last_name: 'Fixture',
+                custodian_last_name: 'Fixture',
+              },
+              '8.4',
+            ),
+          ]),
+          mapping,
+          { fileNumber: 1, lines: ['F1'] },
+        ),
+      ).rows[0];
+    expect(relationshipOf('ORG')).toMatchObject({
+      connectedOrgRelationship: 'connected_organization',
+    });
+    expect(relationshipOf('AFF')).toMatchObject({
+      connectedOrgRelationship: 'affiliated_committee',
+    });
+    expect(relationshipOf('JFR')).toMatchObject({
+      connectedOrgRelationship: 'joint_fundraising_representative',
+    });
+    expect(relationshipOf('LPS')).toMatchObject({
+      connectedOrgRelationship: 'leadership_pac_sponsor',
+    });
+    // An unknown code is not guessed.
+    expect(relationshipOf('XYZ')).toMatchObject({ connectedOrgRelationship: null });
+  });
+
+  it('SA11AI names a recipient by tight key and by FEC id', () => {
+    const sa11ai = (memo: string, amount: string) =>
+      fecLine(mapping, 'SA11AI', {
+        filer_committee_id_number: FIXTURE_FILER,
+        entity_type: 'IND',
+        contributor_last_name: 'Fixture',
+        contributor_first_name: 'Person',
+        contribution_date: '20260910',
+        contribution_amount: amount,
+        memo_text_description: memo,
+      });
+    const bytes = filingBytes([
+      hdrLine(),
+      f3xLine(mapping, { col_a_individuals_itemized: '60.00' }),
+      sa11ai('EARMARK OF FIXTURE PERSON FOR FIXTURE  Recipient  Committee', '10.00'),
+      sa11ai(`EARMARKED FOR ${FIXTURE_RECIPIENT}`, '20.00'),
+      sa11ai(`EARMARKED FOR ${FIXTURE_RECIPIENT}7`, '5.00'),
+      sa11ai('EARMARK OF FIXTURE PERSON FOR ANOTHER COMMITTEE', '15.00'),
+      sa11ai('', '10.00'),
+    ]);
+    const read = ok(
+      readFiling(bytes, mapping, {
+        fileNumber: 1,
+        lines: ['SA11AI'],
+        recipientNames: new Map([[FIXTURE_RECIPIENT, 'Fixture Recipient Committee']]),
+      }),
+    );
+    expect(read.rows.map((row) => (row.type === 'SA11AI' ? row.namesRecipient : 'x'))).toEqual([
+      FIXTURE_RECIPIENT,
+      FIXTURE_RECIPIENT,
+      null,
+      null,
+      null,
+    ]);
+    expect(read.rows.map((row) => (row.type === 'SA11AI' ? row.earmarkText : 'x'))).toEqual([
+      true,
+      true,
+      true,
+      true,
+      false,
+    ]);
+    expect(read.checks).toEqual([
+      { line: '11ai', summaryCents: 6000, rowsCents: 6000, differenceCents: 0 },
+    ]);
+  });
+
+  it('SA16 refunds keep amount, date and the refunding committee, and check against line 16', () => {
+    const bytes = filingBytes([
+      hdrLine(),
+      f3xLine(mapping, { col_a_federal_refunds: '5000.00' }),
+      fecLine(mapping, 'SA16', {
+        filer_committee_id_number: FIXTURE_FILER,
+        entity_type: 'CCM',
+        contributor_organization_name: 'Fixture Recipient Committee',
+        contribution_date: '20260930',
+        contribution_amount: '5000.00',
+        donor_committee_fec_id: FIXTURE_RECIPIENT,
+      }),
+    ]);
+    const read = ok(readFiling(bytes, mapping, { fileNumber: 1, lines: ['SA16'] }));
+    expect(read.rows).toEqual([
+      {
+        type: 'SA16',
+        memo: false,
+        cents: 500_000,
+        date: '2026-09-30',
+        refundingCommitteeId: FIXTURE_RECIPIENT,
+      },
+    ]);
+    expect(read.checks).toEqual([
+      { line: '16', summaryCents: 500_000, rowsCents: 500_000, differenceCents: 0 },
     ]);
   });
 });

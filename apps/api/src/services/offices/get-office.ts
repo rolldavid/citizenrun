@@ -28,7 +28,7 @@ import {
 import { buildImpactBlock } from './impact-office.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
 import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
-import type { OfficeDetailRow } from './office-detail.ts';
+import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { resolveOffice } from './resolve-office.ts';
 
 // E-OFF-01: the office page. The summary keys come from L-office-summary; the page's own reads run
@@ -244,7 +244,7 @@ type HolderRow = {
 async function readOfficeholders(
   db: Db,
   input: { officeId: string; viewerId: string | null; now: Date; ctx: CivicReadContext },
-): Promise<{ officeholders: OfficeDetail['officeholders']; parties: Array<string | null> }> {
+): Promise<{ officeholders: OfficeholderInput[]; parties: Array<string | null> }> {
   // index: officeholders_office, people_pkey
   const rows = await db.execute<HolderRow>(
     sql`select oh.person_id as "personId",

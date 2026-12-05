@@ -47,6 +47,7 @@ function medsl(
     office: 'US PRESIDENT',
     district: 'STATEWIDE',
     candidate,
+    partyDetailed: null,
     partySimplified: candidate.startsWith('ALICE')
       ? 'DEMOCRAT'
       : candidate.startsWith('BRUNO')

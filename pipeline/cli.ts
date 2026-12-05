@@ -5,10 +5,19 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { fileURLToPath } from 'node:url';
 import { createAiClient } from '@citizenrun/ai';
 import { rulesFor, toDayNumber } from '@citizenrun/rules';
-import { createLogger } from '@citizenrun/shared';
+import { SafeUrlSchema, createLogger } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
+import { buildInventory, emptyCategoryCounts, loadInventoryRegisters } from './crawl/inventory.ts';
+import type { InventoryCounts, InventoryRegisters } from './crawl/inventory.ts';
+import { SHARD_KEY } from './crawl/change-events.ts';
+import { dryRunShard, makeDayPlan, reportTotals, runShard, writeDayPlan } from './crawl/daily.ts';
+import { SHARD_MINUTES } from './crawl/plan.ts';
+import { crawlRegistry } from './crawl/registry-read.ts';
+import { CRAWL_CATEGORIES, loadCrawlRegistries } from './crawl/registry-schema.ts';
+import type { CrawlCategory } from './crawl/registry-schema.ts';
+import { SHARD_BUDGET_MINUTES, gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleDeps, BundleRunResult } from './bundle/writer.ts';
 import {
@@ -21,6 +30,9 @@ import {
   buildSample,
 } from './bundle/sample.ts';
 import type { SampleOptions, SampleResult } from './bundle/sample.ts';
+import { PromotableVersionSchema } from './bundle/promote-artifact.ts';
+import { promoteFromDir } from './bundle/promote.ts';
+import type { PromoteResult } from './bundle/promote.ts';
 import { runSnapshots, snapshotsExitCode } from './crawlers/archiver.ts';
 import { FILING_ADAPTERS } from './filings/adapters/index.ts';
 import { runReplay } from './filings/replay.ts';
@@ -91,8 +103,23 @@ import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
 import { s11Lean } from './stages/s11-lean.ts';
 import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
+import { loadFundingFiles } from './lib/data-files-funding.ts';
+import { MONEY_BULK_DATASETS } from './money/bulk.ts';
+import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
+import { pullMoneyExports } from './money/exports-pull.ts';
+import { moneyWindowCommand } from './money/window-check.ts';
+import {
+  moneyBuildCommand,
+  moneyBulkCommand,
+  moneyConduitsCommand,
+  moneyLinksCommand,
+  moneyRawCommand,
+} from './money/commands.ts';
+import { federalCycles } from './money/links.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir } from './templates/load.ts';
+import { emptyRegroundCounts, regroundStates } from './templates/reground.ts';
+import type { RegroundCounts } from './templates/reground.ts';
 
 /** The commands that run one stage module over states, each with `--plan-out`. */
 export type StageCommandName =
@@ -960,6 +987,365 @@ const coverageCommand: Command = {
   },
 };
 
+const CRAWL_SIZE_USAGE = 'crawl-size [--out <path>]';
+
+/**
+ * `crawl-size` (D-945): the national daily crawl's sizing from the pipeline's home, printed as
+ * JSON and, with `--out`, written to that file. It makes no request and writes nothing to the bucket.
+ */
+const crawlSizeCommand: Command = {
+  name: 'crawl-size',
+  usage: CRAWL_SIZE_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const extra = [...args.flags.keys()].filter((flag) => flag !== 'out');
+    if (extra.length > 0 || args.states !== null || args.flags.get('out') === '') {
+      console.error(`usage: pnpm run pipeline ${CRAWL_SIZE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const report = sizeCrawl(await gatherSizingInput(ctx));
+    const json = `${JSON.stringify(report, null, 2)}\n`;
+    process.stdout.write(json);
+    const out = args.flags.get('out');
+    if (out !== undefined) {
+      writeFileSync(isAbsolute(out) ? out : resolve(repoRoot(), out), json);
+    }
+    return 0;
+  },
+};
+
+const CRAWL_INVENTORY_USAGE = 'crawl-inventory --state <ST,ST|all> [--dry-run]';
+
+/** One line of counts: the state, its sites by category and what was dropped or merged. */
+function inventoryLine(label: string, counts: Omit<InventoryCounts, 'state'>): string {
+  const categories = CRAWL_CATEGORIES.map(
+    (category) =>
+      `${category}=${category === 'unit' && !counts.unitsKnown ? 'not known yet' : String(counts.byCategory[category])}`,
+  );
+  return [
+    label,
+    `units_with_website=${counts.unitsKnown ? String(counts.unitsWithWebsite) : 'not known yet'}`,
+    `sites=${String(counts.sites)}`,
+    ...categories,
+    `dropped_excluded=${String(counts.droppedExcluded)}`,
+    `dropped_refused=${String(counts.droppedRefused)}`,
+    `merged=${String(counts.merged)}`,
+  ].join(' ');
+}
+
+/**
+ * `crawl-inventory` (PIPE-page-selection; D-945): writes each state's site inventory from stage 1's
+ * units and the crawl registries (`US` takes the national entries) and prints its units with a
+ * validated website and its sites by category (units on one site merge into one), with
+ * `not known yet` for the units of a state with no complete stage 1 output. It makes no request.
+ */
+const crawlInventoryCommand: Command = {
+  name: 'crawl-inventory',
+  usage: CRAWL_INVENTORY_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (args.flags.size > 0 || args.states === null) {
+      console.error(`usage: pnpm run pipeline ${CRAWL_INVENTORY_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    let registers: InventoryRegisters;
+    try {
+      registers = await loadInventoryRegisters();
+    } catch (error) {
+      if (error instanceof DataFileError) {
+        for (const problem of error.problems) {
+          console.error(problem);
+        }
+        return 1;
+      }
+      throw error;
+    }
+    const states =
+      args.states === 'all' ? [...sortedStateCodes(), 'US'] : [...(args.states ?? [])].sort();
+    const total = {
+      unitsKnown: true,
+      unitsWithWebsite: 0,
+      byCategory: emptyCategoryCounts(),
+      sites: 0,
+      droppedExcluded: 0,
+      droppedRefused: 0,
+      merged: 0,
+    };
+    for (const state of states) {
+      const counts = await buildInventory(ctx, state, registers);
+      console.log(inventoryLine(state, counts));
+      total.unitsKnown &&= counts.unitsKnown;
+      total.unitsWithWebsite += counts.unitsWithWebsite;
+      for (const category of CRAWL_CATEGORIES) {
+        total.byCategory[category] += counts.byCategory[category];
+      }
+      total.sites += counts.sites;
+      total.droppedExcluded += counts.droppedExcluded;
+      total.droppedRefused += counts.droppedRefused;
+      total.merged += counts.merged;
+    }
+    if (states.length > 1) {
+      console.log(inventoryLine('total', total));
+    }
+    return 0;
+  },
+};
+
+const CRAWL_REGISTRY_USAGE =
+  'crawl-registry --category <category> --url <official list URL> --out <dir>';
+const CRAWL_REGISTRY_FLAGS: ReadonlySet<string> = new Set(['category', 'url', 'out']);
+const REGISTRY_CATEGORIES: readonly string[] = CRAWL_CATEGORIES.filter(
+  (category) => category !== 'unit',
+);
+
+function registryCategory(value: string | undefined): CrawlCategory | null {
+  return CRAWL_CATEGORIES.find((category) => category === value && category !== 'unit') ?? null;
+}
+
+/**
+ * `crawl-registry` (D-945): reads one official list through the fetcher and writes its text and
+ * links as JSON to `--out` (a relative path from the repository root), so a crawl registry cites
+ * what the list says. Exit 1 with the reason when the crawl policy refuses the list or it cannot be
+ * read; it writes nothing else.
+ */
+const crawlRegistryCommand: Command = {
+  name: 'crawl-registry',
+  usage: CRAWL_REGISTRY_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    const url = args.flags.get('url');
+    const out = args.flags.get('out');
+    if (
+      [...args.flags.keys()].some((flag) => !CRAWL_REGISTRY_FLAGS.has(flag)) ||
+      args.states !== null ||
+      args.dryRun ||
+      registryCategory(args.flags.get('category')) === null ||
+      url === undefined ||
+      !SafeUrlSchema.safeParse(url).success ||
+      out === undefined ||
+      out === ''
+    ) {
+      console.error(`usage: pnpm run pipeline ${CRAWL_REGISTRY_USAGE}`);
+      console.error(`categories: ${REGISTRY_CATEGORIES.join(', ')}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args, fetcher) {
+    const category = registryCategory(args.flags.get('category'));
+    const out = args.flags.get('out') ?? '';
+    if (category === null) {
+      return 2;
+    }
+    const { exitCode, line } = await crawlRegistry(
+      { fetcher: requireFetcher(fetcher), bucket: ctx.bucket, now: ctx.now },
+      { category, url: args.flags.get('url') ?? '' },
+      isAbsolute(out) ? out : resolve(repoRoot(), out),
+    );
+    if (exitCode === 0) {
+      console.log(line);
+    } else {
+      console.error(line);
+    }
+    return exitCode;
+  },
+};
+
+const CRAWL_DAILY_USAGE =
+  'crawl-daily --plan-out <path> [--states <ST,ST|all>] | --shard <key> [--budget-minutes <n>] [--dry-run]';
+const PLAN_OUT_FLAG = 'plan-out';
+const SHARD_FLAG = 'shard';
+const BUDGET_FLAG = 'budget-minutes';
+/** The shard stops starting work ten minutes before its budget, so a budget is at least 11. */
+const SHARD_BUDGET_MIN = 11;
+
+function shardBudget(value: string | undefined): number | null {
+  if (value === undefined) return SHARD_MINUTES;
+  if (!/^\d{1,3}$/.test(value)) return null;
+  const minutes = Number(value);
+  return minutes >= SHARD_BUDGET_MIN && minutes <= SHARD_BUDGET_MINUTES ? minutes : null;
+}
+
+/**
+ * `crawl-daily` (PIPE-page-selection; D-945 item 2): with `--plan-out`, writes the day's shard
+ * plan to the bucket and to the file and prints `shards=<JSON array of keys>`; with `--shard`, runs
+ * that shard of the day's plan and prints its counts. `--dry-run` with `--shard` makes no request
+ * and writes nothing: it prints what the shard would check.
+ */
+const crawlDailyCommand: Command = {
+  name: 'crawl-daily',
+  usage: CRAWL_DAILY_USAGE,
+  needsFetcher: (args) => args.flags.has(SHARD_FLAG) && !args.dryRun,
+  beforeEnv(args) {
+    const flags = [...args.flags.keys()];
+    const planOut = args.flags.get(PLAN_OUT_FLAG);
+    const shard = args.flags.get(SHARD_FLAG);
+    const planning =
+      planOut !== undefined && shard === undefined && flags.every((flag) => flag === PLAN_OUT_FLAG);
+    const sharding =
+      shard !== undefined &&
+      planOut === undefined &&
+      SHARD_KEY.test(shard) &&
+      args.states === null &&
+      flags.every((flag) => flag === SHARD_FLAG || flag === BUDGET_FLAG) &&
+      shardBudget(args.flags.get(BUDGET_FLAG)) !== null;
+    if (!planning && !sharding) {
+      console.error(`usage: pnpm run pipeline ${CRAWL_DAILY_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args, fetcher) {
+    const planOut = args.flags.get(PLAN_OUT_FLAG);
+    if (planOut !== undefined) {
+      const plan = await makeDayPlan(ctx, args.states ?? 'all');
+      await writeDayPlan(ctx, plan);
+      const path = isAbsolute(planOut) ? planOut : resolve(repoRoot(), planOut);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, `${JSON.stringify(plan, null, 2)}\n`);
+      console.log(`shards=${JSON.stringify(plan.shards.map((shard) => shard.key))}`);
+      console.log(
+        `states=${String(plan.scope.length)} sites=${String(plan.shards.reduce((sum, shard) => sum + shard.sites, 0))} deferred=${String(plan.deferred.length)}`,
+      );
+      return 0;
+    }
+    const key = args.flags.get(SHARD_FLAG) ?? '';
+    if (args.dryRun) {
+      const dry = await dryRunShard(ctx, key);
+      if (!dry.found) {
+        console.error(`the day's plan has no shard ${key}`);
+        return 1;
+      }
+      console.log(
+        `shard=${key} dry_run=1 sites=${String(dry.sites)} homed_sites=${String(dry.homedSites)} hosts=${String(dry.hosts)} watched_pages=${String(dry.watchedPages)} discovery_due=${String(dry.discoveryDue)} deferred_sites=${String(dry.deferredSites)}`,
+      );
+      return 0;
+    }
+    let decisions: ReadonlyMap<string, 'allow' | 'refuse'>;
+    try {
+      const { termsDecisions } = await loadCrawlRegistries();
+      decisions = new Map(termsDecisions.map((row) => [row.host, row.decision]));
+    } catch (error) {
+      if (error instanceof DataFileError) {
+        for (const problem of error.problems) console.error(problem);
+        return 1;
+      }
+      throw error;
+    }
+    requireFetcher(fetcher);
+    const outcome = await runShard(ctx, key, {
+      clock: systemClock,
+      budgetMinutes: shardBudget(args.flags.get(BUDGET_FLAG)) ?? SHARD_MINUTES,
+      termsDecisions: decisions,
+    });
+    if (outcome === null) {
+      console.error(`the day's plan has no shard ${key}`);
+      return 1;
+    }
+    const total = reportTotals(outcome.report);
+    const refused = Object.values(total.refused_pages).reduce((sum, count) => sum + count, 0);
+    console.log(
+      [
+        `shard=${key}`,
+        `sites=${String(total.sites)}`,
+        `sites_checked=${String(total.sites_checked)}`,
+        `pages=${String(outcome.rows)}`,
+        `checked=${String(total.pages_checked)}`,
+        `not_modified=${String(total.not_modified)}`,
+        `new=${String(total.results.new)}`,
+        `changed=${String(total.results.changed)}`,
+        `unchanged=${String(total.results.unchanged)}`,
+        `gone=${String(total.results.gone)}`,
+        `errors=${String(total.results.error)}`,
+        `refused=${String(refused)}`,
+        `held_hosts=${String(outcome.report.held_hosts.length)}`,
+        `deferred=${String(total.pages_deferred)}`,
+        `requests=${String(outcome.report.requests)}`,
+        `events=${String(outcome.events)}`,
+        `minutes=${String(outcome.report.elapsed_minutes)}`,
+      ].join(' '),
+    );
+    return 0;
+  },
+};
+
+const TEMPLATES_REGROUND_USAGE =
+  'templates-reground --state <ST,ST|all> --since <YYYY-MM-DD> [--dry-run]';
+const SINCE_FLAG = 'since';
+
+/** A UTC day written `YYYY-MM-DD` that the calendar has. */
+function isDay(value: string | undefined): value is string {
+  if (value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function regroundLine(counts: RegroundCounts): string {
+  return [
+    `nodes=${String(counts.nodes)}`,
+    `pages_checked=${String(counts.pages_checked)}`,
+    `pages_changed=${String(counts.pages_changed)}`,
+    `still_grounded=${String(counts.still_grounded)}`,
+    `source_changed=${String(counts.source_changed)}`,
+    `rechecked=${String(counts.rechecked)}`,
+    `not_checked=${String(counts.not_checked)}`,
+    `never_grounded=${String(counts.never_grounded)}`,
+    `text_missing=${String(counts.text_missing)}`,
+  ].join(' ');
+}
+
+/**
+ * `templates-reground` (PIPE-templates, re-grounding on change): re-grounds the template values of
+ * the given states whose source page changed since `--since` and records the unchanged re-checks,
+ * then prints one line of counts per state with a template output and the totals. `--dry-run`
+ * reads everything and writes nothing.
+ */
+const templatesRegroundCommand: Command = {
+  name: 'templates-reground',
+  usage: TEMPLATES_REGROUND_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (
+      args.states === null ||
+      [...args.flags.keys()].some((flag) => flag !== SINCE_FLAG) ||
+      !isDay(args.flags.get(SINCE_FLAG))
+    ) {
+      console.error(`usage: pnpm run pipeline ${TEMPLATES_REGROUND_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const since = args.flags.get(SINCE_FLAG);
+    if (args.states === null || !isDay(since)) {
+      return 2;
+    }
+    const results = await regroundStates(ctx, args.states, since);
+    const total = emptyRegroundCounts();
+    let regrounded = 0;
+    let listed = 0;
+    for (const result of results) {
+      if (!result.regrounded) continue;
+      regrounded += 1;
+      listed += result.listed;
+      console.log(`state=${result.state} ${regroundLine(result.counts)}`);
+      for (const key of Object.keys(total) as (keyof RegroundCounts)[]) {
+        total[key] += result.counts[key];
+      }
+    }
+    console.log(
+      `states=${String(regrounded)} skipped=${String(results.length - regrounded)} ${regroundLine(total)} listed=${String(listed)}`,
+    );
+    return 0;
+  },
+};
+
 const SECOND_PASS_USAGE =
   'second-pass [--endpoint <url>] [--model <name>] [--texts <file> --out <dir> [--labels <file>]] [--dry-run]';
 const SECOND_PASS_FLAGS: ReadonlySet<string> = new Set([
@@ -1108,6 +1494,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     }),
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     spikeFecSelftestCommand(),
+    ...moneyCommands(),
+    promoteCommand(),
     phrasesDraftCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     {
       name: 'datasets seed',
@@ -1301,8 +1689,309 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     filingsCommand(deps),
     replayCommand(deps),
     coverageCommand,
+    crawlSizeCommand,
+    crawlInventoryCommand,
+    crawlRegistryCommand,
+    crawlDailyCommand,
+    templatesRegroundCommand,
     secondPassCommand,
   ];
+}
+
+const BACKFILL = 'backfill';
+const SPENDING_ONLY = 'spending-only';
+const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
+const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
+const MONEY_CONDUITS_USAGE = 'money-conduits [--dry-run]';
+const MONEY_RAW_USAGE = 'money-raw [--committee <id>] [--backfill] [--dry-run]';
+const MONEY_BUILD_USAGE = 'money-build [--spending-only] [--dry-run]';
+const MONEY_BUNDLE_USAGE = 'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--dry-run]';
+const MONEY_WINDOW_USAGE = 'money-window --days <n>';
+const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
+/** The largest `--days` of `money-window`. */
+const MONEY_WINDOW_MAX_DAYS = 366;
+
+/** A money command's argument check: only its own flags, never `--state`; else the usage and exit 2. */
+function moneyUsage(
+  args: ParsedArgs,
+  usageLine: string,
+  flags: readonly string[],
+  valid: () => boolean = () => true,
+): Promise<number | null> {
+  if (
+    args.states !== null ||
+    [...args.flags.keys()].some((flag) => !flags.includes(flag)) ||
+    !valid()
+  ) {
+    console.error(`usage: pnpm run pipeline ${usageLine}`);
+    return Promise.resolve(2);
+  }
+  return Promise.resolve(null);
+}
+
+/** The `--datasets` list of `money-bulk`, or null when it is not given; undefined when it is not valid. */
+function moneyDatasets(args: ParsedArgs): string[] | null | undefined {
+  const value = args.flags.get('datasets');
+  if (value === undefined) {
+    return null;
+  }
+  const ids = value.split(',');
+  const known: ReadonlySet<string> = new Set(MONEY_BULK_DATASETS);
+  return ids.every((id) => known.has(id)) && new Set(ids).size === ids.length ? ids : undefined;
+}
+
+/** The `--cycle` of `money-bulk`: one loaded even year; null when not given, undefined when not valid. */
+function moneyCycle(args: ParsedArgs): number | null | undefined {
+  const value = args.flags.get('cycle');
+  if (value === undefined) {
+    return null;
+  }
+  if (!/^\d{4}$/.test(value)) {
+    return undefined;
+  }
+  const cycle = Number(value);
+  return federalCycles(loadFundingFiles(repoRoot())).includes(cycle) ? cycle : undefined;
+}
+
+/** The `--committee` of `money-raw`: one `C` and eight digits; null when not given, undefined when not valid. */
+function moneyCommittee(args: ParsedArgs): string | null | undefined {
+  const value = args.flags.get('committee');
+  if (value === undefined) {
+    return null;
+  }
+  return /^C\d{8}$/.test(value) ? value : undefined;
+}
+
+/** A folder option: absolute, or relative to the repository root; null when absent, undefined when empty. */
+function folderFlag(args: ParsedArgs, name: string): string | null | undefined {
+  const value = args.flags.get(name);
+  if (value === undefined) {
+    return null;
+  }
+  if (value === '') {
+    return undefined;
+  }
+  return isAbsolute(value) ? value : resolve(repoRoot(), value);
+}
+
+/** The `--days` of `money-window`: an integer from 0 to 366; undefined when absent or not valid. */
+function moneyWindowDays(args: ParsedArgs): number | undefined {
+  const value = args.flags.get('days');
+  if (value === undefined || !/^\d{1,3}$/.test(value)) {
+    return undefined;
+  }
+  const days = Number(value);
+  return days <= MONEY_WINDOW_MAX_DAYS ? days : undefined;
+}
+
+/** The money commands: the five that write stage outputs, the bundle, the window test and the exports pull. */
+function moneyCommands(): Command[] {
+  return [
+    {
+      name: 'money-bulk',
+      usage: MONEY_BULK_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_BULK_USAGE,
+          ['datasets', 'cycle'],
+          () => moneyDatasets(args) !== undefined && moneyCycle(args) !== undefined,
+        ),
+      run: (ctx, args) =>
+        moneyBulkCommand(ctx, {
+          datasets: moneyDatasets(args) ?? null,
+          cycle: moneyCycle(args) ?? null,
+        }),
+    },
+    {
+      name: 'money-links',
+      usage: MONEY_LINKS_USAGE,
+      needsFetcher: () => false,
+      beforeEnv: (args) => moneyUsage(args, MONEY_LINKS_USAGE, []),
+      run: (ctx) => moneyLinksCommand(ctx),
+    },
+    {
+      name: 'money-conduits',
+      usage: MONEY_CONDUITS_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) => moneyUsage(args, MONEY_CONDUITS_USAGE, []),
+      run: (ctx) => moneyConduitsCommand(ctx),
+    },
+    {
+      name: 'money-raw',
+      usage: MONEY_RAW_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_RAW_USAGE,
+          ['committee', BACKFILL],
+          () =>
+            moneyCommittee(args) !== undefined &&
+            (args.flags.get(BACKFILL) ?? SWITCH_ON) === SWITCH_ON,
+        ),
+      run: (ctx, args) =>
+        moneyRawCommand(ctx, {
+          committee: moneyCommittee(args) ?? null,
+          backfill: args.flags.has(BACKFILL),
+        }),
+    },
+    {
+      name: 'money-build',
+      usage: MONEY_BUILD_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_BUILD_USAGE,
+          [SPENDING_ONLY],
+          () => (args.flags.get(SPENDING_ONLY) ?? SWITCH_ON) === SWITCH_ON,
+        ),
+      run: (ctx, args) => moneyBuildCommand(ctx, { spendingOnly: args.flags.has(SPENDING_ONLY) }),
+    },
+    {
+      name: 'money-bundle',
+      usage: MONEY_BUNDLE_USAGE,
+      // The dispute loop fetches the pages a report cites (PIPE-dispute-loop).
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_BUNDLE_USAGE,
+          ['exports-dir', 'artifact-dir'],
+          () =>
+            folderFlag(args, 'exports-dir') !== undefined &&
+            folderFlag(args, 'artifact-dir') !== undefined,
+        ),
+      async run(ctx, args) {
+        const outcome = await runMoneyBundle(ctx, {
+          exportsDir: folderFlag(args, 'exports-dir') ?? null,
+          artifactDir: folderFlag(args, 'artifact-dir') ?? null,
+        });
+        return moneyBundleExitCode(outcome);
+      },
+    },
+    {
+      name: 'money-window',
+      usage: MONEY_WINDOW_USAGE,
+      needsFetcher: () => false,
+      beforeEnv: (args) =>
+        moneyUsage(args, MONEY_WINDOW_USAGE, ['days'], () => moneyWindowDays(args) !== undefined),
+      // One line, `near=true` or `near=false`, on standard output; never through the logger.
+      run: (ctx, args) => moneyWindowCommand(ctx, moneyWindowDays(args) ?? 0),
+    },
+    {
+      name: 'money-exports pull',
+      usage: MONEY_EXPORTS_USAGE,
+      needsFetcher: () => false,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_EXPORTS_USAGE,
+          ['out'],
+          () => typeof folderFlag(args, 'out') === 'string',
+        ),
+      async run(ctx, args) {
+        const out = folderFlag(args, 'out');
+        if (typeof out !== 'string') {
+          return 2;
+        }
+        await pullMoneyExports(ctx, { out });
+        return 0;
+      },
+    },
+  ];
+}
+
+const PROMOTE_USAGE = 'promote --version <v> (--from <dir> | --pack <dir> [--all]) [--dry-run]';
+
+function promoteSummary(version: string, result: PromoteResult): string {
+  switch (result.status) {
+    case 'promoted':
+      return `promote ${version}: promoted uploaded=${String(result.uploaded)} present=${String(result.present)} pointers=${result.pointers.join(',') || 'none'} total=${String(result.totalCopied)}`;
+    case 'skipped':
+      return `promote ${version}: skipped ${result.reason}`;
+    case 'refused': {
+      const missing =
+        result.missing === null
+          ? ''
+          : ` missing assets=${String(result.missing.assets)} geometry=${String(result.missing.geometry)} bundle=${String(result.missing.bundle)}`;
+      return `promote ${version}: refused ${result.reason}${missing}`;
+    }
+  }
+}
+
+/**
+ * `promote --version <v> (--from <dir> | --pack <dir> [--all])` (PIPE-promote): exactly one of
+ * `--from` and `--pack`. This build promotes a `money` artifact with `--from`; a `full` or
+ * `filings` version and `--pack` exit 2. `--dry-run` runs steps 1 to 7 and prints the keys step 8
+ * would upload.
+ */
+function promoteCommand(): Command {
+  const usageError = (message: string): Promise<number> => {
+    console.error(message);
+    console.error(`usage: pnpm run pipeline ${PROMOTE_USAGE}`);
+    return Promise.resolve(2);
+  };
+  return {
+    name: 'promote',
+    usage: PROMOTE_USAGE,
+    needsFetcher: () => false,
+    beforeEnv(args) {
+      const version = args.flags.get('version');
+      const from = args.flags.get('from');
+      const pack = args.flags.get('pack');
+      const unknown = [...args.flags.keys()].filter(
+        (flag) => !['version', 'from', 'pack', 'all'].includes(flag),
+      );
+      if (args.states !== null || unknown.length > 0) {
+        return usageError('promote takes --version, --from or --pack, --all and --dry-run only');
+      }
+      if (version === undefined || !PromotableVersionSchema.safeParse(version).success) {
+        return usageError('promote needs --version <v> naming a published version');
+      }
+      if ((from === undefined) === (pack === undefined)) {
+        return usageError('promote needs exactly one of --from <dir> and --pack <dir>');
+      }
+      if (pack !== undefined) {
+        return usageError(
+          version.endsWith('-money')
+            ? 'a money version is promoted with --from only'
+            : '--pack is not available in this build',
+        );
+      }
+      if (args.flags.has('all')) {
+        return usageError('--all is an option of --pack only');
+      }
+      if (!version.endsWith('-money')) {
+        return usageError('this build promotes a money artifact only');
+      }
+      if (from === '') {
+        return usageError('--from names a folder');
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      const version = args.flags.get('version') ?? '';
+      const dir = folderFlag(args, 'from');
+      if (typeof dir !== 'string') {
+        return 2;
+      }
+      const result = await promoteFromDir(ctx, {
+        version,
+        dir,
+        dryRun: args.dryRun,
+        onPlan: (plan) => {
+          for (const key of [...plan.uploads, ...plan.pointers, ...plan.totals]) {
+            console.log(`would upload ${key}`);
+          }
+        },
+      });
+      console.log(promoteSummary(version, result));
+      return result.status === 'refused' ? 1 : 0;
+    },
+  };
 }
 
 const SPIKE_FEC_SELFTEST_USAGE = 'spike-fec-selftest [--dry-run]';
@@ -1523,7 +2212,9 @@ export async function main(
     saveFixture === null ? null : takeSwitch(saveFixture.argv, ALLOW_LINK_ONLY_FORMS);
   const archive = linkOnly === null ? null : takeSwitch(linkOnly.argv, FROM_ARCHIVE);
   const publish = archive === null ? null : takeSwitch(archive.argv, PUBLISH);
-  const replayState = publish === null ? null : takeReplayState(publish.argv);
+  const backfill = publish === null ? null : takeSwitch(publish.argv, BACKFILL);
+  const spendingOnly = backfill === null ? null : takeSwitch(backfill.argv, SPENDING_ONLY);
+  const replayState = spendingOnly === null ? null : takeReplayState(spendingOnly.argv);
   if (
     help === null ||
     check === null ||
@@ -1534,6 +2225,8 @@ export async function main(
     linkOnly === null ||
     archive === null ||
     publish === null ||
+    backfill === null ||
+    spendingOnly === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -1569,6 +2262,8 @@ export async function main(
       [linkOnly.on, ALLOW_LINK_ONLY_FORMS],
       [archive.on, FROM_ARCHIVE],
       [publish.on, PUBLISH],
+      [backfill.on, BACKFILL],
+      [spendingOnly.on, SPENDING_ONLY],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

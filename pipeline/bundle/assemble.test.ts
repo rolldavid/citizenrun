@@ -1,6 +1,18 @@
 import type { BElectorContest } from '@citizenrun/shared';
+import { BPartySchema } from '@citizenrun/shared';
+import type { BFiling, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { assemble, combineRows, mergeElectorContests } from './assemble.ts';
+import type { SourceSnapshot } from '../filings/state-files.ts';
+import type { PartiesFile } from '../lib/data-files.ts';
+import { fixtureFilingRow } from '../testing/filings.ts';
+import {
+  assemble,
+  combineRows,
+  mergeElectorContests,
+  partyKeys,
+  partyRows,
+  statePartyLabels,
+} from './assemble.ts';
 import { integrityCheck } from './checks.ts';
 import type { BundleInputs, NationInputs, StateInputs } from './inputs.ts';
 import {
@@ -472,5 +484,226 @@ describe('mergeElectorContests', () => {
   it('counts the results and the contests whose candidates conflict', () => {
     const merged = mergeElectorContests([contest(NEXT)], []);
     expect(merged).toEqual({ rows: [contest(NEXT)], results: 0, conflicts: 0 });
+  });
+});
+
+// B-parties (D-944): every fixture name, URL and party below is made up for the tests.
+const REGISTER: PartiesFile = {
+  aliases: { democratic: ['dem', 'democrat', 'democratic'], independent: ['ind', 'independent'] },
+  nonpartisan: ['nonpartisan'],
+  names: {
+    democratic: {
+      name: 'Fixture Democratic Party',
+      source_url: 'https://example.test/zz/recognised-parties',
+      quote: 'Fixture Democratic Party',
+      retrieved_on: '2026-11-20',
+    },
+  },
+};
+const PEOPLE_FINISHED = '2026-11-25T10:00:00.000Z';
+const FETCHED = '2026-11-24T08:00:00.000Z';
+const RESULTS_URL = 'https://example.test/zz/certified-results';
+const LIST_URL = 'https://example.test/zz/candidate-list';
+
+function resultRow(slug: string, party: string | null): BResult {
+  return {
+    source_key: `${slug}|2024-11-05|general|`,
+    office_key: slug,
+    election_key: null,
+    election_date: '2024-11-05',
+    kind: 'general',
+    party: null,
+    turnout_class: 'presidential_general',
+    total_votes: 10,
+    winner_votes: 6,
+    margin_votes: 2,
+    contested: true,
+    candidates: [
+      { name: 'Fixture Winner', party, votes: 6, winner: true },
+      { name: 'Fixture Runner', party: 'independent', votes: 4, winner: false },
+    ],
+    certified: true,
+    source_url: RESULTS_URL,
+    checked_at: '2026-11-01T00:00:00.000Z',
+    yes_votes: null,
+    no_votes: null,
+    retained: null,
+  };
+}
+
+function filingRow(party: string): BFiling {
+  return {
+    source_key: 'zz-list|fixture-1',
+    filing_key: 'zz-list|fixture-1',
+    source: 'zz-list',
+    state: 'ZZ',
+    election_kind: 'general',
+    office_hint: null,
+    raw: fixtureFilingRow({ party }),
+  };
+}
+
+function snapshot(partyLabels: string[]): SourceSnapshot {
+  return {
+    source: 'zz-list',
+    state: 'ZZ',
+    snapshot: 'full',
+    url: LIST_URL,
+    fetched_at: FETCHED,
+    rows: 1,
+    rows_sha256: 'd'.repeat(64),
+    parse_errors: 0,
+    raw_key: 'raw/filings/zz-list/fixture',
+    raw_sha256: 'e'.repeat(64),
+    etag: null,
+    last_modified: null,
+    party_labels: partyLabels,
+    status_labels: [],
+    run_id: 'fixture-run',
+  };
+}
+
+/** A ZZ state with a person's party, a result candidate's party and a filing's party, and the labels its sources printed. */
+function partyState(): { input: StateInputs; filings: BFiling[] } {
+  const filings = [filingRow('working_families')];
+  const input: StateInputs = {
+    ...stateInputs({
+      known: { people: [person('openstates:zz-1', { party: 'democratic' })] },
+      people: {
+        meta: stageMeta('s09-people', 'ZZ', { finished_at: PEOPLE_FINISHED }),
+        party_labels: [
+          { key: 'democratic', label: 'Democrat', source_url: LIST_URL, rank: 0 },
+          { key: 'constitution', label: 'CONSTITUTION', source_url: RESULTS_URL, rank: 1 },
+          { key: 'constitution', label: 'Constitution', source_url: null, rank: 0 },
+        ],
+      },
+    }),
+    results: {
+      meta: stageMeta('s07-results'),
+      results: [resultRow('zz-commission', 'constitution')],
+    },
+    filings: {
+      sources: [{ snapshot: snapshot(['Working Families Party', 'Nonpartisan']), rows: filings }],
+      facts: [],
+      failures: [],
+    },
+  };
+  return { input, filings };
+}
+
+describe('parties', () => {
+  it('a stage 9 person keeps the proof of their party', () => {
+    const proven = person('openstates:zz-1', {
+      party: 'democratic',
+      field_meta: { party: proof({ confidence: 'high', second_source_url: LIST_URL }) },
+    });
+    const out = assemble(
+      inputs(
+        stateInputs({
+          known: { people: [person('openstates:zz-1', { party: 'democratic' })] },
+          people: { people: [proven] },
+        }),
+      ),
+    );
+    expect(out.states[0]?.rows.people[0]?.field_meta?.party).toEqual(proven.field_meta?.party);
+  });
+
+  it('parties rows cover every key', () => {
+    const { input, filings } = partyState();
+    const rows = combineRows(assemble(inputs(input)).states);
+    const keys = partyKeys(rows, filings);
+    // independent is a label kind, never a party row.
+    expect([...keys].sort()).toEqual(['constitution', 'democratic', 'working_families']);
+    const built = partyRows(keys, REGISTER, statePartyLabels(input, REGISTER));
+    expect(built.missing).toEqual([]);
+    expect(built.parties).toEqual([
+      {
+        source_key: 'constitution',
+        key: 'constitution',
+        name: 'CONSTITUTION',
+        source_url: RESULTS_URL,
+        checked_at: PEOPLE_FINISHED,
+      },
+      {
+        source_key: 'democratic',
+        key: 'democratic',
+        name: 'Fixture Democratic Party',
+        source_url: 'https://example.test/zz/recognised-parties',
+        checked_at: '2026-11-20T00:00:00.000Z',
+      },
+      {
+        source_key: 'working_families',
+        key: 'working_families',
+        name: 'Working Families Party',
+        source_url: LIST_URL,
+        checked_at: FETCHED,
+      },
+    ]);
+    for (const row of built.parties) expect(BPartySchema.safeParse(row).success).toBe(true);
+  });
+
+  it('a register name beats a label', () => {
+    const labels = [
+      { key: 'democratic', label: 'Democrat', source_url: LIST_URL, rank: 0, checked_at: FETCHED },
+    ];
+    const built = partyRows(new Set(['democratic']), REGISTER, labels);
+    expect(built.parties.map((row) => row.name)).toEqual(['Fixture Democratic Party']);
+    // Without the register entry the filings label is the name.
+    expect(partyRows(new Set(['democratic']), { names: {} }, labels).parties).toEqual([
+      {
+        source_key: 'democratic',
+        key: 'democratic',
+        name: 'Democrat',
+        source_url: LIST_URL,
+        checked_at: FETCHED,
+      },
+    ]);
+  });
+
+  it('a key with no sourced name is left out and listed as missing', () => {
+    // A label with no source, and one whose source is not https, name nothing.
+    const labels = [
+      { key: 'reform', label: 'Reform', source_url: null, rank: 0, checked_at: FETCHED },
+      {
+        key: 'reform',
+        label: 'Reform',
+        source_url: 'http://example.test/zz',
+        rank: 1,
+        checked_at: FETCHED,
+      },
+    ];
+    expect(partyRows(new Set(['reform']), { names: {} }, labels)).toEqual({
+      parties: [],
+      missing: ['reform'],
+    });
+  });
+
+  it('the newest read of the winning label dates the row', () => {
+    const label = { key: 'reform', label: 'Reform Party', source_url: LIST_URL, rank: 0 };
+    const built = partyRows(new Set(['reform']), { names: {} }, [
+      { ...label, checked_at: '2026-11-01T00:00:00.000Z' },
+      { ...label, checked_at: '2026-11-03T00:00:00.000Z' },
+      { ...label, label: 'Reform', rank: 2, checked_at: '2026-11-09T00:00:00.000Z' },
+    ]);
+    expect(built.parties[0]).toMatchObject({
+      name: 'Reform Party',
+      checked_at: '2026-11-03T00:00:00.000Z',
+    });
+  });
+
+  it("stage 9's labels are dated by that output's run; a filing label meaning no party gives none", () => {
+    const { input } = partyState();
+    const withoutRun = { ...input, people: { ...input.people, meta: null } };
+    // stateInputs() carries no filings.
+    expect(statePartyLabels({ ...stateInputs(), people: withoutRun.people }, REGISTER)).toEqual([]);
+    expect(statePartyLabels(withoutRun, REGISTER)).toEqual([
+      {
+        key: 'working_families',
+        label: 'Working Families Party',
+        source_url: LIST_URL,
+        rank: 0,
+        checked_at: FETCHED,
+      },
+    ]);
   });
 });

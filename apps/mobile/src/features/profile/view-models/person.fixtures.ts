@@ -11,6 +11,18 @@ const noop = (): void => undefined;
 
 type Seat = PersonDetail['seats'][number];
 
+/** Carol Wynn's party, which no source dates or names here. */
+const DEMOCRATIC_LABEL: PersonDetail['partyLabel'] = {
+  kind: 'party',
+  key: 'democratic',
+  name: null,
+  lines: [],
+  sourceUrl: null,
+  asOf: null,
+  stale: false,
+  conflict: false,
+};
+
 const TREASURER: OfficeRef = {
   id: '01890000-0000-7000-8000-000000000101',
   slug: 'county-treasurer-wren',
@@ -36,6 +48,7 @@ const TREASURER_SEAT: Seat = {
   until: null,
   termEnd: null,
   current: true,
+  partyLabel: DEMOCRATIC_LABEL,
 };
 
 const DEPUTY_SEAT: Seat = {
@@ -45,6 +58,7 @@ const DEPUTY_SEAT: Seat = {
   until: '2018-12-31',
   termEnd: null,
   current: false,
+  partyLabel: DEMOCRATIC_LABEL,
 };
 
 const CAROL_WYNN: PersonDetail = {
@@ -52,6 +66,7 @@ const CAROL_WYNN: PersonDetail = {
   slug: 'carol-wynn',
   name: 'Carol Wynn',
   party: 'democratic',
+  partyLabel: DEMOCRATIC_LABEL,
   photo: null,
   photoCredit: null,
   claimed: false,
@@ -66,6 +81,7 @@ const CAROL_WYNN: PersonDetail = {
   donateUrl: null,
   volunteerUrl: null,
   pendingLinks: null,
+  fieldMeta: {},
   seats: [TREASURER_SEAT, DEPUTY_SEAT],
   candidacies: [],
   claimedBy: null,

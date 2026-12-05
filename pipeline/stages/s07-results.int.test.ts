@@ -270,6 +270,11 @@ describe('s07-results', () => {
       ['zz-us-senator-class-1|2024-11-05|general|', 'presidential_general', 700],
       ['zz-us-senator-class-2|2018-11-06|special|', 'standalone_local', 550],
     ]);
+    // A candidate's party is party_detailed's, not party_simplified's OTHER (D-944).
+    expect(results[1]?.candidates?.map((c) => [c.name, c.party])).toEqual([
+      ['Fixture Senator One', 'democratic'],
+      ['Fixture Epsilon', 'constitution'],
+    ]);
     expect(results[0]).toMatchObject({
       total_votes: 1000,
       margin_votes: 200,
@@ -385,10 +390,10 @@ describe('s07-results', () => {
     const { bucket } = await getTestBucket('data');
     // The 700 TOTAL of P1 also comes as two mode rows, as the Delaware and New York files write it.
     const withModes = `${csv.trimEnd()}
-2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,FALSE,500,1,2024-11-05,SENATE,ELECTION DAY,99001,99001,P1
-2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,FALSE,200,1,2024-11-05,SENATE,ABSENTEE,99001,99001,P1
-2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Epsilon,REPUBLICAN,FALSE,280,1,2024-11-05,SENATE,ELECTION DAY,99001,99001,P1
-2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Epsilon,REPUBLICAN,FALSE,10,1,2024-11-05,SENATE,ABSENTEE,99001,99001,P1
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,DEMOCRAT,FALSE,500,1,2024-11-05,SENATE,ELECTION DAY,99001,99001,P1
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,DEMOCRAT,FALSE,200,1,2024-11-05,SENATE,ABSENTEE,99001,99001,P1
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Epsilon,CONSTITUTION,OTHER,FALSE,280,1,2024-11-05,SENATE,ELECTION DAY,99001,99001,P1
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Epsilon,CONSTITUTION,OTHER,FALSE,10,1,2024-11-05,SENATE,ABSENTEE,99001,99001,P1
 `;
     const ctx = context(bucket, withModes, true);
     await seed(ctx);
@@ -414,9 +419,9 @@ describe('s07-results', () => {
     // The 2024 Senate contest also comes as a county total row, as New Jersey's 2022 file writes
     // it; one stray 2018 vote takes that contest past the state's 1,000 adults.
     const withTotals = `${csv.trimEnd()}
-2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,FALSE,700,1,2024-11-05,SENATE,TOTAL,99001,99001,Fixture County Totals
-2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Epsilon,REPUBLICAN,FALSE,300,1,2024-11-05,SENATE,TOTAL,99001,99001,Fixture County Totals
-2018,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Alpha,DEMOCRAT,FALSE,1,1,2018-11-06,SENATE,TOTAL,99001,99001,P9
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,DEMOCRAT,FALSE,700,1,2024-11-05,SENATE,TOTAL,99001,99001,Fixture County Totals
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Epsilon,CONSTITUTION,OTHER,FALSE,300,1,2024-11-05,SENATE,TOTAL,99001,99001,Fixture County Totals
+2018,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Alpha,DEMOCRAT,DEMOCRAT,FALSE,1,1,2018-11-06,SENATE,TOTAL,99001,99001,P9
 `;
     const ctx = context(bucket, withTotals, true);
     await seed(ctx, 1000);
@@ -440,8 +445,8 @@ describe('s07-results', () => {
     const question = `BOND QUESTION 1: ${'SHALL THE STATE ISSUE BONDS FOR CAPITAL PROJECTS '.repeat(12).trim()}`;
     expect(question.length).toBeGreaterThan(400);
     const withQuestion = `${csv.trimEnd()}
-2024,GEN,FALSE,ZZ,"${question}",STATEWIDE,FOR,,FALSE,600,1,2024-11-05,STATE,TOTAL,99001,99001,P1
-2024,GEN,FALSE,ZZ,"${question}",STATEWIDE,AGAINST,,FALSE,400,1,2024-11-05,STATE,TOTAL,99001,99001,P1
+2024,GEN,FALSE,ZZ,"${question}",STATEWIDE,FOR,,,FALSE,600,1,2024-11-05,STATE,TOTAL,99001,99001,P1
+2024,GEN,FALSE,ZZ,"${question}",STATEWIDE,AGAINST,,,FALSE,400,1,2024-11-05,STATE,TOTAL,99001,99001,P1
 `;
     const ctx = context(bucket, withQuestion, true);
     await seed(ctx);
@@ -460,8 +465,8 @@ describe('s07-results', () => {
     // Fixture rows: a yes and no question counted to the class 1 office on the date of a retention
     // election stage 2 wrote for it; 590 of 1,000 is below the fixture template's three-fifths.
     const withRetention = `${csv.trimEnd()}
-2018,GEN,FALSE,ZZ,US SENATE,STATEWIDE,YES,,FALSE,590,1,2018-08-07,SENATE,TOTAL,99001,99001,P1
-2018,GEN,FALSE,ZZ,US SENATE,STATEWIDE,NO,,FALSE,410,1,2018-08-07,SENATE,TOTAL,99001,99001,P1
+2018,GEN,FALSE,ZZ,US SENATE,STATEWIDE,YES,,,FALSE,590,1,2018-08-07,SENATE,TOTAL,99001,99001,P1
+2018,GEN,FALSE,ZZ,US SENATE,STATEWIDE,NO,,,FALSE,410,1,2018-08-07,SENATE,TOTAL,99001,99001,P1
 `;
     const ctx = context(bucket, withRetention, true);
     await seed(ctx);

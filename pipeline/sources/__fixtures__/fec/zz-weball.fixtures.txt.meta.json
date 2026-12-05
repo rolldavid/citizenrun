@@ -1,0 +1,5 @@
+{
+  "url": "https://example.test/zz/weball",
+  "fixture": true,
+  "synthetic": "Hand-written ZZ lines in the FEC all-candidates file layout (30 pipe-separated fields); every name and id is a fixture value."
+}

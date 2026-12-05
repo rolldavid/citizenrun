@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/data.fec.gov/lobbyist.csv",
+  "fetchedAt": "2026-12-04T18:15:12.522Z",
+  "sha256": "568c7c58e34a07a627d469713fb384720435f5cbc1d572dad70b7a9294ce3f2f",
+  "contentType": "text/csv",
+  "originalSha256": "1955db58282dd3134fd18ef5b68fb2ecb36d88dc4593ca2d00def45d8ac3db34",
+  "transformations": [
+    "cut to the header and 10 rows in file order, each byte for byte: up to five of each Is_Lobbyist value"
+  ]
+}

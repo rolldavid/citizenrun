@@ -1,0 +1,189 @@
+schema_version: 1
+state: 'TN'
+calendar_pages: []
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Tennessee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'The supreme executive power of this state shall be vested in a governor.'
+        citation: 'Tenn. Const. art. III, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'The supreme executive power of this state shall be vested in a governor.'
+      citation: 'Tenn. Const. art. III, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'The governor shall be elected to hold office for four years and until a successor is elected and qualified.'
+      citation: 'Tenn. Const. art. III, § 4'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'no person presently serving or elected hereafter shall be eligible for election to more than two terms consecutively'
+      citation: 'Tenn. Const. art. III, § 4'
+    schedule: 'tn_state_federal'
+    track_set: 'tn_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.greenecountytngov.com/wp-content/uploads/2025/07/Key-Dates-2026_0.pdf'
+      quote: 'Primary elections will be held for Governor, U.S. Senate, U.S. House, Tennessee Senate (odd- numbered districts), Tennessee House, and Republican and Democratic State Executive Committees.'
+      citation: 'Key Dates for the 2026 Election Cycle (Tennessee Division of Elections)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'He shall be at least thirty years of age, shall be a citizen of the United States, and shall have been a citizen of this state seven years next before his election.'
+        citation: 'Tenn. Const. art. III, § 3'
+      - kind: 'residency'
+        value: 'citizen of Tennessee for the seven years before the election'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'He shall be at least thirty years of age, shall be a citizen of the United States, and shall have been a citizen of this state seven years next before his election.'
+        citation: 'Tenn. Const. art. III, § 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'He shall be at least thirty years of age, shall be a citizen of the United States, and shall have been a citizen of this state seven years next before his election.'
+        citation: 'Tenn. Const. art. III, § 3'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress and no person holding an office under the United States or Tennessee may execute the office of governor'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'No member of Congress, or person holding any office under the United States, or this state, shall execute the office of governor.'
+        citation: 'Tenn. Const. art. III, § 13'
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'odd'
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts: 'even'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Representatives shall hold office for two years and senators for four years from the day of the general election'
+      citation: 'Tenn. Const. art. II, § 3'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.greenecountytngov.com/wp-content/uploads/2025/07/Key-Dates-2026_0.pdf'
+      quote: 'Primary elections will be held for Governor, U.S. Senate, U.S. House, Tennessee Senate (odd- numbered districts), Tennessee House, and Republican and Democratic State Executive Committees.'
+      citation: 'Key Dates for the 2026 Election Cycle (Tennessee Division of Elections)'
+    pay: null
+    schedule: 'tn_senate'
+    track_set: 'tn_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'No person shall be a senator unless he shall be a citizen of the United States, of the age of thirty years, and shall have resided three years in this state, and one year in the county or district, immediately preceding the election.'
+        citation: 'Tenn. Const. art. II, § 10'
+      - kind: 'residency'
+        value: 'resident of Tennessee for three years and of the county or district for one year before the election'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'No person shall be a senator unless he shall be a citizen of the United States, of the age of thirty years, and shall have resided three years in this state, and one year in the county or district, immediately preceding the election.'
+        citation: 'Tenn. Const. art. II, § 10'
+      - kind: 'party_member'
+        value: 'a candidate in a party primary must be a bona fide member of that party'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'T.C.A. § 2-13-104 dictates that all candidates for the general assembly and state executive committee must be bona fide members of the political party whose election they seek'
+        citation: 'Tenn. Code Ann. § 2-13-104'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Representatives shall hold office for two years'
+      citation: 'Tenn. Const. art. II, § 3'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.greenecountytngov.com/wp-content/uploads/2025/07/Key-Dates-2026_0.pdf'
+      quote: 'Primary elections will be held for Governor, U.S. Senate, U.S. House, Tennessee Senate (odd- numbered districts), Tennessee House, and Republican and Democratic State Executive Committees.'
+      citation: 'Key Dates for the 2026 Election Cycle (Tennessee Division of Elections)'
+    pay: null
+    schedule: 'tn_state_federal'
+    track_set: 'tn_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'No person shall be a representative unless he shall be a citizen of the United States, of the age of twenty-one years'
+        citation: 'Tenn. Const. art. II, § 9'
+      - kind: 'residency'
+        value: 'citizen of Tennessee for three years and resident of the county represented for one year before the election'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'of this state for three years, and a resident in the county he represents one year, immediately preceding the election.'
+        citation: 'Tenn. Const. art. II, § 9'
+      - kind: 'party_member'
+        value: 'a candidate in a party primary must be a bona fide member of that party'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'T.C.A. § 2-13-104 dictates that all candidates for the general assembly and state executive committee must be bona fide members of the political party whose election they seek'
+        citation: 'Tenn. Code Ann. § 2-13-104'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.greenecountytngov.com/wp-content/uploads/2025/07/Key-Dates-2026_0.pdf'
+      quote: 'Primary elections will be held for Governor, U.S. Senate, U.S. House, Tennessee Senate (odd- numbered districts), Tennessee House, and Republican and Democratic State Executive Committees.'
+      citation: 'Key Dates for the 2026 Election Cycle (Tennessee Division of Elections)'
+    schedule: 'tn_state_federal'
+    track_set: 'tn_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.greenecountytngov.com/wp-content/uploads/2025/07/Key-Dates-2026_0.pdf'
+      quote: 'Primary elections will be held for Governor, U.S. Senate, U.S. House, Tennessee Senate (odd- numbered districts), Tennessee House, and Republican and Democratic State Executive Committees.'
+      citation: 'Key Dates for the 2026 Election Cycle (Tennessee Division of Elections)'
+    schedule: 'tn_state_federal'
+    track_set: 'tn_partisan'
+eligibility_common:
+  - kind: 'min_age'
+    value: '18'
+    source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+    quote: 'All persons 18 years of age who are US and TN citizens and have met the residency period required are qualified to hold office'
+    citation: 'Tenn. Code Ann. § 8-18-101'
+  - kind: 'other'
+    value: 'United States and Tennessee citizen'
+    source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+    quote: 'All persons 18 years of age who are US and TN citizens and have met the residency period required are qualified to hold office'
+    citation: 'Tenn. Code Ann. § 8-18-101'

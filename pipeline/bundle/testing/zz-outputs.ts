@@ -321,7 +321,10 @@ export function fixtureStage(
 
 const AnyRow = z.record(z.string(), z.unknown());
 
-/** Rewrites a state's complete output of `stage`, changing the files `changes` names. */
+/**
+ * Rewrites a state's complete output of `stage`, changing the files `changes` names; a named file
+ * the output does not have is added, its change given no rows.
+ */
 export async function rewriteStageOutput(
   ctx: RunContext,
   stage: StageId,
@@ -337,6 +340,9 @@ export async function rewriteStageOutput(
       rows.push(row);
     const change = changes[file.name];
     files[file.name] = change === undefined ? rows : change(rows);
+  }
+  for (const [name, change] of Object.entries(changes)) {
+    if (!Object.hasOwn(files, name)) files[name] = change([]);
   }
   const module = fixtureStage(stage, state, files, {
     checks: meta.checks,

@@ -1,7 +1,9 @@
 // MAP-style, MAP-labels: the base map of each theme as plain JSON, built from the tokens, and the list of
 // style features the two map libraries do not share (D-201, D-549). Pure: no map library, no clock.
-import { ISSUE_IDS, color, mapRamp, mapStyle, opacity, size } from '../design/index.ts';
-import type { IssueId, ThemeName } from '../design/index.ts';
+import { ISSUE_IDS, mapRamp } from '../design/issues.ts';
+import type { IssueId } from '../design/issues.ts';
+import { color, mapStyle, opacity, size } from '../design/tokens.ts';
+import type { ThemeName } from '../design/tokens.ts';
 
 export type Ramp = readonly [string, string, string, string, string];
 

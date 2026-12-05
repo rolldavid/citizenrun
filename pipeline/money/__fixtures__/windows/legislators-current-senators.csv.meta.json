@@ -1,0 +1,12 @@
+{
+  "url": "https://unitedstates.github.io/congress-legislators/legislators-current.csv",
+  "fetchedAt": "2026-12-04T18:12:54.019Z",
+  "sha256": "29d16433f2120c94bf40430bbc1df08a3617e1cae46b0504c65de2b078a9a697",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "d13494e56009c5a1b2b28219ff9cf90cbd0cb8b289b2e55288a51bfa4e051b2b",
+  "transformations": [
+    "kept the header and three senator rows in file order: the rows of Jacky Rosen (class 1), the first class 2 senator and the first class 3 senator with fec_ids",
+    "address, phone, contact_form and birthday emptied on every kept row",
+    "written as CSV with LF line endings, fields quoted only where they hold a comma, quote or line break"
+  ]
+}

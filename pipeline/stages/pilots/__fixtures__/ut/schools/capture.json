@@ -1,0 +1,24 @@
+{
+  "state": "UT",
+  "counties": [
+    "49035",
+    "49009"
+  ],
+  "captured_at": "2026-12-04T18:01:21.182Z",
+  "stage1_finished_at": "2026-11-27T17:53:30.217Z",
+  "stage2_finished_at": "2026-12-04T11:39:20.667Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 2,
+    "known_refs": 110
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 2 units chosen by PID6 in the counties 49035, 49009.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

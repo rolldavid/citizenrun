@@ -95,12 +95,19 @@ export const OfficeEntrySchema = z.strictObject({
     })
     .nullable(),
   title: text(200), // pattern: {jurisdiction}, {label}
-  seats: z.strictObject({
-    arrangement: z.enum(['at_large', 'by_district', 'mixed']),
-    count: cited(z.int().min(1)).nullable(), // at-large seats
-    district_count: cited(z.int().min(1)).nullable(), // by-district seats
-    label_pattern: text(60).nullable(), // 'District {n}', or 'District {letter}' for lettered districts (label tokens)
-  }),
+  seats: z
+    .strictObject({
+      arrangement: z.enum(['at_large', 'by_district', 'mixed']),
+      count: cited(z.int().min(1)).nullable(), // at-large seats
+      district_count: cited(z.int().min(1)).nullable(), // by-district seats
+      label_pattern: text(60).nullable(), // 'District {n}', or 'District {letter}' for lettered districts (label tokens)
+      // D-965: members each district elects, only with arrangement 'by_district'; absent: 1
+      per_district: z.int().min(1).max(10).optional(),
+    })
+    .refine((seats) => seats.per_district === undefined || seats.arrangement === 'by_district', {
+      path: ['per_district'],
+      message: 'per_district belongs to a by_district office',
+    }),
   body_size: cited(z.int().min(1)).nullable(),
   stagger: z.array(StaggerGroupSchema).max(6), // empty: every seat is elected together; a by_district office carries no group (PIPE-expand step 10)
   term_years: cited(z.number().positive().max(15)).nullable(),
@@ -153,7 +160,7 @@ export const SpecialDistrictBlockSchema = z.strictObject({
     function_names: z.array(text(120)).min(1), // listing FUNCTION_NAME values, e.g. '92 - Electric power utility'
     name_patterns: z.array(z.string().max(200)), // case-insensitive regular expressions; empty: function name alone
   }),
-  offices: z.array(OfficeEntrySchema).max(5),
+  offices: z.array(OfficeEntrySchema).max(20), // D-962
 });
 
 export const PartyCommitteeSchema = z.strictObject({

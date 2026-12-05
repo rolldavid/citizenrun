@@ -6,6 +6,7 @@ import {
   fieldMetaEntries,
   termPayCents,
   toFieldMeta,
+  toPartyLabel,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -14,6 +15,7 @@ import type {
   FieldMeta,
   OfficeDetail,
   OfficeSummary,
+  PartyLabel,
   PublicDeclarationView,
   ResultView,
 } from '@citizenrun/shared';
@@ -57,6 +59,37 @@ export type OfficeDetailRow = {
   leanBasis: OfficeDetail['lean']['basis'];
 };
 
+/** One current officeholder as read, before its party is put in this office's context. */
+export type OfficeholderInput = Omit<OfficeDetail['officeholders'][number], 'partyLabel'>;
+
+/**
+ * A person's own PartyLabel in an office's context (L-party-label, D-944): an office whose
+ * `partisan` is false gives `nonpartisan` with the proof of `partisan`, whatever the person's
+ * party; any other office keeps the person's own label, which carries no fusion lines (a holder's
+ * lines come from no candidacy).
+ */
+export function partyLabelInOffice(
+  own: PartyLabel,
+  office: { partisan: boolean | null; partisanMeta: FieldMeta | null },
+  now: Date,
+): PartyLabel {
+  if (office.partisan !== false) {
+    return own;
+  }
+  const meta = office.partisanMeta;
+  return toPartyLabel({
+    partyKey: null,
+    officePartisan: false,
+    names: new Map<string, string>(),
+    proof: { sourceUrl: null, checkedAt: null, conflict: false },
+    officeProof:
+      meta === null
+        ? null
+        : { sourceUrl: meta.sourceUrl, checkedAt: meta.checkedAt, conflict: false },
+    now,
+  });
+}
+
 /** Everything buildOfficeDetail reads. */
 export type OfficeDetailInput = {
   /** The read's instant: each proof's `stale` is computed against it (D-945). */
@@ -72,7 +105,7 @@ export type OfficeDetailInput = {
   results: ResultView[];
   /** loadElectorContests' list of the office; [] for every office but the two national ones (D-943). */
   electorContests: OfficeDetail['electorContests'];
-  officeholders: OfficeDetail['officeholders'];
+  officeholders: OfficeholderInput[];
   /** `people.party` of every current officeholder, for the party split. */
   holderParties: ReadonlyArray<string | null>;
   candidates: CandidacyView[];
@@ -291,7 +324,14 @@ export function buildOfficeDetail(
     upcomingElections: input.upcomingElections,
     results: input.results,
     electorContests: input.electorContests,
-    officeholders: input.officeholders,
+    officeholders: input.officeholders.map((holder) => ({
+      ...holder,
+      partyLabel: partyLabelInOffice(
+        holder.person.partyLabel,
+        { partisan: summary.partisan, partisanMeta: fieldMeta.partisan ?? null },
+        input.now,
+      ),
+    })),
     boardControl: boardControlOf(summary, input.holderParties),
     candidates: input.candidates,
     candidatesCount: input.candidatesCount,
