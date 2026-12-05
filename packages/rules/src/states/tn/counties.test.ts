@@ -71,7 +71,12 @@ const suite: StateSuiteInput = {
   fixtures,
   declaredRules,
   officialHosts: ['jeffersoncountytn.gov', 'greenecountytngov.com'],
-  partisanOfficeTypes: [...new Set(GREENE_OFFICES.map((office) => office.officeTypeId))],
+  // With the district attorney general, whom the courts fragment writes on the judicial district and
+  // who files on the county primary like a county officer.
+  partisanOfficeTypes: [
+    ...new Set(GREENE_OFFICES.map((office) => office.officeTypeId)),
+    'district-attorney',
+  ],
   partyPrimaryExempt: false,
 };
 

@@ -220,7 +220,22 @@ describe('Tennessee, the merged template', () => {
     // The Governor is the only executive officer the voters elect (art. III, sec. 2); the
     // Secretary of State, Treasurer and Comptroller are chosen by the General Assembly and the
     // Attorney General by the Supreme Court (art. III, sec. 17; art. VII, sec. 3; art. VI, sec. 5).
-    expect(template.statewide.map((e) => e.key)).toEqual(['governor']);
+    expect(template.statewide.filter((e) => e.district === null).map((e) => e.key)).toEqual([
+      'governor',
+    ]);
+    // On the judicial districts: a district attorney general in each (art. VI, sec. 5) and the 4th
+    // district's public defender (Jefferson County's 2022 list).
+    expect(
+      template.statewide
+        .filter((e) => e.district !== null)
+        .map((e) => [e.key, e.district?.county_union]),
+    ).toEqual([
+      ...Array.from({ length: 32 }, (_, i) => [
+        `district-attorney-general-${String(i + 1)}`,
+        `court-judicial-district-${String(i + 1)}`,
+      ]),
+      ['district-public-defender-4', 'court-judicial-district-4'],
+    ]);
     expect(
       template.legislature.map((c) => [
         c.office_type,
@@ -455,7 +470,7 @@ describe('Tennessee, the merged template', () => {
   });
 
   it('judicial districts sit on their county unions', async () => {
-    // Shelby County is District 30 alone; no office stands on a union yet, so none is made.
+    // Shelby County is District 30 alone.
     const text = await readTemplateFile(TEMPLATE);
     const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
     const result = validateTemplateText(text, {
@@ -479,8 +494,33 @@ describe('Tennessee, the merged template', () => {
     // Every one of the 95 counties in exactly one district.
     const all = sets.flatMap((s) => s.counties);
     expect([all.length, new Set(all).size]).toEqual([95, 95]);
+    // The district attorneys general on the districts of the courts capture's counties (Shelby, 30;
+    // Pickett, 13), on the state; the 30th elected in 2022 and 2030, both outside the window.
     const r = capture('courts');
-    expect(r.expand.offices.filter((o) => o.district_key.startsWith('county_union:'))).toEqual([]);
+    const onUnions = r.expand.offices.filter((o) => o.district_key.startsWith('county_union:'));
+    expect(
+      onUnions
+        .map((o) => [o.title, o.office_type_id, o.jurisdiction_key, o.district_key, o.term_years])
+        .sort(byTitle),
+    ).toEqual([
+      [
+        'District Attorney General, Judicial District 13',
+        'district-attorney',
+        STATE,
+        'county_union:TN:court-judicial-district-13',
+        8,
+      ],
+      [
+        'District Attorney General, Judicial District 30',
+        'district-attorney',
+        STATE,
+        'county_union:TN:court-judicial-district-30',
+        8,
+      ],
+    ]);
+    for (const office of onUnions) {
+      expect(electionsOf(r, office.slug), office.title).toEqual([]);
+    }
   });
 
   it('elections follow the schedules', () => {

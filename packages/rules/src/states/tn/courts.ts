@@ -2,7 +2,8 @@
 // commission lists on the ballot of the August county general election. Each date the part gives is
 // the date the election commission's published calendar states for that election, cited to that
 // calendar; a year with no published calendar read gives no contest and no track, and reads "not
-// known yet" (D-380).
+// known yet" (D-380). An office elected by judicial district whose election years no source read
+// gives stands on the unscheduled schedule, which gives no contest in any year.
 import type { StateRulesPart } from '../../compose.ts';
 import type {
   Citation,
@@ -14,6 +15,8 @@ import type {
 } from '../../types.ts';
 
 export const TN_COURT_SHELBY = 'tn_court_shelby';
+/** An office whose election years no source read gives: no contest, "not known yet" (D-380). */
+export const TN_COURT_UNSCHEDULED = 'tn_court_unscheduled';
 
 const NOON = '12:00';
 
@@ -112,14 +115,20 @@ function assertTrackSet(office: OfficeRef): void {
 }
 
 function assertSchedule(office: OfficeRef): void {
-  if (office.schedule !== TN_COURT_SHELBY) {
+  if (office.schedule !== TN_COURT_SHELBY && office.schedule !== TN_COURT_UNSCHEDULED) {
     throw new RangeError(`TN courts: unknown schedule ${office.schedule}`);
   }
 }
 
-/** The county general election of a year whose published calendar lists the courts on its ballot. */
+/**
+ * The county general election of a year whose published calendar lists the courts on its ballot;
+ * none for the unscheduled schedule.
+ */
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertSchedule(office);
+  if (office.schedule === TN_COURT_UNSCHEDULED) {
+    return [];
+  }
   const election = publishedFor(year);
   if (election === undefined || !election.courtsOnTheBallot) {
     return [];
@@ -175,7 +184,7 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
 
 export const tnCourtsPart: StateRulesPart = {
   family: 'courts',
-  schedules: [TN_COURT_SHELBY],
+  schedules: [TN_COURT_SHELBY, TN_COURT_UNSCHEDULED],
   trackSets: [TN_COURT_SHELBY],
   // No run plan of its own: the generic template serves the courts' office types.
   runPlanOfficeTypes: [],

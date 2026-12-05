@@ -35,6 +35,25 @@ function commission(countyGeoid: string): FixtureOffice {
 /** Jefferson County (47089), whose election commission's 2022 schedule the 2022 fixtures reproduce. */
 export const JEFFERSON_MAYOR = countyOffice('county-mayor', 'county-executive', '47089');
 
+/**
+ * The district attorney general of the 4th Judicial District (Cocke, Grainger, Jefferson and Sevier
+ * counties), a statewide entry of the courts fragment on the district's county union that files on
+ * the county primary like a county officer; Jefferson County's 2022 schedule lists the office.
+ */
+export const JEFFERSON_DISTRICT_ATTORNEY: FixtureOffice = {
+  templateKey: 'district-attorney-general-4',
+  officeTypeId: 'district-attorney',
+  jurisdictionKind: 'state',
+  schedule: 'tn_county_partisan',
+  trackSet: 'tn_county_partisan',
+  termYears: 8,
+  staggerGroup: 'A',
+  countyGeoid: null,
+  partisan: true,
+  payAnnualCents: null,
+  population: null,
+};
+
 /** Greene County (47059), whose election commission's key dates the 2024 and 2026 fixtures reproduce. */
 export const GREENE_MAYOR = countyOffice('county-mayor', 'county-executive', '47059');
 export const GREENE_COMMISSION = commission('47059');

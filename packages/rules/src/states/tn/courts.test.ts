@@ -7,7 +7,7 @@ import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import { federalHolidayCalendar, partRulesForTest } from '../../testing/part.ts';
 import type { OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
-import { PUBLISHED_AUGUST, TN_COURT_SHELBY, tnCourtsPart } from './courts.ts';
+import { PUBLISHED_AUGUST, TN_COURT_SHELBY, TN_COURT_UNSCHEDULED, tnCourtsPart } from './courts.ts';
 
 /** The part alone, with the federal holidays (a family other than the statewide one gives none). */
 const rules = partRulesForTest('TN', tnCourtsPart);
@@ -80,17 +80,47 @@ describe('Tennessee courts part', () => {
 
   it('ids carry the family prefix', () => {
     expect(tnCourtsPart.family).toBe('courts');
-    expect(tnCourtsPart.schedules).toEqual(['tn_court_shelby']);
+    expect(tnCourtsPart.schedules).toEqual(['tn_court_shelby', 'tn_court_unscheduled']);
     expect(tnCourtsPart.trackSets).toEqual(['tn_court_shelby']);
     for (const id of [...tnCourtsPart.schedules, ...tnCourtsPart.trackSets]) {
       expect(id.startsWith('tn_court_')).toBe(true);
-      // The fixtures run on each id of the part.
+      // The fixtures run on each id of the part that gives a contest or a track.
+      if (id === TN_COURT_UNSCHEDULED) {
+        continue;
+      }
       expect(
         TN_COURTS_FIXTURES.some((f) =>
           f.cases.some((c) => c.office.schedule === id || c.office.trackSet === id),
         ),
       ).toBe(true);
     }
+  });
+
+  it('an office with no election year read gives no contest', () => {
+    // The district attorneys general of the districts whose last election no source read, and the
+    // 4th district's public defender, whose term no source read: "not known yet".
+    const unscheduled = fixtureOffice(
+      'TN',
+      {
+        ...SHELBY_CIRCUIT_JUDGE,
+        templateKey: 'district-attorney-general-1',
+        officeTypeId: 'district-attorney',
+        jurisdictionKind: 'state',
+        partisan: true,
+        schedule: TN_COURT_UNSCHEDULED,
+        trackSet: 'tn_county_partisan',
+      },
+      'unscheduled',
+    );
+    for (let year = 2022; year <= 2040; year += 1) {
+      expect(rules.contests({ office: unscheduled, year }), String(year)).toEqual([]);
+    }
+    expect(
+      rules.certificationDate({
+        office: unscheduled,
+        contest: { date: '2030-08-01', kind: 'general', party: null },
+      }),
+    ).toBeNull();
   });
 
   it('one track of each kind', () => {
