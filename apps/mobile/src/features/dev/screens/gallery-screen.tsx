@@ -17,6 +17,9 @@ import { Chip } from '@/ui/components/chip';
 import { ChipRow } from '@/ui/components/chip-row';
 import { CodeField } from '@/ui/components/code-field';
 import { ConfidenceBadge } from '@/ui/components/confidence-badge';
+import { CommitteeFacts } from '@/ui/components/committee-facts';
+import { CommitteeHeader } from '@/ui/components/committee-header';
+import { CommitteeTotals } from '@/ui/components/committee-totals';
 import { CountBadge } from '@/ui/components/count-badge';
 import { DeadlineBlock } from '@/ui/components/deadline-block';
 import { DeadlineLine } from '@/ui/components/deadline-line';
@@ -49,10 +52,13 @@ import { IssueChip } from '@/ui/components/issue-chip';
 import { IssueGrid } from '@/ui/components/issue-grid';
 import { IssueTile } from '@/ui/components/issue-tile';
 import { LeanBar } from '@/ui/components/lean-bar';
+import { LabelChangeRow } from '@/ui/components/label-change-row';
 import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
 import { ListRow } from '@/ui/components/list-row';
 import { MediaGrid } from '@/ui/components/media-grid';
+import { MethodSection } from '@/ui/components/method-section';
+import { MethodTable } from '@/ui/components/method-table';
 import { Meter } from '@/ui/components/meter';
 import { MeterInputs } from '@/ui/components/meter-inputs';
 import { MiniMapStill } from '@/ui/components/mini-map-still';
@@ -78,6 +84,7 @@ import { Prose } from '@/ui/components/prose';
 import { Radio } from '@/ui/components/radio';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { ReceiptLinks } from '@/ui/components/receipt-links';
+import { RecordReportSheet } from '@/ui/components/record-report-sheet';
 import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
 import { SearchField } from '@/ui/components/search-field';
@@ -139,6 +146,7 @@ import type {
   PullToRefreshProps,
   RadioGroupProps,
   RadioProps,
+  RecordReportSheetProps,
   RightColumnProps,
   SearchFieldProps,
   SegmentedControlProps,
@@ -165,6 +173,9 @@ import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
+import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
+import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
+import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
 import * as countBadgeFixtures from '@/ui/components/count-badge.fixtures';
 import * as deadlineBlockFixtures from '@/ui/components/deadline-block.fixtures';
 import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
@@ -196,10 +207,13 @@ import * as issueChipFixtures from '@/ui/components/issue-chip.fixtures';
 import * as issueGridFixtures from '@/ui/components/issue-grid.fixtures';
 import * as issueTileFixtures from '@/ui/components/issue-tile.fixtures';
 import * as leanBarFixtures from '@/ui/components/lean-bar.fixtures';
+import * as labelChangeRowFixtures from '@/ui/components/label-change-row.fixtures';
 import * as linkFixtures from '@/ui/components/link.fixtures';
 import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
 import * as meterInputsFixtures from '@/ui/components/meter-inputs.fixtures';
+import * as methodSectionFixtures from '@/ui/components/method-section.fixtures';
+import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
@@ -227,6 +241,7 @@ import * as pullToRefreshFixtures from '@/ui/components/pull-to-refresh.fixtures
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
+import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
 import * as searchFieldFixtures from '@/ui/components/search-field.fixtures';
@@ -1289,6 +1304,50 @@ function MoneyRowDetailSpecimen({
 }
 
 /**
+ * One state of C-RecordReportSheet: the button that opens it, and the sheet, closed until then. The
+ * specimen holds what is chosen and typed, from the state's own values, so the form can be used;
+ * nothing is sent, and closing the sheet puts the state's values back.
+ */
+function RecordReportSheetSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: RecordReportSheetProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState(fixture.reason);
+  const [source, setSource] = useState(fixture.source.value);
+  const [note, setNote] = useState(fixture.note.value);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.open-record-report-sheet-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <RecordReportSheet
+        {...fixture}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          setReason(fixture.reason);
+          setSource(fixture.source.value);
+          setNote(fixture.note.value);
+        }}
+        reason={reason}
+        onReasonChange={setReason}
+        source={{ ...fixture.source, value: source, onChange: setSource }}
+        note={{ ...fixture.note, value: note, onChange: setNote }}
+      />
+    </>
+  );
+}
+
+/**
  * A frame that stands in for a window `width` points wide: outlined, with the gutters such a
  * window has. In a gallery narrower than the frame the gallery's own column is the window, so the
  * frame takes the column, with no outline and no gutters of its own.
@@ -1799,6 +1858,33 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-FundingFooter', 'funding-footer', 'wide', FundingFooter, fundingFooterFixtures),
   section('C-FundingPointer', 'funding-pointer', 'wide', FundingPointer, fundingPointerFixtures),
   section('C-UnderReview', 'under-review', 'wide', UnderReview, underReviewFixtures),
+  // The committee, dispute and method components.
+  section(
+    'C-CommitteeHeader',
+    'committee-header',
+    'wide',
+    CommitteeHeader,
+    committeeHeaderFixtures,
+  ),
+  section('C-CommitteeFacts', 'committee-facts', 'wide', CommitteeFacts, committeeFactsFixtures),
+  // The tables take the width of a page's one column.
+  section(
+    'C-CommitteeTotals',
+    'committee-totals',
+    'full',
+    CommitteeTotals,
+    committeeTotalsFixtures,
+  ),
+  fixtureSection<RecordReportSheetProps>(
+    'C-RecordReportSheet',
+    'record-report-sheet',
+    'wide',
+    recordReportSheetFixtures,
+    (fixture, state) => <RecordReportSheetSpecimen state={state} fixture={fixture} />,
+  ),
+  section('C-LabelChangeRow', 'label-change-row', 'wide', LabelChangeRow, labelChangeRowFixtures),
+  section('C-MethodSection', 'method-section', 'full', MethodSection, methodSectionFixtures),
+  section('C-MethodTable', 'method-table', 'full', MethodTable, methodTableFixtures),
 ];
 
 type ControlOption<T> = { value: T; label: string; testID: string };

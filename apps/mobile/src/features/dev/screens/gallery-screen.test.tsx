@@ -24,6 +24,9 @@ import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
+import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
+import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
+import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
 import * as countBadgeFixtures from '@/ui/components/count-badge.fixtures';
 import * as deadlineBlockFixtures from '@/ui/components/deadline-block.fixtures';
 import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
@@ -51,10 +54,13 @@ import * as issueChipFixtures from '@/ui/components/issue-chip.fixtures';
 import * as issueGridFixtures from '@/ui/components/issue-grid.fixtures';
 import * as issueTileFixtures from '@/ui/components/issue-tile.fixtures';
 import * as leanBarFixtures from '@/ui/components/lean-bar.fixtures';
+import * as labelChangeRowFixtures from '@/ui/components/label-change-row.fixtures';
 import * as linkFixtures from '@/ui/components/link.fixtures';
 import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
 import * as meterInputsFixtures from '@/ui/components/meter-inputs.fixtures';
+import * as methodSectionFixtures from '@/ui/components/method-section.fixtures';
+import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
@@ -86,6 +92,7 @@ import * as pullToRefreshFixtures from '@/ui/components/pull-to-refresh.fixtures
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
+import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
 import * as searchFieldFixtures from '@/ui/components/search-field.fixtures';
@@ -355,6 +362,37 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(fundingPointerFixtures.STATES),
   },
   { id: 'C-UnderReview', slug: 'under-review', states: Object.keys(underReviewFixtures.STATES) },
+  {
+    id: 'C-CommitteeHeader',
+    slug: 'committee-header',
+    states: Object.keys(committeeHeaderFixtures.STATES),
+  },
+  {
+    id: 'C-CommitteeFacts',
+    slug: 'committee-facts',
+    states: Object.keys(committeeFactsFixtures.STATES),
+  },
+  {
+    id: 'C-CommitteeTotals',
+    slug: 'committee-totals',
+    states: Object.keys(committeeTotalsFixtures.STATES),
+  },
+  {
+    id: 'C-RecordReportSheet',
+    slug: 'record-report-sheet',
+    states: Object.keys(recordReportSheetFixtures.STATES),
+  },
+  {
+    id: 'C-LabelChangeRow',
+    slug: 'label-change-row',
+    states: Object.keys(labelChangeRowFixtures.STATES),
+  },
+  {
+    id: 'C-MethodSection',
+    slug: 'method-section',
+    states: Object.keys(methodSectionFixtures.STATES),
+  },
+  { id: 'C-MethodTable', slug: 'method-table', states: Object.keys(methodTableFixtures.STATES) },
 ];
 
 /** The civic components, in the order of the design system, and the still of the mini map after them. */
@@ -599,6 +637,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-FundingFooter',
       'C-FundingPointer',
       'C-UnderReview',
+      'C-CommitteeHeader',
+      'C-CommitteeFacts',
+      'C-CommitteeTotals',
+      'C-RecordReportSheet',
+      'C-LabelChangeRow',
+      'C-MethodSection',
+      'C-MethodTable',
     ]);
     expect(COMPONENTS.map((component) => component.id)).toEqual(sectionHeadings());
     // The gallery's own heading is the page's, and the page has one main landmark of its own, which
