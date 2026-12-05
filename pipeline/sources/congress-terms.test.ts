@@ -234,7 +234,7 @@ describe('loadCongressTerms', () => {
       loadCongressTerms(
         s09Context(
           refused,
-          scriptFetcher(refused, () => ({ kind: 'disallowed', reason: 'robots' })),
+          scriptFetcher(refused, () => ({ kind: 'disallowed', reason: 'blocked_host' })),
         ),
       ),
     ).rejects.toBeInstanceOf(DatasetUnavailableError);

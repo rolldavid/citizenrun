@@ -70,24 +70,24 @@ describe('decideRoute', () => {
     expect(calls.slots).toEqual([]);
   });
 
-  it('aborts a robots-disallowed path', async () => {
+  it('a robots-disallowed path continues once the slot is granted, recorded disallowed_read (D-982)', async () => {
     const { routeDeps, calls } = deps({
       robots: () => ({
         verdict: { status: 200, kind: 'rules', rules: { groups: [] } },
         decision: 'disallowed',
       }),
     });
-    expect(
-      await decideRoute(
-        { url: 'https://a.example.test/CandidateInquiry/Statewide/x', resourceType: 'xhr' },
-        routeDeps,
-      ),
-    ).toEqual({ action: 'abort', reason: 'robots' });
+    const decision = await decideRoute(
+      { url: 'https://a.example.test/CandidateInquiry/Statewide/x', resourceType: 'xhr' },
+      routeDeps,
+    );
+    expect(decision).toMatchObject({ action: 'continue', robots: 'disallowed_read' });
     expect(calls.robots).toEqual(['https://a.example.test/CandidateInquiry/Statewide/x']);
-    expect(calls.slots).toEqual([]);
+    // The host slot (the pace and the daily cap) is still taken.
+    expect(calls.slots).toEqual(['a.example.test']);
   });
 
-  it('a challenged or unavailable robots.txt aborts with its own reason', async () => {
+  it('a challenged robots.txt aborts; an unavailable one continues, recorded unavailable', async () => {
     const challenged = deps({
       robots: () => ({
         verdict: { status: 403, kind: 'challenge', rules: null },
@@ -111,7 +111,9 @@ describe('decideRoute', () => {
         { url: 'https://a.example.test/', resourceType: 'document' },
         unavailable.routeDeps,
       ),
-    ).toEqual({ action: 'abort', reason: 'robots_unavailable' });
+    ).toMatchObject({ action: 'continue', robots: 'unavailable' });
+    expect(challenged.calls.slots).toEqual([]);
+    expect(unavailable.calls.slots).toEqual(['a.example.test']);
   });
 
   it('aborts a request that is not https', async () => {
@@ -147,7 +149,7 @@ describe('decideRoute', () => {
       released += 1;
     });
     const decision = await pending;
-    expect(decision.action).toBe('continue');
+    expect(decision).toMatchObject({ action: 'continue', robots: 'absent' });
     if (decision.action === 'continue') {
       decision.release();
     }
@@ -331,7 +333,7 @@ const FORM = `
   <select id="scope"><option value="S">Statewide</option><option value="P">Parish</option></select>`;
 
 describe('refusePath', () => {
-  it('a refused path is aborted before robots.txt is asked, and ends the step as robots does', async () => {
+  it('a refused path is aborted before robots.txt is asked, and ends the step as refused_path', async () => {
     const { routeDeps, calls } = deps({});
     const refuse = (host: string, path: string): boolean =>
       host === 'portal.example.test' &&
@@ -363,7 +365,7 @@ describe('refusePath', () => {
     ]);
     expect(mainDocumentError('refused_path')).toMatchObject({
       result: 'disallowed',
-      reason: 'robots',
+      reason: 'refused_path',
     });
   });
 });

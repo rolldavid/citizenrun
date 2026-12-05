@@ -1,5 +1,5 @@
 // Virginia's candidate list pages (PIPE-adapter-va): the index links one HTML page per list, and
-// beside them spreadsheet copies of the same lists that robots.txt refuses (D-325). Discovery keeps
+// beside them spreadsheet copies of the same lists that robots.txt disallows (D-325). Discovery keeps
 // the HTML pages only; the adapter never builds or follows a spreadsheet link.
 import { load } from 'cheerio';
 

@@ -594,11 +594,11 @@ describe('loadMedslYear', () => {
       status: 'needs_seed',
       detail: `not_the_file;file=${FILE_NAME};doi=${DOI};url=${FILE_URL}`,
     });
-    const refused = scriptedRun(() => ({ kind: 'disallowed', reason: 'robots' }));
+    const refused = scriptedRun(() => ({ kind: 'disallowed', reason: 'blocked_host' }));
     await expect(loadMedslYear(refused.ctx, 2024, 'ZZ')).resolves.toEqual({
       status: 'failed',
       datasetId: 'medsl-precinct-2024',
-      detail: 'robots',
+      detail: 'blocked_host',
     });
   });
 

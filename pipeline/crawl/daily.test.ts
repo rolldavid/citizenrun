@@ -291,7 +291,7 @@ describe('runShard', () => {
     expect(after.get(`${BASE}/p/1498`)?.checked_at).toBe(NOW);
   }, 120_000);
 
-  it('robots refusal is reported', async () => {
+  it('a robots.txt that disallows every path refuses nothing: the pages are read (D-982)', async () => {
     const h = await harness({
       handler: conditional(() => page('Filing closes on March 6.')),
       robots: 'User-agent: *\nDisallow: /\n',
@@ -299,11 +299,13 @@ describe('runShard', () => {
       rows: [row(`${BASE}/`), row(`${BASE}/notices`)],
     });
     const outcome = await run(h);
-    expect(h.transport.pages(HOST)).toEqual([]);
-    expect(outcome.report.states.NC?.refused_sites.robots).toBe(1);
-    expect(outcome.report.states.NC?.refused_pages.robots).toBe(2);
-    expect(outcome.report.states.NC?.sites_checked).toBe(0);
-    expect(await events(h.ctx)).toEqual([]);
+    const paths = h.transport.pages(HOST).map((req) => req.path);
+    expect(paths).toContain('/');
+    expect(paths).toContain('/notices');
+    expect(h.transport.robots(HOST)).toHaveLength(1);
+    expect(outcome.report.states.NC?.refused_sites.robots).toBe(0);
+    expect(outcome.report.states.NC?.refused_pages.robots).toBe(0);
+    expect(outcome.report.states.NC?.sites_checked).toBe(1);
   });
 
   it('held terms host is skipped', async () => {
@@ -429,60 +431,66 @@ function html(body: string): { status: number; headers: Record<string, string>; 
 
 describe('discovery', () => {
   it('stays on the site and the hosts the inventory lists, and never follows a sign-in link', async () => {
-    const h = await harness({
-      handler: (_req, url) => {
-        if (url.hostname === HOST && url.pathname === '/') {
-          return html(
-            page(
-              'Town notices.',
-              [
-                '<a href="/filing">Candidate filing</a>',
-                '<a href="/about">About</a>',
-                '<a href="/MyAccount">Sign in</a>',
-                '<a href="/Account/Login.aspx">Log in</a>',
-                '<a href="/forgot-password">Forgot password</a>',
-                `<a href="https://${SIGN_IN_HOST}/">Staff portal</a>`,
-                `<a href="https://${OFF_HOST}/candidates">Candidates elsewhere</a>`,
-                `<a href="https://${LISTED_HOST}/filing-guide">Filing guide</a>`,
-                '<a href="/leaves">Clerk links</a>',
-              ].join(''),
-            ),
-          );
-        }
-        if (url.hostname === HOST && url.pathname === '/leaves') {
-          // An on-site link whose answer redirects off the site, and one that redirects to sign in.
-          return { status: 302, headers: { location: `https://${OFF_HOST}/clerk` } };
-        }
-        if (url.hostname === HOST && url.pathname === '/filing') {
-          return html(page('Filing closes on March 6.', '<a href="/portal">Clerk portal</a>'));
-        }
-        if (url.hostname === HOST && url.pathname === '/portal') {
-          return { status: 302, headers: { location: `https://${HOST}/user/login?next=/clerk` } };
-        }
-        return html(page(`Page ${url.pathname}.`));
-      },
-      sites: [
-        site({
-          pages: [
-            { url: `${BASE}/`, page_kind: 'site' },
-            { url: `https://${LISTED_HOST}/notice`, page_kind: 'notice' },
-          ],
-        }),
-      ],
-    });
-    const outcome = await run(h);
-    const hosts = new Set(h.transport.requests.map((req) => req.host));
-    expect([...hosts].sort()).toEqual([HOST, LISTED_HOST].sort());
-    const paths = h.transport.pages(HOST).map((req) => req.path);
-    expect(paths).toEqual(expect.arrayContaining(['/', '/filing', '/about', '/leaves', '/portal']));
-    for (const path of paths) {
-      expect(path).not.toMatch(/myaccount|login|password/i);
+    // A robots.txt that disallows everything changes none of this (D-982).
+    for (const robots of [undefined, 'User-agent: *\nDisallow: /\n']) {
+      const h = await harness({
+        ...(robots === undefined ? {} : { robots }),
+        handler: (_req, url) => {
+          if (url.hostname === HOST && url.pathname === '/') {
+            return html(
+              page(
+                'Town notices.',
+                [
+                  '<a href="/filing">Candidate filing</a>',
+                  '<a href="/about">About</a>',
+                  '<a href="/MyAccount">Sign in</a>',
+                  '<a href="/Account/Login.aspx">Log in</a>',
+                  '<a href="/forgot-password">Forgot password</a>',
+                  `<a href="https://${SIGN_IN_HOST}/">Staff portal</a>`,
+                  `<a href="https://${OFF_HOST}/candidates">Candidates elsewhere</a>`,
+                  `<a href="https://${LISTED_HOST}/filing-guide">Filing guide</a>`,
+                  '<a href="/leaves">Clerk links</a>',
+                ].join(''),
+              ),
+            );
+          }
+          if (url.hostname === HOST && url.pathname === '/leaves') {
+            // An on-site link whose answer redirects off the site, and one that redirects to sign in.
+            return { status: 302, headers: { location: `https://${OFF_HOST}/clerk` } };
+          }
+          if (url.hostname === HOST && url.pathname === '/filing') {
+            return html(page('Filing closes on March 6.', '<a href="/portal">Clerk portal</a>'));
+          }
+          if (url.hostname === HOST && url.pathname === '/portal') {
+            return { status: 302, headers: { location: `https://${HOST}/user/login?next=/clerk` } };
+          }
+          return html(page(`Page ${url.pathname}.`));
+        },
+        sites: [
+          site({
+            pages: [
+              { url: `${BASE}/`, page_kind: 'site' },
+              { url: `https://${LISTED_HOST}/notice`, page_kind: 'notice' },
+            ],
+          }),
+        ],
+      });
+      const outcome = await run(h);
+      const hosts = new Set(h.transport.requests.map((req) => req.host));
+      expect([...hosts].sort()).toEqual([HOST, LISTED_HOST].sort());
+      const paths = h.transport.pages(HOST).map((req) => req.path);
+      expect(paths).toEqual(
+        expect.arrayContaining(['/', '/filing', '/about', '/leaves', '/portal']),
+      );
+      for (const path of paths) {
+        expect(path).not.toMatch(/myaccount|login|password/i);
+      }
+      // The inventory's listed host is in the site's bounds: its link was followed.
+      expect(h.transport.pages(LISTED_HOST).map((req) => req.path)).toEqual(
+        expect.arrayContaining(['/filing-guide', '/notice']),
+      );
+      expect(outcome.report.states.NC?.sites_discovered).toBe(1);
     }
-    // The inventory's listed host is in the site's bounds: its link was followed.
-    expect(h.transport.pages(LISTED_HOST).map((req) => req.path)).toEqual(
-      expect.arrayContaining(['/filing-guide', '/notice']),
-    );
-    expect(outcome.report.states.NC?.sites_discovered).toBe(1);
   });
 
   it('keeps a hash and links for a page it only walks through, and a raw body only for a watched non-site page', async () => {

@@ -167,7 +167,7 @@ describe('the Texas Ethics Commission editions', () => {
     const bucket = await data();
     await seedEdition(bucket, addDays(TODAY, -20));
     const older = await seedEdition(bucket, addDays(TODAY, -8));
-    const fetcher = fakeFetcher(bucket, { kind: 'disallowed', reason: 'robots' });
+    const fetcher = fakeFetcher(bucket, { kind: 'disallowed', reason: 'blocked_host' });
     expect(await ensureTxTecEdition(runOf(bucket, fetcher))).toEqual({
       edition: addDays(TODAY, -8),
       objectKey: older,

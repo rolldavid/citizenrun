@@ -48,10 +48,10 @@ describe('currentHolders', () => {
 
   it('a refused query is an error naming the reason', async () => {
     const bucket = createMemoryBucket();
-    const fetcher = scriptFetcher(bucket, () => ({ kind: 'disallowed', reason: 'robots' }));
+    const fetcher = scriptFetcher(bucket, () => ({ kind: 'disallowed', reason: 'blocked_host' }));
     await expect(currentHolders(s09Context(bucket, fetcher), 'Q1')).rejects.toMatchObject({
       constructor: WikidataQueryError,
-      reason: 'robots',
+      reason: 'blocked_host',
     });
   });
 });

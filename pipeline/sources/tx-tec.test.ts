@@ -366,7 +366,7 @@ describe('the Texas Ethics Commission source before its layout is read', () => {
 
   it('with no edition, nothing is read', async () => {
     const { ctx } = scriptedRun(
-      () => ({ kind: 'disallowed', reason: 'robots' }),
+      () => ({ kind: 'disallowed', reason: 'blocked_host' }),
       new Date('2027-03-01T12:00:00Z'),
     );
     const adapter = createTxTecRegistrationsAdapter({

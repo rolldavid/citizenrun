@@ -306,7 +306,7 @@ describe('stage 12, forms', () => {
     const load = libraryOf([entry('zz-notice', URL_A)], [mapFor('zz-notice', sha(formA))]);
     await run({ answers: answers([[URL_A, { body: formA }]]), load });
     await run({
-      answers: answers([[URL_A, { kind: 'disallowed', reason: 'robots' }]]),
+      answers: answers([[URL_A, { kind: 'disallowed', reason: 'blocked_host' }]]),
       load,
       now: T2,
       runId: 'zz-forms-2',

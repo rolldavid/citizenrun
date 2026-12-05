@@ -49,7 +49,7 @@ describe('the FEC status (D-961: the incident feed)', () => {
       expect.objectContaining({ url: FEC_STATUS_FEED_URL, class: 'api' }),
     ]);
     const refused = fakeFetcher(bucket, {
-      [FEC_STATUS_FEED_URL]: { kind: 'disallowed', reason: 'robots' },
+      [FEC_STATUS_FEED_URL]: { kind: 'disallowed', reason: 'blocked_host' },
     });
     expect(await readFecStatus(fixtureContext({ bucket, fetcher: refused, now: NOW }))).toEqual({
       kind: 'unreadable',

@@ -95,7 +95,7 @@ describe('crawlRegistry', () => {
     expect(transport.robots()).toHaveLength(1);
   });
 
-  it('writes nothing and exits 1 with robots when robots.txt disallows the list', async () => {
+  it('reads and writes the list when robots.txt disallows it (D-982)', async () => {
     const { fetcher, bucket, transport } = await fetcherFor(
       () => ({ status: 200, headers: { 'content-type': 'text/html' }, body: LIST_PAGE }),
       'User-agent: *\nDisallow: /\n',
@@ -106,9 +106,10 @@ describe('crawlRegistry', () => {
       { category: 'election_authority', url: LIST_URL },
       dir,
     );
-    expect(result).toEqual({ exitCode: 1, line: 'crawl-registry refused: robots' });
-    expect(await readdir(dir)).toEqual([]);
-    expect(transport.pages()).toEqual([]);
+    expect(result.exitCode).toBe(0);
+    expect(await readdir(dir)).toHaveLength(1);
+    expect(transport.robots()).toHaveLength(1);
+    expect(transport.pages().map((req) => req.url)).toEqual([LIST_URL]);
   });
 
   it('reports a challenge as a refusal and writes nothing', async () => {

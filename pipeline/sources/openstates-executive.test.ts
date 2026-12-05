@@ -185,7 +185,7 @@ describe('loadExecutives', () => {
       if (req.url === OPENSTATES_PEOPLE_TARBALL && answerTarball) {
         return { body: archive, contentType: 'application/x-gzip' };
       }
-      return answerTarball ? undefined : { kind: 'disallowed', reason: 'robots' };
+      return answerTarball ? undefined : { kind: 'disallowed', reason: 'blocked_host' };
     });
     return { bucket, fetcher, ctx: s09Context(bucket, fetcher) };
   }

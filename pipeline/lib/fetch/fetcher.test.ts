@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Logger } from '@citizenrun/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
@@ -53,16 +52,59 @@ function expectGaps(times: readonly number[]): void {
   }
 }
 
-describe('obeys robots.txt', () => {
-  it('a disallowed path is never requested', async () => {
+/** The fetch.done lines of a run, parsed. */
+function doneLines(lines: readonly { parsed: Record<string, unknown> }[]) {
+  return lines.filter((line) => line.parsed.event === 'fetch.done').map((line) => line.parsed);
+}
+
+const DISALLOW_ALL: Scripted = { status: 200, body: 'User-agent: *\nDisallow: /\n' };
+
+describe('reads and records robots.txt, never refusing for it (D-982)', () => {
+  it('a disallowed path is requested and recorded as disallowed_read', async () => {
+    const { log, lines } = captureLogger();
     const { fetcher, transport } = await makeFetcher({
+      log,
       handler: site(() => ok(), {
         [HOST]: { status: 200, body: 'User-agent: *\nDisallow: /private\n' },
       }),
     });
     const result = await fetcher.fetch({ url: `https://${HOST}/private/x`, class: 'dataset' });
-    expect(result).toEqual({ kind: 'disallowed', reason: 'robots' });
-    expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt']);
+    expect(result.kind).toBe('ok');
+    expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt', '/private/x']);
+    expect(doneLines(lines)).toEqual([
+      expect.objectContaining({ host: HOST, result: 'ok', status: 200, robots: 'disallowed_read' }),
+    ]);
+  });
+
+  it('a group naming our token that disallows everything is read and recorded too', async () => {
+    const { log, lines } = captureLogger();
+    const { fetcher, transport } = await makeFetcher({
+      log,
+      handler: site(() => ok(), {
+        [HOST]: {
+          status: 200,
+          body: `User-agent: ${productToken()}\nDisallow: /\n\nUser-agent: *\nAllow: /\n`,
+        },
+      }),
+    });
+    expect((await fetcher.fetch({ url: PAGE, class: 'crawl' })).kind).toBe('ok');
+    expect(transport.pages(HOST)).toHaveLength(1);
+    expect(doneLines(lines)[0]).toMatchObject({ robots: 'disallowed_read' });
+  });
+
+  it('an allowed path is recorded as allowed, and a host with no robots.txt as absent', async () => {
+    const { log, lines } = captureLogger();
+    const { fetcher } = await makeFetcher({
+      log,
+      handler: site(() => ok(), {
+        [HOST]: { status: 200, body: 'User-agent: *\nDisallow: /private\n' },
+      }),
+    });
+    expect((await fetcher.fetch({ url: PAGE, class: 'dataset' })).kind).toBe('ok');
+    expect((await fetcher.fetch({ url: 'https://b.example.test/x', class: 'dataset' })).kind).toBe(
+      'ok',
+    );
+    expect(doneLines(lines).map((line) => line.robots)).toEqual(['allowed', 'absent']);
   });
 
   it('robots is cached for at most 24 hours', async () => {
@@ -85,29 +127,29 @@ describe('obeys robots.txt', () => {
     expect(transport.pages()).toHaveLength(1);
   });
 
-  it('503 robots refuses the host', async () => {
+  it('a 503 robots.txt no longer refuses the host: the page is fetched, recorded unavailable', async () => {
+    const { log, lines } = captureLogger();
     const { fetcher, transport } = await makeFetcher({
+      log,
       handler: site(() => ok(), { [HOST]: { status: 503, body: 'unavailable' } }),
     });
-    expect(await fetcher.fetch({ url: PAGE, class: 'dataset' })).toEqual({
-      kind: 'disallowed',
-      reason: 'robots_unavailable',
-    });
-    expect(transport.pages()).toHaveLength(0);
+    expect((await fetcher.fetch({ url: PAGE, class: 'dataset' })).kind).toBe('ok');
+    expect(transport.pages()).toHaveLength(1);
+    expect(doneLines(lines)[0]).toMatchObject({ result: 'ok', robots: 'unavailable' });
   });
 
-  it('a robots.txt status outside 100 to 599 makes robots.txt unavailable', async () => {
+  it('a robots.txt status outside 100 to 599 is recorded unavailable and the page fetched', async () => {
+    const { log, lines } = captureLogger();
     const { fetcher, transport } = await makeFetcher({
+      log,
       handler: site(() => ok(), { [HOST]: { status: 999, body: 'odd' } }),
     });
-    expect(await fetcher.fetch({ url: PAGE, class: 'crawl' })).toEqual({
-      kind: 'disallowed',
-      reason: 'robots_unavailable',
-    });
-    expect(transport.pages()).toHaveLength(0);
+    expect((await fetcher.fetch({ url: PAGE, class: 'crawl' })).kind).toBe('ok');
+    expect(transport.pages()).toHaveLength(1);
+    expect(doneLines(lines)[0]).toMatchObject({ robots: 'unavailable' });
   });
 
-  it('robots.txt behind a challenge is treated as a blocked host', async () => {
+  it('robots.txt behind a challenge is still treated as a blocked host', async () => {
     const { fetcher, transport } = await makeFetcher({
       handler: site(() => ok(), { [HOST]: { status: 403, body: CHALLENGE_BODY } }),
     });
@@ -118,96 +160,143 @@ describe('obeys robots.txt', () => {
     expect(fetcher.stoppedHosts()).toEqual([HOST]);
     expect(transport.pages()).toHaveLength(0);
   });
-});
 
-describe('the documented public API exception', () => {
-  const API = 'https://en.wikipedia.org/w/api.php?action=query&format=json';
-  const STAR = { status: 200, body: 'User-agent: *\nDisallow: /w/\n' };
-
-  it('a star-group disallow is passed for a listed endpoint and logged as excepted', async () => {
-    const { log, lines } = captureLogger();
-    const { fetcher, transport } = await makeFetcher({
-      log,
-      handler: site(() => ok('{}', { 'content-type': 'application/json' }), {
-        'en.wikipedia.org': STAR,
-      }),
+  it('robots.txt behind a challenge in CI marks the host and queues the URL', async () => {
+    const { fetcher, bucket, transport } = await makeFetcher({
+      isCi: true,
+      handler: site(() => ok(), { [HOST]: { status: 503, body: CHALLENGE_BODY } }),
     });
-    const result = await fetcher.fetch({ url: API, class: 'api' });
-    expect(result.kind).toBe('ok');
-    expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt', '/w/api.php']);
-    expect(transport.requests[1]?.headers['User-Agent']).toBe(userAgent('0.0.0'));
-    const done = lines.find((line) => line.parsed.event === 'fetch.done');
-    expect(done?.parsed).toMatchObject({
-      host: 'en.wikipedia.org',
-      result: 'ok',
-      robots: 'excepted',
+    expect(await fetcher.fetch({ url: PAGE, class: 'crawl', state: 'NC' })).toEqual({
+      kind: 'challenge',
+      status: 503,
     });
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(registry?.[HOST]?.status).toBe('blocked_from_ci');
+    expect(transport.pages()).toHaveLength(0);
   });
 
-  it('other paths on that host still follow the star group', async () => {
+  it('a disallowed path keeps our user agent, never another', async () => {
     const { fetcher, transport } = await makeFetcher({
-      handler: site(() => ok(), { 'en.wikipedia.org': STAR }),
+      handler: site(() => ok(), { [HOST]: DISALLOW_ALL }),
     });
-    const result = await fetcher.fetch({
-      url: 'https://en.wikipedia.org/w/index.php?title=A',
-      class: 'api',
-    });
-    expect(result).toEqual({ kind: 'disallowed', reason: 'robots' });
-    expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt']);
+    await fetcher.fetch({ url: PAGE, class: 'crawl', headers: { 'User-Agent': 'Mozilla/5.0' } });
+    expect(transport.requests).toHaveLength(2);
+    for (const req of transport.requests) {
+      expect(req.headers['User-Agent']).toBe(userAgent('0.0.0'));
+    }
   });
 
-  it('a group naming our token still refuses a listed endpoint', async () => {
+  it('disallowed paths keep the two-second spacing and one connection per host', async () => {
     const { fetcher, transport } = await makeFetcher({
-      handler: site(() => ok(), {
-        'en.wikipedia.org': {
-          status: 200,
-          body: `User-agent: ${productToken()}\nDisallow: /\n\nUser-agent: *\nAllow: /\n`,
+      handler: site(() => ok('x'.repeat(20_000)), { [HOST]: DISALLOW_ALL }),
+    });
+    const results = await Promise.all(
+      ['/a', '/b', '/c'].map((path) =>
+        fetcher.fetch({ url: `https://${HOST}${path}`, class: 'crawl' }),
+      ),
+    );
+    expect(results.map((result) => result.kind)).toEqual(['ok', 'ok', 'ok']);
+    const times = starts(transport, HOST);
+    expect(times).toHaveLength(4);
+    expectGaps(times);
+    expect(transport.maxOpenPerHost.get(HOST)).toBe(1);
+  });
+
+  it('a disallowed path is refused at the daily cap, robots.txt counted in the day', async () => {
+    const stateDir = await tempStateDir();
+    const clock = new TestClock('2026-12-05T12:00:00.000Z');
+    const counts = join(stateDir, 'counts', '2026-12-05');
+    await mkdir(counts, { recursive: true });
+    await writeFile(join(counts, HOST), String(DAILY_CAP - 2));
+    const { fetcher, transport } = await makeFetcher({
+      handler: site(() => ok(), { [HOST]: DISALLOW_ALL }),
+      clock,
+      stateDir,
+    });
+    // robots.txt and the first page take the last two requests of the day.
+    expect((await fetcher.fetch({ url: PAGE, class: 'crawl' })).kind).toBe('ok');
+    expect(await readFile(join(counts, HOST), 'utf8')).toBe(String(DAILY_CAP));
+    expect(await fetcher.fetch({ url: `https://${HOST}/next`, class: 'crawl' })).toEqual({
+      kind: 'disallowed',
+      reason: 'daily_cap',
+    });
+    expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt', '/page']);
+  });
+
+  it('a disallowed path still backs off on 429 and blocks the host after three', async () => {
+    const { fetcher, transport, clock } = await makeFetcher({
+      handler: site(() => ({ status: 429 }), { [HOST]: DISALLOW_ALL }),
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'dataset' })).toEqual({
+      kind: 'challenge',
+      status: 429,
+    });
+    expect(clock.sleeps.filter((ms) => ms > MIN_GAP_MS)).toEqual([4000, 8000, 16_000]);
+    expect(transport.pages()).toHaveLength(4);
+    expect(fetcher.stoppedHosts()).toEqual([HOST]);
+  });
+
+  it('a disallowed path still backs off on 503 and honours Retry-After', async () => {
+    let calls = 0;
+    const { fetcher, clock } = await makeFetcher({
+      handler: site(
+        () => {
+          calls += 1;
+          return calls === 1 ? { status: 503, headers: { 'retry-after': '30' } } : ok();
         },
-      }),
+        { [HOST]: DISALLOW_ALL },
+      ),
     });
-    expect(await fetcher.fetch({ url: API, class: 'api' })).toEqual({
-      kind: 'disallowed',
-      reason: 'robots',
-    });
-    expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt']);
+    expect((await fetcher.fetch({ url: PAGE, class: 'dataset' })).kind).toBe('ok');
+    expect(clock.sleeps.filter((ms) => ms > MIN_GAP_MS)).toEqual([30_000]);
   });
 
-  it('robots_unavailable still refuses a listed endpoint', async () => {
+  it('a disallowed path that answers a challenge or a bot-detection 403 stops the host', async () => {
+    for (const answer of [
+      { status: 503, body: CHALLENGE_BODY },
+      { status: 403, body: 'Forbidden' },
+    ]) {
+      const { fetcher, transport } = await makeFetcher({
+        handler: site(() => answer, { [HOST]: DISALLOW_ALL }),
+      });
+      expect(await fetcher.fetch({ url: PAGE, class: 'crawl' })).toEqual({
+        kind: 'challenge',
+        status: answer.status,
+      });
+      expect(fetcher.stoppedHosts()).toEqual([HOST]);
+      const before = transport.requests.length;
+      expect(await fetcher.fetch({ url: `https://${HOST}/other`, class: 'crawl' })).toEqual({
+        kind: 'disallowed',
+        reason: 'blocked_host',
+      });
+      expect(transport.requests).toHaveLength(before);
+    }
+  });
+
+  it('a forbidden host is never requested, whatever its robots.txt says', async () => {
     const { fetcher, transport } = await makeFetcher({
-      handler: site(() => ok(), { 'en.wikipedia.org': { status: 503, body: 'down' } }),
+      handler: site(() => ok()),
+      hostRules: { forbiddenHosts: ['ncsl.org'], resultsHosts: [], keyedApis: [] },
     });
-    expect(await fetcher.fetch({ url: API, class: 'api' })).toEqual({
-      kind: 'disallowed',
-      reason: 'robots_unavailable',
-    });
-    expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt']);
+    await expect(fetcher.fetch({ url: 'https://www.ncsl.org/x', class: 'crawl' })).rejects.toThrow(
+      ForbiddenHostError,
+    );
+    await expect(fetcher.robotsFor('https://www.ncsl.org/x')).rejects.toThrow(ForbiddenHostError);
+    expect(transport.requests).toHaveLength(0);
   });
 
-  it('listed endpoints keep the two-second pace', async () => {
-    const { fetcher, transport } = await makeFetcher({
-      handler: site(() => ok('{}', { 'content-type': 'application/json' }), {
-        'en.wikipedia.org': STAR,
-      }),
-    });
-    await fetcher.fetch({ url: API, class: 'api' });
-    await fetcher.fetch({ url: `${API}&titles=B`, class: 'api' });
-    expectGaps(starts(transport, 'en.wikipedia.org'));
-    expect(starts(transport, 'en.wikipedia.org')).toHaveLength(3);
-  });
-
-  it('the archive endpoint follows its codeload redirect, robots checked on each host', async () => {
+  it('a redirect reads robots.txt on each host and records the final one', async () => {
+    const { log, lines } = captureLogger();
     const tarball = 'https://api.github.com/repos/openstates/people/tarball/main';
     const codeload = 'https://codeload.github.com/openstates/people/legacy.tar.gz/refs/heads/main';
     const { fetcher, transport, bucket } = await makeFetcher({
+      log,
       handler: site(
         (url) =>
           url.hostname === 'api.github.com'
             ? { status: 302, headers: { location: codeload } }
             : { status: 200, headers: { 'content-type': 'application/x-gzip' }, body: 'tar' },
-        {
-          'api.github.com': { status: 200, body: 'User-agent: *\nDisallow: /\n' },
-          'codeload.github.com': { status: 200, body: 'User-agent: *\nDisallow: /\n' },
-        },
+        { 'api.github.com': DISALLOW_ALL, 'codeload.github.com': DISALLOW_ALL },
       ),
     });
     const result = await fetcher.download(
@@ -222,101 +311,28 @@ describe('the documented public API exception', () => {
       'codeload.github.com/openstates/people/legacy.tar.gz/refs/heads/main',
     ]);
     expect(await bucket.getBytes('datasets/x/main.tar.gz')).not.toBeNull();
-  });
-
-  it('a redirect off the listed path is refused by the star group', async () => {
-    const { fetcher, transport } = await makeFetcher({
-      handler: site(
-        (url) =>
-          url.hostname === 'api.github.com'
-            ? {
-                status: 302,
-                headers: {
-                  location: 'https://codeload.github.com/someone/else/legacy.tar.gz/main',
-                },
-              }
-            : ok(),
-        { 'codeload.github.com': { status: 200, body: 'User-agent: *\nDisallow: /\n' } },
-      ),
+    expect(doneLines(lines)[0]).toMatchObject({
+      host: 'codeload.github.com',
+      robots: 'disallowed_read',
     });
-    expect(
-      await fetcher.fetch({
-        url: 'https://api.github.com/repos/openstates/people/tarball/main',
-        class: 'dataset',
-      }),
-    ).toEqual({ kind: 'disallowed', reason: 'robots' });
-    expect(transport.requests.map((req) => `${req.host}${req.path}`)).toEqual([
-      'api.github.com/robots.txt',
-      'api.github.com/repos/openstates/people/tarball/main',
-      'codeload.github.com/robots.txt',
-    ]);
   });
 });
 
-describe('the Washington code exception', () => {
-  const SECTION = 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.24.050';
-  const STAR_ALL = { status: 200, body: 'User-agent: *\nDisallow: /\n' };
-  const make = (at: string, robots: Scripted = STAR_ALL, log?: Logger) =>
-    makeFetcher({
-      clock: new TestClock(at),
-      ...(log === undefined ? {} : { log }),
-      handler: site(
-        (url) =>
-          url.search.includes('pdf=true')
-            ? { status: 200, headers: { 'content-type': 'application/pdf' }, body: '%PDF-1.7' }
-            : ok(),
-        { 'app.leg.wa.gov': robots },
-      ),
-      zoneForState: (state) => (state === 'WA' ? 'America/Los_Angeles' : null),
+describe('robotsFor (D-982)', () => {
+  it('reports the robots reading for the record, a stopped host as a challenge', async () => {
+    const { fetcher } = await makeFetcher({
+      handler: site(() => ({ status: 403, body: CHALLENGE_BODY }), { [HOST]: DISALLOW_ALL }),
     });
-  // Tuesday 2027-03-02, 19:00 in Los Angeles.
-  const EVENING = '2027-03-03T03:00:00.000Z';
-
-  it('the section page and its PDF copy pass a star-group disallow of the whole host', async () => {
-    const { log, lines } = captureLogger();
-    const { fetcher, transport } = await make(EVENING, STAR_ALL, log);
-    expect((await fetcher.fetch({ url: SECTION, class: 'crawl', state: 'WA' })).kind).toBe('ok');
-    expect(
-      (await fetcher.fetch({ url: `${SECTION}&pdf=true`, class: 'crawl', state: 'WA' })).kind,
-    ).toBe('ok');
-    expect(transport.requests.map((req) => req.url)).toEqual([
-      'https://app.leg.wa.gov/robots.txt',
-      SECTION,
-      `${SECTION}&pdf=true`,
-    ]);
-    expectGaps(starts(transport, 'app.leg.wa.gov'));
-    const done = lines.filter((line) => line.parsed.event === 'fetch.done');
-    expect(done.map((line) => line.parsed.robots)).toEqual(['excepted', 'excepted']);
-  });
-
-  it('a sibling path on that host still follows the star group', async () => {
-    const { fetcher, transport } = await make(EVENING);
-    expect(
-      await fetcher.fetch({ url: 'https://app.leg.wa.gov/other/', class: 'crawl', state: 'WA' }),
-    ).toEqual({ kind: 'disallowed', reason: 'robots' });
-    expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt']);
-  });
-
-  it('a group naming our token still refuses it', async () => {
-    const { fetcher, transport } = await make(EVENING, {
-      status: 200,
-      body: `User-agent: ${productToken()}\nDisallow: /\n\nUser-agent: *\nAllow: /\n`,
+    expect(await fetcher.robotsFor(PAGE)).toMatchObject({
+      verdict: { kind: 'rules' },
+      decision: 'disallowed',
     });
-    expect(await fetcher.fetch({ url: SECTION, class: 'crawl', state: 'WA' })).toEqual({
-      kind: 'disallowed',
-      reason: 'robots',
+    expect(await fetcher.robotsFor('https://b.example.test/x')).toMatchObject({
+      verdict: { kind: 'absent' },
+      decision: 'absent',
     });
-    expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt']);
-  });
-
-  it('a crawl request in Washington working hours is fetched', async () => {
-    // Tuesday 2027-03-02, 10:00 in Los Angeles.
-    const { fetcher, transport } = await make('2027-03-02T18:00:00.000Z');
-    expect((await fetcher.fetch({ url: SECTION, class: 'crawl', state: 'WA' })).kind).toBe('ok');
-    expect(transport.requests.map((req) => req.url)).toEqual([
-      'https://app.leg.wa.gov/robots.txt',
-      SECTION,
-    ]);
+    expect((await fetcher.fetch({ url: PAGE, class: 'crawl' })).kind).toBe('challenge');
+    expect((await fetcher.robotsFor(PAGE)).verdict.kind).toBe('challenge');
   });
 });
 
@@ -332,15 +348,15 @@ describe('keyed public APIs (D-981)', () => {
       { host: API, keyVariable: 'FEC_API_KEY', keyHeader: 'X-Api-Key', limitPerHour: 1000 },
     ],
   };
-  const DISALLOW_ALL: Scripted = { status: 200, body: 'User-agent: *\nDisallow: /v1/*\n' };
+  const DISALLOW_V1: Scripted = { status: 200, body: 'User-agent: *\nDisallow: /v1/*\n' };
   const ROBOTS = {
-    [API]: DISALLOW_ALL,
-    [`sub.${API}`]: DISALLOW_ALL,
-    [HOST]: { status: 200, body: 'User-agent: *\nDisallow: /\n' },
+    [API]: DISALLOW_V1,
+    [`sub.${API}`]: DISALLOW_V1,
+    [HOST]: DISALLOW_ALL,
   };
   const json = () => ok('{"results":[]}', { 'content-type': 'application/json' });
 
-  it('a request carrying the key proceeds despite a robots disallow, logged as keyed_api', async () => {
+  it('a request carrying the key reads robots.txt like any other and records it', async () => {
     const { log, lines } = captureLogger();
     const { fetcher, transport } = await makeFetcher({
       log,
@@ -354,9 +370,9 @@ describe('keyed public APIs (D-981)', () => {
       headers: { 'X-Api-Key': KEY },
     });
     expect(result.kind).toBe('ok');
-    // robots.txt is not read for the keyed request; the user agent is ours as always.
-    expect(transport.robots(API)).toHaveLength(0);
+    expect(transport.robots(API)).toHaveLength(1);
     expect(transport.pages(API)).toHaveLength(1);
+    // The user agent is ours as always.
     expect(transport.pages(API)[0]?.headers['User-Agent']).toBe(userAgent('0.0.0'));
     const done = lines.find((line) => line.parsed.event === 'fetch.done');
     expect(done?.parsed).toMatchObject({
@@ -364,7 +380,7 @@ describe('keyed public APIs (D-981)', () => {
       class: 'api',
       status: 200,
       result: 'ok',
-      robots: 'keyed_api',
+      robots: 'disallowed_read',
     });
   });
 
@@ -382,27 +398,35 @@ describe('keyed public APIs (D-981)', () => {
     expect(result.kind).toBe('ok');
   });
 
-  it('the same host without the key, or with another value, is refused by robots', async () => {
+  it('the same host without the key, or with another value, is fetched too, at the API pace', async () => {
+    const { log, lines } = captureLogger();
     const { fetcher, transport } = await makeFetcher({
+      log,
       handler: site(json, ROBOTS),
       hostRules: RULES,
       apiKeys: { FEC_API_KEY: KEY },
     });
-    expect(await fetcher.fetch({ url: API_URL, class: 'api' })).toEqual({
-      kind: 'disallowed',
-      reason: 'robots',
-    });
+    expect((await fetcher.fetch({ url: API_URL, class: 'api' })).kind).toBe('ok');
     expect(
-      await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Api-Key': 'DEMO_KEY' } }),
-    ).toEqual({ kind: 'disallowed', reason: 'robots' });
+      (await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Api-Key': 'DEMO_KEY' } }))
+        .kind,
+    ).toBe('ok');
     // The key in another header is not the key.
     expect(
-      await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Other': KEY } }),
-    ).toEqual({ kind: 'disallowed', reason: 'robots' });
-    expect(transport.pages(API)).toHaveLength(0);
+      (await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Other': KEY } })).kind,
+    ).toBe('ok');
+    expect(transport.pages(API)).toHaveLength(3);
+    expect(doneLines(lines).map((line) => line.robots)).toEqual([
+      'disallowed_read',
+      'disallowed_read',
+      'disallowed_read',
+    ]);
+    const times = starts(transport, API);
+    const gaps = times.slice(1).map((at, i) => at - (times[i] ?? 0));
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4000);
   });
 
-  it('a registered host is refused by robots while its key is not set', async () => {
+  it('a registered host is fetched while its key is not set', async () => {
     for (const apiKeys of [{}, { FEC_API_KEY: null }, { FEC_API_KEY: '' }]) {
       const { fetcher, transport } = await makeFetcher({
         handler: site(json, ROBOTS),
@@ -410,30 +434,38 @@ describe('keyed public APIs (D-981)', () => {
         apiKeys,
       });
       expect(
-        await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Api-Key': KEY } }),
-      ).toEqual({ kind: 'disallowed', reason: 'robots' });
-      expect(transport.pages(API)).toHaveLength(0);
+        (await fetcher.fetch({ url: API_URL, class: 'api', headers: { 'X-Api-Key': KEY } })).kind,
+      ).toBe('ok');
+      expect(transport.pages(API)).toHaveLength(1);
     }
   });
 
-  it('an unregistered host with a disallow is still refused, key or not', async () => {
+  it('an unregistered host with a disallow is fetched too, key or not, at the two-second pace', async () => {
     const { fetcher, transport } = await makeFetcher({
       handler: site(json, ROBOTS),
       hostRules: RULES,
       apiKeys: { FEC_API_KEY: KEY },
     });
-    expect(await fetcher.fetch({ url: PAGE, class: 'api', headers: { 'X-Api-Key': KEY } })).toEqual(
-      { kind: 'disallowed', reason: 'robots' },
-    );
-    // A subdomain of a keyed host is not the keyed host.
     expect(
-      await fetcher.fetch({
-        url: `https://sub.${API}/v1/`,
-        class: 'api',
-        headers: { 'X-Api-Key': KEY },
-      }),
-    ).toEqual({ kind: 'disallowed', reason: 'robots' });
-    expect(transport.pages()).toHaveLength(0);
+      (await fetcher.fetch({ url: PAGE, class: 'api', headers: { 'X-Api-Key': KEY } })).kind,
+    ).toBe('ok');
+    // A subdomain of a keyed host is not the keyed host.
+    const sub = `sub.${API}`;
+    for (const path of ['/v1/a', '/v1/b']) {
+      expect(
+        (
+          await fetcher.fetch({
+            url: `https://${sub}${path}`,
+            class: 'api',
+            headers: { 'X-Api-Key': KEY },
+          })
+        ).kind,
+      ).toBe('ok');
+    }
+    const times = starts(transport, sub);
+    expect(times).toHaveLength(3);
+    expectGaps(times);
+    expect(Math.min(...times.slice(1).map((at, i) => at - (times[i] ?? 0)))).toBeLessThan(4000);
   });
 
   it('keeps to 900 requests an hour: starts at least 4,000 ms apart, also when sent at once', async () => {
@@ -454,7 +486,8 @@ describe('keyed public APIs (D-981)', () => {
     const results = await Promise.all([5, 6, 7, 8].map((i) => fetcher.fetch(req(i))));
     expect(results.map((r) => r.kind)).toEqual(['ok', 'ok', 'ok', 'ok']);
     const times = starts(transport, API);
-    expect(times).toHaveLength(9);
+    // robots.txt and nine pages.
+    expect(times).toHaveLength(10);
     const gaps = times.slice(1).map((at, i) => at - (times[i] ?? 0));
     const least = Math.min(...gaps);
     expect(least).toBeGreaterThanOrEqual(4000);
@@ -470,8 +503,10 @@ describe('keyed public APIs (D-981)', () => {
     const counts = join(stateDir, 'counts', '2026-12-05');
     await mkdir(counts, { recursive: true });
     await writeFile(join(counts, API), String(DAILY_CAP));
+    const { log, lines } = captureLogger();
     const { fetcher, transport } = await makeFetcher({
-      handler: site(json, {}),
+      log,
+      handler: site(json, ROBOTS),
       clock,
       stateDir,
       hostRules: RULES,
@@ -482,13 +517,40 @@ describe('keyed public APIs (D-981)', () => {
     expect((await fetcher.fetch({ ...keyed, url: `${API_URL}?page=2` })).kind).toBe('ok');
     // The day's count still records keyed requests.
     expect(await readFile(join(counts, API), 'utf8')).toBe(String(DAILY_CAP + 2));
-    // No robots.txt is disallowing here: only the cap refuses the request without the key.
+    // The cap refuses the request without the key, before robots.txt or the page is asked for.
     expect(await fetcher.fetch({ url: `${API_URL}?page=3`, class: 'api' })).toEqual({
       kind: 'disallowed',
       reason: 'daily_cap',
     });
     expect(transport.pages(API)).toHaveLength(2);
+    // robots.txt is never read past the cap: the keyed requests go on and record it unavailable.
     expect(transport.robots(API)).toHaveLength(0);
+    expect(doneLines(lines).map((line) => line.robots)).toEqual([
+      'unavailable',
+      'unavailable',
+      undefined,
+    ]);
+  });
+
+  it('a keyed request reads robots.txt once, counted in the day, and skips the cap after it', async () => {
+    const stateDir = await tempStateDir();
+    const clock = new TestClock('2026-12-05T12:00:00.000Z');
+    const counts = join(stateDir, 'counts', '2026-12-05');
+    await mkdir(counts, { recursive: true });
+    await writeFile(join(counts, API), String(DAILY_CAP - 1));
+    const { fetcher, transport } = await makeFetcher({
+      handler: site(json, ROBOTS),
+      clock,
+      stateDir,
+      hostRules: RULES,
+      apiKeys: { FEC_API_KEY: KEY },
+    });
+    const keyed = { url: API_URL, class: 'api' as const, headers: { 'X-Api-Key': KEY } };
+    expect((await fetcher.fetch(keyed)).kind).toBe('ok');
+    expect((await fetcher.fetch({ ...keyed, url: `${API_URL}?page=2` })).kind).toBe('ok');
+    expect(transport.robots(API)).toHaveLength(1);
+    expect(transport.pages(API)).toHaveLength(2);
+    expect(await readFile(join(counts, API), 'utf8')).toBe(String(DAILY_CAP + 2));
   });
 
   it('a URL that holds a key is refused before anything is sent', async () => {
@@ -522,7 +584,7 @@ describe('keyed public APIs (D-981)', () => {
     answer = { status: 500, body: KEY };
     expect((await fetcher.fetch(keyed)).kind).toBe('error');
     answer = { status: 302, headers: { location: `https://${HOST}/elsewhere` } };
-    expect((await fetcher.fetch(keyed)).kind).toBe('disallowed');
+    expect((await fetcher.fetch(keyed)).kind).toBe('error');
     answer = { status: 429, headers: { 'retry-after': '1' }, body: KEY };
     expect((await fetcher.fetch(keyed)).kind).toBe('challenge');
     await expect(fetcher.fetch({ ...keyed, url: `${API_URL}?api_key=${KEY}` })).rejects.toThrow();
@@ -950,7 +1012,7 @@ describe('the request path', () => {
     ).rejects.toThrow('only https');
   });
 
-  it('redirects re-check robots on the new host', async () => {
+  it('redirects read robots on the new host and follow a disallowed target (D-982)', async () => {
     const { fetcher, transport } = await makeFetcher({
       handler: site(
         (url) =>
@@ -960,14 +1022,13 @@ describe('the request path', () => {
         { 'b.example.test': { status: 200, body: 'User-agent: *\nDisallow: /y\n' } },
       ),
     });
-    expect(await fetcher.fetch({ url: PAGE, class: 'dataset' })).toEqual({
-      kind: 'disallowed',
-      reason: 'robots',
-    });
+    const result = await fetcher.fetch({ url: PAGE, class: 'dataset' });
+    expect(result.kind === 'ok' ? result.finalUrl : result.kind).toBe('https://b.example.test/y');
     expect(transport.requests.map((req) => `${req.host}${req.path}`)).toEqual([
       `${HOST}/robots.txt`,
       `${HOST}/page`,
       'b.example.test/robots.txt',
+      'b.example.test/y',
     ]);
   });
 

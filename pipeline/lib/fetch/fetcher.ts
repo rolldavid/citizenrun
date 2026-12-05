@@ -1,5 +1,6 @@
 // The pipeline's one way out to the network (PIPE-fetch). Every rule of the crawl policy (D-331)
-// is applied here, in one request path shared by fetch(), download() and stream().
+// is applied here, in one request path shared by fetch(), download() and stream(). robots.txt is
+// read and recorded with each request but never refuses one (D-982).
 import { Readable } from 'node:stream';
 import type { Logger } from '@citizenrun/shared';
 import type { DataBucket } from '../bucket.ts';
@@ -21,7 +22,7 @@ import {
 } from './hosts.ts';
 import type { ApiKeyVariable, BlockReason, SourceHostRules } from './hosts.ts';
 import { DailyCapError, HostLimiter, MIN_GAP_MS } from './rate.ts';
-import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision, robotsDecisionForUrl } from './robots.ts';
+import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision } from './robots.ts';
 import type { RobotsRecord, RobotsVerdict } from './robots.ts';
 import type { Transport, TransportResponse } from './transport.ts';
 import type {
@@ -85,6 +86,10 @@ export type ChallengeEntry = {
 };
 
 export interface PipelineFetcher extends Fetcher {
+  /**
+   * What robots.txt says of `url`, read through the cache, for the record: it never refuses a
+   * request (D-982). A challenge page in its place stops the host, and a stopped host reads as one.
+   */
   robotsFor(
     url: string,
   ): Promise<{ verdict: RobotsVerdict; decision: 'allowed' | 'disallowed' | 'absent' }>;
@@ -115,11 +120,18 @@ type Attempt =
   | { kind: 'retry'; status: number; retryAfterMs: number | null; waitMs: number | null }
   | { kind: 'block'; status: number; reason: BlockReason };
 
+/**
+ * What robots.txt says of a request, as the fetch.done line records it (D-982): `disallowed_read`
+ * is a path robots.txt disallows that was requested anyway; `unavailable` is a robots.txt that gave
+ * no answer (a 5xx, a network error, a redirect loop).
+ */
+export type RobotsRecordValue = 'allowed' | 'disallowed_read' | 'absent' | 'unavailable';
+
 /** What the fetch.done line reports. */
 type Trace = {
   host: string | null;
   status: number | null;
-  robots: 'allowed' | 'disallowed' | 'absent' | 'excepted' | 'keyed_api' | null;
+  robots: RobotsRecordValue | null;
   bytes: number;
   cached: boolean;
 };
@@ -278,7 +290,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
 
   /**
    * True when `host` is a registered keyed API and the request carries its key, set and equal,
-   * in the key's header (D-981): neither robots.txt nor the daily cap governs that request.
+   * in the key's header (D-981): the daily cap does not govern that request.
    */
   const carriesApiKey = (host: string, headers: Readonly<Record<string, string>>): boolean => {
     const keyed = keyedApiFor(host, deps.hostRules);
@@ -755,47 +767,46 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         return { kind: 'disallowed', reason: 'election_night' };
       }
 
-      // A keyed public API request is governed by its own terms and rate limit, not robots.txt
-      // or the daily cap (D-981).
+      // A keyed public API request keeps its API's pace and skips the daily cap (D-981).
       const keyed = carriesApiKey(host, extraHeaders);
-      if (keyed) {
-        trace.robots = 'keyed_api';
-      } else {
-        let verdict: RobotsVerdict;
-        try {
-          verdict = await robots.verdict(host);
-        } catch (error) {
-          if (error instanceof DailyCapError) {
-            return { kind: 'disallowed', reason: 'daily_cap' };
-          }
+      // robots.txt is read and recorded but never refuses a request (D-982). A challenge page in
+      // its place still stops the host. Reading it counts toward the daily cap; a keyed request
+      // whose host has reached the cap goes on without a fresh reading.
+      let verdict: RobotsVerdict;
+      try {
+        verdict = await robots.verdict(host);
+      } catch (error) {
+        if (!(error instanceof DailyCapError)) {
           throw error;
         }
-        switch (verdict.kind) {
-          case 'unavailable':
-            return { kind: 'disallowed', reason: 'robots_unavailable' };
-          case 'challenge': {
-            const status = verdict.status ?? 0;
-            trace.status = status;
-            await block(host, status, 'challenge', entry);
-            return { kind: 'challenge', status };
-          }
-          case 'absent':
-            trace.robots = 'absent';
-            break;
-          case 'rules': {
-            // An excepted endpoint (D-871) passes a `*`-group disallow, never one for our token.
-            const decision = robotsDecisionForUrl(
+        if (!keyed) {
+          return { kind: 'disallowed', reason: 'daily_cap' };
+        }
+        verdict = { status: null, kind: 'unavailable', rules: null };
+      }
+      switch (verdict.kind) {
+        case 'challenge': {
+          const status = verdict.status ?? 0;
+          trace.status = status;
+          await block(host, status, 'challenge', entry);
+          return { kind: 'challenge', status };
+        }
+        case 'unavailable':
+          trace.robots = 'unavailable';
+          break;
+        case 'absent':
+          trace.robots = 'absent';
+          break;
+        case 'rules':
+          trace.robots =
+            robotsDecision(
               verdict.rules ?? { groups: [] },
               token,
-              target.url,
-            );
-            trace.robots = decision;
-            if (decision === 'disallowed') {
-              return { kind: 'disallowed', reason: 'robots' };
-            }
-            break;
-          }
-        }
+              `${target.url.pathname}${target.url.search}`,
+            ) === 'disallowed'
+              ? 'disallowed_read'
+              : 'allowed';
+          break;
       }
 
       // The user agent is always ours: a caller's User-Agent header is dropped.

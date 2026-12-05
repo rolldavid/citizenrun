@@ -18,7 +18,11 @@ const JSON_TYPE = 'application/json';
 /** A site none of whose pages answered for this many days is unreachable (PIPE-coverage-stats). */
 export const UNREACHABLE_DAYS = 7;
 
-/** The reasons a page was refused: the fetcher's refusals, a challenge, a forbidden host, terms. */
+/**
+ * The reasons a page was refused: the fetcher's refusals, a challenge, a forbidden host, terms.
+ * `robots` and `robots_unavailable` stay for reports written before D-982; robots.txt no longer
+ * refuses a page, so they count zero from then on.
+ */
 export const PAGE_REFUSALS = [
   'robots',
   'robots_unavailable',
