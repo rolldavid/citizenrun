@@ -350,9 +350,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 6 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(6);
-    expect(LOADER_SCHEMA_REVISION).toBe(6);
+  it('the schema revision is 7 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(7);
+    expect(LOADER_SCHEMA_REVISION).toBe(7);
   });
 
   it('filesOfRevision(1) adds results, power_phrases and search_synonyms to revision 0', () => {
