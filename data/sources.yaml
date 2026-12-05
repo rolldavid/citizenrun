@@ -233,7 +233,7 @@
   publication:
     {
       name: "the Archives' Electoral College results after each presidential election",
-      every_days: 1100,
+      every_days: 1500,
     }
   credit: false
 
@@ -255,7 +255,7 @@
   schedule:
     by_hand: 'Read through the fetcher when an apportionment is published, to write data/electoral-votes.yaml; no scheduled command fetches it.'
   publication:
-    { name: 'Census Bureau apportionment results after each decennial census', every_days: 1100 }
+    { name: 'Census Bureau apportionment results after each decennial census', every_days: 3680 }
   credit: false
 
 - id: eia861

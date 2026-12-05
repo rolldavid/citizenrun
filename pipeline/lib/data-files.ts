@@ -172,7 +172,7 @@ export type Schedule = z.infer<typeof ScheduleSchema>;
 /** The release an `on_publication` source waits for, and the longest gap between two releases. */
 export const PublicationSchema = z.strictObject({
   name: text(200),
-  every_days: z.int().min(1).max(1100),
+  every_days: z.int().min(1).max(3700),
 });
 export type Publication = z.infer<typeof PublicationSchema>;
 

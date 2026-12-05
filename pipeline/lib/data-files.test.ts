@@ -385,12 +385,12 @@ describe('SourcesFileSchema', () => {
     expect(problemsOf(sourceYaml({ publication }), SourcesFileSchema)).toEqual([
       expect.stringMatching(/\[0\]\.publication .*on_publication$/),
     ]);
-    // A gap of more than 1,100 days is refused.
+    // A gap of more than 3,700 days is refused (D-975: the decennial census needs about 3,680).
     expect(
       problemsOf(
         sourceYaml({
           cadence: 'on_publication',
-          publication: "{ name: 'Fixture release', every_days: 1101 }",
+          publication: "{ name: 'Fixture release', every_days: 3701 }",
         }),
         SourcesFileSchema,
       ),
