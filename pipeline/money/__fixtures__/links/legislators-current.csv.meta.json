@@ -1,0 +1,12 @@
+{
+  "url": "https://unitedstates.github.io/congress-legislators/legislators-current.csv",
+  "fetchedAt": "2026-12-04T18:04:55.129Z",
+  "sha256": "33733adb1e27d49bee27823fdae11292c4711527966f806f27364f12341d2f01",
+  "contentType": "text/csv",
+  "originalSha256": "d13494e56009c5a1b2b28219ff9cf90cbd0cb8b289b2e55288a51bfa4e051b2b",
+  "transformations": [
+    "cut to the header and the rows of 8 members (TX, IA and AK), in file order",
+    "removed every column but the name parts, type, state, district, senate_class, bioguide_id and fec_ids",
+    "written as CSV with LF line endings, fields quoted only where they hold a comma, quote or line break"
+  ]
+}

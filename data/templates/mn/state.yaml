@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'MN'
+name: 'Minnesota'
+rules_module: 'mn'
+notes: "The Senate's election years come from the rules module's mn_senate schedule, which gives a Senate contest only in the years Minn. Const. art. IV, secs. 3 and 4 set: the years ending in 0 (two-year terms), 2 and 6 (four-year terms)."

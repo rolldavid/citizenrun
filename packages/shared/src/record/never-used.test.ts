@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { RECORD_NEVER_USED, scanRubricPhrase } from './never-used.ts';
+import {
+  EXPRESS_ADVOCACY,
+  FUNDING_NEVER_USED,
+  RECORD_NEVER_USED,
+  SECOND_PERSON,
+  scanCatalog,
+  scanDisplayName,
+  scanRubricPhrase,
+} from './never-used.ts';
 
 const rules = (text: string, locale: 'en' | 'es' = 'en'): string[] =>
   scanRubricPhrase(text, locale).map((finding) => finding.rule);
@@ -64,6 +72,244 @@ describe('scanRubricPhrase', () => {
       'money_cause',
       'mixed_category',
     ]);
-    expect(RECORD_NEVER_USED.every((rule) => rule.source === 'L-never-used')).toBe(true);
+    expect(RECORD_NEVER_USED.every((rule) => rule.source === 'D-414')).toBe(true);
+    expect(RECORD_NEVER_USED.every((rule) => rule.applies === 'everywhere')).toBe(true);
+  });
+
+  it('rubric phrases unchanged: a curly apostrophe still counts', () => {
+    expect(rules('so you’re paid less')).toEqual(['second_person']);
+  });
+});
+
+type Namespace = 'record' | 'funding' | 'method';
+
+const findings = (namespace: Namespace, key: string, text: string, locale: 'en' | 'es' = 'en') =>
+  scanCatalog(namespace, locale, [[key, text]]);
+const ruleIds = (namespace: Namespace, key: string, text: string, locale: 'en' | 'es' = 'en') =>
+  findings(namespace, key, text, locale).map((finding) => finding.rule);
+
+describe('the lists', () => {
+  it('hold the fourteen funding rules with their reach', () => {
+    expect(FUNDING_NEVER_USED.map((rule) => [rule.id, rule.applies])).toEqual([
+      [
+        'earmark_gave',
+        {
+          onlyIn: [
+            'money.earmarked',
+            'money.earmarked_no_count',
+            'money.earmarked_small',
+            'money.under_earmarked',
+            'money.jfc_line',
+            'money.earmark_median_house',
+            'money.earmark_median_senate_year',
+            'money.earmark_median_senate_later',
+          ],
+        },
+      ],
+      ['direction_control', 'everywhere'],
+      [
+        'bundled',
+        {
+          except: [
+            'money.bundled',
+            'money.bundled_people',
+            'money.bundled_people_small',
+            'money.link_form3l',
+          ],
+        },
+      ],
+      ['returned', 'everywhere'],
+      ['refunded', { except: ['money.refunded_by_recipient', 'money.refunded_by_giver'] }],
+      ['spending_attribution', 'everywhere'],
+      ['affiliation', 'everywhere'],
+      ['lobby_sum', 'everywhere'],
+      ['person_label', 'everywhere'],
+      ['control', 'everywhere'],
+      [
+        'causal',
+        { except: ['money.basis_name', 'money.basis_own_statement', 'money.basis_connected_org'] },
+      ],
+      ['forecast', 'everywhere'],
+      ['identity', 'everywhere'],
+      ['rank', 'everywhere'],
+    ]);
+    expect(FUNDING_NEVER_USED.every((rule) => rule.source === 'D-414')).toBe(true);
+  });
+
+  it('build express advocacy from the four words', () => {
+    expect(EXPRESS_ADVOCACY.en.test('Re-elect the holder.')).toBe(true);
+    expect(EXPRESS_ADVOCACY.en.test('Elected in 2019.')).toBe(false);
+    expect(EXPRESS_ADVOCACY.es.test('Vota por ella.')).toBe(true);
+    expect(SECOND_PERSON.en.test('Yourself.')).toBe(true);
+  });
+});
+
+describe('scanCatalog', () => {
+  // One value per rule, under a key the rule reaches.
+  const ONE_PER_RULE: readonly [Namespace, string, string, string][] = [
+    ['record', 'lean', 'record.x', 'A leaning member.'],
+    ['record', 'likely', 'record.x', 'Is expected to pass.'],
+    ['record', 'supports_opposes', 'record.x', 'The member opposes it.'],
+    ['record', 'person_adjective', 'record.x', 'An anti-tax member.'],
+    ['record', 'grade', 'record.x', 'A score of 9.'],
+    ['record', 'motive', 'record.x', 'The member caved.'],
+    ['record', 'money_cause', 'record.x', 'In exchange for votes.'],
+    ['record', 'mixed_category', 'record.x', 'A mixed record.'],
+    ['funding', 'earmark_gave', 'money.earmarked_other', 'Money from {{committee}}.'],
+    ['funding', 'direction_control', 'money.direct', 'The group steered it.'],
+    ['funding', 'bundled', 'money.direct', 'It was bundled.'],
+    ['funding', 'returned', 'money.direct', 'It was returned.'],
+    ['funding', 'refunded', 'money.direct', 'It was refunded.'],
+    ['funding', 'spending_attribution', 'money.direct', 'It was bankrolled.'],
+    ['funding', 'affiliation', 'ui.note', "AIPAC's super PAC."],
+    ['funding', 'lobby_sum', 'ui.note', 'The lobby.'],
+    ['funding', 'person_label', 'ui.note', 'Backed by a PAC.'],
+    ['funding', 'control', 'ui.note', 'A puppet.'],
+    ['funding', 'causal', 'money.direct', 'Given despite taking it.'],
+    ['funding', 'forecast', 'ui.note', 'It leans one way.'],
+    ['funding', 'identity', 'ui.note', 'Foreign money.'],
+    ['funding', 'rank', 'ui.note', 'The biggest one.'],
+  ];
+
+  it('every rule fires', () => {
+    expect(ONE_PER_RULE.map(([, rule]) => rule)).toEqual([
+      ...RECORD_NEVER_USED.map((rule) => rule.id),
+      ...FUNDING_NEVER_USED.map((rule) => rule.id),
+    ]);
+    for (const [namespace, rule, key, text] of ONE_PER_RULE) {
+      expect(ruleIds(namespace, key, text), `${rule}: ${text}`).toEqual([rule]);
+    }
+  });
+
+  it('a rule with onlyIn reaches only its keys, and one with except all others', () => {
+    expect(ruleIds('funding', 'money.direct', 'Money from {{committee}}.')).toEqual([]);
+    expect(ruleIds('funding', 'money.bundled_people_other', 'It was bundled.')).toEqual([]);
+    expect(ruleIds('funding', 'money.basis_name', 'Listed because of its name.')).toEqual([]);
+    expect(ruleIds('funding', 'money.basis_namex', 'Listed because of its name.')).toEqual([
+      'causal',
+    ]);
+  });
+
+  it('past tense passes', () => {
+    expect(ruleIds('record', 'record.all_for', 'Voted for 5 of 6.')).toEqual([]);
+    expect(findings('record', 'record.all_for', 'Vote for the measure.')).toEqual([
+      { rule: 'imperative', key: 'record.all_for', match: 'Vote' },
+      { rule: 'express_advocacy', key: 'record.all_for', match: 'Vote for' },
+    ]);
+  });
+
+  it('refund wording', () => {
+    expect(ruleIds('funding', 'money.refunded_by_recipient', 'It was refunded.')).toEqual([]);
+    expect(ruleIds('funding', 'money.direct', 'It was refunded.')).toEqual(['refunded']);
+    expect(ruleIds('funding', 'money.refunded_by_giver_other', 'It was refunded.')).toEqual([]);
+  });
+
+  it('spending attribution', () => {
+    expect(
+      findings('funding', 'money.direct', '{{committee}} spent {{amountCents, money}}.'),
+    ).toEqual([
+      { rule: 'spending_attribution', key: 'money.direct', match: '{{committee}} spent' },
+    ]);
+    expect(
+      ruleIds(
+        'funding',
+        'money.limits',
+        'This list shows who gave, passed on or spent. Committees often give to people who already share their views. It does not show why anyone voted as they did.',
+      ),
+    ).toEqual([]);
+    expect(
+      ruleIds(
+        'funding',
+        'money.no_registration',
+        'No FEC registration found. A candidate who has raised or spent {{thresholdCents, money}} or less need not register.',
+      ),
+    ).toEqual([]);
+  });
+
+  it('every other rule reads the value without its variables', () => {
+    expect(ruleIds('funding', 'ui.note', 'Shown as {{lobby}}.')).toEqual([]);
+    expect(ruleIds('record', 'ui.note', 'Shown as {{score}}.')).toEqual([]);
+    expect(ruleIds('funding', 'ui.note', '{{count}} of {{count}} members.')).toEqual(['rank']);
+  });
+
+  it('nested phrases', () => {
+    expect(ruleIds('funding', 'electionYear.primary', '{{year}} primary')).toEqual([]);
+    expect(ruleIds('funding', 'electionYear.other', 'Support this')).toEqual([]);
+    expect(ruleIds('funding', 'windowRange', 'Back {{from}} to {{to}}')).toEqual([]);
+    expect(ruleIds('funding', 'ui.note', 'Primary voters')).toEqual([]);
+    expect(findings('funding', 'ui.note', 'Support this')).toEqual([
+      { rule: 'imperative', key: 'ui.note', match: 'Support' },
+    ]);
+  });
+
+  it('splits sentences at their ends and at line breaks', () => {
+    expect(ruleIds('funding', 'ui.note', 'Shown here. Call now!')).toEqual(['imperative']);
+    expect(ruleIds('funding', 'ui.note', 'Shown here\nRemember it')).toEqual(['imperative']);
+    expect(ruleIds('funding', 'ui.note', 'Shown here, call now')).toEqual([]);
+    expect(ruleIds('funding', 'ui.note', '{{name}} Call now.')).toEqual(['imperative']);
+  });
+
+  it('whole words', () => {
+    expect(ruleIds('funding', 'ui.note', "AIPAC's super PAC")).toEqual(['affiliation']);
+    expect(ruleIds('funding', 'ui.note', 'AIPAC’s super PAC')).toEqual(['affiliation']);
+    expect(ruleIds('funding', 'ui.note', 'unbundled')).toEqual([]);
+    expect(ruleIds('funding', 'ui.note', 'Majority')).toEqual([]);
+    expect(ruleIds('funding', 'ui.note', '#1 recipient')).toEqual(['rank']);
+    expect(ruleIds('funding', 'ui.note', '#10 recipient')).toEqual([]);
+    expect(ruleIds('funding', 'ui.note', 'pro-labor')).toEqual(['person_label']);
+    expect(ruleIds('funding', 'ui.note', 'A prolabor group')).toEqual([]);
+  });
+
+  it('second person', () => {
+    expect(ruleIds('record', 'ui.lead', "You're on the list.")).toEqual(['second_person']);
+    expect(ruleIds('record', 'ui.lead', 'You’re on the list.')).toEqual(['second_person']);
+    expect(ruleIds('record', 'record.office_pointer_other', 'of your issues')).toEqual([]);
+  });
+
+  it('method gets the sentence rules and identity', () => {
+    expect(ruleIds('method', 'order.noRank', 'No person is ranked.')).toEqual([]);
+    expect(ruleIds('method', 'ui.lead', 'You can count them.')).toEqual(['second_person']);
+    expect(ruleIds('method', 'ui.lead', 'Paid for with foreign money.')).toEqual(['identity']);
+  });
+
+  it('runs no word list in Spanish, and the Spanish sentence rules', () => {
+    expect(ruleIds('funding', 'ui.note', 'Foreign money.', 'es')).toEqual([]);
+    expect(ruleIds('funding', 'ui.note', 'Vota por ella.', 'es')).toEqual([
+      'imperative',
+      'express_advocacy',
+    ]);
+    expect(ruleIds('record', 'ui.lead', 'Usted lo ve.', 'es')).toEqual(['second_person']);
+  });
+
+  it('scans values, not keys', () => {
+    expect(ruleIds('method', 'channel.ie_support', 'Independent spending.')).toEqual([]);
+  });
+});
+
+describe('scanDisplayName', () => {
+  it('a display name may not add a word of the lists', () => {
+    expect(scanDisplayName('Pro-Israel America PAC', 'AMERICA PAC')).toEqual([
+      { rule: 'person_label', key: 'display_name', match: 'Pro-Israel' },
+    ]);
+  });
+
+  it('a display name may keep the words of the filed name', () => {
+    expect(scanDisplayName('Pro-Israel America', 'PRO-ISRAEL AMERICA PAC')).toEqual([]);
+  });
+
+  it('keeping one word does not admit another', () => {
+    expect(scanDisplayName('Pro-Israel Pro-Labor PAC', 'PRO-ISRAEL PAC')).toEqual([
+      { rule: 'person_label', key: 'display_name', match: 'Pro-Labor' },
+    ]);
+  });
+
+  it('the kept words must stand whole in the filed name', () => {
+    expect(scanDisplayName('Major Fund', 'MAJORITY FUND')).toEqual([
+      { rule: 'lobby_sum', key: 'display_name', match: 'Major' },
+    ]);
+  });
+
+  it('runs no onlyIn rule', () => {
+    expect(scanDisplayName('Money from {{committee}}', 'MONEY')).toEqual([]);
   });
 });

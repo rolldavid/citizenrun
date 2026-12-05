@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'ME'
+name: 'Maine'
+rules_module: 'me'
+notes: 'Towns, plantations, cities, school units and soil and water conservation districts hold their elections on dates each sets (30-A M.R.S. 2528(3)(A), 12 M.R.S. 101(1)), so those offices read "not known yet" for their election dates.'

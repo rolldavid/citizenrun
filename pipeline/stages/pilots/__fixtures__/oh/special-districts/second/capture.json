@@ -1,0 +1,24 @@
+{
+  "state": "OH",
+  "counties": [
+    "39103",
+    "39133"
+  ],
+  "captured_at": "2026-12-02T10:23:24.641Z",
+  "stage1_finished_at": "2026-11-27T20:07:27.485Z",
+  "stage2_finished_at": "2026-12-02T02:15:00.876Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 6,
+    "district_fallbacks": 3,
+    "geometry": 6,
+    "listing": 3,
+    "known_refs": 149
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 3 special districts chosen by PID6 in the counties 39103, 39133.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "state": "UT",
+  "counties": [
+    "49029",
+    "49031",
+    "49035",
+    "49049"
+  ],
+  "captured_at": "2026-12-04T17:37:36.616Z",
+  "stage1_finished_at": "2026-11-27T17:53:30.217Z",
+  "stage2_finished_at": "2026-12-04T11:39:20.667Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 110
+  },
+  "transformations": [
+    "Kept the rows of the counties 49029, 49031, 49035, 49049 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut to the state and the four county units: the counties family writes only the county government type."
+  ]
+}

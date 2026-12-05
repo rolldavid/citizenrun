@@ -337,8 +337,13 @@ describe('mergeEligibility', () => {
         'registered voter of the district',
       ]);
     }
+    // Congress offices take Article I's qualifications, not the chamber's (PIPE-known-bodies step 4).
     for (const office of out.offices.filter((o) => o.office_type_id.startsWith('us-'))) {
-      expect(office.eligibility).toBeNull();
+      expect(office.eligibility?.map((item) => item.kind)).toEqual([
+        'min_age',
+        'other',
+        'residency',
+      ]);
     }
 
     const noTemplate = buildKnownBodies(

@@ -1,7 +1,9 @@
-// California's expansion test (PIPE-state-unit item 1, PIPE-expand): the template expanded over
-// saved units of Colusa, Los Angeles and Kern counties with the state's own module (not through
-// rulesFor). Every expected value below is written by hand from the template, the saved units and
-// the published fixtures, never computed by the code under test.
+// California's expansion test (PIPE-state-unit item 1, PIPE-expand): the template, the folder
+// data/templates/ca/ merged from its family fragments (D-950), expanded with the state's own module
+// composed from its family parts (not through rulesFor): first over saved units of Colusa, Los
+// Angeles and Kern counties, then over each family's own saved units. Every expected value below is
+// written by hand from the fragments, the saved units and the published fixtures, never computed
+// by the code under test.
 import { join } from 'node:path';
 import { caRules } from '@citizenrun/rules/states/ca';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -12,7 +14,7 @@ import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
 
-const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ca.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ca');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ca');
 const TODAY = '2026-12-01';
 const NOW = new Date('2026-12-01T12:00:00.000Z');
@@ -54,25 +56,52 @@ function dates(slug: string): readonly string[] {
   );
 }
 
-const COUNTY_OFFICES = (county: string) =>
-  [
-    ['county-assessor', `${county} Assessor`, 1, false],
-    ['county-row-other', `${county} Auditor`, 1, false],
-    ['county-clerk', `${county} Clerk`, 1, false],
-    ['county-row-other', `${county} Coroner`, 1, false],
-    ['district-attorney', `${county} District Attorney`, 1, false],
-    ['county-row-other', `${county} Public Administrator`, 1, false],
-    ['county-row-other', `${county} Recorder`, 1, false],
-    ['sheriff', `${county} Sheriff`, 1, false],
-    ['trial-judge', `${county} Superior Court Judge`, 1, true],
-    ['county-commission', `${county} Supervisor, District 1`, 1, false],
-    ['county-commission', `${county} Supervisor, District 2`, 1, false],
-    ['county-commission', `${county} Supervisor, District 3`, 1, false],
-    ['county-commission', `${county} Supervisor, District 4`, 1, false],
-    ['county-commission', `${county} Supervisor, District 5`, 1, false],
-    ['county-row-other', `${county} Tax Collector`, 1, false],
-    ['county-treasurer', `${county} Treasurer`, 1, false],
-  ] as const;
+const SUPERVISORS = (county: string) =>
+  [1, 2, 3, 4, 5].map(
+    (n) => ['county-commission', `${county} Supervisor, District ${String(n)}`, 1, false] as const,
+  );
+
+/**
+ * A general-law county: the officers of Gov. Code § 24009(a) and Cal. Const. art. XI, § 1(b), five
+ * supervisors by district (§§ 25000, 25040), the county board of education's placeholder (Educ.
+ * Code § 1000: five or seven members), the county superintendent of schools' placeholder (elected
+ * in Colusa, as in 53 of the 58 counties: Humboldt County Office of Education) and the superior
+ * court with the Judicial Council's count of its judgeships ("Colusa Colusa J 2").
+ */
+const COLUSA_OFFICES = [
+  ['county-assessor', 'Colusa County Assessor', 1, false],
+  ['county-row-other', 'Colusa County Auditor', 1, false],
+  ['school-board', 'Colusa County Board of Education Member', 1, true],
+  ['county-clerk', 'Colusa County Clerk', 1, false],
+  ['county-row-other', 'Colusa County Coroner', 1, false],
+  ['district-attorney', 'Colusa County District Attorney', 1, false],
+  ['county-row-other', 'Colusa County Public Administrator', 1, false],
+  ['county-row-other', 'Colusa County Recorder', 1, false],
+  ['sheriff', 'Colusa County Sheriff', 1, false],
+  ['school-superintendent', 'Colusa County Superintendent of Schools', 1, true],
+  ['trial-judge', 'Colusa County Superior Court Judge', 2, false],
+  ...SUPERVISORS('Colusa County'),
+  ['county-row-other', 'Colusa County Tax Collector', 1, false],
+  ['county-treasurer', 'Colusa County Treasurer', 1, false],
+] as const;
+
+/**
+ * Los Angeles County: the charter's elective officers (art. IV, § 12) and County Executive (art.
+ * III-B, § 11.2), five supervisors, the member-elected trustees of its 1937 Act retirement system
+ * (a placeholder), the board of education's placeholder (no superintendent of schools: the Board
+ * of Supervisors appoints one, so no contest is written), and the superior court with the
+ * Judicial Council's count of its judgeships ("Los Angeles Los Angeles J 510").
+ */
+const LOS_ANGELES_OFFICES = [
+  ['county-assessor', 'Los Angeles County Assessor', 1, false],
+  ['school-board', 'Los Angeles County Board of Education Member', 1, true],
+  ['pension-board', 'Los Angeles County Board of Retirement, member-elected trustees', 1, true],
+  ['district-attorney', 'Los Angeles County District Attorney', 1, false],
+  ['county-executive', 'Los Angeles County Executive', 1, false],
+  ['sheriff', 'Los Angeles County Sheriff', 1, false],
+  ['trial-judge', 'Los Angeles County Superior Court Judge', 510, false],
+  ...SUPERVISORS('Los Angeles County'),
+] as const;
 
 describe('CA expansion', () => {
   it('the template validates', async () => {
@@ -86,16 +115,31 @@ describe('CA expansion', () => {
       isFixture: false,
     });
     expect(result.ok ? [] : result.errors.map((error) => error.path)).toEqual([]);
+    if (result.ok) {
+      // Every schedule and track set an entry names is one the composed module exports.
+      const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
+        entries.flatMap((e) => [e.schedule, e.track_set]);
+      const named = new Set([
+        ...ids(result.template.government_types.flatMap((t) => t.offices)),
+        ...ids(result.template.statewide),
+        ...ids(result.template.legislature),
+        ...ids(result.template.special_districts.flatMap((b) => b.offices)),
+        ...ids(result.template.party_committee.offices),
+      ]);
+      const exported = new Set([...caRules.schedules, ...caRules.trackSets]);
+      for (const id of named) {
+        expect(exported.has(id), id).toBe(true);
+      }
+    }
   });
 
   it('expands every government type', () => {
-    // Counties: the officers of Gov. Code § 24009(a) and Cal. Const. art. XI, § 1(b), five
-    // supervisors by district (§§ 25000, 25040), and the superior court's placeholder office.
-    expect(summary(COLUSA)).toEqual(COUNTY_OFFICES('Colusa County'));
-    expect(summary(LOS_ANGELES)).toEqual(COUNTY_OFFICES('Los Angeles County'));
-    // Cities: no default council size (§ 36501: "at least five members"), so each gets the placeholder.
+    expect(summary(COLUSA)).toEqual(COLUSA_OFFICES);
+    expect(summary(LOS_ANGELES)).toEqual(LOS_ANGELES_OFFICES);
+    // Cities: no default council size (§ 36501: "at least five members"), so each gets the council
+    // placeholder entry's office.
     expect(byName('Colusa city').map((o) => [o.office_type_id, o.title, o.placeholder])).toEqual([
-      ['city-council', 'Colusa city', true],
+      ['city-council', 'Colusa city Council Member', true],
     ]);
     expect(byName('Cerritos city').map((o) => [o.office_type_id, o.placeholder])).toEqual([
       ['city-council', true],
@@ -104,10 +148,10 @@ describe('CA expansion', () => {
     expect(
       byName('Colusa Unified School District').map((o) => [o.office_type_id, o.title, o.seats]),
     ).toEqual([['school-board', 'Colusa Unified School District Governing Board Member', 5]]);
-    // A community college district: five or seven members (§ 72023), so the placeholder.
+    // A community college district: five or seven members (§ 72023), so the board's placeholder.
     expect(
       byName('Cerritos Community College District').map((o) => [o.office_type_id, o.placeholder]),
-    ).toEqual([['school-board', true]]);
+    ).toEqual([['community-college-board', true]]);
   });
 
   it('a by-district county board gets one seat per district', () => {
@@ -146,6 +190,15 @@ describe('CA expansion', () => {
         o.seats,
       ]),
     ).toEqual([['special-district-other', 'Cortina Community Services District Director', 5]]);
+    // A one-county public utility district: three directors at large (Public Utilities Code § 15951).
+    expect(
+      byName('Arbuckle Public Utility Dist').map((o) => [
+        o.office_type_id,
+        o.title,
+        o.seats,
+        o.placeholder,
+      ]),
+    ).toEqual([['public-power-board', 'Arbuckle Public Utility Dist Director', 3, false]]);
   });
 
   it('a landowner-voter district gets no office', () => {
@@ -163,7 +216,6 @@ describe('CA expansion', () => {
 
   it('an unclassified special district gets a placeholder', () => {
     for (const name of [
-      'Arbuckle Public Utility Dist',
       'Princeton Fire Protec Dist',
       'Colusa Co Resource Conservation Dist',
       'Colusa County Transportation Commission',
@@ -266,5 +318,235 @@ describe('CA expansion', () => {
     ).toEqual([]);
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
     expect(run.deadlines.counts['ref_missing'] ?? 0).toBe(0);
+  });
+});
+
+describe('California, every family', () => {
+  const runs = new Map<string, PilotRun>();
+  const family = (name: string): PilotRun => {
+    const found = runs.get(name);
+    if (found === undefined) {
+      throw new Error(`no run for ${name}`);
+    }
+    return found;
+  };
+  const rowsOf = (r: PilotRun, key: string) =>
+    officesOf(r, key)
+      .map((o) => [o.office_type_id, o.title, o.seats, o.placeholder] as const)
+      .sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+  const titled = (r: PilotRun, title: string) => {
+    const found = r.expand.offices.filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return office;
+  };
+  const datesIn = (r: PilotRun, title: string) =>
+    electionsOf(r, titled(r, title).slug).map(
+      (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+    );
+  const saved = new Map<PilotRun, PilotUnits>();
+  const unitNamed = (r: PilotRun, name: string) => {
+    const unit = saved.get(r)?.jurisdictions.find((j) => j.name === name);
+    if (unit === undefined) {
+      throw new Error(`no unit named ${name}`);
+    }
+    return unit.source_key;
+  };
+
+  beforeAll(async () => {
+    for (const [name, dir] of [
+      ['statewide', 'statewide'],
+      ['counties', 'counties'],
+      ['municipal', 'municipal'],
+      ['schools', 'schools'],
+      ['special-districts first', join('special-districts', 'first')],
+      ['special-districts second', join('special-districts', 'second')],
+      ['courts', 'courts'],
+      ['party', 'party'],
+    ] as const) {
+      const familyUnits = await loadPilotUnits(join(FIXTURE, dir));
+      const familyRun = await runPilotExpansion({
+        templatePath: TEMPLATE,
+        rules: caRules,
+        units: familyUnits,
+        today: TODAY,
+        now: NOW,
+      });
+      runs.set(name, familyRun);
+      saved.set(familyRun, familyUnits);
+    }
+  }, 120_000);
+
+  it('statewide: the Insurance Commissioner, the Board of Equalization and the pension seats', () => {
+    const r = family('statewide');
+    // Ins. Code § 12900(a): elected with the Governor; Cal. Const. art. XIII, § 17: four Board of
+    // Equalization districts, at the gubernatorial elections (the part's ca_equalization).
+    expect(datesIn(r, 'Insurance Commissioner')).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+    ]);
+    for (const n of [1, 2, 3, 4]) {
+      const title = `Member, State Board of Equalization, District ${String(n)}`;
+      expect(
+        [titled(r, title).office_type_id, titled(r, title).seats, titled(r, title).district_key],
+        title,
+      ).toEqual(['statewide-executive-other', 1, `parent_fallback:state:CA:district-${String(n)}`]);
+      expect(datesIn(r, title), title).toEqual(['2026-06-02 primary', '2026-11-03 general']);
+    }
+    // Gov. Code § 20090: two members elected by all members; the boards run their own elections.
+    const allMembers =
+      "Public Employees' Retirement System Board of Administration, members elected by all members";
+    expect([titled(r, allMembers).office_type_id, titled(r, allMembers).seats]).toEqual([
+      'pension-board',
+      2,
+    ]);
+    expect(datesIn(r, allMembers)).toEqual([]);
+  });
+
+  it("counties: Los Angeles County's charter officers and their years", () => {
+    const r = family('counties');
+    expect(rowsOf(r, COLUSA)).toEqual(COLUSA_OFFICES);
+    expect(rowsOf(r, LOS_ANGELES)).toEqual(LOS_ANGELES_OFFICES);
+    // Elections Code § 1300(b) for the assessor; the County Executive at the 2028 presidential
+    // primary (§ 8140) and general (Charter art. III-B, § 11.2).
+    expect(datesIn(r, 'Colusa County Assessor')).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+    ]);
+    expect(datesIn(r, 'Los Angeles County Executive')).toEqual([
+      '2028-03-07 primary',
+      '2028-11-07 general',
+    ]);
+    expect(datesIn(r, 'Los Angeles County Board of Retirement, member-elected trustees')).toEqual(
+      [],
+    );
+  });
+
+  it('municipal: by-district councils and the council placeholder', () => {
+    const r = family('municipal');
+    const council = (title: string, n: number) =>
+      Array.from({ length: n }, (_, i) => ['city-council', `${title}, District ${String(i + 1)}`]);
+    const losAngeles = rowsOf(r, unitNamed(r, 'Los Angeles city'));
+    expect(losAngeles.map(([type, title]) => [type, title])).toEqual(
+      [
+        ['city-officer', 'Los Angeles City Attorney'],
+        ['city-officer', 'Los Angeles City Controller'],
+        ['mayor', 'Mayor of Los Angeles'],
+        ...council('Los Angeles City Council Member', 15),
+      ].sort((a, b) => ((a[1] ?? '') < (b[1] ?? '') ? -1 : 1)),
+    );
+    expect(rowsOf(r, unitNamed(r, 'Isleton city'))).toEqual([
+      ['city-council', 'Isleton city Council Member', 1, true],
+    ]);
+    // Elections Code § 1301 leaves each city its election date (D-330).
+    expect(datesIn(r, 'Mayor of Los Angeles')).toEqual([]);
+  });
+
+  it('schools: the Superintendent of Public Instruction and the boards', () => {
+    const r = family('schools');
+    // Cal. Const. art. IX, § 2: elected with the Governor.
+    expect(datesIn(r, 'Superintendent of Public Instruction')).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+    ]);
+    expect(rowsOf(r, unitNamed(r, 'Kern Community College District'))).toEqual([
+      [
+        'community-college-board',
+        'Kern Community College District Governing Board Member',
+        1,
+        true,
+      ],
+    ]);
+    expect(rowsOf(r, unitNamed(r, 'Kern High School District'))).toEqual([
+      ['school-board', 'Kern High School District Governing Board Member', 5, false],
+    ]);
+  });
+
+  it('special districts: the moved and the new blocks', () => {
+    const board = (name: string) => {
+      for (const capture of ['special-districts first', 'special-districts second']) {
+        const r = family(capture);
+        const unit = saved.get(r)?.jurisdictions.find((j) => j.name === name);
+        if (unit !== undefined) {
+          return rowsOf(r, unit.source_key);
+        }
+      }
+      throw new Error(`no unit named ${name}`);
+    };
+    // Water Code § 30500; Public Utilities Code § 15951; §§ 28745, 28745.4.
+    expect(board('Alameda County Water District')).toEqual([
+      ['water-district-board', 'Alameda County Water District Director', 5, false],
+    ]);
+    expect(board('Mojave Public Utility District')).toEqual([
+      ['public-power-board', 'Mojave Public Utility District Director', 3, false],
+    ]);
+    expect(board('San Francisco Bay Area Rapid Transit District')).toHaveLength(9);
+  });
+
+  it('courts: the reviewing courts on their unions and the counted superior courts', () => {
+    const r = family('courts');
+    expect(
+      rowsOf(r, 'state:CA').filter(
+        ([type]) => type === 'state-appellate-judge' || type === 'trial-judge',
+      ),
+    ).toEqual([
+      [
+        'state-appellate-judge',
+        'Justice of the Court of Appeal, First Appellate District',
+        20,
+        false,
+      ],
+      [
+        'state-appellate-judge',
+        'Justice of the Court of Appeal, Second Appellate District',
+        32,
+        false,
+      ],
+      [
+        'state-appellate-judge',
+        'Justice of the Court of Appeal, Sixth Appellate District',
+        7,
+        false,
+      ],
+      [
+        'state-appellate-judge',
+        'Justice of the Court of Appeal, Third Appellate District',
+        11,
+        false,
+      ],
+      ['state-appellate-judge', 'Justice of the Supreme Court of California', 7, false],
+      ['trial-judge', 'San Francisco County Superior Court Judge', 52, false],
+    ]);
+    expect(
+      rowsOf(r, unitNamed(r, 'Alpine County')).filter(([type]) => type === 'trial-judge'),
+    ).toEqual([['trial-judge', 'Alpine County Superior Court Judge', 2, false]]);
+    // No stagger and no key table gives a judgeship's year (D-923).
+    expect(datesIn(r, 'Justice of the Supreme Court of California')).toEqual([]);
+  });
+
+  it('party: a committee per county and party at the presidential primary', () => {
+    const r = family('party');
+    for (const [geoid, county] of [
+      ['06011', 'Colusa County'],
+      ['06037', 'Los Angeles County'],
+    ] as const) {
+      const key = `party:CA:${geoid}:green`;
+      expect(
+        rowsOf(r, key).map(([type, title]) => [type, title]),
+        key,
+      ).toEqual([['party-committee', `${county} Green Party County Central Committee Member`]]);
+      // Elections Code §§ 1000(a), 7225: 7 March 2028.
+      expect(datesIn(r, `${county} Green Party County Central Committee Member`)).toEqual([
+        '2028-03-07 primary green',
+      ]);
+    }
+  });
+
+  it('every family run passes the expansion checks', () => {
+    for (const [name, r] of runs) {
+      expect(r.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual([]);
+    }
   });
 });

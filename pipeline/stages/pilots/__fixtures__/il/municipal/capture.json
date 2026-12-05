@@ -1,0 +1,25 @@
+{
+  "state": "IL",
+  "counties": [
+    "17037",
+    "17031"
+  ],
+  "captured_at": "2026-12-02T10:01:41.493Z",
+  "stage1_finished_at": "2026-11-27T06:37:50.965Z",
+  "stage2_finished_at": "2026-12-02T02:14:11.989Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 82,
+    "districts": 82,
+    "district_fallbacks": 40,
+    "geometry": 82,
+    "listing": 81,
+    "known_refs": 196
+  },
+  "transformations": [
+    "Kept the rows of the county 17037 and the state's own jurisdiction and district.",
+    "Of the county 17031, kept only the City of Chicago unit (census:162236), its districts, fallbacks and geometry.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

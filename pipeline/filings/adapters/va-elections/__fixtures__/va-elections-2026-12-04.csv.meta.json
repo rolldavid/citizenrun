@@ -1,0 +1,19 @@
+{
+  "url": "https://www.elections.virginia.gov/casting-a-ballot/candidate-list/",
+  "fetchedAt": "2026-12-04T05:25:37.000Z",
+  "sha256": "e0cdb47fe491db1b6b66db60dfa1550ed8052040b5f3b0d70a5e411e340f9410",
+  "contentType": "text/csv",
+  "originalSha256": "1d5d9f32c2388c67fac9fc56ae77690295ca87f9d2173a298c950d766fbd8133",
+  "transformations": [
+    "kept the header line and data rows 1, 4, 10, 23, 24, 38, 116, 119, 138, 143, 158, 163, 164, 209, 404, 422, 459, 470, 471 of 1365, in file order",
+    "column Campaign Email overwritten with fixture@example.test in every kept row",
+    "column Campaign Phone overwritten with 555-0100 in every kept row",
+    "column Campaign Address Line 1 overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Campaign Address Line 2 overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Campaign City overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Campaign State overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Campaign Zip overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Campaign Website emptied in every kept row",
+    "CRLF line ends converted to LF"
+  ]
+}

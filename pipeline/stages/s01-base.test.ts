@@ -5,10 +5,20 @@ import { timezoneRegister } from '../lib/timezones.ts';
 import { readXlsxSheets, writeXlsx } from '../lib/xlsx.ts';
 import type { XlsxValue } from '../lib/xlsx.ts';
 import { storedZip } from '../lib/zip.fixtures.ts';
+import { bucketKeys } from '../lib/bucket.ts';
 import { readB01001 } from '../sources/acs.ts';
 import { LISTING_FILE, LISTING_URL, readListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
+import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
 import { s01Sample, scriptedRun } from '../sources/dataset.fixtures.ts';
+import {
+  SCHOOL_FINANCE_DATASET,
+  SCHOOL_FINANCE_EDITION,
+  SCHOOL_FINANCE_FILE,
+  SCHOOL_FINANCE_URL,
+  readSchoolBudgets,
+} from '../sources/school-finance.ts';
+import { budgetFields } from './base/budgets.ts';
 import {
   approxDistrictRow,
   approxGeometryRow,
@@ -34,6 +44,7 @@ import { acsIndex, acsPopulation } from './base/population.ts';
 import { runState, s01Base } from './s01-base.ts';
 
 const LISTING_SAMPLE = 'census-gus/govt-units-2026-first50.xlsx';
+const SCHOOL_SAMPLE = 'school-finance/elsec24t-first50.xlsx';
 const CHECKED_AT = '2026-11-26T12:00:00.000Z';
 
 type Sheet = { name: string; rows: (string | number | null)[][] };
@@ -446,5 +457,81 @@ describe('stage 1: the module and the state run', () => {
     expect(fetcher.requests.map((request) => [request.mode, request.url])).toEqual([
       ['download', LISTING_URL],
     ]);
+  });
+
+  it('school districts carry their budget', async () => {
+    // The saved listing and school finance samples, stored as the base stage leaves them.
+    const { bucket, ctx } = scriptedRun(() => undefined);
+    const bytes = await s01Sample(SCHOOL_SAMPLE);
+    await bucket.putBytes(
+      bucketKeys.dataset(SCHOOL_FINANCE_DATASET, SCHOOL_FINANCE_EDITION, SCHOOL_FINANCE_FILE),
+      bytes,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    await bucket.putJson(
+      bucketKeys.dataset(SCHOOL_FINANCE_DATASET, SCHOOL_FINANCE_EDITION, EDITION_RECORD_FILE),
+      {
+        dataset: SCHOOL_FINANCE_DATASET,
+        edition: SCHOOL_FINANCE_EDITION,
+        downloaded_on: '2026-11-26',
+        source_url: SCHOOL_FINANCE_URL,
+        seeded: false,
+        files: [
+          {
+            name: SCHOOL_FINANCE_FILE,
+            url: SCHOOL_FINANCE_URL,
+            sha256: 'b'.repeat(64),
+            bytes: bytes.byteLength,
+            etag: null,
+            last_modified: null,
+          },
+        ],
+      },
+      EditionRecordSchema,
+    );
+    const schoolBudgets = await readSchoolBudgets(ctx);
+    const units = (await rowsOf(await s01Sample(LISTING_SAMPLE))).filter(
+      (row) => row.fips_state === '01',
+    );
+    const rows = units.map((listed) => {
+      const kind = unitKind(listed);
+      const found = budgetFields(new Map(), schoolBudgets, { pid6: listed.pid6, kind });
+      return unitJurisdictionRow({
+        state: 'AL',
+        kind,
+        listed,
+        name: listed.unit_name,
+        parentKey: null,
+        website: null,
+        register: timezoneRegister([]),
+        budget:
+          found.budget_cents === null || found.budget_year === null || found.meta === null
+            ? null
+            : { cents: found.budget_cents, year: found.budget_year, meta: found.meta },
+        label: null,
+        checkedAt: CHECKED_AT,
+      });
+    });
+    const byKey = new Map(rows.map((row) => [row.source_key, row]));
+    // Baldwin County School District, read by hand: TOTALEXP 617631 thousand dollars.
+    expect(byKey.get('census:100191')).toMatchObject({
+      kind: 'school_district',
+      budget_cents: 61_763_100_000,
+      budget_year: 2024,
+      field_meta: {
+        budget_cents: {
+          source_url: SCHOOL_FINANCE_URL,
+          quote: 'PID6 100191, TOTALEXP 617631',
+          confidence: 'medium',
+          checked_at: '2026-11-26T00:00:00.000Z',
+        },
+      },
+    });
+    // Gulf Shores City School District is not among the saved 50 rows; Baldwin County is a county.
+    expect(byKey.get('census:250371')).toMatchObject({ budget_cents: null, budget_year: null });
+    expect(byKey.get('census:160514')).toMatchObject({ budget_cents: null, budget_year: null });
+    const withBudget = rows.filter((row) => row.budget_cents !== null);
+    expect(withBudget.every((row) => row.kind === 'school_district')).toBe(true);
+    expect(withBudget).toHaveLength(24);
   });
 });

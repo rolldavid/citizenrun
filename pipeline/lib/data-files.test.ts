@@ -65,7 +65,13 @@ function problemsOf<T>(text: string, schema: z.ZodType<T>): readonly string[] {
   return [];
 }
 
-/** One fixture source entry as YAML lines, with `overrides` replacing whole lines by key. */
+/** An override value that leaves the key out of the fixture entry. */
+const OMIT = '<omit>';
+
+/**
+ * One fixture source entry as YAML lines (15 of them), with `overrides` replacing whole lines by
+ * key, or leaving a key out with OMIT.
+ */
 function sourceYaml(overrides: Record<string, string> = {}): string {
   const fields: Record<string, string> = {
     id: 'fixture-dataset',
@@ -81,9 +87,13 @@ function sourceYaml(overrides: Record<string, string> = {}): string {
     robots_checked_on: '2026-11-20',
     ci_status: 'unknown',
     notes: 'null',
+    cadence: 'yearly',
+    schedule: "{ none: 'Fixture schedule.' }",
+    fetch_class: 'dataset',
     ...overrides,
   };
   return Object.entries(fields)
+    .filter(([, value]) => value !== OMIT)
     .map(([key, value], i) => `${i === 0 ? '- ' : '  '}${key}: ${value}`)
     .join('\n');
 }
@@ -122,9 +132,16 @@ describe('the register files', () => {
       'CA',
       'IL',
       'LA',
+      'ME',
+      'MN',
+      'MS',
       'NC',
+      'NE',
       'OH',
+      'SD',
+      'TN',
       'TX',
+      'UT',
       'VA',
       'WA',
     ]);
@@ -149,11 +166,17 @@ describe('the register files', () => {
     await expect(validateDataFiles()).resolves.toBeUndefined();
   });
 
-  it('records ci_status unknown everywhere and no results host', async () => {
+  it('records ci_status unknown everywhere and the four state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(6);
-    expect(sources.some((entry) => entry.results_host)).toBe(false);
+    // The six earlier hosts, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC and LegiScan (D-331).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(11);
+    expect(
+      sources
+        .filter((entry) => entry.results_host)
+        .map((entry) => entry.id)
+        .sort(),
+    ).toEqual(['la-results', 'nc-enrs', 'va-results', 'wa-results']);
   });
 });
 
@@ -205,7 +228,7 @@ describe('SourcesFileSchema', () => {
     const text = `${sourceYaml()}\n  notes2: something private`;
     const problems = problemsOf(text, SourcesFileSchema);
     expect(problems).toEqual([
-      expect.stringMatching(/^data\/fixture\.yaml: \[0\]\.notes2 \(line 14\): /),
+      expect.stringMatching(/^data\/fixture\.yaml: \[0\]\.notes2 \(line 17\): /),
     ]);
     expect(problems[0]).not.toContain('something private');
   });
@@ -213,7 +236,7 @@ describe('SourcesFileSchema', () => {
   it('a duplicate source id is refused', () => {
     const problems = problemsOf(`${sourceYaml()}\n${sourceYaml()}`, SourcesFileSchema);
     expect(problems).toEqual([
-      expect.stringMatching(/\[1\]\.id \(line 14\): duplicate source id$/),
+      expect.stringMatching(/\[1\]\.id \(line 17\): duplicate source id$/),
     ]);
   });
 
@@ -260,16 +283,14 @@ describe('SourcesFileSchema', () => {
 
   it('a source entry accepts cadence, fetch_class, fields and credit false', () => {
     const text = [
-      sourceYaml(),
-      '  cadence: monthly',
-      '  fetch_class: dataset',
+      sourceYaml({ cadence: 'monthly', fetch_class: 'adapter' }),
       '  fields: [congress, chamber, "opencivicdata_bill: id, identifier"]',
       '  credit: false',
     ].join('\n');
     expect(problemsOf(text, SourcesFileSchema)).toEqual([]);
     const [entry] = parseYamlWith(text, 'data/fixture.yaml', SourcesFileSchema);
     expect(entry?.cadence).toBe('monthly');
-    expect(entry?.fetch_class).toBe('dataset');
+    expect(entry?.fetch_class).toBe('adapter');
     expect(entry?.fields).toEqual(['congress', 'chamber', 'opencivicdata_bill: id, identifier']);
     expect(entry?.credit).toBe(false);
     // Without the keys the entry is credited as before.
@@ -280,37 +301,128 @@ describe('SourcesFileSchema', () => {
 
   it('credit true is refused', () => {
     expect(problemsOf(`${sourceYaml()}\n  credit: true`, SourcesFileSchema)).toEqual([
-      expect.stringMatching(/\[0\]\.credit \(line 14\): /),
+      expect.stringMatching(/\[0\]\.credit \(line 17\): /),
     ]);
   });
 
   it('credit false is refused on an entry that is not a dataset', () => {
     expect(
       problemsOf(`${sourceYaml({ kind: 'photo_source' })}\n  credit: false`, SourcesFileSchema),
-    ).toEqual([expect.stringMatching(/\[0\]\.credit \(line 14\): .*kind dataset/)]);
+    ).toEqual([expect.stringMatching(/\[0\]\.credit \(line 17\): .*kind dataset/)]);
   });
 
   it('a forbidden entry with fields is refused', () => {
     const forbidden = `${sourceYaml()}\n  forbidden: true\n  fields: [a, b]`;
     expect(problemsOf(forbidden, SourcesFileSchema)).toEqual([
-      expect.stringMatching(/\[0\]\.fields \(line 15\): .*forbidden/),
+      expect.stringMatching(/\[0\]\.fields \(line 18\): .*forbidden/),
     ]);
   });
 
   it('fields, cadence and fetch_class are checked', () => {
     expect(problemsOf(`${sourceYaml()}\n  fields: []`, SourcesFileSchema)).toHaveLength(1);
     expect(problemsOf(`${sourceYaml()}\n  fields: ['']`, SourcesFileSchema)).toHaveLength(1);
-    expect(problemsOf(`${sourceYaml()}\n  cadence: hourly`, SourcesFileSchema)).toHaveLength(1);
-    expect(problemsOf(`${sourceYaml()}\n  fetch_class: browser`, SourcesFileSchema)).toHaveLength(
-      1,
-    );
+    expect(problemsOf(sourceYaml({ cadence: 'hourly' }), SourcesFileSchema)).toHaveLength(1);
+    expect(problemsOf(sourceYaml({ fetch_class: 'browser' }), SourcesFileSchema)).toHaveLength(1);
     const many = Array.from({ length: 401 }, (_, i) => `c${String(i)}`).join(', ');
     expect(problemsOf(`${sourceYaml()}\n  fields: [${many}]`, SourcesFileSchema)).toHaveLength(1);
   });
 
+  it('every read source has a cadence and a schedule', async () => {
+    const sources = await loadSources();
+    const read = sources.filter(
+      (entry) => !entry.forbidden && entry.link_only !== true && entry.adapter !== 'none',
+    );
+    expect(read.length).toBeGreaterThan(100);
+    for (const entry of read) {
+      expect(entry.cadence, entry.id).toBeDefined();
+      expect(entry.schedule, entry.id).toBeDefined();
+    }
+    // A forbidden source carries none of the three keys.
+    for (const entry of sources.filter((row) => row.forbidden)) {
+      expect([entry.cadence, entry.schedule, entry.publication], entry.id).toEqual([
+        undefined,
+        undefined,
+        undefined,
+      ]);
+    }
+    // In the fixture: a read entry without either key is refused, a forbidden one is not.
+    for (const key of ['cadence', 'schedule']) {
+      expect(problemsOf(sourceYaml({ [key]: OMIT }), SourcesFileSchema)).toEqual([
+        expect.stringMatching(new RegExp(`\\[0\\]\\.${key} .*needs ${key}$`)),
+      ]);
+    }
+    expect(
+      problemsOf(
+        `${sourceYaml({ cadence: OMIT, schedule: OMIT })}\n  forbidden: true`,
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        sourceYaml({
+          kind: 'adapter',
+          adapter: 'none',
+          reason: 'no_list',
+          cadence: OMIT,
+          schedule: OMIT,
+        }),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+  });
+
+  it('publication goes with on_publication', () => {
+    const publication = "{ name: 'Fixture release', every_days: 400 }";
+    expect(
+      problemsOf(sourceYaml({ cadence: 'on_publication', publication }), SourcesFileSchema),
+    ).toEqual([]);
+    expect(problemsOf(sourceYaml({ cadence: 'on_publication' }), SourcesFileSchema)).toEqual([
+      expect.stringMatching(/\[0\]\.publication .*on_publication$/),
+    ]);
+    expect(problemsOf(sourceYaml({ publication }), SourcesFileSchema)).toEqual([
+      expect.stringMatching(/\[0\]\.publication .*on_publication$/),
+    ]);
+    // A gap of more than 1,100 days is refused.
+    expect(
+      problemsOf(
+        sourceYaml({
+          cadence: 'on_publication',
+          publication: "{ name: 'Fixture release', every_days: 1101 }",
+        }),
+        SourcesFileSchema,
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('a withdrawn cadence value is refused', () => {
+    for (const cadence of ['quarterly', 'per_filing', 'per_run']) {
+      expect(problemsOf(sourceYaml({ cadence }), SourcesFileSchema), cadence).toHaveLength(1);
+    }
+    for (const cadence of ['nightly', 'hourly_in_filing_window', 'daily', 'weekly', 'monthly']) {
+      expect(problemsOf(sourceYaml({ cadence }), SourcesFileSchema), cadence).toEqual([]);
+    }
+  });
+
+  it('a schedule is a job, a hand seed or nothing yet, and nothing else', () => {
+    const job = "{ workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }";
+    expect(problemsOf(sourceYaml({ schedule: job }), SourcesFileSchema)).toEqual([]);
+    expect(
+      problemsOf(sourceYaml({ schedule: "{ by_hand: 'Seeded by hand.' }" }), SourcesFileSchema),
+    ).toEqual([]);
+    for (const schedule of [
+      "{ workflow: ci.yml, job: known, cron: '41 5 * * *' }",
+      "{ workflow: pipeline-base.yml, job: Known, cron: '41 5 * * *' }",
+      "{ workflow: pipeline-base.yml, job: known, cron: '* *' }",
+      "{ none: 'Nothing yet.', by_hand: 'Seeded by hand.' }",
+      "{ weekly: 'Mondays.' }",
+    ]) {
+      expect(problemsOf(sourceYaml({ schedule }), SourcesFileSchema), schedule).not.toEqual([]);
+    }
+  });
+
   it('refuses a host name that is not lower-case', () => {
     const problems = problemsOf(`${sourceYaml()}\n  hosts: [Example.com]`, SourcesFileSchema);
-    expect(problems).toEqual([expect.stringMatching(/\[0\]\.hosts\[0\] \(line 14\): /)]);
+    expect(problems).toEqual([expect.stringMatching(/\[0\]\.hosts\[0\] \(line 17\): /)]);
   });
 
   it('refuses an http url', () => {
@@ -332,7 +444,16 @@ describe('sourceHostRules', () => {
     expect(rules.forbiddenHosts).toContain('www.ncsl.org');
     expect(rules.forbiddenHosts).toContain('elections.il.gov');
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
-    expect(rules.resultsHosts).toEqual([]);
+    // The hosts of the four state results exports, refused on election night (7.1 rule 6).
+    expect([...rules.resultsHosts].sort()).toEqual([
+      'historical.elections.virginia.gov',
+      'results.vote.wa.gov',
+      'results.votewa.gov',
+      's3-us-west-2.amazonaws.com',
+      's3.amazonaws.com',
+      'va2.elstats.civera.com',
+      'voterportal.sos.la.gov',
+    ]);
   });
 
   it('takes the host of the url when an entry gives no hosts', () => {
@@ -532,6 +653,161 @@ describe('the adapter and reason fields of a source', () => {
     expect(
       problemsOf(sourceYaml({ ...noAdapter, reason: 'no_copy' }), SourcesFileSchema),
     ).not.toEqual([]);
+  });
+});
+
+describe('the optional fields of a source row', () => {
+  const county = {
+    kind: 'adapter',
+    adapter: 'none',
+    reason: 'pdf_only',
+    state: 'TX',
+    county_geoid: "'48201'",
+  };
+  const normalAdapter = {
+    kind: 'adapter',
+    state: 'TX',
+    list_format: 'html_table',
+    export_control: 'Export to CSV',
+  };
+
+  it('accepts a source recorded as not read', () => {
+    expect(problemsOf(sourceYaml(county), SourcesFileSchema)).toEqual([]);
+    const [entry] = parseYamlWith(sourceYaml(county), 'data/fixture.yaml', SourcesFileSchema);
+    expect(entry).toMatchObject({
+      adapter: 'none',
+      reason: 'pdf_only',
+      state: 'TX',
+      county_geoid: '48201',
+    });
+  });
+
+  it('requires a reason with adapter none', () => {
+    const withoutReason: Record<string, string> = { ...county };
+    delete withoutReason.reason;
+    const problems = problemsOf(sourceYaml(withoutReason), SourcesFileSchema);
+    expect(problems).toEqual([expect.stringMatching(/\[0\]\.reason .*reason/)]);
+  });
+
+  it('refuses a reason without adapter none', () => {
+    expect(problemsOf(sourceYaml(normalAdapter), SourcesFileSchema)).toEqual([]);
+    expect(
+      problemsOf(sourceYaml({ ...normalAdapter, reason: 'robots' }), SourcesFileSchema),
+    ).toEqual([expect.stringMatching(/\[0\]\.reason /)]);
+  });
+
+  it('a none row with nothing read parses', () => {
+    const nothingRead = {
+      ...county,
+      reason: 'not_reachable',
+      terms_url: 'null',
+      terms_read_on: 'null',
+      robots_checked_on: 'null',
+      licence_spdx: 'null',
+      attribution: 'null',
+    };
+    expect(problemsOf(sourceYaml(nothingRead), SourcesFileSchema)).toEqual([]);
+    // The same row read as a normal adapter needs its terms.
+    const read: Record<string, string> = { ...nothingRead };
+    delete read.adapter;
+    delete read.reason;
+    expect(problemsOf(sourceYaml(read), SourcesFileSchema)).toHaveLength(3);
+  });
+
+  it('refuses an http robots url', () => {
+    const decision = (url: string): string =>
+      `\n  robots_decisions: [{ url: '${url}', decision: allowed, rule: null, checked_on: '2027-01-04' }]`;
+    expect(
+      problemsOf(
+        `${sourceYaml(normalAdapter)}${decision('https://example.test/x')}`,
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+    const http = problemsOf(
+      `${sourceYaml(normalAdapter)}${decision('http://example.test/x')}`,
+      SourcesFileSchema,
+    );
+    expect(http.length).toBeGreaterThan(0);
+    for (const problem of http) {
+      expect(problem).toMatch(/\[0\]\.robots_decisions\[0\]\.url /);
+    }
+    // A decision outside the three, and a missing date, are refused too.
+    expect(
+      problemsOf(
+        `${sourceYaml(normalAdapter)}\n  robots_decisions: [{ url: 'https://example.test/x', decision: maybe, rule: null, checked_on: '2027-01-04' }]`,
+        SourcesFileSchema,
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('refuses an unknown key', () => {
+    expect(problemsOf(`${sourceYaml(normalAdapter)}\n  foo: 1`, SourcesFileSchema)).toEqual([
+      expect.stringMatching(/\[0\]\.foo /),
+    ]);
+  });
+
+  it('refuses a url template placeholder it does not know', () => {
+    const template = (value: string): string => `${sourceYaml()}\n  url_template: '${value}'`;
+    expect(
+      problemsOf(template('https://example.test/{yyyy}/weball{yy}.zip'), SourcesFileSchema),
+    ).toEqual([]);
+    expect(
+      problemsOf(template('https://example.test/{yyyy_mm_dd}/r_{yyyymmdd}.zip'), SourcesFileSchema),
+    ).toEqual([]);
+    expect(problemsOf(template('https://example.test/{month}.zip'), SourcesFileSchema)).toEqual([
+      expect.stringMatching(/\[0\]\.url_template .*placeholders/),
+    ]);
+    expect(problemsOf(template('https://example.test/{yyyy.zip'), SourcesFileSchema)).toHaveLength(
+      1,
+    );
+    expect(problemsOf(template('http://example.test/{yyyy}.zip'), SourcesFileSchema)).toHaveLength(
+      1,
+    );
+  });
+
+  it('checks the list format, the validators and the files of a zip', () => {
+    const extra = [
+      '  list_format: zip_csv',
+      "  validators: { etag: true, last_modified: false, checked_on: '2027-01-04' }",
+      '  files: [{ name: filers.csv, columns: [filerIdent, filerName] }, { name: readme.txt, columns: [] }]',
+    ].join('\n');
+    expect(problemsOf(`${sourceYaml()}\n${extra}`, SourcesFileSchema)).toEqual([]);
+    expect(problemsOf(`${sourceYaml()}\n  list_format: pdf`, SourcesFileSchema)).toHaveLength(1);
+    expect(
+      problemsOf(
+        `${sourceYaml()}\n  validators: { etag: true, checked_on: '2027-01-04' }`,
+        SourcesFileSchema,
+      ),
+    ).toHaveLength(1);
+    expect(problemsOf(`${sourceYaml()}\n  county_geoid: '4820'`, SourcesFileSchema)).toHaveLength(
+      1,
+    );
+    expect(problemsOf(`${sourceYaml()}\n  state: Texas`, SourcesFileSchema)).toHaveLength(1);
+    expect(problemsOf(`${sourceYaml()}\n  state: US`, SourcesFileSchema)).toEqual([]);
+  });
+
+  it('the repository file parses', async () => {
+    const sources = await loadSources();
+    const ids = sources.map((entry) => entry.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const entry of sources) {
+      // A host that challenged the terms check keeps the schema's challenged form (its notes say so).
+      const challenged = (entry.notes ?? '').startsWith('Host challenged the check on ');
+      if (
+        entry.kind === 'adapter' &&
+        entry.adapter === undefined &&
+        !entry.forbidden &&
+        !challenged
+      ) {
+        expect(entry.terms_url, entry.id).not.toBeNull();
+        expect(entry.terms_read_on, entry.id).not.toBeNull();
+      }
+    }
+    // Every county of a county-level list is in the state the row names.
+    for (const entry of sources.filter((row) => row.county_geoid !== undefined)) {
+      expect(entry.state, entry.id).toBe('TX');
+      expect(entry.county_geoid?.startsWith('48'), entry.id).toBe(true);
+    }
   });
 });
 

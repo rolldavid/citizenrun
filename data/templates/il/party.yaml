@@ -1,0 +1,129 @@
+schema_version: 1
+state: 'IL'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+    quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+    citation: '10 ILCS 5/7-8(b)'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one per precinct per party'
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+    quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+    citation: '10 ILCS 5/7-8(b)'
+  term_years:
+    value: 2
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+    quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+    citation: '10 ILCS 5/7-8(b)'
+  parties: ['democratic', 'republican']
+  offices:
+    - key: 'precinct-committeeperson'
+      office_type: 'party-precinct-committee'
+      # 10 ILCS 5/7-8(b): no precinct committeeperson is elected in a county of 2,000,000 or more (Cook).
+      applies_to:
+        name_pattern: '^(?!Cook County ).*$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Precinct Committeeperson'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+          quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+          citation: '10 ILCS 5/7-8(b)'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+        quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+        citation: '10 ILCS 5/7-8(b)'
+      term_limit_terms: null
+      schedule: 'il_general_primary'
+      track_set: 'il_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+        quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+        citation: '10 ILCS 5/2A-1.2(b)(1)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'bona fide resident of the precinct'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+          quote: 'Each candidate for precinct committeeperson must be a bona fide resident of the precinct where he seeks to be elected precinct committeeperson.'
+          citation: '10 ILCS 5/7-8(b)'
+        - kind: 'other'
+          value: 'not ineligible to vote because of a felony conviction'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+          quote: 'Notwithstanding any law to the contrary, a person is ineligible to hold the position of committeeperson in any committee established pursuant to this Section if he or she is statutorily ineligible to vote in a general election because of conviction of a felony.'
+          citation: '10 ILCS 5/7-8'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    # Cook County (10 ILCS 5/7-8(b)): a ward committeeperson for each ward of Chicago, the one city of
+    # 200,000 or more, elected at the general primaries of 1972 and every 4 years after, and a township
+    # committeeperson for each township or part of one outside Chicago, elected at those of 1970 and
+    # every 4 years after; the schedule gives the key's years. No count is written: the wards and
+    # townships are counted nowhere in the statute.
+    - key: 'ward-or-township-committeeperson'
+      office_type: 'party-committee'
+      applies_to:
+        name_pattern: '^Cook County '
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Ward or Township Committeeperson'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+        quote: 'Except as otherwise provided in this Section for certain State central committeepersons who have 2-year terms, all State central committeepersons, township committeepersons, and ward committeepersons shall continue as such committeepersons until the date of primary to be held in the fourth year after their election.'
+        citation: '10 ILCS 5/7-8(b)'
+      term_limit_terms: null
+      schedule: 'il_party_ward_township'
+      track_set: 'il_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+        quote: 'At the primary in 1972 and at the general primary election every 4 years thereafter, each primary elector in cities having a population of 200,000 or over may vote for one candidate of his party in his ward for ward committeeperson.'
+        citation: '10 ILCS 5/7-8(b)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'resident of the ward'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+          quote: 'Each candidate for ward committeeperson must be a resident of and in the ward where he seeks to be elected ward committeeperson.'
+          citation: '10 ILCS 5/7-8(b)'
+        - kind: 'residency'
+          value: 'resident of the township or part of a township outside Chicago'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+          quote: 'Each candidate for township committeeperson must be a resident of and in the township or part of a township (which lies outside of a city having a population of 200,000 or more, in counties containing a population of 2,000,000 or more), and in which township or part of a township he seeks to be elected township committeeperson.'
+          citation: '10 ILCS 5/7-8(b)'
+        - kind: 'other'
+          value: 'not ineligible to vote because of a felony conviction'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+          quote: 'Notwithstanding any law to the contrary, a person is ineligible to hold the position of committeeperson in any committee established pursuant to this Section if he or she is statutorily ineligible to vote in a general election because of conviction of a felony.'
+          citation: '10 ILCS 5/7-8'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

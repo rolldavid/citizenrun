@@ -1,0 +1,16 @@
+{
+  "id": "chatcmpl-fixture-3",
+  "object": "chat.completion",
+  "created": 1795190400,
+  "model": "gemma4:12b",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Here are the findings: each supervisor is paid $52,900 a year."
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

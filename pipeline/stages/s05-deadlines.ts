@@ -1,11 +1,12 @@
 // Stage 5 (PIPE-deadlines): the filing tracks, office headline facts and certification dates of
 // every election stage 4 made, from the state's rules module.
-import { BElectionSchema } from '@citizenrun/shared';
+import { BElectionSchema, SlugSchema } from '@citizenrun/shared';
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
-import type { StageModule, StageResult } from '../lib/runner.ts';
+import { z } from 'zod';
+import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { CERTIFICATION_FILE } from './deadlines/certification.ts';
-import { RULES_PLAUSIBLE, deadlinesState } from './deadlines/deadlines-state.ts';
+import { RULES_PLAUSIBLE, deadlinesState, placeholderSlugs } from './deadlines/deadlines-state.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import { repoRoot } from './shared/repo.ts';
 import { rulesFixtureInfo } from './shared/rules-fixtures.ts';
@@ -24,6 +25,20 @@ export const S05_FILES = Object.freeze({
 
 /** Stage 4's elections file. */
 const ELECTIONS_FILE = 'elections';
+/** The offices file of the stages whose office refs stage 5 reads. */
+const OFFICES_FILE = 'offices';
+
+/** The two B-offices columns stage 5 reads; the other columns are not parsed. */
+const OfficePlaceholderSchema = z.object({ slug: SlugSchema, placeholder: z.boolean() });
+
+/** The placeholder offices of a stage's offices file; none when the stage wrote no such file. */
+async function stagePlaceholders(
+  ctx: RunContext,
+  stage: 's04-expand' | 's02-known',
+  state: string,
+): Promise<readonly { readonly slug: string; readonly placeholder: boolean }[]> {
+  return (await loadStageRows(ctx, stage, state, OFFICES_FILE, OfficePlaceholderSchema)) ?? [];
+}
 
 /** A state with no complete stage 4 output, or one that lists no elections file. */
 export class DeadlinesInputMissing extends Error {
@@ -58,6 +73,10 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         (await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
       const knownRefs =
         (await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
+      const placeholders = placeholderSlugs([
+        ...(await stagePlaceholders(ctx, 's04-expand', state)),
+        ...(await stagePlaceholders(ctx, 's02-known', state)),
+      ]);
       const { newestRetrievedOn } = await rulesFixtureInfo(repoRoot(), state);
       const output = deadlinesState({
         state,
@@ -65,6 +84,7 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         now: ctx.now,
         elections,
         refs: [...expandRefs, ...knownRefs],
+        placeholders,
         rules: deps.rulesFor(state),
         newestRetrievedOn,
       });

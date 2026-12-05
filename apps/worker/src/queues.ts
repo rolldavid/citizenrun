@@ -26,6 +26,8 @@ import { connectionsCheckJob } from './jobs/ops/connections-check.ts';
 import { costCheckJob } from './jobs/ops/cost-check.ts';
 import { opsDeadJob } from './jobs/ops/dead.ts';
 import { opsHeartbeatJob } from './jobs/ops/heartbeat.ts';
+import { moneyLoad } from './jobs/records/money-load.ts';
+import { moneyPoll } from './jobs/records/money-poll.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
 import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
@@ -69,6 +71,8 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   notifyPush,
   notifyPushReceipts,
   notifyDeadlines,
+  moneyPoll,
+  moneyLoad,
 ];
 
 /** Every schedule, crons in UTC; nothing else calls pg-boss `schedule`. */
@@ -182,6 +186,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'once',
+  },
+  // Hourly; a weekly money bundle is loaded within the hour of its publication.
+  {
+    id: 'S-money.poll',
+    queue: 'money.poll',
+    cron: '45 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
   },
 ];
 

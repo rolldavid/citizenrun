@@ -58,6 +58,10 @@ export function readPas2Lines(
   return readBulkLines(FEC_PAS2_DATASET, lines, PAS2_FIELDS.length, pas2RowOf, onRow);
 }
 
+/** The money pipeline's reader of `pas2` rows (PIPE-money-bulk), shared with `oth`. */
+export { parseCommitteeTxns } from './oth.ts';
+export type { CommitteeTxnOptions } from './oth.ts';
+
 /** Streams a cycle's `pas2<yy>.zip` from the bucket (downloading it first when needed), row by row. */
 export function streamPas2(
   ctx: RunContext,

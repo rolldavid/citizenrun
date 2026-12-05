@@ -16,14 +16,6 @@
     election_ids_from: https://voter.votewa.gov/CandidateList.aspx
     export_button_text: Export to CSV
 
-- source: la-sos
-  state: LA
-  always: true
-  recipe:
-    kind: playwright_export
-    url: https://voterportal.sos.la.gov/candidateinquiry
-    export_button_text: '<none usable: the export needs offices or a parish chosen first>'
-
 - source: va-elections
   state: VA
   always: true

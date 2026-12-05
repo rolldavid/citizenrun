@@ -3,6 +3,7 @@
  */
 import type { ElectionKind } from './electionKind.ts';
 import type { ResultViewCandidatesItem } from './resultViewCandidatesItem.ts';
+import type { ResultViewRetention } from './resultViewRetention.ts';
 import type { TurnoutClass } from './turnoutClass.ts';
 
 export interface ResultView {
@@ -30,4 +31,6 @@ export interface ResultView {
   sourceUrl: string | null;
   /** @nullable */
   checkedAt: string | null;
+  /** @nullable */
+  retention: ResultViewRetention;
 }

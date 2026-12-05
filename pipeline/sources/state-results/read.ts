@@ -1,0 +1,245 @@
+// Readers the state results parsers share: a stored body as text, a fetched page's bytes, an
+// archive's entries, and the per-contest accumulator every parser sums into.
+import { Readable } from 'node:stream';
+import type { RunContext } from '../../lib/runner.ts';
+import { listZip, openZipEntry, toTempFile } from '../../lib/zip.ts';
+import { choiceRole } from './aggregate.ts';
+import { ResultsFetchError, ResultsFormatError } from './types.ts';
+import type { ContestTally, ResultsSourceId, ResultsState } from './types.ts';
+
+/** UTF-8 when the bytes are valid UTF-8, else Latin-1 (older exports); a leading byte order mark is dropped. */
+export function decodeText(raw: Uint8Array): string {
+  let text: string;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(raw);
+  } catch {
+    text = new TextDecoder('latin1').decode(raw);
+  }
+  return text.startsWith('\uFEFF') ? text.slice(1) : text;
+}
+
+/** One page or listing through the fetch layer (`adapter` class), its bytes read back from the cache. Null on a 404. */
+export async function fetchPage(
+  ctx: RunContext,
+  source: { readonly id: ResultsSourceId; readonly state: ResultsState },
+  url: string,
+): Promise<{ readonly bytes: Uint8Array; readonly finalUrl: string } | null> {
+  const result = await ctx.fetcher.fetch({ url, class: 'adapter', state: source.state });
+  switch (result.kind) {
+    case 'ok': {
+      const bytes = await ctx.bucket.getBytes(result.cacheKey);
+      if (bytes === null) {
+        throw new ResultsFetchError(source.id, 'not_cached');
+      }
+      return { bytes, finalUrl: result.finalUrl };
+    }
+    case 'error':
+      if (result.status === 404) return null;
+      throw new ResultsFetchError(source.id, result.reason);
+    case 'disallowed':
+      throw new ResultsFetchError(source.id, result.reason);
+    case 'challenge':
+      throw new ResultsFetchError(source.id, 'challenge');
+    case 'not_modified':
+      throw new ResultsFetchError(source.id, 'not_modified');
+  }
+}
+
+async function bufferOf(stream: Readable): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream as AsyncIterable<Buffer>) {
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
+/**
+ * The entries of a zip held in memory, read by name: `names` lists them, `read` returns one entry's
+ * bytes. A body that is not a readable archive (a truncated download) is a ResultsFormatError.
+ */
+export async function withZip<T>(
+  source: string,
+  raw: Uint8Array,
+  use: (zip: { names: readonly string[]; read(name: string): Promise<Buffer> }) => Promise<T>,
+): Promise<T> {
+  const file = await toTempFile(Readable.from([Buffer.from(raw)]), '.zip');
+  try {
+    let names: readonly string[];
+    try {
+      names = (await listZip(file.path)).map((entry) => entry.name);
+    } catch {
+      throw new ResultsFormatError(source, 'the export is not a readable zip archive');
+    }
+    return await use({
+      names,
+      async read(name) {
+        try {
+          return await bufferOf(await openZipEntry(file.path, name));
+        } catch {
+          throw new ResultsFormatError(source, 'an entry of the export cannot be read');
+        }
+      },
+    });
+  } finally {
+    await file.remove();
+  }
+}
+
+/** A cell's text with control characters (a NUL in an empty party cell) read as spaces, trimmed. */
+export function cleanCell(value: string | undefined): string {
+  let out = '';
+  for (const char of value ?? '') {
+    const code = char.charCodeAt(0);
+    out += code < 0x20 || code === 0x7f ? ' ' : char;
+  }
+  return out.trim();
+}
+
+/**
+ * The whole number a vote or seat cell holds; an empty cell is null. A precinct row may carry a
+ * negative adjustment (North Carolina's one-stop write-in corrections); a contest's sums may not.
+ */
+export function countCell(source: string, value: string | undefined): number | null {
+  const text = cleanCell(value);
+  if (text === '') return null;
+  if (!/^-?\d{1,12}$/u.test(text)) {
+    throw new ResultsFormatError(source, 'a count cell is not a whole number');
+  }
+  return Number(text);
+}
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** One contest's rows summed: candidates by name, aggregated write-in lines, the places it occurs in, its vote-for counts. */
+export class ContestAccumulator {
+  readonly places = new Set<string>();
+  readonly magnitudes = new Set<number>();
+  readonly candidates = new Map<
+    string,
+    { votes: number; parties: Set<string>; writeIn: boolean }
+  >();
+  writeInTotal = 0;
+  readonly contestName: string;
+  readonly fields: {
+    readonly districtText: string | null;
+    readonly partyText: string | null;
+    readonly electionLabel: string | null;
+  };
+
+  constructor(contestName: string, fields: ContestAccumulator['fields']) {
+    this.contestName = contestName;
+    this.fields = fields;
+  }
+
+  /** Adds one row: `choice` as written, `namedWriteIn` the person's name when the export marks the choice a named write-in. */
+  add(row: {
+    readonly choice: string;
+    readonly namedWriteIn: string | null;
+    readonly partyText: string | null;
+    readonly votes: number;
+    readonly place: string | null;
+    readonly magnitude: number | null;
+  }): void {
+    if (row.place !== null && row.place !== '') this.places.add(row.place);
+    // A vote-for count of 0 (a referendum) is no seat count.
+    if (row.magnitude !== null && row.magnitude > 0) this.magnitudes.add(row.magnitude);
+    const choice = cleanCell(row.choice);
+    if (choice === '') return;
+    if (row.namedWriteIn === null) {
+      const role = choiceRole(choice);
+      if (role === 'non_vote') return;
+      if (role === 'aggregate_writein') {
+        this.writeInTotal += row.votes;
+        return;
+      }
+    }
+    const name = cleanCell(row.namedWriteIn ?? choice);
+    const party = cleanCell(row.partyText ?? undefined);
+    if (name === '') return;
+    const known = this.candidates.get(name) ?? {
+      votes: 0,
+      parties: new Set<string>(),
+      writeIn: true,
+    };
+    known.votes += row.votes;
+    known.writeIn = known.writeIn && row.namedWriteIn !== null;
+    if (party !== '') known.parties.add(party);
+    this.candidates.set(name, known);
+  }
+
+  /** The names of the contest's candidates that are not write-ins, sorted: two parts with the same names are one contest. */
+  signature(): string {
+    return [...this.candidates]
+      .filter(([, value]) => !value.writeIn)
+      .map(([name]) => name)
+      .sort(byteOrder)
+      .join('\n');
+  }
+
+  /** Adds another part of the same contest (its rows in another county). */
+  absorb(other: ContestAccumulator): void {
+    for (const place of other.places) this.places.add(place);
+    for (const magnitude of other.magnitudes) this.magnitudes.add(magnitude);
+    this.writeInTotal += other.writeInTotal;
+    for (const [name, value] of other.candidates) {
+      const known = this.candidates.get(name) ?? {
+        votes: 0,
+        parties: new Set<string>(),
+        writeIn: true,
+      };
+      known.votes += value.votes;
+      known.writeIn = known.writeIn && value.writeIn;
+      for (const party of value.parties) known.parties.add(party);
+      this.candidates.set(name, known);
+    }
+  }
+
+  /** The tally; `jurisdictionText` is the one place the rows name, else null. Several vote-for counts are a format error. */
+  tally(source: string, jurisdictionOverride?: string | null): ContestTally {
+    if (this.magnitudes.size > 1) {
+      throw new ResultsFormatError(source, 'a contest carries several vote-for counts');
+    }
+    const [magnitude] = this.magnitudes;
+    if (this.writeInTotal < 0 || [...this.candidates.values()].some((c) => c.votes < 0)) {
+      throw new ResultsFormatError(source, 'a contest sums to a negative count');
+    }
+    const [place] = this.places;
+    return {
+      contestName: this.contestName,
+      jurisdictionText:
+        jurisdictionOverride !== undefined
+          ? jurisdictionOverride
+          : this.places.size === 1 && place !== undefined
+            ? place
+            : null,
+      districtText: this.fields.districtText,
+      partyText: this.fields.partyText,
+      electionLabel: this.fields.electionLabel,
+      magnitude: magnitude ?? null,
+      candidates: [...this.candidates]
+        .map(([name, value]) => {
+          const [only] = value.parties;
+          return {
+            name,
+            partyText: value.parties.size === 1 && only !== undefined ? only : null,
+            votes: value.votes,
+            writeIn: value.writeIn,
+          };
+        })
+        .sort((a, b) => byteOrder(a.name, b.name)),
+      writeInTotal: this.writeInTotal,
+    };
+  }
+}
+
+/** Tallies in contest-name order, then jurisdiction, for a deterministic cache. */
+export function sortTallies(tallies: readonly ContestTally[]): readonly ContestTally[] {
+  return [...tallies].sort(
+    (a, b) =>
+      byteOrder(a.contestName, b.contestName) ||
+      byteOrder(a.jurisdictionText ?? '', b.jurisdictionText ?? '') ||
+      byteOrder(a.districtText ?? '', b.districtText ?? ''),
+  );
+}

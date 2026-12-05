@@ -77,9 +77,30 @@ export type FecRow =
       readonly designation: string | null;
       readonly committeeType: string | null;
       readonly connectedOrgName: string | null;
-      readonly connectedOrgRelationship: string | null;
+      readonly connectedOrgRelationship: ConnectedOrgRelationship | null;
       readonly sponsorCandidateId: string | null;
     };
+
+/** The four boxes of Form 1 line 6, in the bundle's vocabulary. */
+export type ConnectedOrgRelationship =
+  | 'connected_organization'
+  | 'affiliated_committee'
+  | 'joint_fundraising_representative'
+  | 'leadership_pac_sponsor';
+
+const RELATIONSHIP_CODES: Readonly<Record<string, ConnectedOrgRelationship>> = {
+  ORG: 'connected_organization',
+  CONNECTED: 'connected_organization',
+  AFF: 'affiliated_committee',
+  AFFILIATED: 'affiliated_committee',
+  JFR: 'joint_fundraising_representative',
+  LPS: 'leadership_pac_sponsor',
+};
+
+/** A Form 1 line 6 relationship code as one of the four values; any other code is null, never guessed. */
+export function relationshipOf(code: string | null): ConnectedOrgRelationship | null {
+  return code === null ? null : (RELATIONSHIP_CODES[code.trim().toUpperCase()] ?? null);
+}
 
 export type F3XSummary = {
   readonly line23Cents: number;
@@ -206,7 +227,25 @@ function supportOppose(value: string | null): 'S' | 'O' | null {
   return code === 'S' || code === 'O' ? code : null;
 }
 
-/** The committee whose name's tight key is inside the memo's tight key (PIPE-grounding rule 2), or null. */
+/** True when the memo's tight key holds the committee id as a whole word. */
+function namesId(memo: string, id: string): boolean {
+  const lower = id.toLowerCase();
+  let at = memo.indexOf(lower);
+  while (at >= 0) {
+    const before = memo[at - 1] ?? ' ';
+    const after = memo[at + lower.length] ?? ' ';
+    if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) {
+      return true;
+    }
+    at = memo.indexOf(lower, at + 1);
+  }
+  return false;
+}
+
+/**
+ * The committee the memo names: by its name as filed, the name's tight key inside the memo's tight
+ * key (PIPE-grounding rule 2), or by its FEC id; null when it names none.
+ */
 function recipientNamed(
   memoText: string,
   recipients: readonly { id: string; key: string }[],
@@ -215,7 +254,12 @@ function recipientNamed(
     return null;
   }
   const memo = tightKey(memoText);
-  return recipients.find((recipient) => memo.includes(recipient.key))?.id ?? null;
+  return (
+    recipients.find(
+      (recipient) =>
+        (recipient.key !== '' && memo.includes(recipient.key)) || namesId(memo, recipient.id),
+    )?.id ?? null
+  );
 }
 
 function readRow(
@@ -297,7 +341,7 @@ function readRow(
         designation: null,
         committeeType: line.text(name('committeeType')),
         connectedOrgName: line.text(name('connectedOrgName')),
-        connectedOrgRelationship: line.text(name('connectedOrgRelationship')),
+        connectedOrgRelationship: relationshipOf(line.text(name('connectedOrgRelationship'))),
         sponsorCandidateId: leadership ? line.text(name('sponsorCandidateId')) : null,
       };
     }
@@ -358,7 +402,7 @@ function read(bytes: Uint8Array, mapping: FecMapping, opts: ReadOptions): Filing
 
   const recipients = [...(opts.recipientNames ?? new Map<string, string>())]
     .map(([id, name]) => ({ id, key: tightKey(name) }))
-    .filter((recipient) => recipient.key !== '');
+    .filter((recipient) => recipient.key !== '' || recipient.id.trim() !== '');
   const rows: FecRow[] = [];
   for (const line of lines.slice(1)) {
     const fields = splitFields(line.text);

@@ -1615,3 +1615,205 @@ describe('the calendar-fixed declaration', () => {
     });
   });
 });
+
+const PRIMARY_DAY: Citation = {
+  citation: 'Fixture Code zz-1-102',
+  sourceUrl: 'https://example.test/fixture-code/zz-1-102',
+  quote: 'Fixture rule: the county primary is held on the first Tuesday in August.',
+  validFrom: '2000-01-01',
+  validTo: null,
+};
+
+/**
+ * One rule in two contest kinds: a primary on the first Tuesday in August whose filing closes on
+ * juneRules's third Tuesday in June, and zzRules's general, which closes 57 or 64 days before it.
+ */
+function twoKindRules(): StateRules {
+  const june = juneRules();
+  return {
+    ...zzRules,
+    contests: (args) => {
+      const general = zzRules.contests(args);
+      return general.length === 0
+        ? []
+        : [
+            {
+              date: nthWeekdayOfMonth(args.year, 8, TUESDAY, 1),
+              kind: 'primary',
+              party: null,
+              dateCitation: PRIMARY_DAY,
+              electsOutright: false,
+            },
+            ...general,
+          ];
+    },
+    filingTracks: (args) =>
+      args.contest.kind === 'primary'
+        ? june.filingTracks({ ...args, contest: { ...args.contest, kind: 'general' } })
+        : zzRules.filingTracks(args),
+  };
+}
+
+/** The first Tuesday in August of each fixture year, worked by hand. */
+const PRIMARY_DAYS: Readonly<Record<number, string>> = {
+  2024: '2024-08-06',
+  2026: '2026-08-04',
+  2027: '2027-08-03',
+};
+
+/** zzFixtures with each year's primary contest and a primary filing case closing on JUNE_CLOSES. */
+const twoKindFixtures: readonly RulesFixture[] = zzFixtures.map((fixture): RulesFixture => {
+  const year = fixture.contests[0]?.year ?? fail();
+  const general = fixture.cases[0] ?? fail();
+  const primary = PRIMARY_DAYS[year] ?? fail();
+  const closesOn = JUNE_CLOSES[general.contest.date] ?? fail();
+  return {
+    ...fixture,
+    contests: fixture.contests.map((contest) => ({
+      ...contest,
+      expect: [{ date: primary, kind: 'primary', party: null }, ...contest.expect],
+      quote: `Fixture calendar: county primary ${primary}; ${contest.quote}`,
+    })),
+    cases: [
+      ...fixture.cases,
+      {
+        id: `zz-${String(year)}-primary-filing`,
+        office: general.office,
+        contest: { date: primary, kind: 'primary', party: null },
+        expect: [{ track: 'nonpartisan', closesOn, closesTime: null }],
+        quote: `Fixture calendar: primary candidate filing closes ${closesOn}.`,
+      },
+    ],
+  };
+});
+
+const PRIMARY_NOT_YET: NotYetRolled = { ...NOT_YET, contestKinds: ['primary'] };
+const [GENERAL_ROLLED = fail()] = zzSuiteInput.declaredRules;
+
+function primaryDeclaration(
+  rolled: NotYetRolled = PRIMARY_NOT_YET,
+  id = 'zz.nonpartisan',
+): RuleDeclaration & { rolled: NotYetRolled } {
+  return { id, trackSet: 'zz_filing', track: 'nonpartisan', rolled };
+}
+
+function twoKindInput(
+  declaredRules: readonly RuleDeclaration[] = [primaryDeclaration(), GENERAL_ROLLED],
+  fixtures: readonly RulesFixture[] = twoKindFixtures,
+): StateSuiteInput {
+  return { ...zzSuiteInput, rules: twoKindRules(), fixtures, declaredRules };
+}
+
+/** twoKindFixtures without the case `caseId`. */
+function withoutCase(caseId: string): readonly RulesFixture[] {
+  return twoKindFixtures.map((fixture) => ({
+    ...fixture,
+    cases: fixture.cases.filter((fixtureCase) => fixtureCase.id !== caseId),
+  }));
+}
+
+describe('a state with a kind-filtered not-yet-rolled rule passes every suite case', () => {
+  runStateRulesSuite(twoKindInput());
+});
+
+describe('the not-yet-rolled kind filter', () => {
+  it('a kind filter covers only its kinds', async () => {
+    await eachZone(async () => {
+      const input = twoKindInput();
+      expect(checkNotYetRolled(input, primaryDeclaration())).toEqual([]);
+      expect(checkThreeYearsAndRoll(input)).toEqual([]);
+      expect(await allProblems(input)).toEqual([]);
+    });
+  });
+
+  it('a kind left uncovered fails', async () => {
+    await eachZone(() => {
+      expect(checkThreeYearsAndRoll(twoKindInput([primaryDeclaration()]))).toEqual([
+        {
+          check: 'three_years_and_roll',
+          where: 'zz.nonpartisan',
+          detail:
+            'rule zz.nonpartisan has cases of the general contest kind that no declaration covers: declare them with a RolledCase, NeverRolls or NotYetRolled',
+        },
+      ]);
+    });
+  });
+
+  it('a declaration without kinds is unchanged', async () => {
+    await eachZone(() => {
+      // One kind: the declaration passes as before, and naming no kinds is naming none.
+      const june = notYetInput();
+      expect(checkNotYetRolled(june, notYetDeclaration())).toEqual([]);
+      expect(checkNotYetRolled(june, notYetDeclaration(), null)).toEqual([]);
+      expect(checkThreeYearsAndRoll(june)).toEqual([]);
+      // Two kinds: without the filter it counts every contest of the year, so the general's
+      // Monday 2024-09-09 (57 days before 5 November) is off the declared Tuesday.
+      const unfiltered = notYetDeclaration();
+      expect(details(checkNotYetRolled(twoKindInput([unfiltered]), unfiltered))).toContain(
+        "rule zz.nonpartisan declared not yet rolled gives closesOn 2024-09-09 in the searched year 2024, off its declared weekday: the date moved, so declare that year's case as a RolledCase",
+      );
+    });
+  });
+
+  it('a kind filter names at least one kind, each once', async () => {
+    await eachZone(() => {
+      for (const contestKinds of [[], ['primary', 'primary']] as const) {
+        const rolled = { ...PRIMARY_NOT_YET, contestKinds };
+        expect(details(checkNotYetRolled(twoKindInput(), primaryDeclaration(rolled)))).toEqual([
+          `rule zz.nonpartisan declared not yet rolled needs at least one contest kind, each once; it gives ${JSON.stringify(contestKinds)}`,
+        ]);
+      }
+    });
+  });
+
+  it('two filters naming one kind fail', async () => {
+    await eachZone(() => {
+      const input = twoKindInput([
+        primaryDeclaration(),
+        primaryDeclaration(PRIMARY_NOT_YET, 'zz.nonpartisan.again'),
+        GENERAL_ROLLED,
+      ]);
+      expect(checkThreeYearsAndRoll(input)).toEqual([
+        {
+          check: 'three_years_and_roll',
+          where: 'zz.nonpartisan.again',
+          detail:
+            'rule zz.nonpartisan and rule zz.nonpartisan.again both declare the primary contest kind',
+        },
+      ]);
+    });
+  });
+
+  it("each declaration counts three years in its own kinds' cases", async () => {
+    await eachZone(() => {
+      const threeYears = (caseId: string) =>
+        checkThreeYearsAndRoll(twoKindInput(undefined, withoutCase(caseId)));
+      // The general keeps its 2027 case through the primary's, and the other way round.
+      expect(threeYears('zz-2027-filing')).toEqual([
+        expect.objectContaining({
+          where: 'zz.nonpartisan',
+          detail: 'cases in 2 contest years (2024, 2026); at least three are needed',
+        }),
+      ]);
+      expect(threeYears('zz-2027-primary-filing')).toEqual([
+        expect.objectContaining({
+          where: 'zz.nonpartisan',
+          detail: 'cases in 2 contest years (2024, 2026); at least three are needed',
+        }),
+      ]);
+      // The rolled case must be a case of the kinds the filter leaves.
+      const rolledOnPrimary: RuleDeclaration = {
+        ...GENERAL_ROLLED,
+        rolled: {
+          caseId: 'zz-2026-primary-filing',
+          field: 'closesOn',
+          unrolled: '2026-09-07',
+          direction: 'next_business_day',
+        },
+      };
+      expect(
+        details(checkThreeYearsAndRoll(twoKindInput([primaryDeclaration(), rolledOnPrimary]))),
+      ).toEqual(["the rolled case zz-2026-primary-filing is not one of the rule's cases"]);
+    });
+  });
+});

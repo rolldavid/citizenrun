@@ -1,0 +1,21 @@
+// The registered filing adapters, sorted by id in byte order. A source is registered once its
+// adapter has been built and tested on a real list; a source left with no list is not.
+import { txTecRegistrationsAdapter } from '../../sources/tx-tec.ts';
+import type { FilingAdapter } from '../types.ts';
+import { fecAdapter } from './fec/adapter.ts';
+import { laSos } from './la-sos/adapter.ts';
+import { ncSbe } from './nc-sbe/adapter.ts';
+import { vaElections } from './va-elections/adapter.ts';
+
+export const FILING_ADAPTERS: readonly FilingAdapter[] = [
+  fecAdapter,
+  laSos,
+  ncSbe,
+  txTecRegistrationsAdapter,
+  vaElections,
+];
+
+/** The registered adapter with this id, or null. */
+export function adapterById(id: string): FilingAdapter | null {
+  return FILING_ADAPTERS.find((adapter) => adapter.id === id) ?? null;
+}

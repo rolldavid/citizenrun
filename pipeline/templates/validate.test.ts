@@ -7,6 +7,7 @@ import { loadReferenceIds } from '../stages/shared/reference.ts';
 import { ZZ_RULES } from './__fixtures__/zz-rules.ts';
 import { WA_EXAMPLE_RULES } from './__fixtures__/zz-wa-rules.ts';
 import { fillWaExample } from './__fixtures__/zz-wa-worked-example.values.ts';
+import { citedNodes } from './cited.ts';
 import type { TemplateError } from './errors.ts';
 import {
   STATES_WITHOUT_SLDL,
@@ -379,7 +380,102 @@ describe('validateTemplateText', () => {
         wikidata_position: null,
       });
     });
-    expect(paths(text, zzContext())).toEqual(['statewide.3.wikidata_position']);
+    expect(paths(text, zzContext())).toEqual(['statewide.4.wikidata_position']);
+  });
+
+  it('a statewide entry with an official roster and no position validates (D-965)', () => {
+    const text = brokenZz((t) => {
+      const treasurer = at(t, 'statewide', 1);
+      treasurer.wikidata_position = null;
+      treasurer.roster_url = 'https://example.test/zz/board/members';
+    });
+    expect(paths(text, zzContext())).toEqual([]);
+  });
+
+  it('a statewide entry with neither a position nor a roster still fails', () => {
+    const text = brokenZz((t) => {
+      const treasurer = at(t, 'statewide', 1);
+      treasurer.wikidata_position = null;
+      treasurer.roster_url = null;
+    });
+    expect(errorsOf(text, zzContext())).toEqual([
+      {
+        path: 'statewide.1.wikidata_position',
+        message: 'a statewide office needs wikidata_position',
+      },
+    ]);
+  });
+
+  it('the exemptions of rule 6 still hold with no roster', () => {
+    const text = brokenZz((t) => {
+      (t['county_sets'] as unknown[]).push({ ...at(t, 'county_sets', 0), id: 'c1' });
+      const treasurer = at(t, 'statewide', 1);
+      (t['statewide'] as unknown[]).push(
+        {
+          ...structuredClone(treasurer),
+          key: 'lieutenant-governor',
+          office_type: 'statewide-executive-other',
+          title: 'Lieutenant Governor',
+          wikidata_position: null,
+          roster_url: null,
+        },
+        {
+          ...structuredClone(treasurer),
+          key: 'pension-trustee',
+          office_type: 'pension-board',
+          wikidata_position: null,
+          roster_url: null,
+        },
+        {
+          ...structuredClone(treasurer),
+          key: 'county-union-office',
+          district: { county_union: 'c1' },
+          wikidata_position: null,
+          roster_url: null,
+        },
+        {
+          ...structuredClone(treasurer),
+          key: 'secretary-of-state',
+          office_type: 'secretary-of-state',
+          wikidata_position: null,
+          roster_url: null,
+        },
+      );
+    });
+    expect(paths(text, zzContext())).toEqual([]);
+  });
+
+  it('per_district: a by-district office may elect two to ten members per district', () => {
+    const withPerDistrict = (value: unknown) =>
+      brokenZz((t) => {
+        at(t, 'government_types', 1, 'offices', 0, 'seats').per_district = value;
+      });
+    expect(paths(withPerDistrict(1), zzContext())).toEqual([]);
+    expect(paths(withPerDistrict(2), zzContext())).toEqual([]);
+    expect(paths(withPerDistrict(10), zzContext())).toEqual([]);
+    const at0 = 'government_types.1.offices.0.seats.per_district';
+    expect(paths(withPerDistrict(0), zzContext())).toEqual([at0]);
+    expect(paths(withPerDistrict(11), zzContext())).toEqual([at0]);
+    expect(paths(withPerDistrict(1.5), zzContext())).toEqual([at0]);
+  });
+
+  it('per_district is refused on an at-large or a mixed office', () => {
+    const sheriff = brokenZz((t) => {
+      at(t, 'government_types', 0, 'offices', 1, 'seats').per_district = 2;
+    });
+    expect(errorsOf(sheriff, zzContext())).toEqual([
+      {
+        path: 'government_types.0.offices.1.seats.per_district',
+        message: 'per_district belongs to a by_district office',
+      },
+    ]);
+    const mixed = brokenZz((t) => {
+      const seats = at(t, 'government_types', 1, 'offices', 0, 'seats');
+      seats.arrangement = 'mixed';
+      seats.count = fixtureCited(2);
+      seats.per_district = 2;
+    });
+    expect(paths(mixed, zzContext())).toEqual(['government_types.1.offices.0.seats.per_district']);
   });
 
   it('120 entries validate, 121 fail', () => {
@@ -393,6 +489,19 @@ describe('validateTemplateText', () => {
       });
     expect(paths(withEntries(120), zzContext())).toEqual([]);
     expect(paths(withEntries(121), zzContext())).toEqual(['government_types.0.offices']);
+  });
+
+  it('a special-district block of 20 offices validates, 21 fail (D-962)', () => {
+    const withOffices = (n: number) =>
+      brokenZz((t) => {
+        const fire = at(t, 'special_districts', 0, 'offices', 0);
+        at(t, 'special_districts', 0).offices = Array.from({ length: n }, (_, i) => ({
+          ...structuredClone(fire),
+          key: `fixture-commissioner-${String(i + 1)}`,
+        }));
+      });
+    expect(paths(withOffices(20), zzContext())).toEqual([]);
+    expect(paths(withOffices(21), zzContext())).toEqual(['special_districts.0.offices']);
   });
 
   it('a placeholder entry with a count is refused', () => {
@@ -434,7 +543,7 @@ describe('validateTemplateText', () => {
     });
     expect(errorsOf(text, zzContext())).toEqual([
       {
-        path: 'statewide.3.placeholder',
+        path: 'statewide.4.placeholder',
         message: 'a placeholder entry sits in a government type',
       },
     ]);
@@ -479,6 +588,111 @@ describe('validateTemplateText', () => {
     ]);
   });
 
+  it('rule 11: the fixture carries term starts on the governor and both chambers, and a retention rule', () => {
+    const result = validateTemplateText(zzText, zzContext());
+    if (!result.ok) {
+      throw new Error('the fixture template must validate');
+    }
+    const { template } = result;
+    expect(template.statewide[0]?.term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(template.legislature.map((chamber) => chamber.term_start?.value.day)).toEqual([1, 1]);
+    expect(template.statewide[3]?.retention).toMatchObject({
+      threshold_pct: { value: 60 },
+      comparison: 'at_least',
+    });
+    // An entry that states neither reads null.
+    expect([template.statewide[1]?.term_start, template.statewide[1]?.retention]).toEqual([
+      null,
+      null,
+    ]);
+  });
+
+  it('the cited walk reaches every term start and the retention threshold, so each is grounded', () => {
+    const result = validateTemplateText(zzText, zzContext());
+    if (!result.ok) {
+      throw new Error('the fixture template must validate');
+    }
+    const cited = citedNodes(result.template).map(({ path, node }) => [path, node.citation]);
+    expect(cited.filter(([path]) => /term_start|retention/.test(path ?? ''))).toEqual([
+      ['statewide.0.term_start', 'ZZ Fixture Code 25'],
+      ['statewide.3.retention.threshold_pct', 'ZZ Fixture Code 28'],
+      ['legislature.0.term_start', 'ZZ Fixture Code 26'],
+      ['legislature.1.term_start', 'ZZ Fixture Code 26'],
+    ]);
+  });
+
+  it('rule 11: a term start with both day and nth_weekday fails at its value', () => {
+    const text = brokenZz((t) => {
+      at(t, 'statewide', 0, 'term_start', 'value')['day'] = 12;
+    });
+    expect(errorsOf(text, zzContext())).toEqual([
+      {
+        path: 'statewide.0.term_start.value',
+        message: 'a term start sets exactly one of day and nth_weekday',
+      },
+    ]);
+  });
+
+  it('rule 11: a term start with neither day nor nth_weekday fails at its value', () => {
+    const text = brokenZz((t) => {
+      at(t, 'legislature', 0, 'term_start', 'value')['day'] = null;
+    });
+    expect(errorsOf(text, zzContext())).toEqual([
+      {
+        path: 'legislature.0.term_start.value',
+        message: 'a term start sets exactly one of day and nth_weekday',
+      },
+    ]);
+  });
+
+  it('rule 11: February 30 fails, and February 29 is a day of some years', () => {
+    const onDay = (month: number, day: number) =>
+      brokenZz((t) => {
+        const value = at(t, 'legislature', 1, 'term_start', 'value');
+        value['month'] = month;
+        value['day'] = day;
+      });
+    expect(errorsOf(onDay(2, 30), zzContext())).toEqual([
+      {
+        path: 'legislature.1.term_start.value.day',
+        message: 'the month has no such day in any year',
+      },
+    ]);
+    expect(paths(onDay(4, 31), zzContext())).toEqual(['legislature.1.term_start.value.day']);
+    expect(paths(onDay(2, 29), zzContext())).toEqual([]);
+  });
+
+  it('rule 11: retention on a sheriff fails at its retention', () => {
+    const text = brokenZz((t) => {
+      at(t, 'government_types', 0, 'offices', 1)['retention'] = at(t, 'statewide', 3, 'retention');
+    });
+    expect(errorsOf(text, zzContext())).toEqual([
+      {
+        path: 'government_types.0.offices.1.retention',
+        message: "retention belongs to a judge's office",
+      },
+    ]);
+  });
+
+  it('rule 11: retention on an appellate judge is admitted', () => {
+    const text = brokenZz((t) => {
+      at(t, 'statewide', 3)['office_type'] = 'state-appellate-judge';
+    });
+    expect(paths(text, zzContext())).toEqual([]);
+  });
+
+  it('a retention threshold below 50 is refused by the shape', () => {
+    const text = brokenZz((t) => {
+      at(t, 'statewide', 3, 'retention', 'threshold_pct')['value'] = 40;
+    });
+    expect(paths(text, zzContext())).toEqual(['statewide.3.retention.threshold_pct.value']);
+  });
+
   it('lists every office entry with its path, scope and owner', () => {
     const result = validateTemplateText(zzText, zzContext());
     if (!result.ok) {
@@ -499,6 +713,7 @@ describe('validateTemplateText', () => {
       ['statewide.0', 'governor', 'statewide', 'statewide'],
       ['statewide.1', 'treasurer', 'statewide', 'statewide'],
       ['statewide.2', 'trial-judge-east', 'statewide', 'statewide'],
+      ['statewide.3', 'associate-judge-east', 'statewide', 'statewide'],
       ['party_committee.offices.0', 'precinct-committee', 'party_committee', 'party_committee'],
     ]);
   });

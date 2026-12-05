@@ -1,0 +1,105 @@
+schema_version: 1
+state: MS
+calendar_pages: []
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm
+      quote: (1) A general municipal election shall be held in each city, town or village on the first Tuesday after the first Monday of June 1985, and every four (4) years thereafter, for the election of all municipal officers elected by the people.
+      citation: Miss. Code Ann. 23-15-173(1)
+    offices:
+      - key: municipal-mayor
+        office_type: mayor
+        applies_to: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://billstatus.ls.state.ms.us/documents/2022/html/HB/1300-1399/HB1341SG.htm
+            quote: (1) Each municipality operating under the mayor-council form of government shall be governed by an elected council and an elected mayor.
+            citation: Miss. Code Ann. 21-8-7(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm
+          quote: (1) A general municipal election shall be held in each city, town or village on the first Tuesday after the first Monday of June 1985, and every four (4) years thereafter, for the election of all municipal officers elected by the people.
+          citation: Miss. Code Ann. 23-15-173(1)
+        term_limit_terms: null
+        schedule: ms_muni_regular
+        track_set: ms_muni_partisan
+        partisan:
+          value: true
+          source_url: https://billstatus.ls.state.ms.us/documents/2021/html/HB/1000-1099/HB1048SG.htm
+          quote: (1) Nominations for all municipal officers which are elective shall be made at a primary election, or elections, to be held in the manner prescribed by law.
+          citation: Miss. Code Ann. 23-15-309(1)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://billstatus.ls.state.ms.us/documents/2021/html/HB/1000-1099/HB1048SG.htm
+            quote: the proper municipal executive committee shall then determine, at the time of the qualifying deadline, whether each candidate is a qualified elector of the municipality, and of the ward if the office sought is a ward office,
+            citation: Miss. Code Ann. 23-15-309(4)
+          - kind: residency
+            value: resident of the municipality for two years before the election, except in a municipality of fewer than 1,000 residents
+            source_url: https://www.sos.ms.gov/content/documents/Elections/2021/2021%20Municipal%20Elections%20Overview%20(Condensed).pdf
+            quote: Any candidate for any municipal office shall be a resident of the municipality that he or she seeks office in for two (2) years immediately preceding the day of the elections
+            citation: Miss. Code Ann. 23-15-300
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-governing-board
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Board of Aldermen or Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm
+          quote: (1) A general municipal election shall be held in each city, town or village on the first Tuesday after the first Monday of June 1985, and every four (4) years thereafter, for the election of all municipal officers elected by the people.
+          citation: Miss. Code Ann. 23-15-173(1)
+        term_limit_terms: null
+        schedule: ms_muni_regular
+        track_set: ms_muni_partisan
+        partisan:
+          value: true
+          source_url: https://billstatus.ls.state.ms.us/documents/2021/html/HB/1000-1099/HB1048SG.htm
+          quote: (1) Nominations for all municipal officers which are elective shall be made at a primary election, or elections, to be held in the manner prescribed by law.
+          citation: Miss. Code Ann. 23-15-309(1)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality, and of the ward for a ward office
+            source_url: https://billstatus.ls.state.ms.us/documents/2021/html/HB/1000-1099/HB1048SG.htm
+            quote: the proper municipal executive committee shall then determine, at the time of the qualifying deadline, whether each candidate is a qualified elector of the municipality, and of the ward if the office sought is a ward office,
+            citation: Miss. Code Ann. 23-15-309(4)
+          - kind: residency
+            value: resident of the municipality for two years before the election, except in a municipality of fewer than 1,000 residents
+            source_url: https://www.sos.ms.gov/content/documents/Elections/2021/2021%20Municipal%20Elections%20Overview%20(Condensed).pdf
+            quote: Any candidate for any municipal office shall be a resident of the municipality that he or she seeks office in for two (2) years immediately preceding the day of the elections
+            citation: Miss. Code Ann. 23-15-300
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

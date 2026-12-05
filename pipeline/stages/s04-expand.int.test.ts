@@ -120,12 +120,13 @@ describe('stage 4', () => {
     const fallbacks = await rows(bucket, S04_FILES.districtFallbacks, BDistrictFallbackSchema);
     const geometry = await rows(bucket, S04_FILES.geometry, BGeometrySchema);
     const refs = await rows(bucket, S04_FILES.officeRefs, OfficeRefRowSchema);
-    expect(offices).toHaveLength(18);
+    expect(offices).toHaveLength(19);
     expect(refs.map((r) => r.slug)).toEqual(offices.map((o) => o.slug));
     expect(await rows(bucket, S04_FILES.jurisdictions, BJurisdictionSchema)).toHaveLength(6);
-    // The ZZ template's sheriffs, statewide officers, trial judges, council districts and fire board
-    // have terms longer than their schedule's cycle and no stagger group: no election (D-923).
-    expect((await rows(bucket, S04_FILES.elections, BElectionSchema)).length).toBe(30);
+    // The ZZ template's sheriffs, statewide officers, elected trial judges, council districts and
+    // fire board have terms longer than their schedule's cycle and no stagger group: no election
+    // (D-923). The associate judge's two retention elections are its two-year term's.
+    expect((await rows(bucket, S04_FILES.elections, BElectionSchema)).length).toBe(32);
     expect((await rows(bucket, S04_FILES.officePowers, BOfficePowerSchema)).length).toBeGreaterThan(
       0,
     );

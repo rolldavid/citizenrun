@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/cm26.zip",
+  "fetchedAt": "2026-12-04T18:08:20.492Z",
+  "sha256": "38bfca6365618aa898ba5bfba1aa6af494953831f334260870765befa10db37a",
+  "contentType": "text/plain",
+  "originalSha256": "460805ed8ac8dd50c874d1e3e7b3379eca60440c59ddbf10e2eb0bc52c1fe760",
+  "transformations": [
+    "redacted: the treasurer's name (TRES_NM) of 32 rows replaced with Fixture Person",
+    "cut to 32 rows in file order: the first 20, the rows of C00797670, C00441949, C00247403, C00799031, C00710848, C00573949, C00004036, three of designation J, three of type Y, two of designation D"
+  ]
+}

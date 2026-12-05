@@ -212,12 +212,14 @@ export function holder(
     seat_label: null,
     since: null,
     until: null,
+    term_end: null,
     seat_up_next: null,
     term_limited: null,
     not_running: null,
     cash_on_hand_cents: null,
     cash_as_of: null,
     cash_source_url: null,
+    field_meta: {},
     ...extra,
   };
 }

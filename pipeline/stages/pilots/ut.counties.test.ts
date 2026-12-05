@@ -1,0 +1,287 @@
+// Utah's counties fragment, alone (D-950, D-951): checked as a fragment and expanded over the
+// captured rows of Morgan County (49029, an optional-plan county), Piute County (49031, the county
+// commission form), Salt Lake County (49035, county executive and council, with a district
+// attorney) and Utah County (49049, the county commission form), with the counties part composed
+// alone on the federal holiday list. Every expected value is written by hand from the fragment, the
+// cited sections and the capture's listing rows; only this family's offices are asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { UT_COUNTY_PARTISAN, utCountiesPart } from '@citizenrun/rules/states/ut/counties';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-11-16';
+const NOW = new Date('2026-11-16T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ut', 'counties.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ut', 'counties');
+
+const MORGAN_COUNTY = 'census:114280'; // population 13,093
+const PIUTE_COUNTY = 'census:176437'; // population 1,534
+const SALT_LAKE_COUNTY = 'census:135805'; // population 1,216,274
+const UTAH_COUNTY = 'census:135807'; // population 747,234
+const ALL = [MORGAN_COUNTY, PIUTE_COUNTY, SALT_LAKE_COUNTY, UTAH_COUNTY];
+
+const federal = (year: number) => ({ state: 'UT', year, holidays: federalHolidays(year) });
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids with the state's
+ * prefix that no Utah part exports yet. A test-only part declares those ids, and only those, with no
+ * contests, so the merged template validates while every id of this fragment must be one the
+ * counties part exports.
+ */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.statewide,
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types.filter((t) => t.kind !== 'county').flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !utCountiesPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !utCountiesPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({ state: 'UT', holidays: federal, parts: [utCountiesPart, stubs] });
+}
+
+let fragmentText: string;
+let rules: StateRules;
+let run: PilotRun;
+let tmp: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  const whole = await fragmentTemplateForTest(FRAGMENT);
+  rules = withStubbedIds(whole.template);
+  tmp = await mkdtemp(join(tmpdir(), 'ut-counties-'));
+  const templatePath = join(tmp, 'ut.yaml');
+  await writeFile(templatePath, whole.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+function byTitle(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+/** The county's offices as [title, office type, seats, placeholder], by title. */
+function countyOffices(key: string): [string, string, number, boolean][] {
+  return officesOf(run, key)
+    .map((o): [string, string, number, boolean] => [
+      o.title,
+      o.office_type_id,
+      o.seats,
+      o.placeholder,
+    ])
+    .sort(byTitle);
+}
+
+function officeByTitle(key: string, title: string) {
+  const found = officesOf(run, key).filter((o) => o.title === title);
+  if (found.length !== 1 || found[0] === undefined) {
+    throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+  }
+  return found[0];
+}
+
+function electionDates(key: string, title: string): [string, string, string | null][] {
+  return electionsOf(run, officeByTitle(key, title).slug).map((e) => [
+    e.election_date,
+    e.kind,
+    e.party,
+  ]);
+}
+
+/** The officers 17-66-102 names in every county, with the county attorney. */
+function rowOffices(county: string, attorney = 'Attorney'): [string, string, number, boolean][] {
+  return [
+    [`${county} Assessor`, 'county-assessor', 1, false],
+    [`${county} ${attorney}`, 'district-attorney', 1, false],
+    [`${county} Auditor`, 'county-row-other', 1, false],
+    [`${county} Clerk`, 'county-clerk', 1, false],
+    [`${county} Recorder`, 'county-row-other', 1, false],
+    [`${county} Sheriff`, 'sheriff', 1, false],
+    [`${county} Surveyor`, 'county-row-other', 1, false],
+    [`${county} Treasurer`, 'county-treasurer', 1, false],
+  ];
+}
+
+// The 2026 manual's parties (20A-1-201.5(1): the fourth Tuesday of June; 20A-1-201(1): the first
+// Tuesday after the first Monday in November).
+const PARTIES = [
+  'constitution',
+  'democratic',
+  'forward',
+  'green',
+  'independent_american',
+  'libertarian',
+  'republican',
+];
+function elected(primary: string, general: string): [string, string, string | null][] {
+  return [
+    ...PARTIES.map((party): [string, string, string | null] => [primary, 'primary', party]),
+    [general, 'general', null],
+  ];
+}
+// The window from 400 days before 16 November 2026 to 1,095 days after it holds 2026 and 2028.
+const ELECTED_2026 = elected('2026-06-23', '2026-11-03');
+const ELECTED_2028 = elected('2028-06-27', '2028-11-07');
+
+describe('Utah counties fragment', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'UT' })).toEqual({
+      ok: true,
+    });
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const result = validateTemplateText(whole.text, {
+      state: 'UT',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it("the fragment names every id of the part, and only the part's", async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const offices = whole.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices);
+    expect(offices).toHaveLength(12);
+    expect([...new Set(offices.map((o) => o.schedule))]).toEqual([UT_COUNTY_PARTISAN]);
+    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([UT_COUNTY_PARTISAN]);
+    expect(utCountiesPart.schedules).toEqual([UT_COUNTY_PARTISAN]);
+    expect(utCountiesPart.trackSets).toEqual([UT_COUNTY_PARTISAN]);
+    // County officers' salaries are set by each county legislative body (17-66-401(1)).
+    expect(whole.template.county_pay).toBe('local');
+    expect(utCountiesPart.countyPay).toBeUndefined();
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // Piute and Utah counties: the three-member commission of 17-62-201(2) and every officer.
+    for (const [key, name] of [
+      [PIUTE_COUNTY, 'Piute County'],
+      [UTAH_COUNTY, 'Utah County'],
+    ] as const) {
+      expect(countyOffices(key)).toEqual(
+        [[`${name} Commission`, 'county-commission', 3, false], ...rowOffices(name)].sort(byTitle),
+      );
+    }
+    // Morgan County runs under an optional plan: its legislative body is the placeholder entry's.
+    expect(countyOffices(MORGAN_COUNTY)).toEqual(
+      [
+        ['Morgan County Legislative Body', 'county-commission', 1, true],
+        ...rowOffices('Morgan County'),
+      ].sort(byTitle),
+    );
+    // Salt Lake County: an elected county executive (17-62-203(2)(a)(ii)) and a district attorney.
+    expect(countyOffices(SALT_LAKE_COUNTY)).toEqual(
+      [
+        ['Salt Lake County Executive', 'county-executive', 1, false],
+        ['Salt Lake County Legislative Body', 'county-commission', 1, true],
+        ...rowOffices('Salt Lake County', 'District Attorney'),
+      ].sort(byTitle),
+    );
+  });
+
+  it('county forms differ', () => {
+    const commission = officeByTitle(UTAH_COUNTY, 'Utah County Commission');
+    expect([commission.seats, commission.body_size, commission.term_years]).toEqual([3, 3, 4]);
+    const body = officeByTitle(SALT_LAKE_COUNTY, 'Salt Lake County Legislative Body');
+    expect([body.placeholder, body.body_size, body.term_years]).toEqual([true, null, null]);
+    expect(officesOf(run, MORGAN_COUNTY).some((o) => o.office_type_id === 'county-executive')).toBe(
+      false,
+    );
+  });
+
+  it('county officers are elected in their dated years', () => {
+    // 17-66-202(2)(b): the treasurer, recorder, surveyor and assessor took a six-year term in 2014,
+    // so are elected in 2020 and every four years after; the other officers in 2014 and every four.
+    for (const office of ['Clerk', 'Auditor', 'Sheriff', 'Attorney']) {
+      expect(electionDates(PIUTE_COUNTY, `Piute County ${office}`), office).toEqual(ELECTED_2026);
+    }
+    for (const office of ['Treasurer', 'Recorder', 'Surveyor', 'Assessor']) {
+      expect(electionDates(PIUTE_COUNTY, `Piute County ${office}`), office).toEqual(ELECTED_2028);
+    }
+    expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County District Attorney')).toEqual(
+      ELECTED_2026,
+    );
+  });
+
+  it('bodies whose years no source gives have no elections', () => {
+    // Which seat of a commission is up in which year, and an optional plan's years: not known yet.
+    expect(electionDates(PIUTE_COUNTY, 'Piute County Commission')).toEqual([]);
+    expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County Executive')).toEqual([]);
+    expect(electionDates(MORGAN_COUNTY, 'Morgan County Legislative Body')).toEqual([]);
+  });
+
+  it('the declaration and the unaffiliated window', () => {
+    const clerk = officeByTitle(UTAH_COUNTY, 'Utah County Clerk');
+    const primary = electionsOf(run, clerk.slug).find(
+      (e) => e.kind === 'primary' && e.party === 'republican',
+    );
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
+    ).toEqual([['party_primary', '2026-01-02', '2026-01-08']]);
+    const general = electionsOf(run, clerk.slug).find((e) => e.kind === 'general');
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
+    ).toEqual([
+      ['independent', '2026-01-02', '2026-06-15'],
+      ['write_in', null, '2026-08-28'],
+    ]);
+  });
+
+  it('county pay is left to the county legislative body', () => {
+    for (const key of ALL) {
+      expect(
+        officesOf(run, key).map((o) => o.pay_annual_cents),
+        key,
+      ).toEqual(officesOf(run, key).map(() => null));
+    }
+  });
+
+  it('elections follow the schedules', () => {
+    for (const key of ALL) {
+      for (const office of officesOf(run, key)) {
+        for (const election of electionsOf(run, office.slug)) {
+          expect(election.election_date >= '2025-10-12', office.title).toBe(true);
+          expect(election.election_date <= '2029-11-15', office.title).toBe(true);
+          expect(['primary', 'general']).toContain(election.kind);
+        }
+      }
+    }
+  });
+});

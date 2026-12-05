@@ -191,6 +191,11 @@ statewide:
       quote: 'Fixture text: the governor and the treasurer serve terms of four years.'
       citation: ZZ Fixture Code 12
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: the term of the governor begins on the second Monday in January after the election.'
+      citation: ZZ Fixture Code 25
     schedule: zz_state_general
     track_set: zz_partisan
     partisan:
@@ -282,6 +287,51 @@ statewide:
     wikidata_position: Q4115189
     roster_url: null
 
+  - key: associate-judge-east
+    office_type: trial-judge
+    applies_to: null
+    title: Associate Trial Judge, Fixture East Counties
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://example.test/zz/code
+        quote: 'Fixture text: the east judicial district has one associate trial judge.'
+        citation: ZZ Fixture Code 27
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 2
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: an associate trial judge serves a term of two years and then stands for retention at the state general election.'
+      citation: ZZ Fixture Code 27
+    term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: https://example.test/zz/code
+        quote: 'Fixture text: a judge is retained when three-fifths of those voting on the question vote to retain the judge.'
+        citation: ZZ Fixture Code 28
+      comparison: at_least
+    schedule: zz_retention
+    track_set: zz_nonpartisan
+    partisan:
+      value: false
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: judges are elected on a nonpartisan ballot.'
+      citation: ZZ Fixture Code 16
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: { county_union: east }
+    wikidata_position: null
+    roster_url: null
+
 legislature:
   - office_type: state-senate
     title: 'State Senator, District {label}'
@@ -295,6 +345,11 @@ legislature:
       quote: 'Fixture text: senators serve terms of four years, half of them elected every two years.'
       citation: ZZ Fixture Code 17
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: the terms of members of the legislature begin on the first day of January after their election.'
+      citation: ZZ Fixture Code 26
     partisan:
       value: true
       source_url: https://example.test/zz/code
@@ -324,6 +379,11 @@ legislature:
       quote: 'Fixture text: representatives serve terms of two years.'
       citation: ZZ Fixture Code 19
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: the terms of members of the legislature begin on the first day of January after their election.'
+      citation: ZZ Fixture Code 26
     partisan:
       value: true
       source_url: https://example.test/zz/code

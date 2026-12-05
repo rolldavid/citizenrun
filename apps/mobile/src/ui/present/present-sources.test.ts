@@ -20,6 +20,10 @@ function proof(over: Partial<FieldMeta> = {}): FieldMeta {
     confidence: 'high',
     checkedAt: '2026-11-09T15:00:00.000Z',
     ruleCitation: null,
+    asOf: '2026-11-09',
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
     ...over,
   };
 }

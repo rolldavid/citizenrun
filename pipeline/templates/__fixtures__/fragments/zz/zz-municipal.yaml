@@ -1,0 +1,60 @@
+schema_version: 1
+state: ZZ
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes: [2]
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: each city is governed by a council elected by its voters.'
+      citation: ZZ Fixture Code 8
+    offices:
+      - key: city-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://example.test/zz/code
+            quote: 'Fixture text: the council has three members, one elected from each of three districts.'
+            citation: ZZ Fixture Code 9
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: council members serve terms of four years.'
+          citation: ZZ Fixture Code 9
+        term_limit_terms: null
+        schedule: zz_local_odd
+        track_set: zz_nonpartisan
+        partisan:
+          value: false
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: city elections are nonpartisan and held in odd-numbered years.'
+          citation: ZZ Fixture Code 10
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: township
+    kind: township
+    unit_type_codes: [3]
+    school_levels: null
+    elected:
+      value: false
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: township trustees are appointed by the county board of commissioners.'
+      citation: ZZ Fixture Code 11
+    offices: []

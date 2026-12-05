@@ -1,0 +1,303 @@
+// Illinois's party family (D-950, D-951): its fragment checked alone, the entries it took from the
+// single file, and its party committees expanded over the captured county rows of Cook (17031) and
+// DeKalb (17037) with the state's module composed with the family's part. Every expected value is
+// written by hand from data/templates/il/party.yaml, 10 ILCS 5/7-8(b) and the rules modules.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ilRules } from '@citizenrun/rules/states/il';
+import { ilBaseRules } from '@citizenrun/rules/states/il/base';
+import { ilPartyPart } from '@citizenrun/rules/states/il/party';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
+import { checkFragment } from '../../templates/fragments.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, PartyCommittee } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import type { FragmentTemplate } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-11-16';
+const NOW = new Date('2026-11-16T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'il', 'party.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'il',
+  'single-file',
+  'zz-il.yaml',
+);
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'il', 'party');
+const PARTY_KEYS = ['precinct-committeeperson', 'ward-or-township-committeeperson'];
+
+const MODULE: StateRules = composeStateRules({
+  state: 'IL',
+  holidays: (year) => ilRules.holidays(year),
+  base: ilBaseRules,
+  parts: [ilPartyPart],
+});
+
+/**
+ * The ids of the sections fragmentTemplateForTest takes from the fixture template (the legislature
+ * and the federal block), which no Illinois module exports: a stand-in part gives them no contest
+ * and no track, so the merged fragment validates and expands with the real module.
+ */
+function stubPart(fragment: FragmentTemplate): StateRulesPart {
+  const { legislature, federal } = fragment.template;
+  const entries = [...legislature, federal.us_house, federal.us_senate];
+  const missing = (ids: readonly string[], known: readonly string[]) => [
+    ...new Set(ids.filter((id) => !known.includes(id))),
+  ];
+  return {
+    family: 'fixture-sections',
+    schedules: missing(
+      entries.map((e) => e.schedule),
+      MODULE.schedules,
+    ),
+    trackSets: missing(
+      entries.map((e) => e.track_set),
+      MODULE.trackSets,
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+}
+
+let fragment: FragmentTemplate;
+let rules: StateRules;
+let run: PilotRun;
+let scratch: string;
+
+beforeAll(async () => {
+  fragment = await fragmentTemplateForTest(FRAGMENT);
+  rules = composeStateRules({
+    state: 'IL',
+    holidays: (year) => ilRules.holidays(year),
+    base: ilBaseRules,
+    parts: [ilPartyPart, stubPart(fragment)],
+  });
+  scratch = await mkdtemp(join(tmpdir(), 'il-party-'));
+  const templatePath = join(scratch, 'il.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(scratch, { recursive: true, force: true });
+});
+
+function only<T>(items: readonly T[]): T {
+  const [item] = items;
+  if (item === undefined || items.length !== 1) {
+    throw new Error(`expected one item, got ${String(items.length)}`);
+  }
+  return item;
+}
+
+function entry(committee: PartyCommittee, key: string): OfficeEntry {
+  return only(committee.offices.filter((office) => office.key === key));
+}
+
+describe('Illinois party family', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const text = await readFile(FRAGMENT, 'utf8');
+    expect(checkFragment(text, 'party', { officeTypeIds }, { state: 'IL' })).toEqual({ ok: true });
+    // Merged with the fixture sections, it validates with the module and its part.
+    const { powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(fragment.text, {
+      state: 'IL',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(validated.ok ? [] : validated.errors).toEqual([]);
+    // Every id the fragment names is the base module's or the part's, and the part's are named.
+    const committee = fragment.template.party_committee;
+    expect(committee.offices.map((o) => [o.key, o.schedule, o.track_set])).toEqual([
+      ['precinct-committeeperson', 'il_general_primary', 'il_precinct_committee'],
+      ['ward-or-township-committeeperson', 'il_party_ward_township', 'il_precinct_committee'],
+    ]);
+    for (const office of committee.offices) {
+      expect(MODULE.schedules).toContain(office.schedule);
+      expect(MODULE.trackSets).toContain(office.track_set);
+    }
+    for (const id of [...ilPartyPart.schedules, ...ilPartyPart.trackSets]) {
+      expect(committee.offices.some((o) => o.schedule === id || o.track_set === id)).toBe(true);
+    }
+  });
+
+  it('the moved entries are unchanged', async () => {
+    const single = StateTemplateSchema.parse(
+      parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il.yaml'),
+    ).party_committee;
+    const moved = fragment.template.party_committee;
+    // The block's own fields.
+    const { offices: singleOffices, ...singleBlock } = single;
+    expect({ ...moved, offices: singleOffices }).toEqual({
+      ...singleBlock,
+      offices: singleOffices,
+    });
+    // The single file's one office, equal but for the two fields the family completed from 7-8.
+    expect(singleOffices.map((o) => o.key)).toEqual(['precinct-committeeperson']);
+    const before = entry(single, 'precinct-committeeperson');
+    const after = entry(moved, 'precinct-committeeperson');
+    const { applies_to: beforeApplies, eligibility: beforeEligibility, ...beforeRest } = before;
+    const { applies_to: afterApplies, eligibility: afterEligibility, ...afterRest } = after;
+    expect(afterRest).toEqual(beforeRest);
+    expect([beforeApplies, beforeEligibility]).toEqual([null, []]);
+    // 7-8(b): "except in counties having a population of 2,000,000 or over" (Cook alone).
+    expect(afterApplies).toEqual({
+      name_pattern: '^(?!Cook County ).*$',
+      population_min: null,
+      population_max: null,
+    });
+    expect(afterEligibility.map((e) => [e.kind, e.value, e.citation])).toEqual([
+      ['residency', 'bona fide resident of the precinct', '10 ILCS 5/7-8(b)'],
+      ['other', 'not ineligible to vote because of a felony conviction', '10 ILCS 5/7-8'],
+    ]);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    const parties = run.expand.jurisdictions
+      .filter((j) => j.kind === 'party')
+      .map((j) => [j.source_key, j.name]);
+    expect(parties).toEqual([
+      ['party:IL:17031:democratic', 'Cook County Democratic Party'],
+      ['party:IL:17031:republican', 'Cook County Republican Party'],
+      ['party:IL:17037:democratic', 'DeKalb County Democratic Party'],
+      ['party:IL:17037:republican', 'DeKalb County Republican Party'],
+    ]);
+    const view = (key: string) =>
+      officesOf(run, key).map((o) => [
+        o.title,
+        o.office_type_id,
+        o.seats,
+        o.term_years,
+        o.party_selection,
+        o.district_key,
+      ]);
+    // Cook: no precinct committeeperson (7-8(b)); its ward and township committeepersons, whose
+    // number no source states, as one seat each party.
+    expect(view('party:IL:17031:democratic')).toEqual([
+      [
+        'Cook County Democratic Party Ward or Township Committeeperson',
+        'party-committee',
+        1,
+        4,
+        'primary_ballot',
+        'county_approx:party:IL:17031:democratic',
+      ],
+    ]);
+    expect(view('party:IL:17031:republican')).toEqual([
+      [
+        'Cook County Republican Party Ward or Township Committeeperson',
+        'party-committee',
+        1,
+        4,
+        'primary_ballot',
+        'county_approx:party:IL:17031:republican',
+      ],
+    ]);
+    // DeKalb: one precinct committeeperson office per party, two-year terms.
+    expect(view('party:IL:17037:democratic')).toEqual([
+      [
+        'DeKalb County Democratic Party Precinct Committeeperson',
+        'party-precinct-committee',
+        1,
+        2,
+        'primary_ballot',
+        'county_approx:party:IL:17037:democratic',
+      ],
+    ]);
+    expect(view('party:IL:17037:republican')).toEqual([
+      [
+        'DeKalb County Republican Party Precinct Committeeperson',
+        'party-precinct-committee',
+        1,
+        2,
+        'primary_ballot',
+        'county_approx:party:IL:17037:republican',
+      ],
+    ]);
+    // The family's offices only: no party office takes another family's key.
+    const partyOffices = run.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party');
+    expect([...new Set(partyOffices.map((r) => r.template_key))].sort()).toEqual(PARTY_KEYS);
+  });
+
+  it("Cook County's committeepersons are elected at each general primary, in turn", () => {
+    // Window 2025-10-12 to 2029-11-15. Townships in 2026 (1970 and every 4 years), wards in 2028
+    // (1972 and every 4 years); the third Tuesday in March: 17 March 2026, 21 March 2028.
+    for (const party of ['democratic', 'republican']) {
+      const office = only(officesOf(run, `party:IL:17031:${party}`));
+      expect(electionsOf(run, office.slug).map((e) => [e.election_date, e.kind, e.party])).toEqual([
+        ['2026-03-17', 'primary', party],
+        ['2028-03-21', 'primary', party],
+      ]);
+      const precinct = only(officesOf(run, `party:IL:17037:${party}`));
+      expect(
+        electionsOf(run, precinct.slug).map((e) => [e.election_date, e.kind, e.party]),
+      ).toEqual([
+        ['2026-03-17', 'primary', party],
+        ['2028-03-21', 'primary', party],
+      ]);
+    }
+  });
+
+  it('the Cook committeepersons file with the county clerk on the published 2026 dates', () => {
+    const office = only(officesOf(run, 'party:IL:17031:democratic'));
+    const election = only(
+      electionsOf(run, office.slug).filter((e) => e.election_date === '2026-03-17'),
+    );
+    // 10 ILCS 5/7-12(5) and the 2026 State Board calendar: 27 October to 3 November 2025; the
+    // write-in declaration 61 days before the primary, Thursday 15 January 2026 (7-59(b)).
+    expect(
+      tracksOf(run, election.source_key).map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.where_to_file,
+      ]),
+    ).toEqual([
+      ['party_primary', '2025-10-27', '2025-11-03', 'the county clerk'],
+      ['write_in', null, '2026-01-15', 'the election authority'],
+    ]);
+  });
+
+  it('a committeeperson must live where elected', () => {
+    const cook = fragment.template.party_committee;
+    const wardOrTownship = entry(cook, 'ward-or-township-committeeperson');
+    expect(wardOrTownship.placeholder).toBe(true);
+    expect(wardOrTownship.seats.count).toBeNull();
+    expect(wardOrTownship.eligibility.map((e) => [e.kind, e.value])).toEqual([
+      ['residency', 'resident of the ward'],
+      ['residency', 'resident of the township or part of a township outside Chicago'],
+      ['other', 'not ineligible to vote because of a felony conviction'],
+    ]);
+    const office = only(officesOf(run, 'party:IL:17031:republican'));
+    expect((office.eligibility ?? []).map((e) => e.kind)).toEqual([
+      'residency',
+      'residency',
+      'other',
+    ]);
+  });
+});

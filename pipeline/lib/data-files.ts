@@ -30,6 +30,7 @@ import {
   loadRubricFiles,
   loadScreenKeywords,
 } from './data-files-records.ts';
+import { validateFundingDir } from './data-files-funding.ts';
 import type { SourceHostRules } from './fetch/hosts.ts';
 import type { FetchClass } from './fetch/types.ts';
 import { dataDir } from './paths.ts';
@@ -67,8 +68,82 @@ const NO_ADAPTER_REASONS = [
   'not_reachable',
 ] as const;
 
-/** How often a dataset is read (PIPE-data-registers). */
-const CADENCES = ['daily', 'weekly', 'monthly', 'quarterly', 'per_filing', 'per_run'] as const;
+/** The placeholders a source's URL template may hold (PIPE-data-registers). */
+const URL_TEMPLATE_PLACEHOLDERS: Readonly<Record<string, string>> = {
+  '{yyyy}': '2028',
+  '{yy}': '28',
+  '{yyyymmdd}': '20281107',
+  '{yyyy_mm_dd}': '2028_11_07',
+};
+/** What a source's reader reads (PIPE-data-registers). */
+const LIST_FORMATS = [
+  'csv_file',
+  'xlsx_file',
+  'html_table',
+  'csv_export',
+  'rendered_table',
+  'zip_csv',
+] as const;
+
+/**
+ * A URL that changes per cycle or per election date: https, with placeholders only from
+ * `URL_TEMPLATE_PLACEHOLDERS`, and a safe URL once they are filled in.
+ */
+const UrlTemplateSchema = z
+  .string()
+  .max(SOURCE_URL_MAX)
+  .superRefine((value, ctx) => {
+    const unknown = (value.match(/\{[^}]*\}?/g) ?? []).filter(
+      (placeholder) => !Object.hasOwn(URL_TEMPLATE_PLACEHOLDERS, placeholder),
+    );
+    if (unknown.length > 0 || value.replace(/\{[^}]*\}/g, '').includes('}')) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `placeholders are only ${Object.keys(URL_TEMPLATE_PLACEHOLDERS).join(', ')}`,
+      });
+      return;
+    }
+    let filled = value;
+    for (const [placeholder, sample] of Object.entries(URL_TEMPLATE_PLACEHOLDERS)) {
+      filled = filled.replaceAll(placeholder, sample);
+    }
+    if (!SafeUrlSchema.safeParse(filled).success) {
+      ctx.addIssue({ code: 'custom', message: 'not a safe https URL once filled in' });
+    }
+  });
+
+/** One URL the code requests, with the robots.txt line that decides it (7.1 rule 1). */
+const RobotsDecisionSchema = z.strictObject({
+  url: SafeUrlSchema,
+  decision: z.enum(['allowed', 'disallowed', 'absent']),
+  rule: text(500).nullable(),
+  checked_on: IsoDateSchema,
+});
+
+/** Whether a URL answered with `ETag` or `Last-Modified` (7.1 rule 4). */
+const ValidatorsSchema = z.strictObject({
+  etag: z.boolean(),
+  last_modified: z.boolean(),
+  checked_on: IsoDateSchema,
+});
+
+/** One file of a zip and its header columns (PIPE-state-finance). */
+const ZipFileSchema = z.strictObject({
+  name: text(300),
+  columns: z.array(z.string().min(1).max(300)).max(400),
+});
+
+/** How often a source must be read again to meet its field family's target (PIPE-data-registers, D-945). */
+export const CADENCES = [
+  'nightly',
+  'hourly_in_filing_window',
+  'daily',
+  'weekly',
+  'monthly',
+  'on_publication',
+  'yearly',
+] as const;
+export type Cadence = (typeof CADENCES)[number];
 const FETCH_CLASSES = [
   'dataset',
   'adapter',
@@ -77,6 +152,28 @@ const FETCH_CLASSES = [
 ] as const satisfies readonly FetchClass[];
 
 // --- data/sources.yaml ---
+
+/** The header, field list or element paths of a source, as its first build verified them. */
+const FieldsSchema = z.array(z.string().min(1).max(300)).min(1).max(400);
+
+/** What fetches a source now: a scheduled job, a hand seed, or nothing yet (D-945). */
+export const ScheduleSchema = z.union([
+  z.strictObject({
+    workflow: z.string().regex(/^pipeline-[a-z0-9-]+\.yml$/),
+    job: z.string().regex(/^[a-z0-9-]+$/),
+    cron: z.string().min(9).max(40),
+  }),
+  z.strictObject({ by_hand: text(300) }),
+  z.strictObject({ none: text(300) }),
+]);
+export type Schedule = z.infer<typeof ScheduleSchema>;
+
+/** The release an `on_publication` source waits for, and the longest gap between two releases. */
+export const PublicationSchema = z.strictObject({
+  name: text(200),
+  every_days: z.int().min(1).max(1100),
+});
+export type Publication = z.infer<typeof PublicationSchema>;
 
 export const SourceEntrySchema = z.strictObject({
   id: RegisterIdSchema,
@@ -95,14 +192,30 @@ export const SourceEntrySchema = z.strictObject({
   hosts: z.array(HostnameSchema).min(1).max(10).optional(),
   forbidden: z.boolean().default(false),
   results_host: z.boolean().default(false),
+  /** The state a source serves; `US` for a national source. */
+  state: z.union([StateCodeSchema, z.literal('US')]).optional(),
+  /** The county of a county-level list. */
+  county_geoid: GeoidCountySchema.optional(),
   adapter: z.literal('none').optional(),
   reason: z.enum(NO_ADAPTER_REASONS).optional(),
+  url_template: UrlTemplateSchema.optional(),
+  list_format: z.enum(LIST_FORMATS).optional(),
+  /** The visible text of the export control a visitor clicks, as written on the page. */
+  export_control: text(200).optional(),
+  robots_decisions: z.array(RobotsDecisionSchema).min(1).max(50).optional(),
+  validators: ValidatorsSchema.optional(),
+  /** The files of a zip and their header columns. */
+  files: z.array(ZipFileSchema).min(1).max(100).optional(),
   cadence: z.enum(CADENCES).optional(),
+  schedule: ScheduleSchema.optional(),
+  publication: PublicationSchema.optional(),
   fetch_class: z.enum(FETCH_CLASSES).optional(),
   /** The header, field list or element paths the first build verified, in order. */
-  fields: z.array(z.string().min(1).max(300)).min(1).max(400).optional(),
+  fields: FieldsSchema.optional(),
   /** A dataset whose data no screen shows yet is left out of the credits (B-attribution; CTL-81). */
   credit: z.literal(false).optional(),
+  /** A source the app links to and the pipeline never fetches; the fetcher treats it as forbidden (D-331). */
+  link_only: z.literal(true).optional(),
 });
 export type SourceEntry = z.infer<typeof SourceEntrySchema>;
 
@@ -138,6 +251,22 @@ export const SourcesFileSchema = z
           message: 'a forbidden entry has no fields',
         });
       }
+      if (entry.link_only === true && entry.fields !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'fields'],
+          message: 'a link_only entry has no fields',
+        });
+      }
+      // A dataset that is read states how it is fetched (PIPE-data-registers); its cadence is
+      // required of every read source below.
+      if (entry.kind === 'dataset' && isReadSource(entry) && entry.fetch_class === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'fetch_class'],
+          message: 'a dataset entry needs fetch_class',
+        });
+      }
       if (entry.credit === false && entry.kind !== 'dataset') {
         ctx.addIssue({
           code: 'custom',
@@ -145,8 +274,32 @@ export const SourcesFileSchema = z
           message: 'an entry with credit false has kind dataset',
         });
       }
+      // Every read source states how often it is read and what reads it (D-945).
+      if (isReadSource(entry)) {
+        for (const field of ['cadence', 'schedule'] as const) {
+          if (entry[field] === undefined) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [i, field],
+              message: `a source that is read needs ${field}`,
+            });
+          }
+        }
+      }
+      if ((entry.publication !== undefined) !== (entry.cadence === 'on_publication')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'publication'],
+          message: 'publication is present exactly when cadence is on_publication',
+        });
+      }
       // A source that is not read records no terms (PIPE-data-registers).
-      if (!KINDS_WITH_TERMS.has(entry.kind) || entry.forbidden || isNoAdapter) {
+      if (
+        !KINDS_WITH_TERMS.has(entry.kind) ||
+        entry.forbidden ||
+        entry.link_only === true ||
+        isNoAdapter
+      ) {
         return;
       }
       const challenged = entry.kind === 'adapter' ? CHALLENGED.exec(entry.notes ?? '') : null;
@@ -173,17 +326,24 @@ export const SourcesFileSchema = z
     });
   });
 
+/** A source the pipeline reads: not forbidden, not link-only, and not a looked-at list with `adapter: none`. */
+export function isReadSource(
+  entry: Pick<SourceEntry, 'forbidden' | 'adapter' | 'link_only'>,
+): boolean {
+  return !entry.forbidden && entry.link_only !== true && entry.adapter !== 'none';
+}
+
 /** The hosts an entry spans: its `hosts`, else the host of its `url`. */
 export function sourceHosts(entry: SourceEntry): readonly string[] {
   return entry.hosts ?? [new URL(entry.url).hostname.toLowerCase()];
 }
 
-/** The fetcher's host rules from the register: forbidden hosts and results hosts. */
+/** The fetcher's host rules from the register: forbidden and link-only hosts, and results hosts. */
 export function sourceHostRules(entries: readonly SourceEntry[]): SourceHostRules {
   const collect = (keep: (entry: SourceEntry) => boolean): readonly string[] =>
     Object.freeze([...new Set(entries.filter(keep).flatMap(sourceHosts))]);
   return Object.freeze({
-    forbiddenHosts: collect((entry) => entry.forbidden),
+    forbiddenHosts: collect((entry) => entry.forbidden || entry.link_only === true),
     resultsHosts: collect((entry) => entry.results_host),
   });
 }
@@ -905,6 +1065,37 @@ export async function loadMedslOfficeMap(
   return deepFreeze(rows);
 }
 
+// --- data/funding/ (DATA-funding-*) ---
+
+export {
+  DisplayNamesFileSchema,
+  FUNDING_FILES,
+  FundingScopesFileSchema,
+  GroupsFileSchema,
+  HeldSpendersFileSchema,
+  LinksFileSchema,
+  PlatformsFileSchema,
+  RowCorrectionsFileSchema,
+  RuleMFileSchema,
+  SenateSpecialElectionsFileSchema,
+  TolerancesFileSchema,
+  checkDisplayNames,
+  loadFundingDir,
+  loadFundingFiles,
+} from './data-files-funding.ts';
+export type {
+  DisplayNameEntry,
+  DisplayNameFinding,
+  FundingFiles,
+  GroupEntry,
+  HeldSpenderEntry,
+  LinkEntry,
+  PlatformEntry,
+  RowCorrection,
+  SenateSpecialElection,
+  ToleranceEntry,
+} from './data-files-funding.ts';
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -932,6 +1123,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     rubric: loadRubricFiles,
     screenKeywords: loadScreenKeywords,
     fecMappingSource: loadFecMappingSource,
+    // The ten funding files of DATA-funding-* under data/funding/.
+    funding: validateFundingDir,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

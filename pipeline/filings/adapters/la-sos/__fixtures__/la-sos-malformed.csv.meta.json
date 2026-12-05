@@ -1,0 +1,11 @@
+{
+  "url": "https://voterportal.sos.la.gov/candidateinquiry",
+  "fetchedAt": "2026-12-04T11:39:16.000Z",
+  "sha256": "d4f1adc73b6a9738c7f4bc08e8d5084d713630f77fc95c9b02497a18a0c682d4",
+  "contentType": "text/csv",
+  "originalSha256": "8a9bc965df22705b2a0bd89bf5950c9a02a538fd923c76be16838d906cf4d940",
+  "transformations": [
+    "the cut file la-sos-2026-12-04.csv, with every transformation its sidecar lists",
+    "header BallotLastName renamed Ballot Last Name"
+  ]
+}

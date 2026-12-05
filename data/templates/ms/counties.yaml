@@ -1,0 +1,640 @@
+schema_version: 1
+state: 'MS'
+county_pay: 'mixed'
+calendar_pages: []
+county_sets: []
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes:
+      - 1
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+      quote: 'clerks of the circuit and chancery courts of the several counties, as well as sheriffs, coroners, assessors, surveyors and members of the boards of supervisors, justice court judges and constables, and all other officers to be elected by the people at the general state election.'
+      citation: 'Miss. Code Ann. § 23-15-193(1)'
+    offices:
+      - key: 'board-of-supervisors'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+            quote: 'Each county shall be divided into five districts, a resident freeholder of each district shall be selected, in the manner prescribed by law, and the five so chosen shall constitute the board of supervisors of the county, a majority of whom may transact business.'
+            citation: 'Miss. Const. art. 6, § 170'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+          quote: 'Each county shall be divided into five districts, a resident freeholder of each district shall be selected, in the manner prescribed by law, and the five so chosen shall constitute the board of supervisors of the county, a majority of whom may transact business.'
+          citation: 'Miss. Const. art. 6, § 170'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+          citation: 'Miss. Code Ann. § 23-15-193(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two years prior to the general election.'
+            citation: 'Miss. Code Ann. § 19-3-3; Miss. Const. art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two years prior to the general election.'
+            citation: 'Miss. Code Ann. § 19-3-3; Miss. Const. art. 12, § 250; Miss. Code Ann. § 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+            quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
+            citation: 'Miss. Const. art. 5, § 135'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+          quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
+          citation: 'Miss. Const. art. 5, § 135'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'Not a defaulter to the state or any county or municipality or to the United States and a qualified elector. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-25-3; Miss. Const. art. 5, §§ 135, 138; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'Not a defaulter to the state or any county or municipality or to the United States and a qualified elector. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-25-3; Miss. Const. art. 5, §§ 135, 138; Miss. Code Ann. § 23-15-300'
+          - kind: 'other'
+            value: 'not a defaulter to the state, any county or municipality, or the United States'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'Not a defaulter to the state or any county or municipality or to the United States and a qualified elector. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-25-3; Miss. Const. art. 5, §§ 135, 138; Miss. Code Ann. § 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'chancery-clerk'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Chancery Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+            quote: 'the clerk of the circuit court and the clerk of the chancery court shall be selected in each county in the manner provided by law, and shall hold office for the term of four (4) years,'
+            citation: 'Miss. Const. art. 6, § 168'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+          quote: 'the clerk of the circuit court and the clerk of the chancery court shall be selected in each county in the manner provided by law, and shall hold office for the term of four (4) years,'
+          citation: 'Miss. Const. art. 6, § 168'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'circuit-clerk'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Circuit Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+            quote: 'the clerk of the circuit court and the clerk of the chancery court shall be selected in each county in the manner provided by law, and shall hold office for the term of four (4) years,'
+            citation: 'Miss. Const. art. 6, § 168'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+          quote: 'the clerk of the circuit court and the clerk of the chancery court shall be selected in each county in the manner provided by law, and shall hold office for the term of four (4) years,'
+          citation: 'Miss. Const. art. 6, § 168'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'tax-assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Tax Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+            quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
+            citation: 'Miss. Const. art. 5, § 135'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+          quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
+          citation: 'Miss. Const. art. 5, § 135'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+            quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
+            citation: 'Miss. Const. art. 5, § 135'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+          quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
+          citation: 'Miss. Const. art. 5, § 135'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A resident of the county for at least two (2) years prior to the general election of the county in which he/she seeks election, a qualified elector, at least 21 years of age, and possessing a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. § 19-21-103; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'residency'
+            value: 'resident of the county for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A resident of the county for at least two (2) years prior to the general election of the county in which he/she seeks election, a qualified elector, at least 21 years of age, and possessing a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. § 19-21-103; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A resident of the county for at least two (2) years prior to the general election of the county in which he/she seeks election, a qualified elector, at least 21 years of age, and possessing a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. § 19-21-103; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'other'
+            value: 'high school diploma or its equivalent'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A resident of the county for at least two (2) years prior to the general election of the county in which he/she seeks election, a qualified elector, at least 21 years of age, and possessing a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. § 19-21-103; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'surveyor'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+            quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
+            citation: 'Miss. Const. art. 5, § 135'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+          quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
+          citation: 'Miss. Const. art. 5, § 135'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A registered land surveyor and a qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-27-1; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A registered land surveyor and a qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-27-1; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'other'
+            value: 'registered land surveyor'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A registered land surveyor and a qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-27-1; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'election-commissioner-district-1'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Election Commissioner, District 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+            quote: "(2) (a) At the general election in 2024 and every four (4) years thereafter, the qualified electors of the board of supervisors' Districts One, Three and Five shall elect in their district one (1) election commissioner."
+            citation: 'Miss. Code Ann. § 23-15-213(2)(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 23-15-213(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_election_commission'
+        track_set: 'ms_county_election_commission'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'All candidates shall declare in writing their party affiliation, if any, to the board of supervisors, and such party affiliation shall be shown on the official ballot.'
+          citation: 'Miss. Code Ann. § 23-15-213(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'election-commissioner-district-2'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Election Commissioner, District 2'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+            quote: "(b) At the general election in 2023 and every four (4) years thereafter, the qualified electors of the board of supervisors' Districts Two and Four shall elect in their district one (1) election commissioner."
+            citation: 'Miss. Code Ann. § 23-15-213(2)(b)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 23-15-213(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_election_commission'
+        track_set: 'ms_county_election_commission'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'All candidates shall declare in writing their party affiliation, if any, to the board of supervisors, and such party affiliation shall be shown on the official ballot.'
+          citation: 'Miss. Code Ann. § 23-15-213(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'election-commissioner-district-3'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Election Commissioner, District 3'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+            quote: "(2) (a) At the general election in 2024 and every four (4) years thereafter, the qualified electors of the board of supervisors' Districts One, Three and Five shall elect in their district one (1) election commissioner."
+            citation: 'Miss. Code Ann. § 23-15-213(2)(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 23-15-213(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_election_commission'
+        track_set: 'ms_county_election_commission'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'All candidates shall declare in writing their party affiliation, if any, to the board of supervisors, and such party affiliation shall be shown on the official ballot.'
+          citation: 'Miss. Code Ann. § 23-15-213(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'election-commissioner-district-4'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Election Commissioner, District 4'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+            quote: "(b) At the general election in 2023 and every four (4) years thereafter, the qualified electors of the board of supervisors' Districts Two and Four shall elect in their district one (1) election commissioner."
+            citation: 'Miss. Code Ann. § 23-15-213(2)(b)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 23-15-213(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_election_commission'
+        track_set: 'ms_county_election_commission'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'All candidates shall declare in writing their party affiliation, if any, to the board of supervisors, and such party affiliation shall be shown on the official ballot.'
+          citation: 'Miss. Code Ann. § 23-15-213(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'election-commissioner-district-5'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Election Commissioner, District 5'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+            quote: "(2) (a) At the general election in 2024 and every four (4) years thereafter, the qualified electors of the board of supervisors' Districts One, Three and Five shall elect in their district one (1) election commissioner."
+            citation: 'Miss. Code Ann. § 23-15-213(2)(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 23-15-213(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_election_commission'
+        track_set: 'ms_county_election_commission'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'All candidates shall declare in writing their party affiliation, if any, to the board of supervisors, and such party affiliation shall be shown on the official ballot.'
+          citation: 'Miss. Code Ann. § 23-15-213(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'constables'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Constable'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'justice court judges and constables, and all other officers to be elected by the people at the general state election. All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+          citation: 'Miss. Code Ann. § 23-15-193(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "Assessments made pursuant to subsection (1)(e) and (f) of Section 23-15-297, shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

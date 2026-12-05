@@ -1,0 +1,636 @@
+schema_version: 1
+state: 'NE'
+calendar_pages:
+  - url: 'https://sos.nebraska.gov/elections'
+    scope: 'state'
+    notes: 'Secretary of State: the current election year page, linking the official election calendar'
+  - url: 'https://sos.nebraska.gov/elections/information-candidates'
+    scope: 'state'
+    notes: 'Secretary of State: candidate filing resources, forms and the candidate filing guide'
+parties_with_primaries:
+  - 'republican'
+  - 'democratic'
+  - 'libertarian'
+  - 'legal_marijuana_now'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Nebraska'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+        quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+        citation: 'Neb. Const. art. IV, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+      quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+      citation: 'Neb. Const. art. IV, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1994
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-506'
+      quote: 'Such officers shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-506'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+      quote: 'The Governor shall be ineligible to the office of Governor for four years next after the expiration of two consecutive terms for which he or she was elected.'
+      citation: 'Neb. Const. art. IV, sec. 1'
+    schedule: 'ne_state_executive'
+    track_set: 'ne_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-506'
+      quote: 'The Governor and Lieutenant Governor shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-506'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-2'
+        quote: 'No person shall be eligible to the office of Governor, or Lieutenant Governor, who shall not have attained the age of thirty years, and who shall not have been for five years next preceding his election a resident and citizen of this state and a citizen of the United States.'
+        citation: 'Neb. Const. art. IV, sec. 2'
+      - kind: 'residency'
+        value: 'resident and citizen of Nebraska for the five years before the election'
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-2'
+        quote: 'No person shall be eligible to the office of Governor, or Lieutenant Governor, who shall not have attained the age of thirty years, and who shall not have been for five years next preceding his election a resident and citizen of this state and a citizen of the United States.'
+        citation: 'Neb. Const. art. IV, sec. 2'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-2'
+        quote: 'No person shall be eligible to the office of Governor, or Lieutenant Governor, who shall not have attained the age of thirty years, and who shall not have been for five years next preceding his election a resident and citizen of this state and a citizen of the United States.'
+        citation: 'Neb. Const. art. IV, sec. 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Nebraska'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+        quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+        citation: 'Neb. Const. art. IV, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+      quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+      citation: 'Neb. Const. art. IV, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1994
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-506'
+      quote: 'Such officers shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-506'
+    term_limit_terms: null
+    schedule: 'ne_running_mate'
+    track_set: 'ne_no_filing'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-506'
+      quote: 'The Governor and Lieutenant Governor shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-506'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-2'
+        quote: 'No person shall be eligible to the office of Governor, or Lieutenant Governor, who shall not have attained the age of thirty years, and who shall not have been for five years next preceding his election a resident and citizen of this state and a citizen of the United States.'
+        citation: 'Neb. Const. art. IV, sec. 2'
+      - kind: 'residency'
+        value: 'resident and citizen of Nebraska for the five years before the election'
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-2'
+        quote: 'No person shall be eligible to the office of Governor, or Lieutenant Governor, who shall not have attained the age of thirty years, and who shall not have been for five years next preceding his election a resident and citizen of this state and a citizen of the United States.'
+        citation: 'Neb. Const. art. IV, sec. 2'
+      - kind: 'other'
+        value: 'chosen by the Governor nominee of the same party, who files an affidavit naming the candidate with the Secretary of State'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-619.01'
+        quote: 'The candidate for Governor of each political party receiving the highest number of votes in the primary election shall select a candidate for Lieutenant Governor of the same political party by filing an affidavit indicating his or her choice with the Secretary of State.'
+        citation: 'Neb. Rev. Stat. 32-619.01'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Nebraska Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+        quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+        citation: 'Neb. Const. art. IV, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+      quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+      citation: 'Neb. Const. art. IV, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1994
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
+      quote: 'Such officers shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-507'
+    term_limit_terms: null
+    schedule: 'ne_state_executive'
+    track_set: 'ne_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
+      quote: 'Such officers shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-507'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Nebraska Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+        quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+        citation: 'Neb. Const. art. IV, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+      quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+      citation: 'Neb. Const. art. IV, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1994
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
+      quote: 'Such officers shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-507'
+    term_limit_terms: null
+    schedule: 'ne_state_executive'
+    track_set: 'ne_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
+      quote: 'Such officers shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-507'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Nebraska State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+        quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+        citation: 'Neb. Const. art. IV, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+      quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+      citation: 'Neb. Const. art. IV, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1994
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
+      quote: 'Such officers shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-507'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-3'
+      quote: 'The treasurer shall be ineligible to the office of treasurer, for two years next after the expiration of two consecutive terms for which he was elected.'
+      citation: 'Neb. Const. art. IV, sec. 3'
+    schedule: 'ne_state_executive'
+    track_set: 'ne_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
+      quote: 'Such officers shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-507'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q112610282'
+    roster_url: 'https://treasurer.nebraska.gov/about-the-treasurer.aspx'
+  - key: 'auditor-of-public-accounts'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Nebraska Auditor of Public Accounts'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+        quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+        citation: 'Neb. Const. art. IV, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-1'
+      quote: 'The executive officers of the state shall be the Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, and the heads of such other executive departments as set forth herein or as may be established by law.'
+      citation: 'Neb. Const. art. IV, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1994
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
+      quote: 'Such officers shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-507'
+    term_limit_terms: null
+    schedule: 'ne_state_executive'
+    track_set: 'ne_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
+      quote: 'Such officers shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-507'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q112623318'
+    roster_url: 'https://auditors.nebraska.gov/About_Us/AboutAuditor.html'
+  - key: 'public-service-commissioner-district-1'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, District 1'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+        quote: 'One public service commissioner from public service commissioner district number one and one public service commissioner from public service commissioner district number three shall be elected at the statewide general election in 1994 and each six years thereafter.'
+        citation: 'Neb. Rev. Stat. 32-509(2)'
+      label_pattern: 'Public Service Commission District 1'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+      quote: 'Each public service commissioner shall be elected for a term of six years.'
+      citation: 'Neb. Rev. Stat. 32-509(2)'
+    term_limit_terms: null
+    schedule: 'ne_public_service_commission'
+    track_set: 'ne_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+      quote: 'The commissioners shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-509(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the commissioner district'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-101'
+        quote: 'A candidate for the office of public service commissioner shall be a resident of the district from which he or she seeks election.'
+        citation: 'Neb. Rev. Stat. 75-101(1)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other public office and engage in no other occupation while a commissioner'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-101'
+        quote: 'A commissioner shall not hold any other office under the government of the United States, of this state, or of any other state and shall not, while such commissioner, engage in any other occupation.'
+        citation: 'Neb. Rev. Stat. 75-101(3)'
+    district: null
+    wikidata_position: 'Q6984771'
+    roster_url: 'https://psc.nebraska.gov/administration/psc-commissioners'
+  - key: 'public-service-commissioner-district-2'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, District 2'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+        quote: 'One public service commissioner from public service commissioner district number two shall be elected at the statewide general election in 1996 and each six years thereafter.'
+        citation: 'Neb. Rev. Stat. 32-509(2)'
+      label_pattern: 'Public Service Commission District 2'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+      quote: 'Each public service commissioner shall be elected for a term of six years.'
+      citation: 'Neb. Rev. Stat. 32-509(2)'
+    term_limit_terms: null
+    schedule: 'ne_public_service_commission'
+    track_set: 'ne_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+      quote: 'The commissioners shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-509(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the commissioner district'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-101'
+        quote: 'A candidate for the office of public service commissioner shall be a resident of the district from which he or she seeks election.'
+        citation: 'Neb. Rev. Stat. 75-101(1)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other public office and engage in no other occupation while a commissioner'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-101'
+        quote: 'A commissioner shall not hold any other office under the government of the United States, of this state, or of any other state and shall not, while such commissioner, engage in any other occupation.'
+        citation: 'Neb. Rev. Stat. 75-101(3)'
+    district: null
+    wikidata_position: 'Q6984771'
+    roster_url: 'https://psc.nebraska.gov/administration/psc-commissioners'
+  - key: 'public-service-commissioner-district-3'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, District 3'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+        quote: 'One public service commissioner from public service commissioner district number one and one public service commissioner from public service commissioner district number three shall be elected at the statewide general election in 1994 and each six years thereafter.'
+        citation: 'Neb. Rev. Stat. 32-509(2)'
+      label_pattern: 'Public Service Commission District 3'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+      quote: 'Each public service commissioner shall be elected for a term of six years.'
+      citation: 'Neb. Rev. Stat. 32-509(2)'
+    term_limit_terms: null
+    schedule: 'ne_public_service_commission'
+    track_set: 'ne_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+      quote: 'The commissioners shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-509(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the commissioner district'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-101'
+        quote: 'A candidate for the office of public service commissioner shall be a resident of the district from which he or she seeks election.'
+        citation: 'Neb. Rev. Stat. 75-101(1)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other public office and engage in no other occupation while a commissioner'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-101'
+        quote: 'A commissioner shall not hold any other office under the government of the United States, of this state, or of any other state and shall not, while such commissioner, engage in any other occupation.'
+        citation: 'Neb. Rev. Stat. 75-101(3)'
+    district: null
+    wikidata_position: 'Q6984771'
+    roster_url: 'https://psc.nebraska.gov/administration/psc-commissioners'
+  - key: 'public-service-commissioner-district-4'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, District 4'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+        quote: 'One public service commissioner from public service commissioner district number four and one public service commissioner from public service commissioner district number five shall be elected at the statewide general election in 1992 and each six years thereafter.'
+        citation: 'Neb. Rev. Stat. 32-509(2)'
+      label_pattern: 'Public Service Commission District 4'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+      quote: 'Each public service commissioner shall be elected for a term of six years.'
+      citation: 'Neb. Rev. Stat. 32-509(2)'
+    term_limit_terms: null
+    schedule: 'ne_public_service_commission'
+    track_set: 'ne_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+      quote: 'The commissioners shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-509(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the commissioner district'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-101'
+        quote: 'A candidate for the office of public service commissioner shall be a resident of the district from which he or she seeks election.'
+        citation: 'Neb. Rev. Stat. 75-101(1)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other public office and engage in no other occupation while a commissioner'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-101'
+        quote: 'A commissioner shall not hold any other office under the government of the United States, of this state, or of any other state and shall not, while such commissioner, engage in any other occupation.'
+        citation: 'Neb. Rev. Stat. 75-101(3)'
+    district: null
+    wikidata_position: 'Q6984771'
+    roster_url: 'https://psc.nebraska.gov/administration/psc-commissioners'
+  - key: 'public-service-commissioner-district-5'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, District 5'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+        quote: 'One public service commissioner from public service commissioner district number four and one public service commissioner from public service commissioner district number five shall be elected at the statewide general election in 1992 and each six years thereafter.'
+        citation: 'Neb. Rev. Stat. 32-509(2)'
+      label_pattern: 'Public Service Commission District 5'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+      quote: 'Each public service commissioner shall be elected for a term of six years.'
+      citation: 'Neb. Rev. Stat. 32-509(2)'
+    term_limit_terms: null
+    schedule: 'ne_public_service_commission'
+    track_set: 'ne_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
+      quote: 'The commissioners shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-509(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the commissioner district'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-101'
+        quote: 'A candidate for the office of public service commissioner shall be a resident of the district from which he or she seeks election.'
+        citation: 'Neb. Rev. Stat. 75-101(1)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other public office and engage in no other occupation while a commissioner'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-101'
+        quote: 'A commissioner shall not hold any other office under the government of the United States, of this state, or of any other state and shall not, while such commissioner, engage in any other occupation.'
+        citation: 'Neb. Rev. Stat. 75-101(3)'
+    district: null
+    wikidata_position: 'Q6984771'
+    roster_url: 'https://psc.nebraska.gov/administration/psc-commissioners'
+legislature:
+  - office_type: 'state-senate'
+    title: 'Member of the Legislature, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'even'
+        every: 4
+        first: 1994
+      - group: 'B'
+        districts: 'odd'
+        every: 4
+        first: 1996
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-508'
+      quote: 'The members of the Legislature from the even-numbered districts shall be elected for terms of four years at the statewide general election in 1994 and each four years thereafter.'
+      citation: 'Neb. Rev. Stat. 32-508'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-12'
+      quote: '(1) No person shall be eligible to serve as a member of the Legislature for four years next after the expiration of two consecutive terms regardless of the district represented.'
+      citation: 'Neb. Const. art. III, sec. 12'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-7'
+      quote: 'Each member shall be nominated and elected in a nonpartisan manner and without any indication on the ballot that he or she is affiliated with or endorsed by any political party or organization.'
+      citation: 'Neb. Const. art. III, sec. 7'
+    pay:
+      kind: 'salary'
+      amount_cents: 100000
+      period: 'month'
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-7'
+      quote: 'Each member of the Legislature shall receive a salary of not to exceed one thousand dollars per month during the term of his or her office.'
+      citation: 'Neb. Const. art. III, sec. 7; Neb. Rev. Stat. 50-123.01'
+    schedule: 'ne_legislature'
+    track_set: 'ne_nonpartisan'
+    powers: []
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'registered voter on the date of the general election'
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-8'
+        quote: 'No person shall be eligible to the office of member of the Legislature unless on the date of the general election at which he is elected, or on the date of his appointment he is a registered voter, has attained the age of twenty-one years and has resided within the district from which he is elected for the term of one year next before his election, unless he shall have been absent on the public business of the United States or of this State.'
+        citation: 'Neb. Const. art. III, sec. 8'
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-8'
+        quote: 'No person shall be eligible to the office of member of the Legislature unless on the date of the general election at which he is elected, or on the date of his appointment he is a registered voter, has attained the age of twenty-one years and has resided within the district from which he is elected for the term of one year next before his election, unless he shall have been absent on the public business of the United States or of this State.'
+        citation: 'Neb. Const. art. III, sec. 8'
+      - kind: 'residency'
+        value: 'resident of the district for the one year before the election, unless absent on the public business of the United States or of Nebraska'
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-8'
+        quote: 'No person shall be eligible to the office of member of the Legislature unless on the date of the general election at which he is elected, or on the date of his appointment he is a registered voter, has attained the age of twenty-one years and has resided within the district from which he is elected for the term of one year next before his election, unless he shall have been absent on the public business of the United States or of this State.'
+        citation: 'Neb. Const. art. III, sec. 8'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-503'
+      quote: 'The representatives shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-503'
+    schedule: 'ne_federal'
+    track_set: 'ne_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-502'
+      quote: 'The senators shall be elected on the partisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-502'
+    schedule: 'ne_federal'
+    track_set: 'ne_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'registered voter qualified to be elected, sworn on the candidate filing form'
+    source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-607'
+    quote: 'I hereby swear that I will abide by the laws of the State of Nebraska regarding the results of the primary and general elections, that I am a registered voter and qualified to be elected, and that I will serve if elected.'
+    citation: 'Neb. Rev. Stat. 32-607(1)(a)'

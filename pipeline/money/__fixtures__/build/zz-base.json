@@ -1,0 +1,53 @@
+{
+  "offices": [
+    { "key": "zz-u-s-representative-district-1", "type": "us-house", "district": "tiger:cd:9901" },
+    { "key": "zz-u-s-senator-class-2", "type": "us-senate", "district": "tiger:state:99" }
+  ],
+  "officeholders": [
+    { "key": "zz-h1", "office": "zz-u-s-representative-district-1", "person": "bioguide:Z000001" },
+    { "key": "zz-h2", "office": "zz-u-s-senator-class-2", "person": "bioguide:Z000002" }
+  ],
+  "elections": [
+    {
+      "key": "zz-e-house-2024",
+      "office": "zz-u-s-representative-district-1",
+      "date": "2024-11-05",
+      "turnout": "presidential_general"
+    },
+    {
+      "key": "zz-e-house-2026",
+      "office": "zz-u-s-representative-district-1",
+      "date": "2026-11-03",
+      "turnout": "midterm_general"
+    },
+    {
+      "key": "zz-e-senate-2026",
+      "office": "zz-u-s-senator-class-2",
+      "date": "2026-11-03",
+      "turnout": "midterm_general"
+    }
+  ],
+  "filings": [
+    {
+      "key": "fec:zz-fixture-1",
+      "office": "zz-u-s-representative-district-1",
+      "candidateId": "H6ZZ01001",
+      "first": "Fixture",
+      "last": "Zzmarkerone",
+      "electionDate": "2026-11-03"
+    },
+    {
+      "key": "fec:zz-fixture-3",
+      "office": "zz-u-s-representative-district-1",
+      "candidateId": "H6ZZ01003",
+      "first": "Fixture",
+      "last": "Zzmarkerthree",
+      "electionDate": "2026-11-03"
+    }
+  ],
+  "legislators": [
+    "last_name,first_name,middle_name,suffix,nickname,full_name,birthday,gender,type,state,district,senate_class,party,url,address,phone,contact_form,rss_url,twitter,facebook,youtube,youtube_id,bioguide_id,thomas_id,opensecrets_id,lis_id,fec_ids,cspan_id,govtrack_id,votesmart_id,ballotpedia_id,washington_post_id,icpsr_id,wikipedia_id",
+    "Zzmarkerone,Fixture,,,,Fixture Zzmarkerone,,,rep,ZZ,1,,Fixture,,,,,,,,,,Z000001,,,,H6ZZ01001,,,,,,,",
+    "Zzmarkertwo,Fixture,,,,Fixture Zzmarkertwo,,,sen,ZZ,,2,Fixture,,,,,,,,,,Z000002,,,,S6ZZ00001,,,,,,,"
+  ]
+}

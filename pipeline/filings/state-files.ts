@@ -1,0 +1,280 @@
+// The filings runner's own files (PIPE-bucket-layout rows `stage-out/s08-filings/` and
+// `pipeline-state/filings/`): their schemas, keys and typed reads and writes. Every reader
+// validates and treats a file that fails as absent, logging `index_file.invalid` with its key only.
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import {
+  AllowedFilingRowSchema,
+  BFilingSchema,
+  Hex64Schema,
+  IsoInstantSchema,
+  SlugSchema,
+  StateCodeSchema,
+} from '@citizenrun/shared';
+import type { BFiling } from '@citizenrun/shared';
+import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { orderKeys } from '../lib/ndjson.ts';
+import { readStageMeta } from '../lib/runner.ts';
+import type { StageMeta } from '../lib/runner.ts';
+import { NONE_REASONS } from './types.ts';
+
+export const FILINGS_STAGE = 's08-filings';
+
+const RunIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
+const LabelsSchema = z.array(z.string().min(1).max(200)).max(1000);
+
+/** `stage-out/s08-filings/<ST>/<source>.snapshot.json`: the last `full` snapshot's record. */
+export const SourceSnapshotSchema = z.strictObject({
+  source: SlugSchema,
+  state: StateCodeSchema,
+  snapshot: z.literal('full'),
+  url: z.string().min(1).max(2048),
+  fetched_at: IsoInstantSchema,
+  rows: z.int().min(0),
+  rows_sha256: Hex64Schema,
+  parse_errors: z.int().min(0),
+  raw_key: z.string().min(1).max(600),
+  raw_sha256: Hex64Schema,
+  etag: z.string().max(1000).nullable(),
+  last_modified: z.string().max(200).nullable(),
+  party_labels: LabelsSchema,
+  status_labels: LabelsSchema,
+  run_id: RunIdSchema,
+});
+export type SourceSnapshot = z.infer<typeof SourceSnapshotSchema>;
+
+/** `stage-out/s08-filings/<ST>/_failed-<run id>.json`: a failed source's record (PIPE-runner rule 2). */
+export const SourceFailureSchema = z.strictObject({
+  stage: z.literal(FILINGS_STAGE),
+  state: StateCodeSchema,
+  source: SlugSchema,
+  run_id: RunIdSchema,
+  attempted_at: IsoInstantSchema,
+  reason: z.enum(NONE_REASONS),
+  detail: z.string().max(2000),
+});
+export type SourceFailure = z.infer<typeof SourceFailureSchema>;
+
+/** `pipeline-state/filings/attempts.json`: the last attempt per source, for the daily and weekly due rules. */
+export const AttemptsFileSchema = z.record(
+  SlugSchema,
+  z.strictObject({
+    state: StateCodeSchema,
+    attempted_at: IsoInstantSchema,
+    outcome: z.enum(['full', 'none', 'not_modified']),
+  }),
+);
+export type AttemptsFile = z.infer<typeof AttemptsFileSchema>;
+
+/** `pipeline-state/filings/published.json`: the last snapshot of each source a published bundle carries. */
+export const PublishedFileSchema = z.record(
+  SlugSchema,
+  z.strictObject({
+    state: StateCodeSchema,
+    rows: z.int().min(0),
+    rows_sha256: Hex64Schema,
+    version: z.string().regex(/^\d{8}T\d{6}Z-(full|filings)$/),
+    published_at: IsoInstantSchema,
+  }),
+);
+export type PublishedFile = z.infer<typeof PublishedFileSchema>;
+
+/** `pipeline-state/filings/<source>.parts.json`: a multi-part source's part labels by URL. */
+export const PartsFileSchema = z.record(
+  z.string().min(1).max(2048),
+  z.strictObject({ label: z.string().max(500).nullable(), seen_at: IsoInstantSchema }),
+);
+export type PartsFile = z.infer<typeof PartsFileSchema>;
+
+/** The three files a source keeps under the state's stage output. */
+export type SourceFileKind = 'rows' | 'facts' | 'snapshot';
+
+const FILE_SUFFIX: Readonly<Record<SourceFileKind, string>> = {
+  rows: '.ndjson.gz',
+  facts: '.facts.ndjson.gz',
+  snapshot: '.snapshot.json',
+};
+
+/** The key of one of a source's files: `<source>.ndjson.gz`, `<source>.facts.ndjson.gz` or `<source>.snapshot.json`. */
+export function sourceFileKey(state: string, source: string, kind: SourceFileKind): string {
+  return bucketKeys.stageOut(FILINGS_STAGE, state, sourceFileName(source, kind));
+}
+
+/** The object name of one of a source's files, under the state's stage output. */
+export function sourceFileName(source: string, kind: SourceFileKind): string {
+  return `${SlugSchema.parse(source)}${FILE_SUFFIX[kind]}`;
+}
+
+/**
+ * The `files[].name` a source's file has in `_meta.json`, whose names are `[a-z0-9_]+`: the source
+ * id with `-` as `_`, then `_facts` or `_snapshot` for the other two files.
+ */
+export function metaFileName(source: string, kind: SourceFileKind): string {
+  const base = SlugSchema.parse(source).replaceAll('-', '_');
+  return kind === 'rows' ? base : `${base}_${kind}`;
+}
+
+const SOURCE_FILE_KINDS = [
+  'rows',
+  'facts',
+  'snapshot',
+] as const satisfies readonly SourceFileKind[];
+
+/** The source and kind of a `_meta.json` file name, against the state's sources; null when none matches. */
+export function parseMetaFileName(
+  name: string,
+  sources: readonly string[],
+): { source: string; kind: SourceFileKind } | null {
+  for (const source of sources) {
+    for (const kind of SOURCE_FILE_KINDS) {
+      if (metaFileName(source, kind) === name) {
+        return { source, kind };
+      }
+    }
+  }
+  return null;
+}
+
+const FILING_KEYS = [
+  'source_key',
+  'filing_key',
+  'source',
+  'state',
+  'election_kind',
+  'office_hint',
+  'raw',
+] as const;
+const RAW_KEYS = Object.keys(AllowedFilingRowSchema.shape) as (keyof BFiling['raw'])[];
+
+/** The row with its keys, and those of `raw`, in the schema's order. */
+export function canonicalFiling(row: BFiling): BFiling {
+  const ordered = orderKeys(row, [...FILING_KEYS]);
+  return { ...ordered, raw: orderKeys(row.raw, RAW_KEYS) };
+}
+
+function byteOrder(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+/** The rows sorted by `source_key` in byte order (UTF-8), keys in the schema's order. */
+export function sortFilings(rows: readonly BFiling[]): BFiling[] {
+  return rows.map(canonicalFiling).sort((a, b) => byteOrder(a.source_key, b.source_key));
+}
+
+/** One JSON line per row, `\n` after each: the bytes the rows file holds before gzip. */
+export function filingsNdjson(rows: readonly BFiling[]): string {
+  return sortFilings(rows)
+    .map((row) => `${JSON.stringify(row)}\n`)
+    .join('');
+}
+
+/** SHA-256 (hex) of the rows sorted by `source_key` in byte order, one JSON object per line in the schema's key order. */
+export function rowsSha256(rows: readonly BFiling[]): string {
+  return createHash('sha256').update(filingsNdjson(rows), 'utf8').digest('hex');
+}
+
+/** attempts.json, or an empty record when absent or invalid. */
+export async function readAttempts(bucket: DataBucket): Promise<AttemptsFile> {
+  return (await bucket.readIndexFile(bucketKeys.filingsAttempts(), AttemptsFileSchema)) ?? {};
+}
+
+/** Writes attempts.json, validated. */
+export async function writeAttempts(bucket: DataBucket, value: AttemptsFile): Promise<void> {
+  await bucket.putJson(bucketKeys.filingsAttempts(), value, AttemptsFileSchema);
+}
+
+/** published.json, or an empty record when absent or invalid. */
+export async function readPublished(bucket: DataBucket): Promise<PublishedFile> {
+  return (await bucket.readIndexFile(bucketKeys.filingsPublished(), PublishedFileSchema)) ?? {};
+}
+
+/** Writes published.json, validated. */
+export async function writePublished(bucket: DataBucket, value: PublishedFile): Promise<void> {
+  await bucket.putJson(bucketKeys.filingsPublished(), value, PublishedFileSchema);
+}
+
+/** A multi-part source's parts.json, or an empty record when absent or invalid. */
+export async function readParts(bucket: DataBucket, source: string): Promise<PartsFile> {
+  return (await bucket.readIndexFile(bucketKeys.filingsParts(source), PartsFileSchema)) ?? {};
+}
+
+/** Merges `parts` into the source's parts.json: each URL's label and the time it was seen. */
+export async function mergeParts(
+  bucket: DataBucket,
+  source: string,
+  parts: readonly { url: string; label: string | null; seenAt: string }[],
+): Promise<void> {
+  const merged: PartsFile = { ...(await readParts(bucket, source)) };
+  for (const part of parts) {
+    merged[part.url] = { label: part.label, seen_at: part.seenAt };
+  }
+  await bucket.putJson(bucketKeys.filingsParts(source), merged, PartsFileSchema);
+}
+
+/** A source's snapshot record, or null when absent or invalid. */
+export async function readSourceSnapshot(
+  bucket: DataBucket,
+  state: string,
+  source: string,
+): Promise<SourceSnapshot | null> {
+  return bucket.readIndexFile(sourceFileKey(state, source, 'snapshot'), SourceSnapshotSchema);
+}
+
+/** The state's s08-filings `_meta.json`, or null when absent or invalid. */
+export async function readFilingsMeta(
+  bucket: DataBucket,
+  state: string,
+): Promise<StageMeta | null> {
+  try {
+    return await readStageMeta(bucket, FILINGS_STAGE, state);
+  } catch {
+    return null;
+  }
+}
+
+function sha256(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+/**
+ * The rows of a source's last `full` snapshot: the rows file's sha256 checked against `_meta.json`
+ * and the rows against the record's `rows_sha256`; null when any file is missing or differs.
+ */
+export async function readSourceRows(
+  bucket: DataBucket,
+  state: string,
+  source: string,
+): Promise<{ snapshot: SourceSnapshot; rows: BFiling[] } | null> {
+  const meta = await readFilingsMeta(bucket, state);
+  const entry = meta?.files.find((file) => file.name === metaFileName(source, 'rows'));
+  const snapshot = await readSourceSnapshot(bucket, state, source);
+  const bytes = await bucket.getBytes(sourceFileKey(state, source, 'rows'));
+  if (
+    entry === undefined ||
+    snapshot === null ||
+    bytes === null ||
+    sha256(bytes) !== entry.sha256
+  ) {
+    return null;
+  }
+  const rows: BFiling[] = [];
+  for (const line of gunzipSync(bytes).toString('utf8').split('\n')) {
+    if (line === '') {
+      continue;
+    }
+    let value: unknown;
+    try {
+      value = JSON.parse(line);
+    } catch {
+      return null;
+    }
+    const parsed = BFilingSchema.safeParse(value);
+    if (!parsed.success) {
+      return null;
+    }
+    rows.push(parsed.data);
+  }
+  return rowsSha256(rows) === snapshot.rows_sha256 ? { snapshot, rows } : null;
+}

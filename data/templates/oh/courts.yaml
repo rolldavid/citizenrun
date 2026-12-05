@@ -1,0 +1,3854 @@
+schema_version: 1
+state: OH
+statewide:
+  - key: chief-justice-of-the-supreme-court
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Chief Justice of the Supreme Court of Ohio
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2503.02
+        quote: A chief justice of the supreme court shall be elected every six years
+        citation: R.C. 2503.02
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2503.02
+      quote: A chief justice of the supreme court shall be elected every six years
+      citation: R.C. 2503.02
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1992
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2503.02
+      quote: shall hold office for six years commencing on the first day of January next after his election.
+      citation: R.C. 2503.02
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_judicial
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district: null
+    wikidata_position: Q5096818
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/supreme-court-of-ohio/justices-overview/
+  - key: justice-of-the-supreme-court
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Justice of the Supreme Court of Ohio
+    seats:
+      arrangement: at_large
+      count:
+        value: 6
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2503.01
+        quote: The supreme court shall consist of a chief justice and six justices,
+        citation: R.C. 2503.01
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2503.01
+      quote: The supreme court shall consist of a chief justice and six justices,
+      citation: R.C. 2503.01
+    stagger:
+      - group: A
+        seats: 2
+        every: 6
+        first: 1990
+      - group: B
+        seats: 2
+        every: 6
+        first: 1992
+      - group: C
+        seats: 2
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2503.03
+      quote: Each judge shall hold office for six years.
+      citation: R.C. 2503.03
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_judicial
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district: null
+    wikidata_position: Q42699756
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/supreme-court-of-ohio/justices-overview/
+  - key: first-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the First District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 6
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.013
+        quote: There shall be three additional judges of the court of appeals of the first district
+        citation: R.C. 2501.02(B), 2501.013(A)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.013
+      quote: There shall be three additional judges of the court of appeals of the first district
+      citation: R.C. 2501.02(B), 2501.013(A)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1990
+      - group: B
+        seats: 1
+        every: 6
+        first: 1992
+      - group: C
+        seats: 4
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: first-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: second-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Second District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.013
+        quote: There shall be two additional judges of the court of appeals of the second district
+        citation: R.C. 2501.02(B), 2501.013(B)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.013
+      quote: There shall be two additional judges of the court of appeals of the second district
+      citation: R.C. 2501.02(B), 2501.013(B)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1990
+      - group: B
+        seats: 3
+        every: 6
+        first: 1992
+      - group: C
+        seats: 1
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: second-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: third-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Third District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 4
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.013
+        quote: There shall be one additional judge of the court of appeals of the third district
+        citation: R.C. 2501.02(B), 2501.013(C)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.013
+      quote: There shall be one additional judge of the court of appeals of the third district
+      citation: R.C. 2501.02(B), 2501.013(C)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1990
+      - group: B
+        seats: 2
+        every: 6
+        first: 1992
+      - group: C
+        seats: 1
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: third-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: fourth-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Fourth District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 4
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.013
+        quote: There shall be one additional judge of the court of appeals of the fourth district
+        citation: R.C. 2501.02(B), 2501.013(D)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.013
+      quote: There shall be one additional judge of the court of appeals of the fourth district
+      citation: R.C. 2501.02(B), 2501.013(D)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1990
+      - group: B
+        seats: 1
+        every: 6
+        first: 1992
+      - group: C
+        seats: 2
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: fourth-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: fifth-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Fifth District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 6
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.011
+        quote: There shall be three additional judges of the court of appeals of the fifth district
+        citation: R.C. 2501.02(B), 2501.011(A)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.011
+      quote: There shall be three additional judges of the court of appeals of the fifth district
+      citation: R.C. 2501.02(B), 2501.011(A)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1990
+      - group: B
+        seats: 2
+        every: 6
+        first: 1992
+      - group: C
+        seats: 3
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: fifth-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: sixth-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Sixth District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.011
+        quote: There shall be two additional judges of the court of appeals of the sixth district
+        citation: R.C. 2501.02(B), 2501.011(B)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.011
+      quote: There shall be two additional judges of the court of appeals of the sixth district
+      citation: R.C. 2501.02(B), 2501.011(B)
+    stagger:
+      - group: A
+        seats: 2
+        every: 6
+        first: 1990
+      - group: B
+        seats: 2
+        every: 6
+        first: 1992
+      - group: C
+        seats: 1
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: sixth-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: seventh-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Seventh District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 4
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.011
+        quote: There shall be one additional judge of the court of appeals of the seventh district
+        citation: R.C. 2501.02(B), 2501.011(C)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.011
+      quote: There shall be one additional judge of the court of appeals of the seventh district
+      citation: R.C. 2501.02(B), 2501.011(C)
+    stagger:
+      - group: A
+        seats: 2
+        every: 6
+        first: 1990
+      - group: B
+        seats: 1
+        every: 6
+        first: 1992
+      - group: C
+        seats: 1
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: seventh-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: eighth-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Eighth District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 12
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.012
+        quote: There shall be nine additional judges of the court of appeals of the eighth district
+        citation: R.C. 2501.02(B), 2501.012(A)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 12
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.012
+      quote: There shall be nine additional judges of the court of appeals of the eighth district
+      citation: R.C. 2501.02(B), 2501.012(A)
+    stagger:
+      - group: A
+        seats: 4
+        every: 6
+        first: 1990
+      - group: B
+        seats: 4
+        every: 6
+        first: 1992
+      - group: C
+        seats: 4
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: eighth-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: ninth-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Ninth District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.012
+        quote: There shall be two additional judges of the court of appeals of the ninth district
+        citation: R.C. 2501.02(B), 2501.012(B)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.012
+      quote: There shall be two additional judges of the court of appeals of the ninth district
+      citation: R.C. 2501.02(B), 2501.012(B)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1990
+      - group: B
+        seats: 3
+        every: 6
+        first: 1992
+      - group: C
+        seats: 1
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: ninth-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: tenth-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Tenth District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 8
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.012
+        quote: There shall be five additional judges of the court of appeals of the tenth district
+        citation: R.C. 2501.02(B), 2501.012(C)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 8
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.012
+      quote: There shall be five additional judges of the court of appeals of the tenth district
+      citation: R.C. 2501.02(B), 2501.012(C)
+    stagger:
+      - group: A
+        seats: 2
+        every: 6
+        first: 1990
+      - group: B
+        seats: 4
+        every: 6
+        first: 1992
+      - group: C
+        seats: 2
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: tenth-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: eleventh-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Eleventh District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.012
+        quote: There shall be two additional judges of the court of appeals of the eleventh district
+        citation: R.C. 2501.02(B), 2501.012(D)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.012
+      quote: There shall be two additional judges of the court of appeals of the eleventh district
+      citation: R.C. 2501.02(B), 2501.012(D)
+    stagger:
+      - group: A
+        seats: 2
+        every: 6
+        first: 1990
+      - group: B
+        seats: 1
+        every: 6
+        first: 1992
+      - group: C
+        seats: 2
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: eleventh-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: twelfth-district-court-of-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Twelfth District Court of Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.012
+        quote: There shall be two additional judges of the court of appeals of the twelfth district
+        citation: R.C. 2501.02(B), 2501.012(E)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.012
+      quote: There shall be two additional judges of the court of appeals of the twelfth district
+      citation: R.C. 2501.02(B), 2501.012(E)
+    stagger:
+      - group: A
+        seats: 2
+        every: 6
+        first: 1990
+      - group: B
+        seats: 2
+        every: 6
+        first: 1992
+      - group: C
+        seats: 1
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.02
+      quote: shall hold office for six years, beginning on the ninth day of February next after the judge's election.
+      citation: R.C. 2501.02(B)
+    term_limit_terms: null
+    schedule: oh_judicial
+    track_set: oh_court_appeals
+    partisan:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.03
+      quote: the name of the political party by which the candidate was nominated or certified.
+      citation: R.C. 3505.03(F)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+    job_restrictions: []
+    district:
+      county_union: twelfth-appellate-district
+    wikidata_position: null
+    roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+county_sets:
+  - id: first-appellate-district
+    name: First Appellate District
+    counties:
+      - '39061'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(A) First district: Hamilton;'
+    citation: R.C. 2501.01(A)
+  - id: second-appellate-district
+    name: Second Appellate District
+    counties:
+      - '39021'
+      - '39023'
+      - '39037'
+      - '39057'
+      - '39109'
+      - '39113'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(B) Second district: Darke, Miami, Montgomery, Champaign, Clark, and Greene;'
+    citation: R.C. 2501.01(B)
+  - id: third-appellate-district
+    name: Third Appellate District
+    counties:
+      - '39003'
+      - '39011'
+      - '39033'
+      - '39039'
+      - '39063'
+      - '39065'
+      - '39069'
+      - '39091'
+      - '39101'
+      - '39107'
+      - '39125'
+      - '39137'
+      - '39147'
+      - '39149'
+      - '39159'
+      - '39161'
+      - '39175'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(C) Third district: Mercer, Van Wert, Paulding, Defiance, Henry, Putnam, Allen, Auglaize, Hancock, Hardin, Logan, Union, Seneca, Shelby, Marion, Wyandot, and Crawford;'
+    citation: R.C. 2501.01(C)
+  - id: fourth-appellate-district
+    name: Fourth Appellate District
+    counties:
+      - '39001'
+      - '39009'
+      - '39053'
+      - '39071'
+      - '39073'
+      - '39079'
+      - '39087'
+      - '39105'
+      - '39129'
+      - '39131'
+      - '39141'
+      - '39145'
+      - '39163'
+      - '39167'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(D) Fourth district: Adams, Highland, Pickaway, Ross, Pike, Scioto, Lawrence, Gallia, Jackson, Meigs, Vinton, Hocking, Athens, and Washington;'
+    citation: R.C. 2501.01(D)
+  - id: fifth-appellate-district
+    name: Fifth Appellate District
+    counties:
+      - '39005'
+      - '39031'
+      - '39041'
+      - '39045'
+      - '39059'
+      - '39075'
+      - '39083'
+      - '39089'
+      - '39115'
+      - '39117'
+      - '39119'
+      - '39127'
+      - '39139'
+      - '39151'
+      - '39157'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(E) Fifth district: Morrow, Richland, Ashland, Knox, Licking, Fairfield, Perry, Morgan, Muskingum, Guernsey, Coshocton, Holmes, Stark, Tuscarawas, and Delaware;'
+    citation: R.C. 2501.01(E)
+  - id: sixth-appellate-district
+    name: Sixth Appellate District
+    counties:
+      - '39043'
+      - '39051'
+      - '39077'
+      - '39095'
+      - '39123'
+      - '39143'
+      - '39171'
+      - '39173'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(F) Sixth district: Williams, Fulton, Wood, Lucas, Ottawa, Sandusky, Erie, and Huron;'
+    citation: R.C. 2501.01(F)
+  - id: seventh-appellate-district
+    name: Seventh Appellate District
+    counties:
+      - '39013'
+      - '39019'
+      - '39029'
+      - '39067'
+      - '39081'
+      - '39099'
+      - '39111'
+      - '39121'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(G) Seventh district: Mahoning, Columbiana, Carroll, Jefferson, Harrison, Belmont, Noble, and Monroe;'
+    citation: R.C. 2501.01(G)
+  - id: eighth-appellate-district
+    name: Eighth Appellate District
+    counties:
+      - '39035'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(H) Eighth district: Cuyahoga;'
+    citation: R.C. 2501.01(H)
+  - id: ninth-appellate-district
+    name: Ninth Appellate District
+    counties:
+      - '39093'
+      - '39103'
+      - '39153'
+      - '39169'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(I) Ninth district: Lorain, Medina, Wayne, and Summit;'
+    citation: R.C. 2501.01(I)
+  - id: tenth-appellate-district
+    name: Tenth Appellate District
+    counties:
+      - '39049'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(J) Tenth district: Franklin;'
+    citation: R.C. 2501.01(J)
+  - id: eleventh-appellate-district
+    name: Eleventh Appellate District
+    counties:
+      - '39007'
+      - '39055'
+      - '39085'
+      - '39133'
+      - '39155'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(K) Eleventh district: Lake, Ashtabula, Geauga, Trumbull, and Portage;'
+    citation: R.C. 2501.01(K)
+  - id: twelfth-appellate-district
+    name: Twelfth Appellate District
+    counties:
+      - '39015'
+      - '39017'
+      - '39025'
+      - '39027'
+      - '39047'
+      - '39097'
+      - '39135'
+      - '39165'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
+    quote: '(L) Twelfth district: Brown, Butler, Clermont, Clinton, Fayette, Madison, Preble, and Warren.'
+    citation: R.C. 2501.01(L)
+government_types:
+  - key: county
+    offices:
+      - key: common-pleas-judge-1a
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Ashland|Auglaize|Coshocton|Darke|Fayette|Fulton|Gallia|Guernsey|Jackson|Knox|Madison|Mercer|Monroe|Paulding|Pike|Vinton|Wyandot) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Coshocton, Darke, Fulton, Gallia, Guernsey, Jackson, Knox, Madison, Mercer, Monroe, Paulding, Vinton, and Wyandot counties, one judge
+            citation: R.C. 2301.02(A)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Coshocton, Darke, Fulton, Gallia, Guernsey, Jackson, Knox, Madison, Mercer, Monroe, Paulding, Vinton, and Wyandot counties, one judge
+          citation: R.C. 2301.02(A)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-1b
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Carroll|Clinton|Hocking|Huron|Meigs|Perry|Pickaway|Preble|Putnam|Shelby|Van Wert|Williams) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Carroll, Clinton, Hocking, Meigs, Pickaway, Preble, Shelby, Van Wert, and Williams counties, one judge
+            citation: R.C. 2301.02(A)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Carroll, Clinton, Hocking, Meigs, Pickaway, Preble, Shelby, Van Wert, and Williams counties, one judge
+          citation: R.C. 2301.02(A)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-1c
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Brown|Crawford|Defiance|Harrison|Highland|Holmes|Morgan|Noble|Ottawa|Union) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Brown, Crawford, Defiance, Highland, Holmes, Morgan, Ottawa, and Union counties, one judge
+            citation: R.C. 2301.02(A)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Brown, Crawford, Defiance, Highland, Holmes, Morgan, Ottawa, and Union counties, one judge
+          citation: R.C. 2301.02(A)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-2a
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Adams|Champaign|Hardin|Henry|Logan|Morrow|Sandusky) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Morrow county, two judges
+            citation: R.C. 2301.02(A)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Morrow county, two judges
+          citation: R.C. 2301.02(A)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-2b
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Athens|Belmont|Columbiana|Geauga|Hancock|Jefferson|Lawrence|Miami|Ross|Seneca|Tuscarawas|Washington|Wayne) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Belmont and Jefferson counties, two judges
+            citation: R.C. 2301.02(B)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Belmont and Jefferson counties, two judges
+          citation: R.C. 2301.02(B)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-3
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Allen|Ashtabula|Delaware|Fairfield|Marion|Medina|Muskingum|Portage|Scioto|Wood) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Allen county, three judges
+            citation: R.C. 2301.02(B)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Allen county, three judges
+          citation: R.C. 2301.02(B)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-4
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Clark|Erie|Greene|Licking|Richland|Warren) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Erie county, four judges
+            citation: R.C. 2301.02(B)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Erie county, four judges
+          citation: R.C. 2301.02(B)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-clermont
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Clermont) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Clermont county, five judges
+            citation: R.C. 2301.02(B)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Clermont county, five judges
+          citation: R.C. 2301.02(B)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-6
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Lake|Trumbull) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Lake county, six judges
+            citation: R.C. 2301.02(B)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Lake county, six judges
+          citation: R.C. 2301.02(B)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-mahoning
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Mahoning) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Mahoning county, seven judges
+            citation: R.C. 2301.02(C)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Mahoning county, seven judges
+          citation: R.C. 2301.02(C)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-stark
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Stark) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 8
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Stark county, eight judges
+            citation: R.C. 2301.02(C)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Stark county, eight judges
+          citation: R.C. 2301.02(C)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-lorain
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Lorain) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Lorain county, nine judges
+            citation: R.C. 2301.02(B)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Lorain county, nine judges
+          citation: R.C. 2301.02(B)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-butler
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Butler) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 11
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Butler county, eleven judges
+            citation: R.C. 2301.02(B)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Butler county, eleven judges
+          citation: R.C. 2301.02(B)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-summit
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Summit) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 13
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Summit county, thirteen judges
+            citation: R.C. 2301.02(C)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 13
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Summit county, thirteen judges
+          citation: R.C. 2301.02(C)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-lucas
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Lucas) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 14
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Lucas county, fourteen judges
+            citation: R.C. 2301.02(C)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 14
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Lucas county, fourteen judges
+          citation: R.C. 2301.02(C)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-montgomery
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Montgomery) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Montgomery county, fifteen judges
+            citation: R.C. 2301.02(C)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Montgomery county, fifteen judges
+          citation: R.C. 2301.02(C)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-hamilton
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Hamilton) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 21
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Hamilton county, twenty-one judges
+            citation: R.C. 2301.02(C)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 21
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Hamilton county, twenty-one judges
+          citation: R.C. 2301.02(C)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-franklin
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Franklin) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 24
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Franklin county, twenty-four judges
+            citation: R.C. 2301.02(C)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 24
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Franklin county, twenty-four judges
+          citation: R.C. 2301.02(C)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-judge-cuyahoga
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Cuyahoga) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 39
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Cuyahoga county, thirty-nine judges
+            citation: R.C. 2301.02(C)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 39
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Cuyahoga county, thirty-nine judges
+          citation: R.C. 2301.02(C)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: probate-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(?!(Cuyahoga|Harrison|Henry|Morgan|Morrow|Noble|Wyandot) County$).* County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Probate Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2101.02
+            quote: Every six years, in each county having a separate judge of the probate division of the court of common pleas, one probate judge shall be elected who is qualified as required by section 2301.01 of the Revised Code.
+            citation: R.C. 2101.02
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2101.02
+          quote: Every six years, in each county having a separate judge of the probate division of the court of common pleas, one probate judge shall be elected who is qualified as required by section 2301.01 of the Revised Code.
+          citation: R.C. 2101.02
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2101.02
+          quote: The probate judge shall hold office for six years, commencing on the ninth day of February next following the judge's election.
+          citation: R.C. 2101.02
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: probate-judge-cuyahoga
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Cuyahoga County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Probate Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2101.021
+            quote: There shall be one additional probate judge for the probate court of Cuyahoga County.
+            citation: R.C. 2101.02, 2101.021
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2101.021
+          quote: There shall be one additional probate judge for the probate court of Cuyahoga County.
+          citation: R.C. 2101.02, 2101.021
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2101.02
+          quote: The probate judge shall hold office for six years, commencing on the ninth day of February next following the judge's election.
+          citation: R.C. 2101.02
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-municipal-court-judge-a
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Auglaize|Brown|Fulton|Madison|Morrow|Perry|Putnam) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Brown county municipal court, one full-time judge shall be elected in 2005.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Brown county municipal court, one full-time judge shall be elected in 2005.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-municipal-court-judge-b
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Champaign|Crawford|Hardin|Hocking|Holmes|Jackson|Ottawa|Paulding) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Jackson county municipal court, one full-time judge shall be elected in 2001.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Jackson county municipal court, one full-time judge shall be elected in 2001.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-municipal-court-judge-c
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Athens|Carroll|Clinton) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Clinton county municipal court, one full-time judge shall be elected in 1997.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Clinton county municipal court, one full-time judge shall be elected in 1997.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1991
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-municipal-court-judge-d
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Fairfield|Wayne) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Fairfield county municipal court, one full-time judge shall be elected in 2003, and one full-time judge
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Fairfield county municipal court, one full-time judge shall be elected in 2003, and one full-time judge
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1991
+          - group: B
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-clark
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Clark) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Clark county municipal court, one full-time judge shall be elected in 1989, and two full-time judges shall be elected in 1991.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Clark county municipal court, one full-time judge shall be elected in 1989, and two full-time judges shall be elected in 1991.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 2
+            every: 6
+            first: 1991
+          - group: B
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-clermont
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Clermont) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Clermont county municipal court, two full-time judges shall be elected in 1991, and one full-time judge shall be elected in 1999.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Clermont county municipal court, two full-time judges shall be elected in 1991, and one full-time judge shall be elected in 1999.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 2
+            every: 6
+            first: 1991
+          - group: B
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-columbiana
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Columbiana) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Columbiana county municipal court, two full-time judges shall be elected in 2001.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Columbiana county municipal court, two full-time judges shall be elected in 2001.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 2
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-franklin
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Franklin) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 15
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Franklin county municipal court, two full-time judges shall be elected in 1969, three full-time judges
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Franklin county municipal court, two full-time judges shall be elected in 1969, three full-time judges
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 9
+            every: 6
+            first: 1991
+          - group: B
+            seats: 3
+            every: 6
+            first: 1993
+          - group: C
+            seats: 3
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-licking
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Licking) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Licking county municipal court, one full-time judge shall be elected in 1951, and one full-time judge
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Licking county municipal court, one full-time judge shall be elected in 1951, and one full-time judge
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+          - group: B
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-portage
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Portage) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Portage county municipal court, two full-time judges shall be elected in 1979, and one full-time judge
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Portage county municipal court, two full-time judges shall be elected in 1979, and one full-time judge
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 2
+            every: 6
+            first: 1991
+          - group: B
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-ashland
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Ashland) County$
+          population_min: null
+          population_max: null
+        title: Ashland Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Ashland municipal court, one full-time judge shall be elected in 1951.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Ashland municipal court, one full-time judge shall be elected in 1951.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-bellefontaine
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Logan) County$
+          population_min: null
+          population_max: null
+        title: Bellefontaine Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Bellefontaine municipal court, one full-time judge shall be elected in 1993.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Bellefontaine municipal court, one full-time judge shall be elected in 1993.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-bryan
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Williams) County$
+          population_min: null
+          population_max: null
+        title: Bryan Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Bryan municipal court, one full-time judge shall be elected in 1965.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Bryan municipal court, one full-time judge shall be elected in 1965.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-cambridge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Guernsey) County$
+          population_min: null
+          population_max: null
+        title: Cambridge Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Cambridge municipal court, one full-time judge shall be elected in 1951.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Cambridge municipal court, one full-time judge shall be elected in 1951.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-celina
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Mercer) County$
+          population_min: null
+          population_max: null
+        title: Celina Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Celina municipal court, one full-time judge shall be elected in 1957.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Celina municipal court, one full-time judge shall be elected in 1957.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-chardon
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Geauga) County$
+          population_min: null
+          population_max: null
+        title: Chardon Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Chardon municipal court, one full-time judge shall be elected in 1963.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Chardon municipal court, one full-time judge shall be elected in 1963.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-chillicothe
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Ross) County$
+          population_min: null
+          population_max: null
+        title: Chillicothe Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Chillicothe municipal court, one full-time judge shall be elected in 1951, and one full-time judge shall be elected in 1977.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Chillicothe municipal court, one full-time judge shall be elected in 1951, and one full-time judge shall be elected in 1977.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+          - group: B
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-circleville
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Pickaway) County$
+          population_min: null
+          population_max: null
+        title: Circleville Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Circleville municipal court, one full-time judge shall be elected in 1953.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Circleville municipal court, one full-time judge shall be elected in 1953.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-coshocton
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Coshocton) County$
+          population_min: null
+          population_max: null
+        title: Coshocton Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Coshocton municipal court, one full-time judge shall be elected in 1951.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Coshocton municipal court, one full-time judge shall be elected in 1951.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-defiance
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Defiance) County$
+          population_min: null
+          population_max: null
+        title: Defiance Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Defiance municipal court, one full-time judge shall be elected in 1957.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Defiance municipal court, one full-time judge shall be elected in 1957.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-delaware
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Delaware) County$
+          population_min: null
+          population_max: null
+        title: Delaware Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Delaware municipal court, one full-time judge shall be elected in 1953, and one full-time judge shall be elected in 2007.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Delaware municipal court, one full-time judge shall be elected in 1953, and one full-time judge shall be elected in 2007.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 2
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-eaton
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Preble) County$
+          population_min: null
+          population_max: null
+        title: Eaton Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Eaton municipal court, one full-time judge shall be elected in 1973.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Eaton municipal court, one full-time judge shall be elected in 1973.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1991
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-gallipolis
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Gallia) County$
+          population_min: null
+          population_max: null
+        title: Gallipolis Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Gallipolis municipal court, one full-time judge shall be elected in 1981.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Gallipolis municipal court, one full-time judge shall be elected in 1981.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-lima
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Allen) County$
+          population_min: null
+          population_max: null
+        title: Lima Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Lima municipal court, one full-time judge shall be elected in 1951, and one full-time judge shall be el
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Lima municipal court, one full-time judge shall be elected in 1951, and one full-time judge shall be el
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1991
+          - group: B
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-marietta
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Washington) County$
+          population_min: null
+          population_max: null
+        title: Marietta Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Marietta municipal court, one full-time judge shall be elected in 1957.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Marietta municipal court, one full-time judge shall be elected in 1957.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-marion
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Marion) County$
+          population_min: null
+          population_max: null
+        title: Marion Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Marion municipal court, one full-time judge shall be elected in 1951.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Marion municipal court, one full-time judge shall be elected in 1951.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-marysville
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Union) County$
+          population_min: null
+          population_max: null
+        title: Marysville Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Marysville municipal court, one full-time judge shall be elected in 2011.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Marysville municipal court, one full-time judge shall be elected in 2011.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-mount-vernon
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Knox) County$
+          population_min: null
+          population_max: null
+        title: Mount Vernon Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Mount Vernon municipal court, one full-time judge shall be elected in 1951.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Mount Vernon municipal court, one full-time judge shall be elected in 1951.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-napoleon
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Henry) County$
+          population_min: null
+          population_max: null
+        title: Napoleon Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Napoleon municipal court, one full-time judge shall be elected in 2005.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Napoleon municipal court, one full-time judge shall be elected in 2005.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-portsmouth
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Scioto) County$
+          population_min: null
+          population_max: null
+        title: Portsmouth Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Portsmouth municipal court, one full-time judge shall be elected in 1951, and one full-time judge shall
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Portsmouth municipal court, one full-time judge shall be elected in 1951, and one full-time judge shall
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1991
+          - group: B
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-sidney
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Shelby) County$
+          population_min: null
+          population_max: null
+        title: Sidney Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Sidney municipal court, one full-time judge shall be elected in 1995.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Sidney municipal court, one full-time judge shall be elected in 1995.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-upper-sandusky
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Wyandot) County$
+          population_min: null
+          population_max: null
+        title: Upper Sandusky Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Upper Sandusky municipal court, one full-time judge shall be elected in 2011.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Upper Sandusky municipal court, one full-time judge shall be elected in 2011.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-van-wert
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Van Wert) County$
+          population_min: null
+          population_max: null
+        title: Van Wert Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Van Wert municipal court, one full-time judge shall be elected in 1957.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Van Wert municipal court, one full-time judge shall be elected in 1957.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-washington-court-house
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Fayette) County$
+          population_min: null
+          population_max: null
+        title: Washington Court House Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Washington Court House municipal court, one full-time judge shall be elected in 1999.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Washington Court House municipal court, one full-time judge shall be elected in 1999.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

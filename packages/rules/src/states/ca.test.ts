@@ -1,11 +1,14 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { CA_FIXTURES } from '../__fixtures__/ca/index.ts';
-import { daysBefore, isBusinessDay, roll } from '../dates.ts';
+import { CA_FAMILY_FIXTURES, CA_FIXTURES } from '../__fixtures__/ca/index.ts';
+import { WEDNESDAY, daysBefore, isBusinessDay, roll } from '../dates.ts';
 import { runStateRulesSuite } from '../testing/check-fixtures.ts';
-import type { RuleDeclaration } from '../testing/check-fixtures.ts';
+import type { RuleDeclaration, StateSuiteInput } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackOut } from '../types.ts';
-import { CA_PARTIES, caRules } from './ca.ts';
+import { caRules } from './ca.ts';
+import { CA_PARTIES, caBaseRules } from './ca/base.ts';
+import { COUNTY_EXECUTIVE } from './ca/counties.ts';
+import { CA_EQUALIZATION } from './ca/statewide.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 
 /**
@@ -66,18 +69,56 @@ const DECLARED_RULES: readonly RuleDeclaration[] = [
         'The retention declaration closes on 15 August, the day before August 16 of Cal. Const. art. VI, § 16(d)(1); the Secretary of State marks it as not moving to the next business day (Saturday 15 August 2026).',
     },
   },
+  {
+    id: 'ca.ca_superior_court.nonpartisan',
+    trackSet: 'ca_superior_court',
+    track: 'nonpartisan',
+    // The 118th day before a Tuesday primary is a Wednesday: 4 to 10 February before a June
+    // primary, 5 to 11 November before a March one. Veterans Day (Government Code § 6700) is that
+    // Wednesday when the primary falls on 8 March, first in 2044 after the searched years: the
+    // primary of Tuesday 8 March 2044 puts the 118th day on Wednesday 11 November 2043, and
+    // Elections Code § 15 moves it to Thursday 12 November 2043. Worked by hand, never a fixture.
+    rolled: {
+      published: false,
+      fields: [{ field: 'closesOn', weekday: WEDNESDAY }],
+      direction: 'next_business_day',
+      searchedYears: [2016, 2018, 2020, 2024, 2026],
+      rollCase: { year: 2044, field: 'closesOn', unrolled: '2043-11-11', expected: '2043-11-12' },
+      reason:
+        'Elections Code 8023 closes the declaration of intention on the 118th day, a Wednesday that Veterans Day reaches first before the primary of 8 March 2044; no county calendar of 2016 to 2026 shows it moved.',
+    },
+  },
 ];
 
 // Every office of a voter-nominated primary files on the one nonpartisan track, so the suite gets no
 // partisan office type with a party primary and an independent case (PIPE-rules-fixtures rule 2).
-runStateRulesSuite({
+const suite: StateSuiteInput = {
   state: 'CA',
   rules: caRules,
   fixtures: CA_FIXTURES,
   declaredRules: DECLARED_RULES,
-  officialHosts: ['sos.ca.gov', 'leginfo.legislature.ca.gov'],
+  officialHosts: [
+    'sos.ca.gov',
+    'leginfo.legislature.ca.gov',
+    'ocvote.gov',
+    'sf.gov',
+    'santacruzcountyca.gov',
+  ],
   partisanOfficeTypes: [],
   partyPrimaryExempt: true,
+};
+
+describe("every family's fixtures reproduce the published calendars", () => {
+  // Every fixture, the families' included, through the composed module under each zone. The
+  // statewide family's fixtures hold contests only (its part adds a schedule and no track set), so
+  // no family rule is declared; the counties family has no fixture.
+  runStateRulesSuite({ ...suite, fixtures: [...CA_FIXTURES, ...CA_FAMILY_FIXTURES] });
+});
+
+describe('the base answers as before', () => {
+  // The fixtures the module had before the families, through the base alone: the moved body
+  // answers exactly as the single module did.
+  runStateRulesSuite({ ...suite, rules: caBaseRules });
 });
 
 function office(overrides: Partial<OfficeRef>): OfficeRef {
@@ -311,6 +352,87 @@ describe('CA rules module', () => {
     });
   });
 
+  it('the superior court declaration of intention', async () => {
+    await eachZone(() => {
+      const judge = office({
+        templateKey: 'superior-court-judge',
+        officeTypeId: 'trial-judge',
+        jurisdictionKind: 'county',
+        schedule: 'ca_judicial',
+        trackSet: 'ca_superior_court',
+        termYears: 6,
+      });
+      // Fixtured: the Santa Cruz County checklist for 2 June 2026, "Jan 26 – Feb 4 (E-127 to E-118)",
+      // with no hour; the Orange County handbook for 5 June 2018, to February 7, 2018, 5:00 p.m.
+      const in2026 = caRules.filingTracks({ office: judge, contest: PRIMARY_2026 });
+      expect(in2026.map((t) => t.track)).toEqual(['nonpartisan', 'write_in']);
+      const intention2026 = track(in2026, 'nonpartisan');
+      expect(intention2026.opensOn?.value).toBe('2026-01-26');
+      expect(intention2026.closesOn.value).toBe('2026-02-04');
+      expect(intention2026.closesTime).toBeNull();
+      expect(intention2026.closesOn.citation.citation).toBe('Cal. Elections Code § 8023(a)');
+      const intention2018 = track(
+        caRules.filingTracks({
+          office: judge,
+          contest: { date: '2018-06-05', kind: 'primary', party: null },
+        }),
+        'nonpartisan',
+      );
+      expect(intention2018.opensOn?.value).toBe('2018-01-29');
+      expect(intention2018.closesOn.value).toBe('2018-02-07');
+      expect(intention2018.closesTime?.value).toBe('17:00');
+      expect(intention2018.closesTime?.citation.quote).toContain('5:00 p.m.');
+      // Unfixtured: the primary of 4 June 2030; 127 days before is Monday 28 January, 118 days
+      // before Wednesday 6 February.
+      const [primary2030, general2030] = caRules.contests({ office: judge, year: 2030 });
+      expect(primary2030?.date).toBe('2030-06-04');
+      if (primary2030 !== undefined) {
+        const intention2030 = track(
+          caRules.filingTracks({ office: judge, contest: primary2030 }),
+          'nonpartisan',
+        );
+        expect(intention2030.opensOn?.value).toBe('2030-01-28');
+        expect(intention2030.closesOn.value).toBe('2030-02-06');
+      }
+      // The general files nothing, and a judge with no stated term has no contest (D-923).
+      if (general2030 !== undefined) {
+        expect(caRules.filingTracks({ office: judge, contest: general2030 })).toEqual([]);
+      }
+      expect(
+        caRules.contests({ office: office({ ...judge, termYears: null }), year: 2030 }),
+      ).toEqual([]);
+      // A superior court judge named on the judicial track set files the same way.
+      expect(
+        caRules.filingTracks({
+          office: office({ ...judge, trackSet: 'ca_judicial' }),
+          contest: PRIMARY_2026,
+        }),
+      ).toEqual(in2026);
+    });
+  });
+
+  it('the declaration of intention moves off Veterans Day', async () => {
+    await eachZone(() => {
+      const judge = office({
+        templateKey: 'superior-court-judge',
+        officeTypeId: 'trial-judge',
+        jurisdictionKind: 'county',
+        schedule: 'ca_judicial',
+        trackSet: 'ca_superior_court',
+        termYears: 6,
+      });
+      // Tuesday 8 March 2044: the 118th day before is Wednesday 11 November 2043, Veterans Day.
+      const primary2044: ContestRef = { date: '2044-03-08', kind: 'primary', party: null };
+      expect(caRules.contests({ office: judge, year: 2044 })[0]?.date).toBe('2044-03-08');
+      const intention = track(
+        caRules.filingTracks({ office: judge, contest: primary2044 }),
+        'nonpartisan',
+      );
+      expect(intention.opensOn?.value).toBe('2043-11-02');
+      expect(intention.closesOn.value).toBe('2043-11-12');
+    });
+  });
+
   it('holidays carry citations', async () => {
     await eachZone(() => {
       for (let year = 2026; year <= 2028; year++) {
@@ -435,6 +557,37 @@ describe('CA run plans', () => {
     expect(t.steps.map((s) => s.id)).toEqual(GENERIC.filter((id) => id !== 'register_committee'));
   });
 
+  it('run plan for a superior court filer', () => {
+    const t = caRules.runPlan('trial-judge', 'nonpartisan', '2026-01-26');
+    expect(t).not.toBeNull();
+    if (t === null) {
+      return;
+    }
+    assertRunPlanTemplate(t, 'CA');
+    expect(t.steps.map((s) => s.id)).toEqual(GENERIC);
+    // The declaration of intention and the fee by the track's close (the 118th day, § 8023(a) and
+    // § 8105(b)); the nomination papers and the declaration of candidacy by the 88th day (§ 8020).
+    expect(t.steps.map((s) => [s.id, s.anchor, s.offsetDays])).toEqual([
+      ['check_eligibility', null, 0],
+      ['choose_ballot_line', null, 0],
+      ['collect_signatures', 'election_date', -88],
+      ['prepare_declaration', 'closes_on', 0],
+      ['register_committee', null, 0],
+      ['pay_filing_fee', 'closes_on', 0],
+      ['file_paperwork', 'election_date', -88],
+      ['confirm_on_ballot', null, 0],
+    ]);
+    const byId = new Map(t.steps.map((s) => [s.id, s]));
+    expect(byId.get('collect_signatures')?.ruleCitation).toBe('Cal. Elections Code § 8020');
+    expect(byId.get('file_paperwork')?.note?.quote).toContain('E-113 – E-88');
+    expect(byId.get('prepare_declaration')?.note?.ruleCitation).toBe(
+      'Cal. Elections Code § 8023(a)',
+    );
+    expect(byId.get('pay_filing_fee')?.note?.ruleCitation).toBe('Cal. Elections Code § 8105(b)');
+    // Before the cited guide's text, no state template.
+    expect(caRules.runPlan('trial-judge', 'nonpartisan', '2020-03-03')).toBeNull();
+  });
+
   it('no template before the cited text and none for an unknown track', () => {
     expect(caRules.runPlan('state-house', 'nonpartisan', '2023-12-31')).toBeNull();
     expect(caRules.runPlan('state-house', 'independent', '2026-02-09')).toBeNull();
@@ -448,5 +601,116 @@ describe('CA fixtures', () => {
     expect(CA_FIXTURES.length).toBeGreaterThan(0);
     expect(text).not.toContain('2027-11-15');
     expect(text).not.toContain('2027-12-10');
+  });
+});
+
+describe('CA family parts', () => {
+  // The families' "Cases for the state test": the composition and the offices the parts elect.
+  const boardMember = office({
+    templateKey: 'board-of-equalization',
+    officeTypeId: 'statewide-executive-other',
+    schedule: CA_EQUALIZATION,
+    termYears: 4,
+  });
+  const countyExecutive = office({
+    templateKey: 'los-angeles-county-executive',
+    officeTypeId: 'county-executive',
+    jurisdictionKind: 'county',
+    countyGeoid: '06037',
+    schedule: COUNTY_EXECUTIVE,
+    trackSet: 'ca_local_nonpartisan',
+    termYears: 4,
+  });
+  const contestDates = (o: OfficeRef, year: number) =>
+    caRules
+      .contests({ office: o, year })
+      .map((c) => `${c.date} ${c.kind} ${String(c.electsOutright)}`);
+
+  it('the composed module declares each family schedule once, after the base', () => {
+    expect(caRules.schedules).toEqual([
+      ...caBaseRules.schedules,
+      CA_EQUALIZATION,
+      COUNTY_EXECUTIVE,
+    ]);
+    expect(caRules.trackSets).toEqual(caBaseRules.trackSets);
+    expect(caRules.holidays(2026)).toEqual(caBaseRules.holidays(2026));
+  });
+
+  it('the Board of Equalization is elected in gubernatorial years', async () => {
+    await eachZone(() => {
+      // Elections Code § 1000(d), (e): the first Tuesday after the first Monday in June and November.
+      expect(contestDates(boardMember, 2026)).toEqual([
+        '2026-06-02 primary false',
+        '2026-11-03 general false',
+      ]);
+      expect(contestDates(boardMember, 2028)).toEqual([]);
+    });
+  });
+
+  it('the Board of Equalization files with the district fee, signers and in-lieu count', async () => {
+    await eachZone(() => {
+      // Elections Code § 8103(a)(2): one percent for a member of the State Board of Equalization;
+      // § 8062(a)(2): 40 to 60 signers; the Secretary of State's 2026 table (§ 8162(b)): "Member,
+      // State Board of Equalization (All Districts) $184,447 $1,844.47 (1%) 4,743".
+      const board = track(
+        caRules.filingTracks({ office: boardMember, contest: PRIMARY_2026 }),
+        'nonpartisan',
+      );
+      expect(board.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
+      expect(board.fee?.citation.citation).toBe('Cal. Elections Code § 8103(a)(2)');
+      expect(board.signatures?.value).toEqual({ kind: 'range', min: 40, max: 60 });
+      expect(board.signatures?.citation.citation).toBe('Cal. Elections Code § 8062(a)(2)');
+      expect(board.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
+        ['petition_in_lieu_of_fee', { kind: 'fixed', count: 4743 }],
+      ]);
+      expect(board.alternatives[0]?.signatures.citation.citation).toBe(
+        'Cal. Elections Code § 8162(b)',
+      );
+      expect(board.alternatives[0]?.signatures.citation.quote).toContain(
+        'Member, State Board of Equalization (All Districts) $184,447 $1,844.47 (1%) 4,743',
+      );
+      // After § 8162 is repealed, § 8106(a) as quoted states no count for the Board.
+      const primary2030: ContestRef = { date: '2030-06-04', kind: 'primary', party: null };
+      expect(
+        track(caRules.filingTracks({ office: boardMember, contest: primary2030 }), 'nonpartisan')
+          .alternatives,
+      ).toEqual([]);
+      // Another statewide office keeps § 8103(a)(1)'s two percent, § 8062(a)(1)'s 65 to 100 and
+      // the table's 6,000.
+      const governor = track(
+        caRules.filingTracks({
+          office: office({
+            templateKey: 'governor',
+            officeTypeId: 'governor',
+            termYears: 4,
+          }),
+          contest: PRIMARY_2026,
+        }),
+        'nonpartisan',
+      );
+      expect(governor.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 2 });
+      expect(governor.signatures?.value).toEqual({ kind: 'range', min: 65, max: 100 });
+      expect(governor.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 6000 });
+    });
+  });
+
+  it('the Los Angeles County Executive is elected in presidential years from 2028', async () => {
+    await eachZone(() => {
+      // Charter art. III-B, § 11.2 and Elections Code § 8140: a majority at the March primary elects.
+      expect(contestDates(countyExecutive, 2026)).toEqual([]);
+      expect(contestDates(countyExecutive, 2028)).toEqual([
+        '2028-03-07 primary true',
+        '2028-11-07 general false',
+      ]);
+      // Both file on the base's track sets.
+      expect(
+        caRules
+          .filingTracks({ office: boardMember, contest: PRIMARY_2026 })
+          .map((t) => [t.track, t.opensOn?.value, t.closesOn.value]),
+      ).toEqual([
+        ['nonpartisan', '2026-02-09', '2026-03-06'],
+        ['write_in', '2026-04-06', '2026-05-19'],
+      ]);
+    });
   });
 });

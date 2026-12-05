@@ -1,0 +1,281 @@
+// PIPE-money-bundle step 3 and PIPE-dispute-loop step 5: every active money override, and every
+// durable correction of DATA-funding-row-corrections, applied to the build's rows before the gates,
+// so a bundle never undoes a correction (INV-82). The pipeline places and releases no hold.
+import { isSmallGroup } from '@citizenrun/shared/funding';
+import { OverrideValueRowSchema } from '@citizenrun/shared/kinds';
+import type { RecordOverrideExportRow } from '@citizenrun/shared/kinds';
+import type { FundingFiles, RowCorrection } from '../lib/data-files-funding.ts';
+import type { MoneyRows } from './bundle-rows.ts';
+import { smallGroupUrl } from './gates.ts';
+import type { BMoneyReceipt, BOverrideResolution } from './types.ts';
+
+/** An active override of a money target with the resolution the dispute loop gave it. */
+export type AppliedOverride = {
+  readonly override: RecordOverrideExportRow;
+  readonly resolution: BOverrideResolution;
+};
+
+export type OverrideEffects = {
+  readonly rows: MoneyRows;
+  /** True when a row, link, entity or person cycle changed, so the comparisons are recomputed. */
+  readonly changed: boolean;
+  readonly counts: Readonly<Record<string, number>>;
+};
+
+const CONTRIBUTION = new Set([
+  'direct',
+  'earmarked_through',
+  'via_jfc',
+  'jfc_transfer',
+  'bundled_3l',
+]);
+const SPENDING = new Set([
+  'ie_support',
+  'ie_oppose',
+  'comm_cost_support',
+  'comm_cost_oppose',
+  'ec',
+]);
+const LINK_DESIGNATIONS = new Set(['P', 'A', 'D', 'J']);
+
+/** The person cycle's elections, through the recipient committee's campaign link of the row's cycle. */
+function electionsInCycle(rows: MoneyRows, row: BMoneyReceipt): number | null {
+  const link = rows.finance_filer_links.find(
+    (l) =>
+      l.scope === row.scope &&
+      l.cycle === row.cycle &&
+      l.filer_kind === 'fec_committee' &&
+      l.fec_committee_id === row.recipient_committee_id,
+  );
+  if (link === undefined) {
+    return null;
+  }
+  const cycle = rows.money_person_cycles.find(
+    (p) => p.person_key === link.person_key && p.scope === row.scope && p.cycle === row.cycle,
+  );
+  return cycle?.elections_in_cycle ?? null;
+}
+
+/**
+ * A row with a `set` correction's fields: the parts replaced, the net recomputed and, for an
+ * earmarked row, L-money-small-group run again. Null when the correction cannot be applied without
+ * inventing a value (a small group's row has no source files to show).
+ */
+export function correctedRow(
+  rows: MoneyRows,
+  row: BMoneyReceipt,
+  fields: NonNullable<RowCorrection['fields']>,
+): BMoneyReceipt | null {
+  const net = fields.gross_cents - fields.voids_cents - fields.refunds_cents;
+  const small =
+    row.channel === 'earmarked_through' &&
+    isSmallGroup({
+      countKind: fields.count_kind,
+      count: fields.count,
+      amountNetCents: net,
+      cycle: row.cycle,
+      electionsInCycle: electionsInCycle(rows, row),
+    });
+  if (small) {
+    return {
+      ...row,
+      amount_net_cents: null,
+      gross_cents: null,
+      voids_cents: null,
+      refunds_cents: null,
+      refund_source: null,
+      voids_unloaded_cents: null,
+      count: null,
+      count_kind: 'none',
+      small_group: true,
+      source_files: null,
+      source_url: smallGroupUrl(row.committee_id, row.cycle),
+    };
+  }
+  if (row.small_group || row.source_files === null) {
+    return null;
+  }
+  return {
+    ...row,
+    gross_cents: fields.gross_cents,
+    voids_cents: fields.voids_cents,
+    refunds_cents: fields.refunds_cents,
+    refund_source: fields.refund_source,
+    count: fields.count,
+    count_kind: fields.count_kind,
+    amount_net_cents: net,
+  };
+}
+
+function bump(counts: Record<string, number>, name: string): void {
+  counts[name] = (counts[name] ?? 0) + 1;
+}
+
+/** True when a receipt still resolves through a finance link of its cycle (money_gate_01's rule). */
+function resolves(rows: MoneyRows, row: BMoneyReceipt): boolean {
+  return rows.finance_filer_links.some((l) => {
+    if (l.scope !== row.scope || l.cycle !== row.cycle) {
+      return false;
+    }
+    if (CONTRIBUTION.has(row.channel)) {
+      return (
+        l.filer_kind === 'fec_committee' &&
+        l.fec_committee_id === row.recipient_committee_id &&
+        LINK_DESIGNATIONS.has(l.fec_designation ?? '')
+      );
+    }
+    return (
+      SPENDING.has(row.channel) &&
+      l.filer_kind === 'fec_candidate' &&
+      l.fec_candidate_id === row.candidate_id
+    );
+  });
+}
+
+/**
+ * The build's rows with every correction applied, in this order: each DATA-funding-row-corrections
+ * entry (`withdraw` leaves the row out, `set` replaces its parts), then each active override:
+ * `money_row` `withdraw` leaves the row out (a `set` held only in the bucket is left to the API at
+ * read time); `entity_link` `withdraw` leaves the link out; `entity_platform` `set_platform`
+ * marks the entity a platform and leaves out its rows; `finance_link` `withdraw` leaves out the
+ * link, every row that resolved only through it, and lowers the person cycle to
+ * `no_committee_link` when no P or A link is left; `funding_none` changes no row.
+ */
+export function applyMoneyOverrides(
+  build: MoneyRows,
+  overrides: readonly AppliedOverride[],
+  files: FundingFiles,
+): OverrideEffects {
+  const rows: MoneyRows = { ...build };
+  const counts: Record<string, number> = {};
+  let changed = false;
+
+  // Durable corrections, applied on every build whether or not their override is still active.
+  const corrections = new Map(files.rowCorrections.map((entry) => [entry.row, entry]));
+  if (corrections.size > 0) {
+    const next: BMoneyReceipt[] = [];
+    for (const row of rows.money_receipts) {
+      const entry = corrections.get(row.source_key);
+      if (entry === undefined) {
+        next.push(row);
+      } else if (entry.action === 'withdraw') {
+        changed = true;
+        bump(counts, 'row_corrections_withdrawn');
+      } else if (entry.fields !== null) {
+        const corrected = correctedRow(rows, row, entry.fields);
+        if (corrected === null) {
+          next.push(row);
+          bump(counts, 'row_corrections_unappliable');
+        } else {
+          next.push(corrected);
+          changed = true;
+          bump(counts, 'row_corrections_set');
+        }
+      }
+    }
+    rows.money_receipts = next;
+  }
+
+  for (const { override } of overrides) {
+    const value = OverrideValueRowSchema.safeParse(override.value);
+    if (!value.success) {
+      bump(counts, 'override_value_invalid');
+      continue;
+    }
+    const target = override.target_key;
+    switch (value.data.target_type) {
+      case 'money_row': {
+        if (value.data.action === 'withdraw') {
+          const before = rows.money_receipts.length;
+          rows.money_receipts = rows.money_receipts.filter((r) => r.source_key !== target);
+          changed ||= rows.money_receipts.length !== before;
+          bump(counts, 'money_row_withdrawn');
+        } else {
+          // A `set` from the repository is the correction entry above; one held only in the
+          // bucket carries no parts, so the row is written as built and the API applies it.
+          bump(
+            counts,
+            corrections.has(target) ? 'money_row_set_repository' : 'money_row_set_bucket',
+          );
+        }
+        break;
+      }
+      case 'entity_link': {
+        const before = rows.entity_links.length;
+        rows.entity_links = rows.entity_links.filter((l) => l.source_key !== target);
+        changed ||= rows.entity_links.length !== before;
+        bump(counts, 'entity_link_withdrawn');
+        break;
+      }
+      case 'entity_platform': {
+        const entry = files.platforms.find((p) => p.entity === target);
+        rows.donor_entities = rows.donor_entities.map((e) => {
+          if (e.source_key !== target || e.is_platform === true) {
+            return e;
+          }
+          if (entry === undefined) {
+            // No basis is known without the repository entry, and none is invented: the flags
+            // stay as built and the entity's rows are left out below.
+            bump(counts, 'platform_basis_unknown');
+            return e;
+          }
+          changed = true;
+          return {
+            ...e,
+            is_platform: true,
+            platform_basis: entry.basis,
+            is_major: false,
+            major_channel: null,
+            major_cycle: null,
+            major_amount_cents: null,
+          };
+        });
+        const before = rows.money_receipts.length;
+        rows.money_receipts = rows.money_receipts.filter((r) => r.entity_key !== target);
+        changed ||= rows.money_receipts.length !== before;
+        bump(counts, 'entity_platform_set');
+        break;
+      }
+      case 'finance_link': {
+        const link = rows.finance_filer_links.find((l) => l.source_key === target);
+        if (link === undefined) {
+          bump(counts, 'finance_link_absent');
+          break;
+        }
+        changed = true;
+        rows.finance_filer_links = rows.finance_filer_links.filter((l) => l.source_key !== target);
+        rows.money_receipts = rows.money_receipts.filter((r) => resolves(rows, r));
+        const campaignLeft = rows.finance_filer_links.some(
+          (l) =>
+            l.person_key === link.person_key &&
+            l.scope === link.scope &&
+            l.cycle === link.cycle &&
+            l.filer_kind === 'fec_committee' &&
+            (l.fec_designation === 'P' || l.fec_designation === 'A'),
+        );
+        rows.money_person_cycles = rows.money_person_cycles.map((p) => {
+          if (
+            p.person_key !== link.person_key ||
+            p.scope !== link.scope ||
+            p.cycle !== link.cycle
+          ) {
+            return p;
+          }
+          return {
+            ...p,
+            linked_committees: p.linked_committees.filter(
+              (c) => !('committee_id' in c) || c.committee_id !== link.fec_committee_id,
+            ),
+            coverage: campaignLeft ? p.coverage : 'no_committee_link',
+          };
+        });
+        bump(counts, 'finance_link_withdrawn');
+        break;
+      }
+      case 'funding_none':
+        bump(counts, 'funding_none_under_review');
+        break;
+    }
+  }
+  return { rows, changed, counts };
+}

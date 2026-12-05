@@ -110,6 +110,7 @@ describe('GET /v1/people/:idOrSlug', () => {
         seatLabel: null,
         since: '2021-01-04',
         until: null,
+        termEnd: null,
         current: true,
       },
     ]);

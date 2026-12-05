@@ -1,0 +1,649 @@
+schema_version: 1
+state: 'SD'
+calendar_pages:
+  - url: 'https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026-candidate-calendar.aspx'
+    scope: 'state'
+    notes: 'Secretary of State: the candidate calendar of the current election year'
+  - url: 'https://sdsos.gov/Division%20of%20Elections/upcoming-elections/general-information/2026%20Election%20Information/default.aspx'
+    scope: 'state'
+    notes: 'Secretary of State: the current election year page, linking the official election calendar'
+parties_with_primaries:
+  - 'democratic'
+  - 'libertarian'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of South Dakota'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-1.html'
+        quote: 'The executive power of the state is vested in the Governor.'
+        citation: 'S.D. Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-1.html'
+      quote: 'The executive power of the state is vested in the Governor.'
+      citation: 'S.D. Const. art. IV, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+      quote: 'They shall be jointly elected for a term of four years at a general election held in a nonpresidential election year.'
+      citation: 'S.D. Const. art. IV, § 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+      quote: 'Commencing with the 1974 general election, no person shall be elected to more than two consecutive terms as Governor or as lieutenant governor.'
+      citation: 'S.D. Const. art. IV, § 2'
+    schedule: 'sd_gubernatorial'
+    track_set: 'sd_partisan'
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-6-4.html'
+      quote: "a candidate for nomination or election to any office, other than a presidential election, may not have the candidate's name printed on the official primary election ballot of the candidate's political party, unless a petition has been filed on the candidate's behalf after December thirty-first, but before five p.m. local time on the third Tuesday of March before the date of the primary election."
+      citation: 'SDCL 12-6-4'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+        quote: 'The Governor and lieutenant governor must be citizens of the United States, have attained the age of twenty-one years, and be residents of the State of South Dakota for two years preceding their election.'
+        citation: 'S.D. Const. art. IV, § 2'
+      - kind: 'residency'
+        value: 'resident of South Dakota for the two years before the election'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+        quote: 'The Governor and lieutenant governor must be citizens of the United States, have attained the age of twenty-one years, and be residents of the State of South Dakota for two years preceding their election.'
+        citation: 'S.D. Const. art. IV, § 2'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+        quote: 'The Governor and lieutenant governor must be citizens of the United States, have attained the age of twenty-one years, and be residents of the State of South Dakota for two years preceding their election.'
+        citation: 'S.D. Const. art. IV, § 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of South Dakota'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+        quote: 'They shall be jointly elected for a term of four years at a general election held in a nonpresidential election year.'
+        citation: 'S.D. Const. art. IV, § 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+      quote: 'They shall be jointly elected for a term of four years at a general election held in a nonpresidential election year.'
+      citation: 'S.D. Const. art. IV, § 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+      quote: 'They shall be jointly elected for a term of four years at a general election held in a nonpresidential election year.'
+      citation: 'S.D. Const. art. IV, § 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+      quote: 'Commencing with the 1974 general election, no person shall be elected to more than two consecutive terms as Governor or as lieutenant governor.'
+      citation: 'S.D. Const. art. IV, § 2'
+    schedule: 'sd_running_mate'
+    track_set: 'sd_no_filing'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+        quote: 'The Governor and lieutenant governor must be citizens of the United States, have attained the age of twenty-one years, and be residents of the State of South Dakota for two years preceding their election.'
+        citation: 'S.D. Const. art. IV, § 2'
+      - kind: 'residency'
+        value: 'resident of South Dakota for the two years before the election'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+        quote: 'The Governor and lieutenant governor must be citizens of the United States, have attained the age of twenty-one years, and be residents of the State of South Dakota for two years preceding their election.'
+        citation: 'S.D. Const. art. IV, § 2'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
+        quote: 'The Governor and lieutenant governor must be citizens of the United States, have attained the age of twenty-one years, and be residents of the State of South Dakota for two years preceding their election.'
+        citation: 'S.D. Const. art. IV, § 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'South Dakota Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+        quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+        citation: 'S.D. Const. art. IV, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+      citation: 'S.D. Const. art. IV, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+      citation: 'S.D. Const. art. IV, § 7'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'Commencing with the 1992 general election, no person may be elected to more than two consecutive terms as attorney general, secretary of state, auditor, treasurer, or commissioner of school and public lands.'
+      citation: 'S.D. Const. art. IV, § 7'
+    schedule: 'sd_convention'
+    track_set: 'sd_convention'
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
+      quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
+      citation: 'SDCL 12-5-21'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'South Dakota Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+        quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+        citation: 'S.D. Const. art. IV, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+      citation: 'S.D. Const. art. IV, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+      citation: 'S.D. Const. art. IV, § 7'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'Commencing with the 1992 general election, no person may be elected to more than two consecutive terms as attorney general, secretary of state, auditor, treasurer, or commissioner of school and public lands.'
+      citation: 'S.D. Const. art. IV, § 7'
+    schedule: 'sd_convention'
+    track_set: 'sd_convention'
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
+      quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
+      citation: 'SDCL 12-5-21'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-auditor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'South Dakota State Auditor'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+        quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+        citation: 'S.D. Const. art. IV, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+      citation: 'S.D. Const. art. IV, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+      citation: 'S.D. Const. art. IV, § 7'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'Commencing with the 1992 general election, no person may be elected to more than two consecutive terms as attorney general, secretary of state, auditor, treasurer, or commissioner of school and public lands.'
+      citation: 'S.D. Const. art. IV, § 7'
+    schedule: 'sd_convention'
+    track_set: 'sd_convention'
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
+      quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
+      citation: 'SDCL 12-5-21'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q39080100'
+    roster_url: 'https://sdauditor.sd.gov/'
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'South Dakota State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+        quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+        citation: 'S.D. Const. art. IV, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+      citation: 'S.D. Const. art. IV, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+      citation: 'S.D. Const. art. IV, § 7'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'Commencing with the 1992 general election, no person may be elected to more than two consecutive terms as attorney general, secretary of state, auditor, treasurer, or commissioner of school and public lands.'
+      citation: 'S.D. Const. art. IV, § 7'
+    schedule: 'sd_convention'
+    track_set: 'sd_convention'
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
+      quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
+      citation: 'SDCL 12-5-21'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q39080101'
+    roster_url: 'https://sdtreasurer.gov/'
+  - key: 'commissioner-of-school-and-public-lands'
+    office_type: 'oil-gas-land-commission'
+    applies_to: null
+    title: 'South Dakota Commissioner of School and Public Lands'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+        quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+        citation: 'S.D. Const. art. IV, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+      citation: 'S.D. Const. art. IV, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'There shall be chosen by the qualified electors of the state at the general election of the Governor and every four years thereafter the following constitutional officers: attorney general, secretary of state, auditor, treasurer, and commissioner of school and public lands, who shall severally hold their offices for a term of four years.'
+      citation: 'S.D. Const. art. IV, § 7'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
+      quote: 'Commencing with the 1992 general election, no person may be elected to more than two consecutive terms as attorney general, secretary of state, auditor, treasurer, or commissioner of school and public lands.'
+      citation: 'S.D. Const. art. IV, § 7'
+    schedule: 'sd_convention'
+    track_set: 'sd_convention'
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
+      quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
+      citation: 'SDCL 12-5-21'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q28464888'
+    roster_url: 'https://sdpubliclands.sd.gov/aboutcommissioner/default.aspx'
+  - key: 'public-utilities-commissioner'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'South Dakota Public Utilities Commissioner'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://sdlegislature.gov/api/Statutes/49-1-2.html'
+        quote: 'The Public Utilities Commission shall be comprised of three commissioners. Each commissioner shall be elected from, and represent, the state at large.'
+        citation: 'SDCL 49-1-2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: 'https://sdlegislature.gov/api/Statutes/49-1-2.html'
+      quote: 'The Public Utilities Commission shall be comprised of three commissioners. Each commissioner shall be elected from, and represent, the state at large.'
+      citation: 'SDCL 49-1-2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2022
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2024
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2026
+    term_years:
+      value: 6
+      source_url: 'https://sdlegislature.gov/api/Statutes/49-1-2.html'
+      quote: 'Each commissioner shall hold office for a term of six years from the first Tuesday after the first Monday in January following his election, until his successor is elected and qualified.'
+      citation: 'SDCL 49-1-2'
+    term_limit_terms: null
+    schedule: 'sd_convention'
+    track_set: 'sd_convention'
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
+      quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
+      citation: 'SDCL 12-5-21'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://sdlegislature.gov/api/Statutes/49-1-3.html'
+        quote: 'No person is eligible to hold the office of Public Utilities Commissioner except a citizen of the United States, a qualified voter of this state who has attained the age of twenty-five years and has resided within this state for at least two years next preceding his election, and who is not the owner of any bonds or stocks in any company, or in the employment of or in any manner pecuniarily interested in any company, of which the Public Utilities Commission has supervision.'
+        citation: 'SDCL 49-1-3'
+      - kind: 'residency'
+        value: 'resided in South Dakota for at least the two years before the election'
+        source_url: 'https://sdlegislature.gov/api/Statutes/49-1-3.html'
+        quote: 'No person is eligible to hold the office of Public Utilities Commissioner except a citizen of the United States, a qualified voter of this state who has attained the age of twenty-five years and has resided within this state for at least two years next preceding his election, and who is not the owner of any bonds or stocks in any company, or in the employment of or in any manner pecuniarily interested in any company, of which the Public Utilities Commission has supervision.'
+        citation: 'SDCL 49-1-3'
+      - kind: 'registered_voter'
+        value: 'qualified voter of South Dakota'
+        source_url: 'https://sdlegislature.gov/api/Statutes/49-1-3.html'
+        quote: 'No person is eligible to hold the office of Public Utilities Commissioner except a citizen of the United States, a qualified voter of this state who has attained the age of twenty-five years and has resided within this state for at least two years next preceding his election, and who is not the owner of any bonds or stocks in any company, or in the employment of or in any manner pecuniarily interested in any company, of which the Public Utilities Commission has supervision.'
+        citation: 'SDCL 49-1-3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sdlegislature.gov/api/Statutes/49-1-3.html'
+        quote: 'No person is eligible to hold the office of Public Utilities Commissioner except a citizen of the United States, a qualified voter of this state who has attained the age of twenty-five years and has resided within this state for at least two years next preceding his election, and who is not the owner of any bonds or stocks in any company, or in the employment of or in any manner pecuniarily interested in any company, of which the Public Utilities Commission has supervision.'
+        citation: 'SDCL 49-1-3'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not own bonds or stock in, be employed by or have a financial interest in any company the commission supervises'
+        source_url: 'https://sdlegislature.gov/api/Statutes/49-1-3.html'
+        quote: 'No person is eligible to hold the office of Public Utilities Commissioner except a citizen of the United States, a qualified voter of this state who has attained the age of twenty-five years and has resided within this state for at least two years next preceding his election, and who is not the owner of any bonds or stocks in any company, or in the employment of or in any manner pecuniarily interested in any company, of which the Public Utilities Commission has supervision.'
+        citation: 'SDCL 49-1-3'
+    district: null
+    wikidata_position: 'Q7566978'
+    roster_url: 'https://puc.sd.gov/'
+  - key: 'sdrs-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'South Dakota Retirement System Board of Trustees, trustees elected by member and employer groups'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 14
+        source_url: 'https://sdlegislature.gov/api/Statutes/3-12C-203.html'
+        quote: 'Voting representation on the board must be the following: (1) Two state employee members; (2) Two certified school employee members; (3) A participating municipality member; (4) A participating county member; (5) A participating classified employee member; (6) A current contributing Class B public safety member; (7) A Class B judicial member; (8) One head of a principal department established pursuant to § 1-32-2, or one head of a bureau under the Department of Executive Management established pursuant to § 1-33-3, appointed by the Governor; (9) An individual appointed by the Governor; (10) A county commissioner of a participating county; (11) A school district board member; (12) An elected municipal official of a participating municipality; (13) A retiree; and (14) A faculty or administrative member employed by the Board of Regents and not subject to the provisions of chapter 3-6D.'
+        citation: 'SDCL 3-12C-203'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://sdlegislature.gov/api/Statutes/3-12C-204.html'
+      quote: 'The regular term of office of a trustee is four years and expires on June thirtieth.'
+      citation: 'SDCL 3-12C-204'
+    term_limit_terms: null
+    schedule: 'sd_pension_board'
+    track_set: 'sd_no_filing'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-6.html'
+      quote: 'The terms of office of the members of the Legislature shall be two years;'
+      citation: 'S.D. Const. art. III, § 6'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-6.html'
+      quote: 'No person may serve more than four consecutive terms or a total of eight consecutive years in the senate and more than four consecutive terms or a total of eight consecutive years in the house of representatives.'
+      citation: 'S.D. Const. art. III, § 6'
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-6-7.html'
+      quote: "A petition for the Legislature, county party office, or county political public office shall be signed by not less than one percent of the voters who voted for that party's gubernatorial candidate at the last gubernatorial election, or fifty voters, in the county, part of the county, or district electing a candidate to fill the office, whichever is less."
+      citation: 'SDCL 12-6-7'
+    pay: null
+    schedule: 'sd_primary_general'
+    track_set: 'sd_partisan'
+    powers: []
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector in the district'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
+        quote: 'No person is eligible for the office of senator who is not a qualified elector in the district from which such person is chosen, a citizen of the United States, and who has not attained the age of twenty-one years, and who has not been a resident of the state for two years next preceding election.'
+        citation: 'S.D. Const. art. III, § 3'
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
+        quote: 'No person is eligible for the office of senator who is not a qualified elector in the district from which such person is chosen, a citizen of the United States, and who has not attained the age of twenty-one years, and who has not been a resident of the state for two years next preceding election.'
+        citation: 'S.D. Const. art. III, § 3'
+      - kind: 'residency'
+        value: 'resident of South Dakota for the two years before the election'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
+        quote: 'No person is eligible for the office of senator who is not a qualified elector in the district from which such person is chosen, a citizen of the United States, and who has not attained the age of twenty-one years, and who has not been a resident of the state for two years next preceding election.'
+        citation: 'S.D. Const. art. III, § 3'
+      - kind: 'residency'
+        value: 'resident of the district when signing the declaration of candidacy'
+        source_url: 'https://sdlegislature.gov/api/Statutes/12-6-3.1.html'
+        quote: 'Any candidate for office in the State Legislature shall be a resident of the district for which he is a candidate at the time he signs his declaration of candidacy as required by this chapter.'
+        citation: 'SDCL 12-6-3.1'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
+        quote: 'No person is eligible for the office of senator who is not a qualified elector in the district from which such person is chosen, a citizen of the United States, and who has not attained the age of twenty-one years, and who has not been a resident of the state for two years next preceding election.'
+        citation: 'S.D. Const. art. III, § 3'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: "may not be a judge or court clerk, secretary of state, attorney general, state's attorney, recorder, sheriff, collector of public moneys or member of Congress, or hold any lucrative office under the United States, South Dakota or a foreign government"
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
+        quote: "No judge or clerk of any court, secretary of state, attorney general, state's attorney, recorder, sheriff or collector of public moneys, member of either house of Congress, or person holding any lucrative office under the United States, or this state, or any foreign government, shall be a member of the Legislature:"
+        citation: 'S.D. Const. art. III, § 3'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district:
+      count:
+        value: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/2-2-46.html'
+        quote: 'Each representative district as provided for in § 2-2-44 is entitled to two representatives.'
+        citation: 'SDCL 2-2-46'
+      arrangement: 'together'
+      position_label_pattern: null
+    seats_by_district:
+      - districts:
+          - '26A'
+          - '26B'
+          - '28A'
+          - '28B'
+        count:
+          value: 1
+          source_url: 'https://sdlegislature.gov/api/Statutes/2-2-46.html'
+          quote: 'However, in order to protect minority voting rights, District No. 26 and District No. 28 shall each consist of two single-member house districts as provided in §§ 2-2-47.1 and 2-2-48.1.'
+          citation: 'SDCL 2-2-46'
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-6.html'
+      quote: 'The terms of office of the members of the Legislature shall be two years;'
+      citation: 'S.D. Const. art. III, § 6'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-6.html'
+      quote: 'No person may serve more than four consecutive terms or a total of eight consecutive years in the senate and more than four consecutive terms or a total of eight consecutive years in the house of representatives.'
+      citation: 'S.D. Const. art. III, § 6'
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-6-7.html'
+      quote: "A petition for the Legislature, county party office, or county political public office shall be signed by not less than one percent of the voters who voted for that party's gubernatorial candidate at the last gubernatorial election, or fifty voters, in the county, part of the county, or district electing a candidate to fill the office, whichever is less."
+      citation: 'SDCL 12-6-7'
+    pay: null
+    schedule: 'sd_primary_general'
+    track_set: 'sd_partisan'
+    powers: []
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector in the district'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
+        quote: 'No person is eligible for the office of representative who is not a qualified elector in the district from which such person is chosen, and a citizen of the United States, and who has not been a resident of the state for two years next preceding election, and who has not attained the age of twenty-one years.'
+        citation: 'S.D. Const. art. III, § 3'
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
+        quote: 'No person is eligible for the office of representative who is not a qualified elector in the district from which such person is chosen, and a citizen of the United States, and who has not been a resident of the state for two years next preceding election, and who has not attained the age of twenty-one years.'
+        citation: 'S.D. Const. art. III, § 3'
+      - kind: 'residency'
+        value: 'resident of South Dakota for the two years before the election'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
+        quote: 'No person is eligible for the office of representative who is not a qualified elector in the district from which such person is chosen, and a citizen of the United States, and who has not been a resident of the state for two years next preceding election, and who has not attained the age of twenty-one years.'
+        citation: 'S.D. Const. art. III, § 3'
+      - kind: 'residency'
+        value: 'resident of the district when signing the declaration of candidacy'
+        source_url: 'https://sdlegislature.gov/api/Statutes/12-6-3.1.html'
+        quote: 'Any candidate for office in the State Legislature shall be a resident of the district for which he is a candidate at the time he signs his declaration of candidacy as required by this chapter.'
+        citation: 'SDCL 12-6-3.1'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
+        quote: 'No person is eligible for the office of representative who is not a qualified elector in the district from which such person is chosen, and a citizen of the United States, and who has not been a resident of the state for two years next preceding election, and who has not attained the age of twenty-one years.'
+        citation: 'S.D. Const. art. III, § 3'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: "may not be a judge or court clerk, secretary of state, attorney general, state's attorney, recorder, sheriff, collector of public moneys or member of Congress, or hold any lucrative office under the United States, South Dakota or a foreign government"
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
+        quote: "No judge or clerk of any court, secretary of state, attorney general, state's attorney, recorder, sheriff or collector of public moneys, member of either house of Congress, or person holding any lucrative office under the United States, or this state, or any foreign government, shall be a member of the Legislature:"
+        citation: 'S.D. Const. art. III, § 3'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-6-51.1.html'
+      quote: "If no candidate for United States Senate, United States House of Representatives, or Governor in a race involving three or more candidates receives thirty-five percent of the votes of the candidate's party, a runoff election shall be held eight weeks from the date of the first primary election."
+      citation: 'SDCL 12-6-51.1'
+    schedule: 'sd_primary_general'
+    track_set: 'sd_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/12-6-51.1.html'
+      quote: "If no candidate for United States Senate, United States House of Representatives, or Governor in a race involving three or more candidates receives thirty-five percent of the votes of the candidate's party, a runoff election shall be held eight weeks from the date of the first primary election."
+      citation: 'SDCL 12-6-51.1'
+    schedule: 'sd_primary_general'
+    track_set: 'sd_partisan'
+eligibility_common: []

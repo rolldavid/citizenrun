@@ -47,6 +47,7 @@ const OFFICEHOLDER_FACT_FIELDS: ReadonlySet<string> = new Set([
   'cash_on_hand_cents',
   'cash_as_of',
   'cash_source_url',
+  'not_running',
 ]);
 
 function isHttps(url: string | null): url is string {
@@ -109,17 +110,81 @@ function splitFactKey(key: string): [string, string, string] {
   return [key.slice(0, first), key.slice(first + 1, last), key.slice(last + 1)];
 }
 
+/** The office columns a placeholder office never carries (B-offices, D-956). */
+const PLACEHOLDER_NULL_FIELDS = [
+  'pay_annual_cents',
+  'pay_kind',
+  'pay_amount_cents',
+  'pay_period',
+  'pay_change_note',
+  'filing_fee_cents',
+  'signatures_required',
+  'where_to_file',
+] as const;
+
+/**
+ * The stage that supplied an office's merged value: a fact of that value when there is one (the
+ * first origin in byte order), else the stage that wrote the row; `unknown` when neither is known.
+ */
+function valueSource(
+  office: BOffice,
+  field: string,
+  value: unknown,
+  facts: readonly Fact[],
+  origins: OriginIndex,
+): string {
+  const encoded = JSON.stringify(value);
+  const fromFacts = facts
+    .filter(
+      (f) =>
+        f.table === 'offices' &&
+        f.key === office.source_key &&
+        f.field === field &&
+        JSON.stringify(f.value) === encoded,
+    )
+    .map((f) => f.origin)
+    .sort(bytes);
+  return fromFacts[0] ?? origins.get(`offices|${office.source_key}`)?.origin ?? 'unknown';
+}
+
+/**
+ * D-956: a placeholder office keeps none of PLACEHOLDER_NULL_FIELDS, whatever stage or source gave
+ * the value. Each value set to null loses its proof and is counted
+ * `placeholder_dropped:<field>:<source stage>`; the build never fails for it.
+ */
+function dropPlaceholderValues(
+  offices: readonly BOffice[],
+  facts: readonly Fact[],
+  origins: OriginIndex,
+  dropped: Dropped,
+): BOffice[] {
+  return offices.map((office) => {
+    if (!office.placeholder) return office;
+    const fields = PLACEHOLDER_NULL_FIELDS.filter((field) => office[field] !== null);
+    if (fields.length === 0) return office;
+    const next: Record<string, unknown> = { ...office };
+    for (const field of fields) {
+      const source = valueSource(office, field, office[field], facts, origins);
+      count(dropped, `placeholder_dropped:${field}:${source}`);
+      next[field] = null;
+    }
+    next['field_meta'] = withoutMeta(office.field_meta, fields);
+    return next as BOffice;
+  });
+}
+
 /**
  * For each row and field with at least one fact: the facts' evidence plus the owning stage's
  * value as evidence (when not null), resolved by PIPE-confidence. `conflicts` counts the fields
- * whose resolution returned a conflict.
+ * whose resolution returned a conflict. Then a placeholder office's pay, fee, signatures and
+ * where-to-file are set to null and counted in `dropped` (D-956).
  */
 export function mergeFacts(
   rows: AssembledRows,
   facts: readonly Fact[],
   origins: OriginIndex,
   now: Date,
-): { rows: AssembledRows; conflicts: number } {
+): { rows: AssembledRows; conflicts: number; dropped: Record<string, number> } {
   const grouped = groupFacts(facts);
   let conflicts = 0;
   const out: AssembledRows = { ...rows };
@@ -165,7 +230,9 @@ export function mergeFacts(
   const holders = mergeHolderFacts(rows.officeholders, grouped, now);
   out.officeholders = holders.rows;
   conflicts += holders.conflicts;
-  return { rows: out, conflicts };
+  const dropped: Dropped = {};
+  out.offices = dropPlaceholderValues(out.offices, facts, origins, dropped);
+  return { rows: out, conflicts, dropped };
 }
 
 function bytes(a: string, b: string): number {
@@ -433,10 +500,10 @@ function trackDates(track: BFilingTrack): string[] {
 
 /**
  * PIPE-plausibility on every value: a failing nullable value becomes null and loses its proof
- * (`plausibility_dropped:<check>`); a seat count outside 1 to 200 drops the office with its powers,
- * elections, tracks and holders (`office_implausible`); an election date more than five years
- * before `today` or more than max(5, its office's term_years + 1) years after drops that election
- * with its tracks, and a track date more than five years from `today` drops that track.
+ * (`plausibility_dropped:<check>`); a seat count outside 1 to 1,000 drops the office with its
+ * powers, elections, tracks and holders (`office_implausible`); an election date more than five
+ * years before `today` or more than max(5, its office's term_years + 1) years after drops that
+ * election with its tracks, and a track date more than five years from `today` drops that track.
  */
 export function applyPlausibility(
   rows: AssembledRows,

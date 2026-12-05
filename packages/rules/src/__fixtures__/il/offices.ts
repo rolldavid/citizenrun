@@ -156,6 +156,19 @@ export const NONPARTISAN_OFFICES = {
   },
 } as const;
 
+/** A circuit judge seeking retention: on the general election ballot alone, with no nomination filing. */
+export const RETAINED_CIRCUIT_JUDGE: FixtureOffice = {
+  ...office(
+    'circuit-judge-retention',
+    'trial-judge',
+    'county',
+    'il_judicial_retention',
+    'il_no_filing',
+    6,
+  ),
+  partisan: false,
+};
+
 /** One case per office, each expecting `expect` for `contest`. */
 export function casesFor(
   prefix: string,

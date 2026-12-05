@@ -1,0 +1,145 @@
+{
+  "files": {
+    "links": [
+      {
+        "source_key": "bioguide:Z000001|H6ZZ01001|2024",
+        "person_key": "bioguide:Z000001",
+        "scope": "federal",
+        "cycle": 2024,
+        "filer_kind": "fec_candidate",
+        "fec_candidate_id": "H6ZZ01001",
+        "fec_committee_id": null,
+        "state_filer_id": null,
+        "committee_name": null,
+        "fec_committee_type": null,
+        "fec_designation": null,
+        "link_kind": null,
+        "campaign_group": null,
+        "method": "congress_legislators",
+        "reviewed_on": null,
+        "checked_at": "2026-12-01T10:00:00.000Z"
+      },
+      {
+        "source_key": "bioguide:Z000001|C99999001|2024",
+        "person_key": "bioguide:Z000001",
+        "scope": "federal",
+        "cycle": 2024,
+        "filer_kind": "fec_committee",
+        "fec_candidate_id": "H6ZZ01001",
+        "fec_committee_id": "C99999001",
+        "state_filer_id": null,
+        "committee_name": "FIXTURE FOR CONGRESS",
+        "fec_committee_type": "H",
+        "fec_designation": "P",
+        "link_kind": "campaign",
+        "campaign_group": "house",
+        "method": "congress_legislators",
+        "reviewed_on": null,
+        "checked_at": "2026-12-01T10:00:00.000Z"
+      },
+      {
+        "source_key": "bioguide:Z000001|H6ZZ01001|2026",
+        "person_key": "bioguide:Z000001",
+        "scope": "federal",
+        "cycle": 2026,
+        "filer_kind": "fec_candidate",
+        "fec_candidate_id": "H6ZZ01001",
+        "fec_committee_id": null,
+        "state_filer_id": null,
+        "committee_name": null,
+        "fec_committee_type": null,
+        "fec_designation": null,
+        "link_kind": null,
+        "campaign_group": null,
+        "method": "congress_legislators",
+        "reviewed_on": null,
+        "checked_at": "2026-12-01T10:00:00.000Z"
+      },
+      {
+        "source_key": "bioguide:Z000001|C99999001|2026",
+        "person_key": "bioguide:Z000001",
+        "scope": "federal",
+        "cycle": 2026,
+        "filer_kind": "fec_committee",
+        "fec_candidate_id": "H6ZZ01001",
+        "fec_committee_id": "C99999001",
+        "state_filer_id": null,
+        "committee_name": "FIXTURE FOR CONGRESS",
+        "fec_committee_type": "H",
+        "fec_designation": "P",
+        "link_kind": "campaign",
+        "campaign_group": "house",
+        "method": "congress_legislators",
+        "reviewed_on": null,
+        "checked_at": "2026-12-01T10:00:00.000Z"
+      },
+      {
+        "source_key": "bioguide:Z000002|S6ZZ00001|2026",
+        "person_key": "bioguide:Z000002",
+        "scope": "federal",
+        "cycle": 2026,
+        "filer_kind": "fec_candidate",
+        "fec_candidate_id": "S6ZZ00001",
+        "fec_committee_id": null,
+        "state_filer_id": null,
+        "committee_name": null,
+        "fec_committee_type": null,
+        "fec_designation": null,
+        "link_kind": null,
+        "campaign_group": null,
+        "method": "congress_legislators",
+        "reviewed_on": null,
+        "checked_at": "2026-12-01T10:00:00.000Z"
+      },
+      {
+        "source_key": "bioguide:Z000002|C99999002|2026",
+        "person_key": "bioguide:Z000002",
+        "scope": "federal",
+        "cycle": 2026,
+        "filer_kind": "fec_committee",
+        "fec_candidate_id": "S6ZZ00001",
+        "fec_committee_id": "C99999002",
+        "state_filer_id": null,
+        "committee_name": "FIXTURE FOR SENATE",
+        "fec_committee_type": "S",
+        "fec_designation": "P",
+        "link_kind": "campaign",
+        "campaign_group": "senate_2026",
+        "method": "congress_legislators",
+        "reviewed_on": null,
+        "checked_at": "2026-12-01T10:00:00.000Z"
+      }
+    ],
+    "checked": [
+      {
+        "personKey": "bioguide:Z000001",
+        "cycle": 2024,
+        "candidateIds": ["H6ZZ01001"],
+        "candidateIdsChecked": true
+      },
+      {
+        "personKey": "bioguide:Z000001",
+        "cycle": 2026,
+        "candidateIds": ["H6ZZ01001"],
+        "candidateIdsChecked": true
+      },
+      {
+        "personKey": "bioguide:Z000002",
+        "cycle": 2026,
+        "candidateIds": ["S6ZZ00001"],
+        "candidateIdsChecked": true
+      }
+    ],
+    "unregistered": [],
+    "queue": [
+      {
+        "kind": "filed_candidate_proposal",
+        "personKey": "filing:fec:zz-fixture-3",
+        "cycle": 2026,
+        "candidateId": "H6ZZ01003",
+        "committeeId": null,
+        "evidence": { "method": "candidate_master_match" }
+      }
+    ]
+  }
+}

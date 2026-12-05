@@ -1,0 +1,431 @@
+schema_version: 1
+state: 'IL'
+special_districts:
+  - key: 'metropolitan-water-reclamation-district'
+    enabling_statute:
+      value: '70 ILCS 2605 (Metropolitan Water Reclamation District Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007026050K3.htm'
+      quote: 'The corporate authority of the Sanitary District of Chicago shall consist of nine trustees.'
+      citation: '70 ILCS 2605/3'
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007026050K3.htm'
+      quote: 'Such trustees shall be elected for staggered terms at the election provided by the general election law. Three trustees shall be elected at each such election to succeed the 3 trustees whose terms expire in such year.'
+      citation: '70 ILCS 2605/3'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^metro(politan)? water reclamation (district )?of greater chicago$']
+    offices:
+      - key: 'mwrd-trustees'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007026050K3.htm'
+            quote: 'The corporate authority of the Sanitary District of Chicago shall consist of nine trustees.'
+            citation: '70 ILCS 2605/3'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007026050K3.htm'
+          quote: 'The corporate authority of the Sanitary District of Chicago shall consist of nine trustees.'
+          citation: '70 ILCS 2605/3'
+        stagger:
+          - group: 'A'
+            seats: 3
+            every: 6
+            first: 2022
+          - group: 'B'
+            seats: 3
+            every: 6
+            first: 2024
+          - group: 'C'
+            seats: 3
+            every: 6
+            first: 2026
+        term_years:
+          value: 6
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007026050K3.htm'
+          quote: 'Such trustees shall take office on the first Tuesday after the first Monday in the month following the month of their election and shall hold their offices for six years and until their successors shall be elected and qualified.'
+          citation: '70 ILCS 2605/3'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'hospital-district'
+    enabling_statute:
+      value: '70 ILCS 910 (Hospital District Law)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007009100K11.htm'
+      quote: 'Every District so established shall be governed by a board of 9 directors appointed in districts wholly contained within a single county by the presiding officer of the county board with the advice and consent of the county board.'
+      citation: '70 ILCS 910/11'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007009100K11.htm'
+      quote: 'Every District so established shall be governed by a board of 9 directors appointed in districts wholly contained within a single county by the presiding officer of the county board with the advice and consent of the county board.'
+      citation: '70 ILCS 910/11'
+    classifier:
+      function_names: ['40 - HOSPITALS']
+      name_patterns: ['hospital district']
+    offices: []
+  - key: 'soil-water-conservation-district'
+    enabling_statute:
+      value: '70 ILCS 405 (Soil and Water Conservation Districts Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007004050K19.htm'
+      quote: 'The governing body of the district shall consist of 5 directors, who shall be owners or occupiers of lands within the district in which they serve.'
+      citation: '70 ILCS 405/19'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007004050K20.htm'
+      quote: 'Only owners or occupiers of land, or both, lying within the district are eligible to vote in such election and each shall be entitled to cast one ballot.'
+      citation: '70 ILCS 405/20'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION']
+      name_patterns: ['soil (and )?water conservation']
+    offices: []
+  - key: 'park-district'
+    enabling_statute:
+      value: '70 ILCS 1205 (Park District Code)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K2-10.htm'
+      quote: 'Except as otherwise provided herein, within 30 days after declaration of the result of the election to organize a district, the five persons elected as commissioners shall meet and decide by lot, the term for which each shall hold office.'
+      citation: '70 ILCS 1205/2-10'
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K2-10.htm'
+      quote: 'Except as otherwise provided herein, within 30 days after declaration of the result of the election to organize a district, the five persons elected as commissioners shall meet and decide by lot, the term for which each shall hold office.'
+      citation: '70 ILCS 1205/2-10'
+    classifier:
+      function_names: ['61 - PARKS AND RECREATION']
+      name_patterns: ['park district']
+    offices:
+      - key: 'park-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K2-10.htm'
+            quote: 'Except as otherwise provided herein, within 30 days after declaration of the result of the election to organize a district, the five persons elected as commissioners shall meet and decide by lot, the term for which each shall hold office.'
+            citation: '70 ILCS 1205/2-10'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K2-12.htm'
+          quote: 'Except as may be otherwise determined pursuant to Section 2-12a the commissioners shall be elected for 6 year terms in all districts now or hereafter organized with the exceptions provided in Sections 2-10 and 2-10a as to those first elected.'
+          citation: '70 ILCS 1205/2-12'
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'public-library-district'
+    enabling_statute:
+      value: '75 ILCS 16 (Public Library District Act of 1991)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-10.htm'
+      quote: '(a) Trustees shall be elected every 2 years at the regular election scheduled for trustees of public library districts under the Election Code for 6-year terms.'
+      citation: '75 ILCS 16/30-10(a)'
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-10.htm'
+      quote: '(a) Trustees shall be elected every 2 years at the regular election scheduled for trustees of public library districts under the Election Code for 6-year terms.'
+      citation: '75 ILCS 16/30-10(a)'
+    classifier:
+      function_names: ['52 - LIBRARIES']
+      name_patterns: ['library district']
+    offices:
+      - key: 'library-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-10.htm'
+            quote: 'Seven trustees shall constitute a board.'
+            citation: '75 ILCS 16/30-10(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-10.htm'
+          quote: 'Seven trustees shall constitute a board.'
+          citation: '75 ILCS 16/30-10(a)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-10.htm'
+          quote: '(a) Trustees shall be elected every 2 years at the regular election scheduled for trustees of public library districts under the Election Code for 6-year terms.'
+          citation: '75 ILCS 16/30-10(a)'
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'springfield-metropolitan-exposition-auditorium-authority'
+    enabling_statute:
+      value: '70 ILCS 200 Article 255 (Springfield Metropolitan Exposition and Auditorium Authority)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007002000K255-60.htm'
+      quote: 'The governing and administrative body of the Authority shall be a board consisting of 11 members and shall be known as the Springfield Metropolitan Exposition and Auditorium Authority Board.'
+      citation: '70 ILCS 200/255-60'
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007002000K255-65.htm'
+      quote: 'Board members shall be elected biennially by the electors of the metropolitan area in each odd numbered year beginning with 1981 on the day fixed by the general election law.'
+      citation: '70 ILCS 200/255-65'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^springfield metropolitan exposition and auditorium authority$']
+    offices:
+      - key: 'springfield-exposition-authority-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 11
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007002000K255-60.htm'
+            quote: 'The governing and administrative body of the Authority shall be a board consisting of 11 members and shall be known as the Springfield Metropolitan Exposition and Auditorium Authority Board.'
+            citation: '70 ILCS 200/255-60'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007002000K255-60.htm'
+          quote: 'The governing and administrative body of the Authority shall be a board consisting of 11 members and shall be known as the Springfield Metropolitan Exposition and Auditorium Authority Board.'
+          citation: '70 ILCS 200/255-60'
+        stagger:
+          - group: 'A'
+            seats: 4
+            every: 6
+            first: 1993
+          - group: 'B'
+            seats: 4
+            every: 6
+            first: 1995
+          - group: 'C'
+            seats: 3
+            every: 6
+            first: 1991
+        term_years:
+          value: 6
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007002000K255-65.htm'
+          quote: 'Such members elected after 1983 shall serve for a term of 6 years.'
+          citation: '70 ILCS 200/255-65'
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: 'At the consolidated primary election in each odd-numbered year, candidates of political parties shall be nominated for those offices to be filled at the consolidated election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus, and except those offices listed in paragraphs (12) through (17) of subsection (c).'
+          citation: '10 ILCS 5/2A-1.2(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'drainage-district'
+    enabling_statute:
+      value: '70 ILCS 605 (Illinois Drainage Code)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007006050K4-1.htm'
+      quote: 'On the first Tuesday of September of each succeeding year, or as soon thereafter as may be feasible, the appointing authority shall appoint one commissioner, who shall hold his office for a term expiring on the first Tuesday of the third succeeding September and until his successor is selected and has qualified.'
+      citation: '70 ILCS 605/4-1'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007006050K4-5.htm'
+      quote: 'Every adult owner of land in the district shall be entitled to vote.'
+      citation: '70 ILCS 605/4-5'
+    classifier:
+      function_names:
+        [
+          '51 - DRAINAGE',
+          '63 - FLOOD CONTROL',
+          '59 - OTHER NATURAL RESOURCES',
+          '99 - OTHER MULTI-FUNCTION DISTRICTS',
+        ]
+      name_patterns: ['drainage']
+    offices: []
+  - key: 'housing-authority'
+    enabling_statute:
+      value: '310 ILCS 10 (Housing Authorities Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/031000100K3.htm'
+      quote: 'As soon as possible after the issuance of a certificate by the Department the presiding officer of the city, village, incorporated town or county shall appoint, with the approval of the governing body of the unit of local government, 5 commissioners with initial terms of 1, 2, 3, 4, and 5 years,'
+      citation: '310 ILCS 10/3'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/031000100K3.htm'
+      quote: 'At the expiration of the term of each commissioner, and of each succeeding commissioner, or in the event of a vacancy, the presiding officer shall appoint a commissioner, subject to the approval of the governing body as aforesaid,'
+      citation: '310 ILCS 10/3'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['housing authority']
+    offices: []
+  - key: 'cemetery-maintenance-district'
+    enabling_statute:
+      value: '70 ILCS 105 (Cemetery Maintenance District Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007001050K3.htm'
+      quote: 'A board of trustees consisting of 3 members for the government and control of the affairs and business of a cemetery maintenance district incorporated under this act shall be determined in the following manner:'
+      citation: '70 ILCS 105/3'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007001050K3.htm'
+      quote: 'Within 20 days after the creation of a cemetery maintenance district as provided in Section 1 hereof, the appropriate appointing authority shall appoint 3 trustees.'
+      citation: '70 ILCS 105/3'
+    classifier:
+      function_names: ['02 - CEMETERIES']
+      name_patterns: ['cemetery district']
+    offices: []
+  - key: 'airport-authority'
+    enabling_statute:
+      value: '70 ILCS 5 (Airport Authorities Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007000050K3.htm'
+      quote: 'Every authority established under this Act shall be governed by a board of commissioners.'
+      citation: '70 ILCS 5/3'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007000050K3.1.htm'
+      quote: 'The Boards of Commissioners of Authorities shall be appointed as follows:'
+      citation: '70 ILCS 5/3.1'
+    classifier:
+      function_names: ['01 - AIR TRANSPORTATION']
+      name_patterns: ['airport authority']
+    offices: []
+  - key: 'public-building-commission'
+    enabling_statute:
+      value: '50 ILCS 20 (Public Building Commission Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005000200K5.htm'
+      quote: 'The Board of Commissioners shall in all cases consist of not less than 5 members and in such instances as there may be more than 5 members as herein provided, the Board of Commissioners shall consist of an odd number.'
+      citation: '50 ILCS 20/5'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005000200K5.htm'
+      quote: 'Within 60 days after the filing in the office of the recorder of the resolution or resolutions organizing the Public Building Commission, the presiding officer of the municipality, county seat or county board adopting the original resolution and the presiding officers of the municipal corporations, if any, joining in the organization of the Public Building Commission shall appoint Commissioners in the manner hereinafter provided.'
+      citation: '50 ILCS 20/5'
+    classifier:
+      function_names:
+        [
+          '89 - OTHER SINGLE FUNCTION DISTRICTS',
+          '99 - OTHER MULTI-FUNCTION DISTRICTS',
+          '04 - CORRECTIONAL INSTITUTIONS',
+          '62 - POLICE PROTECTION',
+        ]
+      name_patterns: ['public building commission']
+    offices: []
+  - key: 'mosquito-abatement-district'
+    enabling_statute:
+      value: '70 ILCS 1005 (Mosquito Abatement District Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007010050K5.htm'
+      quote: 'Within 60 days after the organization of any mosquito abatement district under the provisions of this Act a board of trustees, consisting of 5 members, for the government and control of the affairs and business of such mosquito abatement district shall be appointed in the following manner:'
+      citation: '70 ILCS 1005/5'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007010050K5.htm'
+      quote: 'Within 60 days after the organization of any mosquito abatement district under the provisions of this Act a board of trustees, consisting of 5 members, for the government and control of the affairs and business of such mosquito abatement district shall be appointed in the following manner:'
+      citation: '70 ILCS 1005/5'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns: ['mosquito abatement district']
+    offices: []
+  - key: 'street-lighting-district'
+    enabling_statute:
+      value: '70 ILCS 3305 (Street Light District Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007033050K3.htm'
+      quote: 'A board of trustees consisting of 3 members for the government and control of the affairs and business of the street lighting district incorporated under this Act shall be created in the following manner:'
+      citation: '70 ILCS 3305/3'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007033050K3.htm'
+      quote: '(1) If the district is located wholly within a single county, trustees for the district shall be appointed by the presiding officer of the county board with the advice and consent of the county board;'
+      citation: '70 ILCS 3305/3'
+    classifier:
+      function_names: ['44 - HIGHWAYS', '92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['street lighting district']
+    offices: []
+  - key: 'mass-transit-district'
+    enabling_statute:
+      value: '70 ILCS 3610 (Local Mass Transit District Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007036100K4.htm'
+      quote: 'The powers of the local Mass Transit District shall repose in, and be exercised by, a Board of Trustees.'
+      citation: '70 ILCS 3610/4'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007036100K4.htm'
+      quote: 'If the District is created by only one municipality or only one county the corporate authorities or the county board chairman with the consent of the county board of such municipality or county shall appoint either 3 or 5 trustees to the Board;'
+      citation: '70 ILCS 3610/4'
+    classifier:
+      function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
+      name_patterns: ['mass transit district']
+    offices: []
+  - key: 'municipal-power-agency'
+    enabling_statute:
+      value: '65 ILCS 5/11-119.1 (municipal power agencies)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-119.1-4.htm'
+      quote: 'Any 2 or more municipalities, contiguous or noncontiguous, and which operate an electric utility system, may form a municipal power agency by the execution of an agency agreement authorized by an ordinance adopted by the governing body of each municipality.'
+      citation: '65 ILCS 5/11-119.1-4'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-119.1-4.htm'
+      quote: '(5) the limitations, if any, upon the terms of office of the directors, provided that such directors shall always be selected and vacancies in their offices declared and filled by ordinances adopted by the governing body of the respective municipalities;'
+      citation: '65 ILCS 5/11-119.1-4'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['municipal (power|electric) agency']
+    offices: []
+  - key: 'tuberculosis-sanitarium-district'
+    enabling_statute:
+      value: '70 ILCS 920 (Tuberculosis Sanitarium District Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007009200K3.htm'
+      quote: 'The affairs of such district shall be managed by a board of 3 directors, appointed by the presiding officer of the county board with the advice and consent of the county board, of the county in which the district is situated,'
+      citation: '70 ILCS 920/3'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007009200K3.htm'
+      quote: 'The affairs of such district shall be managed by a board of 3 directors, appointed by the presiding officer of the county board with the advice and consent of the county board, of the county in which the district is situated,'
+      citation: '70 ILCS 920/3'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns: ['tuberculosis sanitarium district']
+    offices: []

@@ -290,6 +290,87 @@ describe('officeSummaryRows', () => {
     });
   });
 
+  it("the featured holder's term end", async () => {
+    const db = getTestDb();
+    const proof = {
+      source_url: 'https://example.test/fixture-roster',
+      quote: 'Fixture roster quote.',
+      confidence: 'high',
+      checked_at: '2027-03-04T12:00:00.000Z',
+    };
+    const single = await insertOffice(db);
+    const holder = await insertPerson(db);
+    await insertOfficeholder(db, {
+      officeId: single.id,
+      personId: holder.id,
+      since: '2023-01-02',
+      termEnd: '2027-01-04',
+      fieldMeta: { since: proof, term_end: proof },
+    });
+
+    // A body features the holder up next, whose term end is the one sent.
+    const body = await insertOffice(db, { seats: 1, bodySize: 5, seatsUpNext: 2 });
+    await insertOfficeholder(db, {
+      officeId: body.id,
+      since: '2019-01-07',
+      termEnd: '2031-01-06',
+      seatUpNext: false,
+    });
+    const upNext = await insertPerson(db);
+    await insertOfficeholder(db, {
+      officeId: body.id,
+      personId: upNext.id,
+      since: '2021-01-04',
+      termEnd: '2029-01-08',
+      seatUpNext: true,
+    });
+
+    const unknown = await insertOffice(db);
+    await insertOfficeholder(db, { officeId: unknown.id, since: '2023-01-02' });
+    const vacant = await insertOffice(db);
+
+    const rows = await rowsFor(db, [single.id, body.id, unknown.id, vacant.id]);
+    expect(rows.get(single.id)).toMatchObject({
+      featuredPersonId: holder.id,
+      featuredHolderSince: '2023-01-02',
+      featuredHolderTermEnd: '2027-01-04',
+      featuredHolderFieldMeta: { since: proof, term_end: proof },
+    });
+    expect(rows.get(body.id)).toMatchObject({
+      featuredPersonId: upNext.id,
+      featuredHolderTermEnd: '2029-01-08',
+      featuredHolderFieldMeta: {},
+    });
+    expect(rows.get(unknown.id)).toMatchObject({
+      featuredHolderSince: '2023-01-02',
+      featuredHolderTermEnd: null,
+      featuredHolderFieldMeta: {},
+    });
+    expect(rows.get(vacant.id)).toMatchObject({
+      featuredPersonId: null,
+      featuredHolderTermEnd: null,
+      featuredHolderFieldMeta: null,
+    });
+  });
+
+  it('a retention election is never a candidate for the next election', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    await insertElection(db, {
+      officeId: office.id,
+      electionDate: plus(TODAY, 30),
+      kind: 'retention',
+      filingDeadline: null,
+    });
+    const general = await insertElection(db, {
+      officeId: office.id,
+      electionDate: plus(TODAY, 200),
+      filingDeadline: plus(TODAY, 90),
+    });
+    const row = await rowFor(db, office.id);
+    expect(row.electionCandidates.map((candidate) => candidate.id)).toEqual([general.id]);
+  });
+
   it('open seat inputs', async () => {
     const db = getTestDb();
     const vacant = await insertOffice(db, { bodySize: 5, seatsUpNext: 2, vacantSeatsUpNext: 1 });

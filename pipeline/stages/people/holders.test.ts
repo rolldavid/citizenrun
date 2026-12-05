@@ -7,7 +7,9 @@ import type { ExecutivePerson } from '../../sources/openstates-executive.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { zzStatewideRef, zzTemplateOutput } from '../../__fixtures__/s09/zz-s09.ts';
 import type { PersonSourceRow } from '../shared/person-source.ts';
-import { buildHolders } from './holders.ts';
+import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
+import { ConflictRowSchema } from '../../lib/conflicts.ts';
+import { buildHolders, executiveTerms } from './holders.ts';
 import type { PeopleInput } from './holders.ts';
 
 let template: TemplateOutput;
@@ -92,6 +94,33 @@ const TREASURER = {
   enwikiTitle: 'Fixture Pat Treasurer',
 };
 
+const EXECUTIVE_TREE = 'https://github.com/openstates/people/tree/main/data/zz/executive';
+const TERM_START_CHECKED = '2026-11-20T00:00:00.000Z';
+
+/** The template with the governor's term-start quote grounded. */
+function withGroundedTermStart(out: TemplateOutput): TemplateOutput {
+  return {
+    ...out,
+    grounded: {
+      'statewide.0.term_start': {
+        grounded: true,
+        checked_at: TERM_START_CHECKED,
+        text_sha256: 'b'.repeat(64),
+        reason: 'grounded',
+      },
+    },
+  };
+}
+
+/** The governor's office elected every four years from 2028 (its next contest in the window). */
+function governorRef2028() {
+  return {
+    ...zzStatewideRef('governor', 'governor'),
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2028 }],
+    stagger_group: 'A',
+  };
+}
+
 function input(overrides: Partial<PeopleInput> = {}): PeopleInput {
   return {
     state: 'ZZ',
@@ -115,6 +144,92 @@ function input(overrides: Partial<PeopleInput> = {}): PeopleInput {
   };
 }
 
+describe('executive since and term end', () => {
+  it("a governor's since and term end from roles", () => {
+    const twoTerms: ExecutivePerson = {
+      ...GOVERNOR,
+      roles: [
+        { type: 'governor', startDate: '2025-01-13', endDate: '2029-01-08' },
+        { type: 'lower', startDate: '2011-01-01', endDate: '2015-01-01' },
+        { type: 'governor', startDate: '2021-01-11', endDate: '2025-01-13' },
+      ],
+    };
+    expect(executiveTerms(twoTerms, 'governor', '2026-11-26')).toEqual({
+      since: '2021-01-11',
+      termEnd: '2029-01-08',
+    });
+    // Another role between two holdings of the office breaks the run.
+    expect(executiveTerms(GOVERNOR, 'governor', '2026-11-26')).toEqual({
+      since: '2025-01-01',
+      termEnd: '2029-01-01',
+    });
+    expect(executiveTerms(FORMER, 'governor', '2026-11-26')).toBeNull();
+    expect(executiveTerms(GOVERNOR, 'attorney-general', '2026-11-26')).toBeNull();
+  });
+
+  it("a term end that agrees with the entry's term start is high", async () => {
+    const agreeing: ExecutivePerson = {
+      ...GOVERNOR,
+      roles: [{ type: 'governor', startDate: '2025-01-13', endDate: '2029-01-08' }],
+    };
+    const out = buildHolders(
+      input({
+        template: withGroundedTermStart(await zzTemplateOutput()),
+        rules: ZZ_RULES,
+        officeRefs: [governorRef2028()],
+        executives: [agreeing],
+      }),
+    );
+    const row = out.officeholders.find((h) => h.office_key === 'zz-governor');
+    expect(row).toMatchObject({ since: '2025-01-13', term_end: '2029-01-08' });
+    expect(row?.field_meta['term_end']).toMatchObject({
+      confidence: 'high',
+      second_source_url: 'https://example.test/zz/code',
+    });
+    expect(out.conflicts).toEqual([]);
+    expect(out.counts).toMatchObject({ holders_term_end_agree: 1, holders_term_end_conflict: 0 });
+  });
+
+  it('a disagreeing term end is kept with a conflicts row and no name', async () => {
+    const out = buildHolders(
+      input({
+        template: withGroundedTermStart(await zzTemplateOutput()),
+        rules: ZZ_RULES,
+        officeRefs: [governorRef2028()],
+      }),
+    );
+    const row = out.officeholders.find((h) => h.office_key === 'zz-governor');
+    expect(row?.term_end).toBe('2029-01-01');
+    expect(row?.field_meta['term_end']).toMatchObject({
+      confidence: 'medium',
+      conflict: [{ value: '2029-01-08', source_url: 'https://example.test/zz/code' }],
+    });
+    expect(out.conflicts).toHaveLength(1);
+    expect(ConflictRowSchema.parse(out.conflicts[0])).toMatchObject({
+      table: 'officeholders',
+      row_key: row?.source_key,
+      field: 'term_end',
+      chosen: { value: '2029-01-01', source_url: EXECUTIVE_TREE },
+    });
+    for (const name of [GOVERNOR.name, 'Person']) {
+      expect(JSON.stringify(out.conflicts)).not.toContain(name);
+    }
+  });
+
+  it('without a rules module the term end comes from the file alone', async () => {
+    const out = buildHolders(
+      input({
+        template: withGroundedTermStart(await zzTemplateOutput()),
+        rules: null,
+        officeRefs: [governorRef2028()],
+      }),
+    );
+    const row = out.officeholders.find((h) => h.office_key === 'zz-governor');
+    expect(row?.field_meta['term_end']?.confidence).toBe('medium');
+    expect(row?.field_meta['term_end']?.conflict).toBeUndefined();
+  });
+});
+
 describe('buildHolders', () => {
   it('statewide holders come from the executive files and Wikidata', () => {
     const out = buildHolders(input());
@@ -124,20 +239,38 @@ describe('buildHolders', () => {
         office_key: 'zz-governor',
         person_key: 'openstates:ocd-person/00000000-0000-4000-8000-000000000001',
         seat_label: null,
-        since: null,
+        since: '2025-01-01',
         until: null,
+        term_end: '2029-01-01',
         seat_up_next: null,
         term_limited: null,
         not_running: null,
         cash_on_hand_cents: null,
         cash_as_of: null,
         cash_source_url: null,
+        // No contest years for a four-year office with no stagger: the file's dates alone.
+        field_meta: {
+          since: {
+            source_url: EXECUTIVE_TREE,
+            quote: `${GOVERNOR.id}, start_date 2025-01-01`,
+            confidence: 'medium',
+            checked_at: '2026-11-26T15:00:00.000Z',
+          },
+          term_end: {
+            source_url: EXECUTIVE_TREE,
+            quote: `${GOVERNOR.id}, end_date 2029-01-01`,
+            confidence: 'medium',
+            checked_at: '2026-11-26T15:00:00.000Z',
+          },
+        },
       },
       expect.objectContaining({
         source_key: 'zz-treasurer|wikidata:Q99999002|',
         office_key: 'zz-treasurer',
         person_key: 'wikidata:Q99999002',
         since: null,
+        term_end: null,
+        field_meta: {},
       }) as unknown,
     ]);
     const governor = out.people.find((p) => p.source_key.startsWith('openstates:'));

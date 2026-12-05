@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/cm26.zip",
+  "fetchedAt": "2026-12-04T18:27:22.341Z",
+  "sha256": "c4c297d9bedadeecf203bdba43a57b653aab83ab4c7e188c56b08d1949902c7b",
+  "contentType": "text/plain",
+  "originalSha256": "460805ed8ac8dd50c874d1e3e7b3379eca60440c59ddbf10e2eb0bc52c1fe760",
+  "transformations": [
+    "redacted: replaced TRES_NM with Fixture Person, CMTE_ST1 with 123 Fixture St, CMTE_ST2 with an empty value, CMTE_CITY with Testville and CMTE_ZIP with 00000 on all 2 rows",
+    "cut to 2 rows: the rows of C00710848 and C00799031"
+  ]
+}

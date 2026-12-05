@@ -32,7 +32,7 @@ export const dataBundles = pgTable(
   },
   (table) => [
     unique('data_bundles_version_key').on(table.version),
-    check('data_bundles_kind_check', sql`${table.kind} in ('full', 'filings')`),
+    check('data_bundles_kind_check', sql`${table.kind} in ('full', 'filings', 'money', 'records')`),
     check(
       'data_bundles_status_check',
       sql`${table.status} in ('loading', 'loaded', 'rejected', 'held', 'reverted')`,

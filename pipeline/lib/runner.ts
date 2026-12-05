@@ -23,6 +23,11 @@ export type StageId =
   | 's06-extract'
   | 's07-results'
   | 's07-money'
+  | 's07-money-bulk'
+  | 's07-money-links'
+  | 's07-money-conduits'
+  | 's07-money-raw'
+  | 's07-funding'
   | 's08-filings'
   | 's09-people'
   | 's11-lean'
@@ -58,13 +63,22 @@ export type StageResult = {
   readonly files: readonly { name: string; rows: number; sha256: string }[];
   readonly checks: readonly { name: string; passed: boolean; detail: string }[];
   readonly datasets: Readonly<
-    Record<string, { edition: string; downloaded_on: string; source_url: string }>
+    Record<
+      string,
+      {
+        edition: string;
+        downloaded_on: string;
+        source_url: string;
+        confirmed_on?: string | undefined;
+      }
+    >
   >;
 };
 
 export type StageOptions = {
   readonly dryRun: boolean; // --dry-run: everything except bucket writes
   readonly out: StageOutput; // the runner's writer: parts, then final names, then _meta.json
+  readonly part?: 'medsl' | 'state' | 'all'; // `results --part`; absent means `all`
 };
 
 export interface StageOutput {
@@ -100,6 +114,11 @@ const StageIdSchema = z.enum([
   's06-extract',
   's07-results',
   's07-money',
+  's07-money-bulk',
+  's07-money-links',
+  's07-money-conduits',
+  's07-money-raw',
+  's07-funding',
   's08-filings',
   's09-people',
   's11-lean',
@@ -122,7 +141,13 @@ export const StageMetaSchema = z.strictObject({
   checks: z.array(CheckSchema),
   datasets: z.record(
     z.string(),
-    z.strictObject({ edition: z.string(), downloaded_on: z.string(), source_url: z.string() }),
+    z.strictObject({
+      edition: z.string(),
+      downloaded_on: z.string(),
+      source_url: z.string(),
+      /** The day a revalidation last found the edition unchanged (D-968). */
+      confirmed_on: z.string().optional(),
+    }),
   ),
 });
 export type StageMeta = z.infer<typeof StageMetaSchema>;
@@ -295,7 +320,7 @@ export async function runStage(
   module: StageModule,
   ctx: RunContext,
   states: readonly string[] | 'all',
-  opts: { dryRun: boolean },
+  opts: { dryRun: boolean; part?: StageOptions['part'] },
 ): Promise<{ exitCode: 0 | 1; summaries: readonly StateRunSummary[] }> {
   const list = states === 'all' ? await module.states(ctx) : states;
   const sha = gitSha();
@@ -308,7 +333,11 @@ export async function runStage(
     const base = { stage: module.id, state, runId: ctx.runId };
     let result: StageResult;
     try {
-      result = await module.run(ctx, state, { dryRun: opts.dryRun, out });
+      result = await module.run(ctx, state, {
+        dryRun: opts.dryRun,
+        out,
+        ...(opts.part === undefined ? {} : { part: opts.part }),
+      });
     } catch (error) {
       const finished = new Date();
       const durationMs = finished.getTime() - started.getTime();

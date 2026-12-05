@@ -1,8 +1,12 @@
 import type { Logger } from '@citizenrun/shared';
+import { BMoneyScopeSchema, KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
-import { bucketKeyParts, bucketKeys } from './bucket.ts';
+import { BucketJsonError, MONEY_PREFIXES, bucketKeyParts, bucketKeys } from './bucket.ts';
 import type { DataBucket, ObjectInfo } from './bucket.ts';
+import { loadFundingFiles } from './data-files-funding.ts';
+import type { FundingFiles } from './data-files-funding.ts';
 import { readNdjsonGz } from './ndjson.ts';
+import { repoRoot } from './paths.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Raw snapshots and unreferenced cache objects are kept 400 days (D-327). */
@@ -10,8 +14,32 @@ const KEEP_DAYS = 400;
 const KEEP_EDITIONS = 2;
 const AI_BATCH_DAYS = 60;
 const AI_LEDGER_MONTHS = 24;
-/** Raw `.fec` filings are deleted by the run that parsed them; this is the backstop (PC12B-02). */
+/** Raw `.fec` filings are deleted by the run that parsed them; this is the backstop. */
 const RAW_FEC_FILING_DAYS = 7;
+/** The daily crawl's prefixes (PIPE-bucket-layout): its plans 30 days, its events and reports 400. */
+const CRAWL_PLAN_DAYS = 30;
+const CHANGE_EVENT_DAYS = 400;
+const CRAWL_REPORT_DAYS = 400;
+const CRAWL_PLAN_PREFIX = 'pipeline-state/crawl/plan/';
+const CHANGES_PREFIX = 'pipeline-state/changes/';
+const CRAWL_REPORTS_PREFIX = 'reports/crawl/';
+const CRAWL_PLAN_KEY = /^pipeline-state\/crawl\/plan\/(\d{4}-\d{2}-\d{2})\.json$/;
+const CHANGE_FILE_KEY =
+  /^pipeline-state\/changes\/[A-Z]{2}\/(\d{4}-\d{2}-\d{2})\/[A-Z]{2}-\d{1,3}\.ndjson\.gz(\.part-[A-Za-z0-9-]+)?$/;
+const CRAWL_REPORT_KEY =
+  /^reports\/crawl\/(\d{4}-\d{2}-\d{2})\/[A-Z]{2}-\d{1,3}\.json(\.part-[A-Za-z0-9-]+)?$/;
+/** An unnamed saved page is kept 400 days after its last naming (PIPE-housekeeping). */
+const PAGE_KEEP_DAYS = 400;
+const MONEY_POINTER = `${bucketKeys.bundlesIndexPrefix()}money.json`;
+const TXN_CYCLE = /^funding-private\/txn\/(\d{4})\//;
+const PAGE_HASH = /^funding-private\/pages\/[^/]+\/([0-9a-f]{64})\.(html|json)$/;
+
+/** `pipeline-state/funding/pages-named.json`: each saved page's key and the last day a decision named it. */
+export const PagesNamedSchema = z.record(
+  z.string().regex(PAGE_HASH),
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+);
+export type PagesNamed = z.infer<typeof PagesNamedSchema>;
 
 export type HousekeepingReport = {
   readonly dryRun: boolean;
@@ -21,6 +49,11 @@ export type HousekeepingReport = {
   readonly datasets: number;
   readonly aiBatches: number;
   readonly aiLedger: number;
+  readonly crawlPlans: number;
+  readonly changeEvents: number;
+  readonly crawlReports: number;
+  readonly fundingTxn: number;
+  readonly fundingPages: number;
 };
 
 /** A delete that would reach a prefix housekeeping never touches. */
@@ -28,17 +61,23 @@ export class HousekeepingGuardError extends Error {
   override readonly name = 'HousekeepingGuardError';
 
   constructor() {
-    super('housekeeping refused to delete under bundles/, assets/, reports/ or field-reports/');
+    super(
+      'housekeeping refused to delete under bundles/, assets/, reports/ (but reports/crawl/), field-reports/, pipeline-state/ (but pipeline-state/crawl/plan/ and pipeline-state/changes/), record-reports/ or record-overrides/',
+    );
   }
 }
 
-// The worker's retention owns bundles and field-report exports, assets are never deleted and no
-// job prunes reports/ (PIPE-housekeeping, D-142, D-497).
+// The worker's retention owns bundles and the field-report and record-report exports, assets are
+// never deleted, no job prunes reports/, and the pipeline's state is permanent (PIPE-housekeeping,
+// D-142, D-497). The daily crawl's plans, change events and run reports are the one exception.
 const PROTECTED_PREFIXES: readonly string[] = [
   bucketKeys.bundlesPrefix(),
   bucketKeys.assetsPrefix(),
   bucketKeys.reportsPrefix(),
   bucketKeys.fieldReportsPrefix(),
+  'pipeline-state/',
+  MONEY_PREFIXES.recordReports,
+  MONEY_PREFIXES.recordOverrides,
 ];
 
 const PageIndexRowSchema = z.looseObject({
@@ -56,6 +95,22 @@ async function listAll(bucket: DataBucket, prefix: string): Promise<ObjectInfo[]
 
 function utcDay(date: string): number {
   return Date.parse(`${date}T00:00:00.000Z`);
+}
+
+/** The keys under `prefix` whose key date, read by `pattern`, is more than `days` before `today`. */
+async function olderThan(
+  bucket: DataBucket,
+  prefix: string,
+  pattern: RegExp,
+  today: number,
+  days: number,
+): Promise<string[]> {
+  return (await listAll(bucket, prefix))
+    .filter((info) => {
+      const date = pattern.exec(info.key)?.[1];
+      return date !== undefined && (today - utcDay(date)) / DAY_MS > days;
+    })
+    .map((info) => info.key);
 }
 
 function byteOrder(a: string, b: string): number {
@@ -98,21 +153,124 @@ async function referencedHashes(bucket: DataBucket): Promise<ReadonlySet<string>
 }
 
 /**
+ * The cycles of `money_scopes` in the last published `money` bundle, read through
+ * `bundles/index/money.json`; null when there is no published bundle or it cannot be read, so
+ * nothing is deleted.
+ */
+async function publishedMoneyCycles(
+  bucket: DataBucket,
+  log: Logger,
+): Promise<ReadonlySet<number> | null> {
+  const pointer = await bucket.readIndexFile(MONEY_POINTER, KindPointerSchema);
+  if (pointer === null) {
+    return null;
+  }
+  try {
+    const manifest = await bucket.getJson(pointer.manifest, KindManifestSchema);
+    const entry = manifest?.files.find((file) => file.name === 'money_scopes');
+    if (manifest === null || entry === undefined) {
+      log.warn('housekeeping.money_scopes_unread', { version: pointer.version });
+      return null;
+    }
+    const found = await bucket.getStream(bucketKeys.bundleFile(manifest.version, entry.path));
+    if (found === null) {
+      log.warn('housekeeping.money_scopes_unread', { version: pointer.version });
+      return null;
+    }
+    const cycles = new Set<number>();
+    for await (const row of readNdjsonGz(found.body, BMoneyScopeSchema)) {
+      for (const cycle of row.cycles) {
+        cycles.add(cycle);
+      }
+    }
+    return cycles;
+  } catch (error) {
+    if (
+      error instanceof BucketJsonError ||
+      error instanceof z.ZodError ||
+      error instanceof SyntaxError
+    ) {
+      log.warn('housekeeping.money_scopes_unread', { version: pointer.version });
+      return null;
+    }
+    throw error;
+  }
+}
+
+/** The saved-copy hashes the repository's decisions name (DATA-funding-platforms, DATA-funding-groups). */
+function namedPageHashes(funding: FundingFiles): ReadonlySet<string> {
+  const named = new Set<string>();
+  for (const entry of funding.platforms) {
+    if (entry.saved_copy_sha256 !== null) named.add(entry.saved_copy_sha256);
+  }
+  for (const group of funding.groups) {
+    for (const member of group.members) {
+      if (member.saved_copy_sha256 !== null) named.add(member.saved_copy_sha256);
+    }
+  }
+  return named;
+}
+
+/**
+ * The saved pages to delete, and the refreshed `pages-named.json`: a named copy is stamped today;
+ * an unnamed one goes 400 days after its last naming, or after its LastModified when it was never
+ * named.
+ */
+function expiredPages(
+  pages: readonly ObjectInfo[],
+  named: ReadonlySet<string>,
+  previous: PagesNamed,
+  today: number,
+  todayText: string,
+): { doomed: string[]; next: PagesNamed } {
+  const doomed: string[] = [];
+  const next: Record<string, string> = {};
+  for (const info of pages) {
+    const hash = PAGE_HASH.exec(info.key)?.[1];
+    if (hash === undefined) {
+      continue;
+    }
+    if (named.has(hash)) {
+      next[info.key] = todayText;
+      continue;
+    }
+    const last = previous[info.key];
+    const from =
+      last === undefined ? utcDay(info.lastModified.toISOString().slice(0, 10)) : utcDay(last);
+    if ((today - from) / DAY_MS > PAGE_KEEP_DAYS) {
+      doomed.push(info.key);
+    } else if (last !== undefined) {
+      next[info.key] = last;
+    }
+  }
+  return { doomed, next };
+}
+
+/**
  * Deletes what has outlived its retention (PIPE-housekeeping): `raw/filings/` objects whose key
  * date is more than 400 days before today (the key's date, never LastModified, since the home
  * copy rewrites LastModified); `cache/raw/` and `cache/text/` objects older than 400 days that no
  * page index references; dataset editions beyond the two greatest; AI batches whose manifest is
  * more than 60 days old; AI ledger months before the month 24 months back, every file of the month
- * folder included; `raw/fec-filings/` objects whose LastModified is more than 7 days before `now`
- * (PC12B-02). Never a key under
- * `bundles/`, `assets/`, `reports/` or `field-reports/`. A dry-run bucket deletes nothing.
+ * folder included; `raw/fec-filings/` objects whose LastModified is more than 7 days before `now`;
+ * `funding-private/txn/` objects of a cycle not in `money_scopes.cycles` of the last published
+ * `money` bundle (none without one); `funding-private/pages/` copies no decision names, 400 days
+ * after their last naming, which `pipeline-state/funding/pages-named.json` records; the daily
+ * crawl's `pipeline-state/crawl/plan/` objects more than 30 days old and its
+ * `pipeline-state/changes/` and `reports/crawl/` objects more than 400 days old, by their key's date
+ * (PIPE-bucket-layout). Never a key under `bundles/`, `assets/`, `reports/` (but `reports/crawl/`),
+ * `field-reports/`, `pipeline-state/` (but `pipeline-state/crawl/plan/` and
+ * `pipeline-state/changes/`), `record-reports/` or `record-overrides/`. A dry-run bucket deletes
+ * nothing.
  */
 export async function housekeeping(
   bucket: DataBucket,
   now: Date,
   log: Logger,
+  opts: { readonly funding?: FundingFiles } = {},
 ): Promise<HousekeepingReport> {
-  const today = utcDay(now.toISOString().slice(0, 10));
+  const todayText = now.toISOString().slice(0, 10);
+  const today = utcDay(todayText);
 
   const rawFilings = (await listAll(bucket, bucketKeys.rawFilingsPrefix()))
     .filter((info) => {
@@ -186,6 +344,48 @@ export async function housekeeping(
     })
     .map((info) => info.key);
 
+  const txnObjects = await listAll(bucket, MONEY_PREFIXES.txn);
+  const cycles = txnObjects.length > 0 ? await publishedMoneyCycles(bucket, log) : null;
+  const fundingTxn =
+    cycles === null
+      ? []
+      : txnObjects
+          .filter((info) => {
+            const cycle = TXN_CYCLE.exec(info.key)?.[1];
+            return cycle !== undefined && !cycles.has(Number(cycle));
+          })
+          .map((info) => info.key);
+
+  const pageObjects = await listAll(bucket, MONEY_PREFIXES.pages);
+  const namedKey = bucketKeys.fundingStateKey('pages-named.json');
+  const previous = (await bucket.readIndexFile(namedKey, PagesNamedSchema)) ?? {};
+  const funding = opts.funding ?? loadFundingFiles(repoRoot());
+  const pages = expiredPages(pageObjects, namedPageHashes(funding), previous, today, todayText);
+  const fundingPages = pages.doomed;
+
+  // The daily crawl's plans, change events and run reports, by the date in their keys.
+  const crawlPlans = await olderThan(
+    bucket,
+    CRAWL_PLAN_PREFIX,
+    CRAWL_PLAN_KEY,
+    today,
+    CRAWL_PLAN_DAYS,
+  );
+  const changeEvents = await olderThan(
+    bucket,
+    CHANGES_PREFIX,
+    CHANGE_FILE_KEY,
+    today,
+    CHANGE_EVENT_DAYS,
+  );
+  const crawlReports = await olderThan(
+    bucket,
+    CRAWL_REPORTS_PREFIX,
+    CRAWL_REPORT_KEY,
+    today,
+    CRAWL_REPORT_DAYS,
+  );
+
   const doomed = [
     ...rawFilings,
     ...rawFecFilings,
@@ -193,13 +393,37 @@ export async function housekeeping(
     ...datasets,
     ...aiBatches,
     ...aiLedger,
+    ...fundingTxn,
+    ...fundingPages,
   ];
   if (doomed.some((key) => PROTECTED_PREFIXES.some((prefix) => key.startsWith(prefix)))) {
     throw new HousekeepingGuardError();
   }
+  // The daily crawl's plans, change events and run reports are the only keys under a protected
+  // prefix that housekeeping deletes (PIPE-bucket-layout, D-945); each list holds only keys under
+  // its own prefix.
+  for (const [prefix, keys] of [
+    [CRAWL_PLAN_PREFIX, crawlPlans],
+    [CHANGES_PREFIX, changeEvents],
+    [CRAWL_REPORTS_PREFIX, crawlReports],
+  ] as const) {
+    if (keys.some((key) => !key.startsWith(prefix))) {
+      throw new HousekeepingGuardError();
+    }
+    doomed.push(...keys);
+  }
   await bucket.delete(doomed);
-  // The prefix is private: its count is logged, never a key (INV-86).
+  if (pageObjects.length > 0 || Object.keys(previous).length > 0) {
+    await bucket.putJson(namedKey, pages.next, PagesNamedSchema);
+  }
+  // The prefixes are private: each is logged as its prefix and a count, never a key (INV-86).
   log.info('housekeeping.raw_fec_filings', { deleted: rawFecFilings.length });
+  for (const [prefix, deleted] of [
+    [MONEY_PREFIXES.txn, fundingTxn.length],
+    [MONEY_PREFIXES.pages, fundingPages.length],
+  ] as const) {
+    log.info('housekeeping.deleted', { prefix, deleted });
+  }
 
   const report: HousekeepingReport = {
     dryRun: bucket.dryRun,
@@ -209,6 +433,11 @@ export async function housekeeping(
     datasets: datasets.length,
     aiBatches: aiBatches.length,
     aiLedger: aiLedger.length,
+    crawlPlans: crawlPlans.length,
+    changeEvents: changeEvents.length,
+    crawlReports: crawlReports.length,
+    fundingTxn: fundingTxn.length,
+    fundingPages: fundingPages.length,
   };
   log.info('housekeeping.done', { ...report });
   return report;

@@ -55,6 +55,7 @@ const KIND_ORDER: Readonly<Record<ElectionKind, number>> = {
   general: 2,
   general_runoff: 3,
   special: 4,
+  retention: 5,
 };
 
 type BallotRow = {

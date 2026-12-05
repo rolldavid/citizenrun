@@ -15,6 +15,10 @@ const HIGH_PROOF: FieldMeta = {
   confidence: 'high',
   checkedAt: '2026-11-09T15:00:00Z',
   ruleCitation: null,
+  asOf: '2026-11-09',
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
 };
 
 /** The County Treasurer of Fixture Wren County, ZZ: the pay and the filing deadline are known. */
@@ -83,6 +87,7 @@ const KNOWN: OfficeSummary = {
   ],
   featuredOfficeholder: null,
   featuredHolderSince: null,
+  featuredHolderTermEnd: null,
   openSeat: null,
   lastResult: null,
   fieldMeta: { payAnnualCents: HIGH_PROOF },

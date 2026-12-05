@@ -1,0 +1,25 @@
+{
+  "state": "IL",
+  "counties": [
+    "17037",
+    "17091"
+  ],
+  "captured_at": "2026-12-02T03:31:30.434Z",
+  "stage1_finished_at": "2026-11-27T06:37:50.965Z",
+  "stage2_finished_at": "2026-12-02T02:14:11.989Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 1,
+    "district_fallbacks": 0,
+    "geometry": 1,
+    "listing": 0,
+    "known_refs": 196
+  },
+  "transformations": [
+    "Kept the rows of the counties 17037, 17091 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut for the statewide family: kept the state's own jurisdiction, district and geometry rows and every stage 2 office ref."
+  ]
+}

@@ -1,18 +1,32 @@
 // Stage 3 (PIPE-templates): validate each state's template, ground its quotes and write the
 // normalised template with one mark per cited value, and the quote list.
-import { basename, join, resolve, sep } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { applyTemplateChecks, readTemplateChecks } from '../templates/checked.ts';
 import { citedNodes } from '../templates/cited.ts';
 import type { TemplateError } from '../templates/errors.ts';
 import { groundCited } from '../templates/ground.ts';
 import type { GroundedMark, PreviousMarks } from '../templates/ground.ts';
+import { TEMPLATE_FAMILIES } from '../templates/families.ts';
+import {
+  checkFragment,
+  fragmentFileName,
+  fragmentIdOfFile,
+  fragmentPath,
+  mergeFragments,
+  placeholderErrors,
+  serializeTemplate,
+} from '../templates/fragments.ts';
 import {
   defaultTemplatesDir,
+  isTemplateFolder,
   listTemplateFiles,
   listYamlFiles,
+  readFragmentFiles,
   readTemplateFile,
+  scanTemplateDir,
 } from '../templates/load.ts';
 import { S03_FILES, TemplateOutputSchema, readTemplateOutput } from '../templates/output.ts';
 import type { QuoteRow, TemplateOutput } from '../templates/output.ts';
@@ -62,14 +76,39 @@ async function validateFile(
   state: string,
   path: string,
 ): Promise<ValidateResult> {
-  const text = await readTemplateFile(path);
-  return validateTemplateText(text, {
+  const ctx = {
     state,
     officeTypeIds: reference.officeTypeIds,
     powerIds: reference.powerIds,
     rules: deps.rulesFor(state),
     isFixture: isFixturePath(path),
-  });
+  };
+  if (!(await isTemplateFolder(path))) {
+    return validateTemplateText(await readTemplateFile(path), ctx);
+  }
+  // A folder state: merged from its fragments, every error named by the fragment it comes from;
+  // placeholders are refused before the merge, as before the parse of a single file.
+  const fragments = await readFragmentFiles(path);
+  if (!ctx.isFixture) {
+    const placeholders = fragments.flatMap(({ file, text }) => placeholderErrors(file, text));
+    if (placeholders.length > 0) {
+      return { ok: false, errors: placeholders };
+    }
+  }
+  const read = mergeFragments(fragments);
+  if (!read.ok) {
+    return { ok: false, errors: read.errors };
+  }
+  const result = validateTemplateText(serializeTemplate(read.template), ctx);
+  return result.ok
+    ? result
+    : {
+        ok: false,
+        errors: result.errors.map((error) => ({
+          path: fragmentPath(error.path, read.provenance),
+          message: error.message,
+        })),
+      };
 }
 
 function failedCheck(errors: readonly TemplateError[]): StageResult {
@@ -136,7 +175,12 @@ export function makeS03Templates(deps: S03Deps): StageModule {
       const template = validated.template;
       const nodes = citedNodes(template);
       const previous = await previousMarks(ctx, state);
-      const marks = await groundCited(ctx, nodes, { state, previous });
+      // PIPE-templates, re-grounding on change: the daily crawl's later re-checks (PIPE-confidence).
+      const { marks } = applyTemplateChecks(
+        nodes,
+        await groundCited(ctx, nodes, { state, previous }),
+        await readTemplateChecks(ctx, state),
+      );
       const output: TemplateOutput = TemplateOutputSchema.parse({
         schema_version: 1,
         state,
@@ -197,19 +241,47 @@ export const s03Templates: StageModule = {
   run: (ctx, state, opts) => defaultS03().run(ctx, state, opts),
 };
 
+const UNKNOWN_FILE = 'a template folder holds only state.yaml and the family fragments';
+
 /**
- * `templates --check`: every template file validated with its registered module, with no fetch
- * and no bucket. A `.yaml` file not named `<st>.yaml` is a failing line with path `file`.
+ * `templates --check`: every template validated with its registered module, with no fetch and no
+ * bucket, one line per state (a file `<st>.yaml` or a folder `<st>/` with `state.yaml`) in the
+ * byte order of the file names; a `.yaml` file not named `<st>.yaml` is a failing line with path
+ * `file`, and so is a file beside a folder that holds `state.yaml`. After the states, a folder
+ * without `state.yaml` has one line per fragment, `<ST>/<family>`, checked alone, and a failing
+ * line with path `file` for each other file it holds.
  */
 export async function checkTemplates(deps: S03Deps): Promise<readonly TemplateCheckLine[]> {
   const reference = await deps.loadReference();
-  const lines: TemplateCheckLine[] = [];
-  const named = new Map(
-    (await listTemplateFiles(deps.templatesDir)).map((file) => [basename(file.path), file]),
+  const scan = await scanTemplateDir(deps.templatesDir);
+  const files = new Map(scan.files.map((file) => [file.name, file]));
+  const complete = new Map(
+    scan.folders
+      .filter((folder) => folder.complete)
+      .map((folder) => [`${folder.state.toLowerCase()}.yaml`, folder]),
   );
-  for (const name of await listYamlFiles(deps.templatesDir)) {
-    const file = named.get(name);
-    if (file === undefined) {
+  const names = [
+    ...new Set([...(await listYamlFiles(deps.templatesDir)), ...complete.keys()]),
+  ].sort(byteOrder);
+  const lines: TemplateCheckLine[] = [];
+  for (const name of names) {
+    const file = files.get(name);
+    const folder = complete.get(name);
+    if (file !== undefined && folder !== undefined) {
+      lines.push({
+        state: file.state,
+        ok: false,
+        errors: [
+          {
+            path: 'file',
+            message: 'the state is both a template file and a folder with state.yaml',
+          },
+        ],
+      });
+      continue;
+    }
+    const template = file ?? folder;
+    if (template === undefined) {
       lines.push({
         state: name.slice(0, -'.yaml'.length),
         ok: false,
@@ -217,8 +289,33 @@ export async function checkTemplates(deps: S03Deps): Promise<readonly TemplateCh
       });
       continue;
     }
-    const result = await validateFile(deps, reference, file.state, file.path);
-    lines.push({ state: file.state, ok: result.ok, errors: result.ok ? [] : result.errors });
+    const result = await validateFile(deps, reference, template.state, template.path);
+    lines.push({ state: template.state, ok: result.ok, errors: result.ok ? [] : result.errors });
+  }
+  for (const folder of scan.folders.filter((item) => !item.complete)) {
+    const isFixture = isFixturePath(folder.path);
+    for (const family of TEMPLATE_FAMILIES) {
+      const name = fragmentFileName(family);
+      if (!folder.files.includes(name)) {
+        continue;
+      }
+      const text = await readTemplateFile(join(folder.path, name));
+      const result = checkFragment(text, family, reference, { state: folder.state, isFixture });
+      lines.push({
+        state: `${folder.state}/${family}`,
+        ok: result.ok,
+        errors: result.ok ? [] : result.errors,
+      });
+    }
+    for (const name of folder.files) {
+      if (fragmentIdOfFile(name) === null) {
+        lines.push({
+          state: `${folder.state}/${name}`,
+          ok: false,
+          errors: [{ path: 'file', message: UNKNOWN_FILE }],
+        });
+      }
+    }
   }
   return lines;
 }

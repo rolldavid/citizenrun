@@ -2,7 +2,16 @@ import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
 import { BundleManifestSchema, BundlePointerSchema } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
-import { BucketJsonError, bucketKeyParts, bucketKeys, topLevelPrefix } from './bucket.ts';
+import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
+import type { z } from 'zod';
+import {
+  BucketJsonError,
+  MONEY_PREFIXES,
+  bucketKeyParts,
+  bucketKeys,
+  isPrivateKey,
+  topLevelPrefix,
+} from './bucket.ts';
 import type { BucketConfig, DataBucket, ObjectInfo } from './bucket.ts';
 
 /**
@@ -21,7 +30,7 @@ export const HOME_COPY_SOURCE: BucketConfig = Object.freeze({
 export type HomeCopyErrorCode =
   'home_copy.bad_target' | 'home_copy.target_differs' | 'home_copy.verify_failed';
 
-/** A stopped home copy. `keys` lists the keys concerned, except those under `raw/`, which are only counted. */
+/** A stopped home copy. `keys` lists the keys concerned, except those under a private prefix, which are only counted. */
 export class HomeCopyError extends Error {
   override readonly name = 'HomeCopyError';
   readonly errorCode: HomeCopyErrorCode;
@@ -48,14 +57,18 @@ export type HomeCopyReport = {
 };
 
 const POINTER_KINDS = ['full', 'filings', 'geometry'] as const;
+// The money and records kinds: their pointers and manifests have their own schemas.
+const KIND_POINTER_KEYS: ReadonlySet<string> = new Set([
+  `${bucketKeys.bundlesIndexPrefix()}money.json`,
+]);
+const KIND_VERSION = /-(money|records)$/;
 const AI_LEDGER_WORKER = /^ai-ledger\/\d{4}-(0[1-9]|1[0-2])\/worker\.json$/;
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', 'seaweedfs']);
 
-// `raw/` holds personal data (D-084): its keys are counted, never listed.
-const RAW_PREFIX = topLevelPrefix(bucketKeys.rawFilingsPrefix());
-
+// `raw/`, `funding-private/` and `notices-private/` hold personal or private data (D-084,
+// INV-86): their keys are counted, never listed.
 function isRawKey(key: string): boolean {
-  return topLevelPrefix(key) === RAW_PREFIX;
+  return isPrivateKey(key);
 }
 
 /**
@@ -69,7 +82,10 @@ export function isNeverCopied(key: string): boolean {
     AI_LEDGER_WORKER.test(key) ||
     key === bucketKeys.fieldReportsProcessed() ||
     key.startsWith(bucketKeys.mlPrefix()) ||
-    key.startsWith(bucketKeys.modelsPrefix())
+    key.startsWith(bucketKeys.modelsPrefix()) ||
+    // A local worker's record-report and override exports (D-589).
+    key.startsWith(MONEY_PREFIXES.recordReports) ||
+    key.startsWith(MONEY_PREFIXES.recordOverrides)
   );
 }
 
@@ -132,6 +148,37 @@ function manifestFileKey(manifestKey: string, path: string): string | null {
   return key.startsWith('bundles/') || key.startsWith('assets/') ? key : null;
 }
 
+/** True when the object parses with `schema`; false when it is absent, not JSON or fails it. */
+async function parses<T>(target: DataBucket, key: string, schema: z.ZodType<T>): Promise<boolean> {
+  try {
+    return (await target.getJson(key, schema)) !== null;
+  } catch (error) {
+    if (!(error instanceof BucketJsonError)) {
+      throw error;
+    }
+    return false;
+  }
+}
+
+/** A copied manifest's files; a `money` or `records` manifest has the kind schema. Null when it does not parse. */
+async function manifestFiles(
+  target: DataBucket,
+  key: string,
+  version: string,
+): Promise<readonly { path: string; sha256: string }[] | null> {
+  try {
+    const manifest = KIND_VERSION.test(version)
+      ? await target.getJson(key, KindManifestSchema)
+      : await target.getJson(key, BundleManifestSchema);
+    return manifest === null ? null : manifest.files;
+  } catch (error) {
+    if (!(error instanceof BucketJsonError)) {
+      throw error;
+    }
+    return null;
+  }
+}
+
 async function verify(
   target: DataBucket,
   copied: readonly ObjectInfo[],
@@ -149,40 +196,27 @@ async function verify(
     }
     const version = bucketKeyParts.bundleManifest(info.key);
     if (version !== null) {
-      try {
-        const manifest = await target.getJson(info.key, BundleManifestSchema);
-        if (manifest === null) {
+      const manifest = await manifestFiles(target, info.key, version);
+      if (manifest === null) {
+        failed.push(info.key);
+        continue;
+      }
+      for (const file of manifest) {
+        const fileKey = manifestFileKey(info.key, file.path);
+        if (fileKey === null) {
           failed.push(info.key);
           continue;
         }
-        for (const file of manifest.files) {
-          const fileKey = manifestFileKey(info.key, file.path);
-          if (fileKey === null) {
-            failed.push(info.key);
-            continue;
-          }
-          if ((await sha256Of(target, fileKey)) !== file.sha256) {
-            failed.push(fileKey);
-          }
+        if ((await sha256Of(target, fileKey)) !== file.sha256) {
+          failed.push(fileKey);
         }
-      } catch (error) {
-        if (!(error instanceof BucketJsonError)) {
-          throw error;
-        }
-        failed.push(info.key);
       }
     }
-    if (pointerKeys.has(info.key)) {
-      try {
-        if ((await target.getJson(info.key, BundlePointerSchema)) === null) {
-          failed.push(info.key);
-        }
-      } catch (error) {
-        if (!(error instanceof BucketJsonError)) {
-          throw error;
-        }
-        failed.push(info.key);
-      }
+    if (pointerKeys.has(info.key) && !(await parses(target, info.key, BundlePointerSchema))) {
+      failed.push(info.key);
+    }
+    if (KIND_POINTER_KEYS.has(info.key) && !(await parses(target, info.key, KindPointerSchema))) {
+      failed.push(info.key);
     }
   }
   return failed;
@@ -192,9 +226,9 @@ async function verify(
  * Copies the local home to staging's bucket (PIPE-home-copy): (1) lists both; (2) stops before any
  * write when a key to be copied is in the target at another length; (3) copies every object the
  * target lacks, everything outside `bundles/index/` first in byte order of key, then the pointers;
- * (4) verifies lengths, the hashes of every copied manifest's files and every copied pointer.
- * A dry run runs steps 1 and 2 and reports the counts of step 3. Logs keys only for a failure, and
- * never a key under `raw/`.
+ * (4) verifies lengths, the hashes of every copied manifest's files and every copied pointer
+ * (`money.json` with KindPointerSchema). A dry run runs steps 1 and 2 and reports the counts of
+ * step 3. Logs keys only for a failure, and never a key under a private prefix.
  */
 export async function homeCopy(
   source: DataBucket,

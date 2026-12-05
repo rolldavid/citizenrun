@@ -1,0 +1,12 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2016_03_15/results_pct_20160315.zip",
+  "fetchedAt": "2026-12-04T06:07:45.738Z",
+  "sha256": "54a4484895c13d42e2a98c77699208c458a49ae96962bdd36d6171d9a2f64e90",
+  "contentType": "application/zip",
+  "originalSha256": "9a5902e2a2b7db8077b00648730adc6d5b420bf84660c6e9fd884da836887767",
+  "transformations": [
+    "kept the entry results_pct_20160315.txt only: its header line and the 301 rows of the contests named below, unchanged and in file order",
+    "contest kept: COUNTY COMMISSIONER DISTRICT 1 (DEM)",
+    "re-zipped with deflate"
+  ]
+}

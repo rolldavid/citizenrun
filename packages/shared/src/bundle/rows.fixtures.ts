@@ -20,6 +20,7 @@ import type {
   BDistrict,
   BDistrictFallback,
   BElection,
+  BFieldReportResolution,
   BFilingTrack,
   BGeometry,
   BGivenNameAlias,
@@ -250,12 +251,36 @@ const officeholders: BOfficeholder = {
   seat_label: 'Fixture Seat A',
   since: '2023-12-04',
   until: null,
+  term_end: '2027-12-06',
   seat_up_next: true,
   term_limited: null,
   not_running: null,
   cash_on_hand_cents: 50_000,
   cash_as_of: '2026-10-01',
   cash_source_url: 'https://example.test/fixture-cash',
+  field_meta: {
+    since: {
+      source_url: 'https://example.test/fixture-holders',
+      quote: 'Fixture term start 2023-12-04',
+      confidence: 'high',
+      checked_at: FIXTURE_CHECKED_AT,
+      second_source_url: 'https://example.test/fixture-constitution',
+    },
+    term_end: {
+      source_url: 'https://example.test/fixture-holders',
+      quote: 'Fixture term end 2027-12-06',
+      confidence: 'medium',
+      checked_at: FIXTURE_CHECKED_AT,
+      conflict: [
+        {
+          value: '2027-12-01',
+          source_url: 'https://example.test/fixture-constitution',
+          quote: 'Fixture term begins on the first Monday of December',
+          checked_at: FIXTURE_CHECKED_AT,
+        },
+      ],
+    },
+  },
 };
 
 const givenNameAliases: BGivenNameAlias = {
@@ -277,10 +302,35 @@ const results: BResult = {
   winner_votes: 900,
   margin_votes: 300,
   contested: true,
+  yes_votes: null,
+  no_votes: null,
+  retained: null,
   candidates: [
     { name: 'Fixture Candidate One', party: 'dem', votes: 900, winner: true },
     { name: 'Fixture Candidate Two', party: 'rep', votes: 600, winner: false },
   ],
+  certified: true,
+  source_url: 'https://example.test/fixture-results',
+  checked_at: FIXTURE_CHECKED_AT,
+};
+
+/** A retention row (O-E): yes and no votes, their sum, whether the judge was retained; no winner, margin or candidates. */
+export const RETENTION_RESULT_FIXTURE: BResult = {
+  source_key: electionKey(OFFICE_SLUG, '2024-11-05', 'retention', null),
+  office_key: OFFICE_SLUG,
+  election_key: electionKey(OFFICE_SLUG, '2024-11-05', 'retention', null),
+  election_date: '2024-11-05',
+  kind: 'retention',
+  party: null,
+  turnout_class: 'presidential_general',
+  total_votes: 1000,
+  winner_votes: null,
+  margin_votes: null,
+  contested: null,
+  yes_votes: 640,
+  no_votes: 360,
+  retained: true,
+  candidates: null,
   certified: true,
   source_url: 'https://example.test/fixture-results',
   checked_at: FIXTURE_CHECKED_AT,
@@ -298,7 +348,16 @@ const searchSynonyms: BSearchSynonym = {
   expands_to: ['fixture word', 'fixture other'],
 };
 
-/** One valid row per file kind of bundle schema revisions 0 and 1. */
+const FIXTURE_REPORT_ID = '01890000-0000-7000-8000-000000000001';
+
+const fieldReportResolutions: BFieldReportResolution = {
+  source_key: FIXTURE_REPORT_ID,
+  report_id: FIXTURE_REPORT_ID,
+  office_key: offices.slug,
+  field: 'filing_fee_cents',
+};
+
+/** One valid row per file kind of bundle schema revisions 0 and 1, and the resolutions row of revision 5. */
 export const ROW_FIXTURES = {
   jurisdictions,
   districts,
@@ -316,6 +375,7 @@ export const ROW_FIXTURES = {
   results,
   power_phrases: powerPhrases,
   search_synonyms: searchSynonyms,
+  field_report_resolutions: fieldReportResolutions,
 };
 
 const file = (

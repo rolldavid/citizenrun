@@ -1,0 +1,836 @@
+schema_version: 1
+state: 'OH'
+calendar_pages:
+  - url: 'https://vote.franklincountyohio.gov/election-info/2026'
+    scope: 'county'
+    notes: 'Franklin County Board of Elections: the 2026 election schedule with candidate requirements'
+  - url: 'https://vote.franklincountyohio.gov/election-info/2027'
+    scope: 'county'
+    notes: 'Franklin County Board of Elections: the 2027 primary and general schedules'
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Ohio'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'No person shall hold the office of governor for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress or other person holding a state or federal office may execute the office of governor'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.14'
+        quote: 'No member of congress, or other person holding office under the authority of this state, or of the United States,'
+        citation: 'Ohio Const. art. III, sec. 14'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Ohio'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Ohio Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Ohio Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'treasurer-of-state'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Ohio Treasurer of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7080958'
+    roster_url: 'https://tos.ohio.gov/'
+  - key: 'auditor-of-state'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Ohio Auditor of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'and thereafter shall hold his office for a four year term.'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'and thereafter shall hold his office for a four year term.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'and thereafter shall hold his office for a four year term.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7080905'
+    roster_url: 'https://ohioauditor.gov/'
+  - key: 'opers-employee-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Public Employees Retirement Board, employee members elected by the employee members of the system'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.04'
+        quote: 'Five members, known as employee members,'
+        citation: 'R.C. 145.04(A)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.05'
+      quote: 'The terms of office of employee members of the public employees retirement board shall be for four years each'
+      citation: 'R.C. 145.05(A)'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'opers-retirant-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Public Employees Retirement Board, retirant members elected by the former members of the system'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.04'
+        quote: 'Two members, known as the retirant members,'
+        citation: 'R.C. 145.04(A)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.05'
+      quote: 'The term of office of the retirant members of the public employees retirement board shall be for four years'
+      citation: 'R.C. 145.05(B)'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'strs-contributing-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'State Teachers Retirement Board, contributing members elected by the members of the system'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.05'
+        quote: 'Two members, known as contributing members, who shall be members of the state teachers retirement system;'
+        citation: 'R.C. 3307.05(A)(5)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.06'
+      quote: 'shall serve for a term of four years.'
+      citation: 'R.C. 3307.06(A)'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'strs-retired-teacher-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'State Teachers Retirement Board, retired teacher member elected at the election for contributing members'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.05'
+        quote: 'One former member of the system, known as the retired teacher member, who shall be a superannuate.'
+        citation: 'R.C. 3307.05(A)(6)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.06'
+      quote: 'shall be elected for a term of four years.'
+      citation: 'R.C. 3307.06(B)'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'sers-employee-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'School Employees Retirement Board, employee members elected by the members of the system'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.05'
+        quote: 'Four members, known as employee members, who shall be members of the school employees retirement system,'
+        citation: 'R.C. 3309.05(A)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.06'
+      quote: 'Terms of office of the employee and retirant members of the board shall be for four years each.'
+      citation: 'R.C. 3309.06(A)'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'sers-retirant-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'School Employees Retirement Board, retirant members elected by the former members of the system'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.05'
+        quote: 'Two members, known as the retirant members, who shall be former members of the retirement system'
+        citation: 'R.C. 3309.05(A)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.06'
+      quote: 'Terms of office of the employee and retirant members of the board shall be for four years each.'
+      citation: 'R.C. 3309.06(A)'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'opf-police-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Ohio Police and Fire Pension Fund Board of Trustees, police officer members elected by police officers'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+        quote: 'Two employee members shall be police officers elected by police officers.'
+        citation: 'R.C. 742.03'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+      quote: 'Employee members of the board shall be elected for terms of four years as provided by section 742.04 of the Revised Code.'
+      citation: 'R.C. 742.03'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'opf-firefighter-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Ohio Police and Fire Pension Fund Board of Trustees, firefighter members elected by firefighters'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+        quote: 'Two employee members shall be firefighters elected by firefighters.'
+        citation: 'R.C. 742.03'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+      quote: 'Employee members of the board shall be elected for terms of four years as provided by section 742.04 of the Revised Code.'
+      citation: 'R.C. 742.03'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'opf-police-retirant-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Ohio Police and Fire Pension Fund Board of Trustees, police retirant member elected by the police retirants'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+        quote: 'One member known as the police retirant member, who shall be a resident of this state elected by the police retirants.'
+        citation: 'R.C. 742.03'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+      quote: 'The police retirant member shall be elected for a term of four years as provided by section 742.04 of the Revised Code.'
+      citation: 'R.C. 742.03'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'opf-firefighter-retirant-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Ohio Police and Fire Pension Fund Board of Trustees, firefighter retirant member elected by the firefighter retirants'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+        quote: 'One member known as the firefighter retirant member,'
+        citation: 'R.C. 742.03'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+      quote: 'The firefighter retirant member shall be elected for a term of four years as provided by section 742.04 of the Revised Code.'
+      citation: 'R.C. 742.03'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'hprs-employee-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'State Highway Patrol Retirement Board, employee-members elected by the contributing members'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.04'
+        quote: 'Five employee-members;'
+        citation: 'R.C. 5505.04(A)(1)(c)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.041'
+      quote: 'shall serve a four-year term'
+      citation: 'R.C. 5505.041'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'hprs-retirant-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'State Highway Patrol Retirement Board, retirant members elected by the service and disability retirants'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.04'
+        quote: 'Two retirant members who reside in this state;'
+        citation: 'R.C. 5505.04(A)(1)(b)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.041'
+      quote: 'shall serve a four-year term'
+      citation: 'R.C. 5505.041'
+    term_limit_terms: null
+    schedule: 'oh_pension_board'
+    track_set: 'oh_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'odd'
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts: 'even'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
+      quote: 'senators shall be elected to and hold office for terms of four years.'
+      citation: 'Ohio Const. art. II, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
+      quote: 'No person shall hold the office of State Senator for a period of longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. II, sec. 2'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    pay:
+      kind: 'salary'
+      amount_cents: 7360900
+      period: 'year'
+      source_url: 'https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf'
+      quote: 'Member Member $72,343 $73,609'
+      citation: 'R.C. 101.27(A)(1), (B); Legislative Service Commission, A Guidebook for Ohio Legislators (2025), salaries for 2026'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district for the one year before the election, unless absent on the public business of the United States or of Ohio'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.3'
+        quote: 'Senators and representatives shall have resided in their respective districts one year next preceding their election'
+        citation: 'Ohio Const. art. II, sec. 3'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any public office under the United States, Ohio or a political subdivision during the term unless the member resigns'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.4'
+        quote: 'unless during such term he resigns therefrom, hold any public office under the United States, or this state,'
+        citation: 'Ohio Const. art. II, sec. 4'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
+      quote: 'their term of office shall commence on the first day of January next thereafter and continue two years.'
+      citation: 'Ohio Const. art. II, sec. 2'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
+      quote: 'No person shall hold the office of State Representative for a period longer than four successive terms of two years.'
+      citation: 'Ohio Const. art. II, sec. 2'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    pay:
+      kind: 'salary'
+      amount_cents: 7360900
+      period: 'year'
+      source_url: 'https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf'
+      quote: 'Member Member $72,343 $73,609'
+      citation: 'R.C. 101.27(A)(1), (B); Legislative Service Commission, A Guidebook for Ohio Legislators (2025), salaries for 2026'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district for the one year before the election, unless absent on the public business of the United States or of Ohio'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.3'
+        quote: 'Senators and representatives shall have resided in their respective districts one year next preceding their election'
+        citation: 'Ohio Const. art. II, sec. 3'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any public office under the United States, Ohio or a political subdivision during the term unless the member resigns'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.4'
+        quote: 'unless during such term he resigns therefrom, hold any public office under the United States, or this state,'
+        citation: 'Ohio Const. art. II, sec. 4'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'has the qualifications of an elector of Ohio'
+    source_url: 'https://codes.ohio.gov/ohio-constitution/section-15.4'
+    quote: 'No person shall be elected or appointed to any office in this state unless possessed of the qualifications of an elector.'
+    citation: 'Ohio Const. art. XV, sec. 4'
+  - kind: 'min_age'
+    value: '18'
+    source_url: 'https://codes.ohio.gov/ohio-constitution/section-5.1'
+    quote: 'Only a citizen of the United States, of the age of eighteen years'
+    citation: 'Ohio Const. art. V, sec. 1'
+  - kind: 'other'
+    value: 'United States citizen'
+    source_url: 'https://codes.ohio.gov/ohio-constitution/section-5.1'
+    quote: 'Only a citizen of the United States, of the age of eighteen years'
+    citation: 'Ohio Const. art. V, sec. 1'

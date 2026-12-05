@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'IL'
+name: 'Illinois'
+rules_module: 'il'
+notes: "The Senate's elected years come from the rules module (10 ILCS 5/29C-10): its three groups each list every even year from 2022, and the module gives a district's contests only in the years its group is elected. Precinct committeepersons are elected every 2 years outside Cook County; in Cook County they are not elected on the ballot (10 ILCS 5/7-8(b))."

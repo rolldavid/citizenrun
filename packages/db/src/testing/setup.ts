@@ -63,13 +63,54 @@ async function restoreStateRules(db: Db): Promise<void> {
   await db.execute(sql`insert into state_rules (state) values ('ZZ')`);
 }
 
+/** The migration's `app_flags` rows, read once per file: every column as JSON, and the keys. */
+type KeptAppFlags = { rows: string; keys: readonly string[] };
+
+let keptAppFlags: KeptAppFlags | null = null;
+
+async function readKeptAppFlags(db: Db): Promise<KeptAppFlags> {
+  const kept = sql.identifier(KEPT_ROWS_SCHEMA);
+  const [found] = await db.execute<{ rows: string; keys: string[] }>(
+    sql`select coalesce(jsonb_agg(k order by k.key), '[]'::jsonb)::text as rows,
+               coalesce(array_agg(k.key order by k.key), '{}') as keys
+        from ${kept}.app_flags k`,
+    'objects',
+  );
+  if (found === undefined || found.keys.length === 0) {
+    throw new Error('The clone holds no kept app_flags rows.');
+  }
+  return { rows: found.rows, keys: found.keys };
+}
+
+// Puts every `app_flags` row back to the migration's row, every column, and deletes any row whose
+// key the migration did not insert (a truncate of `users` cascades into it through `updated_by`),
+// so tests and the seed that turn a switch leave nothing behind (TEST-harness-db). No flag value
+// is written here.
+async function restoreAppFlags(db: Db): Promise<void> {
+  keptAppFlags ??= await readKeptAppFlags(db);
+  const { rows, keys } = keptAppFlags;
+  await db.execute(
+    sql`insert into app_flags (key, enabled, message, updated_by, updated_at, created_at)
+        select key, enabled, message, updated_by, updated_at, created_at
+        from jsonb_populate_recordset(null::app_flags, ${rows}::jsonb)
+        on conflict (key) do update set
+          enabled = excluded.enabled,
+          message = excluded.message,
+          updated_by = excluded.updated_by,
+          updated_at = excluded.updated_at,
+          created_at = excluded.created_at`,
+  );
+  await db.execute(sql`delete from app_flags where key <> all(${sql.param(keys)}::text[])`);
+}
+
 /**
  * Empties this worker's database before a test: truncates, restarting its identity, every
  * application table of schema `public` not in KEEP_TABLES that holds a row or whose identity has
  * advanced (extension tables such as PostGIS's `spatial_ref_sys` are not application tables),
  * deletes every pg-boss job, restarts the factory sequence and the district ordinal of the
  * fixture geometry, clears the log capture, forgets the registered scan values and sources, and
- * restores `state_rules` to the migration's rows plus the fixture state `ZZ`.
+ * restores `app_flags` to the migration's rows and `state_rules` to the migration's rows plus the
+ * fixture state `ZZ`.
  */
 export async function resetDb(): Promise<void> {
   const db = getTestDb();
@@ -132,6 +173,7 @@ export async function resetDb(): Promise<void> {
   resetDistrictOrdinal();
   captureLogs().clear();
   clearScanRegistrations();
+  await restoreAppFlags(db);
   await restoreStateRules(db);
 }
 

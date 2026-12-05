@@ -1,0 +1,26 @@
+{
+  "state": "TN",
+  "counties": [
+    "47065",
+    "47137",
+    "47157"
+  ],
+  "captured_at": "2026-12-04T18:05:38.526Z",
+  "stage1_finished_at": "2026-11-27T17:49:27.102Z",
+  "stage2_finished_at": "2026-12-04T11:39:15.975Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 0,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 143
+  },
+  "transformations": [
+    "Kept the rows of the counties 47065, 47137, 47157 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut to the state and the three county units: the counties family writes only the county government type."
+  ]
+}

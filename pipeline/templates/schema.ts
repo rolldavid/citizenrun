@@ -58,6 +58,31 @@ export const StaggerGroupSchema = z.strictObject({
   first: z.int().min(1990).max(2100),
 });
 
+/** O-D: the day a term begins, as the constitution or statute states it (PIPE-template-schema). */
+export const TermStartRuleSchema = z.strictObject({
+  month: z.int().min(1).max(12),
+  day: z.int().min(1).max(31).nullable(), // a fixed day, or
+  nth_weekday: z
+    .strictObject({
+      n: z.int().min(1).max(5),
+      weekday: z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']),
+    })
+    .nullable(),
+  year_offset: z.int().min(0).max(1), // 1: the year after the election
+});
+
+/** O-D: when a term begins, from the constitution or statute; exactly one of day and nth_weekday (rule 11). */
+export const TermStartSchema = cited(TermStartRuleSchema).nullable().default(null);
+
+/** O-E: the yes share that retains a judge. */
+export const RetentionSchema = z
+  .strictObject({
+    threshold_pct: cited(z.number().min(50).max(100)),
+    comparison: z.enum(['more_than', 'at_least']),
+  })
+  .nullable()
+  .default(null);
+
 export const OfficeEntrySchema = z.strictObject({
   key: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), // unique in the state; part of the office identity (PIPE-slugs)
   office_type: RefIdSchema,
@@ -70,16 +95,25 @@ export const OfficeEntrySchema = z.strictObject({
     })
     .nullable(),
   title: text(200), // pattern: {jurisdiction}, {label}
-  seats: z.strictObject({
-    arrangement: z.enum(['at_large', 'by_district', 'mixed']),
-    count: cited(z.int().min(1)).nullable(), // at-large seats
-    district_count: cited(z.int().min(1)).nullable(), // by-district seats
-    label_pattern: text(60).nullable(), // 'District {n}', or 'District {letter}' for lettered districts (label tokens)
-  }),
+  seats: z
+    .strictObject({
+      arrangement: z.enum(['at_large', 'by_district', 'mixed']),
+      count: cited(z.int().min(1)).nullable(), // at-large seats
+      district_count: cited(z.int().min(1)).nullable(), // by-district seats
+      label_pattern: text(60).nullable(), // 'District {n}', or 'District {letter}' for lettered districts (label tokens)
+      // D-965: members each district elects, only with arrangement 'by_district'; absent: 1
+      per_district: z.int().min(1).max(10).optional(),
+    })
+    .refine((seats) => seats.per_district === undefined || seats.arrangement === 'by_district', {
+      path: ['per_district'],
+      message: 'per_district belongs to a by_district office',
+    }),
   body_size: cited(z.int().min(1)).nullable(),
   stagger: z.array(StaggerGroupSchema).max(6), // empty: every seat is elected together; a by_district office carries no group (PIPE-expand step 10)
   term_years: cited(z.number().positive().max(15)).nullable(),
   term_limit_terms: cited(z.int().min(1)).nullable(),
+  term_start: TermStartSchema, // O-D: when a term begins
+  retention: RetentionSchema, // O-E: only on a judge's entry (rule 11)
   schedule: z.string().regex(/^[a-z0-9_]+$/), // a schedule id the state's rules module exports
   track_set: z.string().regex(/^[a-z0-9_]+$/), // a track-set id the state's rules module exports
   partisan: cited(z.boolean()).nullable(),
@@ -126,7 +160,7 @@ export const SpecialDistrictBlockSchema = z.strictObject({
     function_names: z.array(text(120)).min(1), // listing FUNCTION_NAME values, e.g. '92 - Electric power utility'
     name_patterns: z.array(z.string().max(200)), // case-insensitive regular expressions; empty: function name alone
   }),
-  offices: z.array(OfficeEntrySchema).max(5),
+  offices: z.array(OfficeEntrySchema).max(20), // D-962
 });
 
 export const PartyCommitteeSchema = z.strictObject({
@@ -190,6 +224,7 @@ export const ChamberEntrySchema = z.strictObject({
     .min(1),
   term_years: cited(z.number().positive().max(15)).nullable(),
   term_limit_terms: cited(z.int().min(1)).nullable(),
+  term_start: TermStartSchema, // O-D: when a term begins
   partisan: cited(z.boolean()).nullable(),
   pay: PayEntrySchema.nullable(),
   schedule: z.string().regex(/^[a-z0-9_]+$/),
@@ -252,3 +287,5 @@ export type PayEntry = z.infer<typeof PayEntrySchema>;
 export type StaggerGroup = z.infer<typeof StaggerGroupSchema>;
 export type PowerEntry = z.infer<typeof PowerEntrySchema>;
 export type TemplateEligibility = z.infer<typeof TemplateEligibilitySchema>;
+export type TermStartRule = z.infer<typeof TermStartRuleSchema>;
+export type Retention = NonNullable<z.infer<typeof RetentionSchema>>;

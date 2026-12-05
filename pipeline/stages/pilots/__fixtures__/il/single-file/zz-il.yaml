@@ -1,0 +1,1413 @@
+# data/templates/il.yaml as it stood when the folder data/templates/il/ became Illinois's
+# template (D-950): the family tests compare the entries they moved with it. Not read by the
+# pipeline.
+schema_version: 1
+state: 'IL'
+name: 'Illinois'
+rules_module: 'il'
+county_pay: 'mixed'
+calendar_pages:
+  - url: 'https://www.cookcountyclerkil.gov/elections/candidates-and-elected-officials/2027-info-candidates'
+    scope: 'county'
+    notes: 'Cook County Clerk: filing periods, caucus certificates and write-in deadlines for the 2027 consolidated elections'
+  - url: 'https://www.cookcountyclerkil.gov/elections/candidates-and-elected-officials/2026-info-candidates'
+    scope: 'county'
+    notes: 'Cook County Clerk: 2026 primary and general election filing dates'
+parties_with_primaries: ['democratic', 'republican']
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+      quote: '(c) Each county shall elect a sheriff, county clerk and treasurer and may elect or appoint a coroner, recorder, assessor, auditor and such other officers as provided by law or by county ordinance.'
+      citation: 'Ill. Const. art. VII, sec. 4(c)'
+    offices:
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+            quote: '(c) Each county shall elect a sheriff, county clerk and treasurer and may elect or appoint a coroner, recorder, assessor, auditor and such other officers as provided by law or by county ordinance.'
+            citation: 'Ill. Const. art. VII, sec. 4(c)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+          quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
+          citation: 'Ill. Const. art. VII, sec. 4(c)'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+            quote: '(c) Each county shall elect a sheriff, county clerk and treasurer and may elect or appoint a coroner, recorder, assessor, auditor and such other officers as provided by law or by county ordinance.'
+            citation: 'Ill. Const. art. VII, sec. 4(c)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+          quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
+          citation: 'Ill. Const. art. VII, sec. 4(c)'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+            quote: '(c) Each county shall elect a sheriff, county clerk and treasurer and may elect or appoint a coroner, recorder, assessor, auditor and such other officers as provided by law or by county ordinance.'
+            citation: 'Ill. Const. art. VII, sec. 4(c)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+          quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
+          citation: 'Ill. Const. art. VII, sec. 4(c)'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'states-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: "{jurisdiction} State's Attorney"
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+            quote: "A State's Attorney shall be elected in each county in 1972 and every fourth year thereafter for a four year term."
+            citation: 'Ill. Const. art. VI, sec. 19'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+          quote: "A State's Attorney shall be elected in each county in 1972 and every fourth year thereafter for a four year term."
+          citation: 'Ill. Const. art. VI, sec. 19'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+          quote: "A State's Attorney shall be elected in each county in 1972 and every fourth year thereafter for a four year term."
+          citation: 'Ill. Const. art. VI, sec. 19'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'recorder'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Cook County$).*$'
+          population_min: 60000
+          population_max: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-5001.htm'
+            quote: 'In counties having a population of 60,000 or more inhabitants, there shall be elected a recorder, as provided by law, who shall hold office until a successor is qualified.'
+            citation: '55 ILCS 5/3-5001'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+          quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
+          citation: 'Ill. Const. art. VII, sec. 4(c)'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cook-county-board'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cook County$'
+          population_min: null
+          population_max: null
+        title: 'Cook County Board of Commissioners, District {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 17
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K2-6001.htm'
+            quote: 'There shall be elected every 4 years by the legal voters of Cook County 17 county commissioners who shall hold their office respectively for the term of 4 years and until their successors are elected and qualified.'
+            citation: '55 ILCS 5/2-6001'
+          label_pattern: '{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K2-6001.htm'
+          quote: 'There shall be elected every 4 years by the legal voters of Cook County 17 county commissioners who shall hold their office respectively for the term of 4 years and until their successors are elected and qualified.'
+          citation: '55 ILCS 5/2-6001'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-board'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!Cook County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'municipality'
+    kind: 'city'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm'
+      quote: 'In all villages and incorporated towns, there shall be elected a president, trustees, and a clerk, except as otherwise provided in this Code.'
+      citation: '65 ILCS 5/3.1-15-5'
+    offices:
+      - key: 'village-president'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} President'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm'
+            quote: 'In all villages and incorporated towns, there shall be elected a president, trustees, and a clerk, except as otherwise provided in this Code.'
+            citation: '65 ILCS 5/3.1-15-5'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-trustees'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-5.htm'
+            quote: 'In each village incorporated under this Code, the electors of the village shall elect 6 trustees.'
+            citation: '65 ILCS 5/3.1-25-5'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-5.htm'
+          quote: 'In each village incorporated under this Code, the electors of the village shall elect 6 trustees.'
+          citation: '65 ILCS 5/3.1-25-5'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-5.htm'
+          quote: 'The term of office of the trustees shall be 4 years and until their successors are elected and have qualified.'
+          citation: '65 ILCS 5/3.1-25-5'
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-clerk'
+        office_type: 'city-officer'
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm'
+            quote: 'In all villages and incorporated towns, there shall be elected a president, trustees, and a clerk, except as otherwise provided in this Code.'
+            citation: '65 ILCS 5/3.1-15-5'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm'
+            quote: 'In all cities incorporated under this Code there shall be elected a mayor, alderpersons, a city clerk, and a city treasurer'
+            citation: '65 ILCS 5/3.1-15-5'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-clerk'
+        office_type: 'city-officer'
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm'
+            quote: 'In all cities incorporated under this Code there shall be elected a mayor, alderpersons, a city clerk, and a city treasurer'
+            citation: '65 ILCS 5/3.1-15-5'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-treasurer'
+        office_type: 'city-officer'
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm'
+            quote: 'In all cities incorporated under this Code there shall be elected a mayor, alderpersons, a city clerk, and a city treasurer'
+            citation: '65 ILCS 5/3.1-15-5'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-council'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'township'
+    kind: 'township'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm'
+      quote: '(b) At the time of the regular township election provided in the general election law, there shall be elected a township supervisor.'
+      citation: '60 ILCS 1/50-5(b)'
+    offices:
+      - key: 'township-supervisor'
+        office_type: 'township-board'
+        applies_to: null
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm'
+            quote: '(b) At the time of the regular township election provided in the general election law, there shall be elected a township supervisor.'
+            citation: '60 ILCS 1/50-5(b)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm'
+          quote: 'The supervisor shall hold office for a term of 4 years and until a successor is elected and qualified.'
+          citation: '60 ILCS 1/50-5(b)'
+        term_limit_terms: null
+        schedule: 'il_township'
+        track_set: 'il_township_caucus'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm'
+          quote: '(a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.'
+          citation: '60 ILCS 1/45-10(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'township-clerk'
+        office_type: 'city-officer'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm'
+            quote: '(c) At the time of the regular township election provided in the general election law, there shall be elected one township clerk.'
+            citation: '60 ILCS 1/50-5(c)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm'
+          quote: 'The clerk shall hold office for a term of 4 years and until a successor is elected and qualified.'
+          citation: '60 ILCS 1/50-5(c)'
+        term_limit_terms: null
+        schedule: 'il_township'
+        track_set: 'il_township_caucus'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm'
+          quote: '(a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.'
+          citation: '60 ILCS 1/45-10(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'township-assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm'
+            quote: '(d) At the time of the regular township election provided in the general election law, there shall be elected by ballot one township or multi-township assessor, as the case may be, in the manner provided in the general election law.'
+            citation: '60 ILCS 1/50-5(d)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm'
+          quote: 'The assessor shall hold office for a term of 4 years and until a successor is elected and qualified.'
+          citation: '60 ILCS 1/50-5(d)'
+        term_limit_terms: null
+        schedule: 'il_township'
+        track_set: 'il_township_caucus'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm'
+          quote: '(a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.'
+          citation: '60 ILCS 1/45-10(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'township-trustees'
+        office_type: 'township-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_township'
+        track_set: 'il_township_caucus'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm'
+          quote: '(a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.'
+          citation: '60 ILCS 1/45-10(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: ['01 - ELEMENTARY ONLY', '02 - SECONDARY ONLY', '03 - ELEMENTARY AND SECONDARY']
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm'
+      quote: 'All school districts having a population of not fewer than 1,000 and not more than 500,000 inhabitants, as ascertained by any special or general census, and not governed by special Acts, shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.'
+      citation: '105 ILCS 5/10-10'
+    offices:
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Chicago Public School District 299$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm'
+            quote: 'All school districts having a population of not fewer than 1,000 and not more than 500,000 inhabitants, as ascertained by any special or general census, and not governed by special Acts, shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.'
+            citation: '105 ILCS 5/10-10'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm'
+          quote: 'All school districts having a population of not fewer than 1,000 and not more than 500,000 inhabitants, as ascertained by any special or general census, and not governed by special Acts, shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.'
+          citation: '105 ILCS 5/10-10'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: ['04 - POST-SECONDARY']
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-7.htm'
+      quote: '(a) The election of the members of the board of trustees shall be nonpartisan and shall be held at the time and in the manner provided in the general election law.'
+      citation: '110 ILCS 805/3-7(a)'
+    offices: []
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Illinois'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Illinois'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Illinois'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Illinois Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'comptroller'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Illinois Comptroller'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q2996181'
+    roster_url: null
+  - key: 'treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Illinois Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q3541365'
+    roster_url: null
+  - key: 'trs-teacher-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement System Board of Trustees, teacher trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-163.htm'
+        quote: '5 persons who, at the time of their election, are teachers as defined in Section 16-106, elected by the contributing members; and 2 annuitant members elected by the annuitants of the System, as provided in Section 16-165.'
+        citation: '40 ILCS 5/16-163'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'trs-annuitant-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement System Board of Trustees, annuitant trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-163.htm'
+        quote: '5 persons who, at the time of their election, are teachers as defined in Section 16-106, elected by the contributing members; and 2 annuitant members elected by the annuitants of the System, as provided in Section 16-165.'
+        citation: '40 ILCS 5/16-163'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts:
+          [
+            '2',
+            '5',
+            '8',
+            '11',
+            '14',
+            '17',
+            '20',
+            '23',
+            '26',
+            '29',
+            '32',
+            '35',
+            '38',
+            '41',
+            '44',
+            '47',
+            '50',
+            '53',
+            '56',
+            '59',
+          ]
+        every: 2
+        first: 2022
+      - group: 'B'
+        districts:
+          [
+            '3',
+            '6',
+            '9',
+            '12',
+            '15',
+            '18',
+            '21',
+            '24',
+            '27',
+            '30',
+            '33',
+            '36',
+            '39',
+            '42',
+            '45',
+            '48',
+            '51',
+            '54',
+            '57',
+          ]
+        every: 2
+        first: 2022
+      - group: 'C'
+        districts:
+          [
+            '1',
+            '4',
+            '7',
+            '10',
+            '13',
+            '16',
+            '19',
+            '22',
+            '25',
+            '28',
+            '31',
+            '34',
+            '37',
+            '40',
+            '43',
+            '46',
+            '49',
+            '52',
+            '55',
+            '58',
+          ]
+        every: 2
+        first: 2022
+    term_years: null
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    pay: null
+    schedule: 'il_senate'
+    track_set: 'il_established_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'residency'
+        value: 'resident of the district for the two years preceding election or appointment'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 1990
+    term_years:
+      value: 2
+      source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+      quote: '(b) Each Legislative District shall be divided into two Representative Districts. In 1982 and every two years thereafter one Representative shall be elected from each Representative District for a term of two years.'
+      citation: 'Ill. Const. art. IV, sec. 2(b)'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    pay: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'residency'
+        value: 'resident of the district for the two years preceding election or appointment'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+county_sets: []
+special_districts:
+  - key: 'public-water-district'
+    enabling_statute:
+      value: '70 ILCS 3705 (Public Water District Act)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007037050K4.htm'
+      quote: 'A board of trustees consisting of 7 members for the government, control and management of the affairs of the business of each such water district organized under this Act shall be created in the following manner:'
+      citation: '70 ILCS 3705/4'
+    elected:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007037050K4.htm'
+      quote: '(3) If the district is wholly contained within a single county, the trustees for the district shall be appointed by the presiding officer of the county board with the advice and consent of the county board;'
+      citation: '70 ILCS 3705/4(3)'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY', '98 - SEWERAGE AND WATER SUPPLY']
+      name_patterns: ['public water district']
+    offices: []
+  - key: 'park-district'
+    enabling_statute:
+      value: '70 ILCS 1205 (Park District Code)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K2-10.htm'
+      quote: 'Except as otherwise provided herein, within 30 days after declaration of the result of the election to organize a district, the five persons elected as commissioners shall meet and decide by lot, the term for which each shall hold office.'
+      citation: '70 ILCS 1205/2-10'
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K2-10.htm'
+      quote: 'Except as otherwise provided herein, within 30 days after declaration of the result of the election to organize a district, the five persons elected as commissioners shall meet and decide by lot, the term for which each shall hold office.'
+      citation: '70 ILCS 1205/2-10'
+    classifier:
+      function_names: ['61 - PARKS AND RECREATION']
+      name_patterns: ['park district']
+    offices:
+      - key: 'park-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K2-10.htm'
+            quote: 'Except as otherwise provided herein, within 30 days after declaration of the result of the election to organize a district, the five persons elected as commissioners shall meet and decide by lot, the term for which each shall hold office.'
+            citation: '70 ILCS 1205/2-10'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K2-12.htm'
+          quote: 'Except as may be otherwise determined pursuant to Section 2-12a the commissioners shall be elected for 6 year terms in all districts now or hereafter organized with the exceptions provided in Sections 2-10 and 2-10a as to those first elected.'
+          citation: '70 ILCS 1205/2-12'
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'public-library-district'
+    enabling_statute:
+      value: '75 ILCS 16 (Public Library District Act of 1991)'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-10.htm'
+      quote: '(a) Trustees shall be elected every 2 years at the regular election scheduled for trustees of public library districts under the Election Code for 6-year terms.'
+      citation: '75 ILCS 16/30-10(a)'
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-10.htm'
+      quote: '(a) Trustees shall be elected every 2 years at the regular election scheduled for trustees of public library districts under the Election Code for 6-year terms.'
+      citation: '75 ILCS 16/30-10(a)'
+    classifier:
+      function_names: ['52 - LIBRARIES']
+      name_patterns: ['library district']
+    offices:
+      - key: 'library-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-10.htm'
+            quote: 'Seven trustees shall constitute a board.'
+            citation: '75 ILCS 16/30-10(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-10.htm'
+          quote: 'Seven trustees shall constitute a board.'
+          citation: '75 ILCS 16/30-10(a)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-10.htm'
+          quote: '(a) Trustees shall be elected every 2 years at the regular election scheduled for trustees of public library districts under the Election Code for 6-year terms.'
+          citation: '75 ILCS 16/30-10(a)'
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+    quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+    citation: '10 ILCS 5/7-8(b)'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one per precinct per party'
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+    quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+    citation: '10 ILCS 5/7-8(b)'
+  term_years:
+    value: 2
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+    quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+    citation: '10 ILCS 5/7-8(b)'
+  parties: ['democratic', 'republican']
+  offices:
+    - key: 'precinct-committeeperson'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeeperson'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+          quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+          citation: '10 ILCS 5/7-8(b)'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+        quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+        citation: '10 ILCS 5/7-8(b)'
+      term_limit_terms: null
+      schedule: 'il_general_primary'
+      track_set: 'il_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+        quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+        citation: '10 ILCS 5/2A-1.2(b)(1)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+eligibility_common: []
+notes: "The Senate's elected years come from the rules module (10 ILCS 5/29C-10): its three groups each list every even year from 2022, and the module gives a district's contests only in the years its group is elected. Precinct committeepersons are elected every 2 years outside Cook County; in Cook County they are not elected on the ballot (10 ILCS 5/7-8(b))."

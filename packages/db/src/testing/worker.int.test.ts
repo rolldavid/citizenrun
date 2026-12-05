@@ -35,6 +35,9 @@ describe('prepareWorkerDatabase', () => {
       const live = await count(url, 'public.state_rules');
       expect(live).toBeGreaterThan(0);
       expect(await count(url, `${KEPT_ROWS_SCHEMA}.state_rules`)).toBe(live);
+      const flags = await count(url, 'public.app_flags');
+      expect(flags).toBeGreaterThan(0);
+      expect(await count(url, `${KEPT_ROWS_SCHEMA}.app_flags`)).toBe(flags);
 
       // A second use keeps the copy as it is.
       await prepareWorkerDatabase(name, templateName);

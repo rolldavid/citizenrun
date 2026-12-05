@@ -1,0 +1,278 @@
+# California: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ca/).
+schema_version: 1
+state: CA
+government_types:
+  - key: school-district
+    kind: school_district
+    unit_type_codes: null
+    school_levels:
+      - 02 - SECONDARY ONLY
+      - 03 - ELEMENTARY AND SECONDARY
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35012
+      quote: (a)Except as otherwise provided, the governing board of a school district shall consist of five regular members elected at large by the qualified voters of the school district. The terms of the regular members shall, except as otherwise provided, be for four years and staggered so that as nearly as practicable one-half of the regular members shall be elected in each odd-numbered year.
+      citation: Cal. Education Code § 35012(a)
+    offices:
+      - key: school-board-member
+        office_type: school-board
+        applies_to: null
+        title: '{jurisdiction} Governing Board Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35012
+            quote: (a)Except as otherwise provided, the governing board of a school district shall consist of five regular members elected at large by the qualified voters of the school district. The terms of the regular members shall, except as otherwise provided, be for four years and staggered so that as nearly as practicable one-half of the regular members shall be elected in each odd-numbered year.
+            citation: Cal. Education Code § 35012(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35012
+          quote: (a)Except as otherwise provided, the governing board of a school district shall consist of five regular members elected at large by the qualified voters of the school district. The terms of the regular members shall, except as otherwise provided, be for four years and staggered so that as nearly as practicable one-half of the regular members shall be elected in each odd-numbered year.
+          citation: Cal. Education Code § 35012(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35012
+          quote: (a)Except as otherwise provided, the governing board of a school district shall consist of five regular members elected at large by the qualified voters of the school district. The terms of the regular members shall, except as otherwise provided, be for four years and staggered so that as nearly as practicable one-half of the regular members shall be elected in each odd-numbered year.
+          citation: Cal. Education Code § 35012(a)
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: elementary-school-district
+    kind: school_district
+    unit_type_codes: null
+    school_levels:
+      - 01 - ELEMENTARY ONLY
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35012
+      quote: (c)Notwithstanding subdivision (a), and except as provided in this subdivision and Section 5018, the governing board of an elementary school district other than a union or joint union elementary school district shall consist of three regular members selected at large from the territory comprising the school district.
+      citation: Cal. Education Code § 35012(c)
+    offices: []
+  - key: community-college-district
+    kind: school_district
+    unit_type_codes: null
+    school_levels:
+      - 04 - POST-SECONDARY
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=72023
+      quote: In every community college district in which trustee areas have not been established, there shall be a governing board of either five or seven members elected at large from the district to serve a term of four years.
+      citation: Cal. Education Code § 72023
+    offices:
+      - key: community-college-board-member
+        office_type: community-college-board
+        applies_to: null
+        title: '{jurisdiction} Governing Board Member'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=72023
+          quote: In every community college district in which trustee areas have not been established, there shall be a governing board of either five or seven members elected at large from the district to serve a term of four years.
+          citation: Cal. Education Code § 72023
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: county
+    offices:
+      - key: county-board-of-education-member
+        office_type: school-board
+        applies_to: null
+        title: '{jurisdiction} Board of Education Member'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: elector of the trustee area the member represents
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=1000
+            quote: Each regular member of the board shall be an elector of the trustee area that the regular member represents, and shall be elected by the electors of the trustee area.
+            citation: Cal. Education Code § 1000(a)
+          - kind: registered_voter
+            value: registered voter
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=1006
+            quote: (a)Any registered voter is eligible to be a member of the county board of education except the county superintendent of schools or any member of his or her staff, or any employee of a school district that is within the jurisdiction of the county board of education.
+            citation: Cal. Education Code § 1006(a)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: not the county superintendent of schools, a member of the superintendent's staff, or an employee of a school district within the board's jurisdiction
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=1006
+            quote: (a)Any registered voter is eligible to be a member of the county board of education except the county superintendent of schools or any member of his or her staff, or any employee of a school district that is within the jurisdiction of the county board of education.
+            citation: Cal. Education Code § 1006(a)
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # Elected in 53 of the 58 counties; appointed in Los Angeles, Sacramento, San Diego, Santa Clara
+      # and San Francisco (a city unit with no county unit), which this entry does not apply to.
+      # Humboldt County Office of Education, https://hcoe.org/superintendent/ (read 2026-12-04):
+      # "Today, county superintendents in 53 of the state’s 58 counties are elected." "In four
+      # counties, however, the county superintendent is appointed by the county board of education
+      # (San Diego, San Francisco, Sacramento, and Santa Clara)." "In Los Angeles, the county
+      # superintendent of schools is appointed by the county board of supervisors."
+      - key: county-superintendent-of-schools
+        office_type: school-superintendent
+        applies_to:
+          name_pattern: '^(?!(Los Angeles|Sacramento|San Diego|Santa Clara) County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Superintendent of Schools'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: valid administrative credential issued by the Commission on Teacher Credentialing
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=1208
+            quote: (a)All county superintendents of schools in counties within classes (1) to (8), inclusive, shall possess a valid administrative credential issued by the Commission on Teacher Credentialing.
+            citation: Cal. Education Code § 1208(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+statewide:
+  - key: superintendent-of-public-instruction
+    office_type: state-education-board
+    applies_to: null
+    title: Superintendent of Public Instruction
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IX
+        quote: A Superintendent of Public Instruction shall be elected by the qualified electors of the State at each gubernatorial election.
+        citation: Cal. Const. art. IX, § 2
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IX
+      quote: A Superintendent of Public Instruction shall be elected by the qualified electors of the State at each gubernatorial election.
+      citation: Cal. Const. art. IX, § 2
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf
+      quote: Superintendent of Public Instruction 4 years Jan. 4, 2027 N/A Citizen of the United States, resident of California, and registered voter at the time nomination papers are issued.
+      citation: Secretary of State, Candidate Qualifications and Information, June 2, 2026 (Cal. Const. art. IX, § 2)
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IX
+      quote: No Superintendent of Public Instruction may serve more than 2 terms.
+      citation: Cal. Const. art. IX, § 2
+    schedule: ca_nonpartisan_primary
+    track_set: ca_local_nonpartisan
+    partisan:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+      quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+      citation: Cal. Const. art. II, § 6(a)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 21361700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Superintendent of Public Instruction $213,617 $4,272.34 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: United States citizen
+        source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf
+        quote: Superintendent of Public Instruction 4 years Jan. 4, 2027 N/A Citizen of the United States, resident of California, and registered voter at the time nomination papers are issued.
+        citation: Secretary of State, Candidate Qualifications and Information, June 2, 2026 (Elections Code §§ 20, 201)
+      - kind: residency
+        value: resident of California
+        source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf
+        quote: Superintendent of Public Instruction 4 years Jan. 4, 2027 N/A Citizen of the United States, resident of California, and registered voter at the time nomination papers are issued.
+        citation: Secretary of State, Candidate Qualifications and Information, June 2, 2026 (Elections Code §§ 20, 201)
+      - kind: registered_voter
+        value: registered voter when nomination papers are issued
+        source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-01-general-info.pdf
+        quote: Superintendent of Public Instruction 4 years Jan. 4, 2027 N/A Citizen of the United States, resident of California, and registered voter at the time nomination papers are issued.
+        citation: Secretary of State, Candidate Qualifications and Information, June 2, 2026 (Elections Code §§ 20, 201)
+    job_restrictions: []
+    district: null
+    wikidata_position: Q5021095
+    roster_url: https://www.cde.ca.gov/eo/

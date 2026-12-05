@@ -1,0 +1,397 @@
+# State party organisations the daily crawl checks. Each organisation is read on its state election
+# office's list of recognised (qualified) parties, and its site is the one that list links. A party
+# the list names without a site is not listed here. Watched pages are the party's rules or bylaws
+# (`site`), its committee and county party pages (`roster`) and its convention or precinct notices
+# (`notice`). Validated by CrawlRegistryFileSchema (pipeline/crawl/registry-schema.ts).
+
+# --- Connecticut: the Secretary of the State's elections page, "Party and Committee Information" ---
+
+- key: party-ct-democratic
+  state: CT
+  name: Connecticut Democratic Party
+  site: https://www.ctdems.org/
+  pages: []
+  listed_by:
+    source: ct-sots-parties
+    page: https://portal.ct.gov/sots/common-elements/v5-template---redesign/elections--voting--home-page
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-ct-republican
+  state: CT
+  name: Connecticut Republican Party
+  site: https://ct.gop/
+  pages: []
+  listed_by:
+    source: ct-sots-parties
+    page: https://portal.ct.gov/sots/common-elements/v5-template---redesign/elections--voting--home-page
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+# --- Hawaii: the Office of Elections' list of political parties ---
+
+- key: party-hi-democratic
+  state: HI
+  name: Democratic Party of Hawaii
+  site: https://www.hawaiidemocrats.org/
+  pages: []
+  listed_by:
+    source: hi-elections-parties
+    page: https://elections.hawaii.gov/voting/political-parties/
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-hi-green
+  state: HI
+  name: Green Party of Hawaii
+  site: https://www.greenpartyhawaii.org/
+  pages:
+    - { url: https://www.greenpartyhawaii.org/bylaws, page_kind: site }
+  listed_by:
+    source: hi-elections-parties
+    page: https://elections.hawaii.gov/voting/political-parties/
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: The list links greenpartyofhawaii.org, which redirects to this site.
+
+- key: party-hi-libertarian
+  state: HI
+  name: Libertarian Party of Hawaii
+  site: https://www.libertarianhawaii.com/
+  pages:
+    - { url: https://www.libertarianhawaii.com/by-laws, page_kind: site }
+  listed_by:
+    source: hi-elections-parties
+    page: https://elections.hawaii.gov/voting/political-parties/
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-hi-republican
+  state: HI
+  name: Hawaii Republican Party
+  site: https://www.thehawaiirepublicanparty.com/
+  pages:
+    - { url: https://www.thehawaiirepublicanparty.com/county-organizations, page_kind: roster }
+  listed_by:
+    source: hi-elections-parties
+    page: https://elections.hawaii.gov/voting/political-parties/
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+# --- North Carolina: the State Board of Elections' party affiliation page ---
+
+- key: party-nc-democratic
+  state: NC
+  name: North Carolina Democratic Party
+  site: https://www.ncdp.org/
+  pages:
+    - { url: https://www.ncdp.org/county-parties/, page_kind: roster }
+    - { url: https://www.ncdp.org/2026-precinct/, page_kind: notice }
+  listed_by:
+    source: nc-sbe-parties
+    page: https://www.ncsbe.gov/registering/choosing-your-party-affiliation
+  read_on: '2026-12-05'
+  terms: { url: https://www.ncdp.org/privacy-policy/, read_on: '2026-12-05', decision: allow }
+
+- key: party-nc-green
+  state: NC
+  name: North Carolina Green Party
+  site: https://www.ncgreenparty.org/
+  pages:
+    - { url: https://www.ncgreenparty.org/bylaws, page_kind: site }
+  listed_by:
+    source: nc-sbe-parties
+    page: https://www.ncsbe.gov/registering/choosing-your-party-affiliation
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-nc-libertarian
+  state: NC
+  name: Libertarian Party of North Carolina
+  site: https://www.lpnc.org/
+  pages:
+    - { url: https://www.lpnc.org/our-organization_county-affiliates, page_kind: roster }
+  listed_by:
+    source: nc-sbe-parties
+    page: https://www.ncsbe.gov/registering/choosing-your-party-affiliation
+  read_on: '2026-12-05'
+  terms: { url: https://www.lpnc.org/lpnc_privacy_policy, read_on: '2026-12-05', decision: allow }
+
+- key: party-nc-republican
+  state: NC
+  name: North Carolina Republican Party
+  site: https://www.nc.gop/
+  pages:
+    - { url: https://www.nc.gop/county_parties_2, page_kind: roster }
+  listed_by:
+    source: nc-sbe-parties
+    page: https://www.ncsbe.gov/registering/choosing-your-party-affiliation
+  read_on: '2026-12-05'
+  terms: { url: https://www.nc.gop/privacy, read_on: '2026-12-05', decision: allow }
+
+# --- North Dakota: the Secretary of State's list of parties with ballot access ---
+
+- key: party-nd-democratic-npl
+  state: ND
+  name: North Dakota Democratic-NPL Party
+  site: https://demnpl.com/
+  pages:
+    - { url: https://demnpl.com/our-party/district-officers/, page_kind: roster }
+    - { url: https://demnpl.com/resources/bylaws-2/, page_kind: site }
+  listed_by:
+    source: nd-sos-parties
+    page: https://www.sos.nd.gov/elections/candidate/political-parties
+  read_on: '2026-12-05'
+  terms: { url: https://demnpl.com/terms-of-service/, read_on: '2026-12-05', decision: allow }
+
+- key: party-nd-republican
+  state: ND
+  name: North Dakota Republican Party
+  site: https://ndgop.org/
+  pages:
+    - { url: https://ndgop.org/state-committee/, page_kind: roster }
+    - { url: https://ndgop.org/platform-and-rules/, page_kind: site }
+  listed_by:
+    source: nd-sos-parties
+    page: https://www.sos.nd.gov/elections/candidate/political-parties
+  read_on: '2026-12-05'
+  terms: { url: https://ndgop.org/privacy-policy/, read_on: '2026-12-05', decision: allow }
+
+# --- South Carolina: the State Election Commission's certified political parties ---
+
+- key: party-sc-alliance
+  state: SC
+  name: Alliance Party of South Carolina
+  site: https://sc.theallianceparty.com/
+  pages: []
+  listed_by:
+    source: sc-sec-parties
+    page: https://scvotes.gov/candidates/certified-political-parties-of-south-carolina/
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-sc-constitution
+  state: SC
+  name: Constitution Party of South Carolina
+  site: https://www.scconstitutionparty.com/
+  pages: []
+  listed_by:
+    source: sc-sec-parties
+    page: https://scvotes.gov/candidates/certified-political-parties-of-south-carolina/
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-sc-democratic
+  state: SC
+  name: South Carolina Democratic Party
+  site: https://scdp.org/
+  pages:
+    - { url: https://scdp.org/our-party/county-parties/, page_kind: roster }
+  listed_by:
+    source: sc-sec-parties
+    page: https://scvotes.gov/candidates/certified-political-parties-of-south-carolina/
+  read_on: '2026-12-05'
+  terms: { url: https://scdp.org/privacy-policy/, read_on: '2026-12-05', decision: allow }
+
+- key: party-sc-forward
+  state: SC
+  name: South Carolina Forward Party
+  site: https://www.southcarolinaforwardparty.com/
+  pages:
+    - {
+        url: https://www.southcarolinaforwardparty.com/forward_party_schedules_2026_convention,
+        page_kind: notice,
+      }
+  listed_by:
+    source: sc-sec-parties
+    page: https://scvotes.gov/candidates/certified-political-parties-of-south-carolina/
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-sc-green
+  state: SC
+  name: South Carolina Green Party
+  site: https://www.scgreenparty.org/
+  pages: []
+  listed_by:
+    source: sc-sec-parties
+    page: https://scvotes.gov/candidates/certified-political-parties-of-south-carolina/
+  read_on: '2026-12-05'
+  terms:
+    { url: https://www.scgreenparty.org/privacy_policy, read_on: '2026-12-05', decision: allow }
+
+# --- South Dakota: the Secretary of State's recognized political parties ---
+
+- key: party-sd-democratic
+  state: SD
+  name: South Dakota Democratic Party
+  site: https://www.sddp.org/
+  pages:
+    - { url: https://www.sddp.org/county-parties, page_kind: roster }
+    - { url: https://www.sddp.org/state-central-committee, page_kind: roster }
+  listed_by:
+    source: sd-sos-parties
+    page: https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Political%20Party%20Information/recognized-political-parties.aspx
+  read_on: '2026-12-05'
+  terms: { url: https://www.sddp.org/privacypolicy, read_on: '2026-12-05', decision: allow }
+
+- key: party-sd-libertarian
+  state: SD
+  name: South Dakota Libertarian Party
+  site: https://lpsouthdakota.org/
+  pages:
+    - { url: https://lpsouthdakota.org/2022/11/current-bylaws/, page_kind: site }
+  listed_by:
+    source: sd-sos-parties
+    page: https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Political%20Party%20Information/recognized-political-parties.aspx
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-sd-republican
+  state: SD
+  name: South Dakota Republican Party
+  site: https://www.sdgop.com/
+  pages:
+    - { url: https://www.sdgop.com/scc/, page_kind: roster }
+  listed_by:
+    source: sd-sos-parties
+    page: https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Political%20Party%20Information/recognized-political-parties.aspx
+  read_on: '2026-12-05'
+  terms: { url: https://www.sdgop.com/terms/, read_on: '2026-12-05', decision: allow }
+
+# --- Vermont: the Secretary of State's list of major and minor parties ---
+
+- key: party-vt-democratic
+  state: VT
+  name: Vermont Democratic Party
+  site: https://www.vtdemocrats.org/
+  pages:
+    - { url: https://www.vtdemocrats.org/state-committee, page_kind: roster }
+    - { url: https://www.vtdemocrats.org/bylaws, page_kind: site }
+  listed_by:
+    source: vt-sos-parties
+    page: https://sos.vermont.gov/elections/election-info-resources/parties
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: https://www.vtdemocrats.org/terms-and-conditions,
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+
+- key: party-vt-green-mountain-peace-and-justice
+  state: VT
+  name: Green Mountain Peace and Justice Party
+  site: https://greenmountainpeaceandjusticeparty.org/
+  pages: []
+  listed_by:
+    source: vt-sos-parties
+    page: https://sos.vermont.gov/elections/election-info-resources/parties
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-vt-progressive
+  state: VT
+  name: Progressive Party (Vermont)
+  site: https://www.progressiveparty.org/
+  pages:
+    - { url: https://www.progressiveparty.org/county-chairs, page_kind: roster }
+    - { url: https://www.progressiveparty.org/bylaws, page_kind: site }
+  listed_by:
+    source: vt-sos-parties
+    page: https://sos.vermont.gov/elections/election-info-resources/parties
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: https://www.progressiveparty.org/terms-and-conditions,
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+
+# --- West Virginia: the Secretary of State's recognized political parties ---
+
+- key: party-wv-constitution
+  state: WV
+  name: Constitution Party of West Virginia
+  site: https://www.constitutionpartywv.com/
+  pages:
+    - { url: https://www.constitutionpartywv.com/executive-committee, page_kind: roster }
+  listed_by:
+    source: wv-sos-parties
+    page: https://sos.wv.gov/recognized-political-parties
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-wv-democratic
+  state: WV
+  name: Democratic Party (West Virginia)
+  site: https://www.wvdemocrats.com/
+  pages:
+    - { url: https://www.wvdemocrats.com/bylaws, page_kind: site }
+  listed_by:
+    source: wv-sos-parties
+    page: https://sos.wv.gov/recognized-political-parties
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-wv-libertarian
+  state: WV
+  name: Libertarian Party (West Virginia)
+  site: https://lpwv.org/
+  pages:
+    - { url: https://lpwv.org/about/bylaws/, page_kind: site }
+  listed_by:
+    source: wv-sos-parties
+    page: https://sos.wv.gov/recognized-political-parties
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: robots.txt disallows the site's events pages, so the convention page is not watched.
+
+- key: party-wv-mountain
+  state: WV
+  name: Mountain Party
+  site: https://mountainpartywv.net/
+  pages:
+    - { url: https://mountainpartywv.net/sec/, page_kind: roster }
+  listed_by:
+    source: wv-sos-parties
+    page: https://sos.wv.gov/recognized-political-parties
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+# --- Wyoming: the Secretary of State's political parties in Wyoming ---
+
+- key: party-wy-constitution
+  state: WY
+  name: Constitution Party of Wyoming
+  site: https://wyomingcp.com/
+  pages:
+    - { url: https://wyomingcp.com/about/state-central-committee/, page_kind: roster }
+  listed_by:
+    source: wy-sos-parties
+    page: https://sos.wyo.gov/Elections/PoliticalPartyInfo.aspx
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-wy-democratic
+  state: WY
+  name: Democratic Party (Wyoming)
+  site: https://wyodems.org/
+  pages:
+    - { url: https://wyodems.org/bylaws/, page_kind: site }
+  listed_by:
+    source: wy-sos-parties
+    page: https://sos.wyo.gov/Elections/PoliticalPartyInfo.aspx
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+
+- key: party-wy-libertarian
+  state: WY
+  name: Libertarian Party of Wyoming
+  site: https://www.wyolp.org/
+  pages: []
+  listed_by:
+    source: wy-sos-parties
+    page: https://sos.wyo.gov/Elections/PoliticalPartyInfo.aspx
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }

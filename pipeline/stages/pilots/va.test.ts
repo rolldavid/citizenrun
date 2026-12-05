@@ -453,7 +453,144 @@ describe('VA pilot expansion', () => {
     expect(check('ref_missing')?.passed ?? true).toBe(true);
     expect(run.expand.checks.find((c) => c.name === 'template_pattern')?.passed).toBe(true);
   });
+
+  it('statute powers carry quotes', async () => {
+    // Each core office's powers as the Constitution of Virginia or the Code of Virginia grants
+    // them (D-319): [power, relevance], sorted by power.
+    const localGoverningBody: [string, number][] = [
+      ['police-jail-budget', 2], // Va. Code § 15.2-2503
+      ['property-tax-levy', 3], // Va. Code § 15.2-2503
+      ['public-employee-bargaining', 2], // Va. Code § 40.1-57.2
+      ['zoning-land-use', 3], // Va. Code § 15.2-2280
+    ];
+    const expected: Record<string, [string, number][]> = {
+      governor: [['state-legislation', 2]], // Va. Const. art. V, § 6
+      'statewide-executive-other': [['state-legislation', 1]], // Va. Const. art. V, § 14
+      'attorney-general': [
+        ['labor-law-enforcement', 2], // Va. Code § 40.1-29
+        ['utility-rates', 1], // Va. Code § 2.2-517
+      ],
+      sheriff: [['jail-and-patrol', 3]], // Va. Code § 15.2-1609
+      'district-attorney': [['charging-decisions', 3]], // Va. Code § 15.2-1627
+      'county-treasurer': [['public-fund-investment', 2]], // Va. Code § 58.1-3158
+      'county-assessor': [['property-assessment', 2]], // Va. Code § 58.1-3103
+      'county-commission': localGoverningBody,
+      'city-council': localGoverningBody,
+      'school-board': [
+        ['public-employee-bargaining', 2], // Va. Code § 40.1-57.2
+        ['school-governance', 3], // Va. Code § 22.1-79
+      ],
+      'soil-water-conservation-board': [['soil-water-conservation', 3]], // Va. Code § 10.1-546
+    };
+    const powersOf = (slug: string) =>
+      run.expand.officePowers.filter((row) => row.office_key === slug);
+    const typesSeen = new Set<string>();
+    for (const office of run.expand.offices) {
+      const want = expected[office.office_type_id];
+      if (office.placeholder || want === undefined) continue;
+      typesSeen.add(office.office_type_id);
+      const rows = powersOf(office.slug);
+      expect(rows.map((row) => [row.power_id, row.relevance]).sort(byFirst), office.slug).toEqual(
+        want,
+      );
+      for (const row of rows) {
+        expect(row.quote?.trim().length ?? 0, `${office.slug} ${row.power_id}`).toBeGreaterThan(0);
+        expect(row.source_url, `${office.slug} ${row.power_id}`).toMatch(LAW_LIS);
+      }
+    }
+    // Every core type is exercised by the two pilot units and the statewide offices.
+    expect([...typesSeen].sort()).toEqual(Object.keys(expected).sort());
+
+    // No statute read grants a listed power to a mayor or a clerk: they keep the national
+    // defaults (D-319), which carry no quote.
+    for (const office of run.expand.offices) {
+      if (office.office_type_id !== 'mayor' && office.office_type_id !== 'county-row-other') {
+        continue;
+      }
+      for (const row of powersOf(office.slug)) {
+        expect([row.quote, row.confidence], office.slug).toEqual([null, 'low']);
+      }
+    }
+
+    // Both chambers: the legislative power of art. IV, § 1, through stage 2.
+    const known = await knownBodies();
+    for (const typeId of ['state-senate', 'state-house']) {
+      const office = known.offices.find((o) => o.office_type_id === typeId);
+      const rows = known.officePowers.filter((row) => row.office_key === office?.slug);
+      expect(
+        rows.map((row) => [row.power_id, row.relevance, row.source_url]).sort(byFirst),
+        typeId,
+      ).toEqual([
+        ['state-health-law', 2, `${CONSTITUTION}/article4/section1/`],
+        ['state-legislation', 2, `${CONSTITUTION}/article4/section1/`],
+      ]);
+      for (const row of rows) {
+        expect(row.quote).toContain('The legislative power of the Commonwealth shall be vested');
+      }
+    }
+  });
+
+  it('chambers carry constitutional eligibility', async () => {
+    // Va. Const. art. IV, § 4 (age, district residence, qualified to vote) and art. II, § 5 (a
+    // year's residence in the Commonwealth), each with its quote.
+    const known = await knownBodies();
+    const districtWord = { 'state-senate': 'senatorial', 'state-house': 'house' } as const;
+    for (const typeId of ['state-senate', 'state-house'] as const) {
+      const office = known.offices.find((o) => o.office_type_id === typeId);
+      const items = (office?.eligibility ?? []).filter((item) =>
+        ['min_age', 'residency', 'registered_voter'].includes(item.kind),
+      );
+      expect(
+        items.map((item) => [item.kind, item.value, item.source_url]),
+        typeId,
+      ).toEqual([
+        ['min_age', '21', `${CONSTITUTION}/article4/section4/`],
+        [
+          'residency',
+          `resident of the ${districtWord[typeId]} district`,
+          `${CONSTITUTION}/article4/section4/`,
+        ],
+        [
+          'residency',
+          'resident of Virginia for the year before the election',
+          `${CONSTITUTION}/article2/section5/`,
+        ],
+        [
+          'registered_voter',
+          'qualified to vote for members of the General Assembly',
+          `${CONSTITUTION}/article4/section4/`,
+        ],
+      ]);
+      for (const item of items) {
+        expect(item.quote?.trim().length ?? 0, `${typeId} ${item.kind}`).toBeGreaterThan(0);
+      }
+    }
+  });
 });
+
+const CONSTITUTION = 'https://law.lis.virginia.gov/constitution';
+const LAW_LIS = /^https:\/\/law\.lis\.virginia\.gov\/(constitution|vacode)\//;
+
+/** Stage 2's legislative offices from the expanded template, as `statute pay` builds them. */
+async function knownBodies() {
+  return buildKnownBodies(
+    await knownInput({
+      state: 'VA',
+      stateFips: '51',
+      stateName: 'Virginia',
+      districts: [
+        district('VA', 'tiger:sldu:51001', 'State Senate District 1'),
+        district('VA', 'tiger:sldl:51001', 'State Legislative District 1'),
+      ],
+      template: run.template,
+      rules: vaRules,
+    }),
+  );
+}
+
+function byFirst(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
 
 function byTitle(a: readonly unknown[], b: readonly unknown[]): number {
   return String(a[1]) < String(b[1]) ? -1 : String(a[1]) > String(b[1]) ? 1 : 0;

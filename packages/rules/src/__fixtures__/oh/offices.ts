@@ -53,6 +53,23 @@ export const COUNTY_CENTRAL_COMMITTEE: FixtureOffice = {
   trackSet: 'oh_precinct_committee',
 };
 
+/** A county central committee whose party elects it for four-year terms at the presidential-year primary. */
+export const DEMOCRATIC_COUNTY_CENTRAL_COMMITTEE: FixtureOffice = {
+  ...COUNTY_CENTRAL_COMMITTEE,
+  schedule: 'oh_committee_presidential',
+};
+
+/** A state central committee whose party elects it for four-year terms at the other even years' primaries. */
+export const DEMOCRATIC_STATE_CENTRAL_COMMITTEE: FixtureOffice = {
+  templateKey: 'state-central-committee-member',
+  officeTypeId: 'party-committee',
+  jurisdictionKind: 'party',
+  partisan: true,
+  population: null,
+  schedule: 'oh_committee_gubernatorial',
+  trackSet: 'oh_precinct_committee',
+};
+
 export const TOWNSHIP_TRUSTEE: FixtureOffice = {
   templateKey: 'township-trustee',
   officeTypeId: 'township-board',

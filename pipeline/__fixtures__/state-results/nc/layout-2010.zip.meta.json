@@ -1,0 +1,12 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2010_11_02/results_pct_20101102.zip",
+  "fetchedAt": "2026-12-04T05:45:09.504Z",
+  "sha256": "c17226a9d78d3f3a54fd4be5d0d7a534c24869e9afa62de06351e41ec39248ba",
+  "contentType": "application/zip",
+  "originalSha256": "6f08e8e94beb794c112c44a99bd024ded56494815a1c53692f9090f5567bc61c",
+  "transformations": [
+    "kept the entry results_pct_20101102.txt only: its header line and the 20 rows of the contests named below, unchanged and in file order",
+    "contest kept: CITY OF ARCHDALE MAYOR",
+    "re-zipped with deflate"
+  ]
+}

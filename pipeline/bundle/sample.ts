@@ -9,6 +9,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BFilingSchema,
   BFilingTrackSchema,
   BFormSchema,
   BGeometrySchema,
@@ -27,7 +28,14 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
 } from '@citizenrun/shared';
-import type { BForm, BGeometry, BPerson, BZipCentroid, BundleManifest } from '@citizenrun/shared';
+import type {
+  BFiling,
+  BForm,
+  BGeometry,
+  BPerson,
+  BZipCentroid,
+  BundleManifest,
+} from '@citizenrun/shared';
 import mapshaper from 'mapshaper';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -80,6 +88,8 @@ export type SampleSource = {
   readonly zipCentroids: readonly BZipCentroid[];
   /** The parsed listing of the full manifest's census-gus edition. */
   readonly listing: readonly ParsedListingRow[];
+  /** The full bundle's filings rows; none when it has no filings file (below revision 3). */
+  readonly filings?: readonly BFiling[];
 };
 
 /** A kept geometry row; `stateDistrict` marks the `tiger:state:` rows the size fallback replaces. */
@@ -94,6 +104,8 @@ export type SampleSelection = {
   readonly assets: readonly string[];
   /** The kept forms' PDF hashes, distinct, in byte order. */
   readonly formAssets: readonly string[];
+  /** The filings of the sample states whose `office_hint` names a kept office. */
+  readonly filings: readonly BFiling[];
   /** The district keys kept only by the reference closure. */
   readonly referenceDistricts: ReadonlySet<string>;
   /** The jurisdiction keys kept only by the reference closure. */
@@ -502,6 +514,13 @@ export function selectSample(
     .map(rewriteForm);
   const formAssets = [...new Set(forms.map((row) => row.sha256))].sort(byteOrder);
 
+  // Filings of the sample states whose office hint names a kept office (B-sample "Later file kinds").
+  const officeSlugs = new Set(offices.map((row) => row.slug));
+  const filings = (input.filings ?? []).filter(
+    (row) =>
+      sampleStates.has(row.state) && row.office_hint !== null && officeSlugs.has(row.office_hint),
+  );
+
   const selected: AssembledRows = {
     jurisdictions: rows.jurisdictions.filter((row) => keptJurisdictions.has(row.source_key)),
     districts: rows.districts.filter((row) => keptDistricts.has(row.source_key)),
@@ -570,6 +589,7 @@ export function selectSample(
     zipCentroids,
     assets,
     formAssets,
+    filings,
     referenceDistricts: new Set([...keptDistricts].filter((key) => !selectedDistricts.has(key))),
     referenceJurisdictions: new Set(
       [...keptJurisdictions].filter((key) => !selectedJurisdictions.has(key)),
@@ -742,6 +762,18 @@ async function readSource(ctx: RunContext, states: readonly string[]): Promise<L
     search_synonyms: await read('search_synonyms'),
     forms: await read('forms'),
   };
+  const filingsEntry = fullManifest.files.find((file) => file.name === 'filings');
+  const filings =
+    filingsEntry === undefined
+      ? []
+      : await rowsOf(
+          await bytesChecked(
+            ctx,
+            resolveInBundles(fullManifest.version, filingsEntry.path),
+            filingsEntry,
+          ),
+          BFilingSchema,
+        );
   const geometry = new Map<string, BGeometry[]>();
   for (const state of states) {
     const entry = geometryManifest.files.find(
@@ -782,7 +814,7 @@ async function readSource(ctx: RunContext, states: readonly string[]): Promise<L
     return bytesChecked(ctx, resolveInBundles(manifest.version, manifest.attribution_path), null);
   };
   return {
-    source: { fullManifest, geometryManifest, rows, geometry, zipCentroids, listing },
+    source: { fullManifest, geometryManifest, rows, geometry, zipCentroids, listing, filings },
     fullAttribution: await attribution(fullManifest),
     geometryAttribution: await attribution(geometryManifest),
   };
@@ -861,6 +893,34 @@ async function writeSample(
     });
     counts[name] = encoded.rows;
   }
+  // From revision 3, the kept filings, and each sample state's filing source with its rows
+  // recounted over them (B-sample).
+  const withFilings = FILE_FIRST_REVISION.filings <= source.fullManifest.schema_revision;
+  if (withFilings) {
+    const encoded = encodeFile(selection.filings, BFilingSchema, 'filings');
+    const path = 'filings.ndjson.gz';
+    await writeFile(join(dir, 'full', path), encoded.bytes);
+    fullFiles.push({
+      name: 'filings',
+      state: null,
+      path,
+      sha256: encoded.sha256,
+      bytes: encoded.bytes.byteLength,
+      rows: encoded.rows,
+    });
+    counts['filings'] = encoded.rows;
+  }
+  const sampleStates = new Set(opts.states);
+  const filingSources = withFilings
+    ? source.fullManifest.filing_sources
+        .filter((entry) => sampleStates.has(entry.state))
+        .map((entry) => ({
+          ...entry,
+          rows: selection.filings.filter(
+            (row) => row.source === entry.source && row.state === entry.state,
+          ).length,
+        }))
+    : [];
 
   const geometryFiles: BundleManifest['files'] = [];
   for (const state of [...selection.geometry.keys()].sort(byteOrder)) {
@@ -949,7 +1009,7 @@ async function writeSample(
     states,
     files: fullFiles,
     assets,
-    filing_sources: [],
+    filing_sources: filingSources,
     two_source_fields: countTwoSourceFields(selection.rows),
     coverage_path: null,
     attribution_path: ATTRIBUTION_FILE,

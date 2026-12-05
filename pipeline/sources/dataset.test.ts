@@ -75,11 +75,59 @@ describe('ensureDatasetFile', () => {
     // A second call in the same run makes no request.
     await expect(ensureDatasetFile(ctx, OPTS)).resolves.toEqual({ key: FILE_KEY, fromCache: true });
     expect(fetcher.requests).toHaveLength(1);
+    // The revalidation is recorded as the day the edition was confirmed (D-968).
     expect(datasetEntry(ctx, 'fixture-set', '2026')).toEqual({
       edition: '2026',
       downloaded_on: '2026-11-01',
       source_url: URL,
+      confirmed_on: ctx.today,
     });
+  });
+
+  it('a revalidation writes confirmed_on to the record once a day and keeps the file entry', async () => {
+    const { bucket, ctx } = await seeded(() => ({ kind: 'not_modified', finalUrl: URL }));
+    await ensureDatasetFile(ctx, OPTS);
+    const stored = await bucket.getJson(RECORD_KEY, EditionRecordSchema);
+    expect(stored).toEqual({ ...RECORD, confirmed_on: ctx.today });
+    // A second run on the same day finds it confirmed already and rewrites nothing.
+    const again = scriptedRun(() => ({ kind: 'not_modified', finalUrl: URL }));
+    await again.bucket.putBytes(FILE_KEY, OLD_BYTES, 'application/zip');
+    await again.bucket.putJson(RECORD_KEY, stored, EditionRecordSchema);
+    const before = await again.bucket.getBytes(RECORD_KEY);
+    await ensureDatasetFile(again.ctx, OPTS);
+    expect(await again.bucket.getBytes(RECORD_KEY)).toEqual(before);
+    expect(datasetEntry(again.ctx, 'fixture-set', '2026').confirmed_on).toBe(again.ctx.today);
+  });
+
+  it('a download drops an earlier confirmed_on; a record never confirmed has none', async () => {
+    const body = Buffer.from('PK changed zip bytes');
+    const run = scriptedRun(() => ({ kind: 'body', contentType: 'application/zip', body }));
+    await run.bucket.putBytes(FILE_KEY, OLD_BYTES, 'application/zip');
+    await run.bucket.putJson(
+      RECORD_KEY,
+      { ...RECORD, confirmed_on: '2026-11-20' },
+      EditionRecordSchema,
+    );
+    await expect(ensureDatasetFile(run.ctx, OPTS)).resolves.toEqual({
+      key: FILE_KEY,
+      fromCache: false,
+    });
+    const record = await readEditionRecord(run.ctx, 'fixture-set', '2026');
+    expect(record?.downloaded_on).toBe(run.ctx.today);
+    expect(record?.confirmed_on).toBeUndefined();
+    expect(datasetEntry(run.ctx, 'fixture-set', '2026')).not.toHaveProperty('confirmed_on');
+  });
+
+  it('a failed revalidation confirms nothing', async () => {
+    const { bucket, ctx } = await seeded(() => ({
+      kind: 'error',
+      status: 503,
+      reason: 'http_status',
+    }));
+    const before = await bucket.getBytes(RECORD_KEY);
+    await expect(requireDatasetFile(ctx, OPTS)).resolves.toBe(FILE_KEY);
+    expect(await bucket.getBytes(RECORD_KEY)).toEqual(before);
+    expect(datasetEntry(ctx, 'fixture-set', '2026')).not.toHaveProperty('confirmed_on');
   });
 
   it('a new file is moved from its part key and recorded', async () => {

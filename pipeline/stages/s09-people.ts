@@ -15,6 +15,7 @@ import type { WikidataHolder } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
 import { ASSET_PREFIX, photosDetail, resolvePhotos } from './people/photos.ts';
+import { replaceConflicts } from './s02-known.ts';
 import { ROSTER_COUNTS } from './people/roster.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
@@ -240,6 +241,10 @@ async function runState(
     await opts.out.writeRows(S09_FILES.officeholders, built.officeholders),
     await opts.out.writeRows(S09_FILES.assets, assets),
   ];
+  // The statewide term ends whose sources disagree replace the stage's last list (D-944).
+  if (!opts.dryRun) {
+    await replaceConflicts(ctx, 's09-people', state, built.conflicts);
+  }
   const count = (name: string) => String(built.counts[name] ?? 0);
   return {
     files,

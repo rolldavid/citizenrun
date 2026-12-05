@@ -2,7 +2,8 @@ import type { Readable } from 'node:stream';
 import { afterEach, describe, expect, it } from 'vitest';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { FetchRequestError } from './fetcher.ts';
+import { SourcesFileSchema, sourceHostRules } from '../data-files.ts';
+import { FetchRequestError, ForbiddenHostError } from './fetcher.ts';
 import { MIN_GAP_MS } from './rate.ts';
 import { makeFetcher, removeStateDirs, robotsAnswer } from './test-fakes.ts';
 import type { Handler, Scripted } from './test-fakes.ts';
@@ -59,6 +60,63 @@ describe('Fetcher.stream', () => {
     expect(Buffer.compare(seen.read ?? Buffer.alloc(0), Buffer.from(body))).toBe(0);
     // Only the robots.txt record of rule 1 is in the bucket: no raw cache entry, no object.
     expect(bucket.keys()).toEqual([`cache/robots/${HOST}.json`]);
+  });
+
+  it('a 200 body is consumed and nothing is written to the cache or the bucket', async () => {
+    const body = new Uint8Array(250_000).map((_, i) => (i * 7) % 256);
+    const bucket = createMemoryBucket();
+    const { fetcher } = await makeFetcher({
+      bucket,
+      handler: site(() => ({ status: 200, body, chunkSize: 10_000 })),
+    });
+    const seen: { read: Buffer | null } = { read: null };
+    const result = await fetcher.stream({ url: URL_, class: 'dataset' }, async (stream) => {
+      seen.read = await readAll(stream);
+      return 'done';
+    });
+    expect(result).toEqual({
+      kind: 'streamed',
+      finalUrl: URL_,
+      status: 200,
+      bytes: 250_000,
+      aborted: false,
+    });
+    expect(Buffer.compare(seen.read ?? Buffer.alloc(0), Buffer.from(body))).toBe(0);
+    expect(bucket.keys()).toEqual([`cache/robots/${HOST}.json`]);
+  });
+
+  it('a host with link_only is refused before any request', async () => {
+    const sources = SourcesFileSchema.parse([
+      {
+        id: 'zz-linked',
+        kind: 'crawl_host',
+        name: 'Fixture tracker',
+        publisher: 'Fixture',
+        url: `https://${HOST}/`,
+        terms_url: null,
+        terms_read_on: null,
+        basis: 'Never fetched.',
+        licence_spdx: null,
+        attribution: null,
+        robots_checked_on: null,
+        ci_status: 'unknown',
+        notes: null,
+        link_only: true,
+      },
+    ]);
+    let called = false;
+    const { fetcher, transport } = await makeFetcher({
+      hostRules: sourceHostRules(sources),
+      handler: site(() => ({ status: 200, body: 'x' })),
+    });
+    await expect(
+      fetcher.stream({ url: URL_, class: 'dataset' }, () => {
+        called = true;
+        return Promise.resolve('done');
+      }),
+    ).rejects.toThrow(ForbiddenHostError);
+    expect(called).toBe(false);
+    expect(transport.requests).toHaveLength(0);
   });
 
   it('returning abort closes the request and gives aborted true', async () => {

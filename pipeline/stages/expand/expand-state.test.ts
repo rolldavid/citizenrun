@@ -209,6 +209,14 @@ describe('expandState', () => {
         false,
         null,
       ],
+      [
+        'zz-fixture-state-associate-trial-judge-fixture-east-counties',
+        'Associate Trial Judge, Fixture East Counties',
+        1,
+        'county_union:ZZ:east',
+        false,
+        null,
+      ],
       ['zz-fixture-state-governor', 'Governor', 1, 'tiger:state:99', false, null],
       ['zz-fixture-state-state-treasurer', 'State Treasurer', 1, 'tiger:state:99', false, null],
       [
@@ -404,7 +412,12 @@ describe('expandState', () => {
     }
     add('zz-state-senator-district-1', PARTISAN_EVEN.slice(0, 3));
     add('zz-state-senator-district-2', PARTISAN_EVEN.slice(3));
-    expect(elections).toHaveLength(30);
+    // The associate judge's two-year term matches its retention schedule.
+    add('zz-fixture-state-associate-trial-judge-fixture-east-counties', [
+      ['2026-11-03', 'retention', null, 'midterm_general'],
+      ['2028-11-07', 'retention', null, 'presidential_general'],
+    ]);
+    expect(elections).toHaveLength(32);
     expect(out.elections.map((e) => [e.source_key, e.kind, e.party, e.turnout_class])).toEqual(
       elections.sort((a, b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0]))),
     );
@@ -412,18 +425,18 @@ describe('expandState', () => {
     expect(check(out, 'slug_unique')?.passed).toBe(true);
     expect(check(out, 'template_pattern')?.passed).toBe(true);
     expect(out.counts).toMatchObject({
-      offices: 18,
+      offices: 19,
       placeholder: 1,
       inactive_unit_skipped: 0,
       seats_vs_body: 0,
       stagger_by_district_unmapped: 0,
       rules_missing: 0,
-      elections: 30,
+      elections: 32,
       union_population_unknown: 0,
       election_years_unknown: 9,
     });
     expect(check(out, 'expand')?.detail).toBe(
-      'offices=18 placeholder=1 inactive_unit_skipped=0 unit_without_district=0 seats_vs_body=0 stagger_by_district_unmapped=0 rules_missing=0 elections=30 union_population_unknown=0 election_years_unknown=9',
+      'offices=19 placeholder=1 inactive_unit_skipped=0 unit_without_district=0 seats_vs_body=0 stagger_by_district_unmapped=0 rules_missing=0 elections=32 union_population_unknown=0 election_years_unknown=9',
     );
   });
 
@@ -465,6 +478,10 @@ describe('expandState', () => {
       add(slug, PARTISAN_EVEN);
     }
     add('zz-fixture-state-trial-judge-fixture-east-counties', NONPARTISAN_EVEN);
+    add('zz-fixture-state-associate-trial-judge-fixture-east-counties', [
+      ['2026-11-03', 'retention', null, 'midterm_general'],
+      ['2028-11-07', 'retention', null, 'presidential_general'],
+    ]);
     for (const n of [1, 2, 3]) {
       add(`zz-fixture-city-city-council-district-${String(n)}`, LOCAL_ODD);
     }
@@ -623,6 +640,66 @@ describe('expandState', () => {
     });
     const council = office(out, 'zz-fixture-city-city-council-district-1');
     expect([council.pay_kind, council.pay_annual_cents]).toEqual([null, null]);
+  });
+
+  it("a county_pay entry takes the rules' pay", async () => {
+    const citation = {
+      citation: 'ZZ Fixture Appropriation Act, Item 9',
+      sourceUrl: 'https://example.test/zz/appropriation',
+      quote: 'Fixture text: the annual salary of each county commissioner is $50,000.',
+      validFrom: '2026-07-01',
+      validTo: '2027-06-30',
+    };
+    const asked: number[] = [];
+    const rules = {
+      ...ZZ_RULES,
+      countyPay: ({ office: ref, year }: Parameters<typeof ZZ_RULES.countyPay>[0]) => {
+        asked.push(year);
+        return ref.officeTypeId === 'county-commission'
+          ? { value: { amountCents: 5_000_000, period: 'year' as const }, citation }
+          : null;
+      },
+    };
+    // A mixed state's entry maps a cited answer to the four pay columns (D-902).
+    const mixed = (t: StateTemplate) => {
+      t.county_pay = 'mixed';
+    };
+    const out = await expandState(await input({ rules, templateEdit: mixed }));
+    const commission = office(out, 'zz-fixture-county-board-of-commissioners');
+    expect(commission).toMatchObject({
+      pay_kind: 'salary',
+      pay_amount_cents: 5_000_000,
+      pay_period: 'year',
+      pay_annual_cents: 5_000_000,
+    });
+    expect(commission.field_meta['pay_annual_cents']).toMatchObject({
+      rule_citation: 'ZZ Fixture Appropriation Act, Item 9',
+      source_url: 'https://example.test/zz/appropriation',
+      quote: citation.quote,
+    });
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.every((year) => year === 2026)).toBe(true);
+    // An entry whose rules answer null reads "not known yet".
+    const unknown = await expandState(
+      await input({ rules: { ...ZZ_RULES, countyPay: () => null }, templateEdit: mixed }),
+    );
+    const unpaid = office(unknown, 'zz-fixture-county-board-of-commissioners');
+    expect([unpaid.pay_kind, unpaid.pay_amount_cents, unpaid.pay_annual_cents]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect(unpaid.field_meta['pay_annual_cents']).toBeUndefined();
+    // A state whose county pay is local takes no rules' pay.
+    const local = await expandState(
+      await input({
+        rules,
+        templateEdit: (t) => {
+          t.county_pay = 'local';
+        },
+      }),
+    );
+    expect(office(local, 'zz-fixture-county-board-of-commissioners').pay_annual_cents).toBeNull();
   });
 
   it("the staggered commission's seats up next is 2 in 2028", async () => {
@@ -833,7 +910,7 @@ describe('expandState', () => {
   it('without rules there are no elections', async () => {
     const out = await expandState(await input({ rules: null }));
     expect(out.elections).toEqual([]);
-    expect(out.offices).toHaveLength(18);
+    expect(out.offices).toHaveLength(19);
     expect(out.counts['rules_missing']).toBe(1);
     expect(office(out, 'zz-fixture-county-board-of-commissioners').pay_annual_cents).toBeNull();
     expect(office(out, 'zz-fixture-county-board-of-commissioners').seats_up_next).toBeNull();
@@ -1003,6 +1080,72 @@ describe('expandState', () => {
     expect(out.elections.filter((e) => e.office_key === council[0]?.slug)).toHaveLength(0);
     expect(out.counts['election_years_unknown']).toBe(9);
   });
+  /** Two-year council terms, so the odd-year schedule gives the districts their elections (D-923). */
+  const twoYearTerms = (council: OfficeEntry) => {
+    if (council.term_years !== null) {
+      council.term_years = { ...council.term_years, value: 2 };
+    }
+  };
+
+  it('a two-member by-district entry gives each district one office with two seats', async () => {
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          const council = t.government_types[1]?.offices[0];
+          if (council?.seats.district_count !== null && council !== undefined) {
+            twoYearTerms(council);
+            council.seats.per_district = 2;
+            council.seats.district_count = {
+              ...council.seats.district_count,
+              value: 5,
+              quote:
+                'Fixture text: the council has ten members, two elected from each of five districts.',
+            };
+          }
+        },
+      }),
+    );
+    const council = out.offices.filter((o) => o.office_type_id === 'city-council');
+    expect(council.map((o) => [o.title, o.district_key, o.seats])).toEqual(
+      [1, 2, 3, 4, 5].map((n) => [
+        `Fixture City City Council, District ${String(n)}`,
+        `parent_fallback:census:990002:district-${String(n)}`,
+        2,
+      ]),
+    );
+    expect(council.reduce((sum, o) => sum + o.seats, 0)).toBe(10);
+    // Step 10 unchanged: an unstaggered district office is up whole at its next general.
+    expect(council.map((o) => o.seats_up_next)).toEqual([2, 2, 2, 2, 2]);
+    expect(out.elections.filter((e) => e.office_key === council[0]?.slug)).toHaveLength(3);
+    expect(council[0]?.field_meta['seats']).toMatchObject({
+      quote: 'Fixture text: the council has ten members, two elected from each of five districts.',
+      rule_citation: 'ZZ Fixture Code 9',
+    });
+    const refs = out.officeRefs.filter((r) => r.office_type_id === 'city-council');
+    expect(refs.map((r) => [r.seats, r.template_seats])).toEqual(
+      Array.from({ length: 5 }, () => [2, 2]),
+    );
+  });
+
+  it('a by-district entry without per_district elects one member per district', async () => {
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          const council = t.government_types[1]?.offices[0];
+          if (council !== undefined) {
+            twoYearTerms(council);
+          }
+        },
+      }),
+    );
+    const council = out.offices.filter((o) => o.office_type_id === 'city-council');
+    expect(council.map((o) => [o.district_key, o.seats, o.seats_up_next])).toEqual([
+      ['parent_fallback:census:990002:district-1', 1, 1],
+      ['parent_fallback:census:990002:district-2', 1, 1],
+      ['parent_fallback:census:990002:district-3', 1, 1],
+    ]);
+  });
+
   it('letter labels reach district offices', async () => {
     const out = await expandState(
       await input({

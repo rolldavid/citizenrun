@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/cm26.zip",
+  "fetchedAt": "2026-12-04T18:27:22.341Z",
+  "sha256": "eb3e1d144f58a9f0e59ef89bd6fe38fa76baa1bb0530f94843ccb837154268c8",
+  "contentType": "text/plain",
+  "originalSha256": "460805ed8ac8dd50c874d1e3e7b3379eca60440c59ddbf10e2eb0bc52c1fe760",
+  "transformations": [
+    "redacted: replaced TRES_NM with Fixture Person, CMTE_ST1 with 123 Fixture St, CMTE_ST2 with an empty value, CMTE_CITY with Testville and CMTE_ZIP with 00000 on all 11 rows",
+    "cut to 11 rows: the rows of the eleven committees the direct tests name"
+  ]
+}

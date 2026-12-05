@@ -117,20 +117,20 @@ describe('checkElectionDateInRange', () => {
 });
 
 describe('checkSeats', () => {
-  it('seats 0 and 201 fail, 1 and 200 pass', () => {
+  it('seats 0 and 1001 fail, 1 and 1000 pass', () => {
     const seats = (n: number) => checkSeats({ seats: n, body_size: null, seats_up_next: null });
     expect(seats(0)?.check).toBe('seats');
-    expect(seats(201)?.check).toBe('seats');
+    expect(seats(1001)?.check).toBe('seats');
     expect(seats(1)).toBeNull();
-    expect(seats(200)).toBeNull();
+    expect(seats(1000)).toBeNull();
   });
 
-  it('body_size 0 and 201 fail, 1 and 200 pass', () => {
+  it('body_size 0 and 1001 fail, 1 and 1000 pass', () => {
     const body = (n: number) => checkSeats({ seats: null, body_size: n, seats_up_next: null });
     expect(body(0)?.check).toBe('body_size');
-    expect(body(201)?.check).toBe('body_size');
+    expect(body(1001)?.check).toBe('body_size');
     expect(body(1)).toBeNull();
-    expect(body(200)).toBeNull();
+    expect(body(1000)).toBeNull();
   });
 
   it('seats_up_next 8 with body_size 7 fails, 7 passes', () => {

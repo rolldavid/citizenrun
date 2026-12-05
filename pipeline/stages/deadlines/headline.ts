@@ -12,6 +12,7 @@ const KIND_ORDER: Readonly<Record<ElectionKind, number>> = Object.freeze({
   primary_runoff: 2,
   general_runoff: 3,
   special: 4,
+  retention: 5,
 });
 
 /** The order the first track of an election is taken in (P8-21). */
@@ -89,13 +90,16 @@ function headlineEvidence(
 /**
  * For each office, its next election (the earliest with `election_date >= today`) and that
  * election's first track; a fact for each of its fee, signatures and where-to-file that is not null.
- * An office with no future election or no track gets none. Facts come sorted by office and field.
+ * An office with no future election or no track gets none, and so does a placeholder office, whose
+ * act-on fields stay null (B-offices, R-012) even when its elections have tracks. Facts come sorted
+ * by office and field.
  */
 export function headlineFacts(
   offices: readonly OfficeRefRow[],
   elections: readonly BElection[],
   tracks: readonly BFilingTrack[],
   today: string,
+  placeholders: ReadonlySet<string>,
 ): readonly Fact[] {
   const electionsByOffice = new Map<string, BElection[]>();
   for (const election of elections) {
@@ -118,7 +122,9 @@ export function headlineFacts(
       list.push(track);
     }
   }
-  const slugs = [...new Set(offices.map((office) => office.slug))].sort(byteOrder);
+  const slugs = [
+    ...new Set(offices.map((office) => office.slug).filter((slug) => !placeholders.has(slug))),
+  ].sort(byteOrder);
   const facts: Fact[] = [];
   for (const slug of slugs) {
     const next = [...(electionsByOffice.get(slug) ?? [])].sort(compareElections)[0];

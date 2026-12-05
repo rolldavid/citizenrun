@@ -5,12 +5,14 @@ import { readSavedSample } from '../testing/saved-sample.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import {
   SOURCE_IDS,
+  WEBALL_COLUMNS,
   WEBALL_FIELDS,
   WeballFormatError,
   dollarsToCents,
   loadWeball,
   fecDate,
   fecIdsToBioguide,
+  parseWeballFullLine,
   parseWeballLine,
   parseWeballText,
   weballCycles,
@@ -215,5 +217,37 @@ describe('the FEC all-candidates file', () => {
 
   it('names its dataset', () => {
     expect(SOURCE_IDS).toEqual(['fec-weball']);
+  });
+
+  it('a full line gives every column', async () => {
+    const [line] = (await sample('weball26-excerpt.txt')).split('\n');
+    const parsed = parseWeballFullLine(line ?? '');
+    if (!parsed.ok) {
+      throw new Error('the fixture line was refused');
+    }
+    expect(Object.keys(parsed.row)).toEqual([...WEBALL_COLUMNS]);
+    expect(parsed.row.CAND_ID).toBe('H2NC02287');
+    expect(parsed.row.CAND_NAME).toBe('DAVIS, DON');
+    expect(parsed.row.CAND_PTY_AFFILIATION).toBe('DEM');
+    expect(parsed.row.CAND_OFFICE_ST).toBe('NC');
+    expect(parsed.row.CAND_OFFICE_DISTRICT).toBe('01');
+    expect(parsed.row.COH_COP).toBe('825817.73');
+    expect(parsed.row.CVG_END_DT).toBe('10/14/2026');
+    expect(parsed.row.CMTE_REFUNDS).toBe('15000');
+  });
+
+  it('29 fields is refused', async () => {
+    const text = await sample('weball26-29-fields.txt');
+    expect(parseWeballFullLine(text.split('\n')[0] ?? '')).toEqual({ ok: false, fields: 29 });
+  });
+
+  it('the full column list names the positions the cash step reads', () => {
+    expect(WEBALL_COLUMNS).toHaveLength(WEBALL_FIELDS);
+    expect(WEBALL_COLUMNS[0]).toBe('CAND_ID');
+    expect(WEBALL_COLUMNS[2]).toBe('CAND_ICI');
+    expect(WEBALL_COLUMNS[10]).toBe('COH_COP');
+    expect(WEBALL_COLUMNS[18]).toBe('CAND_OFFICE_ST');
+    expect(WEBALL_COLUMNS[19]).toBe('CAND_OFFICE_DISTRICT');
+    expect(WEBALL_COLUMNS[27]).toBe('CVG_END_DT');
   });
 });

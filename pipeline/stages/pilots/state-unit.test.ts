@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadTimezones } from '../../lib/data-files.ts';
 import { parseYaml } from '../../lib/yaml.ts';
 import { mapperFor } from '../../sources/openstates-districts/index.ts';
-import { defaultTemplatesDir } from '../../templates/load.ts';
+import { defaultTemplatesDir, listTemplateFiles, readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -62,6 +62,7 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
       'secretary-of-state',
       'state-treasurer',
       'statewide-executive-other',
+      'trial-judge',
     ],
     specialDistrictFunctions: [WATER, SOIL, HOSPITAL],
     partySelection: 'party_meeting',
@@ -82,6 +83,7 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
       'governor',
       'secretary-of-state',
       'statewide-executive-other',
+      'trial-judge',
     ],
     specialDistrictFunctions: [FIRE, WATER, HOSPITAL, FIRE_AND_WATER],
     partySelection: 'primary_ballot',
@@ -103,6 +105,7 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
       'oil-gas-land-commission',
       'state-treasurer',
       'statewide-executive-other',
+      'trial-judge',
     ],
     specialDistrictFunctions: [],
     partySelection: 'primary_ballot',
@@ -127,6 +130,7 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
       'state-education-board',
       'state-treasurer',
       'statewide-executive-other',
+      'trial-judge',
       'utility-commission',
     ],
     specialDistrictFunctions: [FIRE, HOSPITAL, SOIL, WATER],
@@ -309,7 +313,9 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
     let rules: StateRules;
 
     beforeAll(async () => {
-      text = await readFile(join(defaultTemplatesDir(), `${st}.yaml`), 'utf8');
+      const file = (await listTemplateFiles(defaultTemplatesDir())).find((f) => f.state === state);
+      if (file === undefined) throw new Error(`no template for ${state}`);
+      text = await readTemplateFile(file.path);
       template = StateTemplateSchema.parse(parseYaml(text, `data/templates/${st}.yaml`));
       const module = rulesFor(state);
       if (module === null) throw new Error(`no rules module registered for ${state}`);

@@ -1,0 +1,1981 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c4b1ee35-d2b3-450f-aa36-efcb1971033c",
+  "prevIds": [
+    "e8217e19-a368-4b48-813e-216db1f650bc"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "donor_entities"
+      ],
+      "writes": [
+        "s|tbl|public.donor_entities",
+        "n|tbl|public.donor_entities",
+        "e|tbl|public.donor_entities",
+        "n|rel|public.donor_entities",
+        "n|type|public.donor_entities",
+        "n|rel|public.donor_entities_pkey",
+        "n|rel|public.donor_entities_source_key_key",
+        "n|rel|public.donor_entities_fec_committee_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "donor_entity_names"
+      ],
+      "writes": [
+        "s|tbl|public.donor_entity_names",
+        "n|tbl|public.donor_entity_names",
+        "e|tbl|public.donor_entity_names",
+        "n|rel|public.donor_entity_names",
+        "n|type|public.donor_entity_names",
+        "n|rel|public.donor_entity_names_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "entity_groups"
+      ],
+      "writes": [
+        "s|tbl|public.entity_groups",
+        "n|tbl|public.entity_groups",
+        "e|tbl|public.entity_groups",
+        "n|rel|public.entity_groups",
+        "n|type|public.entity_groups",
+        "n|rel|public.entity_groups_pkey",
+        "n|rel|public.entity_groups_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "entity_links"
+      ],
+      "writes": [
+        "s|tbl|public.entity_links",
+        "n|tbl|public.entity_links",
+        "e|tbl|public.entity_links",
+        "n|rel|public.entity_links",
+        "n|type|public.entity_links",
+        "n|rel|public.entity_links_pkey",
+        "n|rel|public.entity_links_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "donor_entities",
+        "donor_entities_group"
+      ],
+      "writes": [
+        "s|idx|public.donor_entities_group",
+        "n|idx|public.donor_entities_group",
+        "e|idx|public.donor_entities_group",
+        "n|rel|public.donor_entities_group"
+      ],
+      "reads": [
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.donor_entities.group_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "donor_entities",
+        "donor_entities_major"
+      ],
+      "writes": [
+        "s|idx|public.donor_entities_major",
+        "n|idx|public.donor_entities_major",
+        "e|idx|public.donor_entities_major",
+        "n|rel|public.donor_entities_major"
+      ],
+      "reads": [
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.donor_entities.fec_committee_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "donor_entities",
+        "donor_entities_platform"
+      ],
+      "writes": [
+        "s|idx|public.donor_entities_platform",
+        "n|idx|public.donor_entities_platform",
+        "e|idx|public.donor_entities_platform",
+        "n|rel|public.donor_entities_platform"
+      ],
+      "reads": [
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.donor_entities.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "donor_entities",
+        "donor_entities_scope"
+      ],
+      "writes": [
+        "s|idx|public.donor_entities_scope",
+        "n|idx|public.donor_entities_scope",
+        "e|idx|public.donor_entities_scope",
+        "n|rel|public.donor_entities_scope"
+      ],
+      "reads": [
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.donor_entities.scope",
+        "n|col|public.donor_entities.entity_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "donor_entity_names",
+        "donor_entity_names_spelling"
+      ],
+      "writes": [
+        "s|idx|public.donor_entity_names_spelling",
+        "n|idx|public.donor_entity_names_spelling",
+        "e|idx|public.donor_entity_names_spelling",
+        "n|rel|public.donor_entity_names_spelling"
+      ],
+      "reads": [
+        "n|tbl|public.donor_entity_names",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "entity_links",
+        "entity_links_from"
+      ],
+      "writes": [
+        "s|idx|public.entity_links_from",
+        "n|idx|public.entity_links_from",
+        "e|idx|public.entity_links_from",
+        "n|rel|public.entity_links_from"
+      ],
+      "reads": [
+        "n|tbl|public.entity_links",
+        "n|sch|public",
+        "n|col|public.entity_links.from_entity_id",
+        "n|col|public.entity_links.link_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "entity_links",
+        "entity_links_to"
+      ],
+      "writes": [
+        "s|idx|public.entity_links_to",
+        "n|idx|public.entity_links_to",
+        "e|idx|public.entity_links_to",
+        "n|rel|public.entity_links_to"
+      ],
+      "reads": [
+        "n|tbl|public.entity_links",
+        "n|sch|public",
+        "n|col|public.entity_links.to_entity_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "donor_entities"
+      ],
+      "writes": [
+        "s|fk|public.donor_entities.donor_entities_group_id_fkey",
+        "n|fk|public.donor_entities.donor_entities_group_id_fkey",
+        "e|fk|public.donor_entities.donor_entities_group_id_fkey",
+        "n|con|public.donor_entities.donor_entities_group_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|tbl|public.entity_groups",
+        "n|sch|public",
+        "n|col|public.donor_entities.group_id",
+        "n|col|public.entity_groups.id",
+        "e|uniqueness|public.entity_groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "donor_entity_names"
+      ],
+      "writes": [
+        "s|fk|public.donor_entity_names.donor_entity_names_entity_id_fkey",
+        "n|fk|public.donor_entity_names.donor_entity_names_entity_id_fkey",
+        "e|fk|public.donor_entity_names.donor_entity_names_entity_id_fkey",
+        "n|con|public.donor_entity_names.donor_entity_names_entity_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.donor_entity_names",
+        "n|sch|public",
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.donor_entity_names.entity_id",
+        "n|col|public.donor_entities.id",
+        "e|uniqueness|public.donor_entities.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "entity_links"
+      ],
+      "writes": [
+        "s|fk|public.entity_links.entity_links_from_entity_id_fkey",
+        "n|fk|public.entity_links.entity_links_from_entity_id_fkey",
+        "e|fk|public.entity_links.entity_links_from_entity_id_fkey",
+        "n|con|public.entity_links.entity_links_from_entity_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.entity_links",
+        "n|sch|public",
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.entity_links.from_entity_id",
+        "n|col|public.donor_entities.id",
+        "e|uniqueness|public.donor_entities.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "entity_links"
+      ],
+      "writes": [
+        "s|fk|public.entity_links.entity_links_to_entity_id_fkey",
+        "n|fk|public.entity_links.entity_links_to_entity_id_fkey",
+        "e|fk|public.entity_links.entity_links_to_entity_id_fkey",
+        "n|con|public.entity_links.entity_links_to_entity_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.entity_links",
+        "n|sch|public",
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.entity_links.to_entity_id",
+        "n|col|public.donor_entities.id",
+        "e|uniqueness|public.donor_entities.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "donor_entities",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "donor_entity_names",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "entity_groups",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "entity_links",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "entity_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "fec_committee_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "name_as_filed",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "display_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "display_name_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "fec_committee_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "fec_designation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "fec_org_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "connected_org_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "connected_org_source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "connected_org_relationship",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "is_lobbyist_registrant",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "is_conduit",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "conduit_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "is_platform",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "platform_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "is_major",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "major_channel",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "major_cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "major_amount_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "lda_registrant_ids",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "lda_registrant_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "lda_issue_codes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "reviewed_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "field_meta",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "retired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entity_names",
+        "name": "entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entity_names",
+        "name": "spelling",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entity_names",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entity_names",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_groups",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_groups",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_groups",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_groups",
+        "name": "reviewed_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_groups",
+        "name": "retired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_groups",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "link_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "from_entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "to_entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "to_committee_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "to_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "amount_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "share_bp",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "quote",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "quote_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "quote_read_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "saved_copy_sha256",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "reviewed_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_group",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "group_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_major",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "fec_committee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "is_major and retired_at is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_platform",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "is_platform",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_scope",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "scope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "entity_type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "retired_at is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entity_names",
+        "name": "donor_entity_names_spelling",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "upper(spelling)",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_from",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "from_entity_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "link_type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_to",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "to_entity_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "to_entity_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_group_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "entity_groups",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entity_names",
+        "name": "donor_entity_names_entity_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "entity_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "donor_entities",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_from_entity_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "from_entity_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "donor_entities",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_to_entity_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "to_entity_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "donor_entities",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entity_names",
+        "name": "donor_entity_names_pkey",
+        "columns": [
+          "entity_id",
+          "spelling"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_groups",
+        "name": "entity_groups_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_fec_committee_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "fec_committee_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_groups",
+        "name": "entity_groups_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_entity_type_check",
+        "value": "entity_type in ('fec_committee', 'organisation', 'state_donor')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_scope_check",
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_key_form_check",
+        "value": "(entity_type = 'fec_committee' and scope = 'federal' and fec_committee_id is not null\n        and source_key = 'fec:' || fec_committee_id)\n    or (entity_type = 'organisation' and scope = 'federal' and fec_committee_id is null\n        and source_key ~ '^org:[a-z0-9]+(-[a-z0-9]+)*$')\n    or (entity_type = 'state_donor' and scope <> 'federal' and fec_committee_id is null\n        and source_key ~ ('^state:' || scope || ':[a-z0-9]+(-[a-z0-9]+)*$'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_fec_committee_id_check",
+        "value": "fec_committee_id ~ '^C[0-9]{8}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_fec_fields_check",
+        "value": "(entity_type = 'fec_committee'\n      and fec_committee_type is not null and fec_designation is not null\n      and is_lobbyist_registrant is not null and is_lobbyist_registrant = (fec_designation = 'B')\n      and is_conduit is not null and is_platform is not null and is_major is not null)\n    or (entity_type <> 'fec_committee'\n      and fec_committee_type is null and fec_designation is null and fec_org_type is null\n      and is_lobbyist_registrant is null and is_conduit is null and is_platform is null and is_major is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_fec_committee_type_check",
+        "value": "fec_committee_type in ('C', 'D', 'E', 'H', 'I', 'N', 'O', 'P', 'Q', 'S', 'U', 'V', 'W', 'X', 'Y', 'Z')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_fec_designation_check",
+        "value": "fec_designation in ('A', 'B', 'D', 'J', 'P', 'U')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_fec_org_type_check",
+        "value": "fec_org_type in ('C', 'L', 'M', 'T', 'V', 'W')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_connected_org_check",
+        "value": "(connected_org_name is null) = (connected_org_source is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_connected_org_source_check",
+        "value": "connected_org_source in ('bulk_cm', 'form1', 'api')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_connected_org_relationship_check",
+        "value": "connected_org_relationship in (\n    'connected_organization', 'affiliated_committee', 'joint_fundraising_representative', 'leadership_pac_sponsor')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_conduit_check",
+        "value": "(is_conduit is true) = (conduit_basis is not null)\n    and (conduit_basis is null or (cardinality(conduit_basis) > 0\n      and conduit_basis <@ array['recipient_15e', 'conduit_24t_24i', 'bulk_earmark_text', 'line23_gap']::text[]))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_platform_check",
+        "value": "(is_platform is true) = (platform_basis is not null)\n    and (platform_basis is null or platform_basis in ('recipient_count', 'own_words'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_platform_not_conduit_lobby_check",
+        "value": "is_platform is not true or is_major is false",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_major_check",
+        "value": "(is_major is true and major_channel is not null and major_channel in ('direct', 'independent', 'earmarked')\n      and major_cycle is not null and major_amount_cents is not null)\n    or (is_major is not true and major_channel is null and major_cycle is null and major_amount_cents is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_major_kind_check",
+        "value": "is_major is not true or (fec_committee_type not in ('H', 'S', 'P', 'X', 'Y', 'Z')\n      and fec_designation not in ('P', 'A', 'D'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_major_cycle_check",
+        "value": "major_cycle between 1976 and 2100 and major_cycle % 2 = 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_display_name_check",
+        "value": "(display_name is null) = (display_name_on is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entities",
+        "name": "donor_entities_lda_check",
+        "value": "(lda_registrant_ids is null and lda_registrant_name is null and lda_issue_codes is null)\n    or (lda_registrant_ids is not null and lda_registrant_name is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_entity_names",
+        "name": "donor_entity_names_source_check",
+        "value": "source in ('fec_master', 'fec_form3l', 'state_filed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_groups",
+        "name": "entity_groups_source_key_check",
+        "value": "source_key ~ '^group:[a-z0-9]+(-[a-z0-9]+)*$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_link_type_check",
+        "value": "link_type in (\n    'affiliated_transfer', 'connected_org', 'own_words', 'funded_by', 'transfer_to')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_to_check",
+        "value": "(to_entity_id is not null and to_committee_id is null and to_name is null)\n    or (link_type = 'transfer_to' and to_entity_id is null and to_committee_id is not null and to_name is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_not_self_check",
+        "value": "to_entity_id is distinct from from_entity_id",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_to_committee_id_check",
+        "value": "to_committee_id ~ '^C[0-9]{8}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_cycle_check",
+        "value": "cycle between 1976 and 2100 and cycle % 2 = 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_share_bp_check",
+        "value": "share_bp between 0 and 10000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_amount_cents_check",
+        "value": "amount_cents > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_shape_check",
+        "value": "(link_type = 'own_words' and quote is not null and quote_url is not null and quote_read_on is not null\n      and saved_copy_sha256 is not null and amount_cents is null and share_bp is null)\n    or (link_type = 'funded_by' and cycle is not null and amount_cents is not null and share_bp is not null\n      and quote is null and quote_url is null and quote_read_on is null and saved_copy_sha256 is null)\n    or (link_type = 'transfer_to' and cycle is not null and amount_cents is not null and share_bp is null\n      and quote is null and quote_url is null and quote_read_on is null and saved_copy_sha256 is null)\n    or (link_type = 'affiliated_transfer' and cycle is not null and share_bp is null\n      and quote is null and quote_url is null and quote_read_on is null and saved_copy_sha256 is null)\n    or (link_type = 'connected_org' and cycle is null and amount_cents is null and share_bp is null\n      and quote is null and quote_url is null and quote_read_on is null and saved_copy_sha256 is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_saved_copy_sha256_check",
+        "value": "saved_copy_sha256 ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_quote_url_check",
+        "value": "quote_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "entity_links",
+        "name": "entity_links_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

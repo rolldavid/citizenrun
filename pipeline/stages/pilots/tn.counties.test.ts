@@ -1,0 +1,525 @@
+// Tennessee's counties fragment, alone (D-950, D-951): checked as a fragment and expanded over the
+// captured rows of Hamilton County (47065), Pickett County (47137, the least populous) and Shelby
+// County (47157), and of the three metropolitan governments the listing holds as city units, with
+// the counties part composed alone on the federal holiday list. Every expected
+// value is written by hand from the fragment, the cited sections and the capture's listing rows;
+// only this family's offices are asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import {
+  TN_COUNTY_COMMISSION,
+  TN_COUNTY_PARTISAN,
+  tnCountiesPart,
+} from '@citizenrun/rules/states/tn/counties';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-01-15';
+const NOW = new Date('2026-01-15T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'tn', 'counties.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'tn', 'counties');
+const METRO_FIXTURE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'tn',
+  'metro',
+);
+/** The municipal family's city type, which the metropolitan officers' extension entries name. */
+const STUB_KINDS = { stubKinds: { municipality: 'city' } } as const;
+
+const HAMILTON_COUNTY = 'census:175675'; // population 386,256
+const PICKETT_COUNTY = 'census:175693'; // population 5,108
+const SHELBY_COUNTY = 'census:175697'; // population 910,530
+const NASHVILLE_DAVIDSON = 'census:175728'; // Nashville-Davidson metropolitan government
+const LYNCHBURG_MOORE = 'census:175805'; // Lynchburg, Moore County metropolitan government
+const HARTSVILLE_TROUSDALE = 'census:175834'; // Hartsville/Trousdale County
+
+const federal = (year: number) => ({ state: 'TN', year, holidays: federalHolidays(year) });
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids with the state's
+ * prefix that no Tennessee part exports yet. A test-only part declares those ids, and only those,
+ * with no contests, so the merged template validates while every id of this fragment must be one
+ * the counties part exports.
+ */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.statewide,
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types.filter((t) => t.kind !== 'county').flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !tnCountiesPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !tnCountiesPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({ state: 'TN', holidays: federal, parts: [tnCountiesPart, stubs] });
+}
+
+let fragmentText: string;
+let rules: StateRules;
+let run: PilotRun;
+let metroRun: PilotRun;
+let tmp: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
+  rules = withStubbedIds(whole.template);
+  tmp = await mkdtemp(join(tmpdir(), 'tn-counties-'));
+  const templatePath = join(tmp, 'tn.yaml');
+  await writeFile(templatePath, whole.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+  metroRun = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(METRO_FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+function byTitle(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+/** The county's offices as [title, office type, seats, placeholder], by title. */
+function countyOffices(key: string): [string, string, number, boolean][] {
+  return officesOf(run, key)
+    .map((o): [string, string, number, boolean] => [
+      o.title,
+      o.office_type_id,
+      o.seats,
+      o.placeholder,
+    ])
+    .sort(byTitle);
+}
+
+/** The constitutional officers every county elects (art. VII, sec. 1; art. VI, sec. 13). */
+function rowOffices(county: string): [string, string, number, boolean][] {
+  return [
+    [`${county} Assessor of Property`, 'county-assessor', 1, false],
+    [`${county} Circuit Court Clerk`, 'county-row-other', 1, false],
+    [`${county} Clerk`, 'county-clerk', 1, false],
+    [`${county} Mayor`, 'county-executive', 1, false],
+    [`${county} Register of Deeds`, 'county-row-other', 1, false],
+    [`${county} Sheriff`, 'sheriff', 1, false],
+    [`${county} Trustee`, 'county-treasurer', 1, false],
+  ];
+}
+
+/**
+ * The offices one county's own election commission shows it electing besides those: Shelby's
+ * assessor of property on its own cycle and its criminal, juvenile, probate and general sessions
+ * court clerks; Hamilton's criminal and juvenile court clerks.
+ */
+const COUNTY_OWN_KEYS = [
+  'shelby-assessor-of-property',
+  'shelby-criminal-court-clerk',
+  'shelby-juvenile-court-clerk',
+  'shelby-probate-court-clerk',
+  'shelby-general-sessions-court-clerk',
+  'hamilton-criminal-court-clerk',
+  'hamilton-juvenile-court-clerk',
+] as const;
+
+function clerks(county: string, names: readonly string[]): [string, string, number, boolean][] {
+  return names.map((name): [string, string, number, boolean] => [
+    `${county} ${name} Court Clerk`,
+    'county-row-other',
+    1,
+    false,
+  ]);
+}
+
+function districts(prefix: string, count: number): [string, string, number, boolean][] {
+  return Array.from({ length: count }, (_, i): [string, string, number, boolean] => [
+    `${prefix}, District ${String(i + 1)}`,
+    'county-commission',
+    1,
+    false,
+  ]);
+}
+
+function officeByTitle(key: string, title: string) {
+  const found = officesOf(run, key).filter((o) => o.title === title);
+  if (found.length !== 1 || found[0] === undefined) {
+    throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+  }
+  return found[0];
+}
+
+function electionDates(key: string, title: string): [string, string, string | null][] {
+  return electionsOf(run, officeByTitle(key, title).slug).map((e) => [
+    e.election_date,
+    e.kind,
+    e.party,
+  ]);
+}
+
+function elected(primary: string, august: string): [string, string, string | null][] {
+  return [
+    [primary, 'primary', 'democratic'],
+    [primary, 'primary', 'republican'],
+    [august, 'general', null],
+  ];
+}
+
+// The window from 400 days before 15 January 2026 to 1,095 days after it (2024-12-11 to 2029-01-14)
+// holds the county elections of 2026 and 2028: the May 5, 2026 county primary and the August 6
+// election (2-13-203(e)(3), art. VII, sec. 5), and in 2028 the March 7 county primary with the
+// presidential preference primary (2-13-205) and the August 3 election.
+const ELECTED_2026 = elected('2026-05-05', '2026-08-06');
+const ELECTED_2028 = elected('2028-03-07', '2028-08-03');
+
+describe('Tennessee counties fragment', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'TN' })).toEqual({
+      ok: true,
+    });
+    const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
+    const result = validateTemplateText(whole.text, {
+      state: 'TN',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it("the fragment names every id of the part, and only the part's", async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
+    const county = whole.template.government_types.filter((t) => t.kind === 'county');
+    const offices = county.flatMap((t) => t.offices);
+    expect(offices.map((o) => o.key)).toEqual([
+      'county-mayor',
+      'shelby-county-commission',
+      'hamilton-county-commission',
+      'county-commission-placeholder',
+      'sheriff',
+      'trustee',
+      'register-of-deeds',
+      'county-clerk',
+      'assessor-of-property',
+      'circuit-court-clerk',
+      ...COUNTY_OWN_KEYS,
+    ]);
+    expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual([
+      TN_COUNTY_COMMISSION,
+      TN_COUNTY_PARTISAN,
+    ]);
+    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([TN_COUNTY_PARTISAN]);
+    expect(whole.template.county_pay).toBe('local');
+    expect(tnCountiesPart.countyPay).toBeUndefined();
+    // The constitutional officers' pay is each county's (8-24-102 sets only a minimum).
+    const officers = offices.filter((o) => o.pay !== null);
+    expect(officers.map((o) => o.key)).toEqual([
+      'county-mayor',
+      'sheriff',
+      'trustee',
+      'register-of-deeds',
+      'county-clerk',
+      'assessor-of-property',
+      'circuit-court-clerk',
+      ...COUNTY_OWN_KEYS,
+    ]);
+    expect(officers.every((o) => o.pay !== null && 'local' in o.pay)).toBe(true);
+  });
+
+  it('the metropolitan governments keep the county officers', async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
+    // The municipal family writes the city type; this fragment extends it with six entries.
+    expect(whole.stubbed).toContain('government_types:municipality');
+    const metro = whole.template.government_types.filter((t) => t.key === 'municipality');
+    expect(metro.map((t) => t.kind)).toEqual(['city']);
+    const entries = metro.flatMap((t) => t.offices);
+    expect(entries.map((o) => [o.key, o.office_type])).toEqual([
+      ['metro-sheriff', 'sheriff'],
+      ['metro-trustee', 'county-treasurer'],
+      ['metro-register-of-deeds', 'county-row-other'],
+      ['metro-county-clerk', 'county-clerk'],
+      ['metro-assessor-of-property', 'county-assessor'],
+      ['metro-circuit-court-clerk', 'county-row-other'],
+    ]);
+    // Each is the county type's entry of the same office, narrowed to the three listing names.
+    const county = new Map(
+      whole.template.government_types
+        .filter((t) => t.kind === 'county')
+        .flatMap((t) => t.offices)
+        .map((o) => [o.key, o]),
+    );
+    for (const entry of entries) {
+      expect(entry.applies_to).toEqual({
+        name_pattern:
+          '^(Nashville-Davidson metropolitan government|Lynchburg, Moore County metropolitan government|Hartsville/Trousdale County)$',
+        population_min: null,
+        population_max: null,
+      });
+      const own = county.get(entry.key.slice('metro-'.length));
+      expect({ ...entry, key: own?.key, applies_to: own?.applies_to }, entry.key).toEqual(own);
+    }
+  });
+
+  it('each metropolitan government expands to the six county officers', () => {
+    const officers = (name: string): [string, string, number, boolean][] =>
+      [
+        [`${name} Assessor of Property`, 'county-assessor', 1, false],
+        [`${name} Circuit Court Clerk`, 'county-row-other', 1, false],
+        [`${name} Clerk`, 'county-clerk', 1, false],
+        [`${name} Register of Deeds`, 'county-row-other', 1, false],
+        [`${name} Sheriff`, 'sheriff', 1, false],
+        [`${name} Trustee`, 'county-treasurer', 1, false],
+      ].sort(byTitle) as [string, string, number, boolean][];
+    const rowsOf = (key: string) =>
+      officesOf(metroRun, key)
+        .map((o): [string, string, number, boolean] => [
+          o.title,
+          o.office_type_id,
+          o.seats,
+          o.placeholder,
+        ])
+        .sort(byTitle);
+    expect(rowsOf(NASHVILLE_DAVIDSON)).toEqual(
+      officers('Nashville-Davidson metropolitan government'),
+    );
+    expect(rowsOf(LYNCHBURG_MOORE)).toEqual(
+      officers('Lynchburg, Moore County metropolitan government'),
+    );
+    expect(rowsOf(HARTSVILLE_TROUSDALE)).toEqual(officers('Hartsville/Trousdale County'));
+    // On the county cycles: the sheriff in 2026, the assessor of property in 2028.
+    const dates = (key: string, title: string) => {
+      const found = officesOf(metroRun, key).filter((o) => o.title === title);
+      expect(found).toHaveLength(1);
+      return electionsOf(metroRun, found[0]?.slug ?? '').map((e) => [
+        e.election_date,
+        e.kind,
+        e.party,
+      ]);
+    };
+    expect(dates(HARTSVILLE_TROUSDALE, 'Hartsville/Trousdale County Sheriff')).toEqual(
+      ELECTED_2026,
+    );
+    expect(
+      dates(NASHVILLE_DAVIDSON, 'Nashville-Davidson metropolitan government Assessor of Property'),
+    ).toEqual(ELECTED_2028);
+    expect(
+      officesOf(metroRun, NASHVILLE_DAVIDSON).every(
+        (o) => o.district_key === 'tiger:concity:4752004',
+      ),
+    ).toBe(true);
+    expect(metroRun.expand.checks.filter((c) => !c.passed).map((c) => c.name)).toEqual([]);
+  });
+
+  it('the placeholder commission entry carries no count', async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
+    const entries = whole.template.government_types
+      .flatMap((t) => t.offices)
+      .filter((o) => o.placeholder === true);
+    expect(entries.map((o) => o.key)).toEqual(['county-commission-placeholder']);
+    const [entry] = entries;
+    expect(entry?.office_type).toBe('county-commission');
+    expect(entry?.applies_to).toBeNull();
+    expect(entry?.seats).toEqual({
+      arrangement: 'at_large',
+      count: null,
+      district_count: null,
+      label_pattern: null,
+    });
+    expect(entry?.body_size).toBeNull();
+    expect(entry?.stagger).toEqual([]);
+    expect(entry?.schedule).toBe(TN_COUNTY_COMMISSION);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // Shelby County: thirteen single-member commission districts, by its 2026 sample ballot, and
+    // the four court clerks its election commission lists (its assessor of property comes from its
+    // own entry, under the same title).
+    expect(countyOffices(SHELBY_COUNTY)).toEqual(
+      [
+        ...districts('Shelby County Commission', 13),
+        ...rowOffices('Shelby County'),
+        ...clerks('Shelby County', ['Criminal', 'Juvenile', 'Probate', 'General Sessions']),
+      ].sort(byTitle),
+    );
+    // Hamilton County: eleven, by its 2026 notice of election and sample ballot, with its criminal
+    // and juvenile court clerks.
+    expect(countyOffices(HAMILTON_COUNTY)).toEqual(
+      [
+        ...districts('Hamilton County Commission', 11),
+        ...rowOffices('Hamilton County'),
+        ...clerks('Hamilton County', ['Criminal', 'Juvenile']),
+      ].sort(byTitle),
+    );
+    // Pickett County: no official source read gives its apportionment, so its county legislative
+    // body is the placeholder entry's office.
+    expect(countyOffices(PICKETT_COUNTY)).toEqual(
+      [
+        ['Pickett County Commission', 'county-commission', 1, true],
+        ...rowOffices('Pickett County'),
+      ].sort(byTitle),
+    );
+  });
+
+  it('county commissions by the cited apportionment', () => {
+    const district = (key: string, title: string) => officeByTitle(key, title);
+    const shelby13 = district(SHELBY_COUNTY, 'Shelby County Commission, District 13');
+    expect(shelby13.district_key).toBe(`parent_fallback:${SHELBY_COUNTY}:district-13`);
+    expect(shelby13.body_size).toBe(13);
+    expect(shelby13.term_years).toBe(4);
+    const hamilton1 = district(HAMILTON_COUNTY, 'Hamilton County Commission, District 1');
+    expect(hamilton1.body_size).toBe(11);
+    expect(hamilton1.partisan).toBe(true);
+    // 5-5-102(e)(2): elected in 2026, not in 2028.
+    expect(electionDates(SHELBY_COUNTY, 'Shelby County Commission, District 1')).toEqual(
+      ELECTED_2026,
+    );
+    expect(electionDates(HAMILTON_COUNTY, 'Hamilton County Commission, District 11')).toEqual(
+      ELECTED_2026,
+    );
+  });
+
+  it('a county with no sourced apportionment gets the placeholder commission', () => {
+    const commission = officesOf(run, PICKETT_COUNTY).filter(
+      (o) => o.office_type_id === 'county-commission',
+    );
+    expect(commission).toHaveLength(1);
+    const [office] = commission;
+    expect(office).toMatchObject({
+      title: 'Pickett County Commission',
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+      pay_annual_cents: null,
+      filing_fee_cents: null,
+      signatures_required: null,
+      where_to_file: null,
+    });
+    expect(run.expand.officePowers.filter((p) => p.office_key === office?.slug)).toEqual([]);
+    // Its schedule is the cited entries': the 2026 county primary and August election.
+    expect(electionDates(PICKETT_COUNTY, 'Pickett County Commission')).toEqual(ELECTED_2026);
+    // Shelby and Hamilton take their cited entries, not the placeholder.
+    for (const key of [SHELBY_COUNTY, HAMILTON_COUNTY]) {
+      expect(officesOf(run, key).filter((o) => o.placeholder)).toEqual([]);
+    }
+  });
+
+  it('county officers are elected in their dated years', () => {
+    // 2022 and every fourth year for the officers of art. VII, sec. 1 and the circuit court clerk;
+    // the assessor of property in 2024 and every fourth year, so 2028 in the window.
+    for (const office of ['Mayor', 'Sheriff', 'Trustee', 'Clerk', 'Register of Deeds']) {
+      const title = `Pickett County ${office}`;
+      expect(electionDates(PICKETT_COUNTY, title), title).toEqual(ELECTED_2026);
+    }
+    expect(electionDates(PICKETT_COUNTY, 'Pickett County Circuit Court Clerk')).toEqual(
+      ELECTED_2026,
+    );
+    expect(electionDates(HAMILTON_COUNTY, 'Hamilton County Assessor of Property')).toEqual(
+      ELECTED_2028,
+    );
+  });
+
+  it("a county's own officers follow its own election commission", () => {
+    // Shelby's assessor of property is on its August 6, 2026 ballot, so 2026 and not 2028; one
+    // office of that title, from Shelby's own entry.
+    const shelbyAssessor = officeByTitle(SHELBY_COUNTY, 'Shelby County Assessor of Property');
+    expect(shelbyAssessor.office_type_id).toBe('county-assessor');
+    expect(electionDates(SHELBY_COUNTY, 'Shelby County Assessor of Property')).toEqual(
+      ELECTED_2026,
+    );
+    for (const name of ['Criminal', 'Juvenile', 'Probate']) {
+      const title = `Shelby County ${name} Court Clerk`;
+      expect(electionDates(SHELBY_COUNTY, title), title).toEqual(ELECTED_2026);
+    }
+    // Shelby's general sessions court clerk was elected in August 2024: next in 2028.
+    expect(electionDates(SHELBY_COUNTY, 'Shelby County General Sessions Court Clerk')).toEqual(
+      ELECTED_2028,
+    );
+    for (const name of ['Criminal', 'Juvenile']) {
+      const title = `Hamilton County ${name} Court Clerk`;
+      expect(electionDates(HAMILTON_COUNTY, title), title).toEqual(ELECTED_2026);
+    }
+    // Pickett County elects none of them.
+    expect(
+      officesOf(run, PICKETT_COUNTY).filter((o) =>
+        / (Criminal|Juvenile|Probate|General Sessions) /.test(o.title),
+      ),
+    ).toEqual([]);
+  });
+
+  it('the qualifying deadline is at noon, with 25 signatures and no fee', () => {
+    const mayor = officeByTitle(HAMILTON_COUNTY, 'Hamilton County Mayor');
+    const primary = electionsOf(run, mayor.slug).find(
+      (e) => e.kind === 'primary' && e.party === 'republican',
+    );
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.closes_on,
+        t.closes_time,
+        t.signatures,
+        t.fee_cents,
+      ]),
+    ).toEqual([['party_primary', '2026-02-19', '12:00', 25, 0]]);
+    const august = electionsOf(run, mayor.slug).find((e) => e.kind === 'general');
+    expect(
+      tracksOf(run, august?.source_key ?? '').map((t) => [t.track, t.closes_on, t.closes_time]),
+    ).toEqual([
+      ['independent', '2026-02-19', '12:00'],
+      // 2-7-133: noon fifty days before Thursday 6 August 2026 is Wednesday 17 June.
+      ['write_in', '2026-06-17', '12:00'],
+    ]);
+    const assessor = officeByTitle(HAMILTON_COUNTY, 'Hamilton County Assessor of Property');
+    const march = electionsOf(run, assessor.slug).find((e) => e.kind === 'primary');
+    // The second Thursday in December 2027 (2-5-101(a)(3)).
+    expect(tracksOf(run, march?.source_key ?? '').map((t) => t.closes_on)).toEqual(['2027-12-09']);
+  });
+
+  it('elections follow the schedules', () => {
+    for (const key of [HAMILTON_COUNTY, PICKETT_COUNTY, SHELBY_COUNTY]) {
+      for (const office of officesOf(run, key)) {
+        for (const election of electionsOf(run, office.slug)) {
+          expect(election.election_date >= '2024-12-11', office.title).toBe(true);
+          expect(election.election_date <= '2029-01-14', office.title).toBe(true);
+          expect(['primary', 'general']).toContain(election.kind);
+        }
+      }
+    }
+  });
+});

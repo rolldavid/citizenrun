@@ -2,12 +2,13 @@
 // rules 1 to 3 and 5; D-330). Test code only: it imports vitest.
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { isBusinessDay, roll, toDayNumber, weekdayOf } from '../dates.ts';
+import { daysBefore, isBusinessDay, roll, toDayNumber, weekdayOf } from '../dates.ts';
 import type { HolidayCalendar, Weekday } from '../dates.ts';
 import type {
   Citation,
   Computed,
   ContestRef,
+  ElectionKind,
   FixtureTrackExpect,
   IsoDate,
   OfficeRef,
@@ -51,6 +52,12 @@ export type NotYetRolled = {
     readonly expected: IsoDate;
   };
   readonly reason: string;
+  /**
+   * The contest kinds whose cases the declaration covers; absent, it covers every kind. With it,
+   * the rule's cases of every other kind need a declaration of their own (PIPE-rules-fixtures
+   * rule 5).
+   */
+  readonly contestKinds?: readonly ElectionKind[];
 };
 /**
  * The election official's published calendar fixes these fields on one day of every year and marks
@@ -78,11 +85,43 @@ export type NewRegime = {
   readonly fields: readonly RollField[]; // a year is published once one of these dates has passed
   readonly reason: string;
 };
+/**
+ * The statute fixes these fields on a day and no weekend or holiday rule moves it, so the rule
+ * gives that day in every year through NEVER_ROLLS_LAST_YEAR, weekend or not (D-969). `on` is the
+ * day the statute fixes: a month and day of every year, or a number of days before the contest.
+ * `statute` is the one quoted section that fixes it.
+ */
+export type FallsWhereItFalls = {
+  readonly fallsWhereItFalls: true;
+  readonly fields: readonly RollField[];
+  readonly on: { readonly monthDay: string } | { readonly daysBeforeContest: number };
+  readonly statute: Citation;
+  readonly reason: string;
+};
+/** The roll proof of a rule: one published roll, or a form that says why none can be published. */
+export type RollProof = RolledCase | NeverRolls | NotYetRolled | CalendarFixed | FallsWhereItFalls;
+/**
+ * The rule's office is elected so rarely that fewer than three published calendars exist in reach
+ * (D-967, D-969). `publishedYears` is every year a published calendar in reach gives the rule, each
+ * fixtured; hand-worked statute cases, each marked `statute_case: true`, make up three years.
+ * `awaited` names the publications the statute-case years wait for: the declaration is re-checked
+ * when they arrive. `roll` is the rule's roll proof, run on the published and the statute cases
+ * together, so a RolledCase may name a statute case.
+ */
+export type SparseRolledCase = {
+  readonly sparse: true;
+  readonly publishedYears: readonly number[]; // ascending
+  readonly awaited: string;
+  readonly roll: RollProof;
+  readonly reason: string;
+};
+/** A fixture case worked by hand from the statute for a year no calendar in reach publishes (D-969). */
+export type StatuteCase = RulesFixture['cases'][number] & { readonly statute_case: true };
 export type RuleDeclaration = {
   readonly id: string; // the state's name for the rule, for messages ('nc.party_primary')
   readonly trackSet: string; // the OfficeRef.trackSet the rule serves
   readonly track: TrackKind;
-  readonly rolled: RolledCase | NeverRolls | NotYetRolled | CalendarFixed;
+  readonly rolled: RollProof | SparseRolledCase;
   /** In place of the three published years (D-888). */
   readonly years?: NewRegime;
 };
@@ -300,6 +339,99 @@ function expectsTrack(fixtureCase: FixtureCase, track: TrackKind): boolean {
   return fixtureCase.expect.some((expected) => expected.track === track);
 }
 
+/** The contest kinds a declaration covers; null covers every kind. */
+export type KindScope = readonly ElectionKind[] | null;
+
+/** A case of the declaration's track set and track whose contest kind is in scope. */
+function isRuleCase(
+  fixtureCase: FixtureCase,
+  decl: Pick<RuleDeclaration, 'trackSet' | 'track'>,
+  kinds: KindScope,
+): boolean {
+  return (
+    fixtureCase.office.trackSet === decl.trackSet &&
+    expectsTrack(fixtureCase, decl.track) &&
+    (kinds === null || kinds.includes(fixtureCase.contest.kind))
+  );
+}
+
+/** A fixture case marked `statute_case: true` (D-969). */
+export function isStatuteCase(fixtureCase: FixtureCase): boolean {
+  return (fixtureCase as Partial<StatuteCase>).statute_case === true;
+}
+
+/** The roll proof of a declaration: a sparse declaration's own, or the declaration itself. */
+function rollProof(rolled: RuleDeclaration['rolled']): RollProof {
+  return 'sparse' in rolled ? rolled.roll : rolled;
+}
+
+/** A not-yet-rolled declaration limited to the contest kinds it names. */
+function filteredKinds(decl: RuleDeclaration): readonly ElectionKind[] | null {
+  const proof = rollProof(decl.rolled);
+  return 'published' in proof ? (proof.contestKinds ?? null) : null;
+}
+
+/**
+ * The kinds each declaration covers. A rule (its track set and track) with no kind-filtered
+ * declaration is as before: every declaration covers every kind. Otherwise a filtered declaration
+ * covers its kinds and each other declaration of the rule the kinds of the rule's cases no filter
+ * names; a kind two filters name, or a case kind no declaration covers, is a problem.
+ */
+function declarationScopes(
+  declared: readonly RuleDeclaration[],
+  cases: readonly FixtureCase[],
+  fail: (where: string, detail: string) => void,
+): Map<RuleDeclaration, KindScope> {
+  const scopes = new Map<RuleDeclaration, KindScope>();
+  const groups = new Map<string, RuleDeclaration[]>();
+  for (const decl of declared) {
+    const key = `${decl.trackSet} ${decl.track}`;
+    groups.set(key, [...(groups.get(key) ?? []), decl]);
+  }
+  for (const group of groups.values()) {
+    const filtered = group.filter((decl) => filteredKinds(decl) !== null);
+    if (filtered.length === 0) {
+      group.forEach((decl) => scopes.set(decl, null));
+      continue;
+    }
+    const claimedBy = new Map<ElectionKind, string>();
+    for (const decl of filtered) {
+      const kinds = filteredKinds(decl) ?? [];
+      scopes.set(decl, kinds);
+      for (const kind of new Set(kinds)) {
+        const other = claimedBy.get(kind);
+        if (other === undefined) {
+          claimedBy.set(kind, decl.id);
+        } else {
+          fail(decl.id, `rule ${other} and rule ${decl.id} both declare the ${kind} contest kind`);
+        }
+      }
+    }
+    const [first] = group;
+    const rest = [
+      ...new Set(
+        cases
+          .filter((fixtureCase) => first !== undefined && isRuleCase(fixtureCase, first, null))
+          .map((fixtureCase) => fixtureCase.contest.kind),
+      ),
+    ]
+      .filter((kind) => !claimedBy.has(kind))
+      .sort();
+    const others = group.filter((decl) => filteredKinds(decl) === null);
+    others.forEach((decl) => scopes.set(decl, rest));
+    if (others.length === 0) {
+      const ids = [...new Set(filtered.map((decl) => decl.id))].join(', ');
+      for (const kind of rest) {
+        fail(
+          ids,
+          `rule ${ids} has cases of the ${kind} contest kind that no declaration covers: declare them with a RolledCase, NeverRolls or NotYetRolled`,
+        );
+      }
+    }
+  }
+  return scopes;
+}
+
 /** A name for a fixture in messages: its first contest or case id. */
 function fixtureName(fixture: RulesFixture, index: number): string {
   return fixture.contests[0]?.id ?? fixture.cases[0]?.id ?? `fixture ${String(index + 1)}`;
@@ -422,43 +554,57 @@ export function checkThreeYearsAndRoll(
       fail(label, 'the fixture cases exercise this track set and track, and no rule declares it');
     }
   }
+  const scopes = declarationScopes(input.declaredRules, cases, fail);
   for (const rule of input.declaredRules) {
-    const ruleCases = cases.filter(
-      (fixtureCase) =>
-        fixtureCase.office.trackSet === rule.trackSet && expectsTrack(fixtureCase, rule.track),
-    );
+    const kinds = scopes.get(rule) ?? null;
+    const ruleCases = cases.filter((fixtureCase) => isRuleCase(fixtureCase, rule, kinds));
     const years = [...new Set(ruleCases.map((fixtureCase) => yearOf(fixtureCase.contest.date)))];
+    const sparse = 'sparse' in rule.rolled ? rule.rolled : null;
+    const proof = rollProof(rule.rolled);
     if (rule.years !== undefined) {
+      if (sparse !== null) {
+        fail(
+          rule.id,
+          `rule ${rule.id} declares both a new regime and sparse published years: declare one`,
+        );
+      }
       problems.push(
         ...checkNewRegime(input, {
           where: rule.id,
           check: 'three_years_and_roll',
           years: rule.years,
           track: rule.track,
-          targets: caseTargets(input, ruleCases),
+          targets: caseTargets(input, ruleCases, kinds),
           caseYears: years,
           today,
         }),
       );
-    } else if (years.length < 3) {
+    } else if (sparse !== null) {
+      problems.push(...checkSparseRolledCase(input, { ...rule, rolled: sparse }, kinds));
+    } else if (!('fallsWhereItFalls' in proof) && years.length < 3) {
+      // A rule that falls where it falls needs one fixture year, which its own proof checks (D-969).
       fail(
         rule.id,
         `cases in ${String(years.length)} contest years (${years.sort((a, b) => a - b).join(', ')}); at least three are needed`,
       );
     }
-    if ('never' in rule.rolled) {
-      problems.push(...checkNeverRolls(input, { ...rule, rolled: rule.rolled }));
+    if ('never' in proof) {
+      problems.push(...checkNeverRolls(input, { ...rule, rolled: proof }, kinds));
       continue;
     }
-    if ('published' in rule.rolled) {
-      problems.push(...checkNotYetRolled(input, { ...rule, rolled: rule.rolled }));
+    if ('published' in proof) {
+      problems.push(...checkNotYetRolled(input, { ...rule, rolled: proof }, kinds));
       continue;
     }
-    if ('calendarFixed' in rule.rolled) {
-      problems.push(...checkCalendarFixed(input, { ...rule, rolled: rule.rolled }));
+    if ('calendarFixed' in proof) {
+      problems.push(...checkCalendarFixed(input, { ...rule, rolled: proof }, kinds));
       continue;
     }
-    const { caseId, field, unrolled, direction } = rule.rolled;
+    if ('fallsWhereItFalls' in proof) {
+      problems.push(...checkFallsWhereItFalls(input, { ...rule, rolled: proof }, kinds));
+      continue;
+    }
+    const { caseId, field, unrolled, direction } = proof;
     const rolledCase = ruleCases.find((fixtureCase) => fixtureCase.id === caseId);
     if (rolledCase === undefined) {
       fail(rule.id, `the rolled case ${caseId} is not one of the rule's cases`);
@@ -520,7 +666,11 @@ type WalkTarget = {
   readonly like: Pick<ContestRef, 'kind' | 'party'> | null;
 };
 
-type WalkedDate = { readonly field: RollField; readonly date: IsoDate };
+type WalkedDate = {
+  readonly field: RollField;
+  readonly date: IsoDate;
+  readonly contestDate: IsoDate; // the contest the date was computed for
+};
 
 /**
  * The dates of `fields` on `track` that the module gives the target for the contests of `year`, in
@@ -550,7 +700,7 @@ function trackDatesInYear(
       for (const field of fields) {
         const d = rollFieldValue(out, field);
         if (d !== null) {
-          dates.push({ field, date: d });
+          dates.push({ field, date: d, contestDate: date });
         }
       }
     }
@@ -558,16 +708,26 @@ function trackDatesInYear(
   return dates;
 }
 
-/** One target per distinct office the cases state, each counting every contest of its year. */
-function caseTargets(input: StateSuiteInput, cases: readonly FixtureCase[]): WalkTarget[] {
+/**
+ * One target per distinct office the cases state, each counting every contest of its year; with
+ * `kinds`, one per office and kind, each counting that kind's contests of any party.
+ */
+function caseTargets(
+  input: StateSuiteInput,
+  cases: readonly FixtureCase[],
+  kinds: KindScope = null,
+): WalkTarget[] {
   const seen = new Map<string, WalkTarget>();
   for (const fixtureCase of cases) {
-    const key = show(fixtureCase.office);
-    if (!seen.has(key)) {
-      seen.set(key, {
-        office: fixtureOffice(input.state, fixtureCase.office, fixtureCase.id),
-        like: null,
-      });
+    const office = show(fixtureCase.office);
+    for (const kind of kinds ?? [null]) {
+      const key = show([office, kind]);
+      if (!seen.has(key)) {
+        seen.set(key, {
+          office: fixtureOffice(input.state, fixtureCase.office, fixtureCase.id),
+          like: kind === null ? null : { kind, party: null },
+        });
+      }
     }
   }
   return [...seen.values()];
@@ -586,6 +746,7 @@ function errorText(error: unknown): string {
 export function checkNeverRolls(
   input: StateSuiteInput,
   decl: RuleDeclaration & { readonly rolled: NeverRolls },
+  kinds: KindScope = null,
 ): readonly SuiteProblem[] {
   const problems: SuiteProblem[] = [];
   const fail = (detail: string): void => {
@@ -600,10 +761,7 @@ export function checkNeverRolls(
   }
   const [first] = input.fixtures
     .flatMap((fixture) => fixture.cases)
-    .filter(
-      (fixtureCase) =>
-        fixtureCase.office.trackSet === decl.trackSet && expectsTrack(fixtureCase, decl.track),
-    )
+    .filter((fixtureCase) => isRuleCase(fixtureCase, decl, kinds))
     .sort((a, b) => toDayNumber(a.contest.date) - toDayNumber(b.contest.date));
   let checked = 0;
   if (first !== undefined) {
@@ -649,11 +807,13 @@ export function checkNeverRolls(
  * year the module gives the expected date. By hand: the roll case's unrolled date is on its declared weekday and is not a business
  * day under the module's calendars of the year before, the year and the year after, and rolling it
  * in the declared direction gives the expected date, which differs from it. The walk ends at
- * NEVER_ROLLS_LAST_YEAR, as the never-roll proof does.
+ * NEVER_ROLLS_LAST_YEAR, as the never-roll proof does. With `contestKinds` (or `kinds`), the
+ * rule's cases and the module's contests count only when their kind is one of those kinds.
  */
 export function checkNotYetRolled(
   input: StateSuiteInput,
   decl: RuleDeclaration & { readonly rolled: NotYetRolled },
+  kinds: KindScope = decl.rolled.contestKinds ?? null,
 ): readonly SuiteProblem[] {
   const problems: SuiteProblem[] = [];
   const name = `rule ${decl.id} declared not yet rolled`;
@@ -669,6 +829,13 @@ export function checkNotYetRolled(
   }
   if (fields.length === 0 || new Set(names).size !== names.length) {
     fail(`needs at least one field, each once; it gives ${show(names)}`);
+  }
+  const { contestKinds } = decl.rolled;
+  if (
+    contestKinds !== undefined &&
+    (contestKinds.length === 0 || new Set(contestKinds).size !== contestKinds.length)
+  ) {
+    fail(`needs at least one contest kind, each once; it gives ${show(contestKinds)}`);
   }
   if (searchedYears.length < SEARCHED_YEARS_MIN) {
     fail(
@@ -689,10 +856,7 @@ export function checkNotYetRolled(
   }
   const ruleCases = input.fixtures
     .flatMap((fixture) => fixture.cases)
-    .filter(
-      (fixtureCase) =>
-        fixtureCase.office.trackSet === decl.trackSet && expectsTrack(fixtureCase, decl.track),
-    );
+    .filter((fixtureCase) => isRuleCase(fixtureCase, decl, kinds));
   const caseYears = new Set(ruleCases.map((fixtureCase) => yearOf(fixtureCase.contest.date)));
   for (const year of [...caseYears].sort((a, b) => a - b)) {
     if (!searchedYears.includes(year)) {
@@ -750,7 +914,7 @@ export function checkNotYetRolled(
     fail(`expects ${rollCase.expected}, the unrolled date: it does not move`);
   }
 
-  const targets = caseTargets(input, ruleCases);
+  const targets = caseTargets(input, ruleCases, kinds);
   const weekdayFields = fields.filter((entry) => entry.weekday !== null);
   const walk = (year: number, wanted: readonly RollField[], each: (found: WalkedDate) => void) => {
     for (const target of targets) {
@@ -826,6 +990,7 @@ const MONTH_DAY = /^\d{2}-\d{2}$/;
 export function checkCalendarFixed(
   input: StateSuiteInput,
   decl: RuleDeclaration & { readonly rolled: CalendarFixed },
+  kinds: KindScope = null,
 ): readonly SuiteProblem[] {
   const problems: SuiteProblem[] = [];
   const name = `rule ${decl.id} declared fixed by the calendar`;
@@ -867,10 +1032,7 @@ export function checkCalendarFixed(
   }
   const ruleCases = input.fixtures.flatMap((fixture) =>
     fixture.cases
-      .filter(
-        (fixtureCase) =>
-          fixtureCase.office.trackSet === decl.trackSet && expectsTrack(fixtureCase, decl.track),
-      )
+      .filter((fixtureCase) => isRuleCase(fixtureCase, decl, kinds))
       .map((fixtureCase) => ({ fixtureCase, sourceUrl: fixture.source.url })),
   );
   const marked = ruleCases.some(
@@ -932,6 +1094,246 @@ export function checkCalendarFixed(
   } else if (unmoved === 0) {
     fail(
       `gives no date on a weekend or holiday up to ${String(NEVER_ROLLS_LAST_YEAR)}, so nothing shows the date unmoved: declare it NeverRolls`,
+    );
+  }
+  return problems;
+}
+
+/** The fewest contest years a sparse declaration's published years and statute cases make up. */
+const SPARSE_YEARS_MIN = 3;
+
+/** A target per office, contest kind and party the cases state. */
+function contestTargets(input: StateSuiteInput, cases: readonly FixtureCase[]): WalkTarget[] {
+  const targets = new Map<string, WalkTarget>();
+  for (const fixtureCase of cases) {
+    const { kind, party } = fixtureCase.contest;
+    const key = show([fixtureCase.office, kind, party]);
+    if (!targets.has(key)) {
+      targets.set(key, {
+        office: fixtureOffice(input.state, fixtureCase.office, fixtureCase.id),
+        like: { kind, party },
+      });
+    }
+  }
+  return [...targets.values()];
+}
+
+/** True when the statute cites a quote over https on an official host. */
+function officialStatute(statute: Citation, hosts: readonly string[]): boolean {
+  let link: URL | null = null;
+  try {
+    link = new URL(statute.sourceUrl);
+  } catch {
+    link = null;
+  }
+  return (
+    statute.citation.trim() !== '' &&
+    statute.quote.trim() !== '' &&
+    link !== null &&
+    link.protocol === 'https:' &&
+    onOfficialHost(link, hosts)
+  );
+}
+
+/** The day the statute fixes for a contest, as the checker shows it: 'MM-DD' or a date. */
+function statutoryDay(on: FallsWhereItFalls['on'], contestDate: IsoDate): string {
+  return 'monthDay' in on ? on.monthDay : daysBefore(contestDate, on.daysBeforeContest);
+}
+
+/** True when `date` is the day the statute fixes for the contest on `contestDate`. */
+function onStatutoryDay(on: FallsWhereItFalls['on'], date: IsoDate, contestDate: IsoDate): boolean {
+  return 'monthDay' in on
+    ? date.slice(5) === on.monthDay
+    : date === daysBefore(contestDate, on.daysBeforeContest);
+}
+
+/**
+ * [`three years per rule, one with a roll`, falls-where-it-falls part] Proves a falls-where-it-falls
+ * declaration (D-969). It skips the business-day proof and the three years: the statute fixes the
+ * day and nothing moves it. Accepted only when: `fields` holds at least one field, each once, and
+ * `reason` has 20 characters; `on` is a month and day of every year or a whole number of days
+ * before the contest; the statute has a citation and a quote and is linked over https on an
+ * official host; at least one case of the rule is not a statute case (one fixture year); every case
+ * of the rule publishes each declared field it states on the statutory day; and on the module, for
+ * each office, contest kind and party the rule's cases state, from the earliest case's year to
+ * NEVER_ROLLS_LAST_YEAR, every date of a declared field is the statutory day of its contest,
+ * weekend or holiday or not, with at least one such date that is not a business day (so the walk
+ * shows the module leaving a date where it falls). A module error fails it.
+ */
+export function checkFallsWhereItFalls(
+  input: StateSuiteInput,
+  decl: RuleDeclaration & { readonly rolled: FallsWhereItFalls },
+  kinds: KindScope = null,
+): readonly SuiteProblem[] {
+  const problems: SuiteProblem[] = [];
+  const name = `rule ${decl.id} declared to fall where it falls`;
+  const fail = (detail: string): void => {
+    problems.push({ check: 'three_years_and_roll', where: decl.id, detail: `${name} ${detail}` });
+  };
+  const { on, statute, reason } = decl.rolled;
+  const fields: readonly RollField[] = decl.rolled.fields;
+  if (reason.trim().length < NEVER_ROLLS_REASON_MIN) {
+    fail(
+      `needs a reason of ${String(NEVER_ROLLS_REASON_MIN)} characters; it gives ${String(reason.trim().length)}`,
+    );
+  }
+  if (fields.length === 0 || new Set(fields).size !== fields.length) {
+    fail(`needs at least one field, each once; it gives ${show(fields)}`);
+  }
+  if ('monthDay' in on) {
+    // A day of a common year is a day of every year; 29 February is not.
+    if (!MONTH_DAY.test(on.monthDay) || !isDate(`2001-${on.monthDay}`)) {
+      fail(`gives the day ${show(on.monthDay)}, which is not a month and day of every year`);
+    }
+  } else if (!Number.isInteger(on.daysBeforeContest) || on.daysBeforeContest < 0) {
+    fail(
+      `gives ${show(on.daysBeforeContest)} days before the contest, which is not a whole number of days`,
+    );
+  }
+  if (!officialStatute(statute, input.officialHosts)) {
+    fail(
+      `cites its statute ${show(statute.citation)} without a quote or an https link on ${input.officialHosts.join(', ')}`,
+    );
+  }
+  if (problems.length > 0) {
+    return problems;
+  }
+  const ruleCases = input.fixtures
+    .flatMap((fixture) => fixture.cases)
+    .filter((fixtureCase) => isRuleCase(fixtureCase, decl, kinds));
+  if (!ruleCases.some((fixtureCase) => !isStatuteCase(fixtureCase))) {
+    fail('needs a case from at least one published year; it has none');
+  }
+  for (const fixtureCase of ruleCases) {
+    const expected = fixtureCase.expect.find((track) => track.track === decl.track);
+    for (const field of fields) {
+      const published = expected?.[field] ?? null;
+      if (published !== null && !onStatutoryDay(on, published, fixtureCase.contest.date)) {
+        fail(
+          `has the case ${fixtureCase.id} publishing ${field} ${published}; the statute fixes ${statutoryDay(on, fixtureCase.contest.date)}`,
+        );
+      }
+    }
+  }
+  if (ruleCases.length === 0) {
+    return problems;
+  }
+  const firstYear = Math.min(...ruleCases.map((fixtureCase) => yearOf(fixtureCase.contest.date)));
+  const targets = contestTargets(input, ruleCases);
+  let checked = 0;
+  let unmoved = 0;
+  for (let year = firstYear; year <= NEVER_ROLLS_LAST_YEAR; year++) {
+    for (const target of targets) {
+      try {
+        for (const { field, date, contestDate } of trackDatesInYear(
+          input,
+          target,
+          year,
+          decl.track,
+          fields,
+        )) {
+          checked += 1;
+          if (!onStatutoryDay(on, date, contestDate)) {
+            fail(
+              `gives ${field} ${date} for the contest on ${contestDate}; the statute fixes ${statutoryDay(on, contestDate)}, so the module moved it`,
+            );
+          } else if (!isBusinessDay(date, mergedCalendar(input.rules, input.state, yearOf(date)))) {
+            unmoved += 1;
+          }
+        }
+      } catch (error) {
+        fail(`cannot be proved: the module throws for ${String(year)}: ${errorText(error)}`);
+      }
+    }
+  }
+  if (checked === 0) {
+    fail('produced no date to check');
+  } else if (unmoved === 0) {
+    fail(
+      `gives no date on a weekend or holiday up to ${String(NEVER_ROLLS_LAST_YEAR)}, so nothing shows the date left where it falls: declare it NeverRolls`,
+    );
+  }
+  return problems;
+}
+
+/**
+ * [`three years per rule, one with a roll`, sparse part] Proves the years of a sparse declaration
+ * (D-967, D-969); its `roll` is proved as its own form. Accepted only when: `reason` and
+ * `awaited` have 20 characters each; `publishedYears` holds one or two years, as integers in
+ * ascending order (with three, the rule takes its roll form directly); each published year has a
+ * case of the rule that is not a statute case; every other case of the rule is in a published year
+ * or marked `statute_case: true`; no statute case is in a published year; and the published years
+ * and the statute cases' years make up at least three contest years.
+ */
+export function checkSparseRolledCase(
+  input: StateSuiteInput,
+  decl: RuleDeclaration & { readonly rolled: SparseRolledCase },
+  kinds: KindScope = null,
+): readonly SuiteProblem[] {
+  const problems: SuiteProblem[] = [];
+  const name = `rule ${decl.id} declared with sparse published years`;
+  const fail = (detail: string): void => {
+    problems.push({ check: 'three_years_and_roll', where: decl.id, detail: `${name} ${detail}` });
+  };
+  const { publishedYears, awaited, reason } = decl.rolled;
+  if (reason.trim().length < NEVER_ROLLS_REASON_MIN) {
+    fail(
+      `needs a reason of ${String(NEVER_ROLLS_REASON_MIN)} characters; it gives ${String(reason.trim().length)}`,
+    );
+  }
+  if (awaited.trim().length < NEVER_ROLLS_REASON_MIN) {
+    fail(
+      `needs the awaited publications named in ${String(NEVER_ROLLS_REASON_MIN)} characters; it gives ${String(awaited.trim().length)}`,
+    );
+  }
+  const ascending = publishedYears.every(
+    (year, index) =>
+      Number.isInteger(year) && (index === 0 || year > (publishedYears[index - 1] ?? year)),
+  );
+  if (publishedYears.length === 0 || !ascending) {
+    fail(
+      `needs at least one published year, as integers in ascending order; it gives ${show(publishedYears)}`,
+    );
+  }
+  if (publishedYears.length >= SPARSE_YEARS_MIN) {
+    fail(
+      `gives ${String(publishedYears.length)} published years: with ${String(SPARSE_YEARS_MIN)}, declare its roll form without the sparse years`,
+    );
+  }
+  if (problems.length > 0) {
+    return problems;
+  }
+  const ruleCases = input.fixtures
+    .flatMap((fixture) => fixture.cases)
+    .filter((fixtureCase) => isRuleCase(fixtureCase, decl, kinds));
+  const statuteYears = new Set<number>();
+  const publishedCaseYears = new Set<number>();
+  for (const fixtureCase of ruleCases) {
+    const year = yearOf(fixtureCase.contest.date);
+    if (isStatuteCase(fixtureCase)) {
+      statuteYears.add(year);
+      if (publishedYears.includes(year)) {
+        fail(
+          `marks the case ${fixtureCase.id} in the published year ${String(year)} as a statute case: a published year is fixtured from its calendar`,
+        );
+      }
+    } else if (publishedYears.includes(year)) {
+      publishedCaseYears.add(year);
+    } else {
+      fail(
+        `has the case ${fixtureCase.id} in ${String(year)}, which is not a published year, and the case is not marked statute_case: true`,
+      );
+    }
+  }
+  for (const year of publishedYears) {
+    if (!publishedCaseYears.has(year)) {
+      fail(`has no published case in ${String(year)}: every published year in reach is a fixture`);
+    }
+  }
+  const years = [...new Set([...publishedCaseYears, ...statuteYears])].sort((a, b) => a - b);
+  if (years.length < SPARSE_YEARS_MIN) {
+    fail(
+      `has published and statute cases in ${String(years.length)} contest years (${years.join(', ')}); at least ${String(SPARSE_YEARS_MIN)} are needed`,
     );
   }
   return problems;

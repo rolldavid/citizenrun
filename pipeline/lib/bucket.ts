@@ -110,17 +110,18 @@ export class BucketDeleteError extends Error {
   }
 }
 
-/** A key builder's input that is not of its form. */
-export class BucketKeyError extends Error {
+/** A key builder's input that is not of its form; a RangeError, as every key builder throws. */
+export class BucketKeyError extends RangeError {
   override readonly name = 'BucketKeyError';
 }
 
 /**
  * True for a key under a private prefix: everything under `raw/` (`raw/filings/`,
- * `raw/fec-filings/`). Such a key is logged as its prefix only (INV-86).
+ * `raw/fec-filings/`), `funding-private/` and `notices-private/`. Such a key is logged as its
+ * prefix only (INV-86).
  */
 export function isPrivateKey(key: string): boolean {
-  return key.startsWith(RAW_ROOT);
+  return PRIVATE_ROOTS.some((root) => key.startsWith(root));
 }
 
 /** A key as a log line or an error may show it: a private key as its first two path segments and `/`. */
@@ -147,6 +148,42 @@ export function topLevelPrefix(key: string): string {
 // Keys (PIPE-bucket-layout). No other module concatenates a key.
 
 const RAW_ROOT = 'raw/';
+const PRIVATE_ROOTS: readonly string[] = [RAW_ROOT, 'funding-private/', 'notices-private/'];
+
+/** The prefixes of the funding pipeline (PIPE-bucket-layout); the first three are private (INV-86). */
+export const MONEY_PREFIXES = {
+  rawFilings: 'raw/fec-filings/',
+  txn: 'funding-private/txn/',
+  pages: 'funding-private/pages/',
+  state: 'pipeline-state/funding/',
+  reports: 'reports/funding/',
+  recordReports: 'record-reports/',
+  recordOverrides: 'record-overrides/',
+} as const;
+
+/** The files of `pipeline-state/funding/`, the dispute loop's and the workflow's state among them. */
+export type FundingStateName =
+  | 'conduits.json'
+  | 'filings.ndjson.gz'
+  | 'raw-progress.json'
+  | 'status-cache.json'
+  | 'link-queue.json'
+  | 'last-bundle.json'
+  | 'dispute-checks.json'
+  | 'dispute-filings.json'
+  | 'pages-named.json';
+
+const FUNDING_STATE_NAMES: ReadonlySet<string> = new Set<FundingStateName>([
+  'conduits.json',
+  'filings.ndjson.gz',
+  'raw-progress.json',
+  'status-cache.json',
+  'link-queue.json',
+  'last-bundle.json',
+  'dispute-checks.json',
+  'dispute-filings.json',
+  'pages-named.json',
+]);
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const HOST_LABEL = '[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?';
 const HOST = new RegExp(`^${HOST_LABEL}(\\.${HOST_LABEL})*$`);
@@ -166,6 +203,9 @@ const PART = /^[0-9]{1,10}$/;
 const VERSION = /^(sample-)?\d{8}T\d{6}Z-[a-z]+$/;
 const REL_PATH_SEGMENT = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$/;
 const COMMITTEE_ID = /^C\d{8}$/;
+const PAGE_EXT = /^(html|json)$/;
+const ENTITY_KEY =
+  /^(fec:C\d{8}|org:[a-z0-9]+(-[a-z0-9]+)*|state:[A-Z]{2}:[a-z0-9]+(-[a-z0-9]+)*)$/;
 const LABEL_PASS = /^(LA|LB|S)$/;
 const SPIKE_FILE = /^[a-z0-9][a-z0-9._-]{0,60}(\/[a-z0-9][a-z0-9._-]{0,60})?$/;
 
@@ -220,6 +260,15 @@ function fileNumber(value: number): string {
   }
   return String(value);
 }
+
+function cycle(value: number): string {
+  if (!Number.isSafeInteger(value) || value < 1976 || value > 2100 || value % 2 !== 0) {
+    throw new BucketKeyError('not a valid cycle');
+  }
+  return String(value);
+}
+
+const committee = (value: string): string => check(value, COMMITTEE_ID, 'committee id');
 
 function spikeFile(value: string): string {
   check(value, SPIKE_FILE, 'report file');
@@ -283,6 +332,11 @@ export const bucketKeys = Object.freeze({
   loaderInfo: () => 'bundles/index/loader.json',
   coverage: (version: string) =>
     `reports/coverage/${check(version, VERSION, 'bundle version')}.json`,
+  /** One freshness report per day (PIPE-freshness). */
+  freshnessReport: (d: string) => `reports/freshness/${date(d)}.json`,
+  /** The disagreements of a stage's last run for one state (ConflictRowSchema). */
+  conflictsReport: (s: StageId, st: string) =>
+    `reports/conflicts/${stage(s)}/${state(st)}.ndjson.gz`,
   fieldReports: (d: string, exportId: string) =>
     `field-reports/${date(d)}/${runId(exportId)}.ndjson.gz`,
   formsManual: (st: string, sha256: string, extension: string) =>
@@ -318,6 +372,22 @@ export const bucketKeys = Object.freeze({
   /** A raw `.fec` filing while it is parsed; private (INV-86). */
   rawFecFiling: (committeeId: string, n: number) =>
     `raw/fec-filings/${check(committeeId, COMMITTEE_ID, 'committee id')}/${fileNumber(n)}.fec`,
+  /** The transaction ids behind one giver's earmarked rows to one recipient; private (INV-86). */
+  txnKey: (cy: number, recipientCommitteeId: string, committeeId: string) =>
+    `${MONEY_PREFIXES.txn}${cycle(cy)}/${committee(recipientCommitteeId)}/${committee(committeeId)}.ndjson.gz`,
+  /** A saved copy of a committee's own page behind a quote; private (INV-86). */
+  savedPageKey: (entityKey: string, sha256: string, extension: 'html' | 'json') =>
+    `${MONEY_PREFIXES.pages}${check(entityKey, ENTITY_KEY, 'entity key')}/${sha(sha256)}.${check(extension, PAGE_EXT, 'extension')}`,
+  fundingStateKey: (file: FundingStateName) => {
+    if (!FUNDING_STATE_NAMES.has(file)) {
+      throw new BucketKeyError('not a funding state file');
+    }
+    return `${MONEY_PREFIXES.state}${file}`;
+  },
+  /** A filing's header read once and cached, because a file number never changes. */
+  filingHeaderKey: (n: number) => `${MONEY_PREFIXES.state}filing-headers/${fileNumber(n)}.json`,
+  fundingReportKey: (version: string, path: string) =>
+    `${MONEY_PREFIXES.reports}${check(version, VERSION, 'version')}/${relPath(path)}`,
   labelsQueue: () => 'pipeline-state/ai/labels-queue.ndjson.gz',
   labelFindings: (textSha256: string, pass: 'LA' | 'LB' | 'S') =>
     `labels/findings/${sha(textSha256)}/${check(pass, LABEL_PASS, 'pass')}.json`,

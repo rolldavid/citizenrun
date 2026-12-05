@@ -19,6 +19,8 @@ export const OPENSTATES_PEOPLE_TARBALL =
 const TARBALL_FILE = 'main.tar.gz';
 
 export const EXECUTIVE_PATH = /^[^/]+\/data\/([a-z]{2})\/executive\/[^/]+\.yml$/;
+/** The legislator files of the same tarball (PIPE-known-bodies step 5). */
+export const LEGISLATURE_PATH = /^[^/]+\/data\/([a-z]{2})\/legislature\/[^/]+\.yml$/;
 const COMMIT = /^[0-9a-f]{40}$/;
 
 /** A tar stream that does not follow the ustar layout. The message never holds file content. */

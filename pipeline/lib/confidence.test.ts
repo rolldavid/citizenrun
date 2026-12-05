@@ -623,3 +623,126 @@ describe('resolve', () => {
     ).toThrow(ProofMissingError);
   });
 });
+
+describe('keepSources', () => {
+  const YAML = 'https://data.example.gov/members.yaml';
+  const RULE = 'https://law.example.gov/constitution';
+  const dataset = (value: string) =>
+    ev('dataset', value, { source_url: YAML, quote: `Z000001, end ${value}` });
+  const rule = (value: string) =>
+    ev('computed', value, {
+      source_url: RULE,
+      quote: 'the terms shall begin on the 3d day of January',
+      rule_citation: 'ZZ Const. art. 1',
+      checked_at: '2026-11-10T00:00:00.000Z',
+    });
+
+  it('a dataset and an agreeing computed rule are high with the second source', () => {
+    const result = resolve('term_end', [rule('2027-01-03'), dataset('2027-01-03')], NOW, {
+      keepSources: true,
+    });
+    expect(result.value).toBe('2027-01-03');
+    expectMeta(result.meta, {
+      source_url: YAML,
+      quote: 'Z000001, end 2027-01-03',
+      confidence: 'high',
+      // The newest check of the winning group: the rule's.
+      checked_at: '2026-11-10T00:00:00.000Z',
+      second_source_url: RULE,
+    });
+  });
+
+  it('a disagreeing rule keeps the dataset value at medium with the conflict', () => {
+    const result = resolve('term_end', [dataset('2026-12-15'), rule('2027-01-03')], NOW, {
+      keepSources: true,
+    });
+    expect(result.value).toBe('2026-12-15');
+    expectMeta(result.meta, {
+      source_url: YAML,
+      quote: 'Z000001, end 2026-12-15',
+      confidence: 'medium',
+      checked_at: CHECKED,
+      conflict: [
+        {
+          value: '2027-01-03',
+          source_url: RULE,
+          quote: 'the terms shall begin on the 3d day of January',
+          checked_at: '2026-11-10T00:00:00.000Z',
+        },
+      ],
+    });
+    expect(result.conflict).toEqual([rule('2027-01-03')]);
+  });
+
+  it('without the option the meta is unchanged', () => {
+    const agreeing = [dataset('2027-01-03'), rule('2027-01-03')];
+    const disagreeing = [dataset('2026-12-15'), rule('2027-01-03')];
+    expect(resolve('term_end', agreeing, NOW).meta).toEqual({
+      source_url: YAML,
+      quote: 'Z000001, end 2027-01-03',
+      confidence: 'high',
+      checked_at: '2026-11-10T00:00:00.000Z',
+    });
+    expect(resolve('term_end', disagreeing, NOW).meta).toEqual({
+      source_url: YAML,
+      quote: 'Z000001, end 2026-12-15',
+      confidence: 'medium',
+      checked_at: CHECKED,
+    });
+    expect(resolve('term_end', agreeing, NOW, { keepSources: false })).toEqual(
+      resolve('term_end', agreeing, NOW),
+    );
+  });
+
+  it('one source alone has no second source and a template default raises no conflict', () => {
+    const result = resolve(
+      'term_end',
+      [dataset('2027-01-03'), ev('template_default', '2029-01-03')],
+      NOW,
+      { keepSources: true },
+    );
+    expectMeta(result.meta, {
+      source_url: YAML,
+      quote: 'Z000001, end 2027-01-03',
+      confidence: 'medium',
+      checked_at: CHECKED,
+    });
+  });
+
+  it('two agreeing sources on one normalised URL carry no second source', () => {
+    const result = resolve(
+      'seats',
+      [
+        ev('dataset', 5, { source_url: `${CENSUS}?sheet=1`, quote: 'row 1' }),
+        ev('computed', 5, {
+          source_url: CENSUS,
+          quote: 'five members',
+          rule_citation: 'ZZ Code 1',
+        }),
+      ],
+      NOW,
+      { keepSources: true },
+    );
+    expect(result.meta?.confidence).toBe('high');
+    expect(result.meta?.second_source_url).toBeUndefined();
+  });
+
+  it('a conflicting value that is not text is kept as canonical JSON, at most five groups', () => {
+    const losers = [1, 2, 3, 4, 5, 6].map((n) =>
+      ev('page', { seats: n }, { source_url: `${PAGE}/${String(n)}`, quote: `seats ${String(n)}` }),
+    );
+    const result = resolve(
+      'seats',
+      [ev('dataset', { seats: 9 }, { source_url: CENSUS, quote: 'nine' }), ...losers],
+      NOW,
+      { keepSources: true },
+    );
+    expect(result.meta?.conflict?.map((c) => c.value)).toEqual([
+      '{"seats":1}',
+      '{"seats":2}',
+      '{"seats":3}',
+      '{"seats":4}',
+      '{"seats":5}',
+    ]);
+  });
+});

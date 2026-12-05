@@ -6,3 +6,5 @@ export { federalNotices } from './federal.ts';
 export * from './run-plan.ts';
 export * from './dates.ts';
 export type * from './types.ts';
+export { composeStateRules, RulesCompositionError } from './compose.ts';
+export type { StateHolidays, StateRulesPart } from './compose.ts';

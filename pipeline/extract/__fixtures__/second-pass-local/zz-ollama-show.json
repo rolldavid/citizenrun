@@ -1,0 +1,10 @@
+{
+  "modelfile": "# a fixture answer of a local model server",
+  "parameters": "temperature 1",
+  "details": {
+    "format": "gguf",
+    "family": "gemma4",
+    "parameter_size": "12B",
+    "quantization_level": "Q4_K_M"
+  }
+}

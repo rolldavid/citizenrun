@@ -1,0 +1,5 @@
+schema_version: 1
+state: CA
+name: California
+rules_module: ca
+notes: 'Every county, city, school and district office is nonpartisan (Cal. Const. art. II, sec. 6); congressional and state offices are voter-nominated, the top two of the primary meeting at the general. The Senate elects its odd-numbered districts in the gubernatorial years and its even-numbered districts in the presidential years. County central committee members are elected by supervisor or Assembly district in numbers the county elections official computes from the last gubernatorial vote (Elections Code sections 7200 to 7202 and 7210), a count no field holds: the committee member office is a placeholder entry with no seat count, one per county and party, until that count can be stated. Fire protection, resource conservation, and recreation and park districts have no block: their boards are of a size or a manner of selection each district sets, so each unit gets the placeholder office.'

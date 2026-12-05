@@ -1,0 +1,6 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov?delimiter=/&prefix=ENRS/",
+  "fetchedAt": "2026-12-04T05:44:25.907Z",
+  "sha256": "e063e540d04075a686758402db3fafead0ec064f9ecccf7021d8ceba2c8e5899",
+  "contentType": "application/xml"
+}

@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'MS'
+name: 'Mississippi'
+rules_module: 'ms'
+notes: 'The five Court of Appeals districts are drawn by precinct inside Attala, Grenada, Hinds, Jones, Leake, Madison, Montgomery, Panola, Tallahatchie and Wayne counties (Miss. Code Ann. § 9-4-5(5)); an address in those counties shows each district that touches its county, and which one is its own is not known yet.'

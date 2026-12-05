@@ -1,4 +1,4 @@
-import type { FieldMeta, TFunction } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -8,13 +8,14 @@ import { SourceLink } from '@/ui/components/source-link';
 import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { sourceDomain, sourceLine } from '@/ui/present';
+import type { SourceProof } from '@/ui/present';
 import { space } from '@/ui/tokens';
 
 import type { PresentCtx } from './present-run-plan';
 
 type SheetSourceProps = {
   /** The proof of the value; null when nobody knows where it comes from. */
-  proof: FieldMeta | null;
+  proof: SourceProof | null;
   t: TFunction;
   ctx: PresentCtx;
   /** Opens the link outside the app. */

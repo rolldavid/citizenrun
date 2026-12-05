@@ -1,0 +1,113 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2dd33b4e-a750-496c-9316-3373637a1bb3",
+  "prevIds": [
+    "3f56ca69-c691-4863-ae6d-b64f4d707cb2"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "data_bundles"
+      ],
+      "writes": [
+        "s|ck|public.data_bundles.data_bundles_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.data_bundles",
+        "n|sch|public",
+        "n|col|public.data_bundles.kind",
+        "e|col|public.data_bundles.kind"
+      ],
+      "sqlHash": "07a3e313f1a951a8"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_flags"
+      ],
+      "writes": [
+        "s|ck|public.app_flags.app_flags_key_check"
+      ],
+      "reads": [
+        "n|tbl|public.app_flags",
+        "n|sch|public",
+        "n|col|public.app_flags.key",
+        "e|col|public.app_flags.key"
+      ],
+      "sqlHash": "b638d04f496b468d"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "removal_requests"
+      ],
+      "writes": [
+        "s|ck|public.removal_requests.removal_requests_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.removal_requests",
+        "n|sch|public",
+        "n|col|public.removal_requests.kind",
+        "e|col|public.removal_requests.kind"
+      ],
+      "sqlHash": "1e2f0f33f1893b02"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "removal_requests"
+      ],
+      "writes": [
+        "s|ck|public.removal_requests.removal_requests_target_type_check"
+      ],
+      "reads": [
+        "n|tbl|public.removal_requests",
+        "n|sch|public",
+        "n|col|public.removal_requests.target_type",
+        "e|col|public.removal_requests.target_type"
+      ],
+      "sqlHash": "85206389fffdb02e"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"data_bundles\",\"data_bundles_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('full', 'filings', 'money', 'records')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"app_flags\",\"app_flags_key_check\"]",
+      "set": {
+        "value": "\"key\" in (\n    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',\n    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',\n    'funding_on', 'records_on', 'topic_lines_on')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"removal_requests\",\"removal_requests_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in (\n    'intimate_image', 'photo', 'address', 'wrong_match', 'correction', 'record', 'money')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"removal_requests\",\"removal_requests_target_type_check\"]",
+      "set": {
+        "value": "\"target_type\" in (\n    'post', 'post_media', 'message', 'person', 'office', 'candidacy', 'record_report')"
+      }
+    }
+  ]
+}

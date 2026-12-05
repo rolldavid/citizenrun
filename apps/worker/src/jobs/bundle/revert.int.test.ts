@@ -176,6 +176,44 @@ describe('J-bundle.revert', () => {
     expect(await scoreAllJobs()).toEqual([]);
   });
 
+  it('money and records bundles are refused', async () => {
+    const db = getTestDb();
+    const full = await loadThroughJob(input(0, zzBundle({ today: TODAY })), NOW);
+    const money = await insertDataBundle(db, {
+      version: '20270115T070000Z-money',
+      kind: 'money',
+      status: 'loaded',
+      loadedAt: LATER,
+    });
+    const records = await insertDataBundle(db, {
+      version: '20270115T070000Z-records',
+      kind: 'records',
+      status: 'loaded',
+      loadedAt: LATER,
+    });
+    const before = await snapshotCivic(db);
+    for (const bundle of [money, records]) {
+      const result = await revert(bundle.id);
+      expect(result.outcome, bundle.kind).toBe('completed');
+      expect(await statusOf(bundle.id), bundle.kind).toBe('loaded');
+    }
+    expect(await statusOf(full)).toBe('loaded');
+    expect(await snapshotCivic(db)).toEqual(before);
+    const refused = captureLogs()
+      .lines.filter((line) => line.parsed.event === 'bundle.revert_refused')
+      .map((line) => ({
+        level: line.parsed.level,
+        bundleId: line.parsed.bundleId,
+        kind: line.parsed.kind,
+      }));
+    expect(refused).toEqual([
+      { level: 'warn', bundleId: money.id, kind: 'money' },
+      { level: 'warn', bundleId: records.id, kind: 'records' },
+    ]);
+    expect(await scoreAllJobs()).toEqual([]);
+    expect(await revertScoringJobs()).toEqual([]);
+  });
+
   it('a bundle that is not loaded, or unknown, is not revertable', async () => {
     const held = await insertDataBundle(getTestDb(), {
       version: version(1),

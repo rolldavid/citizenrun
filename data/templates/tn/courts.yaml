@@ -1,0 +1,2528 @@
+# Tennessee courts family (D-950): the three appellate courts, whose judges stand for retention, the
+# courts of Shelby County that its election commission lists on the ballot, the 32 judicial districts
+# as county unions, and the district attorneys general and public defenders elected on them. The
+# other districts' trial courts wait on the code's own text.
+schema_version: 1
+state: TN
+calendar_pages:
+  - url: https://www.electionsshelbytn.gov/upcoming-elections/
+    scope: county
+    notes: "Shelby County Election Commission: key dates and offices of each election, the county's judicial offices among them"
+statewide:
+  - key: 'supreme-court-justice'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Justice of the Tennessee Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+        quote: 'The Supreme Court shall consist of five Judges, of whom not more than two shall reside in any one of the grand divisions of the State.'
+        citation: 'Tenn. Const. art. VI, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+      quote: 'The Supreme Court shall consist of five Judges, of whom not more than two shall reside in any one of the grand divisions of the State.'
+      citation: 'Tenn. Const. art. VI, sec. 2'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+      quote: 'Every judge of the Supreme Court shall be thirty-five years of age, and shall before his election have been a resident of the state for five years. His term of service shall be eight years.'
+      citation: 'Tenn. Const. art. VI, sec. 3'
+    term_limit_terms: null
+    schedule: 'tn_court_retention'
+    track_set: 'tn_court_retention'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '35'
+        source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+        quote: 'Every judge of the Supreme Court shall be thirty-five years of age, and shall before his election have been a resident of the state for five years.'
+        citation: 'Tenn. Const. art. VI, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years before the election'
+        source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+        quote: 'Every judge of the Supreme Court shall be thirty-five years of age, and shall before his election have been a resident of the state for five years.'
+        citation: 'Tenn. Const. art. VI, sec. 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://tncourts.gov/courts/supreme-court'
+  - key: 'court-of-appeals-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge of the Tennessee Court of Appeals'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 12
+        source_url: 'https://tncourts.gov/courts/court-appeals'
+        quote: 'The court has 12 members who sit in panels of three.'
+        citation: 'Tennessee Administrative Office of the Courts, Court of Appeals'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 12
+      source_url: 'https://tncourts.gov/courts/court-appeals'
+      quote: 'The court has 12 members who sit in panels of three.'
+      citation: 'Tennessee Administrative Office of the Courts, Court of Appeals'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://tncourts.gov/courts/court-appeals'
+      quote: 'Judges of the Court of Appeals are elected on a “retain-replace” ballot every eight years.'
+      citation: 'Tennessee Administrative Office of the Courts, Court of Appeals'
+    term_limit_terms: null
+    schedule: 'tn_court_retention'
+    track_set: 'tn_court_retention'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://tncourts.gov/courts/court-appeals'
+  - key: 'court-of-criminal-appeals-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge of the Tennessee Court of Criminal Appeals'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 12
+        source_url: 'https://tncourts.gov/courts/court-criminal-appeals'
+        quote: 'The Tennessee General Assembly increased the membership of the court from nine to 12 on Sept. 1, 1996.'
+        citation: 'Tennessee Administrative Office of the Courts, Court of Criminal Appeals'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 12
+      source_url: 'https://tncourts.gov/courts/court-criminal-appeals'
+      quote: 'The Tennessee General Assembly increased the membership of the court from nine to 12 on Sept. 1, 1996.'
+      citation: 'Tennessee Administrative Office of the Courts, Court of Criminal Appeals'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://tncourts.gov/courts/court-criminal-appeals'
+      quote: 'Court of Criminal Appeals judges are elected on a “retain-replace” ballot every eight years.'
+      citation: 'Tennessee Administrative Office of the Courts, Court of Criminal Appeals'
+    term_limit_terms: null
+    schedule: 'tn_court_retention'
+    track_set: 'tn_court_retention'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://tncourts.gov/courts/court-criminal-appeals'
+  - key: 'district-attorney-general-1'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 1'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-1' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-2'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 2'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-2' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-3'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 3'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-3' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-4'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 4'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 8
+        first: 2022
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_county_partisan'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-4' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-5'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 5'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-5' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-6'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 6'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-6' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-7'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 7'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-7' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-8'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 8'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-8' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-9'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 9'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-9' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-10'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 10'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-10' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-11'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 11'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-11' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-12'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 12'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-12' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-13'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 13'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-13' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-14'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 14'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-14' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-15'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 15'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-15' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-16'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 16'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-16' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-17'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 17'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-17' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-18'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 18'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-18' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-19'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 19'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-19' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-20'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 20'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-20' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-21'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 21'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-21' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-22'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 22'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-22' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-23'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 23'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-23' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-24'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 24'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-24' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-25'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 25'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-25' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-26'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 26'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-26' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-27'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 27'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-27' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-28'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 28'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-28' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-29'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 29'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-29' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-30'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 30'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 8
+        first: 2022
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_county_partisan'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-30' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-31'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 31'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 8
+        first: 1990
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_county_partisan'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-31' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-attorney-general-32'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney General, Judicial District 32'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 8
+        first: 2022
+    term_years:
+      value: 8
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+      citation: 'Tenn. Const. art. VI, sec. 5'
+    term_limit_terms: null
+    schedule: 'tn_county_partisan'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+        quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
+        citation: 'Tenn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-32' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-public-defender-4'
+    office_type: 'county-row-other'
+    applies_to: null
+    title: 'District Public Defender, Judicial District 4'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://jeffersoncountytn.gov/wp-content/uploads/2021/04/2022-Election-Deadline-Schedule.pdf'
+        quote: 'Public Defender 4th Judicial District'
+        citation: 'Jefferson County, Tennessee, 2022 Election Schedule: May 3, 2022 County Primary Offices'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://jeffersoncountytn.gov/wp-content/uploads/2021/04/2022-Election-Deadline-Schedule.pdf'
+      quote: 'Public Defender 4th Judicial District'
+      citation: 'Jefferson County, Tennessee, 2022 Election Schedule: May 3, 2022 County Primary Offices'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'tn_court_unscheduled'
+    track_set: 'tn_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+      quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+      citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 years and of the judicial district for 1 year'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+      - kind: 'other'
+        value: 'licensed attorney in Tennessee'
+        source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+        quote: 'District Attorney General & Public Defender Basic qualifications of TCA § 8-18-101. Duly licensed attorney in TN. State resident for 5 years; circuit/district resident for 1 year.'
+        citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: District Attorney General & Public Defender'
+    job_restrictions: []
+    district: { county_union: 'court-judicial-district-4' }
+    wikidata_position: null
+    roster_url: null
+county_sets:
+  - id: 'court-judicial-district-1'
+    name: 'Judicial District 1'
+    counties:
+      - '47019'
+      - '47091'
+      - '47171'
+      - '47179'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 1 (Carter, Johnson, Unicoi, and Washington)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-2'
+    name: 'Judicial District 2'
+    counties:
+      - '47163'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 2 (Sullivan)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-3'
+    name: 'Judicial District 3'
+    counties:
+      - '47059'
+      - '47063'
+      - '47067'
+      - '47073'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 3 (Greene, Hamblen, Hancock, and Hawkins)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-4'
+    name: 'Judicial District 4'
+    counties:
+      - '47029'
+      - '47057'
+      - '47089'
+      - '47155'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 4 (Cocke, Grainger, Jefferson, and Sevier)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-5'
+    name: 'Judicial District 5'
+    counties:
+      - '47009'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 5 (Blount)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-6'
+    name: 'Judicial District 6'
+    counties:
+      - '47093'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 6 (Knox)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-7'
+    name: 'Judicial District 7'
+    counties:
+      - '47001'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 7 (Anderson)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-8'
+    name: 'Judicial District 8'
+    counties:
+      - '47013'
+      - '47025'
+      - '47049'
+      - '47151'
+      - '47173'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 8 (Campbell, Claiborne, Fentress, Scott, and Union)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-9'
+    name: 'Judicial District 9'
+    counties:
+      - '47105'
+      - '47121'
+      - '47129'
+      - '47145'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 9 (Loudon, Meigs, Morgan, and Roane)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-10'
+    name: 'Judicial District 10'
+    counties:
+      - '47011'
+      - '47107'
+      - '47123'
+      - '47139'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 10 (Bradley, McMinn, Monroe, and Polk)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-11'
+    name: 'Judicial District 11'
+    counties:
+      - '47065'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 11 (Hamilton)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-12'
+    name: 'Judicial District 12'
+    counties:
+      - '47007'
+      - '47051'
+      - '47061'
+      - '47115'
+      - '47143'
+      - '47153'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 12 (Bledsoe, Franklin, Grundy, Marion, Rhea, and Sequatchie)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-13'
+    name: 'Judicial District 13'
+    counties:
+      - '47027'
+      - '47035'
+      - '47041'
+      - '47133'
+      - '47137'
+      - '47141'
+      - '47185'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 13 (Clay, Cumberland, DeKalb, Overton, Pickett, Putnam, and White)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-14'
+    name: 'Judicial District 14'
+    counties:
+      - '47031'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 14 (Coffee)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-15'
+    name: 'Judicial District 15'
+    counties:
+      - '47087'
+      - '47111'
+      - '47159'
+      - '47169'
+      - '47189'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 15 (Jackson, Macon, Smith, Trousdale, and Wilson)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-16'
+    name: 'Judicial District 16'
+    counties:
+      - '47015'
+      - '47149'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 16 (Cannon and Rutherford)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-17'
+    name: 'Judicial District 17'
+    counties:
+      - '47003'
+      - '47103'
+      - '47117'
+      - '47127'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 17 (Bedford, Lincoln, Marshall, and Moore)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-18'
+    name: 'Judicial District 18'
+    counties:
+      - '47165'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 18 (Sumner)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-19'
+    name: 'Judicial District 19'
+    counties:
+      - '47125'
+      - '47147'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 19 (Montgomery and Robertson)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-20'
+    name: 'Judicial District 20'
+    counties:
+      - '47037'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 20 (Davidson)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-21'
+    name: 'Judicial District 21'
+    counties:
+      - '47187'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 21 (Williamson)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-22'
+    name: 'Judicial District 22'
+    counties:
+      - '47055'
+      - '47099'
+      - '47119'
+      - '47181'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 22 (Giles, Lawrence, Maury, and Wayne)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-23'
+    name: 'Judicial District 23'
+    counties:
+      - '47021'
+      - '47043'
+      - '47083'
+      - '47085'
+      - '47161'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 23 (Cheatham, Dickson, Houston, Humphreys, and Stewart)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-24'
+    name: 'Judicial District 24'
+    counties:
+      - '47005'
+      - '47017'
+      - '47039'
+      - '47071'
+      - '47079'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 24 (Benton, Carroll, Decatur, Hardin, and Henry)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-25'
+    name: 'Judicial District 25'
+    counties:
+      - '47047'
+      - '47069'
+      - '47097'
+      - '47109'
+      - '47167'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 25 (Fayette, Hardeman, Lauderdale, McNairy, and Tipton)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-26'
+    name: 'Judicial District 26'
+    counties:
+      - '47023'
+      - '47077'
+      - '47113'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 26 (Chester, Henderson, and Madison)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-27'
+    name: 'Judicial District 27'
+    counties:
+      - '47131'
+      - '47183'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 27 (Obion and Weakley)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-28'
+    name: 'Judicial District 28'
+    counties:
+      - '47033'
+      - '47053'
+      - '47075'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 28 (Crockett, Gibson, and Haywood)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-29'
+    name: 'Judicial District 29'
+    counties:
+      - '47045'
+      - '47095'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 29 (Dyer and Lake)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-30'
+    name: 'Judicial District 30'
+    counties:
+      - '47157'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 30 (Shelby)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-31'
+    name: 'Judicial District 31'
+    counties:
+      - '47175'
+      - '47177'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 31 (Van Buren and Warren)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-32'
+    name: 'Judicial District 32'
+    counties:
+      - '47081'
+      - '47101'
+      - '47135'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 32 (Hickman, Lewis, and Perry)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+government_types:
+  - key: county
+    offices:
+      - key: shelby-circuit-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Circuit Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 8
+            source_url: https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWC2026Update.pdf
+            quote: 'Public Chapter 977 (2024) eliminated one division of the circuit court and one division of the criminal court in the 30th Judicial District (Shelby County), effective September 1, 2024.'
+            citation: '2024 Tenn. Pub. Acts ch. 977, as the Comptroller of the Treasury reports it: the 9 divisions on the August 4, 2022 ballot less the one eliminated'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWC2026Update.pdf
+          quote: 'Public Chapter 977 (2024) eliminated one division of the circuit court and one division of the criminal court in the 30th Judicial District (Shelby County), effective September 1, 2024.'
+          citation: '2024 Tenn. Pub. Acts ch. 977, as the Comptroller of the Treasury reports it: the 9 divisions on the August 4, 2022 ballot less the one eliminated'
+        stagger: []
+        term_years:
+          value: 8
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          citation: 'Tenn. Const. art. VI, sec. 4'
+        term_limit_terms: null
+        schedule: tn_court_shelby
+        track_set: tn_court_shelby
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: residency
+            value: 'resident of Tennessee for 5 years and of the circuit or district for 1 year'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: other
+            value: 'learned in the law'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Basic qualifications of TCA § 8-18-101. Learned in the law.'
+            citation: 'Tenn. Code Ann. 8-18-101'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: shelby-chancellor
+        office_type: trial-judge
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Chancery Court Chancellor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+            quote: 'Chancellor, Part I Chancellor, Part II Chancellor, Part III'
+            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+          quote: 'Chancellor, Part I Chancellor, Part II Chancellor, Part III'
+          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+        stagger: []
+        term_years:
+          value: 8
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          citation: 'Tenn. Const. art. VI, sec. 4'
+        term_limit_terms: null
+        schedule: tn_court_shelby
+        track_set: tn_court_shelby
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: residency
+            value: 'resident of Tennessee for 5 years and of the circuit or district for 1 year'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: other
+            value: 'learned in the law'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Basic qualifications of TCA § 8-18-101. Learned in the law.'
+            citation: 'Tenn. Code Ann. 8-18-101'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: shelby-probate-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Probate Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+            quote: 'Probate Court Judge, Division I Probate Court Judge, Division II'
+            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+          quote: 'Probate Court Judge, Division I Probate Court Judge, Division II'
+          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+        stagger: []
+        term_years:
+          value: 8
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          citation: 'Tenn. Const. art. VI, sec. 4'
+        term_limit_terms: null
+        schedule: tn_court_shelby
+        track_set: tn_court_shelby
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: shelby-criminal-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Criminal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWC2026Update.pdf
+            quote: 'Public Chapter 977 (2024) eliminated one division of the circuit court and one division of the criminal court in the 30th Judicial District (Shelby County), effective September 1, 2024.'
+            citation: '2024 Tenn. Pub. Acts ch. 977, as the Comptroller of the Treasury reports it: the 10 divisions on the August 4, 2022 ballot less the one eliminated'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWC2026Update.pdf
+          quote: 'Public Chapter 977 (2024) eliminated one division of the circuit court and one division of the criminal court in the 30th Judicial District (Shelby County), effective September 1, 2024.'
+          citation: '2024 Tenn. Pub. Acts ch. 977, as the Comptroller of the Treasury reports it: the 10 divisions on the August 4, 2022 ballot less the one eliminated'
+        stagger: []
+        term_years:
+          value: 8
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          citation: 'Tenn. Const. art. VI, sec. 4'
+        term_limit_terms: null
+        schedule: tn_court_shelby
+        track_set: tn_court_shelby
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: residency
+            value: 'resident of Tennessee for 5 years and of the circuit or district for 1 year'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: other
+            value: 'learned in the law'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Basic qualifications of TCA § 8-18-101. Learned in the law.'
+            citation: 'Tenn. Code Ann. 8-18-101'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: shelby-general-sessions-civil-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} General Sessions Civil Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+            quote: 'General Sessions Civil Court Judge, Division 1 General Sessions Civil Court Judge, Division 2 Thursday, August 4, 2022 Offices on the Ballot, Continued General Sessions Civil Court Judge, Division 3 General Sessions Civil Court Judge, Division 4 General Sessions Civil Court Judge, Division 5 General Sessions Civil Court Judge, Division 6'
+            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+          quote: 'General Sessions Civil Court Judge, Division 1 General Sessions Civil Court Judge, Division 2 Thursday, August 4, 2022 Offices on the Ballot, Continued General Sessions Civil Court Judge, Division 3 General Sessions Civil Court Judge, Division 4 General Sessions Civil Court Judge, Division 5 General Sessions Civil Court Judge, Division 6'
+          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+        stagger: []
+        term_years:
+          value: 8
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          citation: 'Tenn. Const. art. VI, sec. 4'
+        term_limit_terms: null
+        schedule: tn_court_shelby
+        track_set: tn_court_shelby
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: residency
+            value: 'resident of Tennessee for 5 years and of the circuit or district for 1 year'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: other
+            value: 'licensed to practise law in Tennessee'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Basic qualifications of TCA § 8-18-101. Licensed to practice law in TN.'
+            citation: 'Tenn. Code Ann. 8-18-101'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: shelby-general-sessions-criminal-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} General Sessions Criminal Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 8
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+            quote: 'General Sessions Criminal Court Judge, Division 7 General Sessions Criminal Court Judge, Division 8 General Sessions Criminal Court Judge, Division 9 General Sessions Criminal Court Judge, Division 10 General Sessions Criminal Court Judge, Division 11 General Sessions Criminal Court Judge, Division 12 General Sessions Criminal Court Judge, Division 13 Environmental Court Judge, Division 14 General Sessions Criminal Court Judge, Division 15'
+            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+          quote: 'General Sessions Criminal Court Judge, Division 7 General Sessions Criminal Court Judge, Division 8 General Sessions Criminal Court Judge, Division 9 General Sessions Criminal Court Judge, Division 10 General Sessions Criminal Court Judge, Division 11 General Sessions Criminal Court Judge, Division 12 General Sessions Criminal Court Judge, Division 13 Environmental Court Judge, Division 14 General Sessions Criminal Court Judge, Division 15'
+          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+        stagger: []
+        term_years:
+          value: 8
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          citation: 'Tenn. Const. art. VI, sec. 4'
+        term_limit_terms: null
+        schedule: tn_court_shelby
+        track_set: tn_court_shelby
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: residency
+            value: 'resident of Tennessee for 5 years and of the circuit or district for 1 year'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: other
+            value: 'licensed to practise law in Tennessee'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Basic qualifications of TCA § 8-18-101. Licensed to practice law in TN.'
+            citation: 'Tenn. Code Ann. 8-18-101'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: shelby-environmental-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Environmental Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+            quote: 'Environmental Court Judge, Division 14'
+            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+          quote: 'Environmental Court Judge, Division 14'
+          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+        stagger: []
+        term_years:
+          value: 8
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          citation: 'Tenn. Const. art. VI, sec. 4'
+        term_limit_terms: null
+        schedule: tn_court_shelby
+        track_set: tn_court_shelby
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: shelby-juvenile-court-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Juvenile Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+            quote: 'Juvenile Court Judge'
+            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
+          quote: 'Juvenile Court Judge'
+          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+        stagger: []
+        term_years:
+          value: 8
+          source_url: 'https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf'
+          quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
+          citation: 'Tenn. Const. art. VI, sec. 4'
+        term_limit_terms: null
+        schedule: tn_court_shelby
+        track_set: tn_court_shelby
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: residency
+            value: 'resident of Tennessee for 5 years and of the circuit or district for 1 year'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: '30 years of age; state resident for 5 years; circuit/district resident for 1 year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: other
+            value: 'licensed to practise law in Tennessee'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Basic qualifications of TCA § 8-18-101. Licensed to practice law in TN.'
+            citation: 'Tenn. Code Ann. 8-18-101'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

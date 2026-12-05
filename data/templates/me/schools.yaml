@@ -1,0 +1,172 @@
+# Maine: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/me/).
+# Every elected board here is sized by each unit's own apportionment, vote or charter, so each takes
+# a placeholder entry (08 section 5.6 rule 2) and is elected on the dates its municipalities set.
+schema_version: 1
+state: 'ME'
+government_types:
+  - key: 'career-technical-education-region'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+    elected:
+      value: false
+      source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec8452.html'
+      quote: 'At that meeting the school board shall appoint its authorized number of members to the cooperative board.'
+      citation: '20-A M.R.S. 8452(5)'
+    offices: []
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec2302.html'
+      quote: 'shall elect at its annual meeting a school committee of 3 to hold office as provided in section 2305'
+      citation: '20-A M.R.S. 2302'
+    offices:
+      - key: 'sad-board-of-directors'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^School Administrati(?:ve|on) District '
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'me_school_unit'
+        track_set: 'me_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'rsu-board-of-directors'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Regional School Unit '
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'me_school_unit'
+        track_set: 'me_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'csd-school-committee'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?:Boothbay-Boothbay Harbor|Deer Isle-Stonington|Wells-Ogunquit) Community School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Committee'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'me_school_unit'
+        track_set: 'me_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'csd-board-of-trustees'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Boothbay-Boothbay Harbor |Deer Isle-Stonington |Wells-Ogunquit ).* Community School District'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'me_school_unit'
+        track_set: 'me_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'school-committee'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!School Administrati(?:ve|on) District |Regional School Unit |.* Community School District|Indian Island$|Indian Township$|Pleasant Point$|Education of Children in Unorganized)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Committee'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'me_school_unit'
+        track_set: 'me_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

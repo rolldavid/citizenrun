@@ -1,0 +1,13 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2014_11_04/results_pct_20141104.zip",
+  "fetchedAt": "2026-12-04T05:45:13.436Z",
+  "sha256": "dc211c08a41a826e54c1cbfbd46af5fd0b47b8d4345dbc284c068a010a59281d",
+  "contentType": "application/zip",
+  "originalSha256": "82334f82a446c1f6a1ac96b8fab7176a2b52c0da12905373d8455e97f02c173e",
+  "transformations": [
+    "kept the entry results_pct_20141104.txt only: its header line and the 26 rows of the contests named below, unchanged and in file order",
+    "contest kept: ENGELHARD SANITARY DISTRICT SUPERVISORS (UNEX)",
+    "contest kept: POLK COUNTY BOARD OF EDUCATION GREEN CREEK TOWNSHIP",
+    "re-zipped with deflate"
+  ]
+}

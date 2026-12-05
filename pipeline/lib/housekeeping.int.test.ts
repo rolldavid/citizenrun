@@ -1,10 +1,14 @@
 import { createHash } from 'node:crypto';
+import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
+import type { KindManifest } from '@citizenrun/shared/kinds';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { fixtureRows, fundingFiles } from '../money/bundle-testing.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { bucketKeys, createDataBucket } from './bucket.ts';
 import type { DataBucket } from './bucket.ts';
-import { housekeeping } from './housekeeping.ts';
+import type { FundingFiles } from './data-files-funding.ts';
+import { HousekeepingGuardError, PagesNamedSchema, housekeeping } from './housekeeping.ts';
 import { encodeNdjsonGz } from './ndjson.ts';
 
 const NOW = new Date('2026-11-16T12:00:00.000Z');
@@ -15,6 +19,89 @@ async function put(bucket: DataBucket, keys: readonly string[]): Promise<void> {
   for (const key of keys) {
     await bucket.putBytes(key, Buffer.from('x'), 'application/octet-stream');
   }
+}
+
+const MONEY_VERSION = '20261127T120000Z-money';
+
+/** Publishes a money bundle whose money_scopes row loads the cycles 2024 and 2026, with its pointer. */
+async function publishMoney(bucket: DataBucket): Promise<void> {
+  const bytes = encodeNdjsonGz(fixtureRows('pass', 'money_scopes'));
+  await bucket.putBytes(
+    bucketKeys.bundleFile(MONEY_VERSION, 'money_scopes.ndjson.gz'),
+    bytes,
+    'application/gzip',
+  );
+  const manifest: KindManifest = {
+    format: 'citizenrun-bundle',
+    kind: 'money',
+    version: MONEY_VERSION,
+    schema_version: 1,
+    schema_revision: 6,
+    created_at: '2026-11-27T12:00:00.000Z',
+    git_sha: 'a'.repeat(40),
+    scopes: ['federal'],
+    bodies: [],
+    rule_version: null,
+    rubric_version: null,
+    files: [
+      {
+        name: 'money_scopes',
+        part: '',
+        path: 'money_scopes.ndjson.gz',
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+        bytes: bytes.byteLength,
+        rows: 1,
+      },
+    ],
+    datasets: {},
+    checks: [],
+    reports_path: null,
+    attribution_path: null,
+  };
+  await bucket.putJson(
+    bucketKeys.bundleFile(MONEY_VERSION, 'manifest.json'),
+    manifest,
+    KindManifestSchema,
+  );
+  await bucket.putJson(
+    'bundles/index/money.json',
+    {
+      kind: 'money',
+      version: MONEY_VERSION,
+      manifest: `bundles/${MONEY_VERSION}/manifest.json`,
+      published_at: '2026-11-27T12:00:00.000Z',
+    },
+    KindPointerSchema,
+  );
+}
+
+const NAMED_HASH = hash('fixture named page');
+const UNNAMED_HASH = hash('fixture unnamed page');
+
+/** A groups file whose one member's own words are saved as NAMED_HASH. */
+function namingFiles(): FundingFiles {
+  return fundingFiles({
+    groups: [
+      {
+        group: 'group:fixture-group',
+        name: 'Fixture Group',
+        decided_on: '2026-11-01',
+        excluded_facts: [],
+        members: [
+          {
+            entity: 'fec:C99999101',
+            evidence: 'own_words',
+            cycle: null,
+            source_url: null,
+            quote: 'Fixture quote.',
+            quote_url: 'https://www.example.org/fixture',
+            read_on: '2026-11-01',
+            saved_copy_sha256: NAMED_HASH,
+          },
+        ],
+      },
+    ],
+  });
 }
 
 async function keysOf(bucket: DataBucket): Promise<string[]> {
@@ -178,6 +265,166 @@ describe('housekeeping', () => {
       aiLedger: 0,
     });
     expect(await keysOf(bucket)).toEqual(protectedKeys);
+  });
+
+  it('crawl prefixes expire', async () => {
+    const { bucket } = await getTestBucket('data');
+    // NOW is 2026-11-16: 2025-10-11 is 401 days before it, 2025-10-13 399 days.
+    const oldChange = 'pipeline-state/changes/ZZ/2025-10-11/ZZ-0.ndjson.gz';
+    const keptChanges = [
+      'pipeline-state/changes/ZZ/2025-10-13/ZZ-0.ndjson.gz',
+      'pipeline-state/changes/US/2025-10-12/ZZ-1.ndjson.gz',
+    ];
+    const oldReport = 'reports/crawl/2025-10-11/ZZ-0.json';
+    const keptReport = 'reports/crawl/2025-10-13/ZZ-0.json';
+    const oldPlan = 'pipeline-state/crawl/plan/2026-10-16.json';
+    const keptPlan = 'pipeline-state/crawl/plan/2026-10-18.json';
+    // The inventory, index and host files are rewritten each run and never expire.
+    const permanent = [
+      'pipeline-state/crawl/sites/ZZ.ndjson.gz',
+      'pipeline-state/crawl/index/ZZ-0.ndjson.gz',
+      'pipeline-state/crawl/boilerplate/ZZ-0.json.gz',
+      bucketKeys.coverage('20200101T000000Z-full'),
+    ];
+    await put(bucket, [
+      oldChange,
+      ...keptChanges,
+      oldReport,
+      keptReport,
+      oldPlan,
+      keptPlan,
+      ...permanent,
+    ]);
+    const report = await housekeeping(bucket, NOW, captureLogger().log);
+    expect(report).toMatchObject({ changeEvents: 1, crawlReports: 1, crawlPlans: 1 });
+    expect(await keysOf(bucket)).toEqual(
+      [...keptChanges, keptReport, keptPlan, ...permanent].sort(),
+    );
+  });
+
+  it("txn objects of a cycle not in the published money_scopes.cycles are deleted and the loaded cycles' are kept", async () => {
+    const { bucket } = await getTestBucket('data');
+    await publishMoney(bucket);
+    const gone = bucketKeys.txnKey(2022, 'C99999201', 'C99999101');
+    const kept = [
+      bucketKeys.txnKey(2024, 'C99999201', 'C99999101'),
+      bucketKeys.txnKey(2026, 'C99999201', 'C99999102'),
+    ];
+    await put(bucket, [gone, ...kept]);
+    const { log, lines } = captureLogger();
+    const report = await housekeeping(bucket, NOW, log, { funding: namingFiles() });
+    expect(report.fundingTxn).toBe(1);
+    const left = await keysOf(bucket);
+    expect(left).not.toContain(gone);
+    for (const key of kept) {
+      expect(left).toContain(key);
+    }
+    const counted = lines.find(
+      (line) =>
+        line.parsed.event === 'housekeeping.deleted' &&
+        line.parsed.prefix === 'funding-private/txn/',
+    );
+    expect(counted?.parsed).toMatchObject({ deleted: 1 });
+    // A private key is counted, never logged.
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('C99999101');
+  });
+
+  it('with no published money bundle no txn object is deleted', async () => {
+    const { bucket } = await getTestBucket('data');
+    const keys = [
+      bucketKeys.txnKey(2018, 'C99999201', 'C99999101'),
+      bucketKeys.txnKey(2026, 'C99999201', 'C99999101'),
+    ];
+    await put(bucket, keys);
+    const report = await housekeeping(bucket, NOW, captureLogger().log, { funding: namingFiles() });
+    expect(report.fundingTxn).toBe(0);
+    expect(await keysOf(bucket)).toEqual([...keys].sort());
+  });
+
+  it('an unnamed saved page older than 400 days is deleted and a named one is kept', async () => {
+    const { bucket } = await getTestBucket('data');
+    const named = bucketKeys.savedPageKey('fec:C99999101', NAMED_HASH, 'html');
+    const unnamed = bucketKeys.savedPageKey('fec:C99999102', UNNAMED_HASH, 'html');
+    const fresh = bucketKeys.savedPageKey('fec:C99999103', hash('fixture fresh page'), 'json');
+    await put(bucket, [named, unnamed, fresh]);
+    const namedKey = bucketKeys.fundingStateKey('pages-named.json');
+    // The unnamed copy was last named 401 days ago, the fresh one 399 days ago.
+    await bucket.putJson(
+      namedKey,
+      { [named]: '2024-01-01', [unnamed]: '2025-10-11', [fresh]: '2025-10-13' },
+      PagesNamedSchema,
+    );
+    const report = await housekeeping(bucket, NOW, captureLogger().log, { funding: namingFiles() });
+    expect(report.fundingPages).toBe(1);
+    const left = await keysOf(bucket);
+    expect(left).toContain(named);
+    expect(left).toContain(fresh);
+    expect(left).not.toContain(unnamed);
+    // The named copy is stamped today; the deleted one leaves the record.
+    expect(await bucket.getJson(namedKey, PagesNamedSchema)).toEqual({
+      [named]: '2026-11-16',
+      [fresh]: '2025-10-13',
+    });
+  });
+
+  it('a saved page never named counts from its LastModified', async () => {
+    const { bucket } = await getTestBucket('data');
+    const unnamed = bucketKeys.savedPageKey('fec:C99999102', UNNAMED_HASH, 'html');
+    await put(bucket, [unnamed]);
+    const uploaded = (await bucket.head(unnamed))?.lastModified ?? new Date();
+    const at399 = new Date(uploaded.getTime() + 399 * DAY_MS);
+    expect(
+      (await housekeeping(bucket, at399, captureLogger().log, { funding: namingFiles() }))
+        .fundingPages,
+    ).toBe(0);
+    const at402 = new Date(uploaded.getTime() + 402 * DAY_MS);
+    expect(
+      (await housekeeping(bucket, at402, captureLogger().log, { funding: namingFiles() }))
+        .fundingPages,
+    ).toBe(1);
+    expect(await keysOf(bucket)).not.toContain(unnamed);
+  });
+
+  it('nothing under record-reports/, record-overrides/, pipeline-state/ or reports/funding/ is deleted', async () => {
+    const { bucket } = await getTestBucket('data');
+    const keys = [
+      'record-reports/2020-01-01/export-1.ndjson.gz',
+      'record-overrides/current.ndjson.gz',
+      bucketKeys.fundingStateKey('raw-progress.json'),
+      bucketKeys.fundingStateKey('last-bundle.json'),
+      bucketKeys.fundingReportKey(MONEY_VERSION, 'filers-by-status.json'),
+    ].sort();
+    await put(bucket, keys);
+    const report = await housekeeping(
+      bucket,
+      new Date(Date.now() + 2000 * DAY_MS),
+      captureLogger().log,
+      { funding: namingFiles() },
+    );
+    expect(report).toMatchObject({ fundingTxn: 0, fundingPages: 0 });
+    expect(await keysOf(bucket)).toEqual(keys);
+  });
+
+  it('a key under pipeline-state/ outside the two crawl prefixes is refused', async () => {
+    const { bucket } = await getTestBucket('data');
+    const state = 'pipeline-state/hosts.json';
+    const raw = bucketKeys.rawFecFiling('C00797670', 2032495);
+    await put(bucket, [state, raw]);
+    const stateInfo = await bucket.head(state);
+    // A listing that strays out of its prefix hands housekeeping a state key to delete.
+    const leaky: DataBucket = {
+      ...bucket,
+      async *list(prefix) {
+        yield* bucket.list(prefix);
+        if (prefix === bucketKeys.rawFecFilingsPrefix() && stateInfo !== null) {
+          yield stateInfo;
+        }
+      },
+    };
+    await expect(
+      housekeeping(leaky, new Date(Date.now() + 2000 * DAY_MS), captureLogger().log),
+    ).rejects.toThrow(HousekeepingGuardError);
+    expect(await keysOf(bucket)).toEqual([raw, state].sort());
   });
 
   it('dry run deletes nothing', async () => {

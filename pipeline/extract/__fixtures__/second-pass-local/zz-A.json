@@ -1,0 +1,46 @@
+{
+  "text_sha256": "450faba0e78ab1c9205faca4b3b43582d2067cafc0e89477d25ea937222dc4cb",
+  "pass": "A",
+  "url": "https://fixture.example.gov/zz/board",
+  "state": "ZZ",
+  "jurisdiction_keys": ["census:000001"],
+  "refs": [
+    {
+      "ref": "o1",
+      "kind": "office",
+      "key": "fixture-county-board-of-supervisors",
+      "label": "Board of Supervisors, Fixture County, 5 seats"
+    },
+    {
+      "ref": "c1",
+      "kind": "contest",
+      "key": "contest|2027-11-02|general|nonpartisan|jur:census:000001",
+      "label": "2027-11-02 general, nonpartisan filers"
+    }
+  ],
+  "fields": ["pay_amount", "pay_period", "seats", "election_date", "filing_closes"],
+  "content": "text",
+  "batch_id": "msgbatch_fixture_1",
+  "custom_id": "450faba0e78ab1c9205faca4b3b43582d2067cafA",
+  "model": "claude-haiku-5-5",
+  "prompt_version": "extract-v1",
+  "status": "ok",
+  "collected_at": "2026-11-20T16:00:00.000Z",
+  "findings": [
+    {
+      "ref": "o1",
+      "field": "pay_amount",
+      "value": 5290000,
+      "quote": "Each member of the Board of Supervisors receives an annual salary of $52,900.",
+      "scanned": false
+    },
+    {
+      "ref": "c1",
+      "field": "filing_closes",
+      "value": "2027-03-04",
+      "quote": "Candidates for the Board of Supervisors must file their declaration of candidacy with the County Clerk by March 4, 2027.",
+      "scanned": false
+    }
+  ],
+  "dropped": {}
+}

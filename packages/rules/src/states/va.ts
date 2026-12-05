@@ -962,6 +962,163 @@ function vaHolidays(year: number): HolidayCalendar {
 }
 
 // ---------------------------------------------------------------------------------------------
+// County pay (D-317, D-902): the constitutional officers' salaries are "as prescribed in the general
+// appropriation act" (Va. Code §§ 15.2-1608.2, 15.2-1636.1, 15.2-1636.2), whose Compensation Board
+// items state them by population band for each fiscal year.
+
+const APPROPRIATION_ACT = 'https://budget.lis.virginia.gov/get/budget/5311/HB30/';
+const ACT = 'Appropriation Act, 2026 Va. Acts Spec. Sess. I, ch. 1';
+const FY_HEADER = 'August 1, 2026 July 1, 2027 to to June 30, 2027 June 30, 2028';
+
+/** The lower edges of the bands above the first, the same in Items 63, 65 and 66. */
+const BAND_EDGES: readonly number[] = [10_000, 20_000, 40_000, 70_000, 100_000, 175_000, 250_000];
+/**
+ * The Act's population is the greater of the last census count and the latest provisional estimate
+ * (Item 67 A.1), which the listing's population only approximates: a population within this share of
+ * a band edge answers null.
+ */
+const EDGE_MARGIN_PERCENT = 10;
+
+/** The two columns of every table: the first year from August 1, 2026 (Item 67 Y), the second year. */
+const FISCAL_YEARS: readonly {
+  readonly startYear: number;
+  readonly column: 'first' | 'second';
+  readonly validFrom: IsoDate;
+  readonly validTo: IsoDate;
+}[] = [
+  { startYear: 2026, column: 'first', validFrom: '2026-08-01', validTo: '2027-06-30' },
+  { startYear: 2027, column: 'second', validFrom: '2027-07-01', validTo: '2028-06-30' },
+];
+
+type SalaryTable = {
+  readonly item: string;
+  /** The item's text from its opening words to the table's column dates. */
+  readonly lead: string;
+  /** One line per band, in order: its label and its first- and second-year salaries in dollars. */
+  readonly rows: readonly (readonly [label: string, first: number, second: number])[];
+  /**
+   * An officer the Act lets serve two or more localities takes their aggregate population, so only
+   * the top band is certain.
+   */
+  readonly topBandOnly: boolean;
+};
+
+/** Whole dollars as the Act prints them: `$169,143`. */
+const dollars = (amount: number): string => `$${String(amount).replace(/\B(?=(\d{3})+$)/g, ',')}`;
+
+const COMMISSIONERS: SalaryTable = {
+  item: 'Item 63 A',
+  lead: `The annual salaries of county or city commissioners of the revenue shall be as hereinafter prescribed, except as otherwise provided in § 15.2-1636.12, Code of Virginia. ${FY_HEADER}`,
+  rows: [
+    ['Less than 10,000', 83_495, 86_417],
+    ['10,000-19,999', 92_778, 96_025],
+    ['20,000-39,999', 103_085, 106_693],
+    ['40,000-69,999', 114_535, 118_544],
+    ['70,000-99,999', 127_263, 131_717],
+    ['100,000-174,999', 141_398, 146_347],
+    ['175,000 to 249,999', 148_846, 154_056],
+    ['250,000 and above', 169_143, 175_063],
+  ],
+  topBandOnly: false,
+};
+
+const CLERKS: SalaryTable = {
+  item: 'Item 65 A.1',
+  lead: `The annual salaries of clerks of circuit courts shall be as hereinafter prescribed. ${FY_HEADER}`,
+  rows: [
+    ['Less than 10,000', 106_374, 110_097],
+    ['10,000 to 19,999', 130_734, 135_310],
+    ['20,000-39,999', 149_470, 154_701],
+    ['40,000-69,999', 156_960, 162_454],
+    ['70,000-99,999', 170_070, 176_022],
+    ['100,000-174,999', 185_060, 191_537],
+    ['175,000-249,999', 190_757, 197_433],
+    ['250,000 and above', 196_303, 203_174],
+  ],
+  // Item 65 A.2: a clerk for a county and a city, or for two or more of either.
+  topBandOnly: true,
+};
+
+const TREASURERS: SalaryTable = {
+  item: 'Item 66 A.1',
+  // The table crosses a page, whose running head is part of the text.
+  lead: 'The annual salaries of treasurers, elected or appointed officers who hold the combined office of city treasurer and commissioner of the revenue, or elected or appointed officers who hold the combined office of county treasurer and commissioner of the revenue subject to the provisions of § 15.2-1636.17, Code of Virginia, shall be as hereinafter prescribed, based on the services provided, except as otherwise provided in § 15.2-1636.12, Code of Virginia. August 1, 2026 July 1, 2027 to to_ 69 Item Details($) Appropriations($) ITEM 66. First Year Second Year First Year Second Year FY2027 FY2028 FY2027 FY2028 June 30, 2027 June 30, 2028',
+  rows: [
+    ['Less than 10,000', 83_495, 86_417],
+    ['10,000 to 19,999', 92_778, 96_025],
+    ['20,000-39,999', 103_085, 106_693],
+    ['40,000-69,999', 114_535, 118_544],
+    ['70,000-99,999', 127_263, 131_717],
+    ['100,000-174,999', 141_398, 146_347],
+    ['175,000-249,999', 148_846, 154_056],
+    ['250,000 and above', 169_143, 175_063],
+  ],
+  // Item 66 A.3: a treasurer for two or more cities or for a county and a city.
+  topBandOnly: true,
+};
+
+/**
+ * The tables by template key. A sheriff's salary also turns on whether the office runs a jail or
+ * enforces the law (Item 60 A.1), a city treasurer's on whether the office collects local taxes
+ * (Item 66 A.2), and an attorney for the Commonwealth serving two localities adds $1,000 (Item 64
+ * A.2): the office reference says none of these, so those offices answer null.
+ */
+const SALARY_TABLES: ReadonlyMap<string, SalaryTable> = new Map([
+  ['county-commissioner-of-revenue', COMMISSIONERS],
+  ['city-commissioner-of-revenue', COMMISSIONERS],
+  ['county-clerk-of-circuit-court', CLERKS],
+  ['city-clerk-of-circuit-court', CLERKS],
+  ['county-treasurer', TREASURERS],
+]);
+
+/** The band of a population, or null when it lies near an edge the Act's own figure could cross. */
+function salaryBand(population: number): number | null {
+  for (const edge of BAND_EDGES) {
+    if (Math.abs(population - edge) * 100 < edge * EDGE_MARGIN_PERCENT) {
+      return null;
+    }
+  }
+  return BAND_EDGES.filter((edge) => population >= edge).length;
+}
+
+/** The salary of the fiscal year that begins in `year`, for the office's population band. */
+function countyPay(
+  office: OfficeRef,
+  year: number,
+): Computed<{ amountCents: number; period: 'year' | 'month' }> | null {
+  const table = SALARY_TABLES.get(office.templateKey);
+  const fiscal = FISCAL_YEARS.find((f) => f.startYear === year);
+  if (table === undefined || fiscal === undefined || office.population === null) {
+    return null;
+  }
+  const band = salaryBand(office.population);
+  if (band === null || (table.topBandOnly && band !== BAND_EDGES.length)) {
+    return null;
+  }
+  const second = fiscal.column === 'second';
+  // The quote runs from the item's opening words through the band's amount for the year.
+  const rows = table.rows.slice(0, band + 1).map(([label, first, next], i) => {
+    const amounts = i === band && !second ? dollars(first) : `${dollars(first)} ${dollars(next)}`;
+    return `${label} ${amounts}`;
+  });
+  const row = table.rows[band];
+  if (row === undefined) {
+    return null;
+  }
+  const amount = second ? row[2] : row[1];
+  return computed(
+    { amountCents: amount * 100, period: 'year' },
+    cite(
+      `${ACT}, ${table.item}`,
+      APPROPRIATION_ACT,
+      `${table.lead} ${rows.join(' ')}`,
+      fiscal.validFrom,
+      fiscal.validTo,
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
 
 export const vaRules: StateRules = {
   state: STATE,
@@ -971,8 +1128,6 @@ export const vaRules: StateRules = {
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
   certificationDate: ({ office, contest }) => certificationDate(office, contest),
-  // Constitutional officers' salaries are set by the Commonwealth's schedules by population; the
-  // amounts were not retrieved, so every pay reads "not known yet" (D-317).
-  countyPay: () => null,
+  countyPay: ({ office, year }) => countyPay(office, year),
   runPlan: (officeTypeId, track, on) => selectRunPlan(VA_RUN_PLANS, officeTypeId, track, on),
 };

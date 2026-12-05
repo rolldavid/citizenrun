@@ -1,0 +1,44 @@
+name: pipeline-filings
+
+on:
+  schedule:
+    - cron: '29 * * * *'
+  workflow_dispatch:
+    inputs:
+      states:
+        description: 'Comma-separated state codes, or all'
+        required: false
+        default: 'all'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-filings
+  cancel-in-progress: false
+
+jobs:
+  filings:
+    # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
+    if: vars.RAILWAY_STAGING_READY == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 90
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      S3_FORCE_PATH_STYLE: 'false'
+      FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      # The dispatch input reaches the command only through this variable, never inside run.
+      STATES: ${{ inputs.states || 'all' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Logs print counts only; the run uploads no artifact (D-116).
+      - run: pnpm run pipeline filings --state "$STATES"

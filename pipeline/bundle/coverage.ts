@@ -1,11 +1,68 @@
 // PIPE-coverage-stats: written with every full bundle to reports/coverage/<version>.json.
-import { IsoInstantSchema, RefIdSchema, StateCodeSchema } from '@citizenrun/shared';
+import {
+  FRESHNESS_FAMILIES,
+  IsoInstantSchema,
+  RefIdSchema,
+  StateCodeSchema,
+} from '@citizenrun/shared';
+import type { BResult, FreshnessFamily } from '@citizenrun/shared';
 import { z } from 'zod';
-import type { StageMeta } from '../lib/runner.ts';
+import type { CrawlPage } from '../crawl/change.ts';
+import { CRAWL_CATEGORIES, changeEventKeys, readChangeEvents } from '../crawl/change-events.ts';
+import { readAllIndexRows } from '../crawl/daily.ts';
+import { readInventory } from '../crawl/inventory.ts';
+import {
+  SITE_REFUSALS,
+  latestReportDay,
+  readCrawlReports,
+  siteUnreachable,
+} from '../crawl/report.ts';
+import { FILINGS_STAGE, SourceFailureSchema } from '../filings/state-files.ts';
+import type { SourceFailure } from '../filings/state-files.ts';
+import { readConflicts } from '../lib/conflicts.ts';
+import { loadSnapshotSources, loadSources, sourceHosts } from '../lib/data-files.ts';
+import type { SnapshotSource, SourceEntry } from '../lib/data-files.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { HostRegistry } from '../lib/fetch/hosts.ts';
+import { FRESHNESS_TABLES, freshnessRow, staleFieldCounts } from '../lib/freshness.ts';
+import type { FreshnessRow } from '../lib/freshness.ts';
+import type { RunContext, StageMeta } from '../lib/runner.ts';
+import { FINANCE_ADAPTERS } from '../sources/finance-adapters.ts';
+import { isStateExportRow } from '../sources/state-results/merge.ts';
 import type { AssembledRows } from './assemble.ts';
 import type { BundleInputs, StateInputs } from './inputs.ts';
 
 const n = z.int().min(0);
+
+/** Per family, the fields counted and those past their target (PIPE-freshness `staleFieldCounts`). */
+const FreshnessCountsSchema = z.record(
+  z.enum(FRESHNESS_FAMILIES),
+  z.strictObject({ fields: n, past_target: n }),
+);
+
+/**
+ * The daily crawl's counts of a state (D-945, PIPE-coverage-stats): sites in its inventory by
+ * category, sites checked on the bundle's day, sites refused by reason on the latest crawl day,
+ * sites unreachable for seven days or more and pages changed in the last seven days. A count the
+ * home cannot give is null, which the report reads as "not known yet".
+ */
+export const CrawlCoverageSchema = z.strictObject({
+  sites: z.record(z.enum(CRAWL_CATEGORIES), n).nullable(),
+  sites_checked_on_day: n.nullable(),
+  sites_refused: z.record(z.enum(SITE_REFUSALS), n).nullable(),
+  sites_unreachable_7_days: n.nullable(),
+  changed_pages_7_days: n.nullable(),
+});
+export type CrawlCoverage = z.infer<typeof CrawlCoverageSchema>;
+
+/** Every daily crawl count not known yet. */
+export const CRAWL_NOT_KNOWN: CrawlCoverage = Object.freeze({
+  sites: null,
+  sites_checked_on_day: null,
+  sites_refused: null,
+  sites_unreachable_7_days: null,
+  changed_pages_7_days: null,
+});
 
 const ByOfficeTypeSchema = z.strictObject({
   offices: n,
@@ -43,12 +100,37 @@ const StateStatsSchema = z.strictObject({
     reason: z.string().nullable(),
   }),
   blocked_hosts: z.array(z.string()),
+  /** Every list source of the state: its own, each county's, the FEC and a finance source. */
+  filing_adapters: z.array(
+    z.strictObject({
+      id: z.string(),
+      scope: z.enum(['state', 'county', 'federal', 'finance']),
+      status: z.enum(['adapter', 'none']),
+      reason: z.string().nullable(),
+      county_geoid: z.string().nullable(),
+    }),
+  ),
+  /** The state results export, from its `results_export:<ST>` check; null outside the export states. */
+  results_export: z
+    .strictObject({
+      source: z.string(),
+      status: z.enum(['loaded', 'robots', 'none']),
+      dates: n,
+      mapped: n,
+      unmapped: n,
+    })
+    .nullable(),
   ai: z.strictObject({ units_extracted: n, units_queued: n, budget_exhausted: z.boolean() }),
   quotes_ungrounded: n,
   reported: z.record(z.string().min(1), n),
+  freshness: FreshnessCountsSchema,
+  /** The rows of the state's reports/conflicts/<stage>/<ST>.ndjson.gz files. */
+  conflicts: n,
+  /** The daily crawl's counts, present when the writer read them (`crawlCoverage`). */
+  crawl: CrawlCoverageSchema.optional(),
 });
 
-/** PIPE-coverage-stats without `filing_adapters` and `results_export`, which come with the filing adapters. */
+/** PIPE-coverage-stats, with each state's `filing_adapters` and `results_export`. */
 export const CoverageStatsSchema = z.strictObject({
   version: z.string().regex(/^\d{8}T\d{6}Z-full$/),
   generated_at: IsoInstantSchema,
@@ -57,6 +139,7 @@ export const CoverageStatsSchema = z.strictObject({
 });
 export type CoverageStats = z.infer<typeof CoverageStatsSchema>;
 type StateStats = z.infer<typeof StateStatsSchema>;
+type ByOfficeType = z.infer<typeof ByOfficeTypeSchema>;
 
 /** The fields of CoverageStats that stage 1's counters fill; every other counter is reported. */
 const STAGE1_FIELDS = /^(units:[a-z_]+|units_with_website|units_website_valid|districts:[a-z_]+)$/;
@@ -95,7 +178,388 @@ export type CoverageInput = {
   >;
   /** Each stage's blocking check names; the other checks with `name=count` details are reported. */
   readonly blockingChecks: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Each state's `filing_adapter` from the registered adapters, given by a writer whose revision
+   * carries filings; without it every state reads `no_adapter`, as before filings.
+   */
+  readonly filingAdapters?: ReadonlyMap<string, StateStats['filing_adapter']>;
+  /**
+   * The registers and records behind `filing_adapters`, the added `blocked_hosts` and the results
+   * hosts (loadFilingCoverageInputs); without them `filing_adapters` is empty and every result row
+   * counts as a MEDSL row.
+   */
+  readonly filingCoverage?: FilingCoverageInputs;
+  /** Each state's conflict rows (`conflictCounts`); a state not in the map has none. */
+  readonly conflicts?: ReadonlyMap<string, number>;
+  /** Each state's daily crawl counts (`crawlCoverage`); a state not in the map has none known. */
+  readonly crawl?: ReadonlyMap<string, CrawlCoverage>;
 };
+
+/** The number of conflict rows of each state, read from reports/conflicts/ (PIPE-coverage-stats). */
+export async function conflictCounts(
+  ctx: Pick<RunContext, 'bucket'>,
+  states: readonly string[],
+): Promise<ReadonlyMap<string, number>> {
+  const out = new Map<string, number>();
+  for (const state of states) {
+    out.set(state, (await readConflicts(ctx, state)).length);
+  }
+  return out;
+}
+
+const DAY_MS = 86_400_000;
+const CRAWL_WINDOW_DAYS = 7;
+
+function dayBefore(today: string, days: number): string {
+  return new Date(Date.parse(`${today}T00:00:00.000Z`) - days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** True when the state has a change file of a day from `since` on. */
+async function hasChangeFiles(
+  ctx: Pick<RunContext, 'bucket'>,
+  state: string,
+  since: string,
+): Promise<boolean> {
+  const prefix = changeEventKeys.statePrefix(state);
+  for await (const info of ctx.bucket.list(prefix)) {
+    const day = info.key.slice(prefix.length, prefix.length + 10);
+    if (day >= since && info.key.endsWith('.ndjson.gz')) return true;
+  }
+  return false;
+}
+
+/**
+ * The daily crawl's counts per state (D-945, PIPE-coverage-stats): from each state's
+ * inventory, every crawl index file, the latest day's run reports and the last seven days of
+ * change events. A count with nothing to read stays null ("not known yet").
+ */
+export async function crawlCoverage(
+  ctx: RunContext,
+  states: readonly string[],
+): Promise<ReadonlyMap<string, CrawlCoverage>> {
+  const rowsByState = new Map<string, Map<string, CrawlPage[]>>();
+  for (const row of await readAllIndexRows(ctx.bucket)) {
+    const bySite = rowsByState.get(row.state) ?? new Map<string, CrawlPage[]>();
+    bySite.set(row.site_key, [...(bySite.get(row.site_key) ?? []), row]);
+    rowsByState.set(row.state, bySite);
+  }
+  const reportDay = await latestReportDay(ctx.bucket, ctx.today);
+  const reports = reportDay === null ? [] : await readCrawlReports(ctx.bucket, reportDay);
+  const since = dayBefore(ctx.today, CRAWL_WINDOW_DAYS - 1);
+  const out = new Map<string, CrawlCoverage>();
+  for (const state of states) {
+    const inventory = await readInventory(ctx.bucket, state);
+    let sites: CrawlCoverage['sites'] = null;
+    if (inventory !== null) {
+      const counts = Object.fromEntries(
+        CRAWL_CATEGORIES.map((category) => [category, 0]),
+      ) as Record<(typeof CRAWL_CATEGORIES)[number], number>;
+      for (const site of inventory) counts[site.category] += 1;
+      sites = counts;
+    }
+    const bySite = rowsByState.get(state);
+    const siteRows = bySite === undefined ? null : [...bySite.values()];
+    let refused: CrawlCoverage['sites_refused'] = null;
+    for (const report of reports) {
+      const entry = report.states[state];
+      if (entry === undefined) continue;
+      const sum: Record<(typeof SITE_REFUSALS)[number], number> = {
+        robots: 0,
+        terms: 0,
+        blocked: 0,
+        robots_unavailable: 0,
+        ...refused,
+      };
+      for (const reason of SITE_REFUSALS) {
+        sum[reason] += entry.refused_sites[reason];
+      }
+      refused = sum;
+    }
+    let changed: number | null = null;
+    if (await hasChangeFiles(ctx, state, since)) {
+      changed = 0;
+      for await (const event of readChangeEvents(ctx, state, since)) {
+        if (event.kind === 'changed') changed += 1;
+      }
+    }
+    out.set(state, {
+      sites,
+      sites_checked_on_day:
+        siteRows === null
+          ? null
+          : siteRows.filter((rows) =>
+              rows.some((row) => row.checked_at?.slice(0, 10) === ctx.today),
+            ).length,
+      sites_refused: refused,
+      sites_unreachable_7_days:
+        siteRows === null
+          ? null
+          : siteRows.filter((rows) => siteUnreachable(rows, ctx.today)).length,
+      changed_pages_7_days: changed,
+    });
+  }
+  return out;
+}
+
+/** The freshness counters of one state's rows at the bundle's build time. */
+function freshnessCounts(
+  state: string,
+  rows: AssembledRows,
+  ctx: CoverageInput,
+): StateStats['freshness'] {
+  const counts = Object.fromEntries(
+    FRESHNESS_FAMILIES.map((family) => [family, { fields: 0, past_target: 0 }]),
+  ) as Record<FreshnessFamily, { fields: number; past_target: number }>;
+  const windowOpen = rows.filing_tracks.some(
+    (track) =>
+      track.opens_on !== null &&
+      track.closes_on !== null &&
+      track.opens_on <= ctx.today &&
+      ctx.today <= track.closes_on,
+  );
+  const fields: FreshnessRow[] = [];
+  for (const table of FRESHNESS_TABLES) {
+    for (const row of rows[table]) fields.push(freshnessRow(table, state, row));
+  }
+  const windowOpenStates = new Set(windowOpen ? [state] : []);
+  for (const row of staleFieldCounts(fields, ctx.now, { windowOpenStates })) {
+    counts[row.family] = { fields: row.fields, past_target: row.past_target };
+  }
+  return counts;
+}
+
+/** What the filing coverage reads besides the bundle inputs. */
+export type FilingCoverageInputs = {
+  /** data/sources.yaml. */
+  readonly sources: readonly SourceEntry[];
+  /** data/snapshot-sources.yaml. */
+  readonly snapshotSources: readonly SnapshotSource[];
+  /** The hosts `pipeline-state/hosts.json` marks `blocked_from_ci`. */
+  readonly blockedFromCi: ReadonlySet<string>;
+  /** The registered filing adapters' ids and states (`US` for a national one). */
+  readonly adapters: readonly { readonly id: string; readonly state: string }[];
+  /** The ids of the registered finance adapters. */
+  readonly financeIds: ReadonlySet<string>;
+  /** The failure records of the national sources, under `stage-out/s08-filings/US/`. */
+  readonly nationalFailures: readonly SourceFailure[];
+};
+
+/** The state of a national source. */
+const NATIONAL = 'US';
+
+/** The statewide candidate list of each pilot state, the coverage's `filing_adapter`. */
+const STATEWIDE_LISTS: Readonly<Record<string, string>> = Object.freeze({
+  LA: 'la-sos',
+  NC: 'nc-sbe',
+  TX: 'tx-sos',
+  VA: 'va-elections',
+  WA: 'wa-sos',
+});
+
+/** The states with a results export (PIPE-results-state). */
+const RESULTS_EXPORT_STATES: ReadonlySet<string> = new Set(['NC', 'WA', 'LA', 'VA']);
+
+const FAILURE_FILE = /^_failed-[A-Za-z0-9-]{1,64}\.json$/;
+
+/** Reads the registers and records the filing coverage needs. */
+export async function loadFilingCoverageInputs(
+  ctx: RunContext,
+  adapters: readonly { readonly id: string; readonly state: string }[],
+): Promise<FilingCoverageInputs> {
+  const registry = new HostRegistry(ctx.bucket);
+  await registry.load();
+  const prefix = bucketKeys.stageMeta(FILINGS_STAGE, NATIONAL).slice(0, -'_meta.json'.length);
+  const keys: string[] = [];
+  for await (const info of ctx.bucket.list(prefix)) {
+    if (FAILURE_FILE.test(info.key.slice(prefix.length))) keys.push(info.key);
+  }
+  const nationalFailures: SourceFailure[] = [];
+  for (const key of keys.sort(byteOrder)) {
+    const failure = await ctx.bucket.readIndexFile(key, SourceFailureSchema);
+    if (failure !== null) nationalFailures.push(failure);
+  }
+  return {
+    sources: await loadSources(),
+    snapshotSources: await loadSnapshotSources(),
+    blockedFromCi: new Set(registry.blockedHosts()),
+    adapters: adapters.map((adapter) => ({ id: adapter.id, state: adapter.state })),
+    financeIds: new Set(FINANCE_ADAPTERS.map((entry) => entry.adapter.id)),
+    nationalFailures,
+  };
+}
+
+function byteOrder(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+function hostOf(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/** The host an archiver entry's recipe requests first, or null for a marker. */
+function recipeHost(entry: SnapshotSource): string | null {
+  const { recipe } = entry;
+  switch (recipe.kind) {
+    case 'get':
+      return hostOf(recipe.url);
+    case 'discover_get':
+      return hostOf(recipe.page);
+    case 'playwright_export':
+      return hostOf(recipe.url);
+  }
+}
+
+type FilingAdapterEntry = StateStats['filing_adapters'][number];
+
+/**
+ * The state's `filing_adapters` (every list source: the registered adapters of the state and the
+ * national ones, each `adapter: none` entry with its reason, and the statewide list when it has
+ * no adapter), the hosts its sources add to `blocked_hosts`, and its `filing_adapter`.
+ */
+function filingCoverageOf(
+  input: StateInputs,
+  register: FilingCoverageInputs,
+): {
+  entries: FilingAdapterEntry[];
+  hosts: string[];
+  statewide: StateStats['filing_adapter'] | null;
+} {
+  const state = input.state;
+  const byId = new Map(register.sources.map((entry) => [entry.id, entry]));
+  const stateOf = (entry: SourceEntry): string | null =>
+    entry.state ?? register.adapters.find((adapter) => adapter.id === entry.id)?.state ?? null;
+  const entries = new Map<string, FilingAdapterEntry>();
+  for (const adapter of register.adapters) {
+    if (adapter.state !== state && adapter.state !== NATIONAL) continue;
+    const national = adapter.state === NATIONAL;
+    const snapshot = input.filings?.sources.find((s) => s.snapshot.source === adapter.id)?.snapshot;
+    const failures = national ? register.nationalFailures : (input.filings?.failures ?? []);
+    const newest = failures
+      .filter((failure) => failure.source === adapter.id)
+      .sort((a, b) => byteOrder(b.attempted_at, a.attempted_at))[0];
+    const newer =
+      newest !== undefined && (snapshot === undefined || newest.attempted_at > snapshot.fetched_at);
+    const county = byId.get(adapter.id)?.county_geoid ?? null;
+    entries.set(adapter.id, {
+      id: adapter.id,
+      scope: national
+        ? 'federal'
+        : register.financeIds.has(adapter.id)
+          ? 'finance'
+          : county === null
+            ? 'state'
+            : 'county',
+      status: 'adapter',
+      reason: newer ? newest.reason : null,
+      county_geoid: county,
+    });
+  }
+  for (const entry of register.sources) {
+    if (entry.adapter !== 'none' || stateOf(entry) !== state || entries.has(entry.id)) continue;
+    entries.set(entry.id, {
+      id: entry.id,
+      scope: entry.county_geoid === undefined ? 'state' : 'county',
+      status: 'none',
+      reason: entry.reason ?? null,
+      county_geoid: entry.county_geoid ?? null,
+    });
+  }
+  const statewideId = STATEWIDE_LISTS[state];
+  if (statewideId !== undefined && byId.has(statewideId) && !entries.has(statewideId)) {
+    entries.set(statewideId, {
+      id: statewideId,
+      scope: 'state',
+      status: 'none',
+      reason: 'no_adapter',
+      county_geoid: null,
+    });
+  }
+  const list = [...entries.values()].sort((a, b) => byteOrder(a.id, b.id));
+
+  const hosts = new Set<string>();
+  for (const entry of register.sources) {
+    const of = stateOf(entry);
+    if (of !== state && of !== NATIONAL) continue;
+    for (const host of sourceHosts(entry)) {
+      if (register.blockedFromCi.has(host)) hosts.add(host);
+    }
+  }
+  for (const entry of register.snapshotSources) {
+    const host = entry.state === state && entry.blocked === true ? recipeHost(entry) : null;
+    if (host !== null) hosts.add(host);
+  }
+  // A refusal of the owner's machine is recorded by its reason; robots.txt and an unreachable
+  // day are not blocks (D-326).
+  for (const item of list) {
+    const url = byId.get(item.id)?.url;
+    const host = item.reason === 'challenge' && url !== undefined ? hostOf(url) : null;
+    if (item.status === 'adapter' && host !== null) hosts.add(host);
+  }
+  const statewideEntry = statewideId === undefined ? undefined : entries.get(statewideId);
+  return {
+    entries: list,
+    hosts: [...hosts],
+    statewide:
+      statewideEntry === undefined
+        ? null
+        : { id: statewideEntry.id, status: statewideEntry.status, reason: statewideEntry.reason },
+  };
+}
+
+const ResultsExportDetailSchema = z.object({
+  source: z.string(),
+  status: z.enum(['loaded', 'robots', 'none']),
+  dates: n,
+  mapped: n,
+  unmapped: n,
+});
+
+/** The `results_export` of an export state from its `results_export:<ST>` check; else null. */
+function resultsExportOf(state: string, meta: StageMeta | null): StateStats['results_export'] {
+  if (!RESULTS_EXPORT_STATES.has(state)) return null;
+  const detail = meta?.checks.find((check) => check.name === `results_export:${state}`)?.detail;
+  if (detail === undefined) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(detail);
+  } catch {
+    return null;
+  }
+  const parsed = ResultsExportDetailSchema.safeParse(value);
+  if (!parsed.success) return null;
+  const { source, status, dates, mapped, unmapped } = parsed.data;
+  return { source, status, dates, mapped, unmapped };
+}
+
+/**
+ * The results source of an office type (PIPE-coverage-stats, D-322): `estimate` when no office of
+ * the type has a row; `medsl` or `state_export` when every office has a row and every row is of
+ * that source; `mixed` otherwise.
+ */
+function resultsSourceOf(
+  slugs: readonly string[],
+  rowsByOffice: ReadonlyMap<string, readonly BResult[]>,
+  resultsHosts: ReadonlySet<string>,
+): ByOfficeType['results_source'] {
+  let withRows = 0;
+  let medsl = false;
+  let exported = false;
+  for (const slug of slugs) {
+    const rows = rowsByOffice.get(slug) ?? [];
+    if (rows.length > 0) withRows += 1;
+    for (const row of rows) {
+      if (isStateExportRow(row, resultsHosts)) exported = true;
+      else medsl = true;
+    }
+  }
+  if (withRows === 0) return 'estimate';
+  if (withRows < slugs.length || (medsl && exported)) return 'mixed';
+  return exported ? 'state_export' : 'medsl';
+}
 
 function keep(reported: Record<string, number>, name: string, value: number): void {
   reported[name] = Math.max(reported[name] ?? 0, value);
@@ -158,14 +622,18 @@ function stateStats(
       deadlineOffices.add(election.office_key);
     }
   }
-  const withResults = new Set(rows.results.map((row) => row.office_key));
-  const typeResults = new Map<string, { with: number; without: number }>();
+  const rowsByOffice = new Map<string, BResult[]>();
+  for (const row of rows.results) {
+    const list = rowsByOffice.get(row.office_key) ?? [];
+    list.push(row);
+    rowsByOffice.set(row.office_key, list);
+  }
+  const typeOffices = new Map<string, string[]>();
   const byType: StateStats['by_office_type'] = {};
   for (const office of rows.offices) {
-    const tally = typeResults.get(office.office_type_id) ?? { with: 0, without: 0 };
-    if (withResults.has(office.slug)) tally.with += 1;
-    else tally.without += 1;
-    typeResults.set(office.office_type_id, tally);
+    const slugs = typeOffices.get(office.office_type_id) ?? [];
+    slugs.push(office.slug);
+    typeOffices.set(office.office_type_id, slugs);
     const entry = (byType[office.office_type_id] ??= {
       offices: 0,
       pay_known: 0,
@@ -188,12 +656,17 @@ function stateStats(
     }
   }
 
-  // Every result is a MEDSL row until state exports arrive (PIPE-coverage-stats, D-322).
-  for (const [type, tally] of typeResults) {
+  // A row is a state-export row by its host (PIPE-coverage-stats, D-322).
+  const register = ctx.filingCoverage;
+  const resultsHosts = new Set(
+    (register?.sources ?? []).filter((entry) => entry.results_host).flatMap(sourceHosts),
+  );
+  for (const [type, slugs] of typeOffices) {
     const entry = byType[type];
     if (entry === undefined) continue;
-    entry.results_source = tally.with === 0 ? 'estimate' : tally.without === 0 ? 'medsl' : 'mixed';
+    entry.results_source = resultsSourceOf(slugs, rowsByOffice, resultsHosts);
   }
+  const filings = register === undefined ? null : filingCoverageOf(input, register);
 
   const reported: Record<string, number> = {};
   for (const meta of [
@@ -229,8 +702,15 @@ function stateStats(
     by_office_type: byType,
     template: templateStatus(input, ctx.templateStates.has(input.state)),
     rules: ctx.rules.get(input.state) ?? null,
-    filing_adapter: { id: null, status: 'none', reason: 'no_adapter' },
-    blocked_hosts: [...input.blockedHosts],
+    filing_adapter: filings?.statewide ??
+      ctx.filingAdapters?.get(input.state) ?? {
+        id: null,
+        status: 'none',
+        reason: 'no_adapter',
+      },
+    blocked_hosts: [...new Set([...input.blockedHosts, ...(filings?.hosts ?? [])])].sort(byteOrder),
+    filing_adapters: filings?.entries ?? [],
+    results_export: resultsExportOf(input.state, input.results?.meta ?? null),
     ai: {
       units_extracted: input.extraction?.unitsExtracted ?? 0,
       units_queued: input.extraction?.unitsQueued ?? 0,
@@ -238,6 +718,9 @@ function stateStats(
     },
     quotes_ungrounded: input.templates.quotes.filter((quote) => !quote.grounded).length,
     reported,
+    freshness: freshnessCounts(input.state, rows, ctx),
+    conflicts: ctx.conflicts?.get(input.state) ?? 0,
+    ...(ctx.crawl === undefined ? {} : { crawl: ctx.crawl.get(input.state) ?? CRAWL_NOT_KNOWN }),
   };
 }
 

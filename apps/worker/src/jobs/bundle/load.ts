@@ -14,6 +14,7 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { dataBucketClient, mediaObjectStore, touchingReader } from './io.ts';
+import { alertBundleRejected, rejectLoadFailed } from './load-failed.ts';
 
 // J-bundle.load: the job around the load core (PIPE-loader). It settles the row, takes the civic
 // lock, rejects a superseded bundle, runs the core and sends the one alert of its outcome (D-490).
@@ -21,7 +22,7 @@ import { dataBucketClient, mediaObjectStore, touchingReader } from './io.ts';
 /** Milliseconds between two heartbeats while the core runs: one upsert statement can outlast the 60-second heartbeat. */
 export const HEARTBEAT_TOUCH_MS = 30_000;
 
-const ALERT_WINDOW_SECONDS = 86_400; // J-ops.alert: bundle_rejected, bundle_held
+const ALERT_WINDOW_SECONDS = 86_400; // J-ops.alert: bundle_held
 
 /** The root manifest, relative to the folder bucketReader resolves against. */
 const ROOT_MANIFEST = 'manifest.json';
@@ -54,16 +55,6 @@ async function supersede(ctx: JobContext, row: BundleRow): Promise<boolean> {
   return true;
 }
 
-async function alertRejected(ctx: JobContext, row: BundleRow, gate: string | null): Promise<void> {
-  // A throttled send returns null; that is success.
-  await ctx.enqueue(
-    'ops.alert',
-    { kind: 'bundle_rejected', values: { bundleId: row.id, version: row.version, gate } },
-    { throttle: { seconds: ALERT_WINDOW_SECONDS, key: `bundle_rejected:${row.id}` } },
-  );
-  ctx.log.warn('bundle.rejected', { bundleId: row.id, gate });
-}
-
 /** Runs the core with a heartbeat; on the last attempt a failure ends the row `rejected` with `load_error`. */
 async function runCore(ctx: JobContext, row: BundleRow, payload: Payload): Promise<LoadResult> {
   const manifestKey = `bundles/${row.version}/manifest.json`;
@@ -87,7 +78,7 @@ async function runCore(ctx: JobContext, row: BundleRow, payload: Payload): Promi
     if (ctx.job.isFinalAttempt) {
       // The class name only: a zod or SQL message can carry bundle content.
       await markBundleRejected(ctx.db, row.id, 'load_error', errorClassOf(error));
-      await alertRejected(ctx, row, 'load_error');
+      await alertBundleRejected(ctx, row, 'load_error');
     }
     throw error;
   } finally {
@@ -103,7 +94,7 @@ async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload):
   const result = await runCore(ctx, row, payload);
   switch (result.status) {
     case 'rejected':
-      await alertRejected(ctx, row, firstFailedGate(result.stats)?.name ?? null);
+      await alertBundleRejected(ctx, row, firstFailedGate(result.stats)?.name ?? null);
       return;
     case 'held':
       await ctx.enqueue(
@@ -146,12 +137,21 @@ export const bundleLoad: JobDefinition<'bundle.load'> = {
       ctx.log.info('bundle.load.skipped', { bundleId: row.id, status: row.status });
       return;
     }
-    if (payload.mode === 'reload' && (await supersede(ctx, row))) {
-      return;
-    }
-    const locked = await withCivicLock(ctx.db, () => loadUnderLock(ctx, row, payload));
-    if (!locked.ran) {
-      await deferForCivicLock(ctx, 'bundle.load', payload);
+    try {
+      if (payload.mode === 'reload' && (await supersede(ctx, row))) {
+        return;
+      }
+      const locked = await withCivicLock(ctx.db, () => loadUnderLock(ctx, row, payload));
+      if (!locked.ran) {
+        await deferForCivicLock(ctx, 'bundle.load', payload);
+      }
+    } catch (error) {
+      // No attempt is left to settle the row: a failure the core's own `load_error` did not
+      // settle ends it `rejected` with `load_failed`, so it never stays `loading`.
+      if (ctx.job.isFinalAttempt || error instanceof PermanentJobError) {
+        await rejectLoadFailed(ctx, row.id, errorClassOf(error));
+      }
+      throw error;
     }
   },
 };

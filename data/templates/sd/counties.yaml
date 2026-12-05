@@ -1,0 +1,375 @@
+schema_version: 1
+state: 'SD'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.minnehahacounty.gov/dept/au/electionInfo/electionInfo.php'
+    scope: 'county'
+    notes: "Minnehaha County Auditor/Election's Office: the county's upcoming elections and their notices"
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+      quote: 'Unless otherwise provided by county charter, at primary and general elections there shall be nominated and elected in each organized county of this state county officers as follows:'
+      citation: 'SDCL 7-7-1.1'
+    offices:
+      - key: 'county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!Todd County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-8-1.html'
+          quote: 'Each organized county shall have a board of commissioners consisting of not less than three nor more than seven members, each of whom shall be elected at a general election only and whose term of office shall be four years commencing on the first Tuesday of January following election.'
+          citation: 'SDCL 7-8-1'
+        term_limit_terms: null
+        schedule: 'sd_county_partisan'
+        track_set: 'sd_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sdsos.gov/elections-voting/assets/2026%20Documents/2026CountyCandidatesCampaignGuide.pdf'
+          quote: '**Candidates must obtain signatures from the political party they are registered to vote with; however, independent candidates may gather signatures from any registered voter.'
+          citation: 'South Dakota Secretary of State, County Candidate Campaign Guide 2026 (SDCL 12-6-7)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commissioner district when signing the declaration of candidacy'
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-8-2.2.html'
+            quote: 'Any candidate for commissioner shall be a resident of the district for which the person is a candidate at the time the candidate signs the declaration of candidacy'
+            citation: 'SDCL 7-8-2.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(?!Todd County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+            quote: '(1) In 1974 and each fourth year thereafter, a sheriff, county auditor, and register of deeds;'
+            citation: 'SDCL 7-7-1.1(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: '(1) In 1974 and each fourth year thereafter, a sheriff, county auditor, and register of deeds;'
+          citation: 'SDCL 7-7-1.1(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
+          citation: 'SDCL 7-7-1.1'
+        term_limit_terms: null
+        schedule: 'sd_county_partisan'
+        track_set: 'sd_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
+          quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
+          citation: 'SDCL 12-1-1.1'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'meets the qualifications of SDCL 23-3-42 for law enforcement officers'
+            source_url: 'https://sdlegislature.gov/api/Statutes/23-3-43.html'
+            quote: 'No person may be elected or appointed as a county sheriff who does not meet the same qualifications provided by § 23-3-42 for the employment of appointed law enforcement officers.'
+            citation: 'SDCL 23-3-43'
+          - kind: 'other'
+            value: "files the law enforcement officers standards commission's certification of qualification with the county auditor"
+            source_url: 'https://sdlegislature.gov/api/Statutes/23-3-43.1.html'
+            quote: 'Any candidate for election to the office of county sheriff shall file with the county auditor by the last Tuesday of March of the election year a certification of qualification issued by the law enforcement officers standards commission that the candidate meets the qualifications provided in'
+            citation: 'SDCL 23-3-43.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-auditor'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^(?!Todd County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+            quote: '(1) In 1974 and each fourth year thereafter, a sheriff, county auditor, and register of deeds;'
+            citation: 'SDCL 7-7-1.1(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: '(1) In 1974 and each fourth year thereafter, a sheriff, county auditor, and register of deeds;'
+          citation: 'SDCL 7-7-1.1(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
+          citation: 'SDCL 7-7-1.1'
+        term_limit_terms: null
+        schedule: 'sd_county_partisan'
+        track_set: 'sd_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
+          quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
+          citation: 'SDCL 12-1-1.1'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Todd County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+            quote: '(1) In 1974 and each fourth year thereafter, a sheriff, county auditor, and register of deeds;'
+            citation: 'SDCL 7-7-1.1(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: '(1) In 1974 and each fourth year thereafter, a sheriff, county auditor, and register of deeds;'
+          citation: 'SDCL 7-7-1.1(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
+          citation: 'SDCL 7-7-1.1'
+        term_limit_terms: null
+        schedule: 'sd_county_partisan'
+        track_set: 'sd_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
+          quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
+          citation: 'SDCL 12-1-1.1'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!Todd County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+            quote: "(2) In 1976 and each fourth year thereafter, a treasurer, state's attorney, and coroner."
+            citation: 'SDCL 7-7-1.1(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: "(2) In 1976 and each fourth year thereafter, a treasurer, state's attorney, and coroner."
+          citation: 'SDCL 7-7-1.1(2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
+          citation: 'SDCL 7-7-1.1'
+        term_limit_terms: null
+        schedule: 'sd_county_partisan'
+        track_set: 'sd_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
+          quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
+          citation: 'SDCL 12-1-1.1'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'states-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^(?!Todd County$).*$'
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} State's Attorney"
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+            quote: "(2) In 1976 and each fourth year thereafter, a treasurer, state's attorney, and coroner."
+            citation: 'SDCL 7-7-1.1(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: "(2) In 1976 and each fourth year thereafter, a treasurer, state's attorney, and coroner."
+          citation: 'SDCL 7-7-1.1(2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
+          citation: 'SDCL 7-7-1.1'
+        term_limit_terms: null
+        schedule: 'sd_county_partisan'
+        track_set: 'sd_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
+          quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
+          citation: 'SDCL 12-1-1.1'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'licensed to practice law by the South Dakota Supreme Court'
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-16-1.html'
+            quote: "No person shall be eligible to the Office of State's Attorney who is not duly licensed to practice as an attorney and counselor at law by the Supreme Court of this state."
+            citation: 'SDCL 7-16-1'
+          - kind: 'residency'
+            value: 'in a county of fewer than 5,000 people, may reside in a contiguous county'
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-16-31.html'
+            quote: "In any county with a population of less than five thousand persons, no state's attorney is disqualified from holding office for failure to be a resident of that county if the state's attorney is a resident of a county which is contiguous to the county in which the state's attorney holds such office."
+            citation: 'SDCL 7-16-31'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Todd County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+            quote: "(2) In 1976 and each fourth year thereafter, a treasurer, state's attorney, and coroner."
+            citation: 'SDCL 7-7-1.1(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: "(2) In 1976 and each fourth year thereafter, a treasurer, state's attorney, and coroner."
+          citation: 'SDCL 7-7-1.1(2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.1.html'
+          quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
+          citation: 'SDCL 7-7-1.1'
+        term_limit_terms: null
+        schedule: 'sd_county_partisan'
+        track_set: 'sd_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
+          quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
+          citation: 'SDCL 12-1-1.1'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
