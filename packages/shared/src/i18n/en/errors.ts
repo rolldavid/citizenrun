@@ -68,4 +68,5 @@ export const errors = {
   declaration_hidden: "This run was taken off the office page, so it can't be made public.",
   declaration_ended: 'This run has ended.',
   ballot_line_invalid: "That ballot line isn't open for this office.",
+  source_not_official: 'That link is not on an official site for this item.',
 } as const;

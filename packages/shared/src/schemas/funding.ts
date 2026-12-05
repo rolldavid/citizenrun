@@ -1,0 +1,415 @@
+import { z } from 'zod';
+import { InstantSchema, pageSchema } from './common.ts';
+import {
+  CorrectionItemSchema,
+  ReceiptLinkSchema,
+  RenderedLineSchema,
+  ReportTargetSchema,
+} from './record.ts';
+
+// The funding shapes (FND): a person's Funding section, the rows behind "Show all", a committee's
+// page and the method page. Every amount is integer cents; every line is a rendered line.
+
+/** The money channels, in display order (L-money-channels). */
+export const MoneyChannelSchema = z
+  .enum([
+    'direct',
+    'earmarked_through',
+    'ie_support',
+    'ie_oppose',
+    'comm_cost_support',
+    'comm_cost_oppose',
+    'ec',
+    'via_jfc',
+    'jfc_transfer',
+    'bundled_3l',
+    'state_direct',
+    'state_ie',
+  ])
+  .meta({ id: 'MoneyChannel' });
+export type MoneyChannel = z.infer<typeof MoneyChannelSchema>;
+
+export const RecipientKindSchema = z
+  .enum(['campaign', 'leadership_pac', 'jfc'])
+  .meta({ id: 'RecipientKind' });
+export type RecipientKind = z.infer<typeof RecipientKindSchema>;
+
+export const ElectionCodeSchema = z
+  .enum(['primary', 'general', 'runoff', 'special', 'convention', 'other'])
+  .meta({ id: 'ElectionCode' });
+export type ElectionCode = z.infer<typeof ElectionCodeSchema>;
+
+export const RefundSourceSchema = z
+  .enum(['giver_line16', 'recipient_22z'])
+  .meta({ id: 'RefundSource' });
+export type RefundSource = z.infer<typeof RefundSourceSchema>;
+
+export const FilerStatusSchema = z
+  .enum([
+    'reconciled',
+    'complete',
+    'lagging',
+    'over_itemised',
+    'no_report',
+    'not_yet_due',
+    'unreconciled',
+    'held',
+    'partial',
+  ])
+  .meta({ id: 'FilerStatus' });
+export type FilerStatus = z.infer<typeof FilerStatusSchema>;
+
+export const MoneyCoverageSchema = z
+  .enum([
+    'covered',
+    'no_committee_link',
+    'no_registration',
+    'race_pending',
+    'window_gap',
+    'not_covered',
+    'no_data_source',
+  ])
+  .meta({ id: 'MoneyCoverage' });
+export type MoneyCoverage = z.infer<typeof MoneyCoverageSchema>;
+
+export const MoneyGroupNameSchema = z
+  .enum(['campaign', 'earmarked', 'others', 'leadership', 'jfc', 'bundled', 'state'])
+  .meta({ id: 'MoneyGroupName' });
+export type MoneyGroupName = z.infer<typeof MoneyGroupNameSchema>;
+
+/** The comparison group of a campaign: `house`, `senate_<year>` or `senate_later`. */
+export const CampaignGroupSchema = z.string().regex(/^(house|senate_\d{4}|senate_later)$/);
+export type CampaignGroup = z.infer<typeof CampaignGroupSchema>;
+
+export const TopicBasisSchema = z
+  .enum(['name', 'own_statement', 'connected_org_statement'])
+  .meta({ id: 'TopicBasis' });
+export type TopicBasis = z.infer<typeof TopicBasisSchema>;
+
+// A period in a response: a federal period's even year, or a state period's year, which may be odd.
+const PeriodSchema = z.number().int().min(1976).max(2100);
+const CentsSchema = z.number().int();
+const CountSchema = z.number().int().min(0);
+const DateSchema = z.iso.date();
+const MoneyScopeSchema = z.string().regex(/^(federal|[A-Z]{2})$/);
+const LinesSchema = z.array(RenderedLineSchema);
+
+/** One money row: a receipt or a spending line, as the app shows it. */
+export const MoneyRowSchema = z
+  .object({
+    key: z.string(),
+    reportTarget: ReportTargetSchema,
+    channel: MoneyChannelSchema,
+    recipientKind: RecipientKindSchema,
+    recipientCommittee: z.object({ fecId: z.string(), name: z.string() }),
+    committee: z.object({
+      key: z.string(),
+      fecId: z.string().nullable(),
+      name: z.string(),
+      nameAsFiled: z.string(),
+      fecKind: z.string().nullable(),
+      designation: z.string().nullable(),
+      hasPage: z.boolean(),
+    }),
+    cycle: PeriodSchema,
+    election: ElectionCodeSchema.nullable(),
+    amountCents: CentsSchema.nullable(),
+    count: CountSchema.nullable(),
+    smallGroup: z.boolean(),
+    underFloor: z.boolean(),
+    line: RenderedLineSchema,
+    sideLine: RenderedLineSchema.nullable(),
+    notes: LinesSchema,
+    filerStatus: FilerStatusSchema,
+    filerAsOf: RenderedLineSchema.nullable(),
+    through: DateSchema.nullable(),
+    links: z.array(ReceiptLinkSchema),
+    underReview: z.boolean(),
+    matchedByName: z.boolean(),
+    itemUrl: z.string(),
+  })
+  .meta({ id: 'MoneyRow' });
+export type MoneyRow = z.infer<typeof MoneyRowSchema>;
+
+export const MoneyRowPageSchema = pageSchema(MoneyRowSchema, 'MoneyRowPage');
+export type MoneyRowPage = z.infer<typeof MoneyRowPageSchema>;
+
+/** One group of a period: its heading, short list, row count and the query for "Show all". */
+export const MoneyGroupSchema = z
+  .object({
+    group: MoneyGroupNameSchema,
+    heading: RenderedLineSchema.nullable(),
+    rows: z.array(MoneyRowSchema),
+    rowCount: CountSchema,
+    showAll: z
+      .object({
+        channels: z.array(MoneyChannelSchema).min(1),
+        recipientKind: RecipientKindSchema,
+      })
+      .nullable(),
+  })
+  .meta({ id: 'MoneyGroup' });
+export type MoneyGroup = z.infer<typeof MoneyGroupSchema>;
+
+/** One period of a person's window. */
+export const MoneyPeriodSchema = z
+  .object({
+    cycle: PeriodSchema,
+    soFar: z.boolean(),
+    heading: RenderedLineSchema.nullable(),
+    coverage: MoneyCoverageSchema,
+    coverageLine: RenderedLineSchema.nullable(),
+    role: z.enum(['officeholder', 'candidate', 'both']),
+    through: DateSchema.nullable(),
+    raised: RenderedLineSchema.nullable(),
+    noCommitteeMoney: RenderedLineSchema.nullable(),
+    typeBreakdown: RenderedLineSchema.nullable(),
+    typeBreakdownRows: LinesSchema,
+    registrantTotal: RenderedLineSchema.nullable(),
+    individualsTotal: RenderedLineSchema.nullable(),
+    groups: z.array(MoneyGroupSchema),
+    ieNone: RenderedLineSchema.nullable(),
+    noneItemUrls: z.object({
+      ie: z.string().nullable(),
+      committeeMoney: z.string().nullable(),
+    }),
+    noneReportTargets: z.object({
+      ie: ReportTargetSchema.nullable(),
+      committeeMoney: ReportTargetSchema.nullable(),
+    }),
+  })
+  .meta({ id: 'MoneyPeriod' });
+export type MoneyPeriod = z.infer<typeof MoneyPeriodSchema>;
+
+/** The Funding section of one person (E-FND-01). */
+export const PersonMoneySchema = z
+  .object({
+    personId: z.uuid(),
+    name: z.string(),
+    scope: MoneyScopeSchema,
+    scopes: z.array(MoneyScopeSchema),
+    coverage: MoneyCoverageSchema,
+    coverageLine: RenderedLineSchema.nullable(),
+    seat: z
+      .object({
+        senateClass: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+        upInCycle: z.boolean(),
+        nextElectionYear: z.number().int(),
+        line: RenderedLineSchema,
+      })
+      .nullable(),
+    defaultCycle: PeriodSchema.nullable(),
+    periods: z.array(MoneyPeriodSchema),
+    notShown: RenderedLineSchema.nullable(),
+    stateSummary: RenderedLineSchema.nullable(),
+    asFiled: z.boolean(),
+    stateSiteUrl: z.string().nullable(),
+    footer: RenderedLineSchema,
+    itemUrl: z.string(),
+  })
+  .meta({ id: 'PersonMoney' });
+export type PersonMoney = z.infer<typeof PersonMoneySchema>;
+
+const CommitteeTopicSchema = z.object({
+  issueId: z.string(),
+  topicName: z.string(),
+  basis: TopicBasisSchema,
+  line: RenderedLineSchema,
+  underReview: z.boolean(),
+  itemUrl: z.string(),
+  reportTarget: ReportTargetSchema,
+});
+
+/** A committee's page (E-FND-03). No field lists recipients or ranks people. */
+export const CommitteeDetailSchema = z
+  .object({
+    key: z.string(),
+    fecId: z.string(),
+    name: z.string(),
+    nameAsFiled: z.string(),
+    fecKind: z.object({
+      committeeType: z.string().nullable(),
+      designation: z.string().nullable(),
+      organisationType: z.string().nullable(),
+      isLobbyistRegistrant: z.boolean().nullable(),
+      isMulticandidate: z.boolean().nullable(),
+    }),
+    connectedOrganisation: z
+      .object({ name: z.string(), source: z.enum(['bulk_cm', 'form1', 'api']) })
+      .nullable(),
+    reportTarget: ReportTargetSchema,
+    topics: z.array(CommitteeTopicSchema),
+    facts: z.array(
+      z.object({
+        line: RenderedLineSchema,
+        reportTarget: ReportTargetSchema.nullable(),
+        itemUrl: z.string().nullable(),
+      }),
+    ),
+    reported: z.array(
+      z.object({
+        cycle: PeriodSchema,
+        line23Cents: CentsSchema.nullable(),
+        line23Through: DateSchema.nullable(),
+        ieCents: CentsSchema.nullable(),
+        ieThrough: DateSchema.nullable(),
+      }),
+    ),
+    shownTotals: z.array(
+      z.object({
+        cycle: PeriodSchema,
+        channel: MoneyChannelSchema,
+        amountCents: CentsSchema,
+        rows: CountSchema,
+      }),
+    ),
+    reach: z.array(
+      z.object({
+        cycle: PeriodSchema,
+        channel: MoneyChannelSchema,
+        house: CountSchema,
+        senate: CountSchema,
+      }),
+    ),
+    transfers: z.array(
+      z.object({
+        cycle: PeriodSchema,
+        to: z.object({
+          key: z.string(),
+          fecId: z.string().nullable(),
+          name: z.string(),
+          hasPage: z.boolean(),
+        }),
+        amountCents: CentsSchema,
+      }),
+    ),
+    filers: z.array(
+      z.object({
+        cycle: PeriodSchema,
+        line23Status: FilerStatusSchema,
+        spendStatus: FilerStatusSchema.nullable(),
+        filerAsOf: RenderedLineSchema.nullable(),
+        notShown: z.boolean(),
+      }),
+    ),
+    registrant: z
+      .object({ name: z.string(), issueCodes: z.array(z.string()).nullable() })
+      .nullable(),
+    links: z.array(ReceiptLinkSchema),
+    changes: z.array(CorrectionItemSchema),
+    itemUrl: z.string(),
+  })
+  .meta({ id: 'CommitteeDetail' });
+export type CommitteeDetail = z.infer<typeof CommitteeDetailSchema>;
+
+/** The method page's money part (E-FND-04): rule M, thresholds, platforms and filer statuses. */
+export const MoneyMethodSchema = z
+  .object({
+    ruleM: z.object({
+      directCents: CentsSchema,
+      independentCents: CentsSchema,
+      earmarkedCents: CentsSchema,
+      cycles: z.array(PeriodSchema),
+    }),
+    thresholds: z.object({
+      rowFloorCents: CentsSchema,
+      smallGroup: CountSchema,
+      medianMinCampaigns: CountSchema,
+      shortListDirectMinCents: CentsSchema,
+      shortListDirectMax: CountSchema,
+      shortListSpendingMinCents: CentsSchema,
+      typeBreakdownMinBp: CountSchema,
+    }),
+    platforms: z.array(z.object({ key: z.string(), name: z.string(), basis: z.string() })),
+    filersByStatus: z.array(
+      z.object({
+        cycle: PeriodSchema,
+        line: z.enum(['line23', 'spending']),
+        status: FilerStatusSchema,
+        count: CountSchema,
+      }),
+    ),
+    notShown: z.array(
+      z.object({
+        cycle: PeriodSchema,
+        committee: z.object({ key: z.string(), name: z.string() }),
+        // Null when the committee's line 23 summary is 0 or null, which gives no ratio.
+        differenceBp: z.number().int().nullable(),
+        line: RenderedLineSchema,
+      }),
+    ),
+    topics: z
+      .array(
+        z.object({
+          issueId: z.string(),
+          topicName: z.string(),
+          subject: z.string(),
+          scanTerms: z.array(z.string()),
+          exclusions: z.array(z.string()),
+          queued: CountSchema,
+          listed: CountSchema,
+          rejected: CountSchema,
+          equalTreatment: z.object({
+            committeesListed: CountSchema,
+            peopleNamedByParty: z.array(z.object({ party: z.string(), count: CountSchema })),
+          }),
+        }),
+      )
+      .nullable(),
+    loaded: z.object({ version: z.string(), loadedAt: InstantSchema }).nullable(),
+  })
+  .meta({ id: 'MoneyMethod' });
+export type MoneyMethod = z.infer<typeof MoneyMethodSchema>;
+
+// Request schemas. In a query string a list is one comma-separated parameter; unknown parameters
+// are dropped.
+
+const CHANNELS_MAX = 12;
+const COMMITTEES_MAX = 20;
+const ROWS_LIMIT_MAX = 50;
+const ROWS_LIMIT_DEFAULT = 25;
+
+const RequestCycleSchema = z.coerce
+  .number()
+  .int()
+  .min(2000)
+  .max(2100)
+  .refine((cycle) => cycle % 2 === 0, { params: { code: 'invalid_value' }, message: 'odd cycle' });
+
+/** A comma list of 1 to `max` values, each matching `one`. */
+function commaList(one: string, max: number) {
+  return z.string().regex(new RegExp(`^${one}(,${one}){0,${String(max - 1)}}$`));
+}
+
+function isDistinctList(list: string): boolean {
+  const values = list.split(',');
+  return new Set(values).size === values.length;
+}
+
+export const PersonMoneyParamsSchema = z.object({ id: z.uuid() });
+export type PersonMoneyParams = z.infer<typeof PersonMoneyParamsSchema>;
+
+/** The query of `GET /v1/people/:id/money` (E-FND-01). */
+export const PersonMoneyQuerySchema = z.object({
+  cycle: RequestCycleSchema.optional(),
+  scope: MoneyScopeSchema.optional(),
+});
+export type PersonMoneyQuery = z.infer<typeof PersonMoneyQuerySchema>;
+
+/** The query of `GET /v1/people/:id/money/rows` (E-FND-02). */
+export const PersonMoneyRowsQuerySchema = z.object({
+  cycle: RequestCycleSchema,
+  channel: commaList(`(${MoneyChannelSchema.options.join('|')})`, CHANNELS_MAX).refine(
+    isDistinctList,
+    { params: { code: 'invalid_value' }, message: 'a channel is repeated' },
+  ),
+  recipientKind: RecipientKindSchema,
+  committee: commaList('fec:C\\d{8}', COMMITTEES_MAX).optional(),
+  scope: MoneyScopeSchema.optional(),
+  cursor: z.string().max(512).optional(),
+  limit: z.coerce.number().int().min(1).max(ROWS_LIMIT_MAX).default(ROWS_LIMIT_DEFAULT),
+});
+export type PersonMoneyRowsQuery = z.infer<typeof PersonMoneyRowsQuerySchema>;
+
+export const CommitteeParamsSchema = z.object({ fecId: z.string().regex(/^C\d{8}$/) });
+export type CommitteeParams = z.infer<typeof CommitteeParamsSchema>;

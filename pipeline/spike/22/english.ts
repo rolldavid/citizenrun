@@ -1,10 +1,33 @@
 // The spike's English line table: the lines of L-record-lines rendered for the owner's check, from
 // this table and never from a string catalog (PIPE-spike-labels step 6; D-578).
-import { RECORD_TEMPLATE_IDS } from '@citizenrun/shared/record';
 import type { RecordTemplateId, RenderedLine } from '@citizenrun/shared/record';
 
+/** The ids of the lines L-record-lines returns: the only lines the spike draws. */
+export const SPIKE_TEMPLATE_IDS = [
+  'record.direction_line',
+  'record.all_for',
+  'record.all_against',
+  'record.fast_track_note',
+  'record.body_line',
+  'record.side_line',
+  'record.side_rule',
+  'record.category_for',
+  'record.category_against',
+  'record.too_few',
+  'record.one_or_two',
+  'record.listed_only',
+  'record.absences',
+  'record.composition',
+  'record.composition_procedural',
+  'record.yes_stopped_measure',
+  'record.procedural_vote',
+  'record.effect',
+  'record.sponsored',
+] as const satisfies readonly RecordTemplateId[];
+type SpikeTemplateId = (typeof SPIKE_TEMPLATE_IDS)[number];
+
 export const ENGLISH_RECORD_LINES: Readonly<
-  Record<RecordTemplateId, { readonly other: string; readonly one: string | null }>
+  Record<SpikeTemplateId, { readonly other: string; readonly one: string | null }>
 > = {
   'record.direction_line': {
     other:
@@ -75,15 +98,20 @@ export const SPIKE_BODY_NAMES: Readonly<Record<string, string>> = {
   'us-senate': 'Senate',
 };
 
-const SPIKE_TEMPLATES: ReadonlySet<string> = new Set(RECORD_TEMPLATE_IDS);
+const SPIKE_TEMPLATES: ReadonlySet<string> = new Set(SPIKE_TEMPLATE_IDS);
 const PLACEHOLDER = /\{\{([A-Za-z]+)\}\}/g;
+
+function isSpikeTemplateId(template: string): template is SpikeTemplateId {
+  return SPIKE_TEMPLATES.has(template);
+}
 
 /** The line in English: the `one` form when `count` is 1 and the line has one; a missing value throws. */
 export function renderEnglish(line: RenderedLine): string {
-  if (!SPIKE_TEMPLATES.has(line.template)) {
+  const template = line.template;
+  if (!isSpikeTemplateId(template)) {
     throw new RangeError('not a spike template id');
   }
-  const entry = ENGLISH_RECORD_LINES[line.template];
+  const entry = ENGLISH_RECORD_LINES[template];
   const form = line.values['count'] === 1 && entry.one !== null ? entry.one : entry.other;
   return form.replace(PLACEHOLDER, (_match, name: string) => {
     const value = line.values[name];

@@ -75,6 +75,7 @@ export const ERROR_CODES = {
     status: 422,
     message: 'The ballot line is not available for this office.',
   },
+  source_not_official: { status: 422, message: 'The cited link is not on an allowed host.' },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

@@ -1,0 +1,258 @@
+import { describe, expect, it } from 'vitest';
+import { FUNDING_TEMPLATE_IDS, RECORD_TEMPLATE_IDS, TEMPLATE_VALUES, line } from './templates.ts';
+
+const FIRST_RECORD_IDS = [
+  'record.direction_line',
+  'record.all_for',
+  'record.all_against',
+  'record.fast_track_note',
+  'record.body_line',
+  'record.side_line',
+  'record.side_rule',
+  'record.category_for',
+  'record.category_against',
+  'record.too_few',
+  'record.one_or_two',
+  'record.listed_only',
+  'record.absences',
+  'record.composition',
+  'record.composition_procedural',
+  'record.yes_stopped_measure',
+  'record.procedural_vote',
+  'record.effect',
+  'record.sponsored',
+];
+
+// The wire values of every template, written out by hand.
+const DIRECTION = ['count', 'phrase', 'firstYear', 'lastYear', 'body'];
+const EXPECTED_VALUES: Record<string, string[]> = {
+  'record.direction_line': ['x', 'count', 'phrase', 'firstYear', 'lastYear', 'body'],
+  'record.all_for': DIRECTION,
+  'record.all_against': DIRECTION,
+  'record.fast_track_note': ['count'],
+  'record.body_line': ['body', 'j', 'count'],
+  'record.side_line': ['k', 'count', 'outcome'],
+  'record.side_rule': ['effect', 'reverse'],
+  'record.category_for': ['outcome'],
+  'record.category_against': ['outcome'],
+  'record.too_few': [],
+  'record.one_or_two': ['count'],
+  'record.listed_only': ['count'],
+  'record.absences': ['count'],
+  'record.composition': ['count', 'body', 'sinceYear', 'a', 'b', 'c'],
+  'record.composition_procedural': ['count'],
+  'record.yes_stopped_measure': [],
+  'record.procedural_vote': [],
+  'record.effect': ['phrase'],
+  'record.sponsored': ['count', 'phrase'],
+  'record.label_changed': [
+    'date',
+    'reason',
+    'oldForm',
+    'oldTopic',
+    'oldRubricPhrase',
+    'oldName',
+    'newForm',
+    'newTopic',
+    'newRubricPhrase',
+    'newName',
+  ],
+  'record.correction_in_force': ['date'],
+  'money.raised': ['name', 'totalCents', 'cycle'],
+  'money.raised_campaigns': ['name', 'totalCents', 'cycle'],
+  'money.direct': ['committee', 'amountCents', 'recipientCommittee', 'cycle'],
+  'money.limit_multicandidate': ['committee', 'limitCents'],
+  'money.limit_other': ['committee', 'limitCents'],
+  'money.earmarked': ['amountCents', 'recipientCommittee', 'count', 'committee', 'cycle'],
+  'money.earmarked_no_count': ['amountCents', 'recipientCommittee', 'committee', 'cycle'],
+  'money.earmarked_small': ['recipientCommittee', 'committee', 'cycle'],
+  'money.earmark_median_house': ['cycle', 'floorCents', 'committee', 'medianCents'],
+  'money.earmark_median_senate_year': ['cycle', 'floorCents', 'committee', 'medianCents', 'year'],
+  'money.earmark_median_senate_later': ['cycle', 'floorCents', 'committee', 'medianCents'],
+  'money.others_heading': ['name'],
+  'money.ie_support': ['committee', 'fecKind', 'amountCents', 'name', 'election', 'year'],
+  'money.ie_oppose': ['committee', 'fecKind', 'amountCents', 'name', 'election', 'year'],
+  'money.ie_partial': ['committee'],
+  'money.ie_context': ['committee', 'totalCents', 'cycle', 'through', 'count'],
+  'money.ie_context_partial': [
+    'committee',
+    'totalCents',
+    'cycle',
+    'through',
+    'count',
+    'noticesCents',
+    'noticesSince',
+  ],
+  'money.comm_cost_support': ['organization', 'amountCents', 'name', 'election', 'year'],
+  'money.comm_cost_oppose': ['organization', 'amountCents', 'name', 'election', 'year'],
+  'money.ec': ['organization', 'amountCents', 'name', 'year'],
+  'money.via_jfc': ['committee', 'jfc', 'recipientCommittee', 'amountCents', 'cycle'],
+  'money.jfc_heading': ['name'],
+  'money.jfc_transfer': ['jfc', 'name', 'amountCents', 'recipientCommittee', 'cycle'],
+  'money.jfc_line': ['jfc', 'amountCents', 'committee', 'cycle'],
+  'money.leadership_heading': ['name'],
+  'money.leadership': ['committee', 'amountCents', 'leadershipPac', 'name', 'cycle'],
+  'money.under_direct': ['committee', 'floorCents', 'recipientCommittee', 'cycle'],
+  'money.under_earmarked': ['floorCents', 'recipientCommittee', 'committee', 'cycle'],
+  'money.refunded_by_recipient': ['recipientCommittee', 'amountCents', 'committee', 'cycle'],
+  'money.refunded_by_giver': ['committee', 'amountCents', 'recipientCommittee', 'cycle'],
+  'money.voided': ['committee', 'amountCents', 'recipientCommittee'],
+  'money.filer_asof_complete': ['sCents', 'committee', 'cycle', 'through'],
+  'money.filer_asof_lagging': ['oCents', 'sCents', 'committee', 'cycle', 'through'],
+  'money.filer_asof_over_itemised': ['committee', 'cycle', 'oCents', 'sCents'],
+  'money.funded': ['committee', 'amountCents', 'funder', 'cycle', 'shareBp'],
+  'money.receipts_mix': ['committee', 'receiptsCents', 'cycle', 'individualsBp', 'organizationsBp'],
+  'money.receipts_mix_small': ['committee'],
+  'money.affiliated': ['a', 'b'],
+  'money.own_words': ['organization', 'committee', 'quote', 'site', 'readOn'],
+  'money.not_shown': ['count'],
+  'money.not_shown_item': ['committee', 'differenceBp'],
+  'money.no_link': ['name', 'cycle'],
+  'money.race_pending': [],
+  'money.window_gap': ['cycle'],
+  'money.not_covered': [],
+  'money.limits': [],
+  'money.no_committee_money': ['cycle'],
+  'money.ie_none': ['name', 'through'],
+  'money.ie_unchecked': [],
+  'money.so_far': ['cycle'],
+  'money.no_registration': ['thresholdCents'],
+  'money.office_pointer': ['cycle'],
+  'money.office_pointer_no_period': [],
+  'money.under_review': [],
+  'money.type_breakdown': ['committeeCents', 'cycle'],
+  'money.type_breakdown_row': ['kind', 'amountCents'],
+  'money.registrant_total': ['amountCents', 'cycle'],
+  'money.individuals_total': ['itemizedCents', 'unitemizedCents', 'cycle'],
+  'money.seat_window': ['nextElectionYear'],
+  'money.link_report': ['committee', 'report', 'coverageFrom', 'coverageThrough'],
+  'money.link_report_receipts': ['committee', 'report', 'coverageFrom', 'coverageThrough'],
+  'money.link_disbursements': ['committee', 'cycle', 'date'],
+  'money.link_spending': ['committee', 'name'],
+  'money.link_form7': ['organization'],
+  'money.link_form9': ['organization'],
+  'money.link_committee': ['committee'],
+};
+
+const VOTE_KEYS = ['x', 'k', 'j', 'recorded', 'outcome', 'effect', 'reverse', 'phrase', 'issues'];
+
+describe('the template ids', () => {
+  it('every funding id is listed once', () => {
+    expect(FUNDING_TEMPLATE_IDS).toHaveLength(66);
+    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(66);
+    for (const id of FUNDING_TEMPLATE_IDS) {
+      expect(id.startsWith('money.'), id).toBe(true);
+    }
+  });
+
+  it('the record ids are the first nineteen then the label change and the correction', () => {
+    expect([...RECORD_TEMPLATE_IDS]).toEqual([
+      ...FIRST_RECORD_IDS,
+      'record.label_changed',
+      'record.correction_in_force',
+    ]);
+    expect(new Set(RECORD_TEMPLATE_IDS).size).toBe(21);
+  });
+
+  it('every id has its wire values', () => {
+    const ids = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
+    expect(ids).toHaveLength(87);
+    expect(Object.keys(TEMPLATE_VALUES).sort()).toEqual([...ids].sort());
+    expect(TEMPLATE_VALUES).toEqual(EXPECTED_VALUES);
+    expect(TEMPLATE_VALUES['record.direction_line']).toEqual([
+      'x',
+      'count',
+      'phrase',
+      'firstYear',
+      'lastYear',
+      'body',
+    ]);
+    expect(TEMPLATE_VALUES['record.too_few']).toEqual([]);
+  });
+
+  it('no record template carries an amount', () => {
+    for (const id of RECORD_TEMPLATE_IDS) {
+      for (const key of TEMPLATE_VALUES[id]) {
+        expect(key.endsWith('Cents'), `${id} ${key}`).toBe(false);
+      }
+    }
+  });
+
+  it('no funding template carries a vote', () => {
+    for (const id of FUNDING_TEMPLATE_IDS) {
+      for (const key of TEMPLATE_VALUES[id]) {
+        expect(VOTE_KEYS, `${id} ${key}`).not.toContain(key);
+      }
+    }
+  });
+
+  it('later ids are absent', () => {
+    const ids: readonly string[] = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
+    for (const later of [
+      'money.pointer',
+      'money.pointer_none',
+      'money.basis_name',
+      'money.limits_topic',
+      'money.bundled',
+      'money.state_row',
+      'money.link_form3l',
+      'record.as_of',
+      'record.under_review',
+      'record.prior_office',
+    ]) {
+      expect(ids).not.toContain(later);
+    }
+  });
+
+  it('nested phrases travel as codes', () => {
+    const ieSupport = TEMPLATE_VALUES['money.ie_support'];
+    expect(ieSupport).toEqual(expect.arrayContaining(['fecKind', 'election', 'year']));
+    expect(ieSupport.some((key) => key.endsWith('Phrase'))).toBe(false);
+    expect(TEMPLATE_VALUES['money.type_breakdown_row']).toContain('kind');
+    for (const [id, keys] of Object.entries(TEMPLATE_VALUES)) {
+      expect(
+        keys.filter(
+          (key) => key.endsWith('Phrase') && key !== 'oldRubricPhrase' && key !== 'newRubricPhrase',
+        ),
+        id,
+      ).toEqual([]);
+    }
+  });
+});
+
+describe('line', () => {
+  it('line refuses a missing or extra value', () => {
+    expect(() => line('money.direct', { committee: 'A' })).toThrow(RangeError);
+    expect(() =>
+      line('money.direct', {
+        committee: 'A',
+        amountCents: 100000,
+        recipientCommittee: 'B',
+        cycle: 2026,
+        extra: 1,
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
+      line('money.direct', { committee: 'A', amountCents: 100000, recipient: 'B', cycle: 2026 }),
+    ).toThrow(RangeError);
+    expect(
+      line('money.direct', {
+        committee: 'A',
+        amountCents: 100000,
+        recipientCommittee: 'B',
+        cycle: 2026,
+      }),
+    ).toEqual({
+      template: 'money.direct',
+      values: { committee: 'A', amountCents: 100000, recipientCommittee: 'B', cycle: 2026 },
+    });
+  });
+
+  it('one of the first nineteen record ids builds a line', () => {
+    expect(line('record.effect', { phrase: 'cut taxes' })).toEqual({
+      template: 'record.effect',
+      values: { phrase: 'cut taxes' },
+    });
+    expect(line('record.too_few', {})).toEqual({ template: 'record.too_few', values: {} });
+  });
+});

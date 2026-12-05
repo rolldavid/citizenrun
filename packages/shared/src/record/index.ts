@@ -8,3 +8,5 @@ export { SMALLEST_PASSING, wilsonInterval } from './wilson.ts';
 export * from './lines.ts';
 export * from './never-used.ts';
 export * from './source-hosts.ts';
+export * from './attestations.ts';
+export * from './forbidden-keys.ts';
