@@ -200,12 +200,12 @@ describe('L-run-steps', () => {
   it('a partisan step holds on a partisan office unless its election is nonpartisan-only', () => {
     expect(partisanStepHolds(true, ['party_primary', 'incumbent'])).toBe(true);
     expect(partisanStepHolds(true, ['independent'])).toBe(true);
-    expect(partisanStepHolds(true, ['nonpartisan', 'write_in'])).toBe(true);
     expect(partisanStepHolds(true, [])).toBe(true);
     expect(partisanStepHolds(true, null)).toBe(true);
     // D-959: a top-two election's one track serves every line, so there is no line to choose.
     expect(partisanStepHolds(true, ['nonpartisan'])).toBe(false);
     expect(partisanStepHolds(true, ['incumbent', 'nonpartisan'])).toBe(false);
+    expect(partisanStepHolds(true, ['nonpartisan', 'write_in'])).toBe(false);
     expect(partisanStepHolds(false, ['party_primary'])).toBe(false);
     expect(partisanStepHolds(null, null)).toBe(false);
   });
