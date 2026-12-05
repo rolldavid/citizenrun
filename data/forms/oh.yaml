@@ -1,0 +1,273 @@
+# Ohio's official candidate forms (PIPE-forms, D-334): the Secretary of State's prescribed forms. The Secretary of
+# State's host refuses automated requests, so each URL is the link to the Secretary of State's own file that an Ohio
+# county board of elections publishes: the candidate forms from the links in the Secretary of State's 2026 Candidate
+# Requirement Guide as the Trumbull County Board of Elections posts it, and the treasurer designation from the Union
+# County Board of Elections' forms page. Every entry is link only until the owner seeds the file.
+- id: oh-declaration-governor
+  kind: declaration
+  title: Form 2-A (party candidates for Governor and Lieutenant Governor)
+  office_types:
+    - governor
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-A.pdf
+  field_map: null
+- id: oh-declaration-state-executive
+  kind: declaration
+  title: Form 2-B (party candidates for Attorney General, Auditor of State, Secretary of State and Treasurer of State)
+  office_types:
+    - attorney-general
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-B.pdf
+  field_map: null
+- id: oh-declaration-us-senate
+  kind: declaration
+  title: Form 2-C (party candidates for U.S. Senator)
+  office_types:
+    - us-senate
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-C.pdf
+  field_map: null
+- id: oh-declaration-supreme-court
+  kind: declaration
+  title: Form 2-D (party candidates for Justice of the Supreme Court)
+  office_types:
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-D.pdf
+  field_map: null
+- id: oh-declaration-us-house
+  kind: declaration
+  title: Form 2-E (party candidates for U.S. Representative)
+  office_types:
+    - us-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-E.pdf
+  field_map: null
+- id: oh-declaration-general-assembly
+  kind: declaration
+  title: Form 2-F (party candidates for State Senator and State Representative)
+  office_types:
+    - state-senate
+    - state-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-F.pdf
+  field_map: null
+- id: oh-declaration-court-of-appeals
+  kind: declaration
+  title: Form 2-FJ (party candidates for Judge of the Court of Appeals)
+  office_types:
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-FJ.pdf
+  field_map: null
+- id: oh-declaration-county-office
+  kind: declaration
+  title: Form 2-G (party candidates for County Commissioner and County Auditor)
+  office_types:
+    - county-commission
+    - county-clerk
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-G.pdf
+  field_map: null
+- id: oh-declaration-common-pleas
+  kind: declaration
+  title: Form 2-GJ (party candidates for Judge of the Court of Common Pleas)
+  office_types:
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-GJ.pdf
+  field_map: null
+- id: oh-declaration-state-central-committee
+  kind: declaration
+  title: Form 2-J (candidates for Member of State Central Committee elected in the party primary)
+  office_types:
+    - party-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-J.pdf
+  field_map: null
+- id: oh-declaration-county-central-committee-petition
+  kind: declaration
+  title: Form 2-L "Declaration of Candidacy – Petition"
+  office_types:
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-L.pdf
+  field_map: null
+- id: oh-declaration-county-central-committee-no-petition
+  kind: declaration
+  title: Form 2-M "Declaration of Candidacy – No Petition"
+  office_types:
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-M.pdf
+  field_map: null
+- id: oh-petition-governor
+  kind: petition
+  title: Form 3-B (independent candidates for Governor and Lieutenant Governor)
+  office_types:
+    - governor
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-B.pdf
+  field_map: null
+- id: oh-petition-state-executive
+  kind: petition
+  title: Form 3-C (independent candidates for Attorney General, Auditor of State, Secretary of State and Treasurer of State)
+  office_types:
+    - attorney-general
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-C.pdf
+  field_map: null
+- id: oh-petition-us-senate
+  kind: petition
+  title: Form 3-D (independent candidates for U.S. Senator)
+  office_types:
+    - us-senate
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-D.pdf
+  field_map: null
+- id: oh-petition-supreme-court
+  kind: petition
+  title: Form 3-E (independent candidates for Justice of the Supreme Court)
+  office_types:
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-E.pdf
+  field_map: null
+- id: oh-petition-us-house
+  kind: petition
+  title: Form 3-F (independent candidates for U.S. Representative)
+  office_types:
+    - us-house
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-F.pdf
+  field_map: null
+- id: oh-petition-district-office
+  kind: petition
+  title: Form 3-G (independent candidates for State Senator, State Representative and Judge of the Court of Appeals)
+  office_types:
+    - state-senate
+    - state-house
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-G.pdf
+  field_map: null
+- id: oh-petition-county-office
+  kind: petition
+  title: Form 3-H (independent candidates for County Commissioner, County Auditor and Judge of the Court of Common Pleas)
+  office_types:
+    - county-commission
+    - county-clerk
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-H.pdf
+  field_map: null
+- id: oh-petition-county-court-judge
+  kind: petition
+  title: Form 3-J Nominating Petition for Judge of the County Court
+  office_types:
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-J.pdf
+  field_map: null
+- id: oh-write-in
+  kind: declaration
+  title: Form 13 "Declaration of Intent to be a Write-in Candidate (all offices except any Federal Office and Governor and Lieutenant Governor)"
+  office_types:
+    - attorney-general
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-executive
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - district-attorney
+    - sheriff
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - school-board
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/13.pdf
+  field_map: null
+- id: oh-write-in-governor
+  kind: declaration
+  title: Form 13-B "Declaration of Intent to be Write-in Candidates for Offices of Governor and Lieutenant Governor"
+  office_types:
+    - governor
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/13-B.pdf
+  field_map: null
+- id: oh-write-in-congress
+  kind: declaration
+  title: Form 13-C "Declaration of Intent to be a Write-In Candidate for Office of United States Senator or United States Representative"
+  office_types:
+    - us-senate
+    - us-house
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/13-C.pdf
+  field_map: null
+- id: oh-circulator-compensation-statement
+  kind: other
+  title: Form 14 "Statement of Receiving or Providing Compensation for Circulating a State Candidate Petition"
+  office_types:
+    - governor
+    - attorney-general
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.ohiosos.gov/globalassets/elections/forms/14.pdf
+  field_map: null
+- id: oh-change-of-party-affiliation
+  kind: other
+  title: Form 10-Y, Declaration of Intent to Change Political Party Affiliation
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/10-Y.pdf
+  field_map: null
+- id: oh-designation-of-treasurer
+  kind: finance_registration
+  title: Form 30-D Designation of Treasurer
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.ohiosos.gov/assets/e-form-30-d.pdf
+  field_map: null
