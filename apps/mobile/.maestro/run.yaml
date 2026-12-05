@@ -92,9 +92,9 @@ tags:
     timeout: 15000
 - assertNotVisible:
     id: 'run.push-enable'
-# The device-calendar read-back of the milestone 4 close runs here, before the withdrawal below,
-# which deletes the events on Android. It runs only when READBACK_URL names the close's read-back
-# tool on this machine; without it the flow is TEST-maestro-run as before.
+# The device-calendar read-back runs here, before the withdrawal below, which deletes the events on
+# Android. It runs only when READBACK_URL names a read-back tool on this machine; without it the
+# flow is TEST-maestro-run as before.
 - runFlow:
     when:
       true: ${typeof READBACK_URL !== 'undefined' && READBACK_URL !== ''}
