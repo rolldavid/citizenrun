@@ -30,6 +30,13 @@ import { sdPartyPart } from './states/sd/party.ts';
 import { sdSchoolsPart } from './states/sd/schools.ts';
 import { sdSpecialDistrictsPart } from './states/sd/special-districts.ts';
 import { sdStatewidePart } from './states/sd/statewide.ts';
+import { utCountiesPart } from './states/ut/counties.ts';
+import { utCourtsPart } from './states/ut/courts.ts';
+import { utMunicipalPart } from './states/ut/municipal.ts';
+import { utPartyPart } from './states/ut/party.ts';
+import { utSchoolsPart } from './states/ut/schools.ts';
+import { utSpecialDistrictsPart } from './states/ut/special-districts.ts';
+import { utStatewidePart } from './states/ut/statewide.ts';
 
 describe('@citizenrun/rules', () => {
   it('the five pilot states have modules', async () => {
@@ -41,7 +48,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(12);
+      expect(STATE_MODULES.size).toBe(13);
     });
   });
 
@@ -66,6 +73,7 @@ describe('@citizenrun/rules', () => {
         'OH',
         'SD',
         'TX',
+        'UT',
         'VA',
         'WA',
       ]);
@@ -189,6 +197,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('sd_primary_general');
       expect(rules?.trackSets).toContain('sd_convention');
+    });
+  });
+
+  it('rulesFor returns UT', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('UT');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('UT');
+      expect(STATE_MODULES.get('UT')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...utStatewidePart.schedules,
+        ...utCountiesPart.schedules,
+        ...utMunicipalPart.schedules,
+        ...utSchoolsPart.schedules,
+        ...utSpecialDistrictsPart.schedules,
+        ...utCourtsPart.schedules,
+        ...utPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...utStatewidePart.trackSets,
+        ...utCountiesPart.trackSets,
+        ...utMunicipalPart.trackSets,
+        ...utSchoolsPart.trackSets,
+        ...utSpecialDistrictsPart.trackSets,
+        ...utCourtsPart.trackSets,
+        ...utPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ut_legislature');
+      expect(rules?.trackSets).toContain('ut_qpp');
     });
   });
 

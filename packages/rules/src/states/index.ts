@@ -9,6 +9,7 @@ import { neRules } from './ne.ts';
 import { ohRules } from './oh.ts';
 import { sdRules } from './sd.ts';
 import { txRules } from './tx.ts';
+import { utRules } from './ut.ts';
 import { vaRules } from './va.ts';
 import { waRules } from './wa.ts';
 
@@ -24,6 +25,7 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['OH', ohRules],
   ['SD', sdRules],
   ['TX', txRules],
+  ['UT', utRules],
   ['VA', vaRules],
   ['WA', waRules],
 ]);

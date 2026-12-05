@@ -117,3 +117,10 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-7.html
   quote: From the junction of the North Dakota-South Dakota boundary with the Missouri River southerly along the main channel of that river to the crossing of the original Chicago & North Western Railway near Pierre; thence southwesterly to the northern boundary of Jones County at the northeast corner of the NE 1, Sec. 6, T. 2 N., R. 30 E.; thence west along the northern boundary of Jones County; thence south along the western boundaries of Jones, Mellette and Todd Counties to the South Dakota-Nebraska boundary.
   citation: 49 CFR 71.7(b)
+
+- state: UT
+  default: America/Denver
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-9.html
+  quote: From the northeast corner of the State of Nevada southerly along the Utah-Nevada boundary to the junction with the northern border of the City of West Wendover, Nevada. Then westward along the northern, western, and southern boundaries of the City of West Wendover back to the Utah-Nevada boundary. Then southerly along the Utah-Nevada boundary, the Nevada-Arizona boundary, and the Arizona-California boundary to the boundary between the United States and Mexico.
+  citation: 49 CFR 71.9(b)
