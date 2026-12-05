@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { ConfidenceSchema, ElectionKindSchema } from './common.ts';
 
-// R-073 and P8-57 as one pure rule (PIPE-loader-completeness): the loader labels each office
+// P8-57 as one pure rule (PIPE-loader-completeness): the loader labels each office
 // with it, and the coverage report counts the labels with it. No clock and no I/O: the caller
 // passes `today` in the jurisdiction's zone.
 
@@ -137,7 +137,7 @@ function rankOf(confidence: Confidence | null): number {
 }
 
 /**
- * The filing deadline of the office's next election (R-161): the earliest election whose deadline
+ * The filing deadline of the office's next election: the earliest election whose deadline
  * is today or later, or whose deadline is unknown and whose date is after today. `today` is the
  * jurisdiction's calendar day (YYYY-MM-DD); dates compare as strings.
  */
@@ -158,7 +158,7 @@ export function nextElectionDeadline(
 }
 
 /**
- * R-073 with P8-57's thresholds: a placeholder is minimal; five known values whose lowest
+ * P8-57's thresholds: a placeholder is minimal; five known values whose lowest
  * confidence is medium or high are complete; five with a low one, or two to four, are partial;
  * zero or one is minimal. A known value with no confidence counts as low.
  */

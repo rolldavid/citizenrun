@@ -11,7 +11,7 @@ import { sql } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 
-// PIPE-loader-completeness (R-073, P8-57): after the upsert of a full bundle, in the same
+// PIPE-loader-completeness (P8-57): after the upsert of a full bundle, in the same
 // transaction, each live office that changed in this load and each live office never labelled gets
 // its completeness from officeCompleteness. Only a changed label is written, with a bundle_changes
 // row whose `before` holds only completeness, so a revert puts the old label back. changed_at is

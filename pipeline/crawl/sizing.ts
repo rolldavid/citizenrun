@@ -119,7 +119,7 @@ function at(hours: number, minutes: number): number {
 
 /**
  * The scheduled workflows whose runs can hold runners between 04:17 and 10:02 UTC (11.2 and
- * contracts/12b 8.2 and 8.3), each job at its `timeout-minutes`. Push-triggered workflows
+ * 12b 8.2 and 8.3), each job at its `timeout-minutes`. Push-triggered workflows
  * (`ci.yml`, `eas.yml`, `railway-config.yml`) are not scheduled; the margin of 2 is theirs.
  */
 export const SCHEDULED_JOBS: readonly ScheduledJob[] = Object.freeze([

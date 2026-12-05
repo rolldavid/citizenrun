@@ -1038,7 +1038,7 @@ describe('J-bundle.load: forms and deadline notices', () => {
   });
 });
 
-// TEST-bundle-loader, milestone 11 rows: the revisions the loader accepts (08 section 3.4 rules 3
+// TEST-bundle-loader: the revisions the loader accepts (08 section 3.4 rules 3
 // and 5). The revisions follow LOADER_SCHEMA_REVISION, so the cases read 4, 5 and 6 once the
 // constant is 5.
 describe('J-bundle.load: schema revisions', () => {

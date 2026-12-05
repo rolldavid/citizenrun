@@ -91,7 +91,7 @@ function headlineEvidence(
  * For each office, its next election (the earliest with `election_date >= today`) and that
  * election's first track; a fact for each of its fee, signatures and where-to-file that is not null.
  * An office with no future election or no track gets none, and so does a placeholder office, whose
- * act-on fields stay null (B-offices, R-012) even when its elections have tracks. Facts come sorted
+ * act-on fields stay null (B-offices) even when its elections have tracks. Facts come sorted
  * by office and field.
  */
 export function headlineFacts(

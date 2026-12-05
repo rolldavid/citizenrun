@@ -296,7 +296,7 @@ export function isLoaderTable(table: string): table is LoaderTable {
 
 /**
  * The columns a load writes after the upsert, in the same transaction, each with its own
- * bundle_changes row whose `before` holds only these keys (T-bundle_changes from milestone 11):
+ * bundle_changes row whose `before` holds only these keys (T-bundle_changes):
  * PIPE-loader-completeness and PIPE-loader-field-reports. Never in LOADER_COLUMNS: the bundle
  * carries no completeness, so an upsert of it would null the label (08 B-offices).
  */
