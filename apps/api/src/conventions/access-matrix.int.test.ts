@@ -77,6 +77,25 @@ const NOTIFICATION_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
   ['logoutAll', 'user', 'auth.logout'],
 ];
 
+// The level and policy of each funding and dispute route (E-FND-01 to E-FND-04, E-REC-05,
+// E-REC-06): operation id, x-route.auth and x-route.rateLimit.
+const FUNDING_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
+  ['getPersonMoney', 'optional', 'funding.read'],
+  ['listPersonMoneyRows', 'optional', 'funding.read'],
+  ['getCommittee', 'optional', 'funding.read'],
+  ['getMoneyMethod', 'optional', 'funding.read'],
+  ['createRecordReport', 'onboarded', 'record.report'],
+  ['listCorrections', 'optional', 'record.read'],
+];
+// The logged-out routes the funding feature adds: the five reads, and no write.
+const FUNDING_PUBLIC_ROUTES = [
+  'GET /v1/committees/:fecId',
+  'GET /v1/corrections',
+  'GET /v1/money/method',
+  'GET /v1/people/:id/money',
+  'GET /v1/people/:id/money/rows',
+];
+
 // The per-address rule each logged-out civic read holds, as the contracts write it.
 const CIVIC_IP_RULE: RateLimitRule = {
   subject: 'ip',
@@ -109,6 +128,23 @@ const RESEND_WEBHOOK_IP_RULE: RateLimitRule = {
   window: '1h',
   store: 'db',
 };
+// The per-address rules of the funding and correction reads.
+const FUNDING_IP_RULE: RateLimitRule = {
+  subject: 'ip',
+  action: 'funding_read',
+  limit: 240,
+  window: '1m',
+  store: 'memory',
+  when: 'logged_out',
+};
+const RECORD_IP_RULE: RateLimitRule = {
+  subject: 'ip',
+  action: 'record_read',
+  limit: 240,
+  window: '1m',
+  store: 'memory',
+  when: 'logged_out',
+};
 // The `when` values under which a rule counts a logged-out request.
 const LOGGED_OUT_WHEN: ReadonlyArray<RateLimitRule['when']> = [undefined, 'logged_out'];
 const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
@@ -119,6 +155,11 @@ const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
   listOfficeDeclarations: CIVIC_IP_RULE,
   getCalendarFeed: CALENDAR_FEED_IP_RULE,
   receiveResendWebhook: RESEND_WEBHOOK_IP_RULE,
+  getPersonMoney: FUNDING_IP_RULE,
+  listPersonMoneyRows: FUNDING_IP_RULE,
+  getCommittee: FUNDING_IP_RULE,
+  getMoneyMethod: FUNDING_IP_RULE,
+  listCorrections: RECORD_IP_RULE,
 };
 
 // Every request comes from its own address, so no case nears a per-address limit.
@@ -233,6 +274,8 @@ describe('the access matrix', () => {
     }
     expect(answered).toContain('getMe');
     expect(answered).toContain('createUpload');
+    // Reporting a problem needs a session (E-REC-05).
+    expect(answered).toContain('createRecordReport');
     for (const operationId of [
       'listNotifications',
       'markNotificationsRead',
@@ -288,6 +331,34 @@ describe('the access matrix', () => {
       return [operationId, route?.['auth'], route?.['rateLimit']];
     });
     expect(declared).toEqual(CIVIC_ROUTES);
+  });
+
+  it('funding and dispute routes declare their levels and policies', () => {
+    const byId = new Map(
+      documentOperations().map((operation) => [operation.operationId, operation]),
+    );
+    const declared = FUNDING_ROUTES.map(([operationId]) => {
+      const route = byId.get(operationId)?.route;
+      return [operationId, route?.['auth'], route?.['rateLimit']];
+    });
+    expect(declared).toEqual(FUNDING_ROUTES);
+  });
+
+  it('the funding and correction reads are exactly the new logged-out routes', () => {
+    const listed: ReadonlySet<string> = new Set(PUBLIC_ROUTES);
+    const feature = documentOperations()
+      .filter(isV1)
+      .filter((operation) =>
+        FUNDING_ROUTES.some(([operationId]) => operationId === operation.operationId),
+      );
+    expect(feature).toHaveLength(FUNDING_ROUTES.length);
+    expect(
+      feature
+        .map(routeKey)
+        .filter((key) => listed.has(key))
+        .sort(),
+    ).toEqual(FUNDING_PUBLIC_ROUTES);
+    expect(listed.has('POST /v1/record-reports')).toBe(false);
   });
 
   it('notification routes declare their levels and policies', () => {

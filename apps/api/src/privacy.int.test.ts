@@ -9,10 +9,12 @@ import {
   insertElection,
   insertFilingTrack,
   insertJurisdiction,
+  insertMoneySurfaceFixture,
   insertOffice,
   insertUser,
   registerScanValue,
 } from '@citizenrun/db/testing';
+import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
 import { addDays } from '@citizenrun/rules';
 import {
   AppleCallbackFormSchema,
@@ -29,6 +31,7 @@ import {
   LogoutBodySchema,
   QueryOfficesBodySchema,
   ReceiveResendWebhookBodySchema,
+  RecordReportInputSchema,
   RegisterPushTokenBodySchema,
   RunForOfficeBodySchema,
   SearchQuerySchema,
@@ -52,6 +55,8 @@ import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { OPENAPI_FILE } from './scripts/gen-openapi.ts';
 import { calendarTokenHash } from './services/calendar/calendar-token.ts';
+import { resetRecordContextCache } from './services/records/context.ts';
+import { createSupportMoneyRequest } from './services/records/support-report.ts';
 import { createTestApp } from './testing/app.ts';
 import type { TestApp } from './testing/app.ts';
 import { signIn } from './testing/auth.ts';
@@ -480,6 +485,51 @@ async function reportingUser(
   const office = await insertOffice(testApp.deps.db);
   const { userId, auth } = await unmarkedUserWithId(testApp);
   return { path: `/v1/offices/${office.id}/field-reports`, userId, auth };
+}
+
+/** An official FEC page with the marker in its query: on the money rows' allow-list. */
+function markedFecSource(): string {
+  return `https://www.fec.gov/data/committee/C99997000/?fixture=${marker()}`;
+}
+
+// The money fixture of the current test: one case may make several apps over one database.
+let moneyFixture: MoneySurfaceFixture | null = null;
+
+async function moneyFixtureOnce(testApp: TestApp): Promise<MoneySurfaceFixture> {
+  if (moneyFixture !== null) {
+    const [present] = await getTestDb().execute<{ id: string }>(
+      sql`select id from people where id = ${moneyFixture.personIds[0] ?? ''}::uuid`,
+      'objects',
+    );
+    if (present !== undefined) {
+      return moneyFixture;
+    }
+  }
+  moneyFixture = await insertMoneySurfaceFixture(testApp.deps.db);
+  return moneyFixture;
+}
+
+/** A test app holding the money surface fixture with Funding on, and a reporter a month old. */
+async function moneyReportApp(): Promise<{
+  testApp: TestApp;
+  fixture: MoneySurfaceFixture;
+  userId: string;
+  auth: TestAuth;
+}> {
+  const testApp = await createTestApp();
+  const fixture = await moneyFixtureOnce(testApp);
+  resetRecordContextCache();
+  testApp.deps.clock.advance(30_000);
+  const createdAt = new Date(testApp.deps.clock.now().getTime() - 30 * 24 * 60 * 60 * 1000);
+  const email = `fixture.reporter.${String(nextUnmarked)}@example.test`;
+  nextUnmarked += 1;
+  const user = await insertUser(testApp.deps.db, { email, createdAt, onboardedAt: createdAt });
+  return { testApp, fixture, userId: user.id, auth: await signIn(testApp.deps.db, user, 'bearer') };
+}
+
+/** The tables and columns that hold the marker, other than the fixture's own report note. */
+async function markedColumns(): Promise<string[]> {
+  return findTextInTables(getTestDb(), marker());
 }
 
 /** A test app holding TEST-search's fixture world and the committed sample's search vocabulary. */
@@ -1414,6 +1464,70 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       return { testApp, response, secrets: [] };
     },
   },
+  createRecordReport: {
+    path: '/v1/record-reports',
+    fields: ['note', 'sourceUrl'],
+    validBody: () => ({
+      targetType: 'money_row',
+      targetKey: 'fec:2026:C99997001:C99997003:direct',
+      sourceUrl: 'https://www.fec.gov/data/committee/C99997003/',
+      reason: 'wrong_value',
+      note: 'Fixture note.',
+    }),
+    isValid: (body) => RecordReportInputSchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked note and link reach record_reports, their one store; nothing is fetched.
+    success: async () => {
+      const { testApp, fixture, userId, auth } = await moneyReportApp();
+      const response = await sendSignedIn(
+        testApp,
+        '/v1/record-reports',
+        {
+          targetType: 'money_row',
+          targetKey: fixture.heldRowKey,
+          sourceUrl: markedFecSource(),
+          reason: 'wrong_value',
+          note: markedNote(),
+        },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const [row] = await getTestDb().execute<{ note: string | null }>(
+        sql`select note from record_reports where reporter_id = ${userId}::uuid`,
+        'objects',
+      );
+      expect(row?.note).toBe(markedNote());
+      expect(testApp.fakes.outbound.calls).toEqual([]);
+      return { testApp, response, secrets: [] };
+    },
+    // A cited page off the allow-list, its host the marker: refused as text, never requested.
+    failInside: async () => {
+      const { testApp, fixture, userId, auth } = await moneyReportApp();
+      const response = await sendSignedIn(
+        testApp,
+        '/v1/record-reports',
+        {
+          targetType: 'money_row',
+          targetKey: fixture.heldRowKey,
+          sourceUrl: markedLink(),
+          reason: 'wrong_value',
+          note: markedNote(),
+        },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'source_not_official');
+      const rows = await getTestDb().execute<{ id: string }>(
+        sql`select id from record_reports where reporter_id = ${userId}::uuid`,
+        'objects',
+      );
+      expect(rows).toEqual([]);
+      expect(testApp.fakes.outbound.calls).toEqual([]);
+      return { testApp, response, secrets: [] };
+    },
+  },
   runForOffice: {
     path: RUN_FOR_UNKNOWN,
     fields: ['ballotLine'],
@@ -1625,6 +1739,11 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   markNotificationsRead: 'Notification ids only.',
   updateNotificationSettings: 'Setting names from a fixed list and booleans.',
   logoutAll: 'No body: the object it takes has no fields.',
+  getPersonMoney: 'Codes, keys and cursors only.',
+  listPersonMoneyRows: 'Codes, keys and cursors only.',
+  getCommittee: 'Codes, keys and cursors only.',
+  getMoneyMethod: 'Codes, keys and cursors only.',
+  listCorrections: 'Codes, keys and cursors only.',
 };
 
 function setAt(body: Record<string, unknown>, path: string, value: unknown): void {
@@ -1995,6 +2114,73 @@ describe('the API privacy suite', () => {
       'objects',
     );
     expectNoMarkerIn(events[0]?.text ?? '');
+  });
+
+  it('record report note is not logged', async () => {
+    const { testApp, fixture, userId, auth } = await moneyReportApp();
+    const before = await markedColumns();
+    const response = await sendSignedIn(
+      testApp,
+      '/v1/record-reports',
+      {
+        targetType: 'money_row',
+        targetKey: fixture.heldRowKey,
+        sourceUrl: markedFecSource(),
+        reason: 'wrong_value',
+        note: markedNote(),
+      },
+      {},
+      auth,
+    );
+    expect(response.status).toBe(201);
+    const stored = await getTestDb().execute<{ note: string | null; source_url: string }>(
+      sql`select note, source_url from record_reports where reporter_id = ${userId}::uuid`,
+      'objects',
+    );
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.note).toBe(markedNote());
+    expect(stored[0]?.source_url.toLowerCase()).toContain(marker().toLowerCase());
+    // The report's own row is the one new place the marker is stored (the fixture's users and
+    // its own report held it before).
+    const added = (await markedColumns()).filter((column) => !before.includes(column));
+    expect(added).toEqual(['record_reports.source_url']);
+    expect(testApp.fakes.outbound.calls).toEqual([]);
+    await expectNothingLeaked(testApp, []);
+  });
+
+  it('support requester details are not logged', async () => {
+    const { testApp, fixture } = await moneyReportApp();
+    const value = marker();
+    const itemUrl = `${testApp.deps.env.PUBLIC_URL}/c/fixture-moneyholder/funding?row=${encodeURIComponent(fixture.heldRowKey)}`;
+    const now = testApp.deps.clock.now();
+    const before = await markedColumns();
+    const result = await testApp.deps.db.transaction((tx) =>
+      createSupportMoneyRequest(
+        tx,
+        testApp.deps,
+        {
+          fullName: `Fixture ${value}`,
+          contact: `${value.toLowerCase()}@example.test`,
+          description: `The amount is wrong ${value}`,
+          itemUrl,
+          sourceUrl: markedFecSource(),
+        },
+        now,
+      ),
+    );
+    expect(result.ok).toBe(true);
+    // The requester's details are stored in the request and the report only.
+    const columns = (await markedColumns()).filter((column) => !before.includes(column));
+    expect(columns.length).toBeGreaterThan(0);
+    for (const column of columns) {
+      expect(
+        column.startsWith('removal_requests.') || column.startsWith('record_reports.'),
+        column,
+      ).toBe(true);
+    }
+    expect(testApp.fakes.outbound.calls).toEqual([]);
+    testApp.deps.logger.info('privacy.fixture_line', {});
+    await expectNothingLeaked(testApp, []);
   });
 
   it('office list text is not logged', async () => {

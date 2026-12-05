@@ -10,6 +10,7 @@ import {
   findProblems,
   listSourceFiles,
   main,
+  PENDING_FEATURE_NAMESPACES,
 } from './check-i18n.ts';
 import type { Problem, ProblemKind, Use } from './check-i18n.ts';
 import { BrandSchema } from './gen-brand.ts';
@@ -419,6 +420,88 @@ describe('the feature catalogs', () => {
     expect(problems).toEqual([
       { kind: 'wording', detail: 'method:ui.lead identity: "Foreign money"' },
     ]);
+  });
+});
+
+describe('the pending feature namespaces', () => {
+  /** A folder with the caution, every error key, one `office` feature folder and the given files. */
+  function rootWith(files: Readonly<Record<string, string>>): string {
+    const root = mkdtempSync(join(tmpdir(), 'check-i18n-pending-'));
+    const all: Record<string, string> = {
+      'packages/shared/src/i18n/en/common.ts': `export const common = { confirmBeforeFiling: ${JSON.stringify(CAUTION)} };\n`,
+      'packages/shared/src/i18n/en/errors.ts': `export const errors = ${JSON.stringify(
+        Object.fromEntries(Object.keys(ERROR_CODES).map((code) => [code, 'Not done.'])),
+      )};\n`,
+      'packages/shared/src/i18n/dynamic-keys.ts': 'export const DYNAMIC_KEYS = [];\n',
+      'apps/mobile/src/features/office/index.ts': "t('common:confirmBeforeFiling');\n",
+      ...files,
+    };
+    for (const [path, text] of Object.entries(all)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), text);
+    }
+    return root;
+  }
+
+  const RECORD_CATALOGS = {
+    'packages/shared/src/i18n/en/funding.ts':
+      "export const funding = { publicPage: { committeeDescription: 'Committee' } };\n",
+    'packages/shared/src/i18n/en/method.ts':
+      "export const method = { publicPage: { correctionsDescription: 'Corrections.' } };\n",
+    'packages/shared/src/i18n/en/record.ts':
+      "export const record = { publicPage: { description: 'Record' } };\n",
+  };
+  const READS =
+    "t('funding:publicPage.committeeDescription');\nt('method:publicPage.correctionsDescription');\nt('record:publicPage.description');\n";
+
+  it('a pending feature namespace needs no folder', { timeout: 30_000 }, async () => {
+    const root = rootWith({ ...RECORD_CATALOGS, 'packages/shared/src/web/meta.ts': READS });
+    try {
+      const problems = await findProblems(root);
+      expect(problems).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('another namespace without a folder still fails', { timeout: 30_000 }, async () => {
+    const root = rootWith({
+      'packages/shared/src/i18n/en/ledger.ts':
+        "export const ledger = { publicPage: { title: 'Ledger' } };\n",
+      'packages/shared/src/web/meta.ts': "t('ledger:publicPage.title');\n",
+    });
+    try {
+      const problems = (await findProblems(root)).filter((p) => p.kind === 'namespace');
+      expect(problems).toEqual([
+        {
+          kind: 'namespace',
+          detail: 'catalog ledger matches no feature folder and no fixed namespace',
+        },
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('the pending list is the three record catalogs', () => {
+    expect(PENDING_FEATURE_NAMESPACES).toEqual(['funding', 'method', 'record']);
+  });
+
+  it('a pending namespace is still checked', { timeout: 30_000 }, async () => {
+    const root = rootWith({
+      'packages/shared/src/i18n/en/funding.ts':
+        "export const funding = { publicPage: { committeeDescription: 'Committee' } };\n",
+    });
+    try {
+      expect(await findProblems(root)).toEqual([
+        {
+          kind: 'unused-key',
+          detail: 'funding:publicPage.committeeDescription is defined but never read',
+        },
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

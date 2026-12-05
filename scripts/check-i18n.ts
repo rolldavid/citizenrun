@@ -76,6 +76,9 @@ const FIXED_NAMESPACES: ReadonlySet<string> = new Set([
   'forms',
   'native',
 ]);
+/** Catalogs the web shells read before the app has a feature folder of that name (E-RWEB-01 to E-RWEB-04). */
+export const PENDING_FEATURE_NAMESPACES = ['funding', 'method', 'record'] as const;
+const PENDING_SET: ReadonlySet<string> = new Set(PENDING_FEATURE_NAMESPACES);
 /** Option names that are not interpolated into the text. */
 const NON_INTERPOLATED: ReadonlySet<string> = new Set([
   'count',
@@ -499,7 +502,11 @@ export function checkCatalogs(
   }
 
   for (const [namespace, catalog] of catalogs) {
-    if (!FIXED_NAMESPACES.has(namespace) && !features.has(namespace)) {
+    if (
+      !FIXED_NAMESPACES.has(namespace) &&
+      !features.has(namespace) &&
+      !PENDING_SET.has(namespace)
+    ) {
       problems.push({
         kind: 'namespace',
         detail: `catalog ${namespace} matches no feature folder and no fixed namespace`,
