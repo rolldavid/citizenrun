@@ -89,6 +89,29 @@ describe('handleUnauthorized', () => {
     expect(routerCalls).toEqual([]);
   });
 
+  it('a 401 on a record page ends the session and stays', async () => {
+    for (const path of [
+      '/c/fixture-person/funding',
+      '/committees/C00000001',
+      '/how-we-count',
+      '/corrections',
+    ]) {
+      setSessionPresence('present');
+      trackCurrentPath(path);
+      rememberNext('/settings');
+      await handleUnauthorized();
+      expect(getSessionPresence(), path).toBe('absent');
+      expect(endLocalCalls(), path).toEqual([{ op: 'endLocal', reason: 'unauthorized' }]);
+      expect(peekRememberedNext(), path).toBeNull();
+      expect(routerCalls, path).toEqual([]);
+      resetRouterMock();
+      resetNavigationState();
+      markNavigationReady();
+      resetSessionPresence();
+      sessionFake.reset();
+    }
+  });
+
   it('two 401s at once end the session once', async () => {
     trackCurrentPath('/settings');
     const first = handleUnauthorized();

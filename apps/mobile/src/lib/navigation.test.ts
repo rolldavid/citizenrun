@@ -1,3 +1,4 @@
+import type { RouteClass } from '@citizenrun/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { resetSessionPresence } from '@/lib/session-state';
@@ -31,6 +32,7 @@ import {
   tabRootFor,
   takePendingExploreOffice,
   takeSearchFocusRequest,
+  visitorMayStay,
 } from './navigation';
 import type { GuardInput, GuardResult, GuardSession, NavItemId } from './navigation';
 
@@ -254,6 +256,80 @@ describe('the shell', () => {
     expect(activeItemFor('/profile')).toBe('profile');
     expect(activeItemFor('/settings/notifications')).toBe('profile');
     expect(activeItemFor('/settings/calendar')).toBe('profile');
+  });
+});
+
+describe('the record pages', () => {
+  const RECORD_PAGES = [
+    '/c/fixture-person/funding',
+    '/committees/C00000001',
+    '/how-we-count',
+    '/corrections',
+  ];
+
+  it('the record pages are open to visitors', () => {
+    const expected: Record<RouteClass, boolean> = {
+      public: true,
+      auth: true,
+      record_page: true,
+      onboarding: false,
+      session: false,
+      dev: false,
+      unknown: false,
+    };
+    for (const [cls, stays] of Object.entries(expected) as [RouteClass, boolean][]) {
+      expect(visitorMayStay(cls), cls).toBe(stays);
+    }
+  });
+
+  it('lets a visitor with no session read the record pages', () => {
+    for (const path of RECORD_PAGES) {
+      expect(guard({ path }), path).toEqual(STAY);
+    }
+  });
+
+  it('shows the update screen on a record page', () => {
+    expect(guard({ upgradeBlocked: true, path: '/c/fixture-person/funding' })).toEqual({
+      kind: 'system',
+      screen: 'update',
+    });
+  });
+
+  it('waits on a record page while the account is loading', () => {
+    expect(guard({ path: '/committees/C00000001', session: { kind: 'pending' } })).toEqual(STAY);
+  });
+
+  it('sends a person mid-onboarding from a record page to their step', () => {
+    for (const path of RECORD_PAGES) {
+      expect(guard({ path, session: ready('handle') }), path).toEqual(to('/onboarding/handle'));
+    }
+  });
+
+  it('lets a signed-in person read the record pages', () => {
+    for (const role of ['user', 'admin'] as const) {
+      for (const path of RECORD_PAGES) {
+        expect(guard({ path, session: ready('done', role) }), `${role} ${path}`).toEqual(STAY);
+      }
+    }
+  });
+
+  it('follows next to a record page', () => {
+    expect(guard({ path: '/sign-in', next: '/how-we-count', session: ready('done') })).toEqual(
+      to('/how-we-count'),
+    );
+  });
+
+  it('draws the app shell on the record pages', () => {
+    for (const path of RECORD_PAGES) {
+      expect(shellModeFor(path, false), path).toBe('app');
+    }
+  });
+
+  it("keeps the opening tab's item on a record page", () => {
+    rememberTabItem('explore');
+    expect(activeItemFor('/committees/C00000001')).toBe('explore');
+    resetNavigationState();
+    expect(activeItemFor('/how-we-count')).toBeNull();
   });
 });
 
