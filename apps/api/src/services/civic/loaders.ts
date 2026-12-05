@@ -8,6 +8,7 @@ import {
   roundDiv,
   roundHalfAwayFromZero,
   toFieldMeta,
+  toPartyLabel,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
@@ -21,6 +22,7 @@ import type {
   FilingTrack,
   Logger,
   OfficeSummary,
+  PartyLabel,
   PersonSummary,
   ResultView,
   TrackKind,
@@ -31,6 +33,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { MediaBucket } from '../../lib/media.ts';
 import { filingStatusFor, officeFilingStatus } from '../offices/filing-status.ts';
+import { partyLabelInOffice } from '../offices/office-detail.ts';
 import { pickNextElection } from './next-election.ts';
 import type { ElectionCandidate } from './next-election.ts';
 import { personSummaryRows } from './person-summary.ts';
@@ -233,6 +236,26 @@ function toOfficeSummary(
   );
   logInvalid(input.ctx, holder.invalid);
   Object.assign(fieldMeta, holder.entries);
+  // The featured holder's party in this office's context (D-944); the proof of partisan is read
+  // only when it decides the label.
+  const featuredHolderParty =
+    featured === undefined
+      ? null
+      : partyLabelInOffice(
+          featured.partyLabel,
+          {
+            partisan: row.partisan,
+            partisanMeta:
+              row.partisan === false && isRecord(row.fieldMeta)
+                ? storedProof(input.ctx, row.fieldMeta['partisan'], 'partisan', {
+                    family: fieldFamily('offices', 'partisan'),
+                    now: input.now,
+                    windowOpen,
+                  })
+                : null,
+          },
+          input.now,
+        );
   return {
     id: row.id,
     slug: row.slug,
@@ -295,6 +318,7 @@ function toOfficeSummary(
     featuredOfficeholder: featured ?? null,
     featuredHolderSince,
     featuredHolderTermEnd,
+    featuredHolderParty,
     openSeat: openSeatOf(row),
     lastResult: lastResultOf(row),
     fieldMeta,
@@ -376,6 +400,32 @@ export function loadPersonSummaries(
   input: { ids: readonly string[]; viewerId: string | null; now: Date; ctx: CivicReadContext },
 ): Promise<Map<string, PersonSummary>> {
   return personSummaryRows(db, { ...input, includeRosterOnly: false });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Party names
+
+/** The display name of each party key and where it was read (`parties`, D-944); a key with no row is left out. */
+export async function loadPartyNames(
+  db: Db | Tx,
+  keys: readonly string[],
+): Promise<Map<string, { name: string; sourceUrl: string | null }>> {
+  const result = new Map<string, { name: string; sourceUrl: string | null }>();
+  const wanted = [...new Set(keys)];
+  if (wanted.length === 0) {
+    return result;
+  }
+  // index: parties_pkey
+  const rows = await db.execute<{ key: string; name: string; sourceUrl: string | null }>(
+    sql`select key, name, source_url as "sourceUrl"
+        from parties
+        where key = any(${sql.param(wanted)}::text[])`,
+    'objects',
+  );
+  for (const row of rows) {
+    result.set(row.key, { name: row.name, sourceUrl: row.sourceUrl });
+  }
+  return result;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -741,6 +791,15 @@ type CandidacyDbRow = {
   statusHistory: { status: CandidacyStatus; on: string; source_url?: string | null }[];
   filedOn: string | null;
   sourceUrl: string | null;
+  /** parties.name of party; null when no row names it. */
+  partyName: string | null;
+  /** The newest last_seen_at of the candidacy's filing rows: when its source last stated it. */
+  checkedAt: string | null;
+  /** The parties of every candidacy of the same person in the same election, the earliest filed first. */
+  lines: { key: string; name: string | null }[];
+  officePartisan: boolean | null;
+  /** offices.field_meta.partisan as stored. */
+  partisanMeta: unknown;
   officeId: string;
   officeSlug: string;
   officeTitle: string;
@@ -748,6 +807,43 @@ type CandidacyDbRow = {
   jurisdictionName: string;
   officeRetiredAt: string | null;
 };
+
+/**
+ * A candidacy's PartyLabel (L-party-label, D-944): `candidacies.party` in the office's context,
+ * with the source of the candidacy and the newest time its list was read; the lines are the
+ * parties of the same person's candidacies in the same election, the earliest filed first.
+ */
+function candidacyPartyLabel(row: CandidacyDbRow, now: Date, ctx: CivicReadContext): PartyLabel {
+  const names = new Map<string, string>();
+  for (const line of row.lines) {
+    if (line.name !== null) {
+      names.set(line.key, line.name);
+    }
+  }
+  if (row.party !== null && row.partyName !== null) {
+    names.set(row.party, row.partyName);
+  }
+  const partisanMeta =
+    row.officePartisan === false
+      ? storedProof(ctx, row.partisanMeta, 'partisan', {
+          family: fieldFamily('offices', 'partisan'),
+          now,
+        })
+      : null;
+  return toPartyLabel({
+    partyKey: row.party,
+    officePartisan: row.officePartisan,
+    lines: row.lines.map((line) => line.key),
+    names,
+    // A candidacy states one party on one list; it carries no second source or conflict.
+    proof: { sourceUrl: row.sourceUrl, checkedAt: row.checkedAt, conflict: false },
+    officeProof:
+      partisanMeta === null
+        ? null
+        : { sourceUrl: partisanMeta.sourceUrl, checkedAt: partisanMeta.checkedAt, conflict: false },
+    now,
+  });
+}
 
 /** CandidacyView of each id; a candidacy whose person does not resolve is left out. */
 export async function loadCandidacyViews(
@@ -759,7 +855,8 @@ export async function loadCandidacyViews(
   if (ids.length === 0) {
     return result;
   }
-  // index: candidacies_pkey, elections_pkey, offices_pkey, jurisdictions_pkey
+  // index: candidacies_pkey, elections_pkey, offices_pkey, jurisdictions_pkey, parties_pkey
+  // index: candidacy_filings_candidacy, candidacies_person_election_key (person and election prefix)
   const rows = await db.execute<CandidacyDbRow>(
     sql`select c.id,
                c.person_id as "personId",
@@ -772,6 +869,20 @@ export async function loadCandidacyViews(
                c.status_history as "statusHistory",
                c.filed_on::text as "filedOn",
                c.source_url as "sourceUrl",
+               pa.name as "partyName",
+               (select ${isoInstant(sql`max(cf.last_seen_at)`)}
+                from candidacy_filings cf
+                where cf.candidacy_id = c.id) as "checkedAt",
+               coalesce((
+                 select jsonb_agg(jsonb_build_object('key', s.party, 'name', sp.name)
+                                  order by s.filed_on nulls last, s.created_at, s.id)
+                 from candidacies s
+                 left join parties sp on sp.key = s.party
+                 where s.person_id = c.person_id
+                   and s.election_id = c.election_id
+                   and s.party is not null), '[]'::jsonb) as lines,
+               o.partisan as "officePartisan",
+               o.field_meta -> 'partisan' as "partisanMeta",
                o.id as "officeId",
                o.slug as "officeSlug",
                o.title as "officeTitle",
@@ -782,6 +893,7 @@ export async function loadCandidacyViews(
         join elections e on e.id = c.election_id
         join offices o on o.id = e.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
+        left join parties pa on pa.key = c.party
         where c.id = any(${sql.param(ids)}::uuid[])`,
     'objects',
   );
@@ -813,6 +925,7 @@ export async function loadCandidacyViews(
       electionKind: row.electionKind,
       electionParty: row.electionParty,
       party: row.party,
+      partyLabel: candidacyPartyLabel(row, input.now, input.ctx),
       status: row.status,
       statusHistory: row.statusHistory.map((entry) => ({
         status: entry.status,
