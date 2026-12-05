@@ -123,3 +123,26 @@ export const officeTypes = pgTable(
 
 export type OfficeTypeRow = typeof officeTypes.$inferSelect;
 export type NewOfficeTypeRow = typeof officeTypes.$inferInsert;
+
+/**
+ * The display name of each party key (T-parties, PC-05, D-944). Written only by the bundle load,
+ * upserted by key; a key the bundle no longer carries is kept, because candidacies and results may
+ * still name it.
+ */
+export const parties = pgTable(
+  'parties',
+  {
+    key: text('key').primaryKey(),
+    name: text('name').notNull(),
+    sourceUrl: text('source_url'),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('parties_key_check', sql`${table.key} ~ '^[a-z][a-z0-9_]{0,39}$'`),
+    check('parties_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+  ],
+);
+
+export type PartyRow = typeof parties.$inferSelect;
+export type NewPartyRow = typeof parties.$inferInsert;

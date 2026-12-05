@@ -3,8 +3,9 @@ import { SOURCE_URL_MAX, parseSafeUrl } from '../policy/links.ts'; // L-links
 
 export const BUNDLE_SCHEMA_VERSION = 1;
 /** Raised for each additive change: a new file or a new field. r0 first, r1 adds results, power_phrases and search_synonyms, r2 adds forms;
- *  r3 filings, r4 field_report_resolutions, r6 the money kind (D-958), r7 term end, retention and holder proof (D-968). */
-export const BUNDLE_SCHEMA_REVISION = 7;
+ *  r3 filings, r4 field_report_resolutions, r6 the money kind (D-958), r7 term end, retention and holder proof (D-968),
+ *  r8 the people's party proof and the parties file (D-944). */
+export const BUNDLE_SCHEMA_REVISION = 8;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 
