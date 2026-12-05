@@ -424,6 +424,72 @@ export type ResultRow = typeof results.$inferSelect;
 export type NewResultRow = typeof results.$inferInsert;
 
 /**
+ * The state contests (and Maine's and Nebraska's district contests) of a presidential election,
+ * for the President and for the Vice President (T-elector_contests, D-943). Written only by the
+ * bundle load, upserted by id and never removed by a load, like results.
+ */
+export const electorContests = pgTable(
+  'elector_contests',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    officeId: uuid('office_id').notNull(),
+    electionId: uuid('election_id'),
+    electionDate: date('election_date', { mode: 'string' }).notNull(),
+    state: char('state', { length: 2 }).notNull(),
+    unit: text('unit').notNull(),
+    allocation: text('allocation').notNull(),
+    electoralVotes: integer('electoral_votes').notNull(),
+    totalVotes: integer('total_votes'),
+    winnerVotes: integer('winner_votes'),
+    marginVotes: integer('margin_votes'),
+    candidates: jsonb('candidates').$type<unknown[]>(),
+    certified: boolean('certified').notNull().default(false),
+    ballotTracks: jsonb('ballot_tracks').$type<unknown[]>(),
+    sourceUrl: text('source_url'),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }),
+    fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'elector_contests_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'elector_contests_election_id_fkey',
+      columns: [table.electionId],
+      foreignColumns: [elections.id],
+    }).onDelete('set null'),
+    unique('elector_contests_source_key_key').on(table.sourceKey),
+    unique('elector_contests_contest_key').on(
+      table.officeId,
+      table.electionDate,
+      table.state,
+      table.unit,
+    ),
+    check(
+      'elector_contests_unit_check',
+      sql`${table.unit} = 'state' or ${table.unit} ~ '^cd:[0-9]{1,2}$'`,
+    ),
+    check(
+      'elector_contests_allocation_check',
+      sql`${table.allocation} in ('statewide', 'district')`,
+    ),
+    check('elector_contests_electoral_votes_check', sql`${table.electoralVotes} between 1 and 60`),
+    check('elector_contests_state_check', sql`${table.state} ~ '^[A-Z]{2}$'`),
+    check('elector_contests_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    index('elector_contests_election')
+      .on(table.electionId)
+      .where(sql`${table.electionId} is not null`),
+  ],
+);
+
+export type ElectorContestRow = typeof electorContests.$inferSelect;
+export type NewElectorContestRow = typeof electorContests.$inferInsert;
+
+/**
  * Official candidate forms from public sources, with their hashes and tested field maps
  * (T-forms). A `fillable` form needs a field map; nothing a runner types into a form is stored.
  */

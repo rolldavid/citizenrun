@@ -2,6 +2,8 @@
 export const OFFICE_TYPE_ILLUSTRATION = {
   'us-senate': 'congress',
   'us-house': 'congress',
+  'us-president': 'us-president',
+  'us-vice-president': 'us-vice-president',
   governor: 'governor',
   'statewide-executive-other': 'statewide-executive-other',
   'attorney-general': 'attorney-general',

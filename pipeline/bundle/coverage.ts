@@ -477,7 +477,7 @@ function stateStats(
     party: 0,
   };
   for (const row of rows.jurisdictions) {
-    if (row.kind !== 'state') units[row.kind] += 1;
+    if (row.kind !== 'state' && row.kind !== 'nation') units[row.kind] += 1;
   }
   const districts = { exact: 0, parent_fallback: 0, county_approx: 0 };
   for (const row of rows.districts) districts[row.geometry_quality] += 1;

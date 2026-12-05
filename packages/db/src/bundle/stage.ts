@@ -119,7 +119,7 @@ function scanPersonal(
       report.personalData.push({ file, line, field });
     }
   }
-  if (file === 'results' && Array.isArray(row.candidates)) {
+  if ((file === 'results' || file === 'elector_contests') && Array.isArray(row.candidates)) {
     for (const candidate of row.candidates as unknown[]) {
       const name = isRecord(candidate) ? candidate.name : undefined;
       if (

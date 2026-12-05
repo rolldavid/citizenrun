@@ -14,6 +14,7 @@ export type CivicTable =
   | 'candidacies'
   | 'unmatched_filings'
   | 'forms'
+  | 'elector_contests'
   | 'donor_entities'
   | 'entity_groups'
   | 'entity_links'

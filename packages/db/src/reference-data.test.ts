@@ -96,12 +96,12 @@ describe('the reference data files', () => {
   it('the lists have their sizes', () => {
     expect(powers).toHaveLength(41);
     expect(powers.reduce((total, power) => total + power.issues.length, 0)).toBe(78);
-    expect(officeTypes).toHaveLength(46);
-    expect(new Set(officeTypes.map((type) => type.illustration)).size).toBe(39);
-    expect(Object.keys(relevance)).toHaveLength(34);
+    expect(officeTypes).toHaveLength(48);
+    expect(new Set(officeTypes.map((type) => type.illustration)).size).toBe(41);
+    expect(Object.keys(relevance)).toHaveLength(36);
     expect(
       Object.values(relevance).reduce((total, inner) => total + Object.keys(inner).length, 0),
-    ).toBe(71);
+    ).toBe(73);
   });
 
   it('every issue has a power and every power an issue', () => {
@@ -116,7 +116,7 @@ describe('the reference data files', () => {
     expect(new Set(powers.map((power) => power.id)).size).toBe(powers.length);
   });
 
-  it('illustrations are the 39 drawn ids', () => {
+  it('illustrations are the 41 drawn ids', () => {
     const byIllustration = new Map<string, string[]>();
     for (const type of officeTypes) {
       expect(type.illustration, type.id).toMatch(ID);
@@ -142,7 +142,7 @@ describe('the reference data files', () => {
       sorted(officeTypes.filter((type) => type.electorate === electorate).map((type) => type.id));
     expect(idsWith('members')).toEqual(['coop-board', 'pension-board']);
     expect(idsWith('party')).toEqual(['party-committee', 'party-precinct-committee']);
-    expect(idsWith('public')).toHaveLength(42);
+    expect(idsWith('public')).toHaveLength(44);
     expect(idsWith('members').length + idsWith('party').length + idsWith('public').length).toBe(
       officeTypes.length,
     );
