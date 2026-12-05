@@ -16,6 +16,7 @@
   ci_status: unknown
   notes: The Census Bureau's public-use statement asks users to cite the Census Bureau as the source of the original data. robots.txt of www2.census.gov allows the file.
   cadence: yearly
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: tiger
@@ -32,6 +33,7 @@
   ci_status: unknown
   notes: Layer files are chosen by listing each layer directory. robots.txt of www2.census.gov allows the directory. Block assignment files, checked on 2026-11-29 at https://www.census.gov/geographies/reference-files/time-series/geo/block-assignment-files.html and https://www2.census.gov/geo/docs/maps-data/data/ - the 2020 files (baf2020/BlockAssign_ST<fips>_<ST>.zip, posted January and February 2021) assign 2020 blocks to the 116th Congress and the 2018 state legislative districts; rel2020/cd-sld, rel2022 and rel2024 hold only area, population and county relationship files. Not published for this vintage for cd120, sldu or sldl (2026), so the lean takes those districts' blocks by internal point.
   cadence: yearly
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: cb-state
@@ -48,6 +50,7 @@
   ci_status: unknown
   notes: The 2025 cartographic boundary directory https://www2.census.gov/geo/tiger/GENZ2025/shp/ lists cb_2025_us_state_500k.zip (3.1M, dated 2026-04-23; opened 2026-11-26). Downloaded through the fetcher on 2026-11-26 as application/zip, 3,245,373 bytes, Last-Modified Thu, 23 Apr 2026 13:45:35 GMT, no ETag. robots.txt of www2.census.gov allows the file.
   cadence: yearly
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: school-finance
@@ -64,6 +67,7 @@
   ci_status: unknown
   notes: robots.txt of www2.census.gov allows the file.
   cadence: on_publication
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   publication: { name: 'Annual Survey of School System Finances', every_days: 400 }
 
@@ -81,6 +85,7 @@
   ci_status: unknown
   notes: Table B01001 is the one file of the directory whose name ends in b01001.dat, acsdt5y2024-b01001.dat (dated 2026-01-29), beside its iterations b01001a to b01001i. Downloaded through the fetcher on 2026-11-26 as application/octet-stream, 200,356,282 bytes, Last-Modified Thu, 29 Jan 2026 12:30:41 GMT, no ETag; pipe-delimited with the header GEO_ID, B01001_E001, B01001_M001 and so on to B01001_M049. robots.txt of www2.census.gov allows the directory.
   cadence: yearly
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: pl94171
@@ -97,6 +102,7 @@
   ci_status: unknown
   notes: Opened 2026-11-26. The directory holds one folder per state, DC, Puerto Rico and National, named after the state with underscores (District_of_Columbia/); each state folder holds the legacy-format zip <st>2020.pl.zip (dc2020.pl.zip, 1.3M, dated 2021-08-12). The host answers the path with its two hyphens written plainly with a "Request Rejected" page, so the URL writes them as %2D%2D. Field positions come from the technical documentation https://www2.census.gov/programs-surveys/decennial/2020/technical-documentation/complete-tech-docs/summary-file/2020Census_PL94_171Redistricting_StatesTechDoc_English.pdf (Figure 2-4 and the data dictionary). robots.txt of www2.census.gov allows the directory.
   cadence: yearly
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: gov-finance
@@ -113,6 +119,7 @@
   ci_status: unknown
   notes: Does not qualify, so no budget is loaded. Opened 2026-11-26 from the directory https://www2.census.gov/programs-surveys/gov-finances/tables/2022/ and downloaded through the fetcher (application/zip, 9,719,280 bytes). The zip holds Fin_PID_2022.txt, a fixed-width unit list whose 12-character id ends in the unit's PID6, and 2022FinEstDAT_07152026modp.txt, the finance data in item-code form, one line per unit and finance item (the 12-character id, a three-character item code and the amount), with no column of each unit's total expenditure. Summing item codes into a total is a classification this pipeline does not define. robots.txt of www2.census.gov allows the directory.
   cadence: yearly
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: openstates
@@ -130,6 +137,7 @@
   notes: The CSV files are served from data.openstates.org, whose robots.txt answered 403 (no rules). The terms ask that no affiliation or endorsement be implied.
   hosts: [open.pluralpolicy.com, data.openstates.org]
   cadence: daily
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
 
 - id: congress-legislators
@@ -146,6 +154,7 @@
   ci_status: unknown
   notes: unitedstates.github.io has no robots.txt (404). No attribution is required; the project is credited as a courtesy.
   cadence: daily
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
 
 - id: congress-legislators-terms
@@ -162,6 +171,7 @@
   ci_status: unknown
   notes: unitedstates.github.io has no robots.txt (404). No attribution is required; the project is credited as a courtesy. Only the keys below are read; names, biographies, the other ids and each term's contact keys are dropped at parse.
   cadence: daily
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
   fields:
     - id.bioguide
@@ -187,6 +197,7 @@
   ci_status: unknown
   notes: EIA asks for an acknowledgment that names EIA and the publication date. robots.txt of www.eia.gov allows the file. No 2025 file carries a City or a Website column, so every utility's city and website are null.
   cadence: monthly
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: coops, cron: '13 4 1 * *' }
 
 - id: irs-eobmf
@@ -203,6 +214,7 @@
   ci_status: unknown
   notes: The per-state files are at https://www.irs.gov/pub/irs-soi/; robots.txt of www.irs.gov allows them. The IRS site states no reuse terms for these files.
   cadence: monthly
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: coops, cron: '13 4 1 * *' }
 
 - id: irs990
@@ -219,6 +231,7 @@
   ci_status: unknown
   notes: apps.irs.gov has no robots.txt (404). The IRS site states no reuse terms for these files.
   cadence: monthly
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: coops, cron: '13 4 1 * *' }
 
 - id: openstates-people
@@ -236,6 +249,7 @@
   notes: robots.txt of github.com disallows /openstates/people/archive/refs/heads/main.tar.gz for every user agent it does not name; codeload.github.com and api.github.com have no robots.txt (404). The tarball is read from GitHub's documented archive endpoint on api.github.com, which redirects to codeload.github.com, under the crawl policy's exception for documented public APIs.
   hosts: [github.com, codeload.github.com, api.github.com]
   cadence: daily
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: wikidata
@@ -252,6 +266,7 @@
   ci_status: unknown
   notes: robots.txt of query.wikidata.org disallows /sparql and /bigdata for every user agent. /sparql is read under the crawl policy's exception for documented public APIs.
   cadence: daily
+  fetch_class: api
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: nicknames
@@ -269,6 +284,7 @@
   notes: raw.githubusercontent.com has no robots.txt (404). The URL is pinned to ed160b3af2d17e1af8ebd570f10a10e4dade4ff4, the head of the default branch master on 2026-11-26.
   hosts: [github.com, raw.githubusercontent.com]
   cadence: daily
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: ecfr-time-zones
@@ -286,6 +302,7 @@
   notes: Read from the annual edition of Title 49, volume 1, revised as of 2025-10-01, on GovInfo. On 2026-11-26 www.ecfr.gov sent the same part to unblock.federalregister.gov, whose robots.txt disallows it.
   hosts: [www.govinfo.gov]
   cadence: yearly
+  fetch_class: dataset
   schedule:
     by_hand: 'data/timezones.yaml is written by hand from the annual edition of 49 CFR Part 71; no command fetches it.'
 
@@ -304,6 +321,7 @@
   notes: DOI 10.7910/DVN/NVQYMG, version 1.1, released 2022-11-03. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), so its files are seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). robots.txt of dataverse.harvard.edu answered 202 with no rules.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
+  fetch_class: dataset
   schedule:
     by_hand: 'Seeded by hand with pnpm pipeline datasets seed, because the download sits behind a guestbook (OI-medsl-guestbook).'
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
@@ -323,6 +341,7 @@
   notes: DOI 10.7910/DVN/NT66Z3, version 8.0, released 2026-03-02. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), so its files are seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). North Carolina has two files, 2020-nc-precinct-general.csv and 2020-nc-precinct-general-sorted.csv.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
+  fetch_class: dataset
   schedule:
     by_hand: 'Seeded by hand with pnpm pipeline datasets seed, because the download sits behind a guestbook (OI-medsl-guestbook).'
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
@@ -342,6 +361,7 @@
   notes: DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab). Some state files write count lines as candidate rows. Read as non-votes are New York's ballot types (PUBLIC COUNTER, ABSENTEE / MILITARY, AFFIDAVIT, FEDERAL, SPECIAL VOTES, MANUALLY COUNTED EMERGENCY) and BLANK/VOID, Utah's CONTEST TOTALS and NOT ASSIGNED and Illinois's BLANK BALLOTS; read as write-in totals are Virginia's WRITE IN VOTES and Maine's OTHERS.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
+  fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
@@ -360,6 +380,7 @@
   notes: DOI 10.7910/DVN/NYTPDU, version 1.0, released 2026-05-01, with no guestbook. The state files are 2024-<state>-precinct-general.csv or .tab. The lab's 2024 codebook lists the non-vote markers OVERVOTES and UNDERVOTES and the write-in total WRITE-IN; Vermont's file also writes BLANKS and TOTAL VOTES CAST as candidate rows. Other state files write count lines as candidate rows. Read as non-votes are Maine's TOTAL BALLOTS CAST, New Jersey's CONTEST TOTAL, Oregon's CAST VOTES, Illinois's BLANK BALLOTS and NO CANDIDATE, Nevada's NONE OF THESE CANDIDATES and New York's UNDERVOTES-VOIDS; read as write-in totals are Massachusetts's ALL OTHERS and New York's MISC. Some states write votes and magnitude with a zero fraction (198.0). robots.txt of dataverse.harvard.edu answered 202 with no rules.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
+  fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
@@ -377,6 +398,7 @@
   ci_status: unknown
   notes: TIGER2018 and TIGER2020 hold tl_<year>_us_cd116.zip; TIGER2022 holds tl_2022_<fips>_cd118.zip and tl_2022_us_cd116.zip; TIGER2024 holds tl_2024_<fips>_cd119.zip. robots.txt of www2.census.gov allows the directories.
   cadence: on_publication
+  fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
@@ -394,6 +416,7 @@
   ci_status: unknown
   notes: Each of TIGER2018, TIGER2020, TIGER2022 and TIGER2024 holds tl_<year>_<fips>_sldu.zip and tl_<year>_<fips>_sldl.zip per state; Nebraska and DC have no SLDL file. robots.txt of www2.census.gov allows the directories.
   cadence: on_publication
+  fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
@@ -401,7 +424,7 @@
   kind: dataset
   name: All candidates file
   publisher: Federal Election Commission
-  url: https://www.fec.gov/campaign-finance-data/all-candidates-file-description/
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/weball<yy>.zip
   terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
   terms_read_on: 2026-11-29
   basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; this file holds candidate summary totals and no contributor.
@@ -409,9 +432,10 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'Verified on 2026-11-29 against the description page: pipe-delimited, no header, line feed line ends, 30 columns in this order: 1 CAND_ID, 2 CAND_NAME, 3 CAND_ICI, 4 PTY_CD, 5 CAND_PTY_AFFILIATION, 6 TTL_RECEIPTS, 7 TRANS_FROM_AUTH, 8 TTL_DISB, 9 TRANS_TO_AUTH, 10 COH_BOP, 11 COH_COP, 12 CAND_CONTRIB, 13 CAND_LOANS, 14 OTHER_LOANS, 15 CAND_LOAN_REPAY, 16 OTHER_LOAN_REPAY, 17 DEBTS_OWED_BY, 18 TTL_INDIV_CONTRIB, 19 CAND_OFFICE_ST, 20 CAND_OFFICE_DISTRICT, 21 SPEC_ELECTION, 22 PRIM_ELECTION, 23 RUN_ELECTION, 24 GEN_ELECTION, 25 GEN_ELECTION_PRECENT, 26 OTHER_POL_CMTE_CONTRIB, 27 POL_PTY_CONTRIB, 28 CVG_END_DT (MM/DD/YYYY), 29 INDIV_REFUNDS, 30 CMTE_REFUNDS. The bulk-data page links one file per two-year cycle at https://www.fec.gov/files/bulk-downloads/<cycle>/weball<yy>.zip; weball26.zip holds one member, weball26.txt. Only CAND_ID, CAND_ICI, COH_COP, CAND_OFFICE_ST, CAND_OFFICE_DISTRICT and CVG_END_DT are kept. No key is needed. robots.txt of www.fec.gov allows both pages and the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
+  notes: 'The url is the bulk file pattern the readers download (checked 2026-12-04); the description page is https://www.fec.gov/campaign-finance-data/all-candidates-file-description/. Verified on 2026-11-29 against the description page: pipe-delimited, no header, line feed line ends, 30 columns in this order: 1 CAND_ID, 2 CAND_NAME, 3 CAND_ICI, 4 PTY_CD, 5 CAND_PTY_AFFILIATION, 6 TTL_RECEIPTS, 7 TRANS_FROM_AUTH, 8 TTL_DISB, 9 TRANS_TO_AUTH, 10 COH_BOP, 11 COH_COP, 12 CAND_CONTRIB, 13 CAND_LOANS, 14 OTHER_LOANS, 15 CAND_LOAN_REPAY, 16 OTHER_LOAN_REPAY, 17 DEBTS_OWED_BY, 18 TTL_INDIV_CONTRIB, 19 CAND_OFFICE_ST, 20 CAND_OFFICE_DISTRICT, 21 SPEC_ELECTION, 22 PRIM_ELECTION, 23 RUN_ELECTION, 24 GEN_ELECTION, 25 GEN_ELECTION_PRECENT, 26 OTHER_POL_CMTE_CONTRIB, 27 POL_PTY_CONTRIB, 28 CVG_END_DT (MM/DD/YYYY), 29 INDIV_REFUNDS, 30 CMTE_REFUNDS. The bulk-data page links one file per two-year cycle at https://www.fec.gov/files/bulk-downloads/<cycle>/weball<yy>.zip; weball26.zip holds one member, weball26.txt. Only CAND_ID, CAND_ICI, COH_COP, CAND_OFFICE_ST, CAND_OFFICE_DISTRICT and CVG_END_DT are kept. No key is needed. robots.txt of www.fec.gov allows both pages and the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
+  fetch_class: dataset
 
 - id: fec-party-codes
   kind: crawl_host
@@ -538,10 +562,8 @@
     - MEMO_CD
     - MEMO_TEXT
     - SUB_ID
-  credit: false
-  cadence: daily
-  schedule:
-    none: 'Read by the funding pipeline, whose workflow is not yet in place.'
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-pas2
   kind: dataset
@@ -580,10 +602,8 @@
     - MEMO_CD
     - MEMO_TEXT
     - SUB_ID
-  credit: false
-  cadence: daily
-  schedule:
-    none: 'Read by the funding pipeline, whose workflow is not yet in place.'
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-committee-summary
   kind: dataset
@@ -597,7 +617,7 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: 'Verified on 2026-11-30 against committee_summary_2026.csv: comma-separated, every value quoted, one unquoted header line of the 92 columns below, line feed line ends. The header differs from the description page in three names (OTHER_FED_OP_EXP, EXP_PRIOR_YRS_SUBJECT_LIM, TTL_COMMUNICATION_COST). The header has CMTE_TP and CMTE_DSGN. Only CMTE_ID, CMTE_TP, CMTE_DSGN, FED_CAND_CMTE_CONTB (dollars with up to two decimals) and CVG_END_DT (YYYYMMDD) are kept. robots.txt of www.fec.gov allows the file; it redirects to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
+  notes: 'Verified on 2026-11-30 against committee_summary_2026.csv: comma-separated, every value quoted, one unquoted header line of the 92 columns below, line feed line ends. The header differs from the description page in three names (OTHER_FED_OP_EXP, EXP_PRIOR_YRS_SUBJECT_LIM, TTL_COMMUNICATION_COST). The header has CMTE_TP and CMTE_DSGN. Only CMTE_ID, CMTE_TP, CMTE_DSGN, FED_CAND_CMTE_CONTB (dollars with up to two decimals) and CVG_END_DT (YYYYMMDD) are kept. The readers of the funding pipeline also use TTL_RECEIPTS (total receipts), INDV_CONTB (individual contributions), OTH_CMTE_CONTB (contributions from other political committees), PTY_CMTE_CONTB (contributions from party committees) and TTL_DISB (total disbursements), with FED_CAND_CMTE_CONTB the line 23 total and CVG_END_DT the coverage end. robots.txt of www.fec.gov allows the file; it redirects to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
   fetch_class: dataset
   fields:
     - Link_Image
@@ -692,10 +712,8 @@
     - COH_BOY
     - COH_COY
     - ORG_TP
-  credit: false
-  cadence: daily
-  schedule:
-    none: 'Read by the funding pipeline, whose workflow is not yet in place.'
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-raw
   kind: dataset
@@ -709,14 +727,12 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: 'Posted filings only; the report viewer pages are never fetched. Fields are separated by ASCII 28. robots.txt of docquery.fec.gov, read on 2026-11-30, asks every agent for a crawl delay of 10 seconds and disallows three report viewer paths and no posted file. Filings name individual contributors: they are kept only under raw/fec-filings/ while they are parsed.'
+  notes: "Posted filings only; the report viewer pages are never fetched. Fields are separated by ASCII 28. robots.txt of docquery.fec.gov, read on 2026-11-30, asks every agent for a crawl delay of 10 seconds and disallows three report viewer paths and no posted file. Filings name individual contributors: they are kept only under raw/fec-filings/ while they are parsed. When docquery.fec.gov refuses a posted file, the FEC's daily e-filing zip https://www.fec.gov/files/bulk-downloads/electronic/<YYYYMMDD>.zip of the filing date and of the next day is streamed and only the entry <file number>.fec is read."
   fetch_class: adapter
   fields:
     - 'F3X, SB23, SA11AI, SA16, SE, SA3L, F1: field positions from data/funding/fec-mapping/mapping.json, versions 8.1 to 8.5'
-  credit: false
   cadence: daily
-  schedule:
-    none: 'Read by the funding pipeline, whose workflow is not yet in place.'
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-rss
   kind: dataset
@@ -739,10 +755,8 @@
     - pubDate
     - guid
     - dc:date
-  credit: false
-  cadence: daily
-  schedule:
-    none: 'Read by the funding pipeline, whose workflow is not yet in place.'
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-api
   kind: dataset
@@ -753,7 +767,7 @@
   terms_read_on: 2026-11-30
   basis: Committee filing data published by the FEC; the API's terms ask that the source be identified as openFEC API and forbid commercial use as AI training data.
   licence_spdx: null
-  attribution: null
+  attribution: openFEC API
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Read only with FEC_API_KEY set, sent in the X-Api-Key header and never in a URL; DEMO_KEY is refused. The terms of service and the acceptable use policy (https://github.com/fecgov/FEC/blob/master/ACCEPTABLE-USE-POLICY.md) were read on 2026-11-30. robots.txt of api.open.fec.gov, read on 2026-11-30, disallows /v1/* for every agent, so the fetcher refuses the filings request while it says so and the lookup is skipped. A 429 stops OpenFEC for the run.'
@@ -766,10 +780,439 @@
     - coverage_end_date
     - amendment_indicator
     - receipt_date
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-cm
+  kind: dataset
+  name: Committee master file
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/cm<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/committee-master-file-description/ and cm26.zip: pipe-delimited, no header, line feed line ends, 15 fields in the order below; the zip holds one member, cm.txt. The file has no date field. Only CMTE_ID, CMTE_NM, CMTE_DSGN, CMTE_TP, CMTE_FILING_FREQ, ORG_TP, CONNECTED_ORG_NM and CAND_ID are kept; the treasurer and address fields are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files. The crawl registry read the 2026 file on 2026-12-05 for the state party committees (committee types X and Y); it has no website column, so it adds no crawl registry entry.'
+  fetch_class: dataset
+  fields:
+    - CMTE_ID
+    - CMTE_NM
+    - TRES_NM
+    - CMTE_ST1
+    - CMTE_ST2
+    - CMTE_CITY
+    - CMTE_ST
+    - CMTE_ZIP
+    - CMTE_DSGN
+    - CMTE_TP
+    - CMTE_PTY_AFFILIATION
+    - CMTE_FILING_FREQ
+    - ORG_TP
+    - CONNECTED_ORG_NM
+    - CAND_ID
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-cn
+  kind: dataset
+  name: Candidate master file
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/cn<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/candidate-master-file-description/ and cn26.zip: pipe-delimited, no header, line feed line ends, 15 fields in the order below; the zip holds one member, cn.txt. The file has no date field. CAND_NAME is read for link matching only and never written to a bundle; the address fields are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  fetch_class: dataset
+  fields:
+    - CAND_ID
+    - CAND_NAME
+    - CAND_PTY_AFFILIATION
+    - CAND_ELECTION_YR
+    - CAND_OFFICE_ST
+    - CAND_OFFICE
+    - CAND_OFFICE_DISTRICT
+    - CAND_ICI
+    - CAND_STATUS
+    - CAND_PCC
+    - CAND_ST1
+    - CAND_ST2
+    - CAND_CITY
+    - CAND_ST
+    - CAND_ZIP
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-ccl
+  kind: dataset
+  name: Candidate-committee linkages
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/ccl<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/candidate-committee-linkage-file-description/ and ccl26.zip: pipe-delimited, no header, line feed line ends, 7 fields in the order below; the zip holds one member, ccl.txt. The file has no date field. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  fetch_class: dataset
+  fields:
+    - CAND_ID
+    - CAND_ELECTION_YR
+    - FEC_ELECTION_YR
+    - CMTE_ID
+    - CMTE_TP
+    - CMTE_DSGN
+    - LINKAGE_ID
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-webk
+  kind: dataset
+  name: PAC and party summary
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/webk<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/pac-and-party-summary-file-description/ and webk26.zip: pipe-delimited, no header, line feed line ends, 27 fields in the order below; the zip holds one member, webk26.txt. CVG_END_DT is MM/DD/YYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  fetch_class: dataset
+  fields:
+    - CMTE_ID
+    - CMTE_NM
+    - CMTE_TP
+    - CMTE_DSGN
+    - CMTE_FILING_FREQ
+    - TTL_RECEIPTS
+    - TRANS_FROM_AFF
+    - INDV_CONTRIB
+    - OTHER_POL_CMTE_CONTRIB
+    - CAND_CONTRIB
+    - CAND_LOANS
+    - TTL_LOANS_RECEIVED
+    - TTL_DISB
+    - TRANF_TO_AFF
+    - INDV_REFUNDS
+    - OTHER_POL_CMTE_REFUNDS
+    - CAND_LOAN_REPAY
+    - LOAN_REPAY
+    - COH_BOP
+    - COH_COP
+    - DEBTS_OWED_BY
+    - NONFED_TRANS_RECEIVED
+    - CONTRIB_TO_OTHER_CMTE
+    - IND_EXP
+    - PTY_COORD_EXP
+    - NONFED_SHARE_EXP
+    - CVG_END_DT
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-candidate-summary
+  kind: dataset
+  name: Candidate summary
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/candidate_summary_<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against candidate_summary_2026.csv: comma-separated with quoted values, one header line of the 50 columns below. Coverage_End_Date and Coverage_Start_Date are MM/DD/YYYY. The readers use Total_Receipt (total receipts), Other_Committee_Contribution (contributions from other political committees), Party_Committee_Contribution (contributions from party committees), Individual_Itemized_Contribution, Individual_Unitemized_Contribution and Coverage_End_Date. The header has no OTHER_POL_CMTE_CONTRIB, POL_PTY_CONTRIB or CMTE_REFUNDS (those are the all-candidates file names); its refund columns are Individual_Refund, Party_Committee_Refund, Other_Committee_Refund and Total_Contribution_Refund. The candidate address columns are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  fetch_class: dataset
+  fields:
+    - Link_Image
+    - Cand_Name
+    - Cand_Id
+    - Cand_Office
+    - Cand_Office_St
+    - Cand_Office_Dist
+    - Cand_Party_Affiliation
+    - Cand_Incumbent_Challenger_Open_Seat
+    - Total_Receipt
+    - Total_Disbursement
+    - Cash_On_Hand_COP
+    - Debt_Owed_By_Committee
+    - Coverage_End_Date
+    - Cand_Street_1
+    - Cand_Street_2
+    - Cand_City
+    - Cand_State
+    - Cand_Zip
+    - Individual_Itemized_Contribution
+    - Individual_Unitemized_Contribution
+    - Individual_Contribution
+    - Other_Committee_Contribution
+    - Party_Committee_Contribution
+    - Cand_Contribution
+    - Total_Contribution
+    - Transfer_From_Other_Auth_Committee
+    - Cand_Loan
+    - Other_Loan
+    - Total_Loan
+    - Offsets_To_Operating_Expenditure
+    - Offsets_To_Fundraising
+    - Offsets_To_Leagal_Accounting
+    - Other_Receipts
+    - Operating_Expenditure
+    - Exempt_Legal_Accounting_Disbursement
+    - Fundraising_Disbursement
+    - Transfer_To_Other_Auth_Committee
+    - Cand_Loan_Repayment
+    - Other_Loan_Repayment
+    - Total_Loan_Repayment
+    - Individual_Refund
+    - Party_Committee_Refund
+    - Other_Committee_Refund
+    - Total_Contribution_Refund
+    - Other_Disbursements
+    - Net_Contribution
+    - Net_Operating_Expenditure
+    - Cash_On_Hand_BOP
+    - Debt_Owe_To_Committee
+    - Coverage_Start_Date
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-ie
+  kind: dataset
+  name: Independent expenditures (24- and 48-hour reports)
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/independent_expenditure_<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against independent_expenditure_2026.csv: comma-separated with quoted values, one header line of the 23 columns below. The eleven columns read, cand_id, spe_id, sup_opp, exp_amo, exp_date, dissem_dt, file_num, amndt_ind, tran_id, image_num and prev_file_num, are all present. The file has an election field, ele_type, and fec_election_yr. exp_date, receipt_dat and dissem_dt are DD-MON-YY. The payee and purpose columns are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  fetch_class: dataset
+  fields:
+    - cand_id
+    - cand_name
+    - spe_id
+    - spe_nam
+    - ele_type
+    - can_office_state
+    - can_office_dis
+    - can_office
+    - cand_pty_aff
+    - exp_amo
+    - exp_date
+    - agg_amo
+    - sup_opp
+    - pur
+    - pay
+    - file_num
+    - amndt_ind
+    - tran_id
+    - image_num
+    - receipt_dat
+    - fec_election_yr
+    - prev_file_num
+    - dissem_dt
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-comm-costs
+  kind: dataset
+  name: Communication costs (Form 7)
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/CommunicationCosts_<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against CommunicationCosts_2026.csv: comma-separated with quoted values, one header line of the 25 columns below. The readers use SUPPORT_OPPOSE_IND (support or oppose), TRANSACTION_AMT (amount), FILE_NUM (file number) and TRAN_ID (transaction id); the file has no election column. TRANSACTION_DT is YYYYMMDD (as read in CommunicationCosts_2026.csv on 2026-12-04). robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  fetch_class: dataset
+  fields:
+    - CMTE_ID
+    - CMTE_NM
+    - CAND_ID
+    - CAND_NAME
+    - CAND_OFFICE
+    - CAND_STATE
+    - CAND_OFFICE_DISTRICT
+    - CAND_PTY_AFFILIATION
+    - TRANSACTION_DT
+    - TRANSACTION_AMT
+    - TRANSACTION_TP
+    - COMMUNICATION_TP
+    - COMMUNICATION_CLASS
+    - SUPPORT_OPPOSE_IND
+    - IMAGE_NUM
+    - LINE_NUM
+    - FORM_TP_CD
+    - SCHED_TP_CD
+    - TRAN_ID
+    - SUB_ID
+    - FILE_NUM
+    - RPT_YR
+    - CAND_STATE_DESCRIPTION
+    - CAND_PTY_AFFILIATION_DESCRIPTION
+    - PURPOSE
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-ec
+  kind: dataset
+  name: Electioneering communications (Form 9)
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/ElectioneeringComm_<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against ElectioneeringComm_2026.csv: comma-separated with quoted values, one header line of the 19 columns below. The readers use CALCULATED_CANDIDATE_SHARE. The file has no election column and no file number column (SB_IMAGE_NUM is the image number of the disbursement). DISBURSEMENT_DATE, COMMUNICATION_DATE and PUBLIC_DISBURSEMENT_DATE are DD-MON-YY. The payee columns are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  fetch_class: dataset
+  fields:
+    - CANDIDATE_ID
+    - CANDIDATE_NAME
+    - CANDIDATE_OFFICE
+    - CANDIDATE_STATE
+    - CANDIDATE_DISTRICT
+    - COMMITTEE_ID
+    - COMMITTEE_NAME
+    - SB_IMAGE_NUM
+    - PAYEE_NAME
+    - PAYEE_STREET
+    - PAYEE_CITY
+    - PAYEE_STATE
+    - DISBURSEMENT_DESCRIPTION
+    - DISBURSEMENT_DATE
+    - COMMUNICATION_DATE
+    - PUBLIC_DISBURSEMENT_DATE
+    - REPORTED_DISBURSEMENT_AMOUNT
+    - NUMBER_OF_CANDIDATES
+    - CALCULATED_CANDIDATE_SHARE
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-leadership
+  kind: dataset
+  name: Leadership PACs and sponsors
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Path found on 2026-12-04 on the bulk-data page https://www.fec.gov/data/browse-data/?tab=bulk-data (https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership2026.csv) and verified against that file: comma-separated with quoted values, one header line of the 8 columns below. Coverage_End_Date is DD-MON-YY. Only Committee_Id is kept; the sponsor name is not read. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  fetch_class: dataset
+  fields:
+    - Committee_Id
+    - Committee_Name
+    - Link_Image
+    - Sponsor_Name
+    - Cash_on_Hand
+    - Coverage_End_Date
+    - Total_Disbursement
+    - Total_Receipt
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-lobbyist
+  kind: dataset
+  name: Lobbyist and registrant committees
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/data.fec.gov/lobbyist.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Path found on 2026-12-04 on the bulk-data page https://www.fec.gov/data/browse-data/?tab=bulk-data and verified against the file: comma-separated with quoted values, one header line of the 5 columns below, one file for every cycle. Date_Filed is DD-MON-YY. Only Committee_Id and Is_Lobbyist are kept. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  fetch_class: dataset
+  fields:
+    - Link_Image
+    - Committee_Name
+    - Committee_Id
+    - Date_Filed
+    - Is_Lobbyist
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-indiv
+  kind: dataset
+  name: Contributions by individuals
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/indiv<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Streamed, never stored: every name, address, employer, occupation and memo text of a row is read only in memory and dropped. Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/contributions-individuals-file-description/ and indiv26.zip (2,697,230,560 bytes): pipe-delimited, no header, line feed line ends, 21 fields in the order below; the zip holds one member, itcont.txt, read from the front of the stream. TRANSACTION_DT is MMDDYYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  fetch_class: dataset
+  fields:
+    - CMTE_ID
+    - AMNDT_IND
+    - RPT_TP
+    - TRANSACTION_PGI
+    - IMAGE_NUM
+    - TRANSACTION_TP
+    - ENTITY_TP
+    - NAME
+    - CITY
+    - STATE
+    - ZIP_CODE
+    - EMPLOYER
+    - OCCUPATION
+    - TRANSACTION_DT
+    - TRANSACTION_AMT
+    - OTHER_ID
+    - TRAN_ID
+    - FILE_NUM
+    - MEMO_CD
+    - MEMO_TEXT
+    - SUB_ID
+  cadence: monthly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '41 12 2 1,4,7,10 *' }
+
+- id: fec-status
+  kind: dataset
+  name: FEC status page
+  publisher: Federal Election Commission
+  url: https://fecgov.statuspage.io/history.rss
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "The FEC's public status page of its downloads, data refresh and API; it holds no contributor information."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: "Read only as the FEC's own status of its downloads and API; no row of it is shown. The incident feed is read: an unresolved incident naming the bulk files or the API stops the run, and a feed that cannot be read is logged as unknown and the run proceeds. robots.txt of fecgov.statuspage.io, read on 2026-12-04, is User-agent: * Disallow: /api/ Disallow: /embed/, which allows /history.rss; the summary under /api/ is never fetched. No field list is verified for the feed."
+  fetch_class: api
   credit: false
-  cadence: daily
-  schedule:
-    none: 'Read by the funding pipeline, whose workflow is not yet in place.'
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: voteview-rollcalls
   kind: dataset
@@ -981,6 +1424,7 @@
   notes: DOI 10.7910/DVN/K7760H, version 49.0, released 2026-10-03, with no guestbook. One zipped shapefile per state named <state>_2020.zip (51 files, with .shp, .shx, .dbf, .prj and .cpg members), plus ky_2020_vtd_estimates.zip, nj_2020_vtd_estimates.zip and documentation.txt, which are not read. The access API redirects each download to dvn-cloud-iqss.s3.amazonaws.com, which has no robots.txt. The presidential votes are the one field starting G20PRED (Democratic) and the one starting G20PRER (Republican); in the District of Columbia file they are G20PREDBID and G20PRERTRU. No other field is read.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: yearly
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: lean, cron: '23 6 20 10 *' }
 
 - id: medsl-county-president
@@ -998,6 +1442,7 @@
   notes: DOI 10.7910/DVN/VOQCHQ, version 20.0, released 2026-02-25. The dataset asks for a guestbook answer before a file is downloaded, so its file is seeded by hand. The county returns are countypres_2000-2024.csv (file id 13573089, ingested and served as countypres_2000-2024.tab; the original is read). Its variables, read from the file's DDI metadata on 2026-11-29 because the codebook is behind the guestbook, are state, county_name, year, state_po, county_fips, office, candidate, party, candidatevotes, totalvotes, version and mode; year, state_po, county_fips, office, party, candidatevotes and mode are read. sources-president.csv and the codebook are not read.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
+  fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: lean, cron: '23 6 20 10 *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
@@ -1030,6 +1475,7 @@
       }
   notes: 'The page https://www.ethics.state.tx.us/search/cf/ now redirects to the home page of www.ethics.texas.gov; the "Downloadable Database" page there says the zip holds .csv files of public information for reports filed with the Commission, "updated nightly containing data up to the previous day", and links "Downloadable Database ZIP File" to the URL above. Robots, prd.tecprd.ethicsefile.com (200): User-agent * reads Disallow /public/cf/, /public/lobby/ and /public/form1295/, so the pipeline does not request the zip: it was not downloaded on 2026-12-04 and its size, files and columns are not known yet; the zip waits for a person''s browser download, stored with datasets seed. The page''s "CSV Record Layout Definition of Database Records" and "Explanation of Codes used in Database Records" links point at a misspelled host (www.ethics.taxas.gov); the same paths on www.ethics.texas.gov answered 404 and on www.ethics.state.tx.us redirect to the home page, so the layout was not read either. Robots, www.ethics.texas.gov (200): User-agent * with Disallow /wp-admin/ only; www.ethics.state.tx.us has no robots.txt (404). No stable per-filer page of the Commission is known: the source page of a filer''s balance and registration is the campaign finance search page, https://www.ethics.texas.gov/data-reports/campaign-finance/search/.'
   cadence: hourly_in_filing_window
+  fetch_class: dataset
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: nc-enrs
@@ -1057,6 +1503,7 @@
       }
   notes: "Robots, s3.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge page), so every path is allowed (RFC 9309, 4xx). The listing (one request on 2026-12-04, not truncated) holds 87 date folders ENRS/<YYYY_MM_DD>/ from ENRS/1990_11_06/ to ENRS/2026_11_03/, the first from 2010 being ENRS/2010_05_04/, plus the folders ENRS/Request/, ENRS/recount/ and ENRS/sample_audit/. A date folder is listed with ?prefix=ENRS/<YYYY_MM_DD>/; the newest, ENRS/2026_11_03/, holds results_pct_20261103.zip beside absentee, polling place, provisional and history files. Each date's precinct zip (date folders saved on 2026-12-04) holds results_pct_<YYYYMMDD>.txt, whose header has these layouts: 2010 to 2013 (quoted, comma-delimited), 2014 to 2016, November 2016, 2018 to 2023 with and without a trailing tab, 2024 and March 2026 with it, and 2025 to November 2026 without it."
   cadence: daily
+  fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
 
 - id: wa-results
@@ -1096,6 +1543,7 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: false, last_modified: true, checked_on: 2026-12-04 }
+  fetch_class: adapter
   fields: [County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName]
   notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName."
   cadence: daily
@@ -1139,6 +1587,7 @@
   validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
   notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia"). Each sheet opens with the rows "Louisiana Secretary of State", "Election Results" and "Election Date: <date>" (the workbook of 2026-06-27, saved on 2026-12-04).'
   cadence: daily
+  fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
 
 - id: va-results
@@ -1165,6 +1614,7 @@
   validators: { etag: true, last_modified: false, checked_on: 2026-12-04 }
   hosts: [historical.elections.virginia.gov, va2.elstats.civera.com]
   list_format: csv_file
+  fetch_class: adapter
   fields:
     - contest_id
     - election_id
@@ -1195,6 +1645,25 @@
   notes: 'Linked from https://www.elections.virginia.gov/resultsreports/election-results/ as "1924 to Current". Robots, historical.elections.virginia.gov (200): a group naming GPTBot, ClaudeBot and other AI crawlers disallows /; the User-agent * group has an empty Disallow, so every path is allowed for the product token. On 2026-12-04 the database was a rendered application whose home page offers a search box and links only to /about; the older route forms (/elections/search/year_from:2025/year_to:2025/office_id:5 and /elections/view/168046/) answered 404, and no election page or per-election download link was reached without typing a search, so the search page, an election page, its download link, the list format and the headers are not known yet. The same results page links bulk CSV files on apps.elections.virginia.gov (SBE_CSV/ELECTIONS/ELECTIONRESULTS/), whose robots.txt and directory answered an Access Denied page with a reference number (403) to the pipeline, so that host was not requested again. Later on 2026-12-04 the search''s download was read: https://va2.elstats.civera.com/api/download_search.csv?search=<the search as JSON>, a CSV with the 26 columns of fields (saved for the 2025-11-04 election), requested through the fetch layer; its host is in hosts, so it is a results host.'
   cadence: daily
   schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+
+- id: fec-cfsded
+  kind: dataset
+  name: Combined Federal/State Disclosure and Election Directory
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  terms_url: https://www.fec.gov/about/privacy-and-security-policy/
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "Revised July 2025. Lists, for each state, the offices that receive state campaign finance reports and their websites; the crawl registry takes each agency's name and website only, never a person's name, phone or email. Read on 2026-12-05 through the fetcher as a dataset (www.fec.gov is a dataset host); robots.txt allowed it."
+  fetch_class: dataset
+  credit: false
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
 
 # --- photo sources ---
 
@@ -3208,6 +3677,466 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
+# Official lists the crawl registries cite (data/crawl-registries/), and the daily crawl itself.
+
+- id: crawl-daily
+  kind: crawl_host
+  name: Daily check of official sites
+  publisher: Each official site of the crawl inventory
+  url: https://github.com/rolldavid/citizenrun/tree/main/data/crawl-registries
+  terms_url: null
+  terms_read_on: null
+  basis: Public pages of the government units with a validated website and of the official sites the crawl registries list. Each host's robots.txt is read before its pages, a unit host's terms are screened, and a registry host's terms were read when it was listed (D-331).
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "pnpm pipeline crawl-daily checks every watched page of every site in pipeline-state/crawl/sites/ once a UTC day with conditional requests, at most 1,500 requests a host a day, and writes a change event only when a page's main text changed. Page-derived field families take their as-of dates from it."
+  cadence: daily
+  schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
+
+- id: usagov-election-offices
+  kind: crawl_host
+  name: State election office directory
+  publisher: USA.gov, U.S. General Services Administration
+  url: https://www.usa.gov/state-election-office
+  terms_url: https://www.usa.gov/privacy-security
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: USA.gov
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'The official list of each state election office (51 state links; the territories are not used), read on 2026-12-05 through the fetcher; robots.txt allowed the page. Each office was checked on its own site. The terms page sets no restriction on automated access.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: fvap-guide
+  kind: crawl_host
+  name: Voting Assistance Guide
+  publisher: Federal Voting Assistance Program, U.S. Department of Defense
+  url: https://www.fvap.gov/guide
+  terms_url: null
+  terms_read_on: null
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Voting Assistance Program
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not read: on 2026-12-05 the guide was a page rendered by its scripts, so the fetcher read only a loading message and no office. Its data sit behind unpublished JSON endpoints, which are not called. No crawl registry entry cites it; it is a cross-check for the county directories once a browser reading of the public pages is possible. No robots.txt (2026-12-05); the policy pages were not in the fetched page.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: ca-county-election-offices
+  kind: crawl_host
+  name: California county election offices
+  publisher: California Secretary of State
+  url: https://www.sos.ca.gov/elections/voting-resources/county-elections-offices
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy
+  terms_read_on: 2026-12-05
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: California Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of county and local election offices, read on 2026-12-05 through the fetcher; robots.txt allowed it. An office enters the crawl registry only with a website the list gives."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: fl-county-election-offices
+  kind: crawl_host
+  name: Florida county election offices
+  publisher: Florida Division of Elections
+  url: https://dos.elections.myflorida.com/supervisors/
+  terms_url: https://dos.fl.gov/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Florida Division of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of county and local election offices, read on 2026-12-05 through the fetcher; robots.txt allowed it. An office enters the crawl registry only with a website the list gives. The directory links one countyInfo.asp page per county, read with it."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: hi-county-election-offices
+  kind: crawl_host
+  name: Hawaii county election offices
+  publisher: Hawaii Office of Elections
+  url: https://elections.hawaii.gov/resources/county-election-divisions/
+  terms_url: null
+  terms_read_on: null
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Hawaii Office of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of county and local election offices, read on 2026-12-05 through the fetcher; robots.txt allowed it. An office enters the crawl registry only with a website the list gives. The site links the portal terms at https://portal.ehawaii.gov/terms-of-use.html, whose text the HTML reader could not extract on 2026-12-05; a person should read them."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: id-county-election-offices
+  kind: crawl_host
+  name: Idaho county election offices
+  publisher: Idaho Secretary of State
+  url: https://voteidaho.gov/county-clerk/
+  terms_url: null
+  terms_read_on: null
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Idaho Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of county and local election offices, read on 2026-12-05 through the fetcher; robots.txt allowed it. An office enters the crawl registry only with a website the list gives. No terms page was found on voteidaho.gov."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: md-county-election-offices
+  kind: crawl_host
+  name: Maryland county election offices
+  publisher: Maryland State Board of Elections
+  url: https://elections.maryland.gov/about/county_boards.html
+  terms_url: https://elections.maryland.gov/laws_and_regs/sbe_policy.html
+  terms_read_on: 2026-12-05
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Maryland State Board of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of county and local election offices, read on 2026-12-05 through the fetcher; robots.txt allowed it. An office enters the crawl registry only with a website the list gives."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: nj-county-election-offices
+  kind: crawl_host
+  name: New Jersey county election offices
+  publisher: New Jersey Division of Elections
+  url: https://www.nj.gov/state/elections/vote-county-election-officials.shtml
+  terms_url: null
+  terms_read_on: null
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: New Jersey Division of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of county and local election offices, read on 2026-12-05 through the fetcher; robots.txt allowed it. An office enters the crawl registry only with a website the list gives. The site links https://nj.gov/nj/legal.html, whose text the HTML reader could not extract on 2026-12-05; a person should read it."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: sc-county-election-offices
+  kind: crawl_host
+  name: South Carolina county election offices
+  publisher: South Carolina Election Commission
+  url: https://scvotes.gov/contact/county-voter-registration-election-offices/
+  terms_url: https://scvotes.gov/about-the-sec/sec-website-privacy-statement/
+  terms_read_on: 2026-12-05
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: South Carolina Election Commission
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of county and local election offices, read on 2026-12-05 through the fetcher; robots.txt allowed it. An office enters the crawl registry only with a website the list gives."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: tx-county-election-offices
+  kind: crawl_host
+  name: Texas county election offices
+  publisher: Texas Secretary of State
+  url: https://www.sos.texas.gov/elections/election-officials-and-officeholders
+  terms_url: null
+  terms_read_on: null
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Texas Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of county and local election offices, read on 2026-12-05 through the fetcher; robots.txt allowed it. An office enters the crawl registry only with a website the list gives. No terms page was found on www.sos.texas.gov."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: wa-county-election-offices
+  kind: crawl_host
+  name: Washington county election offices
+  publisher: Washington Secretary of State
+  url: https://www.sos.wa.gov/elections/voters/voter-registration/county-elections-offices
+  terms_url: null
+  terms_read_on: null
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of county and local election offices, read on 2026-12-05 through the fetcher; robots.txt allowed it. An office enters the crawl registry only with a website the list gives. No terms page was found on www.sos.wa.gov."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: usagov-states
+  kind: crawl_host
+  name: State government pages
+  publisher: USA.gov, U.S. General Services Administration
+  url: https://www.usa.gov/states/district-of-columbia
+  terms_url: https://www.usa.gov/privacy-security
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: USA.gov
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "One page per state at https://www.usa.gov/states/<state slug> names the state's official portal; each legislature and judiciary was followed from that portal, whose page the crawl registry cites. Read on 2026-12-05 through the fetcher, which reads robots.txt first."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: usagov-elected-officials
+  kind: crawl_host
+  name: Contact elected officials
+  publisher: USA.gov, U.S. General Services Administration
+  url: https://www.usa.gov/elected-officials
+  terms_url: https://www.usa.gov/privacy-security
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: USA.gov
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Names the sites of the U.S. House of Representatives and the U.S. Senate. Read on 2026-12-05 through the fetcher, which reads robots.txt first.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: doj-law-library-states
+  kind: crawl_host
+  name: State legal resources
+  publisher: U.S. Department of Justice Libraries
+  url: https://www.justice.gov/jmd/ls/alabama.htm
+  terms_url: null
+  terms_read_on: null
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Department of Justice
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "One page per state at https://www.justice.gov/jmd/ls/<state>.htm links the state's judiciary; the crawl registry cites the page of each state it read. Read on 2026-12-05 through the fetcher, which reads robots.txt first. The terms page was not recorded."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: ct-sots-parties
+  kind: crawl_host
+  name: Connecticut party and committee information
+  publisher: Connecticut Secretary of the State
+  url: https://portal.ct.gov/sots/common-elements/v5-template---redesign/elections--voting--home-page
+  terms_url: https://portal.ct.gov/portal/policies/disclaimer/
+  terms_read_on: 2026-12-05
+  basis: The state election office's public list of recognised parties; only the parties' names and the websites the list links are taken.
+  licence_spdx: null
+  attribution: Connecticut Secretary of the State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Read on 2026-12-05 through the fetcher; robots.txt allowed it.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: hi-elections-parties
+  kind: crawl_host
+  name: Hawaii political parties
+  publisher: Hawaii Office of Elections
+  url: https://elections.hawaii.gov/voting/political-parties/
+  terms_url: null
+  terms_read_on: null
+  basis: The state election office's public list of recognised parties; only the parties' names and the websites the list links are taken.
+  licence_spdx: null
+  attribution: Hawaii Office of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Read on 2026-12-05 through the fetcher; robots.txt allowed it. The host links the portal terms at https://portal.ehawaii.gov/terms-of-use.html, whose text the HTML reader could not extract on 2026-12-05; a person should read them.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: nc-sbe-parties
+  kind: crawl_host
+  name: North Carolina party affiliation
+  publisher: North Carolina State Board of Elections
+  url: https://www.ncsbe.gov/registering/choosing-your-party-affiliation
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-05
+  basis: The state election office's public list of recognised parties; only the parties' names and the websites the list links are taken.
+  licence_spdx: null
+  attribution: North Carolina State Board of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Read on 2026-12-05 through the fetcher; robots.txt allowed it.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: nd-sos-parties
+  kind: crawl_host
+  name: North Dakota political parties
+  publisher: North Dakota Secretary of State
+  url: https://www.sos.nd.gov/elections/candidate/political-parties
+  terms_url: https://www.sos.nd.gov/disclaimer
+  terms_read_on: 2026-12-05
+  basis: The state election office's public list of recognised parties; only the parties' names and the websites the list links are taken.
+  licence_spdx: null
+  attribution: North Dakota Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Read on 2026-12-05 through the fetcher; robots.txt allowed it.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: sc-sec-parties
+  kind: crawl_host
+  name: South Carolina certified political parties
+  publisher: South Carolina Election Commission
+  url: https://scvotes.gov/candidates/certified-political-parties-of-south-carolina/
+  terms_url: https://scvotes.gov/about-the-sec/sec-website-privacy-statement/
+  terms_read_on: 2026-12-05
+  basis: The state election office's public list of recognised parties; only the parties' names and the websites the list links are taken.
+  licence_spdx: null
+  attribution: South Carolina Election Commission
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Read on 2026-12-05 through the fetcher; robots.txt allowed it. The terms are those of scvotes.gov, read for the county directory on the same day.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: sd-sos-parties
+  kind: crawl_host
+  name: South Dakota recognized political parties
+  publisher: South Dakota Secretary of State
+  url: https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Political%20Party%20Information/recognized-political-parties.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: The state election office's public list of recognised parties; only the parties' names and the websites the list links are taken.
+  licence_spdx: null
+  attribution: South Dakota Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "Read on 2026-12-05 through the fetcher; robots.txt allowed it. The site's privacy link, sd.gov/privacy.aspx, redirected to a sign-in page on 2026-12-05; no other terms page was found."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: vt-sos-parties
+  kind: crawl_host
+  name: Vermont political parties
+  publisher: Vermont Secretary of State
+  url: https://sos.vermont.gov/elections/election-info-resources/parties
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-05
+  basis: The state election office's public list of recognised parties; only the parties' names and the websites the list links are taken.
+  licence_spdx: null
+  attribution: Vermont Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Read on 2026-12-05 through the fetcher; robots.txt allowed it.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: wv-sos-parties
+  kind: crawl_host
+  name: West Virginia recognized political parties
+  publisher: West Virginia Secretary of State
+  url: https://sos.wv.gov/recognized-political-parties
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-05
+  basis: The state election office's public list of recognised parties; only the parties' names and the websites the list links are taken.
+  licence_spdx: null
+  attribution: West Virginia Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Read on 2026-12-05 through the fetcher; robots.txt allowed it.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: wy-sos-parties
+  kind: crawl_host
+  name: Wyoming political party information
+  publisher: Wyoming Secretary of State
+  url: https://sos.wyo.gov/Elections/PoliticalPartyInfo.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: The state election office's public list of recognised parties; only the parties' names and the websites the list links are taken.
+  licence_spdx: null
+  attribution: Wyoming Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Read on 2026-12-05 through the fetcher; robots.txt allowed it. No terms page is linked from the page.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: md-manual
+  kind: crawl_host
+  name: Maryland Manual On-Line
+  publisher: Maryland State Archives
+  url: https://msa.maryland.gov/msa/mdmanual/html/mmtoc.html
+  terms_url: null
+  terms_read_on: null
+  basis: A free official public source that adds a field the other registries do not reach; read through the fetcher.
+  licence_spdx: null
+  attribution: Maryland State Archives
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Gives counties, municipalities and the municipal elections calendar (coverage audit fields F01, F06, F26). No terms page is linked from the pages read. Read on 2026-12-05 through the fetcher; robots.txt allowed it.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: mn-osa
+  kind: crawl_host
+  name: Minnesota Office of the State Auditor
+  publisher: Minnesota Office of the State Auditor
+  url: https://www.osa.state.mn.us/
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A free official public source that adds a field the other registries do not reach; read through the fetcher.
+  licence_spdx: null
+  attribution: Minnesota Office of the State Auditor
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Gives county finances (coverage audit field F26). Read on 2026-12-05 through the fetcher; robots.txt allowed it.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: wi-blue-book
+  kind: crawl_host
+  name: Wisconsin Blue Book
+  publisher: Wisconsin Legislative Reference Bureau
+  url: https://legis.wisconsin.gov/lrb/blue-book/
+  terms_url: null
+  terms_read_on: null
+  basis: A free official public source that adds a field the other registries do not reach; read through the fetcher.
+  licence_spdx: null
+  attribution: Wisconsin Legislative Reference Bureau
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Local government in Wisconsin, 2025-2026 edition (coverage audit fields F21, F23, F24); published every two years. No terms page is linked. Read on 2026-12-05 through the fetcher; robots.txt allowed it.'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
 # --- never fetched ---
 
 - id: ballotpedia
@@ -3305,3 +4234,115 @@
   notes: 'Not fetched: robots.txt disallows every path.'
   hosts: [elections.il.gov, www.elections.il.gov]
   forbidden: true
+
+- id: lda-gov
+  kind: crawl_host
+  name: Lobbying disclosure filings (LDA.gov)
+  publisher: U.S. Congress lobbying disclosure
+  url: https://lda.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not fetched (D-331 rule 6): the House Clerk lobbying disclosure files are read instead.'
+  hosts: [lda.gov, www.lda.gov]
+  forbidden: true
+
+- id: lda-senate
+  kind: crawl_host
+  name: Senate lobbying disclosure filings
+  publisher: U.S. Senate Office of Public Records
+  url: https://lda.senate.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not fetched (D-331 rule 6): the House Clerk lobbying disclosure files are read instead.'
+  hosts: [lda.senate.gov]
+  forbidden: true
+
+- id: littlesis
+  kind: crawl_host
+  name: LittleSis
+  publisher: Public Accountability Initiative
+  url: https://littlesis.org/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not fetched (D-331 rule 6).'
+  hosts: [littlesis.org, www.littlesis.org]
+  forbidden: true
+
+- id: track-aipac
+  kind: crawl_host
+  name: Track AIPAC
+  publisher: Track AIPAC
+  url: https://www.trackaipac.com/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not fetched (D-331 rule 6).'
+  hosts: [trackaipac.com, www.trackaipac.com]
+  forbidden: true
+
+- id: legiscan
+  kind: crawl_host
+  name: LegiScan
+  publisher: LegiScan LLC
+  url: https://legiscan.com/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not fetched (D-331 rule 6).'
+  hosts: [legiscan.com, www.legiscan.com, api.legiscan.com]
+  forbidden: true
+
+- id: opensecrets
+  kind: crawl_host
+  name: OpenSecrets
+  publisher: OpenSecrets
+  url: https://www.opensecrets.org/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Linked from the app; never fetched (D-331 rule 6).'
+  hosts: [opensecrets.org, www.opensecrets.org]
+  link_only: true
+
+- id: followthemoney
+  kind: crawl_host
+  name: FollowTheMoney
+  publisher: FollowTheMoney.org
+  url: https://www.followthemoney.org/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Linked from the app; never fetched (D-331 rule 6).'
+  hosts: [followthemoney.org, www.followthemoney.org]
+  link_only: true

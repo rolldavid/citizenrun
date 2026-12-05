@@ -1,0 +1,24 @@
+{
+  "state": "ME",
+  "counties": [
+    "23013"
+  ],
+  "captured_at": "2026-12-04T16:43:25.248Z",
+  "stage1_finished_at": "2026-11-27T07:10:24.417Z",
+  "stage2_finished_at": "2026-12-04T11:38:27.609Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 0,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 190
+  },
+  "transformations": [
+    "Kept the rows of the counties 23013 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut from the Knox County capture to the state and 3 units: city 166165, town 166239, plantation 166242."
+  ]
+}

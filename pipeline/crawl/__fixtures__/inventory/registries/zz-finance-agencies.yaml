@@ -1,0 +1,10 @@
+# Made-up entries for the inventory's tests; every site is on example.gov.
+- key: us-fixture-finance-agency
+  state: US
+  name: Fixture Federal Finance Agency
+  site: https://www.fixture-finance.example.gov/
+  pages:
+    - { url: 'https://www.fixture-finance.example.gov/data', page_kind: finance }
+  listed_by: { source: fixture-finance-agencies, page: 'https://www.example.gov/finance-agencies' }
+  read_on: '2026-12-01'
+  terms: { url: 'https://www.fixture-finance.example.gov/privacy', read_on: '2026-12-01', decision: allow }

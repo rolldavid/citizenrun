@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip",
+  "fetchedAt": "2026-12-04T18:05:05.820Z",
+  "sha256": "92dc3e02f136b67560929670226052002cb24861f916391d1b8cad8b60c63df8",
+  "contentType": "text/plain",
+  "originalSha256": "65c3f95cfd0bddb3bbd5e61a4fa08f6e4deed0c3aa38b11adeabda6bcbab15d5",
+  "transformations": [
+    "cut to the 10 rows whose CAND_ID is a fixture member's id or the Senate id S6IA00314, in file order",
+    "emptied CAND_ST1, CAND_ST2, CAND_CITY and CAND_ZIP on every kept row"
+  ]
+}

@@ -7,6 +7,7 @@ import {
   storeSnapshot,
 } from '../crawlers/archiver.ts';
 import type { SnapshotOutcome } from '../crawlers/archiver.ts';
+import { bucketKeys } from './bucket.ts';
 import type { SnapshotSource } from './data-files.ts';
 import type { BrowserSession } from './fetch/browser.ts';
 import { HostRegistry, readQueue, removeFromQueue } from './fetch/hosts.ts';
@@ -17,6 +18,38 @@ import type { RunContext } from './runner.ts';
 const CACHE_PURPOSE = 'cache';
 /** A queued candidate list: it goes only to that source's raw/filings/ folder (7.1 rule 8). */
 const SNAPSHOT_PURPOSE = /^snapshot:([a-z0-9][a-z0-9-]*)$/;
+/** A queued posted `.fec` filing: it goes only to its private raw key, never to the cache (INV-86). */
+const FEC_RAW_PURPOSE = /^fec_raw:(C\d{8})$/;
+const POSTED_FILE = /^\/dcdev\/posted\/([1-9]\d{0,9})\.fec$/;
+
+/** A queued posted filing, downloaded to `raw/fec-filings/<committee>/<file number>.fec`. */
+async function finishFecRaw(
+  ctx: RunContext,
+  entry: QueueEntry,
+  host: string,
+  committeeId: string,
+): Promise<Step> {
+  const fileNumber = POSTED_FILE.exec(new URL(entry.url).pathname)?.[1];
+  if (fileNumber === undefined) {
+    ctx.log.warn('local_fetch.fec_raw_not_posted', { host });
+    return 'left';
+  }
+  const result = await ctx.fetcher.download(
+    { url: entry.url, class: entry.class, purpose: entry.purpose },
+    bucketKeys.rawFecFiling(committeeId, Number(fileNumber)),
+  );
+  switch (result.kind) {
+    case 'ok':
+      // The next money-raw run reads the stored object and parses it.
+      return 'fetched';
+    case 'challenge':
+      return 'stopped';
+    case 'not_modified':
+    case 'disallowed':
+    case 'error':
+      return 'left';
+  }
+}
 
 type Step = 'fetched' | 'left' | 'stopped';
 
@@ -53,6 +86,10 @@ async function finishQueued(ctx: RunContext, entry: QueueEntry, host: string): P
       case 'skipped':
         return 'left';
     }
+  }
+  const fecRaw = FEC_RAW_PURPOSE.exec(entry.purpose);
+  if (fecRaw?.[1] !== undefined) {
+    return finishFecRaw(ctx, entry, host, fecRaw[1]);
   }
   if (entry.purpose !== CACHE_PURPOSE) {
     ctx.log.warn('local_fetch.unknown_purpose', { host, purpose: entry.purpose });

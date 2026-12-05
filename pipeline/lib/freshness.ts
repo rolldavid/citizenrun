@@ -11,6 +11,7 @@ import {
 } from '@citizenrun/shared';
 import type { FreshnessFamily, FreshnessTable } from '@citizenrun/shared';
 import { z } from 'zod';
+import { readAllIndexRows } from '../crawl/daily.ts';
 import { PageIndexRowSchema } from '../extract/stage6-files.ts';
 import { openWindowStates } from '../stages/s06-crawl.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
@@ -222,6 +223,8 @@ export type FetchEvidence = {
   readonly snapshots: ReadonlyMap<string, string>;
   readonly hosts: ReadonlyMap<string, string>;
   readonly people: string | null;
+  /** The newest `checked_at` of the daily crawl's page index: the last fetch of `crawl-daily`. */
+  readonly crawl: string | null;
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -327,8 +330,20 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       ctx.log.warn('freshness.unreadable', { file: info.key });
     }
   }
-  return { datasets, snapshots, hosts, people };
+  let crawl: string | null = null;
+  for (const page of await readAllIndexRows(ctx.bucket)) {
+    if (
+      page.checked_at !== null &&
+      (crawl === null || Date.parse(page.checked_at) > Date.parse(crawl))
+    ) {
+      crawl = page.checked_at;
+    }
+  }
+  return { datasets, snapshots, hosts, people, crawl };
 }
+
+/** The register id of the daily crawl, whose fetch evidence is its page index. */
+const CRAWL_DAILY_SOURCE = 'crawl-daily';
 
 /** The newest fetch of a source the evidence shows, or null when it shows none. */
 export async function lastFetch(
@@ -348,6 +363,7 @@ export async function lastFetch(
     for (const host of sourceHosts(entry)) add(seen.hosts.get(host));
   }
   if (entry.kind === 'photo_source') add(seen.people);
+  if (entry.id === CRAWL_DAILY_SOURCE) add(seen.crawl);
   if (candidates.length === 0) return null;
   return candidates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
 }

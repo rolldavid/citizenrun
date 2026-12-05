@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/webk26.zip",
+  "fetchedAt": "2026-12-04T18:13:10.536Z",
+  "sha256": "97ab3cab394027c9276d2294f9b1c9ae516374fe8ac99b4a48fec58adc0dc258",
+  "contentType": "text/plain",
+  "originalSha256": "360e531775e263145bdb1e65014d0af35baf1de4f0d24d56daff19489d079125",
+  "transformations": [
+    "cut to 26 rows in file order, byte for byte: the first 20, those of C00797670 C00441949 C00247403 C00799031 C00710848 C00573949 C00004036, three of type Y"
+  ]
+}

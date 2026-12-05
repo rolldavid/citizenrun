@@ -13,6 +13,7 @@ import { asWritten } from './testing.ts';
 const PILOTS = ['nc', 'tx', 'wa', 'la', 'va'] as const;
 
 describe('data/templates', () => {
+  // It validates every state's template in the repository, so its time grows with each state added.
   it('every template in the repository validates with its registered rules module', async () => {
     const lines = await checkTemplates({
       templatesDir: defaultTemplatesDir(),
@@ -20,7 +21,7 @@ describe('data/templates', () => {
       loadReference: () => loadReferenceIds(repoRoot()),
     });
     expect(lines.filter((line) => !line.ok)).toEqual([]);
-  });
+  }, 60_000);
 
   it.each(PILOTS)(
     'the %s pilot template parses unchanged, a term start or retention it omits read as null',

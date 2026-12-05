@@ -196,3 +196,35 @@ describe('pnpm pipeline fetch --hosts blocked', () => {
     expect(lines.some((line) => line.raw.includes('Fixture County'))).toBe(false);
   });
 });
+
+describe('a queued posted filing', () => {
+  it('a queued fec_raw entry is written to raw/fec-filings/<committee>/<n>.fec and no cache/raw/ key is created', async () => {
+    const { bucket } = await getTestBucket('data');
+    const host = 'docquery.fec.gov';
+    const url = 'https://docquery.fec.gov/dcdev/posted/1000001.fec';
+    const registry = new HostRegistry(bucket);
+    await registry.load();
+    registry.markBlocked(host, 403, 'challenge', NOW);
+    await registry.save();
+    await queueForLocalFetch(bucket, host, {
+      url,
+      class: 'adapter',
+      state: null,
+      purpose: 'fec_raw:C00000001',
+      queued_at: NOW,
+    });
+    // A made-up filing body; nobody is named in it.
+    const body = 'HDR\u001cFEC\u001c8.5\n';
+    const { ctx } = await context(bucket, () => ({ status: 200, body }));
+    const result = await runLocalFetch(ctx, { state: null, ...NO_SNAPSHOTS });
+    expect(result).toEqual({ exitCode: 0, fetched: 1, left: 0 });
+    const key = bucketKeys.rawFecFiling('C00000001', 1000001);
+    expect(new TextDecoder().decode((await bucket.getBytes(key)) ?? new Uint8Array())).toBe(body);
+    const keys: string[] = [];
+    for await (const info of bucket.list('cache/raw/')) {
+      keys.push(info.key);
+    }
+    expect(keys).toEqual([]);
+    expect(await readQueue(bucket, host)).toEqual([]);
+  });
+});

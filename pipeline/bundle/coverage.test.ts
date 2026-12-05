@@ -4,7 +4,18 @@ import type { SourceFailure, SourceSnapshot } from '../filings/state-files.ts';
 import { SnapshotSourceSchema, SourceEntrySchema } from '../lib/data-files.ts';
 import type { SnapshotSource, SourceEntry } from '../lib/data-files.ts';
 import { assemble } from './assemble.ts';
-import { CoverageStatsSchema, coverageStats } from './coverage.ts';
+import type { CrawlPage } from '../crawl/change.ts';
+import { writeChangeEvents } from '../crawl/change-events.ts';
+import type { ChangeEvent } from '../crawl/change-events.ts';
+import { crawlIndexKey } from '../crawl/daily.ts';
+import { crawlSitesKey } from '../crawl/inventory.ts';
+import type { CrawlSite } from '../crawl/inventory.ts';
+import { emptyStateReport, writeCrawlReport } from '../crawl/report.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { NO_FETCHER } from '../lib/runner.ts';
+import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { CRAWL_NOT_KNOWN, CoverageStatsSchema, coverageStats, crawlCoverage } from './coverage.ts';
 import type { CoverageInput, FilingCoverageInputs } from './coverage.ts';
 import { extractionCounts } from './inputs.ts';
 import type { BundleInputs, StateInputs } from './inputs.ts';
@@ -835,5 +846,155 @@ describe('coverageStats: results', () => {
       unmapped: 2,
     });
     expect(stats['TX']?.results_export).toBeNull();
+  });
+});
+
+describe('the daily crawl counts', () => {
+  const TODAY = '2026-11-26';
+  const LISTED = { source: 'fixture-list', page: 'https://www.zz-fixture-list.example.gov/' };
+
+  function crawlSite(key: string, host: string, category: CrawlSite['category']): CrawlSite {
+    return {
+      site_key: key,
+      state: 'ZZ',
+      category,
+      name: 'Fixture site',
+      site: `https://${host}/`,
+      host,
+      pages: [{ url: `https://${host}/`, page_kind: 'site' }],
+      listed_by: LISTED,
+      population: null,
+      also: [],
+    };
+  }
+
+  function crawlRow(site: CrawlSite, overrides: Partial<CrawlPage>): CrawlPage {
+    return {
+      url: site.site,
+      host: site.host,
+      site_key: site.site_key,
+      state: 'ZZ',
+      category: site.category,
+      page_kind: 'site',
+      etag: null,
+      last_modified: null,
+      change_sha256: 'a'.repeat(64),
+      text_sha256: 'b'.repeat(64),
+      checked_at: null,
+      last_changed_at: null,
+      consecutive_failures: 0,
+      last_status: 200,
+      ...overrides,
+    };
+  }
+
+  function changeEvent(
+    site: CrawlSite,
+    observedAt: string,
+    kind: ChangeEvent['kind'],
+  ): ChangeEvent {
+    return {
+      url: site.site,
+      host: site.host,
+      state: 'ZZ',
+      site_key: site.site_key,
+      category: site.category,
+      page_kind: 'site',
+      kind,
+      previous_change_sha256: kind === 'new' ? null : 'a'.repeat(64),
+      change_sha256: kind === 'gone' ? null : 'c'.repeat(64),
+      text_sha256: kind === 'gone' ? null : 'd'.repeat(64),
+      observed_at: observedAt,
+      previous_checked_at: null,
+    };
+  }
+
+  it('reads the inventory, the index, the latest reports and seven days of events', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: new Date(`${TODAY}T10:00:00.000Z`),
+    });
+    const town = crawlSite('census:zz-town', 'www.zz-town.example.gov', 'unit');
+    const board = crawlSite(
+      'election_authority:zz-board',
+      'www.zz-board.example.gov',
+      'election_authority',
+    );
+    const gone = crawlSite('census:zz-gone', 'www.zz-gone.example.gov', 'unit');
+    await bucket.putBytes(
+      crawlSitesKey('ZZ'),
+      encodeNdjsonGz([town, board, gone]),
+      'application/gzip',
+    );
+    await bucket.putBytes(
+      crawlIndexKey('ZZ-0'),
+      encodeNdjsonGz([
+        crawlRow(town, { checked_at: `${TODAY}T04:40:00.000Z` }),
+        crawlRow(board, { checked_at: '2026-11-25T04:40:00.000Z' }),
+        crawlRow(gone, { checked_at: '2026-11-10T04:40:00.000Z', consecutive_failures: 5 }),
+      ]),
+      'application/gzip',
+    );
+    const zz = emptyStateReport();
+    zz.refused_sites.robots = 2;
+    zz.refused_sites.terms = 1;
+    const base = {
+      shard: 'ZZ-0',
+      started_at: `${TODAY}T04:32:00.000Z`,
+      finished_at: `${TODAY}T05:32:00.000Z`,
+      elapsed_minutes: 60,
+      budget_minutes: 105,
+      requests: 10,
+      pages_retried: 0,
+      hosts: 3,
+      held_hosts: [],
+    };
+    // An older day's report is not read: the latest crawl day counts.
+    const older = emptyStateReport();
+    older.refused_sites.blocked = 9;
+    await writeCrawlReport(ctx, { ...base, day: '2026-11-25', states: { ZZ: older } });
+    await writeCrawlReport(ctx, { ...base, day: TODAY, states: { ZZ: zz } });
+    await writeChangeEvents(ctx, 'ZZ', '2026-11-19', 'ZZ-0', [
+      changeEvent(town, '2026-11-19T04:40:00.000Z', 'changed'),
+    ]);
+    await writeChangeEvents(ctx, 'ZZ', '2026-11-20', 'ZZ-0', [
+      changeEvent(town, '2026-11-20T04:40:00.000Z', 'changed'),
+      changeEvent(board, '2026-11-20T04:41:00.000Z', 'new'),
+    ]);
+    await writeChangeEvents(ctx, 'ZZ', TODAY, 'ZZ-0', [
+      changeEvent(board, `${TODAY}T04:41:00.000Z`, 'changed'),
+    ]);
+
+    const counts = await crawlCoverage(ctx, ['ZZ', 'YY']);
+    expect(counts.get('ZZ')).toEqual({
+      sites: {
+        unit: 2,
+        election_authority: 1,
+        legislature: 0,
+        court: 0,
+        party: 0,
+        finance_agency: 0,
+        other_public: 0,
+      },
+      sites_checked_on_day: 1,
+      sites_refused: { robots: 2, terms: 1, blocked: 0, robots_unavailable: 0 },
+      sites_unreachable_7_days: 1,
+      changed_pages_7_days: 2,
+    });
+    // A state with nothing in the home: every count is not known yet.
+    expect(counts.get('YY')).toEqual(CRAWL_NOT_KNOWN);
+  });
+
+  it('a state entry carries the crawl counts only when the writer read them', () => {
+    const without = coverageStats(input(bundleInputs([zz()]))).states['ZZ'];
+    expect(without).not.toHaveProperty('crawl');
+    const known = { ...CRAWL_NOT_KNOWN, sites_checked_on_day: 4 };
+    const stats = coverageStats(input(bundleInputs([zz()]), { crawl: new Map([['ZZ', known]]) }));
+    expect(CoverageStatsSchema.parse(stats)).toEqual(stats);
+    expect(stats.states['ZZ']?.crawl).toEqual(known);
+    const missing = coverageStats(input(bundleInputs([zz()]), { crawl: new Map() }));
+    expect(missing.states['ZZ']?.crawl).toEqual(CRAWL_NOT_KNOWN);
   });
 });

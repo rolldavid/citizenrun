@@ -1,0 +1,26 @@
+{
+  "state": "MN",
+  "counties": [
+    "27003",
+    "27053",
+    "27123",
+    "27137"
+  ],
+  "captured_at": "2026-12-04T16:01:26.702Z",
+  "stage1_finished_at": "2026-11-27T08:01:30.358Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 15,
+    "districts": 19,
+    "district_fallbacks": 14,
+    "geometry": 19,
+    "listing": 14,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 14 special districts (units of the fragment's blocks and one unclassified) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

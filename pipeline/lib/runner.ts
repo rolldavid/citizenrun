@@ -23,6 +23,11 @@ export type StageId =
   | 's06-extract'
   | 's07-results'
   | 's07-money'
+  | 's07-money-bulk'
+  | 's07-money-links'
+  | 's07-money-conduits'
+  | 's07-money-raw'
+  | 's07-funding'
   | 's08-filings'
   | 's09-people'
   | 's11-lean'
@@ -109,6 +114,11 @@ const StageIdSchema = z.enum([
   's06-extract',
   's07-results',
   's07-money',
+  's07-money-bulk',
+  's07-money-links',
+  's07-money-conduits',
+  's07-money-raw',
+  's07-funding',
   's08-filings',
   's09-people',
   's11-lean',

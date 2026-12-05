@@ -1,0 +1,957 @@
+schema_version: 1
+state: 'MN'
+statewide:
+  - key: 'chief-justice-of-the-supreme-court'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Chief Justice of the Minnesota Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/480.01'
+        quote: 'The supreme court shall consist of one chief justice and six associate justices,'
+        citation: 'Minn. Stat. 480.01, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_appellate'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district: null
+    wikidata_position: 'Q2113741'
+    roster_url: null
+  - key: 'associate-justice-of-the-supreme-court'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Associate Justice of the Minnesota Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/480.01'
+        quote: 'The supreme court shall consist of one chief justice and six associate justices,'
+        citation: 'Minn. Stat. 480.01, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_appellate'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district: null
+    wikidata_position: 'Q2113741'
+    roster_url: null
+  - key: 'court-of-appeals-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge of the Minnesota Court of Appeals'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 19
+        source_url: 'https://www.leg.mn.gov/docs/2025/Mandated/250098/court-of-appeals.pdf'
+        quote: 'The 19 judges serving on the Court of Appeals hear cases in three-judge panels in courthouses throughout the state.'
+        citation: 'Minnesota Court of Appeals, FY 2026-27 Biennial Budget'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_appellate'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'a seat designated for a congressional district: resident of that district for at least one year'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/480A.02'
+        quote: 'Only persons who have resided in that congressional district for at least one year shall be eligible for election or appointment to that seat.'
+        citation: 'Minn. Stat. 480A.02, subd. 3'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district: null
+    wikidata_position: 'Q3694687'
+    roster_url: null
+  - key: 'district-court-judge-1'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, First Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 36
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+        quote: '1. Goodhue, Dakota, Carver, Le Sueur, McLeod, Scott, and Sibley; 36 judges;'
+        citation: 'Minn. Stat. 2.722, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_district'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'resident of the judicial district when chosen and while in office'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Each judge of the district court in any district shall be a resident of that district at the time of his selection and during his continuance in office.'
+        citation: 'Minn. Const. art. VI, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district:
+      county_union: 'court-judicial-district-1'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-court-judge-2'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 26
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+        quote: '2. Ramsey; 26 judges;'
+        citation: 'Minn. Stat. 2.722, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_district'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'resident of the judicial district when chosen and while in office'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Each judge of the district court in any district shall be a resident of that district at the time of his selection and during his continuance in office.'
+        citation: 'Minn. Const. art. VI, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district:
+      county_union: 'court-judicial-district-2'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-court-judge-3'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 23
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+        quote: '3. Wabasha, Winona, Houston, Rice, Olmsted, Dodge, Steele, Waseca, Freeborn, Mower, and Fillmore; 23 judges;'
+        citation: 'Minn. Stat. 2.722, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_district'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'resident of the judicial district when chosen and while in office'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Each judge of the district court in any district shall be a resident of that district at the time of his selection and during his continuance in office.'
+        citation: 'Minn. Const. art. VI, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district:
+      county_union: 'court-judicial-district-3'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-court-judge-4'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Fourth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 60
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+        quote: '4. Hennepin; 60 judges;'
+        citation: 'Minn. Stat. 2.722, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_district'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'resident of the judicial district when chosen and while in office'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Each judge of the district court in any district shall be a resident of that district at the time of his selection and during his continuance in office.'
+        citation: 'Minn. Const. art. VI, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district:
+      county_union: 'court-judicial-district-4'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-court-judge-5'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Fifth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 17
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+        quote: '5. Blue Earth, Watonwan, Lyon, Redwood, Brown, Nicollet, Lincoln, Cottonwood, Murray, Nobles, Pipestone, Rock, Faribault, Martin, and Jackson; 17 judges;'
+        citation: 'Minn. Stat. 2.722, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_district'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'resident of the judicial district when chosen and while in office'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Each judge of the district court in any district shall be a resident of that district at the time of his selection and during his continuance in office.'
+        citation: 'Minn. Const. art. VI, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district:
+      county_union: 'court-judicial-district-5'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-court-judge-6'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Sixth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 15
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+        quote: '6. Carlton, St. Louis, Lake, and Cook; 15 judges;'
+        citation: 'Minn. Stat. 2.722, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_district'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'resident of the judicial district when chosen and while in office'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Each judge of the district court in any district shall be a resident of that district at the time of his selection and during his continuance in office.'
+        citation: 'Minn. Const. art. VI, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district:
+      county_union: 'court-judicial-district-6'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-court-judge-7'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Seventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 30
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+        quote: '7. Benton, Douglas, Mille Lacs, Morrison, Otter Tail, Stearns, Todd, Clay, Becker, and Wadena; 30 judges;'
+        citation: 'Minn. Stat. 2.722, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_district'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'resident of the judicial district when chosen and while in office'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Each judge of the district court in any district shall be a resident of that district at the time of his selection and during his continuance in office.'
+        citation: 'Minn. Const. art. VI, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district:
+      county_union: 'court-judicial-district-7'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-court-judge-8'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Eighth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 11
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+        quote: '8. Chippewa, Kandiyohi, Lac qui Parle, Meeker, Renville, Swift, Yellow Medicine, Big Stone, Grant, Pope, Stevens, Traverse, and Wilkin; 11 judges;'
+        citation: 'Minn. Stat. 2.722, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_district'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'resident of the judicial district when chosen and while in office'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Each judge of the district court in any district shall be a resident of that district at the time of his selection and during his continuance in office.'
+        citation: 'Minn. Const. art. VI, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district:
+      county_union: 'court-judicial-district-8'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-court-judge-9'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Ninth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 24
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+        quote: '9. Norman, Polk, Marshall, Kittson, Red Lake, Roseau, Mahnomen, Pennington, Aitkin, Itasca, Crow Wing, Hubbard, Beltrami, Lake of the Woods, Clearwater, Cass and Koochiching; 24 judges;'
+        citation: 'Minn. Stat. 2.722, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_district'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'resident of the judicial district when chosen and while in office'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Each judge of the district court in any district shall be a resident of that district at the time of his selection and during his continuance in office.'
+        citation: 'Minn. Const. art. VI, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district:
+      county_union: 'court-judicial-district-9'
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-court-judge-10'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Tenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 45
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+        quote: '10. Anoka, Isanti, Wright, Sherburne, Kanabec, Pine, Chisago, and Washington; 45 judges;'
+        citation: 'Minn. Stat. 2.722, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+      quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
+      citation: 'Minn. Const. art. VI, sec. 7'
+    term_limit_terms: null
+    schedule: 'mn_court_state'
+    track_set: 'mn_court_district'
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+      quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
+      citation: 'Minn. Stat. 204B.06, subd. 6'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Judges of the supreme court, the court of appeals and the district court shall be learned in the law.'
+        citation: 'Minn. Const. art. VI, sec. 5'
+      - kind: 'other'
+        value: 'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
+        citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'residency'
+        value: 'resident of the judicial district when chosen and while in office'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'Each judge of the district court in any district shall be a resident of that district at the time of his selection and during his continuance in office.'
+        citation: 'Minn. Const. art. VI, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'shall not hold any office under the United States except a commission in a reserve component of the military forces of the United States and shall not hold any other office under this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+      - kind: 'resign_to_run'
+        value: 'the term ends when the judge files for a federal elective office or a nonjudicial office of the state'
+        source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
+        quote: 'His term of office shall terminate at the time he files as a candidate for an elective office of the United States or for a nonjudicial office of this state.'
+        citation: 'Minn. Const. art. VI, sec. 6'
+    district:
+      county_union: 'court-judicial-district-10'
+    wikidata_position: null
+    roster_url: null
+county_sets:
+  - id: 'court-judicial-district-1'
+    name: 'First Judicial District'
+    counties:
+      - '27049'
+      - '27037'
+      - '27019'
+      - '27079'
+      - '27085'
+      - '27139'
+      - '27143'
+    source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+    quote: '1. Goodhue, Dakota, Carver, Le Sueur, McLeod, Scott, and Sibley; 36 judges;'
+    citation: 'Minn. Stat. 2.722, subd. 1'
+  - id: 'court-judicial-district-2'
+    name: 'Second Judicial District'
+    counties:
+      - '27123'
+    source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+    quote: '2. Ramsey; 26 judges;'
+    citation: 'Minn. Stat. 2.722, subd. 1'
+  - id: 'court-judicial-district-3'
+    name: 'Third Judicial District'
+    counties:
+      - '27157'
+      - '27169'
+      - '27055'
+      - '27131'
+      - '27109'
+      - '27039'
+      - '27147'
+      - '27161'
+      - '27047'
+      - '27099'
+      - '27045'
+    source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+    quote: '3. Wabasha, Winona, Houston, Rice, Olmsted, Dodge, Steele, Waseca, Freeborn, Mower, and Fillmore; 23 judges;'
+    citation: 'Minn. Stat. 2.722, subd. 1'
+  - id: 'court-judicial-district-4'
+    name: 'Fourth Judicial District'
+    counties:
+      - '27053'
+    source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+    quote: '4. Hennepin; 60 judges;'
+    citation: 'Minn. Stat. 2.722, subd. 1'
+  - id: 'court-judicial-district-5'
+    name: 'Fifth Judicial District'
+    counties:
+      - '27013'
+      - '27165'
+      - '27083'
+      - '27127'
+      - '27015'
+      - '27103'
+      - '27081'
+      - '27033'
+      - '27101'
+      - '27105'
+      - '27117'
+      - '27133'
+      - '27043'
+      - '27091'
+      - '27063'
+    source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+    quote: '5. Blue Earth, Watonwan, Lyon, Redwood, Brown, Nicollet, Lincoln, Cottonwood, Murray, Nobles, Pipestone, Rock, Faribault, Martin, and Jackson; 17 judges;'
+    citation: 'Minn. Stat. 2.722, subd. 1'
+  - id: 'court-judicial-district-6'
+    name: 'Sixth Judicial District'
+    counties:
+      - '27017'
+      - '27137'
+      - '27075'
+      - '27031'
+    source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+    quote: '6. Carlton, St. Louis, Lake, and Cook; 15 judges;'
+    citation: 'Minn. Stat. 2.722, subd. 1'
+  - id: 'court-judicial-district-7'
+    name: 'Seventh Judicial District'
+    counties:
+      - '27009'
+      - '27041'
+      - '27095'
+      - '27097'
+      - '27111'
+      - '27145'
+      - '27153'
+      - '27027'
+      - '27005'
+      - '27159'
+    source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+    quote: '7. Benton, Douglas, Mille Lacs, Morrison, Otter Tail, Stearns, Todd, Clay, Becker, and Wadena; 30 judges;'
+    citation: 'Minn. Stat. 2.722, subd. 1'
+  - id: 'court-judicial-district-8'
+    name: 'Eighth Judicial District'
+    counties:
+      - '27023'
+      - '27067'
+      - '27073'
+      - '27093'
+      - '27129'
+      - '27151'
+      - '27173'
+      - '27011'
+      - '27051'
+      - '27121'
+      - '27149'
+      - '27155'
+      - '27167'
+    source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+    quote: '8. Chippewa, Kandiyohi, Lac qui Parle, Meeker, Renville, Swift, Yellow Medicine, Big Stone, Grant, Pope, Stevens, Traverse, and Wilkin; 11 judges;'
+    citation: 'Minn. Stat. 2.722, subd. 1'
+  - id: 'court-judicial-district-9'
+    name: 'Ninth Judicial District'
+    counties:
+      - '27107'
+      - '27119'
+      - '27089'
+      - '27069'
+      - '27125'
+      - '27135'
+      - '27087'
+      - '27113'
+      - '27001'
+      - '27061'
+      - '27035'
+      - '27057'
+      - '27007'
+      - '27077'
+      - '27029'
+      - '27021'
+      - '27071'
+    source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+    quote: '9. Norman, Polk, Marshall, Kittson, Red Lake, Roseau, Mahnomen, Pennington, Aitkin, Itasca, Crow Wing, Hubbard, Beltrami, Lake of the Woods, Clearwater, Cass and Koochiching; 24 judges;'
+    citation: 'Minn. Stat. 2.722, subd. 1'
+  - id: 'court-judicial-district-10'
+    name: 'Tenth Judicial District'
+    counties:
+      - '27003'
+      - '27059'
+      - '27171'
+      - '27141'
+      - '27065'
+      - '27115'
+      - '27025'
+      - '27163'
+    source_url: 'https://www.revisor.mn.gov/statutes/cite/2.722'
+    quote: '10. Anoka, Isanti, Wright, Sherburne, Kanabec, Pine, Chisago, and Washington; 45 judges;'
+    citation: 'Minn. Stat. 2.722, subd. 1'

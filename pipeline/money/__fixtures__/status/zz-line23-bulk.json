@@ -1,0 +1,12 @@
+[
+  { "case": "99.9% of the summary", "summaryCents": 10000000, "codedCents": 9990000, "codedRows": 40, "hasReportCoveringCycle": true, "firstDue": "2025-07-31", "today": "2026-11-15", "terminated": false, "expected": "complete" },
+  { "case": "99.8% of the summary", "summaryCents": 10000000, "codedCents": 9980000, "codedRows": 40, "hasReportCoveringCycle": true, "firstDue": "2025-07-31", "today": "2026-11-15", "terminated": false, "expected": "lagging" },
+  { "case": "100.2% of the summary", "summaryCents": 10000000, "codedCents": 10020000, "codedRows": 40, "hasReportCoveringCycle": true, "firstDue": "2025-07-31", "today": "2026-11-15", "terminated": false, "expected": "over_itemised" },
+  { "case": "a zero summary with one row", "summaryCents": 0, "codedCents": 250000, "codedRows": 1, "hasReportCoveringCycle": true, "firstDue": "2025-07-31", "today": "2026-11-15", "terminated": false, "expected": "over_itemised" },
+  { "case": "a null summary with no rows and a logged report", "summaryCents": null, "codedCents": 0, "codedRows": 0, "hasReportCoveringCycle": true, "firstDue": "2025-07-31", "today": "2026-11-15", "terminated": false, "expected": "lagging" },
+  { "case": "a monthly filer on 19 February with no report", "summaryCents": null, "codedCents": 0, "codedRows": 0, "hasReportCoveringCycle": false, "firstDue": "2027-02-20", "today": "2027-02-19", "terminated": false, "expected": "not_yet_due" },
+  { "case": "a monthly filer on 21 February with no report", "summaryCents": null, "codedCents": 0, "codedRows": 0, "hasReportCoveringCycle": false, "firstDue": "2027-02-20", "today": "2027-02-21", "terminated": false, "expected": "no_report" },
+  { "case": "a quarterly PAC on 30 July", "summaryCents": null, "codedCents": 0, "codedRows": 0, "hasReportCoveringCycle": false, "firstDue": "2027-07-31", "today": "2027-07-30", "terminated": false, "expected": "not_yet_due" },
+  { "case": "a quarterly PAC on 31 July", "summaryCents": null, "codedCents": 0, "codedRows": 0, "hasReportCoveringCycle": false, "firstDue": "2027-07-31", "today": "2027-07-31", "terminated": false, "expected": "no_report" },
+  { "case": "a terminated committee with no report", "summaryCents": null, "codedCents": 0, "codedRows": 0, "hasReportCoveringCycle": false, "firstDue": "2027-07-31", "today": "2027-01-05", "terminated": true, "expected": "no_report" }
+]

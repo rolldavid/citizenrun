@@ -1,0 +1,64 @@
+# Nebraska: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# The Election Act puts no party office on a public ballot: the parties choose their county convention
+# delegates themselves (Neb. Rev. Stat. 32-707), and the statewide primary's purposes no longer include
+# electing them (32-401), so the selection is a party meeting and the office has no election (D-318).
+schema_version: 1
+state: NE
+party_committee:
+  selection:
+    value: party_meeting
+    source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-707
+    quote: A political party may conduct county conventions at an hour and place to be designated by a political party.
+    citation: Neb. Rev. Stat. 32-707(1)
+  unit: county
+  seats_rule:
+    value: delegates to each county convention, in the quota the political party establishes
+    source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-707
+    quote: If there is not a full quota of delegates for the county convention as established by the political party, the delegates at the county convention may select delegates to fill the quota from the registered voters affiliated with the political party in the county.
+    citation: Neb. Rev. Stat. 32-707(2)
+  term_years: null
+  # The six parties the Secretary of State's ballot order of 26 August 2026 names.
+  parties:
+    - republican
+    - democratic
+    - libertarian
+    - legal_marijuana_now
+    - nebraska_working_people
+    - america_first
+  offices:
+    # The quota of delegates is each party's to set (32-707(2)): no count is written.
+    - key: county-convention-delegate
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Delegate to the County Convention'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: ne_party_no_public_election
+      track_set: ne_party_no_filing
+      partisan:
+        value: true
+        source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-707
+        quote: If there is not a full quota of delegates for the county convention as established by the political party, the delegates at the county convention may select delegates to fill the quota from the registered voters affiliated with the political party in the county.
+        citation: Neb. Rev. Stat. 32-707(2)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: party_member
+          value: a registered voter affiliated with the party in the county, for a delegate the convention selects to fill the quota
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-707
+          quote: If there is not a full quota of delegates for the county convention as established by the political party, the delegates at the county convention may select delegates to fill the quota from the registered voters affiliated with the political party in the county.
+          citation: Neb. Rev. Stat. 32-707(2)
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

@@ -1,0 +1,25 @@
+{
+  "state": "TN",
+  "counties": [
+    "47157",
+    "47137"
+  ],
+  "captured_at": "2026-12-04T18:12:57.995Z",
+  "stage1_finished_at": "2026-11-27T17:49:27.102Z",
+  "stage2_finished_at": "2026-12-04T11:39:15.975Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 2,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 47157, 47137 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut the counties' other units: the courts family writes only extension entries of the county type.",
+    "Kept no stage 2 office ref: the court offices read none."
+  ]
+}

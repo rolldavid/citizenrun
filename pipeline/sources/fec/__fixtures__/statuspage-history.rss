@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>FEC.gov Status - Incident History</title>
+    <link>https://fecgov.statuspage.io</link>
+    <description>Statuspage</description>
+    <pubDate>Fri, 30 Oct 2026 16:48:48 -0400</pubDate>
+    <item>
+      <title>FEC's electronic filing system outage</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;30&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;16:48&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;28&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;16:50&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Monitoring&lt;/strong&gt; - The electronic filing system is available. A fix has been implemented and we are monitoring the results. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;27&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;20:17&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Identified&lt;/strong&gt; - The issue has been identified and a fix is being implemented. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;27&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:35&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to investigate this issue. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;27&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;02:47&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to investigate this issue. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;26&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;23:08&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to investigate this issue. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;26&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;22:15&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are currently investigating this issue. &lt;/p&gt;      </description>
+      <pubDate>Fri, 30 Oct 2026 16:48:48 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/1f16b9021jfx</link>
+      <guid>https://fecgov.statuspage.io/incidents/1f16b9021jfx</guid>
+    </item>
+    <item>
+      <title>FECfile+ filing submission outage</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;30&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;16:48&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;28&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;19:10&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - FECfile+ is available. A fix has been implemented and we are monitoring the results. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;28&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;17:32&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to monitor for any further issues. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;28&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;16:51&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Monitoring&lt;/strong&gt; - A fix has been implemented and we are monitoring the results. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;27&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;20:16&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - This issue has been identified. See FEC&apos;s electronic filing system outage alert for more information. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;27&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:36&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - See FEC&apos;s electronic filing system outage alert for more information. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;26&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;23:12&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Identified&lt;/strong&gt; - This issue has been identified. See FEC&apos;s electronic filing system outage alert for more information. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;26&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;23:09&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to investigate this issue. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;26&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;21:29&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are currently investigating this issue. &lt;/p&gt;      </description>
+      <pubDate>Fri, 30 Oct 2026 16:48:36 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/4bmpgsjzvm2t</link>
+      <guid>https://fecgov.statuspage.io/incidents/4bmpgsjzvm2t</guid>
+    </item>
+    <item>
+      <title>FECfile+ application outage</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;20&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:41&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;19&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;14:46&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Monitoring&lt;/strong&gt; - We have implemented a fix and access to FECfile+ has been restored. We are continuing to monitor the application and its recovery. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;19&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;11:36&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to work on a fix for this issue and to restore access to the application. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;19&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:40&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to work on a fix for this issue and to restore access to the application. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;18&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;16:28&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to work on a fix for this issue and to restore access to the application. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;18&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;14:33&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to work on a fix for this issue and to restore access to the application. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;18&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:30&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to work on a fix for this issue and to restore access to the application. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;18&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;10:32&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to work on a fix for this issue and to restore access to the application. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;18&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:35&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to work on a fix for this issue and to restore access to the application. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;17&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;17:30&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Identified&lt;/strong&gt; - We have identified the issue and are working on a fix to restore access to the application. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;17&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;16:30&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to investigate a potential FECfile+ security vulnerability and are working to restore access as soon as possible. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;17&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;15:16&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are investigating a potential FECfile+ security vulnerability and are working to restore access as soon as possible. &lt;/p&gt;      </description>
+      <pubDate>Thu, 20 Aug 2026 09:41:45 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/8rpdy82tsh73</link>
+      <guid>https://fecgov.statuspage.io/incidents/8rpdy82tsh73</guid>
+    </item>
+    <item>
+      <title>Intermittent performance degradation</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;11&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;19:36&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;11&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;16:02&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are aware of intermittent performance degradation across FEC.gov&apos;s legal resources pages. We are actively monitoring this situation and working to improve performance. &lt;/p&gt;      </description>
+      <pubDate>Tue, 11 Aug 2026 19:36:53 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/931q131xtcr4</link>
+      <guid>https://fecgov.statuspage.io/incidents/931q131xtcr4</guid>
+    </item>
+    <item>
+      <title>Intermittent performance degradation across FEC.gov</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Jul &lt;var data-var=&apos;date&apos;&gt; 6&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;10:00&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jul &lt;var data-var=&apos;date&apos;&gt; 1&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;18:20&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Monitoring&lt;/strong&gt; - A fix has been implemented and we are monitoring the results. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jul &lt;var data-var=&apos;date&apos;&gt; 1&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:42&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are aware of intermittent performance degradation across FEC.gov. We are actively monitoring this situation and working to improve performance. &lt;/p&gt;      </description>
+      <pubDate>Mon, 06 Jul 2026 10:00:27 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/42tywvlx5dch</link>
+      <guid>https://fecgov.statuspage.io/incidents/42tywvlx5dch</guid>
+    </item>
+    <item>
+      <title>Application outage</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Jun &lt;var data-var=&apos;date&apos;&gt; 9&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;13:07&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - The problem has been resolved and the FECfile+ application is working normally again. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jun &lt;var data-var=&apos;date&apos;&gt; 9&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:26&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Identified&lt;/strong&gt; - The issue has been identified and a fix has been implemented. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jun &lt;var data-var=&apos;date&apos;&gt; 9&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;11:30&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to work on a fix for this issue. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jun &lt;var data-var=&apos;date&apos;&gt; 9&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:48&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are investigating a FECfile+ outage and are working to restore access. &lt;/p&gt;      </description>
+      <pubDate>Tue, 09 Jun 2026 13:07:51 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/t3822m6yymjv</link>
+      <guid>https://fecgov.statuspage.io/incidents/t3822m6yymjv</guid>
+    </item>
+    <item>
+      <title>Intermittent performance degradation across FEC.gov</title>
+      <description>
+&lt;p&gt; &lt;small&gt;May &lt;var data-var=&apos;date&apos;&gt;18&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;08:19&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;May &lt;var data-var=&apos;date&apos;&gt;15&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;11:30&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Monitoring&lt;/strong&gt; - A fix has been implemented and we are monitoring the results. &lt;/p&gt; &lt;p&gt; &lt;small&gt;May &lt;var data-var=&apos;date&apos;&gt;15&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;08:45&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are aware of intermittent performance degradation across FEC.gov. We are actively monitoring this situation and working to improve performance. &lt;/p&gt;      </description>
+      <pubDate>Mon, 18 May 2026 08:19:40 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/kk5qj1glscwy</link>
+      <guid>https://fecgov.statuspage.io/incidents/kk5qj1glscwy</guid>
+    </item>
+    <item>
+      <title>fec.gov site search</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Mar &lt;var data-var=&apos;date&apos;&gt;25&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:33&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Mar &lt;var data-var=&apos;date&apos;&gt;24&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;16:01&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Monitoring&lt;/strong&gt; - Search.gov site search is now fully operational. We will continue to monitor. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Mar &lt;var data-var=&apos;date&apos;&gt;24&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;15:16&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are currently investigating this issue. &lt;/p&gt;      </description>
+      <pubDate>Wed, 25 Mar 2026 09:33:05 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/2wfsfq0gpzrc</link>
+      <guid>https://fecgov.statuspage.io/incidents/2wfsfq0gpzrc</guid>
+    </item>
+    <item>
+      <title>Legal search system upgrade</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Jan &lt;var data-var=&apos;date&apos;&gt;29&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;00:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Completed&lt;/strong&gt; - The scheduled maintenance has been completed. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jan &lt;var data-var=&apos;date&apos;&gt;28&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;20:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;In progress&lt;/strong&gt; - Scheduled maintenance is currently in progress. We will provide updates as necessary. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jan &lt;var data-var=&apos;date&apos;&gt;27&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;14:31&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Scheduled&lt;/strong&gt; - We will be performing maintenance on our Legal Resources search, including Matters Under Review (MUR), Alternative Dispute Resolutions (ADR), Advisory Opinions (AO), and Administrative Fines. This maintenance is scheduled for Wednesday 1/28 from 8:00 PM to 12:00 AM ET. &lt;/p&gt;      </description>
+      <pubDate>Thu, 29 Jan 2026 00:00:22 -0500</pubDate>
+      <maintenanceEndDate>Thu, 29 Jan 2026 00:00:00 -0500</maintenanceEndDate>
+      <link>https://fecgov.statuspage.io/incidents/fhytgt3qjqx1</link>
+      <guid>https://fecgov.statuspage.io/incidents/fhytgt3qjqx1</guid>
+    </item>
+    <item>
+      <title>Legal search system upgrade</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Jan &lt;var data-var=&apos;date&apos;&gt;20&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Completed&lt;/strong&gt; - The scheduled maintenance has been completed. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jan &lt;var data-var=&apos;date&apos;&gt;20&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;08:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;In progress&lt;/strong&gt; - Scheduled maintenance is currently in progress. We will provide updates as necessary. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jan &lt;var data-var=&apos;date&apos;&gt;14&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;14:27&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Scheduled&lt;/strong&gt; - We will be performing maintenance on our Legal Resources search, including Matters Under Review (MUR), Alternative Dispute Resolutions (ADR), Advisory Opinions (AO), and Administrative Fines. This maintenance is scheduled for Tuesday 1/20 from 8:00 AM to 12:00 PM ET. &lt;/p&gt;      </description>
+      <pubDate>Tue, 20 Jan 2026 12:00:21 -0500</pubDate>
+      <maintenanceEndDate>Tue, 20 Jan 2026 12:00:00 -0500</maintenanceEndDate>
+      <link>https://fecgov.statuspage.io/incidents/swlncngnb8tj</link>
+      <guid>https://fecgov.statuspage.io/incidents/swlncngnb8tj</guid>
+    </item>
+    <item>
+      <title>openFEC API system maintenance</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt; 4&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;13:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Completed&lt;/strong&gt; - The scheduled maintenance has been completed. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt; 4&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;In progress&lt;/strong&gt; - Scheduled maintenance is currently in progress. We will provide updates as necessary. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt; 1&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;11:55&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Scheduled&lt;/strong&gt; - Campaign finance data and legal resources search systems will be periodically unavailable between 9:00 a.m. and 1:00 p.m. ET &lt;/p&gt;      </description>
+      <pubDate>Thu, 04 Dec 2025 13:00:22 -0500</pubDate>
+      <maintenanceEndDate>Thu, 04 Dec 2025 13:00:00 -0500</maintenanceEndDate>
+      <link>https://fecgov.statuspage.io/incidents/mt9jwmynptsd</link>
+      <guid>https://fecgov.statuspage.io/incidents/mt9jwmynptsd</guid>
+    </item>
+    <item>
+      <title>Search.gov site search</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt; 3&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:09&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt; 2&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;13:34&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to investigate this issue. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt; 2&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;13:24&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We have reached out to search.gov to report the issue. &lt;/p&gt;      </description>
+      <pubDate>Wed, 03 Dec 2025 09:09:24 -0500</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/qxz6yqth882z</link>
+      <guid>https://fecgov.statuspage.io/incidents/qxz6yqth882z</guid>
+    </item>
+    <item>
+      <title>Legal search system upgrade</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt;24&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:23&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Completed&lt;/strong&gt; - The scheduled maintenance has been completed. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt;24&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;10:00&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;In progress&lt;/strong&gt; - Scheduled maintenance is currently in progress. We will provide updates as necessary. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt;17&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;14:25&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We will be undergoing scheduled maintenance during this time. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt;17&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;14:22&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Scheduled&lt;/strong&gt; - We will be undergoing scheduled maintenance during this time. &lt;/p&gt;      </description>
+      <pubDate>Wed, 24 Sep 2025 12:23:24 -0400</pubDate>
+      <maintenanceEndDate>Wed, 24 Sep 2025 13:00:00 -0400</maintenanceEndDate>
+      <link>https://fecgov.statuspage.io/incidents/5m33pnm6wb36</link>
+      <guid>https://fecgov.statuspage.io/incidents/5m33pnm6wb36</guid>
+    </item>
+    <item>
+      <title>Update to legal resources search</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt;23&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;15:38&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Completed&lt;/strong&gt; - The scheduled maintenance has been completed. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt;23&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;13:00&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;In progress&lt;/strong&gt; - Scheduled maintenance is currently in progress. We will provide updates as necessary. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt;17&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;14:25&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Scheduled&lt;/strong&gt; - We will be undergoing scheduled maintenance during this time. &lt;/p&gt;      </description>
+      <pubDate>Tue, 23 Sep 2025 15:38:21 -0400</pubDate>
+      <maintenanceEndDate>Tue, 23 Sep 2025 15:00:00 -0400</maintenanceEndDate>
+      <link>https://fecgov.statuspage.io/incidents/3jmfxf0f169w</link>
+      <guid>https://fecgov.statuspage.io/incidents/3jmfxf0f169w</guid>
+    </item>
+    <item>
+      <title>Degraded Performance</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt;15&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;10:26&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt;12&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;15:38&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Monitoring&lt;/strong&gt; - A fix has been implemented and we are monitoring the results. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt;12&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:54&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are currently investigating this issue. &lt;/p&gt;      </description>
+      <pubDate>Mon, 15 Sep 2025 10:26:30 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/zygs4wf013dc</link>
+      <guid>https://fecgov.statuspage.io/incidents/zygs4wf013dc</guid>
+    </item>
+    <item>
+      <title>openFEC API system maintenance</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt; 4&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:08&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Completed&lt;/strong&gt; - The scheduled maintenance has been completed. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Sep &lt;var data-var=&apos;date&apos;&gt; 4&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:00&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;In progress&lt;/strong&gt; - Scheduled maintenance is currently in progress. We will provide updates as necessary. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;27&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;16:43&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Scheduled&lt;/strong&gt; - Campaign finance data and legal resources search systems will be periodically unavailable between 9:00 a.m. and 1:00 p.m. ET &lt;/p&gt;      </description>
+      <pubDate>Thu, 04 Sep 2025 12:08:21 -0400</pubDate>
+      <maintenanceEndDate>Thu, 04 Sep 2025 12:00:00 -0400</maintenanceEndDate>
+      <link>https://fecgov.statuspage.io/incidents/rxm2zft46lsb</link>
+      <guid>https://fecgov.statuspage.io/incidents/rxm2zft46lsb</guid>
+    </item>
+    <item>
+      <title>openFEC API system maintenance</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;21&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;13:00&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Completed&lt;/strong&gt; - The scheduled maintenance has been completed. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;21&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:00&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;In progress&lt;/strong&gt; - Scheduled maintenance is currently in progress. We will provide updates as necessary. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Aug &lt;var data-var=&apos;date&apos;&gt;20&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:05&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Scheduled&lt;/strong&gt; - Campaign finance data and legal resources search systems will be periodically unavailable between 9:00 a.m. and 1:00 p.m. ET &lt;/p&gt;      </description>
+      <pubDate>Thu, 21 Aug 2025 13:00:23 -0400</pubDate>
+      <maintenanceEndDate>Thu, 21 Aug 2025 13:00:00 -0400</maintenanceEndDate>
+      <link>https://fecgov.statuspage.io/incidents/01jrbfjctl3s</link>
+      <guid>https://fecgov.statuspage.io/incidents/01jrbfjctl3s</guid>
+    </item>
+    <item>
+      <title>www.fec.gov website outage</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Jul &lt;var data-var=&apos;date&apos;&gt;30&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:35&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jul &lt;var data-var=&apos;date&apos;&gt;29&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;22:21&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Monitoring&lt;/strong&gt; - Remediation has taken place and we are monitoring the results &lt;/p&gt; &lt;p&gt; &lt;small&gt;Jul &lt;var data-var=&apos;date&apos;&gt;29&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;18:56&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are currently investigating this issue. &lt;/p&gt;      </description>
+      <pubDate>Wed, 30 Jul 2025 09:35:58 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/qv51mztxkypw</link>
+      <guid>https://fecgov.statuspage.io/incidents/qv51mztxkypw</guid>
+    </item>
+    <item>
+      <title>Searchable legal applications down</title>
+      <description>
+&lt;p&gt; &lt;small&gt;May &lt;var data-var=&apos;date&apos;&gt;13&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;13:45&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;May &lt;var data-var=&apos;date&apos;&gt;13&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;13:40&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to investigate this issue. &lt;/p&gt; &lt;p&gt; &lt;small&gt;May &lt;var data-var=&apos;date&apos;&gt;13&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:38&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are currently investigating an issue affecting the search functionality in our legal search systems, including the AO search, MUR search, ADR search, Statutes search and Administrative Fines search. &lt;/p&gt;      </description>
+      <pubDate>Tue, 13 May 2025 13:45:56 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/1qfs6wt2pzlp</link>
+      <guid>https://fecgov.statuspage.io/incidents/1qfs6wt2pzlp</guid>
+    </item>
+    <item>
+      <title>The FEC's Searchable Electronic Rulemaking and Commenting System is currently down</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt;18&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;15:06&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved and the system is now operational. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt;18&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;14:41&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We apologize for the inconvenience, and we’re continuing to work to resolve the issue. &lt;/p&gt;      </description>
+      <pubDate>Wed, 18 Dec 2024 15:06:50 -0500</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/0k4cc1g0x73m</link>
+      <guid>https://fecgov.statuspage.io/incidents/0k4cc1g0x73m</guid>
+    </item>
+    <item>
+      <title>Searchable Electronic Rulemakings System (SERS) outage</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt;10&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;17:50&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt;10&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;17:04&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are currently investigating an issue affecting the search and commenting functionality on our Searchable Electronic Rulemakings System. &lt;/p&gt;      </description>
+      <pubDate>Tue, 10 Dec 2024 17:50:41 -0500</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/t1j5x6sxg2yd</link>
+      <guid>https://fecgov.statuspage.io/incidents/t1j5x6sxg2yd</guid>
+    </item>
+    <item>
+      <title>Updates to Legal Resources search</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt;15&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Completed&lt;/strong&gt; - The scheduled maintenance has been completed. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt;15&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;10:33&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - Scheduled maintenance of the Matters Under Review (MUR) search will extend until noon due to the need for additional work. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt;15&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;08:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;In progress&lt;/strong&gt; - Scheduled maintenance is currently in progress. We will provide updates as necessary. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt;12&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;15:01&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - Please note that the maintenance for updates to our Legal Resources data updates, originally scheduled for today, has been rescheduled to Friday, 11/15, from 8:00 AM to 11:00 AM ET. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt;12&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:57&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Scheduled&lt;/strong&gt; - We will be performing maintenance on our Legal Resources data, including Matters Under Review (MUR), Alternative Dispute Resolutions (ADR), and Administrative Fines. This maintenance is scheduled for Friday 11/15 from 8:00 AM to 11:00 AM ET. During this maintenance window, MURs, ADRs, and Admin Fines search may be unavailable for approximately 2 hours. In addition, Advisory Opinion search performance may be temporarily impacted during this process. &lt;/p&gt;      </description>
+      <pubDate>Fri, 15 Nov 2024 12:00:21 -0500</pubDate>
+      <maintenanceEndDate>Fri, 15 Nov 2024 12:00:00 -0500</maintenanceEndDate>
+      <link>https://fecgov.statuspage.io/incidents/jq9hb7w1bcqb</link>
+      <guid>https://fecgov.statuspage.io/incidents/jq9hb7w1bcqb</guid>
+    </item>
+    <item>
+      <title>Degraded website and API data performance</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt; 4&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;20:52&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt; 4&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;11:33&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Monitoring&lt;/strong&gt; - A fix has been implemented and we are monitoring the results. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt; 4&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:54&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are currently investigating this issue. &lt;/p&gt;      </description>
+      <pubDate>Mon, 04 Nov 2024 20:52:10 -0500</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/jtz4sw1m2v2f</link>
+      <guid>https://fecgov.statuspage.io/incidents/jtz4sw1m2v2f</guid>
+    </item>
+    <item>
+      <title>saos.fec.gov and sers.fec.gov Expired certificate error</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt; 4&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;14:39&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt; 4&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;11:22&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Identified&lt;/strong&gt; - The issue has been identified and a fix is being implemented. &lt;/p&gt;      </description>
+      <pubDate>Mon, 04 Nov 2024 14:39:53 -0500</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/pm09cmmyw505</link>
+      <guid>https://fecgov.statuspage.io/incidents/pm09cmmyw505</guid>
+    </item>
+    <item>
+      <title>The FEC's electronic filing submission system, online web forms, and vendor tools</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;29&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;19:26&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - The FEC&apos;s electronic filing system is online: filers may submit reports and access tools provided by the Electronic Filing Office. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;29&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;16:31&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We are continuing to investigate this issue. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var=&apos;date&apos;&gt;29&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;14:59&lt;/var&gt; EDT&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We apologize for the inconvenience, and we’re continuing to work to resolve the issue &lt;/p&gt;      </description>
+      <pubDate>Tue, 29 Oct 2024 19:26:15 -0400</pubDate>
+      <link>https://fecgov.statuspage.io/incidents/m71r8w9363bm</link>
+      <guid>https://fecgov.statuspage.io/incidents/m71r8w9363bm</guid>
+    </item>
+  </channel>
+</rss>

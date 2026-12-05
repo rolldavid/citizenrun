@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/ccl26.zip",
+  "fetchedAt": "2026-12-04T18:27:45.760Z",
+  "sha256": "35653f391e6b1c0dade8a0de065ffe79913a4efe81705dc72d1fadf5fd4e5f77",
+  "contentType": "text/plain",
+  "originalSha256": "648c494eccea844e6338d657aeba50211d3f1c883be5770710a445e98cf76154",
+  "transformations": [
+    "cut to 8 rows: every link of the candidates S6LA00664, H6LA04138, H0LA01087, S2TX00106, H8MI13250 and every link of C00458679"
+  ]
+}

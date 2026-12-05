@@ -1,0 +1,6 @@
+{"fileNumber":1000001,"filerCommitteeId":"C99999101","form":"F3X","reportType":"Q3","coverageFrom":null,"coverageThrough":"2026-09-30","amends":null,"source":"bulk"}
+{"fileNumber":1000002,"filerCommitteeId":"C99999102","form":"F3XN","reportType":"M10","coverageFrom":"2026-01-01","coverageThrough":"2026-09-30","amends":null,"source":"header"}
+{"fileNumber":1000003,"filerCommitteeId":"C99999103","form":"F24","reportType":"24H","coverageFrom":null,"coverageThrough":null,"amends":null,"source":"notice"}
+{"fileNumber":1000011,"filerCommitteeId":"C99999101","form":"F3X","reportType":"YE","coverageFrom":null,"coverageThrough":"2024-12-31","amends":null,"source":"bulk"}
+{"fileNumber":1000012,"filerCommitteeId":"C99999102","form":"F3XN","reportType":"YE","coverageFrom":"2024-01-01","coverageThrough":"2024-12-31","amends":null,"source":"log"}
+{"fileNumber":1000099,"filerCommitteeId":"C99999102","form":"F3XN","reportType":"Q2","coverageFrom":"2026-04-01","coverageThrough":"2026-06-30","amends":null,"source":"log"}

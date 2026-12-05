@@ -406,6 +406,8 @@ export function entryOffices(
     const seatsMeta = citedMeta(ctx.out, `${path}.seats.district_count`, districtCount);
     const grounded = isGrounded(ctx, `${path}.seats.district_count`);
     const staggered = entry.stagger.length > 0;
+    // D-965: a district that elects several members is one office with that many seats.
+    const perDistrict = entry.seats.per_district ?? 1;
     for (let n = 1; n <= districtCount.value; n += 1) {
       const label = fillLabel(labelPattern, n);
       const labelKey = kebab(label);
@@ -429,10 +431,10 @@ export function entryOffices(
       make({
         districtKey,
         title: fillTitle(entry.title, { jurisdiction: target.jurisdictionName, label }),
-        seats: 1,
+        seats: perDistrict,
         seatsMeta,
         stagger: [],
-        templateSeats: grounded ? 1 : null,
+        templateSeats: grounded ? perDistrict : null,
         seatsUpNext: staggered ? 'none' : 'contests',
       });
     }

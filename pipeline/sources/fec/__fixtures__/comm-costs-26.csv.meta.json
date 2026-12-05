@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/CommunicationCosts_2026.csv",
+  "fetchedAt": "2026-12-04T18:15:12.522Z",
+  "sha256": "dc5d02038ec8de3e02793e01bbfb3ff943d29a7727c95433ff2c9e72cadf5427",
+  "contentType": "text/csv",
+  "originalSha256": "ce2e5006e0d970150537186baa670c2432005a5f82c4717f54a0f781643271c5",
+  "transformations": [
+    "cut to the header and the first 15 rows, each byte for byte"
+  ]
+}

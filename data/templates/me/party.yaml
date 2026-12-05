@@ -1,0 +1,98 @@
+# Maine: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Title 21-A puts no party office on a public ballot: each party's municipal committees are elected at
+# its municipal caucus (21-A M.R.S. §311), by the method and for the terms the party's members in the
+# municipality determine (§315), and its county committees are elected by its state convention from
+# persons nominated at those caucuses (§321), so the selection is a caucus and no office has an
+# election (D-318). The schema's `unit` has no municipal value: `district` stands for the municipal
+# committee, explained by `seats_rule`.
+schema_version: 1
+state: ME
+party_committee:
+  selection:
+    value: caucus
+    source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec311.html
+    quote: If there is no municipal committee, any resident voter enrolled in the party may call a special caucus for the purpose of electing the committee following the notice procedure of subsection 3.
+    citation: 21-A M.R.S. §311(5)
+  unit: district
+  seats_rule:
+    value: a city, town or ward committee of each party in each municipality, whose method of election and terms the party's members in the municipality determine
+    source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec315.html
+    quote: The members of a party within a municipality shall determine the method of election, the terms of office and the duties of their political committees.
+    citation: 21-A M.R.S. §315
+  term_years: null
+  # The four parties the Secretary of State's 2026 Candidate's Guide to Ballot Access names as
+  # qualified "As of December 29, 2025", in its order.
+  parties:
+    - democratic
+    - green_independent
+    - libertarian
+    - republican
+  offices:
+    # The committee's size is the party members' to set (§315): no count is written.
+    - key: municipal-committee-member
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Municipal Committee Member'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: me_party_no_public_election
+      track_set: me_party_no_filing
+      partisan:
+        value: true
+        source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec1.html
+        quote: '"Municipal committee" means a city, town or ward committee of a political party.'
+        citation: 21-A M.R.S. §1(25)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # The convention determines the county committee's size and the method of its election
+    # (§321(2)(D)): no count is written.
+    - key: county-committee-member
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} County Committee Member'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: me_party_no_public_election
+      track_set: me_party_no_filing
+      partisan:
+        value: true
+        source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec321.html
+        quote: Elect a county committee for each county from persons nominated at municipal caucuses held in the county, unless party rules provide for county committee members to be elected directly by their respective municipalities.
+        citation: 21-A M.R.S. §321(2)(F)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: other
+          value: nominated at a municipal caucus held in the county, unless party rules provide for election directly by the municipalities
+          source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec321.html
+          quote: Elect a county committee for each county from persons nominated at municipal caucuses held in the county, unless party rules provide for county committee members to be elected directly by their respective municipalities.
+          citation: 21-A M.R.S. §321(2)(F)
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

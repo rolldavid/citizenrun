@@ -1,0 +1,329 @@
+# Utah: municipalities (the municipal fragment, D-950). Utah has no township government.
+schema_version: 1
+state: UT
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html
+      quote: a municipal general election shall be held in all municipalities to fill all elective offices vacated by 12 o'clock noon on the first Monday in the January following the election.
+      citation: Utah Code 10-3-201(1)
+    offices:
+      - key: salt-lake-city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Salt Lake City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.slc.gov/council/
+            quote: Salt Lake City has a Mayor/Council form of government.
+            citation: Salt Lake City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html
+          quote: The officers elected shall continue in the office to which they were elected for four years except in case of death, resignation, removal or disqualification from office.
+          citation: Utah Code 10-3-201(1)
+        term_limit_terms: null
+        schedule: ut_muni_unanchored
+        track_set: ut_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter in the municipality
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual elected to municipal office shall be a registered voter in the municipality in which the individual is elected.
+            citation: Utah Code 10-3-301(4)
+          - kind: residency
+            value: resided in the municipality for the 12 consecutive months immediately before the election
+            source_url: https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S203_2026050620260525.html
+            quote: the individual has resided within the municipality in which the individual seeks to hold elective office for the 12 consecutive months immediately before the date of the election;
+            citation: Utah Code 20A-9-203(1)(b)(i)
+          - kind: other
+            value: may not hold a county elected office at the same time
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual who holds a county elected office may not, at the same time, hold a municipal elected office.
+            citation: Utah Code 10-3-301(7)(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: salt-lake-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Salt Lake City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://www.slc.gov/council/
+            quote: Each Council Member is elected to a four-year term and represents one of the city's seven districts with similar population sizes.
+            citation: Salt Lake City Council
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://www.slc.gov/council/
+          quote: Each Council Member is elected to a four-year term and represents one of the city's seven districts with similar population sizes.
+          citation: Salt Lake City Council
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.slc.gov/council/
+          quote: Each Council Member is elected to a four-year term and represents one of the city's seven districts with similar population sizes.
+          citation: Salt Lake City Council
+        term_limit_terms: null
+        schedule: ut_muni_unanchored
+        track_set: ut_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter in the municipality
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual elected to municipal office shall be a registered voter in the municipality in which the individual is elected.
+            citation: Utah Code 10-3-301(4)
+          - kind: residency
+            value: resident of the council district from which the candidate is elected
+            source_url: https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S203_2026050620260525.html
+            quote: each candidate for a municipal council position shall, if elected from a district, be a resident of the council district from which the candidate is elected.
+            citation: Utah Code 20A-9-203(2)(b)
+          - kind: residency
+            value: resided in the municipality for the 12 consecutive months immediately before the election
+            source_url: https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S203_2026050620260525.html
+            quote: the individual has resided within the municipality in which the individual seeks to hold elective office for the 12 consecutive months immediately before the date of the election;
+            citation: Utah Code 20A-9-203(1)(b)(i)
+          - kind: other
+            value: may not hold a county elected office at the same time
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual who holds a county elected office may not, at the same time, hold a municipal elected office.
+            citation: Utah Code 10-3-301(7)(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S401_1800010118000101.html
+            quote: The powers of municipal government in a municipality operating under the five-member council form of municipal government are vested in a council consisting of five members, one of which is a mayor.
+            citation: Utah Code 10-3b-401
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S205_2024050120240501.html
+          quote: 'Each municipality operating under a five-member or six-member city council form of government shall hold municipal elections to fill, for a term of four years, the following offices in the following years:'
+          citation: Utah Code 10-3-205
+        term_limit_terms: null
+        schedule: ut_muni_after_presidential
+        track_set: ut_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter in the municipality
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual elected to municipal office shall be a registered voter in the municipality in which the individual is elected.
+            citation: Utah Code 10-3-301(4)
+          - kind: residency
+            value: resided in the municipality for the 12 consecutive months immediately before the election
+            source_url: https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S203_2026050620260525.html
+            quote: the individual has resided within the municipality in which the individual seeks to hold elective office for the 12 consecutive months immediately before the date of the election;
+            citation: Utah Code 20A-9-203(1)(b)(i)
+          - kind: other
+            value: may not hold a county elected office at the same time
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual who holds a county elected office may not, at the same time, hold a municipal elected office.
+            citation: Utah Code 10-3-301(7)(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ' town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S401_1800010118000101.html
+            quote: The powers of municipal government in a municipality operating under the five-member council form of municipal government are vested in a council consisting of five members, one of which is a mayor.
+            citation: Utah Code 10-3b-401
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S401_1800010118000101.html
+          quote: The powers of municipal government in a municipality operating under the five-member council form of municipal government are vested in a council consisting of five members, one of which is a mayor.
+          citation: Utah Code 10-3b-401
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2025
+          - group: B
+            seats: 2
+            every: 4
+            first: 2027
+        term_years:
+          value: 4
+          source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S205_2024050120240501.html
+          quote: 'Each municipality operating under a five-member or six-member city council form of government shall hold municipal elections to fill, for a term of four years, the following offices in the following years:'
+          citation: Utah Code 10-3-205
+        term_limit_terms: null
+        schedule: ut_muni_municipal
+        track_set: ut_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter in the municipality
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual elected to municipal office shall be a registered voter in the municipality in which the individual is elected.
+            citation: Utah Code 10-3-301(4)
+          - kind: residency
+            value: resided in the municipality for the 12 consecutive months immediately before the election
+            source_url: https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S203_2026050620260525.html
+            quote: the individual has resided within the municipality in which the individual seeks to hold elective office for the 12 consecutive months immediately before the date of the election;
+            citation: Utah Code 20A-9-203(1)(b)(i)
+          - kind: other
+            value: may not hold a county elected office at the same time
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual who holds a county elected office may not, at the same time, hold a municipal elected office.
+            citation: Utah Code 10-3-301(7)(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!Salt Lake City city$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S201_1800010118000101.html
+            quote: a mayor and, under the mayor's supervision, any executive or administrative departments, divisions, and offices and any executive or administrative officers provided for by statute or municipal ordinance.
+            citation: Utah Code 10-3b-201(2)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html
+          quote: The officers elected shall continue in the office to which they were elected for four years except in case of death, resignation, removal or disqualification from office.
+          citation: Utah Code 10-3-201(1)
+        term_limit_terms: null
+        schedule: ut_muni_unanchored
+        track_set: ut_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter in the municipality
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual elected to municipal office shall be a registered voter in the municipality in which the individual is elected.
+            citation: Utah Code 10-3-301(4)
+          - kind: residency
+            value: resided in the municipality for the 12 consecutive months immediately before the election
+            source_url: https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S203_2026050620260525.html
+            quote: the individual has resided within the municipality in which the individual seeks to hold elective office for the 12 consecutive months immediately before the date of the election;
+            citation: Utah Code 20A-9-203(1)(b)(i)
+          - kind: other
+            value: may not hold a county elected office at the same time
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual who holds a county elected office may not, at the same time, hold a municipal elected office.
+            citation: Utah Code 10-3-301(7)(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ut_muni_unanchored
+        track_set: ut_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: https://vote.utah.gov/become-a-municipal-candidate/
+    scope: city
+    notes: The Lieutenant Governor's page for municipal candidates, with the declaration and write-in dates.
+  - url: https://www.saltlakecounty.gov/clerk/elections/notices/
+    scope: city
+    notes: The Salt Lake County Clerk's election notices, with each year's municipal declaration of candidacy periods.

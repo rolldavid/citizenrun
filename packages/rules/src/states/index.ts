@@ -2,9 +2,16 @@ import type { StateRules } from '../types.ts';
 import { caRules } from './ca.ts';
 import { ilRules } from './il.ts';
 import { laRules } from './la.ts';
+import { meRules } from './me.ts';
+import { mnRules } from './mn.ts';
+import { msRules } from './ms.ts';
 import { ncRules } from './nc.ts';
+import { neRules } from './ne.ts';
 import { ohRules } from './oh.ts';
+import { sdRules } from './sd.ts';
+import { tnRules } from './tn.ts';
 import { txRules } from './tx.ts';
+import { utRules } from './ut.ts';
 import { vaRules } from './va.ts';
 import { waRules } from './wa.ts';
 
@@ -13,9 +20,16 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['CA', caRules],
   ['IL', ilRules],
   ['LA', laRules],
+  ['ME', meRules],
+  ['MN', mnRules],
+  ['MS', msRules],
   ['NC', ncRules],
+  ['NE', neRules],
   ['OH', ohRules],
+  ['SD', sdRules],
+  ['TN', tnRules],
   ['TX', txRules],
+  ['UT', utRules],
   ['VA', vaRules],
   ['WA', waRules],
 ]);

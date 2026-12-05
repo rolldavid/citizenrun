@@ -1,0 +1,36 @@
+# Made-up entries for the inventory's tests; every site is on example.gov.
+- key: nc-fixture-state-board
+  state: NC
+  name: Fixture State Board of Elections
+  site: https://elections.fixture-nc.example.gov/
+  pages:
+    - { url: 'https://elections.fixture-nc.example.gov/candidates', page_kind: candidate_list_page }
+    - { url: 'https://elections.fixture-nc.example.gov/calendar', page_kind: calendar }
+  listed_by: { source: fixture-election-offices, page: 'https://www.example.gov/state-election-offices' }
+  read_on: '2026-12-01'
+  terms: { url: 'https://elections.fixture-nc.example.gov/terms', read_on: '2026-12-01', decision: allow }
+- key: nc-fixture-county-elections
+  state: NC
+  name: Fixture County Board of Elections
+  site: https://www.fixture-county-nc.example.gov/elections/
+  pages:
+    - { url: 'https://www.fixture-county-nc.example.gov/elections/results', page_kind: notice }
+  listed_by: { source: fixture-election-offices, page: 'https://www.example.gov/local-election-offices' }
+  read_on: '2026-12-01'
+  terms: { url: null, read_on: '2026-12-01', decision: no_terms_found }
+- key: va-fixture-state-board
+  state: VA
+  name: Fixture Department of Elections
+  site: https://elections.fixture-va.example.gov/
+  pages: []
+  listed_by: { source: fixture-election-offices, page: 'https://www.example.gov/state-election-offices' }
+  read_on: '2026-12-01'
+  terms: { url: null, read_on: '2026-12-01', decision: no_terms_found }
+- key: va-fixture-refused-office
+  state: VA
+  name: Fixture Refused Office
+  site: https://www.fixture-refused.example.gov/
+  pages: []
+  listed_by: { source: fixture-election-offices, page: 'https://www.example.gov/local-election-offices' }
+  read_on: '2026-12-01'
+  terms: { url: null, read_on: '2026-12-01', decision: no_terms_found }

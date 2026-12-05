@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'UT'
+name: 'Utah'
+rules_module: 'ut'
+notes: null

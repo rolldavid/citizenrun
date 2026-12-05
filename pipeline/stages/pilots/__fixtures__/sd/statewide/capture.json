@@ -1,0 +1,24 @@
+{
+  "state": "SD",
+  "counties": [
+    "46065"
+  ],
+  "captured_at": "2026-12-04T16:38:34.324Z",
+  "stage1_finished_at": "2026-11-27T11:19:53.785Z",
+  "stage2_finished_at": "2026-12-04T11:39:13.707Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 1,
+    "district_fallbacks": 0,
+    "geometry": 1,
+    "listing": 0,
+    "known_refs": 75
+  },
+  "transformations": [
+    "Kept the rows of the counties 46065 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut from the state's capture to the state jurisdiction, the state district and its geometry, and every stage 2 office ref; no unit of the county is kept."
+  ]
+}

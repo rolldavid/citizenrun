@@ -1,0 +1,5 @@
+# A made-up decision for the inventory's tests.
+- host: www.fixture-refused.example.gov
+  decision: refuse
+  sentence: Automated collection of this fixture site is prohibited.
+  read_on: '2026-12-01'

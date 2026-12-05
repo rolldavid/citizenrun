@@ -1,0 +1,20 @@
+{
+  "about": "A made-up set of House campaigns with earmarks through one conduit in 2025-26, and the median worked by hand: the 12 amounts sorted, the mean of the 6th (600000) and 7th (700001) rounded half up is 650001.",
+  "conduit": "C00797670",
+  "cycle": 2026,
+  "campaigns": [
+    { "person": "bioguide:Z000001", "candidate": "H6ZZ01001", "committee": "C99100001", "cents": 5000000 },
+    { "person": "bioguide:Z000002", "candidate": "H6ZZ02001", "committee": "C99100002", "cents": 120000 },
+    { "person": "bioguide:Z000003", "candidate": "H6ZZ03001", "committee": "C99100003", "cents": 3357700 },
+    { "person": "bioguide:Z000004", "candidate": "H6ZZ04001", "committee": "C99100004", "cents": 250000 },
+    { "person": "bioguide:Z000005", "candidate": "H6ZZ05001", "committee": "C99100005", "cents": 950000 },
+    { "person": "bioguide:Z000006", "candidate": "H6ZZ06001", "committee": "C99100006", "cents": 333000 },
+    { "person": "bioguide:Z000007", "candidate": "H6ZZ07001", "committee": "C99100007", "cents": 700001 },
+    { "person": "bioguide:Z000008", "candidate": "H6ZZ08001", "committee": "C99100008", "cents": 410000 },
+    { "person": "bioguide:Z000009", "candidate": "H6ZZ09001", "committee": "C99100009", "cents": 1200000 },
+    { "person": "bioguide:Z000010", "candidate": "H6ZZ10001", "committee": "C99100010", "cents": 515000 },
+    { "person": "filing:fixture-zz-11-2026", "candidate": "H6ZZ11001", "committee": "C99100011", "cents": 820000 },
+    { "person": "filing:fixture-zz-12-2026", "candidate": "H6ZZ12001", "committee": "C99100012", "cents": 600000 }
+  ],
+  "median_cents": 650001
+}

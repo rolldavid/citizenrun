@@ -4,6 +4,7 @@ import { join, resolve, sep } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { applyTemplateChecks, readTemplateChecks } from '../templates/checked.ts';
 import { citedNodes } from '../templates/cited.ts';
 import type { TemplateError } from '../templates/errors.ts';
 import { groundCited } from '../templates/ground.ts';
@@ -174,7 +175,12 @@ export function makeS03Templates(deps: S03Deps): StageModule {
       const template = validated.template;
       const nodes = citedNodes(template);
       const previous = await previousMarks(ctx, state);
-      const marks = await groundCited(ctx, nodes, { state, previous });
+      // PIPE-templates, re-grounding on change: the daily crawl's later re-checks (PIPE-confidence).
+      const { marks } = applyTemplateChecks(
+        nodes,
+        await groundCited(ctx, nodes, { state, previous }),
+        await readTemplateChecks(ctx, state),
+      );
       const output: TemplateOutput = TemplateOutputSchema.parse({
         schema_version: 1,
         state,

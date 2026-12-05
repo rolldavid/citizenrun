@@ -1,0 +1,82 @@
+# Tennessee: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/tn/).
+schema_version: 1
+state: 'TN'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+    elected:
+      value: true
+      source_url: 'https://capitol.tn.gov/Bills/112/Amend/HA9014.pdf'
+      quote: 'Elections for school board members may be conducted on a partisan or nonpartisan basis.'
+      citation: 'Tenn. Code Ann. 49-2-201(a)(1)'
+    offices:
+      - key: 'shelby-county-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Shelby County School District$'
+          population_min: null
+          population_max: null
+        title: 'Shelby County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://www.scsk12.org/board'
+            quote: 'It comprises nine elected Board members representing all districts in Shelby County.'
+            citation: 'Memphis-Shelby County Schools, School Board'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.scsk12.org/board'
+          quote: 'It comprises nine elected Board members representing all districts in Shelby County.'
+          citation: 'Memphis-Shelby County Schools, School Board'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'tn_school_board'
+        track_set: 'tn_school_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Achievement School District$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'tn_school_board'
+        track_set: 'tn_school_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
