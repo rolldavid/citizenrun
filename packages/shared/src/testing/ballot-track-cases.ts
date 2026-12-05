@@ -1,7 +1,8 @@
 // The cases of D-959 that the API's ballot-select and the worker's track selection share: a partisan
 // office's ballot line and the tracks of the election it selects, and the track kind the line selects
 // there (the incumbent track aside). The cases avoid a null line on an election with several tracks,
-// where the two sides differ by contract (no track against every track).
+// where the two sides differ by contract (no track against every track), unless D-959 gives that
+// line the nonpartisan track (the write-in track aside).
 
 export type BallotTrackCase = {
   name: string;
@@ -38,6 +39,24 @@ export const BALLOT_TRACK_CASES: readonly BallotTrackCase[] = [
     name: 'top-two with an incumbent track, independent line',
     line: 'independent',
     trackKinds: ['incumbent', 'nonpartisan'],
+    selects: 'nonpartisan',
+  },
+  {
+    name: 'top-two with a write-in track, null line',
+    line: null,
+    trackKinds: ['nonpartisan', 'write_in'],
+    selects: 'nonpartisan',
+  },
+  {
+    name: 'top-two with a write-in track, party line',
+    line: 'party:democratic',
+    trackKinds: ['nonpartisan', 'write_in'],
+    selects: 'nonpartisan',
+  },
+  {
+    name: 'top-two with a write-in track, independent line',
+    line: 'independent',
+    trackKinds: ['nonpartisan', 'write_in'],
     selects: 'nonpartisan',
   },
   {

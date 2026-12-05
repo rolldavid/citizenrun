@@ -318,7 +318,9 @@ export function assembleRunPlan(
     office.whereToFile,
   );
 
-  // 4. Steps.
+  // 4. Steps. On a top-two office every line selects the one nonpartisan track (D-959) and there
+  // is no line to pick, so the ballot-line step is left out there.
+  const ballotLineOptions = ballotOptions(ballot);
   const holds = (when: RunPlanTemplateStep['when']): boolean => {
     switch (when) {
       case 'always':
@@ -418,7 +420,7 @@ export function assembleRunPlan(
     generatedAt: now.toISOString(),
     state: office.state,
     ballotLine: declaration.ballotLine,
-    ballotLineOptions: ballotOptions(ballot),
+    ballotLineOptions,
     election,
     track,
     incumbentTrack,

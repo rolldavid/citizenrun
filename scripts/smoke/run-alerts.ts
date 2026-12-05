@@ -461,8 +461,9 @@ export const SQL = {
       and t.closes_on >= (now() at time zone coalesce(j.timezone, 'America/New_York'))::date
     order by t.closes_on, o.slug
     limit 1`,
-  // A partisan office whose next election's only filing track is nonpartisan (a top-two primary),
-  // declared with a null line, which selects that track (D-959).
+  // A partisan office whose next election's only filing track is nonpartisan, the incumbent and
+  // write-in tracks aside (a top-two primary), declared with a null line, which selects that track
+  // (D-959).
   topTwoOffice: `select o.id as office_id, o.slug, e.id as election_id, t.track, 'null' as line
     from offices o
     join jurisdictions j on j.id = o.jurisdiction_id
@@ -470,7 +471,7 @@ export const SQL = {
     join filing_tracks t on t.election_id = e.id and t.track = 'nonpartisan'
     where o.state = :'st' and o.retired_at is null and o.placeholder = false and o.partisan = true
       and not exists (select 1 from filing_tracks x
-                      where x.election_id = e.id and x.track not in ('nonpartisan', 'incumbent'))
+                      where x.election_id = e.id and x.track not in ('nonpartisan', 'incumbent', 'write_in'))
       and t.closes_on >= (now() at time zone coalesce(j.timezone, 'America/New_York'))::date
     order by t.closes_on, o.slug
     limit 1`,
@@ -522,7 +523,7 @@ export const SQL = {
         and ((coalesce(o.partisan, false) = false and e.id = o.next_election_id and t.track = 'nonpartisan')
           or (o.partisan = true and e.id = o.next_election_id and t.track = 'nonpartisan'
             and not exists (select 1 from filing_tracks x
-                            where x.election_id = e.id and x.track not in ('nonpartisan', 'incumbent')))
+                            where x.election_id = e.id and x.track not in ('nonpartisan', 'incumbent', 'write_in')))
           or (o.partisan = true and t.track = 'independent' and e.id = (
                 select e2.id from elections e2
                 where e2.office_id = o.id and e2.retired_at is null and e2.kind = 'general'
