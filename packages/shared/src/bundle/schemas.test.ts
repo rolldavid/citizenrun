@@ -112,7 +112,7 @@ const URL_FIELDS: readonly [FileKind, readonly (string | number)[]][] = [
 
 describe('bundle row schemas', () => {
   it('accepts a valid row of every file kind', () => {
-    expect(KINDS).toHaveLength(18);
+    expect(KINDS).toHaveLength(19);
     for (const kind of KINDS) {
       const result = SCHEMAS[kind].safeParse(ROW_FIXTURES[kind]);
       expect(result.success, kind).toBe(true);
