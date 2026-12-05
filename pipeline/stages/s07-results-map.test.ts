@@ -86,6 +86,7 @@ function row(overrides: Partial<MedslRow>): MedslRow {
     office: 'US SENATE',
     district: 'STATEWIDE',
     candidate: 'Fixture Alpha',
+    partyDetailed: null,
     partySimplified: 'DEMOCRAT',
     writein: false,
     votes: 1,
