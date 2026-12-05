@@ -2,7 +2,13 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Db } from './client.ts';
-import { FLAG_CACHE_MS, createFlagReader } from './flags.ts';
+import {
+  AppFlagMissingError,
+  CLIENT_FLAG_KEYS,
+  FLAG_CACHE_MS,
+  KILL_SWITCH_KEYS,
+  createFlagReader,
+} from './flags.ts';
 import { getTestDb } from './testing/index.ts';
 
 // A Db whose `execute` calls are counted; every other member is the test database's own.
@@ -125,5 +131,99 @@ describe('createFlagReader', () => {
     failNext = true;
     await expect(flags.stateRule('TX')).rejects.toThrow('fixture load failure');
     expect((await flags.stateRule('TX'))?.signup).toBe('withhold');
+  });
+
+  it('every switch reads its launch value', async () => {
+    const flags = createFlagReader(getTestDb(), new FakeClock());
+    for (const key of KILL_SWITCH_KEYS) {
+      expect(await flags.isOn(key)).toBe(key !== 'funding_on');
+    }
+    expect(KILL_SWITCH_KEYS.filter((key) => key !== 'funding_on')).toHaveLength(8);
+    expect(await flags.outsideMediaSeen()).toBe(false);
+  });
+
+  it('client flags carry their messages', async () => {
+    const db = getTestDb();
+    await db.execute(
+      sql`update app_flags set enabled = false, message = 'Fixture pause' where key = 'posting_open'`,
+    );
+    const flags = createFlagReader(db, new FakeClock());
+    const client = await flags.clientFlags();
+    expect(client.posting_open).toEqual({ enabled: false, message: 'Fixture pause' });
+    expect(Object.keys(client).sort()).toEqual([...CLIENT_FLAG_KEYS].sort());
+    expect(client.signups_open).toEqual({ enabled: true, message: null });
+  });
+
+  it('a changed flag waits for the cache', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const flags = createFlagReader(db, clock);
+    expect(await flags.isOn('posting_open')).toBe(true);
+    await db.execute(sql`update app_flags set enabled = false where key = 'posting_open'`);
+    clock.advance(29_999);
+    expect(await flags.isOn('posting_open')).toBe(true);
+    clock.advance(1);
+    expect(await flags.isOn('posting_open')).toBe(false);
+  });
+
+  it('invalidate reloads at once', async () => {
+    const db = getTestDb();
+    const flags = createFlagReader(db, new FakeClock());
+    expect(await flags.isOn('funding_on')).toBe(false);
+    expect((await flags.stateRule('TX'))?.signup).toBe('allow');
+    await db.execute(sql`update app_flags set enabled = true where key = 'funding_on'`);
+    await db.execute(sql`update state_rules set signup = 'withhold' where state = 'TX'`);
+    expect(await flags.isOn('funding_on')).toBe(false);
+    flags.invalidate();
+    expect(await flags.isOn('funding_on')).toBe(true);
+    expect((await flags.stateRule('TX'))?.signup).toBe('withhold');
+  });
+
+  it('one load of the switches for concurrent readers', async () => {
+    const counting = countingDb(getTestDb());
+    const flags = createFlagReader(counting.db, new FakeClock());
+    const answers = await Promise.all(Array.from({ length: 10 }, () => flags.isOn('dms_open')));
+    expect(counting.executes()).toBe(1);
+    expect(answers.every(Boolean)).toBe(true);
+    await flags.clientFlags();
+    expect(counting.executes()).toBe(1);
+  });
+
+  it('a missing row is an error, never a default', async () => {
+    const db = getTestDb();
+    await db.execute(sql`delete from app_flags where key = 'uploads_open'`);
+    const flags = createFlagReader(db, new FakeClock());
+    const error: unknown = await flags.appFlag('uploads_open').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AppFlagMissingError);
+    expect((error as AppFlagMissingError).key).toBe('uploads_open');
+    expect((error as AppFlagMissingError).message).toBe('app flag row missing');
+  });
+
+  it('a failed load of the switches keeps the old values', async () => {
+    const real = getTestDb();
+    let failNext = false;
+    const flaky = new Proxy(real, {
+      get(target, property, receiver): unknown {
+        const value: unknown = Reflect.get(target, property, receiver);
+        if (property === 'execute' && typeof value === 'function') {
+          return (...args: unknown[]): unknown => {
+            if (failNext) {
+              failNext = false;
+              return Promise.reject(new Error('fixture load failure'));
+            }
+            return Reflect.apply(value, target, args);
+          };
+        }
+        return value;
+      },
+    });
+    const clock = new FakeClock();
+    const flags = createFlagReader(flaky, clock);
+    expect(await flags.isOn('funding_on')).toBe(false);
+    await real.execute(sql`update app_flags set enabled = true where key = 'funding_on'`);
+    clock.advance(FLAG_CACHE_MS);
+    failNext = true;
+    await expect(flags.isOn('funding_on')).rejects.toThrow('fixture load failure');
+    expect(await flags.isOn('funding_on')).toBe(true);
   });
 });

@@ -3,6 +3,59 @@ import type { Db } from './client.ts';
 
 export const FLAG_CACHE_MS = 30_000; // the one server flag helper caches 30 seconds
 
+/** Every key `app_flags_key_check` allows (T-app_flags). */
+export const APP_FLAG_KEYS = [
+  'signups_open',
+  'posting_open',
+  'uploads_open',
+  'web_video_open',
+  'dms_open',
+  'ai_screening_on',
+  'feed_events_on',
+  'feed_features_on',
+  'safety_registrations_done',
+  'outside_media_seen',
+  'funding_on',
+] as const;
+export type AppFlagKey = (typeof APP_FLAG_KEYS)[number];
+
+/** The kill switches; the two notice rows are not switches (D-556). */
+export const KILL_SWITCH_KEYS = [
+  'signups_open',
+  'posting_open',
+  'uploads_open',
+  'web_video_open',
+  'dms_open',
+  'ai_screening_on',
+  'feed_events_on',
+  'feed_features_on',
+  'funding_on',
+] as const;
+export type KillSwitchKey = (typeof KILL_SWITCH_KEYS)[number];
+
+/** The user-facing switches `Me.flags` carries. */
+export const CLIENT_FLAG_KEYS = [
+  'signups_open',
+  'posting_open',
+  'uploads_open',
+  'web_video_open',
+  'dms_open',
+] as const;
+export type ClientFlagKey = (typeof CLIENT_FLAG_KEYS)[number];
+
+export type AppFlagState = { readonly enabled: boolean; readonly message: string | null };
+
+/** An `app_flags` row the migration inserts is missing: an invariant failure, never a default. */
+export class AppFlagMissingError extends Error {
+  override readonly name = 'AppFlagMissingError';
+  readonly key: AppFlagKey;
+
+  constructor(key: AppFlagKey) {
+    super('app flag row missing');
+    this.key = key;
+  }
+}
+
 export type StateSignup = 'allow' | 'withhold';
 export type StateAgeMethod = 'store_signal_or_none' | 'store_signal_required';
 export type StateRule = {
@@ -17,6 +70,16 @@ export type FlagReader = {
   stateRule(state: string): Promise<StateRule | null>;
   /** True while every state_rules row has signup 'allow' and the age method 'store_signal_or_none' (candidate_tools plays no part, CTL-76). */
   stateRulesAtLaunchDefault(): Promise<boolean>;
+  /** A switch's state; throws AppFlagMissingError when its row is missing. */
+  appFlag(key: KillSwitchKey): Promise<AppFlagState>;
+  /** True when the switch is on; throws AppFlagMissingError when its row is missing. */
+  isOn(key: KillSwitchKey): Promise<boolean>;
+  /** The five user-facing switches, keyed by their app_flags key. */
+  clientFlags(): Promise<Readonly<Record<ClientFlagKey, AppFlagState>>>;
+  /** True once the first outside upload was recorded (D-556). */
+  outsideMediaSeen(): Promise<boolean>;
+  /** Forgets both caches, so the next read loads its table again. */
+  invalidate(): void;
 };
 
 // `store_signal_or_dob` is the earlier name of `store_signal_or_none` (D-897). The table still stores
@@ -35,19 +98,59 @@ function ageMethodOf(stored: StoredAgeMethod): StateAgeMethod {
   return stored === 'store_signal_required' ? 'store_signal_required' : 'store_signal_or_none';
 }
 
-type Loaded = { rules: ReadonlyMap<string, StateRule>; loadedAt: Date };
+type AppFlagDbRow = { key: string; enabled: boolean; message: string | null };
+
+/**
+ * One table read whole and kept for FLAG_CACHE_MS, timed by `clock`. Concurrent callers during a
+ * reload share one query; a failed load rejects every waiting caller and keeps the previous
+ * value, so the next call retries.
+ */
+function cachedTable<T>(
+  clock: { now(): Date },
+  load: () => Promise<T>,
+): { current(): Promise<T>; invalidate(): void } {
+  let loaded: { value: T; loadedAt: Date } | null = null;
+  let inFlight: Promise<T> | null = null;
+  return {
+    current: () => {
+      if (loaded !== null && clock.now().getTime() - loaded.loadedAt.getTime() < FLAG_CACHE_MS) {
+        return Promise.resolve(loaded.value);
+      }
+      if (inFlight === null) {
+        const loadedAt = clock.now();
+        inFlight = load().then(
+          (value) => {
+            loaded = { value, loadedAt };
+            inFlight = null;
+            return value;
+          },
+          (error: unknown) => {
+            inFlight = null;
+            throw error;
+          },
+        );
+      }
+      return inFlight;
+    },
+    invalidate: () => {
+      loaded = null;
+    },
+  };
+}
+
+const APP_FLAG_KEY_SET: ReadonlySet<string> = new Set(APP_FLAG_KEYS);
+
+function isAppFlagKey(key: string): key is AppFlagKey {
+  return APP_FLAG_KEY_SET.has(key);
+}
 
 /**
  * The one server reader of flags and per-state rules: each table is read whole and kept for
  * FLAG_CACHE_MS, timed by `clock`. Concurrent readers during a reload share one query; a failed
- * load rejects every waiting caller and keeps the previous rules, so the next call retries.
+ * load rejects every waiting caller and keeps the previous values, so the next call retries.
  */
 export function createFlagReader(db: Db, clock: { now(): Date }): FlagReader {
-  let loaded: Loaded | null = null;
-  let inFlight: Promise<Loaded> | null = null;
-
-  const load = async (): Promise<Loaded> => {
-    const loadedAt = clock.now();
+  const stateRules = cachedTable(clock, async (): Promise<ReadonlyMap<string, StateRule>> => {
     // The whole table, at most 57 rows: a full read is the plan, no index is needed.
     const rows = await db.execute<StateRuleDbRow>(
       sql`select state, signup, age_method, candidate_tools from state_rules`,
@@ -62,38 +165,54 @@ export function createFlagReader(db: Db, clock: { now(): Date }): FlagReader {
         candidateTools: row.candidate_tools,
       });
     }
-    return { rules, loadedAt };
-  };
+    return rules;
+  });
 
-  const current = (): Promise<Loaded> => {
-    if (loaded !== null && clock.now().getTime() - loaded.loadedAt.getTime() < FLAG_CACHE_MS) {
-      return Promise.resolve(loaded);
+  const appFlags = cachedTable(clock, async (): Promise<ReadonlyMap<AppFlagKey, AppFlagState>> => {
+    // The whole table, a dozen rows: a full read is the plan, no index is needed.
+    const rows = await db.execute<AppFlagDbRow>(
+      sql`select key, enabled, message from app_flags`,
+      'objects',
+    );
+    const flags = new Map<AppFlagKey, AppFlagState>();
+    for (const row of rows) {
+      if (isAppFlagKey(row.key)) {
+        flags.set(row.key, { enabled: row.enabled, message: row.message });
+      }
     }
-    if (inFlight === null) {
-      inFlight = load().then(
-        (result) => {
-          loaded = result;
-          inFlight = null;
-          return result;
-        },
-        (error: unknown) => {
-          inFlight = null;
-          throw error;
-        },
-      );
+    return flags;
+  });
+
+  const flagOf = async (key: AppFlagKey): Promise<AppFlagState> => {
+    const state = (await appFlags.current()).get(key);
+    if (state === undefined) {
+      throw new AppFlagMissingError(key);
     }
-    return inFlight;
+    return state;
   };
 
   return {
-    stateRule: async (state) => (await current()).rules.get(state) ?? null,
+    stateRule: async (state) => (await stateRules.current()).get(state) ?? null,
     stateRulesAtLaunchDefault: async () => {
-      for (const rule of (await current()).rules.values()) {
+      for (const rule of (await stateRules.current()).values()) {
         if (rule.signup !== 'allow' || rule.ageMethod !== 'store_signal_or_none') {
           return false;
         }
       }
       return true;
+    },
+    appFlag: (key) => flagOf(key),
+    isOn: async (key) => (await flagOf(key)).enabled,
+    clientFlags: async () => {
+      const entries = await Promise.all(
+        CLIENT_FLAG_KEYS.map(async (key) => [key, await flagOf(key)] as const),
+      );
+      return Object.fromEntries(entries) as Record<ClientFlagKey, AppFlagState>;
+    },
+    outsideMediaSeen: async () => (await flagOf('outside_media_seen')).enabled,
+    invalidate: () => {
+      stateRules.invalidate();
+      appFlags.invalidate();
     },
   };
 }
