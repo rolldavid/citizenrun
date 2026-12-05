@@ -163,6 +163,27 @@ describe('the Texas Ethics Commission editions', () => {
     ]);
   });
 
+  it('with no edition yet, the zip is downloaded on schedule, unconditionally (D-982)', async () => {
+    const bucket = await data();
+    const fetcher = fakeFetcher(bucket, 'zip');
+    expect(await ensureTxTecEdition(runOf(bucket, fetcher))).toEqual({
+      edition: TODAY,
+      objectKey: `datasets/tx-tec/${TODAY}/${FILE}`,
+      sourceUrl: ZIP_URL,
+    });
+    expect(fetcher.downloads).toHaveLength(1);
+    expect(fetcher.downloads[0]?.req).toEqual({
+      url: ZIP_URL,
+      class: 'dataset',
+      maxBytes: 2_000_000_000,
+    });
+    const record = await bucket.getJson(
+      bucketKeys.dataset('tx-tec', TODAY, EDITION_RECORD_FILE),
+      EditionRecordSchema,
+    );
+    expect(record).toMatchObject({ edition: TODAY, seeded: false, downloaded_on: TODAY });
+  });
+
   it('a refusal falls back to the newest edition', async () => {
     const bucket = await data();
     await seedEdition(bucket, addDays(TODAY, -20));
