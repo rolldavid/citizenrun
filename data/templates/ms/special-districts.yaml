@@ -252,6 +252,481 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+  - key: 'yazoo-mississippi-delta-levee-district'
+    enabling_statute:
+      value: 'Miss. Const. 1890, Art. 11, sections 228 to 231, and Chapter 12, Laws of 1928 (Yazoo-Mississippi Delta Levee District)'
+      source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+      quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+      citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+    elected:
+      value: true
+      source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+      quote: 'The levee commissioners shall be elected by the qualified electors of the respective counties, or parts of counties, from which they may be chosen, said election to be held in the manner and at the time as may be prescribed by law.'
+      citation: 'Miss. Const. 1890, Art. 11, section 231'
+    classifier:
+      function_names: ['63 - FLOOD CONTROL']
+      name_patterns: ['^yazoo-mississippi delta levee district$']
+    offices:
+      - key: 'yazoo-mississippi-delta-levee-coahoma-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Coahoma County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Coahoma County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-tunica-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Tunica County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Tunica County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-desoto-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, DeSoto County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of DeSoto County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-holmes-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Holmes County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Holmes County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-humphreys-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Humphreys County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Humphreys County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-leflore-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Leflore County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Leflore County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-quitman-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Quitman County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Quitman County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-sunflower-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Sunflower County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Sunflower County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-tallahatchie-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Tallahatchie County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Tallahatchie County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-yazoo-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Yazoo County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Yazoo County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: 'soil-water-conservation-district'
     enabling_statute:
       value: 'Miss. Code Ann. 69-27-1 et seq. (Soil and Water Conservation Districts Law)'

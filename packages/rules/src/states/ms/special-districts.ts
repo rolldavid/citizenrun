@@ -1,12 +1,19 @@
-// Mississippi's special districts (D-950): the elections of the Mississippi Levee District's
-// commissioners, the one district board of this family whose members the voters elect. Section 231
-// of the constitution leaves the time of the election to law; the dates come from the Secretary of
-// State's published election calendars, which name Chapter 85, Laws of 1930, for them, and no other
-// year is given (D-330). The runoff is held three weeks after the general (Section 3, Chapter 85,
-// Laws of 1930, as amended in 2010). A candidate is put on the ballot by a petition of fifty
-// electors filed not less than thirty days before the election (Section 2, Chapter 85, Laws of
-// 1930, as amended in 1983); that day is always a Sunday, and the 2024 and 2026 calendars move it
-// to the Monday after.
+// Mississippi's special districts (D-950): the elections of the two levee boards whose commissioners
+// the voters elect (Miss. Const. 1890, Art. 11, sections 229 to 231). Section 231 leaves the time
+// of the election to law; the dates come from the Secretary of State's published election calendars
+// and candidate qualifying guides, which name the levee acts for them, and no other year is given
+// (D-330).
+//
+// The Mississippi Levee District elects in June: the runoff is held three weeks after the general
+// (Section 3, Chapter 85, Laws of 1930, as amended in 2010), and a candidate is put on the ballot by
+// a petition of fifty electors filed not less than thirty days before the election (Section 2,
+// Chapter 85, Laws of 1930, as amended in 1983); that day is always a Sunday, and the 2024 and 2026
+// calendars move it to the Monday after.
+//
+// The Yazoo-Mississippi Delta Levee District (D-962) elects with the presidential preference
+// primary: party primaries, a primary runoff and the November general (Section 8, Chapter 12, Laws
+// of 1928). Party and independent candidates qualify with the circuit clerk by the deadline the
+// 2024 calendar and guide publish; the next election (2028) has no published date yet.
 import { addDays, daysBefore, roll } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
@@ -16,7 +23,9 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  FeeRule,
   IsoDate,
+  LocalTime,
   OfficeRef,
   SignatureRule,
   TrackKind,
@@ -30,11 +39,19 @@ const RUNOFF_ACT =
   'https://billstatus.ls.state.ms.us/documents/2010/html/SB/2800-2899/SB2803SG.htm';
 const GUIDE_2022 =
   'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2022%20Candidate%20Qualifying%20Guide_FINAL.pdf';
+const CALENDAR_2024 =
+  'https://www.sos.ms.gov/content/documents/Elections/2024%20Website%20Calendar.pdf';
+const GUIDE_2024 =
+  'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf';
 
 /** The Mississippi Levee District's June general election and its runoff. */
 export const MS_DISTRICT_LEVEE = 'ms_district_levee';
 /** A levee commissioner's petition of fifty electors, filed with the circuit clerk. */
 export const MS_DISTRICT_LEVEE_PETITION = 'ms_district_levee_petition';
+/** The Yazoo-Mississippi Delta Levee District's party primaries, primary runoff and general. */
+export const MS_DISTRICT_YMD_LEVEE = 'ms_district_ymd_levee';
+/** Its party candidates' and independent candidates' qualifying with the circuit clerk. */
+export const MS_DISTRICT_YMD_LEVEE_PARTISAN = 'ms_district_ymd_levee_partisan';
 
 /** The earliest contest the fixtures reproduce (D-330). */
 const VALID_FROM: IsoDate = '2022-01-01';
@@ -42,6 +59,33 @@ const VALID_FROM: IsoDate = '2022-01-01';
 function computed<T>(value: T, citation: Citation): Computed<T> {
   return { value, citation };
 }
+
+function yearOf(d: IsoDate): number {
+  return Number(d.slice(0, 4));
+}
+
+/** A citation of one year's published calendar or guide, in force for that year's contests only. */
+function yearCitation(year: number, citation: string, url: string, quote: string): Citation {
+  return {
+    citation,
+    sourceUrl: url,
+    quote,
+    validFrom: `${String(year)}-01-01`,
+    validTo: `${String(year)}-12-31`,
+  };
+}
+
+function contest(
+  date: IsoDate,
+  kind: ContestOut['kind'],
+  party: string | null,
+  dateCitation: Citation,
+): ContestOut {
+  return { date, kind, party, dateCitation, electsOutright: false };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The Mississippi Levee District.
 
 const RUNOFF: Citation = {
   citation: 'Section 3, Chapter 85, Laws of 1930, as amended by Chapter 438, Laws of 2010',
@@ -70,24 +114,23 @@ const WHERE_TO_FILE: Citation = {
   validTo: null,
 };
 
-function calendarCitation(year: number, url: string, quote: string): Citation {
-  return {
-    citation: 'Chapter 85, Laws of 1930, as the Secretary of State’s election calendar applies it',
-    sourceUrl: url,
+function leveeCalendar(year: number, url: string, quote: string): Citation {
+  return yearCitation(
+    year,
+    'Chapter 85, Laws of 1930, as the Secretary of State’s election calendar applies it',
+    url,
     quote,
-    validFrom: `${String(year)}-01-01`,
-    validTo: `${String(year)}-12-31`,
-  };
+  );
 }
 
 /**
  * The general election of each year a published calendar gives. A year no calendar has published
  * has no contest: the date is not known yet.
  */
-const GENERAL_ELECTIONS: Readonly<Record<number, Computed<IsoDate>>> = {
+const LEVEE_GENERALS: Readonly<Record<number, Computed<IsoDate>>> = {
   2022: computed(
     '2022-06-07',
-    calendarCitation(
+    leveeCalendar(
       2022,
       'https://www.sos.ms.gov/content/documents/elections/2022%20Elections%20Calendar.pdf',
       'Mississippi Levee Commissioners General Election. Bolivar, Humphreys, Sharkey & Washington counties (General Laws: 1930, Ch. 85; 1968, Ch. 574; 1983, Ch. 317; and 2010, Ch. 438)',
@@ -95,15 +138,15 @@ const GENERAL_ELECTIONS: Readonly<Record<number, Computed<IsoDate>>> = {
   ),
   2024: computed(
     '2024-06-04',
-    calendarCitation(
+    leveeCalendar(
       2024,
-      'https://www.sos.ms.gov/content/documents/Elections/2024%20Website%20Calendar.pdf',
+      CALENDAR_2024,
       '4th GENERAL ELECTION DAY: Mississippi Levee Commissioner Districts (Washington, Bolivar, and Issaquena Counties) Ch. 85 of the Laws of 1930, Section 5.',
     ),
   ),
   2026: computed(
     '2026-06-02',
-    calendarCitation(
+    leveeCalendar(
       2026,
       'https://www.sos.ms.gov/content/documents/elections/2026%20Elections%20Calendar.pdf',
       '2nd Mississippi Levee Board General Election. Bolivar, Humphreys, Sharkey & Washington counties (General Laws: 1930, Ch. 85; 1968, Ch. 574; 1983, Ch. 317; and 2010, Ch. 438).',
@@ -111,25 +154,14 @@ const GENERAL_ELECTIONS: Readonly<Record<number, Computed<IsoDate>>> = {
   ),
 };
 
-function yearOf(d: IsoDate): number {
-  return Number(d.slice(0, 4));
-}
-
-function contest(date: IsoDate, kind: ContestOut['kind'], dateCitation: Citation): ContestOut {
-  return { date, kind, party: null, dateCitation, electsOutright: false };
-}
-
-function contests(office: OfficeRef, year: number): readonly ContestOut[] {
-  if (office.schedule !== MS_DISTRICT_LEVEE) {
-    throw new RangeError(`ms special districts: unknown schedule ${office.schedule}`);
-  }
-  const general = GENERAL_ELECTIONS[year];
+function leveeContests(year: number): readonly ContestOut[] {
+  const general = LEVEE_GENERALS[year];
   if (general === undefined) {
     return [];
   }
   return [
-    contest(general.value, 'general', general.citation),
-    contest(addDays(general.value, 21), 'general_runoff', RUNOFF),
+    contest(general.value, 'general', null, general.citation),
+    contest(addDays(general.value, 21), 'general_runoff', null, RUNOFF),
   ];
 }
 
@@ -145,21 +177,23 @@ function nextBusinessDay(d: IsoDate, holidays: StateHolidays): IsoDate {
 }
 
 /**
- * The independent candidate's petition, due thirty days before the general election. The runoff
- * has no filing: its candidates are the general's two leaders.
+ * The independent candidate's petition, due thirty days before the general election and filed
+ * with the qualifying statement. The runoff has no filing: its candidates are the general's two
+ * leaders.
  */
-function petitionTracks(contestRef: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
+function leveeTracks(contestRef: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
   if (contestRef.kind !== 'general') {
     return [];
   }
+  const closes = computed(nextBusinessDay(daysBefore(contestRef.date, 30), holidays), PETITION);
   return [
     {
       track: 'independent',
       opensOn: null,
-      closesOn: computed(nextBusinessDay(daysBefore(contestRef.date, 30), holidays), PETITION),
+      closesOn: closes,
       closesTime: null,
       petitionOpens: null,
-      petitionDue: null,
+      petitionDue: closes,
       // The 2022 and 2024 guides ask a fee of one hundred dollars and the 2026 guide none: no
       // value is given.
       fee: null,
@@ -174,16 +208,199 @@ function petitionTracks(contestRef: ContestRef, holidays: StateHolidays): readon
   ];
 }
 
-// The run plan (PIPE-runplan-format, D-479): the generic steps in their order. The petition is
-// filed with the qualifying statement, so its step is due on the closing day.
-type Note = NonNullable<RunPlanTemplateStep['note']>;
-type Generic = Pick<RunPlanTemplateStep, 'id' | 'when' | 'anchor' | 'formKinds'>;
+// ---------------------------------------------------------------------------------------------
+// The Yazoo-Mississippi Delta Levee District.
 
-const PETITION_NOTE: Note = {
-  quote: PETITION.quote,
-  sourceUrl: CONSTITUTION,
-  ruleCitation: PETITION.citation,
+/**
+ * The parties that hold party primaries in Mississippi, as the statewide family cites them: the
+ * Democratic and Republican primaries the Secretary of State publishes results for.
+ */
+const PRIMARY_PARTIES = ['republican', 'democratic'] as const;
+
+const YMD_ACT = 'Section 8, Chapter 12, Laws of 1928';
+const YMD_QUALIFYING =
+  'Miss. Code Ann. 23-15-299 and 23-15-359, and Section 8, Chapter 12, Laws of 1928';
+
+/** One election year of the district, every date and value as that year's publications give it. */
+type YmdCycle = {
+  readonly primary: Computed<IsoDate>;
+  readonly primaryRunoff: Computed<IsoDate>;
+  readonly general: Computed<IsoDate>;
+  readonly opensOn: Computed<IsoDate>;
+  readonly closesOn: Computed<IsoDate>;
+  readonly closesTime: Computed<LocalTime>;
+  readonly party: {
+    readonly fee: Computed<FeeRule>;
+    readonly whereToFile: Computed<string>;
+  };
+  readonly independent: {
+    readonly closesOn: Computed<IsoDate>;
+    readonly fee: Computed<FeeRule>;
+    readonly signatures: Computed<SignatureRule>;
+    readonly whereToFile: Computed<string>;
+  };
 };
+
+const CALENDAR_CITATION_2024 = `${YMD_ACT}, as the Secretary of State’s 2024 Elections Calendar applies it`;
+const GUIDE_CITATION_2024 = `${YMD_QUALIFYING}, as the Secretary of State’s 2024 Candidate Qualifying Guide applies them`;
+
+const YMD_PARTY_2024 = yearCitation(
+  2024,
+  GUIDE_CITATION_2024,
+  GUIDE_2024,
+  'must file a Qualifying Statement of Intent for a Party Candidate, together with a qualifying fee in the amount of $100.00 with the Circuit Clerk’s office located in the county of the candidate’s residence, no later than 5:00 p.m. on January 12, 2024.',
+);
+const YMD_INDEPENDENT_PETITION_2024 = yearCitation(
+  2024,
+  GUIDE_CITATION_2024,
+  GUIDE_2024,
+  'petition signed by not less than fifty (50) qualified electors of the county and levee district from which the candidate seeks election and in which the candidate resides with the Circuit Clerk’s office fee in the amount of One Hundred Dollars',
+);
+const YMD_INDEPENDENT_DUE_2024 = yearCitation(
+  2024,
+  GUIDE_CITATION_2024,
+  GUIDE_2024,
+  'made payable to the Circuit Clerk of the county of the candidate’s residence no later than 5:00 p.m. on January 12, 2024.',
+);
+const YMD_DEADLINE_2024 = yearCitation(
+  2024,
+  `${YMD_QUALIFYING}, as the Secretary of State’s 2024 Elections Calendar applies them`,
+  CALENDAR_2024,
+  '12th Qualifying Deadline, 5:00 p.m.: Party Primary and General Election qualifying deadline for all candidates for U. S. Senate, U. S. Representative and Yazoo-Mississippi Delta Levee Commission. (Miss. Code Ann. §§ 23-15-299, 23-15-359; and Section 8, Ch.12, Laws of 1928)',
+);
+
+const YMD_CYCLES: Readonly<Record<number, YmdCycle>> = {
+  2024: {
+    primary: computed(
+      '2024-03-12',
+      yearCitation(
+        2024,
+        CALENDAR_CITATION_2024,
+        CALENDAR_2024,
+        'PRIMARY ELECTION DAY: Yazoo-Mississippi Delta Levee District Commissioner (Gen. Laws of 1928, Ch. 12, Sec. 8)',
+      ),
+    ),
+    primaryRunoff: computed(
+      '2024-04-02',
+      yearCitation(
+        2024,
+        CALENDAR_CITATION_2024,
+        CALENDAR_2024,
+        'PRIMARY RUNOFF ELECTION DAY: Yazoo-Mississippi Delta Levee District Commissioner (General Laws of 1928, Ch. 12, Sec. 8)',
+      ),
+    ),
+    general: computed(
+      '2024-11-05',
+      yearCitation(
+        2024,
+        CALENDAR_CITATION_2024,
+        CALENDAR_2024,
+        'GENERAL ELECTION DAY: Yazoo-Mississippi Delta Levee District Commissioners (General Laws of 1928, Ch. 12, Sec. 8)',
+      ),
+    ),
+    opensOn: computed(
+      '2024-01-02',
+      yearCitation(
+        2024,
+        `${YMD_QUALIFYING}, as the Secretary of State’s 2024 Elections Calendar applies them`,
+        CALENDAR_2024,
+        '2nd Qualifying Period Begins. First day candidates may file petitions and/or qualifying statements and pay qualifying fees for the offices of President, U. S. Senate, U. S. Representative, Supreme Court Justice, County Election Commission, Yazoo-Mississippi Delta Levee Commission and Miss. Levee Commission.',
+      ),
+    ),
+    closesOn: computed('2024-01-12', YMD_DEADLINE_2024),
+    closesTime: computed('17:00', YMD_DEADLINE_2024),
+    party: {
+      fee: computed<FeeRule>({ kind: 'fixed', cents: 10_000 }, YMD_PARTY_2024),
+      whereToFile: computed(
+        'the circuit clerk of the county of the candidate’s residence',
+        YMD_PARTY_2024,
+      ),
+    },
+    independent: {
+      closesOn: computed('2024-01-12', YMD_INDEPENDENT_DUE_2024),
+      fee: computed<FeeRule>({ kind: 'fixed', cents: 10_000 }, YMD_INDEPENDENT_PETITION_2024),
+      signatures: computed<SignatureRule>(
+        { kind: 'fixed', count: 50 },
+        YMD_INDEPENDENT_PETITION_2024,
+      ),
+      whereToFile: computed(
+        'the circuit clerk of the county of the candidate’s residence',
+        YMD_INDEPENDENT_DUE_2024,
+      ),
+    },
+  },
+};
+
+function ymdContests(year: number): readonly ContestOut[] {
+  const cycle = YMD_CYCLES[year];
+  if (cycle === undefined) {
+    return [];
+  }
+  return [
+    ...PRIMARY_PARTIES.map((party) =>
+      contest(cycle.primary.value, 'primary', party, cycle.primary.citation),
+    ),
+    ...PRIMARY_PARTIES.map((party) =>
+      contest(cycle.primaryRunoff.value, 'primary_runoff', party, cycle.primaryRunoff.citation),
+    ),
+    contest(cycle.general.value, 'general', null, cycle.general.citation),
+  ];
+}
+
+/**
+ * Party candidates qualify for the first primary and independents for the general, by the same
+ * published deadline. A runoff is a contest, never a filing (D-322).
+ */
+function ymdTracks(contestRef: ContestRef): readonly TrackOut[] {
+  const cycle = YMD_CYCLES[yearOf(contestRef.date)];
+  if (cycle === undefined) {
+    return [];
+  }
+  if (contestRef.kind === 'primary') {
+    return [
+      {
+        track: 'party_primary',
+        opensOn: cycle.opensOn,
+        closesOn: cycle.closesOn,
+        closesTime: cycle.closesTime,
+        petitionOpens: null,
+        petitionDue: null,
+        fee: cycle.party.fee,
+        signatures: null,
+        alternatives: [],
+        whereToFile: cycle.party.whereToFile,
+        withdrawalDeadline: null,
+      },
+    ];
+  }
+  if (contestRef.kind === 'general') {
+    const { independent } = cycle;
+    return [
+      {
+        track: 'independent',
+        opensOn: cycle.opensOn,
+        closesOn: independent.closesOn,
+        closesTime: cycle.closesTime,
+        petitionOpens: null,
+        // The petition is filed with the qualifying statement, by the same day.
+        petitionDue: independent.closesOn,
+        fee: independent.fee,
+        signatures: independent.signatures,
+        alternatives: [],
+        whereToFile: independent.whereToFile,
+        withdrawalDeadline: null,
+      },
+    ];
+  }
+  return [];
+}
+
+// ---------------------------------------------------------------------------------------------
+// The run plan (PIPE-runplan-format, D-479): the generic steps in their order, each with its
+// generic anchor, for both levee boards' commissioners (one office type).
+
+type Note = NonNullable<RunPlanTemplateStep['note']>;
+
 const ELECTORS_NOTE: Note = {
   quote:
     'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen',
@@ -191,47 +408,36 @@ const ELECTORS_NOTE: Note = {
   ruleCitation: 'Miss. Const. 1890, Art. 11, section 230',
 };
 
-/** 03b's generic steps in their order, each with its generic `when` and form kinds. */
-const STEPS: readonly (Generic & { readonly note: Note | null })[] = [
-  { id: 'check_eligibility', when: 'always', anchor: null, formKinds: [], note: ELECTORS_NOTE },
-  { id: 'choose_ballot_line', when: 'partisan', anchor: null, formKinds: [], note: null },
-  {
-    id: 'collect_signatures',
-    when: 'signatures',
-    anchor: 'closes_on',
-    formKinds: ['petition'],
-    note: PETITION_NOTE,
-  },
-  {
-    id: 'prepare_declaration',
-    when: 'always',
-    anchor: 'closes_on',
-    formKinds: ['declaration'],
-    note: null,
-  },
-  { id: 'pay_filing_fee', when: 'fee', anchor: 'closes_on', formKinds: [], note: null },
-  { id: 'file_paperwork', when: 'always', anchor: 'closes_on', formKinds: [], note: null },
-  { id: 'confirm_on_ballot', when: 'always', anchor: null, formKinds: [], note: null },
-];
+function step(
+  id: RunPlanTemplateStep['id'],
+  when: RunPlanTemplateStep['when'],
+  anchor: RunPlanTemplateStep['anchor'],
+  formKinds: RunPlanTemplateStep['formKinds'],
+  note: Note | null,
+): RunPlanTemplateStep {
+  return { id, when, anchor, offsetDays: 0, ruleCitation: null, formKinds, note };
+}
 
 const LEVEE_PLAN: RunPlanTemplate = {
   state: STATE,
   validFrom: VALID_FROM,
-  steps: STEPS.map((step) => ({
-    id: step.id,
-    when: step.when,
-    anchor: step.anchor,
-    formKinds: [...step.formKinds],
-    offsetDays: 0,
-    ruleCitation: null,
-    note: step.note,
-  })),
+  steps: [
+    step('check_eligibility', 'always', null, [], ELECTORS_NOTE),
+    step('choose_ballot_line', 'partisan', null, [], null),
+    step('collect_signatures', 'signatures', 'petition_due', ['petition'], null),
+    step('prepare_declaration', 'always', 'closes_on', ['declaration'], null),
+    step('pay_filing_fee', 'fee', 'closes_on', [], null),
+    step('file_paperwork', 'always', 'closes_on', [], null),
+    step('confirm_on_ballot', 'always', null, [], null),
+  ],
+  // No section read states a notarization cost or a required notice.
   notarizationCents: null,
   requiredAdsCents: null,
   campaignFundsChildcare: null,
 };
 
 const RUN_PLAN_TYPES = ['water-district-board'] as const;
+const RUN_PLAN_TRACKS: readonly (TrackKind | null)[] = [null, 'party_primary', 'independent'];
 
 function runPlan(
   officeTypeId: string,
@@ -241,22 +447,40 @@ function runPlan(
   if (on < VALID_FROM || !(RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId)) {
     return null;
   }
-  return track === null || track === 'independent' ? LEVEE_PLAN : null;
+  return RUN_PLAN_TRACKS.includes(track) ? LEVEE_PLAN : null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The part.
+
+function contests(office: OfficeRef, year: number): readonly ContestOut[] {
+  switch (office.schedule) {
+    case MS_DISTRICT_LEVEE:
+      return leveeContests(year);
+    case MS_DISTRICT_YMD_LEVEE:
+      return ymdContests(year);
+    default:
+      throw new RangeError(`ms special districts: unknown schedule ${office.schedule}`);
+  }
 }
 
 export const msSpecialDistrictsPart: StateRulesPart = {
   family: 'special-districts',
-  schedules: [MS_DISTRICT_LEVEE],
-  trackSets: [MS_DISTRICT_LEVEE_PETITION],
+  schedules: [MS_DISTRICT_LEVEE, MS_DISTRICT_YMD_LEVEE],
+  trackSets: [MS_DISTRICT_LEVEE_PETITION, MS_DISTRICT_YMD_LEVEE_PARTISAN],
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: contestRef }, holidays) => {
-    if (office.trackSet !== MS_DISTRICT_LEVEE_PETITION) {
-      throw new RangeError(`ms special districts: unknown track set ${office.trackSet}`);
+    switch (office.trackSet) {
+      case MS_DISTRICT_LEVEE_PETITION:
+        return leveeTracks(contestRef, holidays);
+      case MS_DISTRICT_YMD_LEVEE_PARTISAN:
+        return ymdTracks(contestRef);
+      default:
+        throw new RangeError(`ms special districts: unknown track set ${office.trackSet}`);
     }
-    return petitionTracks(contestRef, holidays);
   },
-  // No canvass section of the levee district's act was read, so no date is computed (D-322).
+  // No canvass section of either levee act was read, so no date is computed (D-322).
   certificationDate: () => null,
   runPlan,
 };
