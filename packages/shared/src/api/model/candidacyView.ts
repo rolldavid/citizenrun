@@ -5,6 +5,7 @@ import type { CandidacyStatus } from './candidacyStatus.ts';
 import type { CandidacyViewStatusHistoryItem } from './candidacyViewStatusHistoryItem.ts';
 import type { ElectionKind } from './electionKind.ts';
 import type { OfficeRef } from './officeRef.ts';
+import type { PartyLabel } from './partyLabel.ts';
 import type { PersonSummary } from './personSummary.ts';
 
 export interface CandidacyView {
@@ -19,6 +20,7 @@ export interface CandidacyView {
   electionParty: string | null;
   /** @nullable */
   party: string | null;
+  partyLabel: PartyLabel;
   status: CandidacyStatus;
   statusHistory: CandidacyViewStatusHistoryItem[];
   /**
