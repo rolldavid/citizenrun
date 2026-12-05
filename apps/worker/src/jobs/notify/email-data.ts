@@ -43,7 +43,8 @@ const DECLARATION_COLUMNS = {
 };
 
 // The track of the reminder's election closing on its stored date that the ballot line selects,
-// else the first such track, else null: the stored date and time already hold the headline values.
+// the declarer's own before the incumbent track (which every line keeps beside its own), else the
+// first such track, else null: the stored date and time already hold the headline values.
 async function selectedTrack(
   db: Db,
   reminder: { electionId: string; closesOn: string },
@@ -64,10 +65,10 @@ async function selectedTrack(
     .orderBy(asc(filingTracks.track));
   const kinds = tracks.map((row) => row.track);
   const rows = tracks.filter((row) => row.closesOn === reminder.closesOn);
-  const chosen =
-    rows.find(
-      (row) => isTrackKind(row.track) && trackSelected(ballotLine, partisan, row.track, kinds),
-    ) ?? rows[0];
+  const selected = rows.filter(
+    (row) => isTrackKind(row.track) && trackSelected(ballotLine, partisan, row.track, kinds),
+  );
+  const chosen = selected.find((row) => row.track !== 'incumbent') ?? selected[0] ?? rows[0];
   if (chosen === undefined || !isConfidence(chosen.confidence)) {
     return null;
   }
