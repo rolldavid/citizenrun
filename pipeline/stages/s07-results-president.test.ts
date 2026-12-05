@@ -344,9 +344,8 @@ describe('joinElectoral', () => {
       'democratic',
       'republican',
     ]);
-    // The report's schema names no elector_contests table yet: the row is refused there.
-    expect(ConflictRowSchema.safeParse(conflict).success).toBe(false);
-    expect(ConflictRowSchema.safeParse({ ...conflict, table: 'results' }).success).toBe(true);
+    // The conflicts report accepts an elector contest row (D-975).
+    expect(ConflictRowSchema.safeParse(conflict).success).toBe(true);
   });
 
   it("Maine's district units get electoral votes and null popular figures", async () => {
