@@ -1,7 +1,7 @@
 // The county offices' November 3, 2026 general election, as the Secretary of State's 2026 Official
 // Election Calendar publishes its petition and write-in deadlines (PIPE-rules-fixtures). August 1,
 // the partisan petition deadline since Laws 2025, LB521, was a Saturday, so it moved to Monday 3
-// August. One independent case per county office type (R-016).
+// August. One independent case per county office type.
 import type { RulesFixture } from '../../../types.ts';
 import { CALENDAR_2026 } from './calendars.ts';
 import { BUTLER_OFFICES } from './offices.ts';

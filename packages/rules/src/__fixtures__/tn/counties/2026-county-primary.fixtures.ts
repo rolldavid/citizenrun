@@ -1,6 +1,6 @@
 // Greene County's key dates for 2026: the May 5, 2026 county primary, its qualifying deadline at
 // noon on February 19 (the third Thursday in February) and its withdrawal deadline a week later.
-// One party-primary case per county office type of the fragment (R-016).
+// One party-primary case per county office type of the fragment.
 import type { RulesFixture } from '../../../types.ts';
 import { GREENE_2026, electedYear } from './calendars.ts';
 import { GREENE_COMMISSION, GREENE_MAYOR, GREENE_OFFICES } from './offices.ts';

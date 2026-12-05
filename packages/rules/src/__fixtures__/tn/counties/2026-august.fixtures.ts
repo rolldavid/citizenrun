@@ -1,6 +1,6 @@
 // Greene County's key dates for 2026: the August 6, 2026 county general election. The February 19
 // qualifying deadline applies to independent candidates for the offices on the May primary ballot.
-// One independent case per county office type of the fragment (R-016).
+// One independent case per county office type of the fragment.
 import type { RulesFixture } from '../../../types.ts';
 import { GREENE_2026 } from './calendars.ts';
 import { GREENE_OFFICES } from './offices.ts';

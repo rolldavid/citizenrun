@@ -264,7 +264,7 @@ function primaryDate(year: number): IsoDate {
   return firstWeekdayAfter(nthWeekdayOfMonth(year, 5, MONDAY, 2), TUESDAY);
 }
 
-/** The statewide primary and general of an even year: the nonpartisan primary nominates (R-016). */
+/** The statewide primary and general of an even year: the nonpartisan primary nominates. */
 function statewideContests(year: number, yearCitation: Citation | null): readonly ContestOut[] {
   if (year % 2 !== 0) {
     return [];

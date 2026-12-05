@@ -1,7 +1,7 @@
 // The county offices' May 12, 2026 primary, as the Secretary of State's 2026 Official Election
 // Calendar publishes its filing deadlines (PIPE-rules-fixtures). February 15 was a Sunday and
 // February 16 Presidents Day, so the incumbents' deadline moved to the 17th; March 1 was a Sunday,
-// so the others' moved to the 2nd. One party-primary case per county office type (R-016).
+// so the others' moved to the 2nd. One party-primary case per county office type.
 import type { RulesFixture } from '../../../types.ts';
 import { CALENDAR_2026, electedYear } from './calendars.ts';
 import { BUTLER_OFFICES, DOUGLAS_DISTRICT_1, DOUGLAS_DISTRICT_2 } from './offices.ts';
