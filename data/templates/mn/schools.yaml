@@ -1,0 +1,213 @@
+# Minnesota: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/mn/).
+schema_version: 1
+state: 'MN'
+calendar_pages:
+  - url: 'https://sos.mn.gov/election-administration-campaigns/become-a-candidate/filing-for-school-board-member/'
+    scope: 'school_district'
+    notes: 'Filing periods for school board members, with and without a school district primary.'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+      - '06 - NON-OPERATING'
+    elected:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.09'
+      quote: 'The membership of the board shall consist of six elected directors together with such ex officio member as may be provided by law.'
+      citation: 'Minn. Stat. 123B.09, subd. 1'
+    offices:
+      - key: 'school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(Minneapolis|St\. Paul|Duluth|Franconia) Public School District$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.09'
+            quote: 'The membership of the board shall consist of six elected directors together with such ex officio member as may be provided by law.'
+            citation: 'Minn. Stat. 123B.09, subd. 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.09'
+          quote: 'The membership of the board shall consist of six elected directors together with such ex officio member as may be provided by law.'
+          citation: 'Minn. Stat. 123B.09, subd. 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.09'
+          quote: 'The term of office of a member shall be four years commencing on the first Monday in January and until a successor qualifies.'
+          citation: 'Minn. Stat. 123B.09, subd. 1'
+        term_limit_terms: null
+        schedule: 'mn_school_general'
+        track_set: 'mn_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.06'
+          quote: 'Upon receipt of the proper filing fee, the clerk shall place the name of the candidate on the official ballot without partisan designation.'
+          citation: 'Minn. Stat. 205A.06, subd. 1'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'not a sex offender convicted of an offense for which registration is required under section 243.166'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.06'
+            quote: 'A sex offender who has been convicted of an offense for which registration is required under section 243.166 is ineligible to become a candidate for the office of school board member and may not file an affidavit of candidacy for that office.'
+            citation: 'Minn. Stat. 205A.06, subd. 1b'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'minneapolis-school-board-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Minneapolis Public School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/128D.055'
+            quote: 'Notwithstanding contrary provisions in section 205A.12 or other law, the board of Special School District No. 1 shall consist of six members elected by district and three members elected at-large.'
+            citation: 'Minn. Stat. 128D.055, subd. 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/128D.055'
+          quote: 'Notwithstanding contrary provisions in section 205A.12 or other law, the board of Special School District No. 1 shall consist of six members elected by district and three members elected at-large.'
+          citation: 'Minn. Stat. 128D.055, subd. 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/128D.05'
+          quote: 'The term of office of each director shall be four years or until a successor is elected and qualified.'
+          citation: 'Minn. Stat. 128D.05, subd. 1'
+        term_limit_terms: null
+        schedule: 'mn_school_primary_general'
+        track_set: 'mn_school_primary_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://vote.minneapolismn.gov/candidates/filing-for-office/'
+          quote: 'Candidates for Park Board, School Board or Board of Estimate & Taxation cannot use a party or principle.'
+          citation: 'Minneapolis Code of Ordinances, Art. III, sec. 3.1(d)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'not a sex offender convicted of an offense for which registration is required under section 243.166'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.06'
+            quote: 'A sex offender who has been convicted of an offense for which registration is required under section 243.166 is ineligible to become a candidate for the office of school board member and may not file an affidavit of candidacy for that office.'
+            citation: 'Minn. Stat. 205A.06, subd. 1b'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'minneapolis-school-board-districts'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Minneapolis Public School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/128D.055'
+            quote: 'Notwithstanding contrary provisions in section 205A.12 or other law, the board of Special School District No. 1 shall consist of six members elected by district and three members elected at-large.'
+            citation: 'Minn. Stat. 128D.055, subd. 1'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/128D.055'
+          quote: 'Notwithstanding contrary provisions in section 205A.12 or other law, the board of Special School District No. 1 shall consist of six members elected by district and three members elected at-large.'
+          citation: 'Minn. Stat. 128D.055, subd. 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/128D.05'
+          quote: 'The term of office of each director shall be four years or until a successor is elected and qualified.'
+          citation: 'Minn. Stat. 128D.05, subd. 1'
+        term_limit_terms: null
+        schedule: 'mn_school_primary_general'
+        track_set: 'mn_school_primary_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://vote.minneapolismn.gov/candidates/filing-for-office/'
+          quote: 'Candidates for Park Board, School Board or Board of Estimate & Taxation cannot use a party or principle.'
+          citation: 'Minneapolis Code of Ordinances, Art. III, sec. 3.1(d)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'not a sex offender convicted of an offense for which registration is required under section 243.166'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.06'
+            quote: 'A sex offender who has been convicted of an offense for which registration is required under section 243.166 is ineligible to become a candidate for the office of school board member and may not file an affidavit of candidacy for that office.'
+            citation: 'Minn. Stat. 205A.06, subd. 1b'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'school-board-unsized'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'mn_school_unknown'
+        track_set: 'mn_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.06'
+          quote: 'Upon receipt of the proper filing fee, the clerk shall place the name of the candidate on the official ballot without partisan designation.'
+          citation: 'Minn. Stat. 205A.06, subd. 1'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'joint-powers-education-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/471.59'
+      quote: 'When the agreement provides for use of a joint board, the board shall be representative of the parties to the agreement.'
+      citation: 'Minn. Stat. 471.59, subd. 2'
+    offices: []

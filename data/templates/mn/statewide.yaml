@@ -1,0 +1,618 @@
+schema_version: 1
+state: 'MN'
+calendar_pages:
+  - url: 'https://www.sos.mn.gov/election-administration-campaigns/election-administration/election-calendars/'
+    scope: 'state'
+    notes: 'Secretary of State: the election calendars page, which the yearly calendars name as the place for the most current version'
+parties_with_primaries:
+  - 'democratic_farmer_labor'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Minnesota'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'The executive department consists of a governor, lieutenant governor, secretary of state, auditor, and attorney general, who shall be chosen by the electors of the state.'
+        citation: 'Minn. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The executive department consists of a governor, lieutenant governor, secretary of state, auditor, and attorney general, who shall be chosen by the electors of the state.'
+      citation: 'Minn. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The term of office for the governor and lieutenant governor is four years and until a successor is chosen and qualified.'
+      citation: 'Minn. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'mn_state_primary_general'
+    track_set: 'mn_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+      quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
+      citation: 'Minn. Stat. 200.02, subd. 27'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'Each shall have attained the age of 25 years and, shall have been a bona fide resident of the state for one year next preceding his election, and shall be a citizen of the United States.'
+        citation: 'Minn. Const. art. V, sec. 2'
+      - kind: 'residency'
+        value: 'a bona fide resident of Minnesota for the one year before the election'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'Each shall have attained the age of 25 years and, shall have been a bona fide resident of the state for one year next preceding his election, and shall be a citizen of the United States.'
+        citation: 'Minn. Const. art. V, sec. 2'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'Each shall have attained the age of 25 years and, shall have been a bona fide resident of the state for one year next preceding his election, and shall be a citizen of the United States.'
+        citation: 'Minn. Const. art. V, sec. 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Minnesota'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'The executive department consists of a governor, lieutenant governor, secretary of state, auditor, and attorney general, who shall be chosen by the electors of the state.'
+        citation: 'Minn. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The executive department consists of a governor, lieutenant governor, secretary of state, auditor, and attorney general, who shall be chosen by the electors of the state.'
+      citation: 'Minn. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The term of office for the governor and lieutenant governor is four years and until a successor is chosen and qualified.'
+      citation: 'Minn. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'mn_state_primary_general'
+    track_set: 'mn_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+      quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
+      citation: 'Minn. Stat. 200.02, subd. 27'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'Each shall have attained the age of 25 years and, shall have been a bona fide resident of the state for one year next preceding his election, and shall be a citizen of the United States.'
+        citation: 'Minn. Const. art. V, sec. 2'
+      - kind: 'residency'
+        value: 'a bona fide resident of Minnesota for the one year before the election'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'Each shall have attained the age of 25 years and, shall have been a bona fide resident of the state for one year next preceding his election, and shall be a citizen of the United States.'
+        citation: 'Minn. Const. art. V, sec. 2'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'Each shall have attained the age of 25 years and, shall have been a bona fide resident of the state for one year next preceding his election, and shall be a citizen of the United States.'
+        citation: 'Minn. Const. art. V, sec. 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Minnesota Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'The executive department consists of a governor, lieutenant governor, secretary of state, auditor, and attorney general, who shall be chosen by the electors of the state.'
+        citation: 'Minn. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The executive department consists of a governor, lieutenant governor, secretary of state, auditor, and attorney general, who shall be chosen by the electors of the state.'
+      citation: 'Minn. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The term of office of the secretary of state, attorney general and state auditor is four years and until a successor is chosen and qualified.'
+      citation: 'Minn. Const. art. V, sec. 4'
+    term_limit_terms: null
+    schedule: 'mn_state_primary_general'
+    track_set: 'mn_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+      quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
+      citation: 'Minn. Stat. 200.02, subd. 27'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Minnesota Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'The executive department consists of a governor, lieutenant governor, secretary of state, auditor, and attorney general, who shall be chosen by the electors of the state.'
+        citation: 'Minn. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The executive department consists of a governor, lieutenant governor, secretary of state, auditor, and attorney general, who shall be chosen by the electors of the state.'
+      citation: 'Minn. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The term of office of the secretary of state, attorney general and state auditor is four years and until a successor is chosen and qualified.'
+      citation: 'Minn. Const. art. V, sec. 4'
+    term_limit_terms: null
+    schedule: 'mn_state_primary_general'
+    track_set: 'mn_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+      quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
+      citation: 'Minn. Stat. 200.02, subd. 27'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-auditor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Minnesota State Auditor'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'The executive department consists of a governor, lieutenant governor, secretary of state, auditor, and attorney general, who shall be chosen by the electors of the state.'
+        citation: 'Minn. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The executive department consists of a governor, lieutenant governor, secretary of state, auditor, and attorney general, who shall be chosen by the electors of the state.'
+      citation: 'Minn. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The term of office of the secretary of state, attorney general and state auditor is four years and until a successor is chosen and qualified.'
+      citation: 'Minn. Const. art. V, sec. 4'
+    term_limit_terms: null
+    schedule: 'mn_state_primary_general'
+    track_set: 'mn_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+      quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
+      citation: 'Minn. Stat. 200.02, subd. 27'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6868457'
+    roster_url: 'https://www.osa.state.mn.us/'
+  - key: 'pera-member-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Public Employees Retirement Association Board of Trustees, trustees elected by the membership of the association'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/353.03'
+        quote: 'shall elect five trustees for terms of four years'
+        citation: 'Minn. Stat. 353.03, subd. 1(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/353.03'
+      quote: 'shall elect five trustees for terms of four years'
+      citation: 'Minn. Stat. 353.03, subd. 1(a)'
+    term_limit_terms: null
+    schedule: 'mn_pension_board'
+    track_set: 'mn_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'msrs-state-employee-directors'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Minnesota State Retirement System Board of Directors, state employees elected by the members of the general state employees retirement plan'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+        quote: '(2) four state employees elected by active and inactive vested members of the general state employees retirement plan and members with an account balance in the unclassified employees retirement program'
+        citation: 'Minn. Stat. 352.03, subd. 1(a)(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+      quote: "Elected members and the appointed member of the Metropolitan Council's transit operations hold office for a term of four years and until their successors are elected or appointed, and have qualified."
+      citation: 'Minn. Stat. 352.03, subd. 1(b)'
+    term_limit_terms: null
+    schedule: 'mn_pension_board'
+    track_set: 'mn_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'msrs-state-patrol-director'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Minnesota State Retirement System Board of Directors, State Patrol member elected by the members of that plan'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+        quote: '(4) one employee who is a member of the State Patrol retirement plan elected by active and inactive vested members of that plan;'
+        citation: 'Minn. Stat. 352.03, subd. 1(a)(4)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+      quote: "Elected members and the appointed member of the Metropolitan Council's transit operations hold office for a term of four years and until their successors are elected or appointed, and have qualified."
+      citation: 'Minn. Stat. 352.03, subd. 1(b)'
+    term_limit_terms: null
+    schedule: 'mn_pension_board'
+    track_set: 'mn_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'msrs-correctional-director'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Minnesota State Retirement System Board of Directors, correctional plan member elected by the members of that plan'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+        quote: '(5) one employee who is a member of the correctional state employees retirement plan established under this chapter elected by active and inactive vested members of that plan; and'
+        citation: 'Minn. Stat. 352.03, subd. 1(a)(5)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+      quote: "Elected members and the appointed member of the Metropolitan Council's transit operations hold office for a term of four years and until their successors are elected or appointed, and have qualified."
+      citation: 'Minn. Stat. 352.03, subd. 1(b)'
+    term_limit_terms: null
+    schedule: 'mn_pension_board'
+    track_set: 'mn_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'msrs-retired-director'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Minnesota State Retirement System Board of Directors, retired employee elected by disabled and retired employees'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+        quote: '(6) one retired employee of a plan included in the system, elected by disabled and retired employees of the plans administered by the system at a time and in a manner determined by the board.'
+        citation: 'Minn. Stat. 352.03, subd. 1(a)(6)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+      quote: "Elected members and the appointed member of the Metropolitan Council's transit operations hold office for a term of four years and until their successors are elected or appointed, and have qualified."
+      citation: 'Minn. Stat. 352.03, subd. 1(b)'
+    term_limit_terms: null
+    schedule: 'mn_pension_board'
+    track_set: 'mn_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'tra-member-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Teachers Retirement Association Board of Trustees, members elected by the members of the association'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/354.06'
+        quote: 'four members of the association elected by the members of the association'
+        citation: 'Minn. Stat. 354.06, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/354.06'
+      quote: 'In every odd-numbered year there shall be elected two members of the association to the board of trustees for terms of four years commencing on the first of July next succeeding their election.'
+      citation: 'Minn. Stat. 354.06, subd. 1'
+    term_limit_terms: null
+    schedule: 'mn_pension_board'
+    track_set: 'mn_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'tra-retiree-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Teachers Retirement Association Board of Trustees, retiree elected by the retirees of the association'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/354.06'
+        quote: 'one retiree elected by the retirees of the association'
+        citation: 'Minn. Stat. 354.06, subd. 1'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/354.06'
+      quote: 'In every other odd-numbered year one retiree of the association must be elected to the board of trustees for a term of four years commencing on the first of July next succeeding the election.'
+      citation: 'Minn. Stat. 354.06, subd. 1'
+    term_limit_terms: null
+    schedule: 'mn_pension_board'
+    track_set: 'mn_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2020
+    term_years: null
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+      quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
+      citation: 'Minn. Stat. 200.02, subd. 27'
+    pay:
+      kind: 'salary'
+      amount_cents: 5175000
+      period: 'year'
+      source_url: 'https://www.leg.mn.gov/docs/2025/Mandated/250609.pdf'
+      quote: 'the Legislative Salary Council prescribes the salary of legislators to remain at $51,750, effective July 1, 2025.'
+      citation: 'Minn. Const. art. IV, sec. 9; Minn. Stat. 15A.0825; Legislative Salary Council report of March 5, 2025'
+    schedule: 'mn_senate'
+    track_set: 'mn_partisan'
+    powers: []
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified voter of Minnesota'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'Senators and representatives shall be qualified voters of the state, and shall have resided one year in the state and six months immediately preceding the election in the district from which elected.'
+        citation: 'Minn. Const. art. IV, sec. 6'
+      - kind: 'residency'
+        value: 'resided one year in Minnesota and six months in the district immediately before the election'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'Senators and representatives shall be qualified voters of the state, and shall have resided one year in the state and six months immediately preceding the election in the district from which elected.'
+        citation: 'Minn. Const. art. IV, sec. 6'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other office under the United States or Minnesota, except postmaster or notary public'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'No senator or representative shall hold any other office under the authority of the United States or the state of Minnesota, except that of postmaster or of notary public.'
+        citation: 'Minn. Const. art. IV, sec. 5'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2020
+    term_years:
+      value: 2
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'Representatives shall be chosen for a term of two years, except to fill a vacancy.'
+      citation: 'Minn. Const. art. IV, sec. 4'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+      quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
+      citation: 'Minn. Stat. 200.02, subd. 27'
+    pay:
+      kind: 'salary'
+      amount_cents: 5175000
+      period: 'year'
+      source_url: 'https://www.leg.mn.gov/docs/2025/Mandated/250609.pdf'
+      quote: 'the Legislative Salary Council prescribes the salary of legislators to remain at $51,750, effective July 1, 2025.'
+      citation: 'Minn. Const. art. IV, sec. 9; Minn. Stat. 15A.0825; Legislative Salary Council report of March 5, 2025'
+    schedule: 'mn_state_primary_general'
+    track_set: 'mn_partisan'
+    powers: []
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified voter of Minnesota'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'Senators and representatives shall be qualified voters of the state, and shall have resided one year in the state and six months immediately preceding the election in the district from which elected.'
+        citation: 'Minn. Const. art. IV, sec. 6'
+      - kind: 'residency'
+        value: 'resided one year in Minnesota and six months in the district immediately before the election'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'Senators and representatives shall be qualified voters of the state, and shall have resided one year in the state and six months immediately preceding the election in the district from which elected.'
+        citation: 'Minn. Const. art. IV, sec. 6'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other office under the United States or Minnesota, except postmaster or notary public'
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'No senator or representative shall hold any other office under the authority of the United States or the state of Minnesota, except that of postmaster or of notary public.'
+        citation: 'Minn. Const. art. IV, sec. 5'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+      quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
+      citation: 'Minn. Stat. 200.02, subd. 27'
+    schedule: 'mn_state_primary_general'
+    track_set: 'mn_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+      quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
+      citation: 'Minn. Stat. 200.02, subd. 27'
+    schedule: 'mn_state_primary_general'
+    track_set: 'mn_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'entitled to vote in Minnesota'
+    source_url: 'https://www.revisor.mn.gov/constitution/'
+    quote: 'Every person who by the provisions of this article is entitled to vote at any election and is 21 years of age is eligible for any office elective by the people in the district wherein he has resided 30 days previous to the election, except as otherwise provided in this constitution, or the constitution and law of the United States.'
+    citation: 'Minn. Const. art. VII, sec. 6'
+  - kind: 'min_age'
+    value: '21'
+    source_url: 'https://www.revisor.mn.gov/constitution/'
+    quote: 'Every person who by the provisions of this article is entitled to vote at any election and is 21 years of age is eligible for any office elective by the people in the district wherein he has resided 30 days previous to the election, except as otherwise provided in this constitution, or the constitution and law of the United States.'
+    citation: 'Minn. Const. art. VII, sec. 6'
+  - kind: 'residency'
+    value: 'resided in the district for the 30 days before the election'
+    source_url: 'https://www.revisor.mn.gov/constitution/'
+    quote: 'Every person who by the provisions of this article is entitled to vote at any election and is 21 years of age is eligible for any office elective by the people in the district wherein he has resided 30 days previous to the election, except as otherwise provided in this constitution, or the constitution and law of the United States.'
+    citation: 'Minn. Const. art. VII, sec. 6'

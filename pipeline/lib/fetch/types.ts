@@ -15,7 +15,7 @@ export type FetchRequest = {
   readonly conditional?: { readonly etag: string | null; readonly lastModified: string | null };
   readonly maxBytes?: number; // default: 20 MB pages, 200 MB datasets (streamed to the bucket)
   readonly state?: string; // the state the request serves, for election night
-  readonly purpose?: string; // 'cache' (the default) or 'snapshot:<source id>': how a queued URL is finished by the local fetch (PIPE-host-registry)
+  readonly purpose?: string; // 'cache' (the default), 'snapshot:<source id>' or 'fec_raw:<committee id>': how a queued URL is finished by the local fetch (PIPE-host-registry)
 };
 
 export type FetchResult =

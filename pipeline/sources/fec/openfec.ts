@@ -127,3 +127,107 @@ export async function listF3xFilings(
   }
   return filings;
 }
+
+/** At most this many committee ids go in one committees call (`per_page` is 100). */
+export const AFFILIATED_IDS_PER_CALL = 100;
+
+const CommitteeSchema = z.looseObject({
+  committee_id: z.string().max(20).nullable().optional(),
+  affiliated_committee_name: nullableText,
+});
+
+const CommitteesPageSchema = z.looseObject({ results: z.array(CommitteeSchema) });
+
+/** Each run's OpenFEC state: a 429 sets it, and no OpenFEC call is made in the run after it. */
+const runStates = new WeakMap<RunContext, { rateLimited: boolean }>();
+
+/** The rate-limit state of one run, used by every OpenFEC call that is given no state of its own. */
+export function openFecRunState(ctx: RunContext): { rateLimited: boolean } {
+  let state = runStates.get(ctx);
+  if (state === undefined) {
+    state = { rateLimited: false };
+    runStates.set(ctx, state);
+  }
+  return state;
+}
+
+/** The committees URL of one call; it never holds the key. */
+export function committeesUrl(committeeIds: readonly string[]): string {
+  const query = new URLSearchParams();
+  for (const id of committeeIds) {
+    query.append('committee_id', id);
+  }
+  query.set('per_page', String(AFFILIATED_IDS_PER_CALL));
+  return `${OPENFEC_BASE_URL}committees/?${query.toString()}`;
+}
+
+/** `NONE` and a blank name are read as null. */
+function affiliatedName(value: string | null | undefined): string | null {
+  const name = text(value);
+  return name === null || name.toUpperCase() === 'NONE' ? null : name;
+}
+
+/**
+ * OpenFEC's `affiliated_committee_name` of each committee, at most 100 ids a call
+ * (PIPE-money-entities). Without `FEC_API_KEY` no request is made (`no_key`); a 429 stops
+ * every later OpenFEC call of the run (`rate_limited`). The map holds the ids the API answered; a
+ * call that fails otherwise leaves its ids out and is logged with its reason only.
+ */
+export async function affiliatedCommitteeNames(
+  ctx: RunContext,
+  committeeIds: readonly string[],
+  state: { rateLimited: boolean } = openFecRunState(ctx),
+): Promise<Map<string, string | null> | { skipped: 'no_key' | 'rate_limited' }> {
+  const apiKey = ctx.env.FEC_API_KEY;
+  if (apiKey === null) {
+    return { skipped: 'no_key' };
+  }
+  const ids = [...new Set(committeeIds)].sort();
+  const names = new Map<string, string | null>();
+  for (let i = 0; i < ids.length; i += AFFILIATED_IDS_PER_CALL) {
+    if (state.rateLimited) {
+      return { skipped: 'rate_limited' };
+    }
+    const batch = ids.slice(i, i + AFFILIATED_IDS_PER_CALL);
+    const wanted = new Set(batch);
+    const result = await ctx.fetcher.fetch({
+      url: committeesUrl(batch),
+      class: 'api',
+      headers: { 'X-Api-Key': apiKey },
+    });
+    if (result.kind !== 'ok') {
+      const status = 'status' in result ? result.status : null;
+      if (status === 429) {
+        state.rateLimited = true;
+        ctx.log.warn('openfec.rate_limited', { ids: batch.length });
+        return { skipped: 'rate_limited' };
+      }
+      ctx.log.warn('openfec.skipped', {
+        kind: result.kind,
+        reason: 'reason' in result ? result.reason : null,
+        status,
+      });
+      continue;
+    }
+    const bytes = await ctx.bucket.getBytes(result.cacheKey);
+    let parsed;
+    try {
+      parsed = CommitteesPageSchema.safeParse(
+        JSON.parse(Buffer.from(bytes ?? new Uint8Array()).toString('utf8')) as unknown,
+      );
+    } catch {
+      parsed = null;
+    }
+    if (parsed === null || !parsed.success) {
+      ctx.log.warn('openfec.skipped', { kind: 'invalid', reason: null, status: result.status });
+      continue;
+    }
+    for (const row of parsed.data.results) {
+      const id = text(row.committee_id);
+      if (id !== null && wanted.has(id)) {
+        names.set(id, affiliatedName(row.affiliated_committee_name));
+      }
+    }
+  }
+  return names;
+}

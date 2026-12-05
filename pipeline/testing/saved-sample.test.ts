@@ -64,6 +64,7 @@ const META_FIELDS = {
 } as const;
 
 describe('saved samples', () => {
+  // It reads and hashes every saved sample in the package, so its time grows with the corpus.
   it('every sidecar under pipeline/**/__fixtures__ is valid and matches its file', async () => {
     const folders = await fixtureFolders(PIPELINE_ROOT);
     expect(folders.length).toBeGreaterThan(0);
@@ -123,7 +124,7 @@ describe('saved samples', () => {
     }
     expect(problems).toEqual([]);
     expect(checked).toBeGreaterThan(0);
-  });
+  }, 60_000);
 
   it('a changed byte fails', async () => {
     const dir = await tempDir();

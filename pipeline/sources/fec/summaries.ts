@@ -5,10 +5,21 @@
 import type { Readable } from 'node:stream';
 import { readDelimited } from '../../lib/csv.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import {
+  centsOrNull,
+  compactDateOrNull,
+  dateOrNull,
+  isAmountError,
+  newReadCounts,
+  requireColumns,
+} from '../../money/bulk-format.ts';
+import type { ReadCounts } from '../../money/bulk-format.ts';
+import { CandidateSummaryRowSchema, CommitteeSummaryRowSchema } from '../../money/types.ts';
+import type { CandidateSummaryRow, CommitteeSummaryRow } from '../../money/types.ts';
 import { openDatasetFile, requireDatasetFile } from '../dataset.ts';
 import { bulkCents, fecBulkUrl } from './common.ts';
 
-export const SOURCE_IDS = ['fec-committee-summary'] as const;
+export const SOURCE_IDS = ['fec-committee-summary', 'fec-candidate-summary'] as const;
 
 export const FEC_COMMITTEE_SUMMARY_DATASET = 'fec-committee-summary';
 
@@ -107,6 +118,138 @@ export async function parseCommitteeSummaries(
     });
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The money pipeline's readers of the two summary files (PIPE-money-bulk). The records come from
+// `csvRecords`, which has checked the header against the dataset's verified field list.
+
+/** The committee summary columns the money pipeline reads (the names verified in the file). */
+export const COMMITTEE_SUMMARY_COLUMNS = [
+  'CMTE_ID',
+  'FED_CAND_CMTE_CONTB',
+  'CVG_END_DT',
+  'TTL_RECEIPTS',
+  'INDV_CONTB',
+  'OTH_CMTE_CONTB',
+  'PTY_CMTE_CONTB',
+  'TTL_DISB',
+] as const;
+
+/** The candidate summary columns the money pipeline reads. */
+export const CANDIDATE_SUMMARY_COLUMNS = [
+  'Cand_Id',
+  'Total_Receipt',
+  'Other_Committee_Contribution',
+  'Party_Committee_Contribution',
+  'Other_Committee_Refund',
+  'Individual_Itemized_Contribution',
+  'Individual_Unitemized_Contribution',
+  'Coverage_End_Date',
+] as const;
+
+type Cents<K extends string> = Record<K, number | null>;
+
+/** Each named amount, or null for the whole row when one is not a decimal amount. */
+function amountsOf<K extends string>(
+  row: Readonly<Record<string, string>>,
+  columns: Readonly<Record<K, string>>,
+): Cents<K> | null {
+  const out = {} as Cents<K>;
+  try {
+    for (const [key, column] of Object.entries(columns) as [K, string][]) {
+      out[key] = centsOrNull(row[column]);
+    }
+  } catch (error) {
+    if (isAmountError(error)) return null;
+    throw error;
+  }
+  return out;
+}
+
+/** The text-free rows of a committee summary file. CVG_END_DT is `YYYYMMDD`. */
+export async function* parseCommitteeSummary(
+  rows: AsyncIterable<Record<string, string>>,
+  cycle: number,
+  counts: ReadCounts = newReadCounts(),
+): AsyncIterable<CommitteeSummaryRow> {
+  let first = true;
+  for await (const row of rows) {
+    if (first) {
+      requireColumns(row, COMMITTEE_SUMMARY_COLUMNS);
+      first = false;
+    }
+    counts.lines += 1;
+    const amounts = amountsOf(row, {
+      line23Cents: 'FED_CAND_CMTE_CONTB',
+      totalReceiptsCents: 'TTL_RECEIPTS',
+      individualContributionsCents: 'INDV_CONTB',
+      otherCommitteeContributionsCents: 'OTH_CMTE_CONTB',
+      partyContributionsCents: 'PTY_CMTE_CONTB',
+      totalDisbursementsCents: 'TTL_DISB',
+    });
+    const parsed =
+      amounts === null
+        ? null
+        : CommitteeSummaryRowSchema.safeParse({
+            cycle,
+            committeeId: (row['CMTE_ID'] ?? '').trim(),
+            line23Cents: amounts.line23Cents,
+            coverageEnd: compactDateOrNull(row['CVG_END_DT'], counts),
+            totalReceiptsCents: amounts.totalReceiptsCents,
+            individualContributionsCents: amounts.individualContributionsCents,
+            otherCommitteeContributionsCents: amounts.otherCommitteeContributionsCents,
+            partyContributionsCents: amounts.partyContributionsCents,
+            totalDisbursementsCents: amounts.totalDisbursementsCents,
+          });
+    if (parsed?.success !== true) {
+      counts.badRows += 1;
+      continue;
+    }
+    yield parsed.data;
+  }
+}
+
+/**
+ * The text-free rows of a candidate summary file. The file names its committee refunds by kind;
+ * `committeeRefundsCents` is Other_Committee_Refund, the refunds of other political committees'
+ * contributions. Coverage_End_Date is MM/DD/YYYY. The address columns are never read.
+ */
+export async function* parseCandidateSummary(
+  rows: AsyncIterable<Record<string, string>>,
+  cycle: number,
+  counts: ReadCounts = newReadCounts(),
+): AsyncIterable<CandidateSummaryRow> {
+  let first = true;
+  for await (const row of rows) {
+    if (first) {
+      requireColumns(row, CANDIDATE_SUMMARY_COLUMNS);
+      first = false;
+    }
+    counts.lines += 1;
+    const amounts = amountsOf(row, {
+      totalReceiptsCents: 'Total_Receipt',
+      otherCommitteeContributionsCents: 'Other_Committee_Contribution',
+      partyContributionsCents: 'Party_Committee_Contribution',
+      committeeRefundsCents: 'Other_Committee_Refund',
+      individualItemisedCents: 'Individual_Itemized_Contribution',
+      individualUnitemisedCents: 'Individual_Unitemized_Contribution',
+    });
+    const parsed =
+      amounts === null
+        ? null
+        : CandidateSummaryRowSchema.safeParse({
+            cycle,
+            candidateId: (row['Cand_Id'] ?? '').trim(),
+            ...amounts,
+            coverageEnd: dateOrNull(row['Coverage_End_Date'], 'MM/DD/YYYY', counts),
+          });
+    if (parsed?.success !== true) {
+      counts.badRows += 1;
+      continue;
+    }
+    yield parsed.data;
+  }
 }
 
 /** A cycle's `committee_summary_<yyyy>.csv`, downloaded when needed, by committee id. */

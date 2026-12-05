@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { parseYamlWith } from '../lib/yaml.ts';
 import { repoRoot } from '../stages/shared/repo.ts';
 import {
+  COUNTY_UNION_OFFICE_TYPES,
   FAMILY_OFFICE_TYPES,
   FRAGMENT_KEYS,
   FRAGMENT_ORDER,
@@ -64,6 +65,23 @@ describe('template families', () => {
     expect(await officeTypeIds()).toContain('justice-of-the-peace');
     expect(FAMILY_OFFICE_TYPES.courts).toContain('justice-of-the-peace');
     expect(familyOfOfficeType('justice-of-the-peace')).toBe('courts');
+  });
+
+  it('the courts give district attorneys and public defenders on county unions only', async () => {
+    const ids = await officeTypeIds();
+    expect(COUNTY_UNION_OFFICE_TYPES).toEqual({
+      courts: ['district-attorney', 'county-row-other'],
+    });
+    for (const [family, types] of Object.entries(COUNTY_UNION_OFFICE_TYPES)) {
+      for (const id of types) {
+        expect(ids, id).toContain(id);
+        // Each stays in its own family: the county-union table never moves a type.
+        expect(familyOfOfficeType(id), id).toBe('counties');
+        expect(FAMILY_OFFICE_TYPES[family as keyof typeof FAMILY_OFFICE_TYPES], id).not.toContain(
+          id,
+        );
+      }
+    }
   });
 
   it('every template key is carried by some fragment', () => {

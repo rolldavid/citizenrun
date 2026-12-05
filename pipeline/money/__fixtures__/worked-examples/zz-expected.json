@@ -1,0 +1,117 @@
+{
+  "about": "Hand-worked expected rows of the worked examples, from the saved samples the test reads by path. Each amount is summed by hand from the fixture rows; proposal_dollars is the printed figure beside it, and matches_proposal says whether the amount rounded to whole dollars equals it.",
+  "committees": {
+    "C00797670": "AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE POLITICAL ACTION COMMITTEE, in pipeline/sources/fec/__fixtures__/cm26.txt",
+    "C00573949": "JOSH FOR JERSEY, in pipeline/sources/fec/__fixtures__/cm26.txt; linked P to H6NJ05171 (GOTTHEIMER, JOSH) in ccl26.txt and cn26.txt there",
+    "C00799031": "UNITED DEMOCRACY PROJECT ('UDP'), in pipeline/sources/fec/__fixtures__/cm26.txt and pipeline/money/__fixtures__/spending/cm26.txt"
+  },
+  "examples": {
+    "gottheimer": [
+      {
+        "row": "fec:2026:C00573949:C00797670:direct",
+        "amount_net_cents": 1000000,
+        "count": 2,
+        "note": "AIPAC PAC's two own SB23 rows of $5,000.00 to C00573949, in 1970275 and 2032495: 500000 + 500000",
+        "proposal_dollars": 10000,
+        "matches_proposal": true
+      },
+      {
+        "row": "fec:2026:C00573949:C00797670:earmarked_through",
+        "amount_net_cents": 80776406,
+        "voids_unloaded_cents": 65000,
+        "net_of_every_void_cents": 80711406,
+        "count": 603,
+        "note": "607 earmark rows of $808,963.24 (gross 80896324) less the 4 voids the matching rule pairs with an earlier contribution ($1,199.18, 119918) = 80776406; the fifth void, -$650.00 of 2025-10-29 in 1956675, has no +$650.00 row on or before it and is stored as voids_unloaded_cents 65000; net of all five voids 80711406; count 607 - 4 = 603",
+        "proposal_dollars": 807114,
+        "proposal_count": 602,
+        "matches_proposal": false,
+        "difference": "the proposal nets all five voids ($807,114 in 602); under the void matching rule the -$650.00 void stays unloaded, so the row's net is $807,764 in 603, and $807,114 only net of the unloaded void too"
+      },
+      {
+        "row": "fec:2026:C00573949:C00247403:earmarked_through",
+        "note": "NORPAC's $28,240 row sits in an amendment filed 2026-11-13 that the saved NORPAC set does not hold; not asserted",
+        "proposal_dollars": 28240,
+        "matches_proposal": null
+      }
+    ],
+    "massie_gallrein": [
+      {
+        "row": "fec:2026:H2KY04121:C00799031:ie_oppose:primary",
+        "gross_cents": 357696600,
+        "voids_cents": 0,
+        "amount_net_cents": 357696600,
+        "source_files": [1977804, 1985466],
+        "note": "the six 24A rows coded P2026 naming H2KY04121 in pas226-united-democracy-project.txt (spending folder; pas2 amounts are whole dollars): 623905 + 617936 + 8640 + 579784 + 787768 + 958933 = 3576966 dollars",
+        "proposal_dollars": 3576966,
+        "matches_proposal": true
+      },
+      {
+        "row": "fec:2026:H6KY04171:C00799031:ie_support:primary",
+        "gross_cents": 57931600,
+        "voids_cents": 0,
+        "amount_net_cents": 57931600,
+        "source_files": [1977804, 1985466],
+        "note": "the five 24E rows coded P2026 naming H6KY04171 in the same file: 110100 + 109047 + 2160 + 153177 + 204832 = 579316 dollars",
+        "proposal_dollars": 579316,
+        "matches_proposal": true
+      },
+      {
+        "row": "fec:2024:H2KY04121:C00799031:ie_oppose:primary",
+        "gross_cents": 15277300,
+        "voids_cents": 186000,
+        "amount_net_cents": 15091300,
+        "source_files": [1791484, 1940382],
+        "note": "the 24A row of 152773 dollars coded P2024 in 1791484 (pas224-udp-massie.txt) less the -1860 dollar 24A row coded P2024 in 1940382, a 2025-26 report (pas226-united-democracy-project.txt): 15277300 - 186000 = 15091300; the 2026 row above nets nothing of it",
+        "proposal_dollars": null,
+        "proposal_adjustment_dollars": 1860,
+        "matches_proposal": true
+      },
+      {
+        "row": "fec:C00799031|2026",
+        "filer": {
+          "ie_summary_cents": 5424261288,
+          "ie_summary_through": "2026-11-23",
+          "ie_itemised_cents": 5341464800,
+          "ie_periodic_through": "2026-08-31",
+          "ie_notice_cents": 82792616,
+          "spend_status": "partial"
+        },
+        "notices_after": "2026-10-14",
+        "notices_after_cents": 63868544,
+        "note": "ie_summary_cents is IND_EXP 54242612.88 through CVG_END_DT 11/23/2026 of the committee's webk26.txt row (pipeline/sources/fec/__fixtures__, read 2026-12-04); ie_itemised_cents is the sum of all 163 rows of pas226-united-democracy-project.txt, 53414648 dollars, through its latest report 2014027 (2026-08-31 in the spending folder's zz-coverage.json); ie_notice_cents is the 11 notices of the IE file disseminated after 2026-08-31, 827926.16 dollars; the 9 notices disseminated after 2026-10-14 sum to 638685.44 dollars",
+        "proposal_dollars": 638685,
+        "proposal_total_dollars": 53603927,
+        "proposal_total_through": "2026-10-14",
+        "proposal_candidate_count": 12,
+        "matches_proposal": false,
+        "difference": "the proposal's total is the committee's reported independent spending through 2026-10-14; the saved webk row is later (through 2026-11-23, $54,242,612.88), so the filings' figure is asserted. The proposal's $638,685 of notices since 2026-10-14 is in the same notices (asserted); the build's cut-off is the latest periodic report the saved files hold, 2026-08-31, so its notice figure is $827,926.16. The candidate count is not asserted: the 2025-26 periodic rows name 12 candidates for 2026 elections and 5 more only by 2024-election adjustments, which the build nets in 2023-24 (12 is the expected count; the spending build counts 17)"
+      }
+    ],
+    "wahab_mejia": [
+      {
+        "row": "fec:2026:H0CA15213:C00799031:ie_oppose:primary",
+        "gross_cents": 164213800,
+        "voids_cents": 0,
+        "amount_net_cents": 164213800,
+        "source_files": [2014027],
+        "note": "the five 24A rows coded P2026 naming H0CA15213 in pas226-united-democracy-project.txt: 123398 + 108000 + 695370 + 695370 + 20000 = 1642138 dollars",
+        "proposal_dollars": 1642138,
+        "matches_proposal": true
+      }
+    ]
+  },
+  "candidates": {
+    "H2KY04121": "MASSIE, THOMAS, as cand_name beside cand_id in pipeline/money/__fixtures__/spending/independent_expenditure_2026-united-democracy-project.csv",
+    "H6KY04171": "GALLREIN, ED, as cand_name beside cand_id in the same file",
+    "H0CA15213": "WAHAB, AISHA, as cand_name beside cand_id in the same file"
+  },
+  "not_yet_captured": [
+    "Gottheimer: NORPAC's $28,240 earmarked row (an amendment filed 2026-11-13 the saved NORPAC set does not hold)",
+    "Tlaib: AFSCME's PAC direct $10,000 in 4 (the pas2 rows are saved; its committee summary row, which decides whether its rows are shown, is not), its lagging status, and Empowering Black Americans PAC's $10,000",
+    "Collins: AIPAC PAC direct $10,000 and earmarked $3,382,575 in 2,123",
+    "Rosen: earmarked $1,812,565 in 1,449 in 2023-24",
+    "Wahab and Mejia: JStreetPAC earmarked $32,379 in 80; J Street Action Fund $104,048; Citizens Against AIPAC Corruption $35,000",
+    "Sanders: JStreetPAC earmarked $396 in six",
+    "the nine voided-check members' AIPAC PAC rows"
+  ]
+}

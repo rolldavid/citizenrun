@@ -1,0 +1,537 @@
+schema_version: 1
+state: 'MN'
+special_districts:
+  - key: 'fire-protection-district'
+    enabling_statute:
+      value: 'Minn. Stat. 144F.01 (fire protection and emergency medical services special taxing districts)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/144F.01'
+      quote: 'Two or more political subdivisions may establish, by resolution of their governing bodies, a special taxing district to provide fire protection or emergency medical services, or both, in the area of the district, comprising the jurisdiction of each of the political subdivisions forming the district.'
+      citation: 'Minn. Stat. 144F.01, subd. 2'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/144F.01'
+      quote: "Each participating political subdivision's representative must be an elected member of the governing body of the political subdivision and shall serve at the pleasure of that participant's governing body."
+      citation: 'Minn. Stat. 144F.01, subd. 3'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['fire (protection |rescue )?district$']
+    offices: []
+  - key: 'watershed-district'
+    enabling_statute:
+      value: 'Minn. Stat. chapter 103D (watershed districts)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/103D.311'
+      quote: 'The county commissioners must meet at least 30 days before the term of office of any manager expires and appoint a successor.'
+      citation: 'Minn. Stat. 103D.311, subd. 2'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/103D.311'
+      quote: 'The county commissioners must meet at least 30 days before the term of office of any manager expires and appoint a successor.'
+      citation: 'Minn. Stat. 103D.311, subd. 2'
+    classifier:
+      function_names:
+        [
+          '59 - OTHER NATURAL RESOURCES',
+          '63 - FLOOD CONTROL',
+          '88 - SOIL AND WATER CONSERVATION',
+          '89 - OTHER SINGLE FUNCTION DISTRICTS',
+          '97 - NATURAL RESOURCES AND WATER SUPPLY',
+          '99 - OTHER MULTI-FUNCTION DISTRICTS',
+        ]
+      name_patterns: ['watershed district( \d+)?$']
+    offices: []
+  - key: 'watershed-management-organization'
+    enabling_statute:
+      value: 'Minn. Stat. 103B.211 (joint powers watershed management organizations)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/103B.211'
+      quote: 'A watershed management organization established by agreement pursuant to subdivision 1 may exercise the authority provided in the agreement throughout the watershed delineated'
+      citation: 'Minn. Stat. 103B.211, subd. 3'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/471.59'
+      quote: 'When the agreement provides for use of a joint board, the board shall be representative of the parties to the agreement.'
+      citation: 'Minn. Stat. 471.59, subd. 2'
+    classifier:
+      function_names:
+        [
+          '59 - OTHER NATURAL RESOURCES',
+          '88 - SOIL AND WATER CONSERVATION',
+          '97 - NATURAL RESOURCES AND WATER SUPPLY',
+        ]
+      name_patterns:
+        ['watershed management (organization|commission)', 'water management organization$']
+    offices: []
+  - key: 'soil-water-conservation-district'
+    enabling_statute:
+      value: 'Minn. Stat. chapter 103C (soil and water conservation districts)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+      quote: 'the district board shall consist of five supervisors'
+      citation: 'Minn. Stat. 103C.315, subd. 1'
+    elected:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.305'
+      quote: 'The names of candidates shall be placed on the state general election ballot.'
+      citation: 'Minn. Stat. 103C.305, subd. 3'
+    classifier:
+      function_names:
+        [
+          '88 - SOIL AND WATER CONSERVATION',
+          '63 - FLOOD CONTROL',
+          '97 - NATURAL RESOURCES AND WATER SUPPLY',
+        ]
+      name_patterns: ['soil (and|&) (water )?conservation district$']
+    offices:
+      - key: 'swcd-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to:
+          name_pattern: '^(?!(anoka county|carver|dakota county|scott county|washington county) soil and water conservation district$).*'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+            quote: 'the district board shall consist of five supervisors'
+            citation: 'Minn. Stat. 103C.315, subd. 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+          quote: 'the district board shall consist of five supervisors'
+          citation: 'Minn. Stat. 103C.315, subd. 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+          quote: 'Their successors shall be elected for terms of four years commencing on the first Monday in January and until a successor is elected or appointed and has qualified.'
+          citation: 'Minn. Stat. 103C.315, subd. 2'
+        term_limit_terms: null
+        schedule: 'mn_district_swcd'
+        track_set: 'mn_district_county_filing'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisor district from which nominated'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.311'
+            quote: 'A supervisor must be a resident of the supervisor district to be elected.'
+            citation: 'Minn. Stat. 103C.311, subd. 1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'swcd-supervisors-metro'
+        office_type: 'soil-water-conservation-board'
+        applies_to:
+          name_pattern: '^(anoka county|carver|dakota county|scott county|washington county) soil and water conservation district$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Supervisor, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+            quote: 'the district board shall consist of five supervisors'
+            citation: 'Minn. Stat. 103C.315, subd. 1'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+          quote: 'the district board shall consist of five supervisors'
+          citation: 'Minn. Stat. 103C.315, subd. 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+          quote: 'Their successors shall be elected for terms of four years commencing on the first Monday in January and until a successor is elected or appointed and has qualified.'
+          citation: 'Minn. Stat. 103C.315, subd. 2'
+        term_limit_terms: null
+        schedule: 'mn_district_swcd'
+        track_set: 'mn_district_county_filing'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisor district'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.311'
+            quote: 'A supervisor must be a resident of the district from which elected.'
+            citation: 'Minn. Stat. 103C.311, subd. 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'three-rivers-park-district'
+    enabling_statute:
+      value: 'Minn. Stat. 383B.68 (Three Rivers Park District board of commissioners)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+      quote: 'the Board of Park District Commissioners of the Three Rivers Park District shall consist of seven commissioners appointed or elected as provided in this section.'
+      citation: 'Minn. Stat. 383B.68, subd. 1'
+    elected:
+      value: true
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+      quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+      citation: 'Minn. Stat. 383B.68, subd. 3'
+    classifier:
+      function_names: ['61 - PARKS AND RECREATION']
+      name_patterns: ['^three rivers park district$']
+    offices:
+      - key: 'three-rivers-commissioner-district-1'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+            quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+            citation: 'Minn. Stat. 383B.68, subd. 3'
+          label_pattern: 'District 1'
+        body_size:
+          value: 7
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'the Board of Park District Commissioners of the Three Rivers Park District shall consist of seven commissioners appointed or elected as provided in this section.'
+          citation: 'Minn. Stat. 383B.68, subd. 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented and shall serve for a term of four years and until a successor is elected and qualifies'
+          citation: 'Minn. Stat. 383B.68, subd. 3'
+        term_limit_terms: null
+        schedule: 'mn_district_three_rivers'
+        track_set: 'mn_district_county_filing'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+          citation: 'Minn. Stat. 383B.68, subd. 3'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+            quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented'
+            citation: 'Minn. Stat. 383B.68, subd. 3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'three-rivers-commissioner-district-2'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+            quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+            citation: 'Minn. Stat. 383B.68, subd. 3'
+          label_pattern: 'District 2'
+        body_size:
+          value: 7
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'the Board of Park District Commissioners of the Three Rivers Park District shall consist of seven commissioners appointed or elected as provided in this section.'
+          citation: 'Minn. Stat. 383B.68, subd. 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented and shall serve for a term of four years and until a successor is elected and qualifies'
+          citation: 'Minn. Stat. 383B.68, subd. 3'
+        term_limit_terms: null
+        schedule: 'mn_district_three_rivers'
+        track_set: 'mn_district_county_filing'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+          citation: 'Minn. Stat. 383B.68, subd. 3'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+            quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented'
+            citation: 'Minn. Stat. 383B.68, subd. 3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'three-rivers-commissioner-district-3'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+            quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+            citation: 'Minn. Stat. 383B.68, subd. 3'
+          label_pattern: 'District 3'
+        body_size:
+          value: 7
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'the Board of Park District Commissioners of the Three Rivers Park District shall consist of seven commissioners appointed or elected as provided in this section.'
+          citation: 'Minn. Stat. 383B.68, subd. 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented and shall serve for a term of four years and until a successor is elected and qualifies'
+          citation: 'Minn. Stat. 383B.68, subd. 3'
+        term_limit_terms: null
+        schedule: 'mn_district_three_rivers'
+        track_set: 'mn_district_county_filing'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+          citation: 'Minn. Stat. 383B.68, subd. 3'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+            quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented'
+            citation: 'Minn. Stat. 383B.68, subd. 3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'three-rivers-commissioner-district-4'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+            quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+            citation: 'Minn. Stat. 383B.68, subd. 3'
+          label_pattern: 'District 4'
+        body_size:
+          value: 7
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'the Board of Park District Commissioners of the Three Rivers Park District shall consist of seven commissioners appointed or elected as provided in this section.'
+          citation: 'Minn. Stat. 383B.68, subd. 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented and shall serve for a term of four years and until a successor is elected and qualifies'
+          citation: 'Minn. Stat. 383B.68, subd. 3'
+        term_limit_terms: null
+        schedule: 'mn_district_three_rivers'
+        track_set: 'mn_district_county_filing'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+          citation: 'Minn. Stat. 383B.68, subd. 3'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+            quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented'
+            citation: 'Minn. Stat. 383B.68, subd. 3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'three-rivers-commissioner-district-5'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+            quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+            citation: 'Minn. Stat. 383B.68, subd. 3'
+          label_pattern: 'District 5'
+        body_size:
+          value: 7
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'the Board of Park District Commissioners of the Three Rivers Park District shall consist of seven commissioners appointed or elected as provided in this section.'
+          citation: 'Minn. Stat. 383B.68, subd. 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented and shall serve for a term of four years and until a successor is elected and qualifies'
+          citation: 'Minn. Stat. 383B.68, subd. 3'
+        term_limit_terms: null
+        schedule: 'mn_district_three_rivers'
+        track_set: 'mn_district_county_filing'
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+          quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
+          citation: 'Minn. Stat. 383B.68, subd. 3'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
+            quote: 'Each park district commissioner elected pursuant to this subdivision shall be a resident of the district represented'
+            citation: 'Minn. Stat. 383B.68, subd. 3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'housing-and-redevelopment-authority'
+    enabling_statute:
+      value: 'Minn. Stat. 469.001 to 469.047 (housing and redevelopment authorities)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/469.003'
+      quote: 'An authority shall consist of up to seven commissioners, who shall be residents of the area of operation of the authority, who shall be appointed after the resolution becomes finally effective.'
+      citation: 'Minn. Stat. 469.003, subd. 5'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/469.003'
+      quote: 'An authority shall consist of up to seven commissioners, who shall be residents of the area of operation of the authority, who shall be appointed after the resolution becomes finally effective.'
+      citation: 'Minn. Stat. 469.003, subd. 5'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['housing (and |& )?r?edev']
+    offices: []
+  - key: 'family-services-collaborative'
+    enabling_statute:
+      value: "Minn. Stat. 142D.15 and 245.491 to 245.495 (family services and children's mental health collaboratives)"
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/142D.15'
+      quote: 'Members of the governing bodies of political subdivisions involved in the establishment of a family services collaborative shall select representatives of the nongovernmental entities listed in paragraph (a) to serve on the governing board of a collaborative.'
+      citation: 'Minn. Stat. 142D.15, subd. 1'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/142D.15'
+      quote: 'Members of the governing bodies of political subdivisions involved in the establishment of a family services collaborative shall select representatives of the nongovernmental entities listed in paragraph (a) to serve on the governing board of a collaborative.'
+      citation: 'Minn. Stat. 142D.15, subd. 1'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns:
+        [
+          'collab',
+          'famil(y|ies) (connections|ties)',
+          "children'?s (initiative|cabinet)",
+          'children and family council',
+        ]
+    offices: []
+  - key: 'joint-powers-board'
+    enabling_statute:
+      value: 'Minn. Stat. 471.59 (joint exercise of powers)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/471.59'
+      quote: 'When the agreement provides for use of a joint board, the board shall be representative of the parties to the agreement.'
+      citation: 'Minn. Stat. 471.59, subd. 2'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/471.59'
+      quote: 'When the agreement provides for use of a joint board, the board shall be representative of the parties to the agreement.'
+      citation: 'Minn. Stat. 471.59, subd. 2'
+    classifier:
+      function_names:
+        [
+          '05 - OTHER CORRECTIONS',
+          '32 - HEALTH',
+          '59 - OTHER NATURAL RESOURCES',
+          '88 - SOIL AND WATER CONSERVATION',
+          '89 - OTHER SINGLE FUNCTION DISTRICTS',
+          '91 - WATER SUPPLY UTILITY',
+          '94 - PUBLIC MASS TRANSIT UTILITY',
+        ]
+      name_patterns: ['joint powers', '\bjpb\b']
+    offices: []
+  - key: 'regional-library-system'
+    enabling_statute:
+      value: 'Minn. Stat. 134.20 (regional public library systems)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/134.20'
+      quote: 'The regional library system board may consist of as many members as the contracting parties deem necessary, appointed in a number from among the residents of the contracting parties and for terms by each party to the contract as determined by the contracting parties'
+      citation: 'Minn. Stat. 134.20, subd. 2'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/134.20'
+      quote: 'The regional library system board may consist of as many members as the contracting parties deem necessary, appointed in a number from among the residents of the contracting parties and for terms by each party to the contract as determined by the contracting parties'
+      citation: 'Minn. Stat. 134.20, subd. 2'
+    classifier:
+      function_names: ['52 - LIBRARIES']
+      name_patterns: ['regional library( district)?$', 'library system$']
+    offices: []
+  - key: 'regional-railroad-authority'
+    enabling_statute:
+      value: 'Minn. Stat. chapter 398A (regional railroad authorities)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/398A.03'
+      quote: 'All powers granted to an authority shall be exercised by its board of commissioners.'
+      citation: 'Minn. Stat. 398A.03, subd. 5'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/398A.03'
+      quote: 'Commissioners shall be appointed and vacancies in their office shall be filled by the governing body of each municipality named in the organization resolution, in accordance with the provisions of that resolution.'
+      citation: 'Minn. Stat. 398A.03, subd. 5'
+    classifier:
+      function_names: ['03 - MISCELLANEOUS COMMERCIAL ACTIVITIES']
+      name_patterns: ['regional railroad authority$']
+    offices: []
+  - key: 'municipal-power-agency'
+    enabling_statute:
+      value: 'Minn. Stat. 453.51 to 453.62 (municipal power agencies)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/453.53'
+      quote: '(a) Any two or more cities or existing municipal power agencies may form a municipal power agency by the execution of an agency agreement authorized by a resolution of the governing body of each city or municipal power agency.'
+      citation: 'Minn. Stat. 453.53, subd. 1'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/453.53'
+      quote: 'provided that such representatives shall always be selected and vacancies in their offices declared and filled by resolutions of the governing bodies of the respective members'
+      citation: 'Minn. Stat. 453.53, subd. 1'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['municipal power agency$']
+    offices: []
+  - key: 'metropolitan-mosquito-control-district'
+    enabling_statute:
+      value: 'Minn. Stat. 473.701 to 473.716 (Metropolitan Mosquito Control District)'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/473.702'
+      quote: 'The Metropolitan Mosquito Control Commission is created as the governing body of the district'
+      citation: 'Minn. Stat. 473.702'
+    elected:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/473.703'
+      quote: 'Commissioners shall be members of the Board of County Commissioners of their respective counties, and shall be appointed by their respective boards of county commissioners.'
+      citation: 'Minn. Stat. 473.703, subd. 1'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns: ['^metropolitan mosquito control district$']
+    offices: []

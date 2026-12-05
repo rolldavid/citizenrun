@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>Fixture Electronic Filing RSS Feed - ALL</title>
+    <link>https://fixture.example/rss</link>
+    <description>New filings within the last 7 days</description>
+    <item>
+      <title>New filing by FIXTURE PAC ONE</title>
+      <link>https://fixture.example/9000001.fec</link>
+      <description>&lt;p&gt;Fixture&lt;/p&gt;*********CommitteeId: C99999001 | FilingId: 9000001 | FormType: F3XN | CoverageFrom: 10/01/2026 | CoverageThrough: 11/23/2026 | ReportType: POST-GENERAL*********</description>
+      <pubDate>Thu, 03 Dec 2026 20:00:47 GMT</pubDate>
+    </item>
+    <item>
+      <title>New filing by FIXTURE PAC TWO</title>
+      <link>https://fixture.example/9000002.fec</link>
+      <description>&lt;p&gt;Fixture&lt;/p&gt;*********CommitteeId: C99999002 | FilingId: 9000002 | FormType: F3LN | CoverageFrom: 10/01/2026 | CoverageThrough: 11/23/2026 | ReportType: POST-GENERAL*********</description>
+      <pubDate>Wed, 02 Dec 2026 15:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>New filing by FIXTURE PAC THREE</title>
+      <link>https://fixture.example/9000003.fec</link>
+      <description>&lt;p&gt;Fixture&lt;/p&gt;*********CommitteeId: C99999003 | FilingId: 9000003 | FormType: F1N | CoverageFrom:  | CoverageThrough:  | ReportType: *********</description>
+      <pubDate>Tue, 01 Dec 2026 09:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>New filing by FIXTURE PAC FOUR</title>
+      <link>https://fixture.example/9000004.fec</link>
+      <description>&lt;p&gt;Fixture&lt;/p&gt;*********CommitteeId: C99999004 | FilingId: 9000004 | FormType: F99 | CoverageFrom:  | CoverageThrough:  | ReportType: *********</description>
+      <pubDate>Mon, 30 Nov 2026 09:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>New filing by FIXTURE FOR CONGRESS</title>
+      <link>https://fixture.example/9000005.fec</link>
+      <description>&lt;p&gt;Fixture&lt;/p&gt;*********CommitteeId: C99999005 | FilingId: 9000005 | FormType: F3N | CoverageFrom: 10/01/2026 | CoverageThrough: 11/23/2026 | ReportType: POST-GENERAL*********</description>
+      <pubDate>Sun, 29 Nov 2026 09:30:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

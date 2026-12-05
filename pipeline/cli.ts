@@ -30,6 +30,9 @@ import {
   buildSample,
 } from './bundle/sample.ts';
 import type { SampleOptions, SampleResult } from './bundle/sample.ts';
+import { PromotableVersionSchema } from './bundle/promote-artifact.ts';
+import { promoteFromDir } from './bundle/promote.ts';
+import type { PromoteResult } from './bundle/promote.ts';
 import { runSnapshots, snapshotsExitCode } from './crawlers/archiver.ts';
 import { FILING_ADAPTERS } from './filings/adapters/index.ts';
 import { runReplay } from './filings/replay.ts';
@@ -100,6 +103,19 @@ import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
 import { s11Lean } from './stages/s11-lean.ts';
 import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
+import { loadFundingFiles } from './lib/data-files-funding.ts';
+import { MONEY_BULK_DATASETS } from './money/bulk.ts';
+import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
+import { pullMoneyExports } from './money/exports-pull.ts';
+import { moneyWindowCommand } from './money/window-check.ts';
+import {
+  moneyBuildCommand,
+  moneyBulkCommand,
+  moneyConduitsCommand,
+  moneyLinksCommand,
+  moneyRawCommand,
+} from './money/commands.ts';
+import { federalCycles } from './money/links.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir } from './templates/load.ts';
 import { emptyRegroundCounts, regroundStates } from './templates/reground.ts';
@@ -1478,6 +1494,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     }),
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     spikeFecSelftestCommand(),
+    ...moneyCommands(),
+    promoteCommand(),
     phrasesDraftCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     {
       name: 'datasets seed',
@@ -1678,6 +1696,302 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     templatesRegroundCommand,
     secondPassCommand,
   ];
+}
+
+const BACKFILL = 'backfill';
+const SPENDING_ONLY = 'spending-only';
+const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
+const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
+const MONEY_CONDUITS_USAGE = 'money-conduits [--dry-run]';
+const MONEY_RAW_USAGE = 'money-raw [--committee <id>] [--backfill] [--dry-run]';
+const MONEY_BUILD_USAGE = 'money-build [--spending-only] [--dry-run]';
+const MONEY_BUNDLE_USAGE = 'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--dry-run]';
+const MONEY_WINDOW_USAGE = 'money-window --days <n>';
+const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
+/** The largest `--days` of `money-window`. */
+const MONEY_WINDOW_MAX_DAYS = 366;
+
+/** A money command's argument check: only its own flags, never `--state`; else the usage and exit 2. */
+function moneyUsage(
+  args: ParsedArgs,
+  usageLine: string,
+  flags: readonly string[],
+  valid: () => boolean = () => true,
+): Promise<number | null> {
+  if (
+    args.states !== null ||
+    [...args.flags.keys()].some((flag) => !flags.includes(flag)) ||
+    !valid()
+  ) {
+    console.error(`usage: pnpm run pipeline ${usageLine}`);
+    return Promise.resolve(2);
+  }
+  return Promise.resolve(null);
+}
+
+/** The `--datasets` list of `money-bulk`, or null when it is not given; undefined when it is not valid. */
+function moneyDatasets(args: ParsedArgs): string[] | null | undefined {
+  const value = args.flags.get('datasets');
+  if (value === undefined) {
+    return null;
+  }
+  const ids = value.split(',');
+  const known: ReadonlySet<string> = new Set(MONEY_BULK_DATASETS);
+  return ids.every((id) => known.has(id)) && new Set(ids).size === ids.length ? ids : undefined;
+}
+
+/** The `--cycle` of `money-bulk`: one loaded even year; null when not given, undefined when not valid. */
+function moneyCycle(args: ParsedArgs): number | null | undefined {
+  const value = args.flags.get('cycle');
+  if (value === undefined) {
+    return null;
+  }
+  if (!/^\d{4}$/.test(value)) {
+    return undefined;
+  }
+  const cycle = Number(value);
+  return federalCycles(loadFundingFiles(repoRoot())).includes(cycle) ? cycle : undefined;
+}
+
+/** The `--committee` of `money-raw`: one `C` and eight digits; null when not given, undefined when not valid. */
+function moneyCommittee(args: ParsedArgs): string | null | undefined {
+  const value = args.flags.get('committee');
+  if (value === undefined) {
+    return null;
+  }
+  return /^C\d{8}$/.test(value) ? value : undefined;
+}
+
+/** A folder option: absolute, or relative to the repository root; null when absent, undefined when empty. */
+function folderFlag(args: ParsedArgs, name: string): string | null | undefined {
+  const value = args.flags.get(name);
+  if (value === undefined) {
+    return null;
+  }
+  if (value === '') {
+    return undefined;
+  }
+  return isAbsolute(value) ? value : resolve(repoRoot(), value);
+}
+
+/** The `--days` of `money-window`: an integer from 0 to 366; undefined when absent or not valid. */
+function moneyWindowDays(args: ParsedArgs): number | undefined {
+  const value = args.flags.get('days');
+  if (value === undefined || !/^\d{1,3}$/.test(value)) {
+    return undefined;
+  }
+  const days = Number(value);
+  return days <= MONEY_WINDOW_MAX_DAYS ? days : undefined;
+}
+
+/** The money commands: the five that write stage outputs, the bundle, the window test and the exports pull. */
+function moneyCommands(): Command[] {
+  return [
+    {
+      name: 'money-bulk',
+      usage: MONEY_BULK_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_BULK_USAGE,
+          ['datasets', 'cycle'],
+          () => moneyDatasets(args) !== undefined && moneyCycle(args) !== undefined,
+        ),
+      run: (ctx, args) =>
+        moneyBulkCommand(ctx, {
+          datasets: moneyDatasets(args) ?? null,
+          cycle: moneyCycle(args) ?? null,
+        }),
+    },
+    {
+      name: 'money-links',
+      usage: MONEY_LINKS_USAGE,
+      needsFetcher: () => false,
+      beforeEnv: (args) => moneyUsage(args, MONEY_LINKS_USAGE, []),
+      run: (ctx) => moneyLinksCommand(ctx),
+    },
+    {
+      name: 'money-conduits',
+      usage: MONEY_CONDUITS_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) => moneyUsage(args, MONEY_CONDUITS_USAGE, []),
+      run: (ctx) => moneyConduitsCommand(ctx),
+    },
+    {
+      name: 'money-raw',
+      usage: MONEY_RAW_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_RAW_USAGE,
+          ['committee', BACKFILL],
+          () =>
+            moneyCommittee(args) !== undefined &&
+            (args.flags.get(BACKFILL) ?? SWITCH_ON) === SWITCH_ON,
+        ),
+      run: (ctx, args) =>
+        moneyRawCommand(ctx, {
+          committee: moneyCommittee(args) ?? null,
+          backfill: args.flags.has(BACKFILL),
+        }),
+    },
+    {
+      name: 'money-build',
+      usage: MONEY_BUILD_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_BUILD_USAGE,
+          [SPENDING_ONLY],
+          () => (args.flags.get(SPENDING_ONLY) ?? SWITCH_ON) === SWITCH_ON,
+        ),
+      run: (ctx, args) => moneyBuildCommand(ctx, { spendingOnly: args.flags.has(SPENDING_ONLY) }),
+    },
+    {
+      name: 'money-bundle',
+      usage: MONEY_BUNDLE_USAGE,
+      // The dispute loop fetches the pages a report cites (PIPE-dispute-loop).
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_BUNDLE_USAGE,
+          ['exports-dir', 'artifact-dir'],
+          () =>
+            folderFlag(args, 'exports-dir') !== undefined &&
+            folderFlag(args, 'artifact-dir') !== undefined,
+        ),
+      async run(ctx, args) {
+        const outcome = await runMoneyBundle(ctx, {
+          exportsDir: folderFlag(args, 'exports-dir') ?? null,
+          artifactDir: folderFlag(args, 'artifact-dir') ?? null,
+        });
+        return moneyBundleExitCode(outcome);
+      },
+    },
+    {
+      name: 'money-window',
+      usage: MONEY_WINDOW_USAGE,
+      needsFetcher: () => false,
+      beforeEnv: (args) =>
+        moneyUsage(args, MONEY_WINDOW_USAGE, ['days'], () => moneyWindowDays(args) !== undefined),
+      // One line, `near=true` or `near=false`, on standard output; never through the logger.
+      run: (ctx, args) => moneyWindowCommand(ctx, moneyWindowDays(args) ?? 0),
+    },
+    {
+      name: 'money-exports pull',
+      usage: MONEY_EXPORTS_USAGE,
+      needsFetcher: () => false,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_EXPORTS_USAGE,
+          ['out'],
+          () => typeof folderFlag(args, 'out') === 'string',
+        ),
+      async run(ctx, args) {
+        const out = folderFlag(args, 'out');
+        if (typeof out !== 'string') {
+          return 2;
+        }
+        await pullMoneyExports(ctx, { out });
+        return 0;
+      },
+    },
+  ];
+}
+
+const PROMOTE_USAGE = 'promote --version <v> (--from <dir> | --pack <dir> [--all]) [--dry-run]';
+
+function promoteSummary(version: string, result: PromoteResult): string {
+  switch (result.status) {
+    case 'promoted':
+      return `promote ${version}: promoted uploaded=${String(result.uploaded)} present=${String(result.present)} pointers=${result.pointers.join(',') || 'none'} total=${String(result.totalCopied)}`;
+    case 'skipped':
+      return `promote ${version}: skipped ${result.reason}`;
+    case 'refused': {
+      const missing =
+        result.missing === null
+          ? ''
+          : ` missing assets=${String(result.missing.assets)} geometry=${String(result.missing.geometry)} bundle=${String(result.missing.bundle)}`;
+      return `promote ${version}: refused ${result.reason}${missing}`;
+    }
+  }
+}
+
+/**
+ * `promote --version <v> (--from <dir> | --pack <dir> [--all])` (PIPE-promote): exactly one of
+ * `--from` and `--pack`. This build promotes a `money` artifact with `--from`; a `full` or
+ * `filings` version and `--pack` exit 2. `--dry-run` runs steps 1 to 7 and prints the keys step 8
+ * would upload.
+ */
+function promoteCommand(): Command {
+  const usageError = (message: string): Promise<number> => {
+    console.error(message);
+    console.error(`usage: pnpm run pipeline ${PROMOTE_USAGE}`);
+    return Promise.resolve(2);
+  };
+  return {
+    name: 'promote',
+    usage: PROMOTE_USAGE,
+    needsFetcher: () => false,
+    beforeEnv(args) {
+      const version = args.flags.get('version');
+      const from = args.flags.get('from');
+      const pack = args.flags.get('pack');
+      const unknown = [...args.flags.keys()].filter(
+        (flag) => !['version', 'from', 'pack', 'all'].includes(flag),
+      );
+      if (args.states !== null || unknown.length > 0) {
+        return usageError('promote takes --version, --from or --pack, --all and --dry-run only');
+      }
+      if (version === undefined || !PromotableVersionSchema.safeParse(version).success) {
+        return usageError('promote needs --version <v> naming a published version');
+      }
+      if ((from === undefined) === (pack === undefined)) {
+        return usageError('promote needs exactly one of --from <dir> and --pack <dir>');
+      }
+      if (pack !== undefined) {
+        return usageError(
+          version.endsWith('-money')
+            ? 'a money version is promoted with --from only'
+            : '--pack is not available in this build',
+        );
+      }
+      if (args.flags.has('all')) {
+        return usageError('--all is an option of --pack only');
+      }
+      if (!version.endsWith('-money')) {
+        return usageError('this build promotes a money artifact only');
+      }
+      if (from === '') {
+        return usageError('--from names a folder');
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      const version = args.flags.get('version') ?? '';
+      const dir = folderFlag(args, 'from');
+      if (typeof dir !== 'string') {
+        return 2;
+      }
+      const result = await promoteFromDir(ctx, {
+        version,
+        dir,
+        dryRun: args.dryRun,
+        onPlan: (plan) => {
+          for (const key of [...plan.uploads, ...plan.pointers, ...plan.totals]) {
+            console.log(`would upload ${key}`);
+          }
+        },
+      });
+      console.log(promoteSummary(version, result));
+      return result.status === 'refused' ? 1 : 0;
+    },
+  };
 }
 
 const SPIKE_FEC_SELFTEST_USAGE = 'spike-fec-selftest [--dry-run]';
@@ -1898,7 +2212,9 @@ export async function main(
     saveFixture === null ? null : takeSwitch(saveFixture.argv, ALLOW_LINK_ONLY_FORMS);
   const archive = linkOnly === null ? null : takeSwitch(linkOnly.argv, FROM_ARCHIVE);
   const publish = archive === null ? null : takeSwitch(archive.argv, PUBLISH);
-  const replayState = publish === null ? null : takeReplayState(publish.argv);
+  const backfill = publish === null ? null : takeSwitch(publish.argv, BACKFILL);
+  const spendingOnly = backfill === null ? null : takeSwitch(backfill.argv, SPENDING_ONLY);
+  const replayState = spendingOnly === null ? null : takeReplayState(spendingOnly.argv);
   if (
     help === null ||
     check === null ||
@@ -1909,6 +2225,8 @@ export async function main(
     linkOnly === null ||
     archive === null ||
     publish === null ||
+    backfill === null ||
+    spendingOnly === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -1944,6 +2262,8 @@ export async function main(
       [linkOnly.on, ALLOW_LINK_ONLY_FORMS],
       [archive.on, FROM_ARCHIVE],
       [publish.on, PUBLISH],
+      [backfill.on, BACKFILL],
+      [spendingOnly.on, SPENDING_ONLY],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

@@ -1,0 +1,25 @@
+{
+  "state": "ME",
+  "counties": [
+    "23005",
+    "23001",
+    "23029"
+  ],
+  "captured_at": "2026-12-04T16:44:30.314Z",
+  "stage1_finished_at": "2026-11-27T07:10:24.417Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 14,
+    "districts": 17,
+    "district_fallbacks": 13,
+    "geometry": 17,
+    "listing": 13,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 13 special districts (one per block of the fragment and the kinds no block classifies) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

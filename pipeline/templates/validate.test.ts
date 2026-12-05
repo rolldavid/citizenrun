@@ -383,6 +383,101 @@ describe('validateTemplateText', () => {
     expect(paths(text, zzContext())).toEqual(['statewide.4.wikidata_position']);
   });
 
+  it('a statewide entry with an official roster and no position validates (D-965)', () => {
+    const text = brokenZz((t) => {
+      const treasurer = at(t, 'statewide', 1);
+      treasurer.wikidata_position = null;
+      treasurer.roster_url = 'https://example.test/zz/board/members';
+    });
+    expect(paths(text, zzContext())).toEqual([]);
+  });
+
+  it('a statewide entry with neither a position nor a roster still fails', () => {
+    const text = brokenZz((t) => {
+      const treasurer = at(t, 'statewide', 1);
+      treasurer.wikidata_position = null;
+      treasurer.roster_url = null;
+    });
+    expect(errorsOf(text, zzContext())).toEqual([
+      {
+        path: 'statewide.1.wikidata_position',
+        message: 'a statewide office needs wikidata_position',
+      },
+    ]);
+  });
+
+  it('the exemptions of rule 6 still hold with no roster', () => {
+    const text = brokenZz((t) => {
+      (t['county_sets'] as unknown[]).push({ ...at(t, 'county_sets', 0), id: 'c1' });
+      const treasurer = at(t, 'statewide', 1);
+      (t['statewide'] as unknown[]).push(
+        {
+          ...structuredClone(treasurer),
+          key: 'lieutenant-governor',
+          office_type: 'statewide-executive-other',
+          title: 'Lieutenant Governor',
+          wikidata_position: null,
+          roster_url: null,
+        },
+        {
+          ...structuredClone(treasurer),
+          key: 'pension-trustee',
+          office_type: 'pension-board',
+          wikidata_position: null,
+          roster_url: null,
+        },
+        {
+          ...structuredClone(treasurer),
+          key: 'county-union-office',
+          district: { county_union: 'c1' },
+          wikidata_position: null,
+          roster_url: null,
+        },
+        {
+          ...structuredClone(treasurer),
+          key: 'secretary-of-state',
+          office_type: 'secretary-of-state',
+          wikidata_position: null,
+          roster_url: null,
+        },
+      );
+    });
+    expect(paths(text, zzContext())).toEqual([]);
+  });
+
+  it('per_district: a by-district office may elect two to ten members per district', () => {
+    const withPerDistrict = (value: unknown) =>
+      brokenZz((t) => {
+        at(t, 'government_types', 1, 'offices', 0, 'seats').per_district = value;
+      });
+    expect(paths(withPerDistrict(1), zzContext())).toEqual([]);
+    expect(paths(withPerDistrict(2), zzContext())).toEqual([]);
+    expect(paths(withPerDistrict(10), zzContext())).toEqual([]);
+    const at0 = 'government_types.1.offices.0.seats.per_district';
+    expect(paths(withPerDistrict(0), zzContext())).toEqual([at0]);
+    expect(paths(withPerDistrict(11), zzContext())).toEqual([at0]);
+    expect(paths(withPerDistrict(1.5), zzContext())).toEqual([at0]);
+  });
+
+  it('per_district is refused on an at-large or a mixed office', () => {
+    const sheriff = brokenZz((t) => {
+      at(t, 'government_types', 0, 'offices', 1, 'seats').per_district = 2;
+    });
+    expect(errorsOf(sheriff, zzContext())).toEqual([
+      {
+        path: 'government_types.0.offices.1.seats.per_district',
+        message: 'per_district belongs to a by_district office',
+      },
+    ]);
+    const mixed = brokenZz((t) => {
+      const seats = at(t, 'government_types', 1, 'offices', 0, 'seats');
+      seats.arrangement = 'mixed';
+      seats.count = fixtureCited(2);
+      seats.per_district = 2;
+    });
+    expect(paths(mixed, zzContext())).toEqual(['government_types.1.offices.0.seats.per_district']);
+  });
+
   it('120 entries validate, 121 fail', () => {
     const withEntries = (n: number) =>
       brokenZz((t) => {
@@ -394,6 +489,19 @@ describe('validateTemplateText', () => {
       });
     expect(paths(withEntries(120), zzContext())).toEqual([]);
     expect(paths(withEntries(121), zzContext())).toEqual(['government_types.0.offices']);
+  });
+
+  it('a special-district block of 20 offices validates, 21 fail (D-962)', () => {
+    const withOffices = (n: number) =>
+      brokenZz((t) => {
+        const fire = at(t, 'special_districts', 0, 'offices', 0);
+        at(t, 'special_districts', 0).offices = Array.from({ length: n }, (_, i) => ({
+          ...structuredClone(fire),
+          key: `fixture-commissioner-${String(i + 1)}`,
+        }));
+      });
+    expect(paths(withOffices(20), zzContext())).toEqual([]);
+    expect(paths(withOffices(21), zzContext())).toEqual(['special_districts.0.offices']);
   });
 
   it('a placeholder entry with a count is refused', () => {

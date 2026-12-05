@@ -1,0 +1,24 @@
+{
+  "state": "SD",
+  "counties": [
+    "46099"
+  ],
+  "captured_at": "2026-12-04T16:57:54.865Z",
+  "stage1_finished_at": "2026-11-27T11:19:53.785Z",
+  "stage2_finished_at": "2026-12-04T11:39:13.707Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the county 46099 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut the county to the state and 4 units: 184196, 175095, 194057, 175521.",
+    "Kept no stage 2 office ref: the municipal and township offices read none."
+  ]
+}

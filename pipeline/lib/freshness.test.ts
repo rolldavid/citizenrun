@@ -148,18 +148,18 @@ describe('sourceStatus', () => {
       sourceStatus({ cadence: 'yearly', schedule: { by_hand: 'Seeded.' } }, ago(1), NOW, false),
     ).toBe('unscheduled');
     const ctx = filingsRunContext({ bucket: createMemoryBucket(), now: NOW });
-    // fec-oth is read by a pipeline whose workflow is not yet in place (schedule.none).
+    // voteview-rollcalls is read by a pipeline whose workflow is not yet in place (schedule.none).
     const result = await runFreshness(ctx, {
       check: true,
-      sources: ['fec-oth'],
+      sources: ['voteview-rollcalls'],
       states: 'all',
       out: null,
     });
     expect(result.report.sources).toEqual([
-      expect.objectContaining({ id: 'fec-oth', status: 'unscheduled' }),
+      expect.objectContaining({ id: 'voteview-rollcalls', status: 'unscheduled' }),
     ]);
     expect(result.exitCode).toBe(0);
-    expect(result.lines).toEqual(['unscheduled: fec-oth (daily)']);
+    expect(result.lines).toEqual(['unscheduled: voteview-rollcalls (daily)']);
   });
 });
 

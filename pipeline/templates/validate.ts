@@ -257,7 +257,8 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
       (entry.office_type === 'statewide-executive-other' &&
         LIEUTENANT_GOVERNOR.test(entry.title)) ||
       entry.office_type === 'pension-board' ||
-      entry.district !== null; // on a county union: holders from its roster_url (rule 6)
+      entry.district !== null || // on a county union: holders from its roster_url (rule 6)
+      entry.roster_url !== null; // D-965: holders from the body's official roster
     if (!exempt) {
       errors.push({
         path: `statewide.${String(i)}.wikidata_position`,

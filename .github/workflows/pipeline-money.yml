@@ -1,0 +1,199 @@
+name: pipeline-money
+
+on:
+  schedule:
+    - cron: '37 10 * * 1' # weekly: reports-pull, then money-bulk to money-bundle, then promote
+    - cron: '37 11 * * *' # daily: the spending files while a federal election is within 60 days
+    - cron: '41 12 2 1,4,7,10 *' # quarterly: money-conduits, then the weekly steps
+  workflow_dispatch:
+    inputs:
+      command:
+        description: Command to run
+        type: choice
+        options: [money-conduits, money-raw --backfill]
+        default: money-conduits
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-money
+  cancel-in-progress: false
+
+# The staging jobs read the staging Environment's data bucket and run once staging exists; the
+# production jobs run once production exists (D-561). Logs print counts only, and no step uploads
+# anything from raw/, funding-private/ or notices-private/ (D-116): the artifacts hold the worker's
+# exports and the published bundle's open files only.
+jobs:
+  reports-pull:
+    if: ${{ vars.RAILWAY_PRODUCTION_READY == 'true' && github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline money-exports pull --out "$RUNNER_TEMP/money-exports"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: money-exports
+          path: ${{ runner.temp }}/money-exports
+          retention-days: 1
+          if-no-files-found: ignore
+
+  weekly:
+    needs: reports-pull
+    # A skipped reports-pull (no production yet) must not skip this job.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '37 10 * * 1' || github.event.schedule == '41 12 2 1,4,7,10 *') && needs.reports-pull.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 360
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: money-exports
+          path: ${{ runner.temp }}/money-exports
+      - if: ${{ github.event.schedule == '41 12 2 1,4,7,10 *' }}
+        run: pnpm run pipeline money-conduits
+      - run: pnpm run pipeline money-bulk
+      - run: pnpm run pipeline money-links
+      - run: pnpm run pipeline money-raw
+      - run: pnpm run pipeline money-build
+      - run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
+      # The version comes from the artifact file money-bundle writes only for a published bundle.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/money-artifact/promote.json"
+          if [ -f "$f" ]; then
+            echo "version=$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version)' "$f")" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+      - if: ${{ vars.RAILWAY_PRODUCTION_READY == 'true' && steps.published.outputs.version != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: money-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/money-artifact
+          retention-days: 1
+          if-no-files-found: error
+
+  daily:
+    needs: reports-pull
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '37 11 * * *' && needs.reports-pull.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 60
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Standard output also carries the logger's lines; only the near= line reaches the output.
+      - id: window
+        run: pnpm -s run pipeline money-window --days 60 | grep -E '^near=(true|false)$' >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ steps.window.outputs.near == 'true' }}
+        continue-on-error: true
+        with:
+          name: money-exports
+          path: ${{ runner.temp }}/money-exports
+      - if: ${{ steps.window.outputs.near == 'true' }}
+        run: pnpm run pipeline money-bulk --datasets fec-ie,fec-pas2
+      - if: ${{ steps.window.outputs.near == 'true' }}
+        run: pnpm run pipeline money-build --spending-only
+      - if: ${{ steps.window.outputs.near == 'true' }}
+        run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
+      # Writes version= (empty) when nothing was published, near=false included.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/money-artifact/promote.json"
+          if [ -f "$f" ]; then
+            echo "version=$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version)' "$f")" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+      - if: ${{ vars.RAILWAY_PRODUCTION_READY == 'true' && steps.published.outputs.version != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: money-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/money-artifact
+          retention-days: 1
+          if-no-files-found: error
+
+  dispatch:
+    if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 360
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      # The dispatch input reaches the shell only through this variable, checked below.
+      COMMAND: ${{ inputs.command }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: |
+          case "$COMMAND" in
+            'money-conduits') pnpm run pipeline money-conduits ;;
+            'money-raw --backfill') pnpm run pipeline money-raw --backfill ;;
+            *) echo "unknown command"; exit 2 ;;
+          esac
+
+  promote:
+    needs: [weekly, daily]
+    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.weekly.outputs.version != '' || needs.daily.outputs.version != '') }}
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 30
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      VERSION: ${{ needs.weekly.outputs.version || needs.daily.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: money-${{ needs.weekly.outputs.version || needs.daily.outputs.version }}
+          path: ${{ runner.temp }}/money-artifact
+      - run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/money-artifact"

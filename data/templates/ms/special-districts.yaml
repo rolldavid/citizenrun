@@ -1,0 +1,759 @@
+schema_version: 1
+state: 'MS'
+calendar_pages:
+  - url: 'https://www.sos.ms.gov/content/documents/elections/2026%20Elections%20Calendar.pdf'
+    scope: 'special_district'
+    notes: 'Mississippi Levee District commissioner elections: qualifying deadline, general election and runoff.'
+special_districts:
+  - key: 'fire-protection-district'
+    enabling_statute:
+      value: 'Miss. Code Ann. 19-5-151 to 19-5-207 (water, sewer, garbage disposal and fire protection districts)'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/1999/html/SB/2800-2899/SB2833SG.htm'
+      quote: 'may become incorporated as a water district, as a sewer district, as a garbage and waste collection and disposal district, as a fire protection district'
+      citation: 'Miss. Code Ann. 19-5-151(1)'
+    elected:
+      value: false
+      source_url: 'https://billstatus.ls.state.ms.us/documents/1999/html/SB/2800-2899/SB2833SG.htm'
+      quote: 'shall be vested in and exercised by a board of commissioners consisting of five (5) members to be appointed by the board of supervisors.'
+      citation: 'Miss. Code Ann. 19-5-167(1)'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['fire protection district$']
+    offices: []
+  - key: 'mississippi-levee-district'
+    enabling_statute:
+      value: 'Miss. Const. 1890, Art. 11, sections 228 to 231, and Chapter 85, Laws of 1930 (Mississippi Levee District)'
+      source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+      quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+      citation: 'Miss. Const. 1890, Art. 11, section 229'
+    elected:
+      value: true
+      source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+      quote: 'The levee commissioners shall be elected by the qualified electors of the respective counties, or parts of counties, from which they may be chosen, said election to be held in the manner and at the time as may be prescribed by law.'
+      citation: 'Miss. Const. 1890, Art. 11, section 231'
+    classifier:
+      function_names: ['63 - FLOOD CONTROL']
+      name_patterns: ['^mississippi river levee district$']
+    offices:
+      - key: 'mississippi-levee-bolivar-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Bolivar County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2022 }
+          - { group: 'B', seats: 1, every: 4, first: 2024 }
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_levee'
+        track_set: 'ms_district_levee_petition'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Bolivar County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'mississippi-levee-washington-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Washington County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2022 }
+          - { group: 'B', seats: 1, every: 4, first: 2024 }
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_levee'
+        track_set: 'ms_district_levee_petition'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Washington County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'mississippi-levee-issaquena-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Issaquena County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2024 }
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_levee'
+        track_set: 'ms_district_levee_petition'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Issaquena County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'mississippi-levee-sharkey-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Sharkey County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2022 }
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_levee'
+        track_set: 'ms_district_levee_petition'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Sharkey County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'mississippi-levee-humphreys-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Humphreys County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'And there shall also be a board of levee commissioners for the Mississippi levee district which shall consist of two members from each of the counties of Bolivar and Washington and one from each of the counties of Issaquena, Sharkey, and from that part of Humphreys county now embraced within the limits of said district.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2022 }
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_levee'
+        track_set: 'ms_district_levee_petition'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of the part of Humphreys County in the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'yazoo-mississippi-delta-levee-district'
+    enabling_statute:
+      value: 'Miss. Const. 1890, Art. 11, sections 228 to 231, and Chapter 12, Laws of 1928 (Yazoo-Mississippi Delta Levee District)'
+      source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+      quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+      citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+    elected:
+      value: true
+      source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+      quote: 'The levee commissioners shall be elected by the qualified electors of the respective counties, or parts of counties, from which they may be chosen, said election to be held in the manner and at the time as may be prescribed by law.'
+      citation: 'Miss. Const. 1890, Art. 11, section 231'
+    classifier:
+      function_names: ['63 - FLOOD CONTROL']
+      name_patterns: ['^yazoo-mississippi delta levee district$']
+    offices:
+      - key: 'yazoo-mississippi-delta-levee-coahoma-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Coahoma County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Coahoma County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-tunica-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Tunica County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Tunica County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-desoto-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, DeSoto County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of DeSoto County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-holmes-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Holmes County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Holmes County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-humphreys-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Humphreys County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Humphreys County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-leflore-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Leflore County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Leflore County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-quitman-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Quitman County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Quitman County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-sunflower-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Sunflower County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Sunflower County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-tallahatchie-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Tallahatchie County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Tallahatchie County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'yazoo-mississippi-delta-levee-yazoo-commissioner'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner, Yazoo County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+            citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'The Yazoo-Mississippi Delta Levee District consists of two (2) members from each of the counties of Coahoma and Tunica, and one from each of the counties or portions of counties within the District that include Quitman, DeSoto, Leflore, Holmes, Yazoo, Humphreys, Tallahatchie, and Sunflower counties.'
+          citation: 'Miss. Const. 1890, Art. 11, section 229, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+          quote: 'The term of office of said commissioners shall be four years.'
+          citation: 'Miss. Const. 1890, Art. 11, section 231'
+        term_limit_terms: null
+        schedule: 'ms_district_ymd_levee'
+        track_set: 'ms_district_ymd_levee_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
+          quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
+          citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of Yazoo County and of the levee district'
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'All of said commissioners shall be qualified electors of the respective counties or parts of counties from which they may be chosen'
+            citation: 'Miss. Const. 1890, Art. 11, section 230'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'soil-water-conservation-district'
+    enabling_statute:
+      value: 'Miss. Code Ann. 69-27-1 et seq. (Soil and Water Conservation Districts Law)'
+      source_url: 'https://www.mswcc.ms.gov/node/45'
+      quote: 'The Commission shall pay all the expenses of such elections; shall supervise conduct thereof; shall prescribe regulations governing the conduct of such elections and the determination of the eligibility of voters therein; and shall publish the results of same'
+      citation: 'Miss. Code Ann. 69-27-31, as the Mississippi Soil and Water Conservation Commission quotes it'
+    elected:
+      value: false
+      source_url: 'https://desotocountyms.gov/976/Soil-Water-Commissioners'
+      quote: 'Three SWCD Commissioners are elected in a district-wide (county) election by landowners.'
+      citation: 'DeSoto County, Soil and Water Commissioners (Miss. Code Ann. 69-27-31)'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION']
+      name_patterns: []
+    offices: []
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'Miss. Code Ann. 43-33-1 et seq. (housing authorities)'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/HB/0900-0999/HB0939SG.htm'
+      quote: 'When the governing body of a city adopts a resolution as provided in Section 43-33-5, such governing body shall forthwith appoint five (5) persons as commissioners of the authority created for said city.'
+      citation: 'Miss. Code Ann. 43-33-7'
+    elected:
+      value: false
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/HB/0900-0999/HB0939SG.htm'
+      quote: 'When the governing body of a county adopts a resolution as provided in Section 43-33-5, said governing body shall appoint five (5) commissioners for said board created for said county.'
+      citation: 'Miss. Code Ann. 43-33-7'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['housing authority']
+    offices: []

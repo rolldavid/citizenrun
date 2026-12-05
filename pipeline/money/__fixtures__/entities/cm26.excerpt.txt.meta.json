@@ -1,0 +1,12 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/cm26.zip",
+  "fetchedAt": "2026-12-04T18:12:54.019Z",
+  "sha256": "5fe8ddfe48581694dfb32c9211b04a27e74297c4b39896abfe0d33cd0126fd43",
+  "contentType": "text/plain",
+  "originalSha256": "460805ed8ac8dd50c874d1e3e7b3379eca60440c59ddbf10e2eb0bc52c1fe760",
+  "transformations": [
+    "cut to 9 rows in file order: C00797670, C00799031, C00441949, C00027466",
+    "and the first row of designation D, of designation J, of a type H principal, of a type Q with ORG_TP C and of a type O whose CONNECTED_ORG_NM is NONE",
+    "emptied TRES_NM, CMTE_ST1, CMTE_ST2, CMTE_CITY and CMTE_ZIP on every kept row"
+  ]
+}

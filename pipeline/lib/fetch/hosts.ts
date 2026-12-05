@@ -21,6 +21,7 @@ export const RECORD_HOST_CLASSES: Readonly<Record<string, FetchClass>> = {
   'docquery.fec.gov': 'adapter',
   'efilingapps.fec.gov': 'api',
   'api.open.fec.gov': 'api',
+  'fecgov.statuspage.io': 'api',
 };
 
 /** Throws `host_class` when `host` is listed in RECORD_HOST_CLASSES with another class. */

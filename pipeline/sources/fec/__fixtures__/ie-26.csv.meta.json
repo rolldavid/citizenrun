@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/independent_expenditure_2026.csv",
+  "fetchedAt": "2026-12-04T18:15:12.522Z",
+  "sha256": "ed5f3de003f33ad22d5b2c1cb5e1cbf2a1049528a898b58a53c85b095acbdea8",
+  "contentType": "text/csv",
+  "originalSha256": "13858d55008688669e9776dda5161cc56102bcb02c2db4c0626a53ae93f746e6",
+  "transformations": [
+    "cut to the header and 14 rows in file order, byte for byte: the first 4, up to 8 of C00799031 naming H4MO01134, three support, three oppose"
+  ]
+}

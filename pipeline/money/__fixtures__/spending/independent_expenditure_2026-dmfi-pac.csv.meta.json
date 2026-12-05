@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/independent_expenditure_2026.csv",
+  "fetchedAt": "2026-12-04T18:15:26.994Z",
+  "sha256": "2750e02010174b682d8b7d84b2e01fd159be74d93418b6a9bae6fa475c16a2c9",
+  "contentType": "text/csv",
+  "originalSha256": "13858d55008688669e9776dda5161cc56102bcb02c2db4c0626a53ae93f746e6",
+  "transformations": [
+    "cut to the header and 38 rows: every row whose spe_id is C00710848"
+  ]
+}

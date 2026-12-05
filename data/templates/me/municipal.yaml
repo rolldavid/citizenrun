@@ -1,0 +1,373 @@
+# Maine: municipalities and townships (the municipal fragment, D-950). Cities, and the towns and
+# plantations the listing holds as township-kind units (UNIT_TYPE 3).
+schema_version: 1
+state: ME
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2555.html
+      quote: 'In a city election, unless otherwise provided by municipal charter, the person who receives a plurality of the votes cast for election to any office is elected to that office.'
+      citation: '30-A M.R.S. 2555'
+    offices:
+      # A city's council is set by its charter (30-A M.R.S. 2555 defers to it): each city takes the
+      # council's placeholder office (08 section 5.6 rule 2; PIPE-expand step 2).
+      - key: city-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: me_muni_local_date
+        track_set: me_muni_local_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: town
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2525.html
+      quote: 'Each town shall hold an annual meeting at which the following town officials shall be elected by ballot:'
+      citation: '30-A M.R.S. 2525(1)'
+    offices:
+      - key: town-select-board
+        office_type: township-board
+        applies_to:
+          name_pattern: ' town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Select Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'If a town fails to fix the number, 3 must be elected. If a town fails to fix the term, it is for one year.'
+            citation: '30-A M.R.S. 2526(4)(A)(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: 'If a town fails to fix the number, 3 must be elected. If a town fails to fix the term, it is for one year.'
+          citation: '30-A M.R.S. 2526(4)(A)(2)'
+        stagger: []
+        term_years:
+          value: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: 'If a town fails to fix the number, 3 must be elected. If a town fails to fix the term, it is for one year.'
+          citation: '30-A M.R.S. 2526(4)(A)(2)'
+        term_limit_terms: null
+        schedule: me_muni_local_date
+        track_set: me_muni_local_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3)'
+          - kind: residency
+            value: 'resident of the State'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3)'
+          - kind: other
+            value: 'citizen of the United States'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3)'
+          - kind: registered_voter
+            value: 'voter in the town'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold office as a member of a select board, a person must be a voter in the town in which that person is elected.'
+            citation: '30-A M.R.S. 2526(3)(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-meeting-moderator
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Moderator'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2524.html
+            quote: 'Calling for the election of a moderator by written ballot;'
+            citation: '30-A M.R.S. 2524(2)(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: me_muni_local_date
+        track_set: me_muni_local_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3)'
+          - kind: residency
+            value: 'resident of the State'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3)'
+          - kind: other
+            value: 'citizen of the United States'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: plantation-assessors
+        office_type: township-board
+        applies_to:
+          name_pattern: ' plantation$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec7004.html
+            quote: 'Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.'
+            citation: '30-A M.R.S. 7004'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec7004.html
+          quote: 'Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.'
+          citation: '30-A M.R.S. 7004'
+        stagger: []
+        term_years:
+          value: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: 'If a town fails to fix the number, 3 shall be elected. If a town fails to fix the term, it is for one year.'
+          citation: '30-A M.R.S. 2526(5)(A)(2), applied to plantations by 7004(1)'
+        term_limit_terms: null
+        schedule: me_muni_local_date
+        track_set: me_muni_local_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+          - kind: residency
+            value: 'resident of the State'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+          - kind: other
+            value: 'citizen of the United States'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: plantation-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: ' plantation$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec7004.html
+            quote: 'Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.'
+            citation: '30-A M.R.S. 7004'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2601.html
+          quote: 'Unless otherwise specified, the term of all municipal officials is one year.'
+          citation: '30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)'
+        term_limit_terms: null
+        schedule: me_muni_local_date
+        track_set: me_muni_local_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+          - kind: residency
+            value: 'resident of the State'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+          - kind: other
+            value: 'citizen of the United States'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: plantation-treasurer
+        office_type: township-officer
+        applies_to:
+          name_pattern: ' plantation$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec7004.html
+            quote: 'Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.'
+            citation: '30-A M.R.S. 7004'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2601.html
+          quote: 'Unless otherwise specified, the term of all municipal officials is one year.'
+          citation: '30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)'
+        term_limit_terms: null
+        schedule: me_muni_local_date
+        track_set: me_muni_local_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+          - kind: residency
+            value: 'resident of the State'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+          - kind: other
+            value: 'citizen of the United States'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: plantation-tax-collector
+        office_type: township-officer
+        applies_to:
+          name_pattern: ' plantation$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Collector of Taxes'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec7004.html
+            quote: 'Organized plantations shall hold an annual meeting and choose a clerk, 3 assessors, treasurer, collector of taxes and a school committee.'
+            citation: '30-A M.R.S. 7004'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2601.html
+          quote: 'Unless otherwise specified, the term of all municipal officials is one year.'
+          citation: '30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)'
+        term_limit_terms: null
+        schedule: me_muni_local_date
+        track_set: me_muni_local_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+          - kind: residency
+            value: 'resident of the State'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+          - kind: other
+            value: 'citizen of the United States'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: 'In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.'
+            citation: '30-A M.R.S. 2526(3), applied to plantations by 7006(1)(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+calendar_pages:
+  - url: https://www.portlandmaine.gov/elections-voting
+    scope: city
+    notes: "The City of Portland's city clerk: its municipal elections, candidate information and nomination papers."

@@ -1,0 +1,65 @@
+# Mississippi: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Title 23, Chapter 15 puts no party office on a public ballot: each party's State Executive Committee
+# determines how the party's county executive committees and its State Executive Committee are selected
+# (Miss. Code Ann. § 23-15-1053), and the State Executive Committee is selected by the party's state
+# convention (§ 23-15-1057(1)). The selection is the party's own meeting, the county executive committee
+# member is the office, and no office has an election or a filing (D-318). The code names no precinct
+# committee, and it fixes neither the number of members of a county executive committee nor their term.
+schema_version: 1
+state: MS
+party_committee:
+  selection:
+    value: party_meeting
+    source_url: https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm
+    quote: Subject to federal law and national party rules, the State Executive Committee of each political party shall determine the method and procedures
+    citation: Miss. Code Ann. § 23-15-1053
+  unit: county
+  seats_rule:
+    value: a county executive committee of each party in each county, whose members are selected by the method and procedures the party's State Executive Committee determines
+    source_url: https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm
+    quote: Subject to federal law and national party rules, the State Executive Committee of each political party shall determine the method and procedures
+    citation: Miss. Code Ann. § 23-15-1053
+  term_years: null
+  # The two parties whose 2023 statewide primaries the Secretary of State's sample ballots show
+  # ("Democratic 2023 Statewide Primary Election", "Republican 2023 Statewide Primary Election"); their
+  # county executive committees conduct the primaries.
+  parties:
+    - democratic
+    - republican
+  offices:
+    # The number of members is the party's to set (§ 23-15-1053): no count is written.
+    - key: county-executive-committee-member
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} Executive Committee Member'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: ms_party_county_executive
+      track_set: ms_party_no_filing
+      partisan:
+        value: true
+        source_url: https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm
+        quote: Subject to federal law and national party rules, the State Executive Committee of each political party shall determine the method and procedures
+        citation: Miss. Code Ann. § 23-15-1053
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: other
+          value: not convicted of a felony in a court of Mississippi, another state or the United States
+          source_url: https://www.sos.ms.gov/content/documents/Elections/Political%20Party%20Pamphlet.pdf
+          quote: (3) A person convicted of a felony in a court of this state, any other state, or of the United States shall be barred from serving as a member of a county executive committee.
+          citation: Miss. Code Ann. § 23-15-1054(3)
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

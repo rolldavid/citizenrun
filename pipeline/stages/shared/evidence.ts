@@ -97,6 +97,11 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's06-extract':
     case 's07-results':
     case 's07-money':
+    case 's07-money-bulk':
+    case 's07-money-links':
+    case 's07-money-conduits':
+    case 's07-money-raw':
+    case 's07-funding':
     case 's08-filings':
     case 's10-bundle':
     case 's11-lean':

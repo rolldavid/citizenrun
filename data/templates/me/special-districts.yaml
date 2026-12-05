@@ -1,0 +1,85 @@
+schema_version: 1
+state: 'ME'
+special_districts:
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: '12 M.R.S. ch. 1 (Soil and Water Conservation Districts)'
+      source_url: 'https://legislature.maine.gov/statutes/12/title12sec101.html'
+      quote: 'The governing body of each district consists of a board of 5 supervisors. Three of the supervisors must be elected.'
+      citation: '12 M.R.S. 101(1)'
+    elected:
+      value: true
+      source_url: 'https://legislature.maine.gov/statutes/12/title12sec101.html'
+      quote: 'Registered voters residing within the district are eligible to vote in an election.'
+      citation: '12 M.R.S. 101(1)'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION']
+      name_patterns: []
+    offices:
+      - key: 'swcd-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislature.maine.gov/statutes/12/title12sec101.html'
+            quote: 'Three of the supervisors must be elected.'
+            citation: '12 M.R.S. 101(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislature.maine.gov/statutes/12/title12sec101.html'
+          quote: 'The governing body of each district consists of a board of 5 supervisors.'
+          citation: '12 M.R.S. 101(1)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://legislature.maine.gov/statutes/12/title12sec101.html'
+          quote: 'Thereafter, the term of office of each elected supervisor is 3 years.'
+          citation: '12 M.R.S. 101(1)'
+        term_limit_terms: null
+        schedule: 'me_district_swcd'
+        track_set: 'me_district_swcd_petition'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'housing-authority'
+    enabling_statute:
+      value: '30-A M.R.S. ch. 201 (Housing Authority)'
+      source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec4721.html'
+      quote: 'In each municipality there is created a public body corporate and politic to be known as the "Housing Authority" of the municipality.'
+      citation: '30-A M.R.S. 4721(1)'
+    elected:
+      value: false
+      source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec4723.html'
+      quote: 'In the case of a city having a mayor-council form of government, the mayor shall appoint the commissioners with the advice and consent of the council. In the case of a city having a manager-council form of government, the council shall appoint the commissioners. In the case of a town, the municipal officers shall appoint the commissioners.'
+      citation: '30-A M.R.S. 4723(1)(A)'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['^(?!.*(indian|passamaquoddy|penobscot|maliseet)).*housing authority$']
+    offices: []
+  - key: 'transit-district'
+    enabling_statute:
+      value: '30-A M.R.S. ch. 163 (transit districts)'
+      source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec3502.html'
+      quote: 'By vote of its legislative body, any municipality may by itself, or in cooperation with one or more other municipalities, form a transit district for the purposes provided in this chapter.'
+      citation: '30-A M.R.S. 3502(1)'
+    elected:
+      value: false
+      source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec3504.html'
+      quote: 'The municipal officers of each municipality shall appoint the directors of a district.'
+      citation: '30-A M.R.S. 3504(2)'
+    classifier:
+      function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
+      name_patterns: ['transit district$']
+    offices: []

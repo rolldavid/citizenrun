@@ -1,0 +1,123 @@
+schema_version: 1
+state: 'UT'
+special_districts:
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'Utah Code 17B-2a Part 5 (Irrigation District Act)'
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S504_1800010118000101.html'
+      quote: 'One board of trustees member shall be elected from each division established as provided in Section 17B-2a-505.'
+      citation: 'Utah Code 17B-2a-504'
+    elected:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S504_1800010118000101.html'
+      quote: "Each landowner within an irrigation district may vote for one board of trustees member for the division in which the landowner's land is located."
+      citation: 'Utah Code 17B-2a-504'
+    classifier:
+      function_names: ['64 - IRRIGATION', '51 - DRAINAGE']
+      name_patterns: ['irrigation district$']
+    offices: []
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'Utah Code 17D-3 (Conservation District Act)'
+      source_url: 'https://le.utah.gov/xcode/Title17D/Chapter3/C17D-3-S301_2026050620260506.html'
+      quote: 'A board of supervisors shall govern a conservation district.'
+      citation: 'Utah Code 17D-3-301'
+    elected:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Title17D/Chapter3/C17D-3-S301_2026050620260506.html'
+      quote: 'The board of supervisors of a conservation district consists of five members appointed as provided in this part, at least three of whom shall be private agricultural land operators.'
+      citation: 'Utah Code 17D-3-301'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION', '59 - OTHER NATURAL RESOURCES']
+      name_patterns: ['conservation district$']
+    offices: []
+  - key: 'cemetery-maintenance-district'
+    enabling_statute:
+      value: 'Utah Code 17B-2a Part 1 (Cemetery Maintenance District Act)'
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S106_1800010118000101.html'
+      quote: 'If the area of a cemetery maintenance district is included entirely within the boundaries of a single municipality, each member of its board of trustees shall be appointed and each vacancy on the board of trustees shall be filled by a person appointed by the legislative body of that municipality, as provided in Section 17B-1-304.'
+      citation: 'Utah Code 17B-2a-106'
+    elected:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S106_1800010118000101.html'
+      quote: 'For each other cemetery maintenance district, each member of its board of trustees shall be appointed and each vacancy on the board of trustees shall be filled by a person appointed by the legislative body of the county in which the district is located, as provided in Section 17B-1-304.'
+      citation: 'Utah Code 17B-2a-106'
+    classifier:
+      function_names: ['02 - CEMETERIES']
+      name_patterns: ['cemetery maintenance district$']
+    offices: []
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'Utah Code 35A-8 Part 4 (housing authorities)'
+      source_url: 'https://le.utah.gov/xcode/Title35A/Chapter8/C35A-8-S404_1800010118000101.html'
+      quote: 'The powers of each authority are vested in the commissioners.'
+      citation: 'Utah Code 35A-8-404'
+    elected:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Title35A/Chapter8/C35A-8-S404_1800010118000101.html'
+      quote: 'If a housing authority is authorized to transact business and exercise powers under this part, not less than five nor more than seven people shall be appointed as commissioners of the authority:'
+      citation: 'Utah Code 35A-8-404'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['housing authority$']
+    offices: []
+  - key: 'drainage-district'
+    enabling_statute:
+      value: 'Utah Code 17B-2a Part 2 (Drainage District Act)'
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S206_1800010118000101.html'
+      quote: 'If a drainage district is located in more than one county, a county legislative body may not appoint more than two members.'
+      citation: 'Utah Code 17B-2a-206'
+    elected:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S206_1800010118000101.html'
+      quote: 'Subject to Subsection (2), each member of the board of trustees of a drainage district shall be appointed by the legislative body of the county in which the district is located.'
+      citation: 'Utah Code 17B-2a-206'
+    classifier:
+      function_names: ['51 - DRAINAGE']
+      name_patterns: ['drainage district( \d+)?$']
+    offices: []
+  - key: 'mosquito-abatement-district'
+    enabling_statute:
+      value: 'Utah Code 17B-2a Part 7 (Mosquito Abatement District Act)'
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S704_2024050120240501.html'
+      quote: 'Each board of trustees member is appointed in accordance with Section 17B-1-304.'
+      citation: 'Utah Code 17B-2a-704'
+    elected:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S704_2024050120240501.html'
+      quote: 'the board of trustees of a mosquito abatement district consists of no less than five members appointed in accordance with this section'
+      citation: 'Utah Code 17B-2a-704'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns: ['mosquito abatement']
+    offices: []
+  - key: 'small-public-transit-district'
+    enabling_statute:
+      value: 'Utah Code 17B-2a Part 8 (Public Transit District Act)'
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S807_2023050320230503.html'
+      quote: 'A board of trustees of a small public transit district may have membership of not less than five and not more than nine members.'
+      citation: 'Utah Code 17B-2a-807'
+    elected:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S807_2023050320230503.html'
+      quote: 'For a small public transit district, the board of trustees shall consist of members appointed by the legislative bodies of each municipality, county, or unincorporated area within any county.'
+      citation: 'Utah Code 17B-2a-807'
+    classifier:
+      function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
+      name_patterns: ['transit district$']
+    offices: []
+  - key: 'large-public-transit-district'
+    enabling_statute:
+      value: 'Utah Code 17B-2a Part 8 (Public Transit District Act)'
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S807.3_2026050620260506.html'
+      quote: 'A large public transit district shall have a transit commission.'
+      citation: 'Utah Code 17B-2a-807.3'
+    elected:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Title17B/Chapter2A/C17B-2a-S807.3_2026050620260506.html'
+      quote: 'A large public transit district shall be governed by a transit commission consisting of members appointed as follows:'
+      citation: 'Utah Code 17B-2a-807.3'
+    classifier:
+      function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
+      name_patterns: ['^utah transit authority$']
+    offices: []

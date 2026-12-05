@@ -89,6 +89,7 @@ function sourceYaml(overrides: Record<string, string> = {}): string {
     notes: 'null',
     cadence: 'yearly',
     schedule: "{ none: 'Fixture schedule.' }",
+    fetch_class: 'dataset',
     ...overrides,
   };
   return Object.entries(fields)
@@ -131,9 +132,16 @@ describe('the register files', () => {
       'CA',
       'IL',
       'LA',
+      'ME',
+      'MN',
+      'MS',
       'NC',
+      'NE',
       'OH',
+      'SD',
+      'TN',
       'TX',
+      'UT',
       'VA',
       'WA',
     ]);
@@ -161,7 +169,8 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the four state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(6);
+    // The six earlier hosts, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC and LegiScan (D-331).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(11);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -219,7 +228,7 @@ describe('SourcesFileSchema', () => {
     const text = `${sourceYaml()}\n  notes2: something private`;
     const problems = problemsOf(text, SourcesFileSchema);
     expect(problems).toEqual([
-      expect.stringMatching(/^data\/fixture\.yaml: \[0\]\.notes2 \(line 16\): /),
+      expect.stringMatching(/^data\/fixture\.yaml: \[0\]\.notes2 \(line 17\): /),
     ]);
     expect(problems[0]).not.toContain('something private');
   });
@@ -227,7 +236,7 @@ describe('SourcesFileSchema', () => {
   it('a duplicate source id is refused', () => {
     const problems = problemsOf(`${sourceYaml()}\n${sourceYaml()}`, SourcesFileSchema);
     expect(problems).toEqual([
-      expect.stringMatching(/\[1\]\.id \(line 16\): duplicate source id$/),
+      expect.stringMatching(/\[1\]\.id \(line 17\): duplicate source id$/),
     ]);
   });
 
@@ -274,15 +283,14 @@ describe('SourcesFileSchema', () => {
 
   it('a source entry accepts cadence, fetch_class, fields and credit false', () => {
     const text = [
-      sourceYaml({ cadence: 'monthly' }),
-      '  fetch_class: dataset',
+      sourceYaml({ cadence: 'monthly', fetch_class: 'adapter' }),
       '  fields: [congress, chamber, "opencivicdata_bill: id, identifier"]',
       '  credit: false',
     ].join('\n');
     expect(problemsOf(text, SourcesFileSchema)).toEqual([]);
     const [entry] = parseYamlWith(text, 'data/fixture.yaml', SourcesFileSchema);
     expect(entry?.cadence).toBe('monthly');
-    expect(entry?.fetch_class).toBe('dataset');
+    expect(entry?.fetch_class).toBe('adapter');
     expect(entry?.fields).toEqual(['congress', 'chamber', 'opencivicdata_bill: id, identifier']);
     expect(entry?.credit).toBe(false);
     // Without the keys the entry is credited as before.
@@ -293,20 +301,20 @@ describe('SourcesFileSchema', () => {
 
   it('credit true is refused', () => {
     expect(problemsOf(`${sourceYaml()}\n  credit: true`, SourcesFileSchema)).toEqual([
-      expect.stringMatching(/\[0\]\.credit \(line 16\): /),
+      expect.stringMatching(/\[0\]\.credit \(line 17\): /),
     ]);
   });
 
   it('credit false is refused on an entry that is not a dataset', () => {
     expect(
       problemsOf(`${sourceYaml({ kind: 'photo_source' })}\n  credit: false`, SourcesFileSchema),
-    ).toEqual([expect.stringMatching(/\[0\]\.credit \(line 16\): .*kind dataset/)]);
+    ).toEqual([expect.stringMatching(/\[0\]\.credit \(line 17\): .*kind dataset/)]);
   });
 
   it('a forbidden entry with fields is refused', () => {
     const forbidden = `${sourceYaml()}\n  forbidden: true\n  fields: [a, b]`;
     expect(problemsOf(forbidden, SourcesFileSchema)).toEqual([
-      expect.stringMatching(/\[0\]\.fields \(line 17\): .*forbidden/),
+      expect.stringMatching(/\[0\]\.fields \(line 18\): .*forbidden/),
     ]);
   });
 
@@ -314,16 +322,16 @@ describe('SourcesFileSchema', () => {
     expect(problemsOf(`${sourceYaml()}\n  fields: []`, SourcesFileSchema)).toHaveLength(1);
     expect(problemsOf(`${sourceYaml()}\n  fields: ['']`, SourcesFileSchema)).toHaveLength(1);
     expect(problemsOf(sourceYaml({ cadence: 'hourly' }), SourcesFileSchema)).toHaveLength(1);
-    expect(problemsOf(`${sourceYaml()}\n  fetch_class: browser`, SourcesFileSchema)).toHaveLength(
-      1,
-    );
+    expect(problemsOf(sourceYaml({ fetch_class: 'browser' }), SourcesFileSchema)).toHaveLength(1);
     const many = Array.from({ length: 401 }, (_, i) => `c${String(i)}`).join(', ');
     expect(problemsOf(`${sourceYaml()}\n  fields: [${many}]`, SourcesFileSchema)).toHaveLength(1);
   });
 
   it('every read source has a cadence and a schedule', async () => {
     const sources = await loadSources();
-    const read = sources.filter((entry) => !entry.forbidden && entry.adapter !== 'none');
+    const read = sources.filter(
+      (entry) => !entry.forbidden && entry.link_only !== true && entry.adapter !== 'none',
+    );
     expect(read.length).toBeGreaterThan(100);
     for (const entry of read) {
       expect(entry.cadence, entry.id).toBeDefined();
@@ -414,7 +422,7 @@ describe('SourcesFileSchema', () => {
 
   it('refuses a host name that is not lower-case', () => {
     const problems = problemsOf(`${sourceYaml()}\n  hosts: [Example.com]`, SourcesFileSchema);
-    expect(problems).toEqual([expect.stringMatching(/\[0\]\.hosts\[0\] \(line 16\): /)]);
+    expect(problems).toEqual([expect.stringMatching(/\[0\]\.hosts\[0\] \(line 17\): /)]);
   });
 
   it('refuses an http url', () => {
