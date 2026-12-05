@@ -1,8 +1,10 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import {
+  MS_COUNTIES_DECLARED_RULES,
   MS_COUNTIES_FIXTURES,
   MS_COUNTIES_STATE_TEST_CASES,
+  MS_COUNTIES_STATUTE_CASES,
 } from '../../__fixtures__/ms/counties/index.ts';
 import {
   COMMISSIONER_DISTRICT_1,
@@ -39,7 +41,11 @@ import {
 const rules = partRulesForTest('MS', msCountiesPart);
 
 const STATE_ONLY: ReadonlySet<string> = new Set(MS_COUNTIES_STATE_TEST_CASES);
-const fixtures: readonly RulesFixture[] = MS_COUNTIES_FIXTURES.map((fixture) => ({
+// The published guides with the statute cases of the later cycles (D-967).
+const fixtures: readonly RulesFixture[] = [
+  ...MS_COUNTIES_FIXTURES,
+  ...MS_COUNTIES_STATUTE_CASES,
+].map((fixture) => ({
   ...fixture,
   cases: fixture.cases.filter((fixtureCase) => !STATE_ONLY.has(fixtureCase.id)),
 }));
@@ -48,8 +54,7 @@ const suite: StateSuiteInput = {
   state: 'MS',
   rules,
   fixtures,
-  // No declaration fits these rules yet (P7 item 2): see the three-years case below.
-  declaredRules: [],
+  declaredRules: MS_COUNTIES_DECLARED_RULES,
   officialHosts: ['sos.ms.gov', 'billstatus.ls.state.ms.us'],
   partisanOfficeTypes: ['county-commission', 'sheriff'],
   partyPrimaryExempt: false,
@@ -94,21 +99,71 @@ describe('Mississippi counties family rules', () => {
     expect(await checkZoneProof(suite)).toEqual([]);
   });
 
-  it('three rules have no declaration yet', () => {
-    // The county qualifying deadline (23-15-299(2)) has one published year a holiday list reaches
-    // (2023; the 2019 guide is older than every list, and no 2027 guide is published) and no
-    // published roll; the election commissioners' February 1 (23-15-213(3)) has no clause that
-    // moves it off a weekend. Each stays undeclared until a ruling or a published year gives it a
-    // declaration; nothing else may fail.
-    expect(
-      checkThreeYearsAndRoll(suite)
-        .map((problem) => problem.where)
-        .sort(),
-    ).toEqual([
-      `${MS_COUNTY_ELECTION_COMMISSION} nonpartisan`,
-      `${MS_COUNTY_PARTISAN} independent`,
+  it('three years per rule, one with a roll', () => {
+    expect(MS_COUNTIES_DECLARED_RULES.map((rule) => `${rule.trackSet} ${rule.track}`)).toEqual([
       `${MS_COUNTY_PARTISAN} party_primary`,
+      `${MS_COUNTY_PARTISAN} independent`,
+      `${MS_COUNTY_ELECTION_COMMISSION} nonpartisan`,
     ]);
+    // The party and independent rules pass as declared not yet rolled (2023, with the 2027 and 2031
+    // statute cases; roll case 2043). The election commissioners' February 1 is declared never to
+    // roll from its own section (D-967), which moves no day off a weekend; the checker proves a
+    // never-roll declaration by business days, so it still names the weekend February 1sts of
+    // District Two's cycle. Nothing else may fail.
+    const weekend = (field: string, date: string) =>
+      `ms.ms_county_election_commission.nonpartisan: rule ms.ms_county_election_commission.nonpartisan declared never to roll gives ${field} ${date}, which is not a business day`;
+    expect(checkThreeYearsAndRoll(suite).map((p) => `${p.where}: ${p.detail}`)).toEqual([
+      weekend('closesOn', '2031-02-01'),
+      weekend('petitionDue', '2031-02-01'),
+      weekend('closesOn', '2043-02-01'),
+      weekend('petitionDue', '2043-02-01'),
+      weekend('closesOn', '2059-02-01'),
+      weekend('petitionDue', '2059-02-01'),
+    ]);
+  });
+
+  it('the statute cases are the sections worked by hand', () => {
+    // D-967: the cycles after the last published guide, apart from the published fixtures.
+    const ids = MS_COUNTIES_STATUTE_CASES.flatMap((f) => f.cases.map((c) => c.id));
+    expect(ids).toEqual([
+      'ms-2027-statute-primary-sheriff',
+      'ms-2027-statute-general-sheriff',
+      'ms-2031-statute-primary-sheriff',
+      'ms-2031-statute-general-sheriff',
+      'ms-2027-statute-general-election-commissioner-district-2',
+    ]);
+    const published = MS_COUNTIES_FIXTURES.flatMap((f) => f.cases.map((c) => c.id));
+    expect(ids.filter((id) => published.includes(id))).toEqual([]);
+    // Saturday, February 1, 2031: 23-15-299(2) moves the party and independent deadline to Monday,
+    // February 3; 23-15-213(3) leaves the commissioners' petition on the Saturday.
+    const primary2031: ContestRef = { date: '2031-08-05', kind: 'primary', party: 'republican' };
+    expect(trackOf(SUPERVISORS, primary2031, 'party_primary').closesOn.value).toBe('2031-02-03');
+    const general2031: ContestRef = { date: '2031-11-04', kind: 'general', party: null };
+    const independent = trackOf(SUPERVISORS, general2031, 'independent');
+    expect([independent.closesOn.value, independent.petitionDue?.value]).toEqual([
+      '2031-02-03',
+      '2031-02-03',
+    ]);
+    // The roll case: Sunday, February 1, 2043 to Monday, February 2.
+    const primary2043: ContestRef = { date: '2043-08-04', kind: 'primary', party: 'democratic' };
+    expect(trackOf(SHERIFF, primary2043, 'party_primary').closesOn.value).toBe('2043-02-02');
+  });
+
+  it("constables pay the surveyors' fee and have no petition count", () => {
+    // 23-15-297(1)(f) and (3)(e) name the constables; which district elects them (19-19-1) was not
+    // read, so 23-15-359(1)(f) or (g) is not given.
+    const constable = { ...SHERIFF, templateKey: 'constables', officeTypeId: 'county-row-other' };
+    const primary2027: ContestRef = { date: '2027-08-03', kind: 'primary', party: 'democratic' };
+    const party = trackOf(constable, primary2027, 'party_primary');
+    expect(party.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
+    expect(party.fee?.citation.citation).toBe('Miss. Code Ann. § 23-15-297(1)(f)');
+    expect(party.fee?.citation.quote).toContain('constable');
+    const general2027: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+    const independent = trackOf(constable, general2027, 'independent');
+    expect(independent.closesOn.value).toBe('2027-02-01');
+    expect(independent.fee?.citation.citation).toBe('Miss. Code Ann. § 23-15-297(3)(e)');
+    expect(independent.signatures).toBeNull();
+    expect(independent.petitionDue).toBeNull();
   });
 
   it('ids carry the family prefix', () => {

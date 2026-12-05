@@ -176,7 +176,7 @@ describe('Mississippi counties fragment', () => {
     const whole = await fragmentTemplateForTest(FRAGMENT);
     const county = whole.template.government_types.filter((t) => t.kind === 'county');
     const offices = county.flatMap((t) => t.offices);
-    expect(offices).toHaveLength(12);
+    expect(offices).toHaveLength(13);
     expect(new Set(offices.map((o) => o.schedule))).toEqual(
       new Set([MS_COUNTY_GENERAL, MS_COUNTY_ELECTION_COMMISSION]),
     );
@@ -186,8 +186,26 @@ describe('Mississippi counties fragment', () => {
     expect(msCountiesPart.schedules).toEqual([MS_COUNTY_GENERAL, MS_COUNTY_ELECTION_COMMISSION]);
     expect(msCountiesPart.trackSets).toEqual([MS_COUNTY_PARTISAN, MS_COUNTY_ELECTION_COMMISSION]);
     expect(whole.template.county_pay).toBe('mixed');
-    // No entry sizes itself per county: the constables are left out (see the family record).
-    expect(offices.filter((o) => o.placeholder === true)).toEqual([]);
+    // Art. 6, sec. 171 leaves the number of constables to each county: one placeholder entry, with
+    // no count, stands for them (5.2 `placeholder: true`).
+    const placeholders = offices.filter((o) => o.placeholder === true);
+    expect(placeholders.map((o) => [o.key, o.office_type, o.seats.count, o.body_size])).toEqual([
+      ['constables', 'county-row-other', null, null],
+    ]);
+  });
+
+  it("the constable placeholder entry gives no office while the county's other county-row-other entries apply", () => {
+    // PIPE-expand step 2 gives a placeholder entry's office only when no other applying entry of
+    // the type has the same office type; the chancery clerk, circuit clerk, coroner and surveyor
+    // are county-row-other too, so no county gets a constable office yet. When the expansion gives
+    // it, each county gets one placeholder office titled with the county's name and "Constable",
+    // on the county cycle.
+    for (const key of COUNTIES) {
+      expect(
+        officesOf(run, key).filter((o) => o.title.endsWith(' Constable')),
+        key,
+      ).toEqual([]);
+    }
   });
 
   it('each saved unit expands to its offices', () => {

@@ -416,8 +416,14 @@ const FEES_SURVEYOR_CORONER: readonly Versioned<Fees>[] = [
     rule: fees('(1)(f)', '(3)(e)', '', HB1035_2024, FEE_SURVEYOR_QUOTE, HB1035_IN_FORCE, null),
   },
 ];
+/**
+ * The constables' template key. Their posts are drawn county by county, and the section that says
+ * by which district they are elected (19-19-1) was not read, so neither paragraph (f) nor (g) of
+ * 23-15-359(1) is given to their petition.
+ */
+const CONSTABLES_KEY = 'constables';
 /** The template keys of the offices 23-15-297(1)(f) and (3)(e) name. */
-const SURVEYOR_CORONER_KEYS: ReadonlySet<string> = new Set(['surveyor', 'coroner']);
+const SURVEYOR_CORONER_KEYS: ReadonlySet<string> = new Set(['surveyor', 'coroner', CONSTABLES_KEY]);
 
 /** The fee a county officer's candidate pays by the qualifying deadline, or null before S.B. 2358. */
 function feeFor(
@@ -709,7 +715,10 @@ function countyTracks(
       ),
     ];
   }
-  const petition = deadline >= PETITION_FROM ? selectVersion(PETITIONS, deadline) : null;
+  const petition =
+    deadline >= PETITION_FROM && office.templateKey !== CONSTABLES_KEY
+      ? selectVersion(PETITIONS, deadline)
+      : null;
   const district = bySupervisorsDistrict(office);
   const signers = petition === null ? null : district ? petition.district : petition.county;
   const count = district ? 15 : 50;

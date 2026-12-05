@@ -604,3 +604,37 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'constables'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Constable'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'justice court judges and constables, and all other officers to be elected by the people at the general state election. All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+          citation: 'Miss. Code Ann. § 23-15-193(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "Assessments made pursuant to subsection (1)(e) and (f) of Section 23-15-297, shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
