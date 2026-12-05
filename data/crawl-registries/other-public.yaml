@@ -1,0 +1,63 @@
+# Other free, official, public sources the daily crawl checks because they add a field the other
+# registries do not reach. `notes` names the field ids each source adds (F01 to F65 of the coverage
+# fields). A source whose terms forbid collection or that needs an account is not listed.
+# Validated by CrawlRegistryFileSchema (pipeline/crawl/registry-schema.ts).
+
+- key: other-md-manual
+  state: MD
+  name: Maryland Manual On-Line, Maryland State Archives
+  site: https://msa.maryland.gov/msa/mdmanual/html/mmtoc.html
+  pages:
+    - { url: https://msa.maryland.gov/msa/mdmanual/01glance/html/county.html, page_kind: roster }
+    - { url: https://msa.maryland.gov/msa/mdmanual/01glance/html/mun.html, page_kind: roster }
+    - {
+        url: https://msa.maryland.gov/msa/mdmanual/01glance/html/munelect.html,
+        page_kind: calendar,
+      }
+  listed_by:
+    source: md-manual
+    page: https://msa.maryland.gov/msa/mdmanual/html/mmtoc.html
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Adds F01 (each county and the 157 municipalities, with their form of government), F06 (the month of each municipal election, from the Municipal Elections Calendar) and F26 (the county budget pages each county page links).'
+
+- key: other-mn-osa
+  state: MN
+  name: Minnesota Office of the State Auditor
+  site: https://www.osa.state.mn.us/
+  pages:
+    - {
+        url: https://www.osa.state.mn.us/forms-deadlines/forms-reports-and-data/counties/,
+        page_kind: site,
+      }
+    - {
+        url: https://www.osa.state.mn.us/reports-data-analysis/data/county-comparison-tool/,
+        page_kind: site,
+      }
+  listed_by:
+    source: mn-osa
+    page: https://www.osa.state.mn.us/
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/,
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: 'Adds F26 (government budgets: the yearly Minnesota County Budgets summary and the county and special district finance reports the Office publishes).'
+
+- key: other-wi-blue-book
+  state: WI
+  name: Wisconsin Blue Book, Legislative Reference Bureau
+  site: https://legis.wisconsin.gov/lrb/blue-book/
+  pages:
+    - {
+        url: https://legis.wisconsin.gov/lrb/media/gsmho25x/2025090-local-government-in-wisconsin.pdf,
+        page_kind: site,
+      }
+  listed_by:
+    source: wi-blue-book
+    page: https://legis.wisconsin.gov/lrb/blue-book/
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Adds F21 (term lengths of county and municipal offices, such as two-year county supervisor and four-year county executive terms), F23 (how a county sets the size of its board) and F24 (nonpartisan spring elections for county offices).'

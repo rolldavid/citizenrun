@@ -1,0 +1,519 @@
+# Campaign-finance agencies the daily crawl checks: the agency of each state that receives state
+# candidates' campaign finance reports, and the Federal Election Commission. Each agency is read on
+# the Federal Election Commission's Combined Federal/State Disclosure and Election Directory
+# (revised July 2025), and `notes` cites the statute that names it, with where it was read.
+# Validated by CrawlRegistryFileSchema (pipeline/crawl/registry-schema.ts).
+
+- key: finance-ar
+  state: AR
+  name: Arkansas Secretary of State, Elections Division
+  site: https://www.sos.arkansas.gov/
+  pages:
+    - { url: https://www.sos.arkansas.gov/elections/for-ethics-filings, page_kind: finance }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://portal.arkansas.gov/pages/acceptable-use/
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: not read. The Arkansas Code is published through LexisNexis and was not read; the directory lists the Secretary of State as the office for state campaign finance reports.'
+
+- key: finance-ca
+  state: CA
+  name: California Secretary of State, Political Reform Division
+  site: https://www.sos.ca.gov/
+  pages:
+    - { url: https://www.sos.ca.gov/campaign-lobbying, page_kind: finance }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.sos.ca.gov/administration/privacy-policy/
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "Statute: the Political Reform Act (Gov. Code § 81000 and following), which the Political Reform Division administers, as named on the division's page. leginfo.legislature.ca.gov answered a challenge and was not read."
+
+- key: finance-ct
+  state: CT
+  name: State Elections Enforcement Commission
+  site: https://portal.ct.gov/seec
+  pages: []
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://portal.ct.gov/portal/policies/disclaimer/
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: not read. www.cga.ct.gov gave no robots.txt answer on 2026-12-05 (twice). The directory prints the site as portal.ct.gov/sec; the address used is the one the FEC State Records Offices list gives.'
+
+- key: finance-dc
+  state: DC
+  name: Office of Campaign Finance
+  site: https://ocf.dc.gov/
+  pages: []
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://dc.gov/page/terms-and-conditions-use
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: D.C. Code § 1-1163.09 (reports of receipts and expenditures are filed with the Director of Campaign Finance), read on code.dccouncil.gov.'
+
+- key: finance-de
+  state: DE
+  name: Delaware Department of Elections, Office of the State Election Commissioner
+  site: https://elections.delaware.gov/index.html
+  pages: []
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "Statute: 15 Del. C. chapter 80, subchapter IV (reports are filed through the Department's campaign finance reporting system and received by the Commissioner), read on delcode.delaware.gov. The campaign finance filing system, cfrs.elections.delaware.gov, answered a challenge."
+
+- key: finance-fl
+  state: FL
+  name: Florida Department of State, Division of Elections
+  site: https://dos.fl.gov/elections/
+  pages:
+    - {
+        url: https://dos.fl.gov/elections/candidates-committees/campaign-finance/,
+        page_kind: finance,
+      }
+    - {
+        url: https://dos.fl.gov/elections/candidates-committees/campaign-finance/campaign-finance-database/,
+        page_kind: candidate_list_page,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://dos.fl.gov/privacy-policy/
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: Fla. Stat. § 106.07 (reports to the division), read on leg.state.fl.us.'
+
+- key: finance-ia
+  state: IA
+  name: Iowa Ethics and Campaign Disclosure Board
+  site: https://ethics.iowa.gov/
+  pages:
+    - { url: https://ethics.iowa.gov/campaigns/campaign-reports-and-due-dates, page_kind: finance }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.iowa.gov/policies
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: Iowa Code § 68A.402 (each committee files its reports with the board), read on legis.iowa.gov.'
+
+- key: finance-id
+  state: ID
+  name: Idaho Secretary of State, Elections Division
+  site: https://sos.idaho.gov/
+  pages: []
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://sos.idaho.gov/privacy-policy/
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: Idaho Code § 67-6607 (reports are filed with the secretary of state), read on legislature.idaho.gov.'
+
+- key: finance-in
+  state: IN
+  name: Indiana Election Division
+  site: https://www.in.gov/sos/elections/
+  pages:
+    - { url: https://www.in.gov/sos/elections/campaign-finance/, page_kind: finance }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.in.gov/core/policies.html
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: not read. The Indiana Code site, iga.in.gov, shows its text only in a browser. The campaign finance filing site, campaignfinance.in.gov, answered a challenge.'
+
+- key: finance-ks
+  state: KS
+  name: Kansas Secretary of State
+  site: https://sos.ks.gov/
+  pages:
+    - {
+        url: https://sos.ks.gov/elections/cfr_viewer/cfr_examiner_entry.aspx,
+        page_kind: candidate_list_page,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: 'Statute: K.S.A. 25-4148 (reports of candidates for state office are filed with the secretary of state), read on ksrevisor.gov. The directory gives sos.kansas.gov, which redirects to sos.ks.gov.'
+
+- key: finance-ky
+  state: KY
+  name: Kentucky Registry of Election Finance
+  site: https://kref.ky.gov/Pages/default.aspx
+  pages:
+    - {
+        url: https://kref.ky.gov/candidate_slate/Pages/candidates.aspx,
+        page_kind: candidate_list_page,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://kref.ky.gov/Pages/kref-disclaimer.aspx
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "Statute: KRS chapter 121, as the registry's candidates page links it (KRS 121.015); the section text was not read, because the linked version on apps.legislature.ky.gov is marked superseded."
+
+- key: finance-la
+  state: LA
+  name: Louisiana Board of Ethics, Supervisory Committee on Campaign Finance Disclosure
+  site: https://ethics.la.gov/
+  pages:
+    - { url: https://ethics.la.gov/CampFinanFilingSchedules, page_kind: finance }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "Statute: the Campaign Finance Disclosure Act, La. R.S. 18:1481 and following (§ 1485, filing and receipt by the supervisory committee), read in the Board's own compilation of Title 18; legis.la.gov was not read."
+
+- key: finance-md
+  state: MD
+  name: Maryland State Board of Elections
+  site: https://elections.maryland.gov/
+  pages:
+    - {
+        url: https://elections.maryland.gov/campaign_finance/reporting_schedule.html,
+        page_kind: finance,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://elections.maryland.gov/privacy.html
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: Md. Code, Election Law § 13-304 (a campaign finance entity files its reports with the State Board), read on mgaleg.maryland.gov.'
+
+- key: finance-nc
+  state: NC
+  name: North Carolina State Board of Elections
+  site: https://www.ncsbe.gov/
+  pages:
+    - { url: https://www.ncsbe.gov/campaign-finance/reporting-schedules, page_kind: finance }
+    - {
+        url: https://www.ncsbe.gov/campaign-finance/search-campaign-funding-and-spending-reports-and-penalties,
+        page_kind: candidate_list_page,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.nc.gov/disclaimer-terms-use
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: N.C. Gen. Stat. § 163-278.9 (the treasurer of each candidate files with the Board), read on ncleg.gov.'
+
+- key: finance-nd
+  state: ND
+  name: North Dakota Secretary of State
+  site: https://www.sos.nd.gov/
+  pages:
+    - {
+        url: https://www.sos.nd.gov/elections/campaign-finance-statement-interests/reporting-due-dates,
+        page_kind: finance,
+      }
+    - {
+        url: https://www.sos.nd.gov/elections/campaign-finance-statement-interests/search-reports,
+        page_kind: candidate_list_page,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.sos.nd.gov/disclaimer
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: N.D.C.C. chapter 16.1-08.1 (statements are filed with the secretary of state), read on ndlegis.gov.'
+
+- key: finance-nm
+  state: NM
+  name: New Mexico Secretary of State
+  site: https://www.sos.nm.gov/
+  pages: []
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.sos.nm.gov/disclaimer/
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "Statute: the Campaign Reporting Act, as the Secretary of State's site names it; the section was not read. The directory gives www.sos.state.nm.gov, whose robots.txt did not answer on 2026-12-05; www.sos.nm.gov is the office's site."
+
+- key: finance-ok
+  state: OK
+  name: Oklahoma Ethics Commission
+  site: https://oklahoma.gov/ethics.html
+  pages:
+    - { url: https://oklahoma.gov/ethics/resources/reporting-calendars.html, page_kind: finance }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://oklahoma.gov/about/policy-disclaimers.html
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "Statute: Okla. Const. art. XXIX and the Ethics Rules, as the Commission's rules and laws page names them; oscn.net was not read."
+
+- key: finance-or
+  state: OR
+  name: Oregon Secretary of State, Elections Division
+  site: https://sos.oregon.gov/Pages/default.aspx
+  pages:
+    - {
+        url: https://sos.oregon.gov/elections/campaign-finance/Pages/default.aspx,
+        page_kind: finance,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://sos.oregon.gov/Pages/terms-and-conditions.aspx
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: ORS 260.005(9) (the Secretary of State is the filing officer for a candidate for public office), read on oregonlegislature.gov.'
+
+- key: finance-pa
+  state: PA
+  name: Pennsylvania Department of State, Bureau of Campaign Finance and Lobbying Disclosure
+  site: https://www.pa.gov/agencies/dos
+  pages:
+    - {
+        url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance,
+        page_kind: finance,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.pa.gov/privacy-policy
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: Pennsylvania Election Code, article XVI (1937 Act 320; the supervisor of reports is the Secretary of the Commonwealth or the county board), read on palegis.us.'
+
+- key: finance-sc
+  state: SC
+  name: South Carolina State Ethics Commission
+  site: https://ethics.sc.gov/
+  pages: []
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://sc.gov/privacy-and-security-policy
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: S.C. Code § 8-13-1300(2) (the State Ethics Commission is the appropriate supervisory office), read on scstatehouse.gov.'
+
+- key: finance-tx
+  state: TX
+  name: Texas Ethics Commission
+  site: https://www.ethics.texas.gov/
+  pages:
+    - { url: https://www.ethics.texas.gov/filers/state/filing-schedules/, page_kind: finance }
+    - {
+        url: https://www.ethics.texas.gov/data-reports/campaign-finance/search/,
+        page_kind: candidate_list_page,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.ethics.texas.gov/sitepolicies/
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "Statute: Texas Election Code, Title 15 (chapters 251 to 254), as the Commission's statutes page lists it; statutes.capitol.texas.gov shows its text only in a browser and was not read. The directory gives www.ethics.state.tx.us, which redirects here."
+
+- key: finance-ut
+  state: UT
+  name: Utah Lieutenant Governor, Elections Office
+  site: https://ltgovernor.utah.gov/
+  pages:
+    - { url: https://disclosures.utah.gov/File/308, page_kind: finance }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: 'Statute: Utah Code Title 20A, chapter 11, as disclosures.utah.gov links it (§ 20A-11-602 is cited on the deadlines page); le.utah.gov shows its text only in a browser and was not read. The directory gives www.utah.gov/ltgovernor, which redirects here.'
+
+- key: finance-va
+  state: VA
+  name: Virginia Department of Elections
+  site: https://www.elections.virginia.gov/
+  pages:
+    - {
+        url: https://www.elections.virginia.gov/candidatepac-info/candidate-calendar/,
+        page_kind: finance,
+      }
+    - {
+        url: https://www.elections.virginia.gov/candidatepac-info/campaign-finance/,
+        page_kind: finance,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.elections.virginia.gov/privacy-policy/
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: Code of Virginia § 24.2-946 (Campaign Finance Disclosure Act of 2006; filings with the State Board), read on law.lis.virginia.gov.'
+
+- key: finance-vt
+  state: VT
+  name: Vermont Secretary of State, Elections Division
+  site: https://sos.vermont.gov/
+  pages:
+    - { url: https://sos.vermont.gov/elections/campaign-finance, page_kind: finance }
+    - { url: https://sos.vermont.gov/elections/elections-calendar, page_kind: calendar }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.vermont.gov/policies
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: 17 V.S.A. § 2964 (campaign finance reports are filed with the Secretary of State), read on legislature.vermont.gov.'
+
+- key: finance-wa
+  state: WA
+  name: Washington Public Disclosure Commission
+  site: https://www.pdc.wa.gov/
+  pages:
+    - {
+        url: https://www.pdc.wa.gov/registration-reporting/candidates-committees/registration-reporting-basics,
+        page_kind: finance,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.pdc.wa.gov/privacy-notice
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: RCW chapter 29B.25 (statements and reports are filed with the commission), read on app.leg.wa.gov; chapter 42.17A was recodified as Title 29B from January 1, 2026.'
+
+- key: finance-wi
+  state: WI
+  name: Wisconsin Ethics Commission
+  site: https://ethics.wi.gov/Pages/home.aspx
+  pages:
+    - { url: https://ethics.wi.gov/Pages/CampaignFinance/ReportPeriods.aspx, page_kind: finance }
+    - {
+        url: https://ethics.wi.gov/Pages/CampaignFinance/ViewReports.aspx,
+        page_kind: candidate_list_page,
+      }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: 'Statute: Wis. Stat. § 11.0102 (registration statements and reports are filed with the commission), read on docs.legis.wisconsin.gov.'
+
+- key: finance-wv
+  state: WV
+  name: West Virginia Secretary of State
+  site: https://sos.wv.gov/
+  pages:
+    - { url: https://sos.wv.gov/campaign-finance-frequently-asked-questions, page_kind: finance }
+    - { url: https://sos.wv.gov/media/465/download?inline=, page_kind: finance }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.wv.gov/policies/legal-notices
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'Statute: W. Va. Code § 3-8-5 (financial statements of candidates and committees), read on code.wvlegislature.gov; the directory lists the Secretary of State for state campaign finance reports.'
+
+- key: finance-wy
+  state: WY
+  name: Wyoming Secretary of State, Elections Division
+  site: https://sos.wyo.gov/
+  pages: []
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: 'Statute: W.S. 22-25-106 (filing of campaign reports) and 22-25-107 (where reports are filed), read on wyoleg.gov.'
+
+- key: finance-fec
+  state: US
+  name: Federal Election Commission
+  site: https://www.fec.gov/
+  pages:
+    - {
+        url: https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/,
+        page_kind: finance,
+      }
+    - { url: https://www.fec.gov/data/candidates/, page_kind: candidate_list_page }
+  listed_by:
+    source: fec-cfsded
+    page: https://www.fec.gov/resources/cms-content/documents/cfsded.pdf
+  read_on: '2026-12-05'
+  terms:
+    url: https://www.fec.gov/about/privacy-and-security-policy/
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "Statute: the Federal Election Campaign Act, 52 U.S.C. 30101 and following, as the Commission's statutes page lists it. www.fec.gov is a dataset-class host in the fetcher, so its pages are read with the dataset class."

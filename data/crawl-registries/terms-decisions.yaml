@@ -1,0 +1,7 @@
+# Decisions on hosts the daily crawl's terms screen held for a person's reading. One row per host:
+#   host: the lower-case host name
+#   decision: allow | refuse (a refused host is left out of the crawl)
+#   sentence: the sentence of the host's terms that decided it
+#   read_on: the date the terms were read (YYYY-MM-DD)
+# Validated by TermsDecisionsFileSchema (pipeline/crawl/registry-schema.ts).
+[]
