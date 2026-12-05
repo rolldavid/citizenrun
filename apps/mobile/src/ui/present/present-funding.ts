@@ -71,6 +71,13 @@ const UNDER_REVIEW = 'money.under_review';
 const IE_NONE = 'money.ie_none';
 const IE_UNCHECKED = 'money.ie_unchecked';
 
+/** The bases of the ids a period derives for its groups, their rows and controls, and its breakdown. */
+const GROUP_ID = 'funding.group';
+const SHOW_ALL_ID = 'funding.show-all';
+const SHOW_MORE_ID = 'funding.show-more';
+const SHOW_FEWER_ID = 'funding.show-fewer';
+const TYPE_BREAKDOWN_ID = 'funding.type-breakdown';
+
 const nothing = (): void => undefined;
 
 /**
@@ -258,7 +265,7 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     const before = totals.length;
     total('typeBreakdownRow', row, {
       quiet: true,
-      testID: `funding.type-breakdown-${String(breakdownRows)}`,
+      testID: `${TYPE_BREAKDOWN_ID}-${String(breakdownRows)}`,
     });
     breakdownRows += totals.length - before;
   }
@@ -284,7 +291,7 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
           bind.onOpenRow(row);
         },
         focused: row.key === bind.focusedRowKey,
-        testID: `funding.group-${name}-row-${String(rows.length)}`,
+        testID: `${GROUP_ID}-${name}-row-${String(rows.length)}`,
       });
       if (presented === null) {
         dropped += 1;
@@ -345,14 +352,14 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
           }
         : null,
       partTestIDs: {
-        showAll: `funding.show-all-${name}`,
-        showMore: `funding.show-more-${name}`,
-        showFewer: `funding.show-fewer-${name}`,
+        showAll: `${SHOW_ALL_ID}-${name}`,
+        showMore: `${SHOW_MORE_ID}-${name}`,
+        showFewer: `${SHOW_FEWER_ID}-${name}`,
         noneLine: 'funding.ie-none',
         noneReport: 'funding.ie-none-report',
         unchecked: 'funding.ie-unchecked',
       },
-      testID: `funding.group-${name}`,
+      testID: `${GROUP_ID}-${name}`,
     });
   }
 

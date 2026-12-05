@@ -27,6 +27,8 @@ type Entry = { id: string; row: Omit<LabelChangeRowProps, 'testID'> };
 
 const SCREEN_TEST_ID = 'corrections.screen';
 const LIST_TEST_ID = 'corrections.list';
+/** The base of each entry's id, by position. */
+const ITEM_TEST_ID = 'corrections.item';
 
 const FILL: ViewStyle = { flex: 1 };
 const HEADER: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x2 };
@@ -99,7 +101,7 @@ function Log({ vm }: LogProps): JSX.Element {
         keyOf={keyOf}
         renderItem={(entry, index) => (
           <View style={gutter}>
-            <LabelChangeRow {...entry.row} testID={`corrections.item-${String(index)}`} />
+            <LabelChangeRow {...entry.row} testID={`${ITEM_TEST_ID}-${String(index)}`} />
           </View>
         )}
         header={header}

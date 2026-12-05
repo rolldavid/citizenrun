@@ -405,6 +405,23 @@ export const SELECTORS = {
     period: 'funding.period',
     periodCell: derived('funding.period', (cycle: string) => `funding.period-${cycle}`),
     raised: 'funding.raised',
+    // The type breakdown's rows of a period, by position.
+    typeBreakdown: derived('funding.type-breakdown', (n: string) => `funding.type-breakdown-${n}`),
+    // Each group of a period by its name; a row of it by the group's name and its position from 0
+    // (`campaign:0`), and the row's receipt.
+    group: derived('funding.group', (group: string) => `funding.group-${group}`),
+    groupRow: derived('funding.group', (at: `${string}:${number}`) => {
+      const [group, n] = at.split(':');
+      return `funding.group-${group ?? ''}-row-${n ?? ''}`;
+    }),
+    groupRowReceipt: derived('funding.group', (at: `${string}:${number}`) => {
+      const [group, n] = at.split(':');
+      return `funding.group-${group ?? ''}-row-${n ?? ''}-receipt`;
+    }),
+    // A group's Show all, Show more and Show fewer, by the group's name.
+    showAll: derived('funding.show-all', (group: string) => `funding.show-all-${group}`),
+    showMore: derived('funding.show-more', (group: string) => `funding.show-more-${group}`),
+    showFewer: derived('funding.show-fewer', (group: string) => `funding.show-fewer-${group}`),
     ieNone: 'funding.ie-none',
     ieNoneReport: 'funding.ie-none-report',
     ieUnchecked: 'funding.ie-unchecked',
@@ -445,10 +462,14 @@ export const SELECTORS = {
   method: {
     screen: 'method.screen',
     contents: 'method.contents',
+    // Each section of How we count, and its table, by its anchor (`not-shown`).
+    section: derived('method.section', (anchor: string) => `method.section-${anchor}`),
     notFound: 'method.not-found',
   },
   corrections: {
     screen: 'corrections.screen',
+    // Each entry of the list, by position from 0.
+    item: derived('corrections.item', (n: string) => `corrections.item-${n}`),
     none: 'corrections.none',
     notFound: 'corrections.not-found',
   },

@@ -73,6 +73,9 @@ const PARAGRAPHS: ViewStyle = { marginBottom: -space.x3 };
 
 const UNKNOWN: DisplayValue = { text: null, about: false };
 
+/** The base of a section's id. */
+const SECTION_ID = 'method.section';
+
 function known(text: string): DisplayValue {
   return { text, about: false };
 }
@@ -95,7 +98,7 @@ export function sectionTitles(t: MethodT): Readonly<Record<MethodAnchor, string>
 
 /** The id of a section, and of a table in it. */
 export function sectionTestID(anchor: MethodAnchor): string {
-  return `method.section-${anchor}`;
+  return `${SECTION_ID}-${anchor}`;
 }
 
 function tableTestID(anchor: MethodAnchor): string {
