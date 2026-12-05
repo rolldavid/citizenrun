@@ -1033,6 +1033,10 @@ function inventoryLine(label: string, counts: Omit<InventoryCounts, 'state'>): s
     `dropped_excluded=${String(counts.droppedExcluded)}`,
     `dropped_refused=${String(counts.droppedRefused)}`,
     `merged=${String(counts.merged)}`,
+    `template_pages=${String(counts.templatePages)}`,
+    `template_pages_screened=${String(counts.templatePagesScreened)}`,
+    `template_pages_excluded=${String(counts.templatePagesExcluded)}`,
+    `template_pages_unplaced=${String(counts.templatePagesUnplaced)}`,
   ].join(' ');
 }
 
@@ -1076,6 +1080,10 @@ const crawlInventoryCommand: Command = {
       droppedExcluded: 0,
       droppedRefused: 0,
       merged: 0,
+      templatePages: 0,
+      templatePagesScreened: 0,
+      templatePagesExcluded: 0,
+      templatePagesUnplaced: 0,
     };
     for (const state of states) {
       const counts = await buildInventory(ctx, state, registers);
@@ -1089,6 +1097,10 @@ const crawlInventoryCommand: Command = {
       total.droppedExcluded += counts.droppedExcluded;
       total.droppedRefused += counts.droppedRefused;
       total.merged += counts.merged;
+      total.templatePages += counts.templatePages;
+      total.templatePagesScreened += counts.templatePagesScreened;
+      total.templatePagesExcluded += counts.templatePagesExcluded;
+      total.templatePagesUnplaced += counts.templatePagesUnplaced;
     }
     if (states.length > 1) {
       console.log(inventoryLine('total', total));
