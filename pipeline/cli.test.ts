@@ -172,6 +172,7 @@ describe('the command line', () => {
         'filings',
         'filings replay',
         'coverage',
+        'crawl-size',
         'second-pass',
       ].sort(),
     );

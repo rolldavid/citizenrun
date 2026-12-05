@@ -9,6 +9,7 @@ import { createLogger } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
+import { gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleDeps, BundleRunResult } from './bundle/writer.ts';
 import {
@@ -960,6 +961,36 @@ const coverageCommand: Command = {
   },
 };
 
+const CRAWL_SIZE_USAGE = 'crawl-size [--out <path>]';
+
+/**
+ * `crawl-size` (D-945): the national daily crawl's sizing from the pipeline's home, printed as
+ * JSON and, with `--out`, written to that file. It makes no request and writes nothing to the bucket.
+ */
+const crawlSizeCommand: Command = {
+  name: 'crawl-size',
+  usage: CRAWL_SIZE_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const extra = [...args.flags.keys()].filter((flag) => flag !== 'out');
+    if (extra.length > 0 || args.states !== null || args.flags.get('out') === '') {
+      console.error(`usage: pnpm run pipeline ${CRAWL_SIZE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const report = sizeCrawl(await gatherSizingInput(ctx));
+    const json = `${JSON.stringify(report, null, 2)}\n`;
+    process.stdout.write(json);
+    const out = args.flags.get('out');
+    if (out !== undefined) {
+      writeFileSync(isAbsolute(out) ? out : resolve(repoRoot(), out), json);
+    }
+    return 0;
+  },
+};
+
 const SECOND_PASS_USAGE =
   'second-pass [--endpoint <url>] [--model <name>] [--texts <file> --out <dir> [--labels <file>]] [--dry-run]';
 const SECOND_PASS_FLAGS: ReadonlySet<string> = new Set([
@@ -1301,6 +1332,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     filingsCommand(deps),
     replayCommand(deps),
     coverageCommand,
+    crawlSizeCommand,
     secondPassCommand,
   ];
 }
