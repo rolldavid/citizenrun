@@ -1,4 +1,5 @@
 import { BRAND, assertNever } from '@citizenrun/shared';
+import type { TFunction } from 'i18next';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -22,15 +23,44 @@ const LINKS: ViewStyle = { marginTop: space.x1 };
 /** A source is linked only where its address is a secure one. */
 const SECURE = 'https://';
 
-/** A link row's title and the id it is found by; null for a link that has no row yet. */
-function linkRow(id: AboutLink['id'], t: SettingsT): { title: string; testID: string } | null {
-  switch (id) {
+/** The catalog that names the two method pages. */
+const METHOD_NAMESPACES = ['method'] as const;
+type MethodT = TFunction<typeof METHOD_NAMESPACES>;
+
+/** A row of the policies list: its title, the id it is found by, and where it leads. */
+type AboutRow = {
+  title: string;
+  testID: string;
+  url: string;
+  /** True for a page of the app, which the row opens in place; false for a page outside it. */
+  internal: boolean;
+};
+
+/** A link's row; null for a link that has no row yet. */
+function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT }): AboutRow | null {
+  const outside = (title: string, testID: string): AboutRow => ({
+    title,
+    testID,
+    url: link.url,
+    internal: false,
+  });
+  const inside = (title: string, testID: string): AboutRow => ({
+    title,
+    testID,
+    url: link.url,
+    internal: true,
+  });
+  switch (link.id) {
     case 'privacy':
-      return { title: t('settings:row.privacyPolicy'), testID: 'settings.about-privacy' };
+      return outside(t('settings:row.privacyPolicy'), 'settings.about-privacy');
     case 'terms':
-      return { title: t('settings:row.terms'), testID: 'settings.about-terms' };
+      return outside(t('settings:row.terms'), 'settings.about-terms');
     case 'contentPolicy':
-      return { title: t('settings:row.contentPolicy'), testID: 'settings.about-content-policy' };
+      return outside(t('settings:row.contentPolicy'), 'settings.about-content-policy');
+    case 'howWeCount':
+      return inside(method.t('method:title'), 'settings.about-how-we-count');
+    case 'corrections':
+      return inside(method.t('method:corrections.title'), 'settings.about-corrections');
     case 'childSafety':
     case 'dmca':
     case 'credits':
@@ -39,7 +69,7 @@ function linkRow(id: AboutLink['id'], t: SettingsT): { title: string; testID: st
     case 'reportIntimateImage':
       return null;
     default:
-      return assertNever(id);
+      return assertNever(link.id);
   }
 }
 
@@ -49,6 +79,7 @@ function linkRow(id: AboutLink['id'], t: SettingsT): { title: string; testID: st
  */
 export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
+  const method = useTranslation(METHOD_NAMESPACES);
   return (
     <SettingsFrame
       state={{ status: 'ready', data: vm, refreshing: false, stale: false }}
@@ -59,10 +90,7 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
       testID="settings.about"
     >
       {(data) => {
-        const rows = data.links.flatMap((link) => {
-          const row = linkRow(link.id, t);
-          return row === null ? [] : [{ ...row, url: link.url }];
-        });
+        const rows = data.links.flatMap((link) => linkRow(link, t, method) ?? []);
         // Where the data comes from: the sources as they are given, then the caution.
         const sources: readonly ProseBlock[] =
           data.sources.length === 0
@@ -107,9 +135,14 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
                   key={row.testID}
                   title={row.title}
                   trailing={{ kind: 'chevron' }}
-                  onPress={() => {
-                    data.onOpen(row.url);
-                  }}
+                  // A page of the app opens in place; onOpen takes a page outside it to the browser.
+                  {...(row.internal
+                    ? { href: row.url }
+                    : {
+                        onPress: () => {
+                          data.onOpen(row.url);
+                        },
+                      })}
                   divider={index < rows.length - 1}
                   testID={row.testID}
                 />

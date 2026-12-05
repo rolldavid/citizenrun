@@ -1,0 +1,50 @@
+import type { TFunction as PlainT } from '@citizenrun/shared';
+import type { TFunction } from 'i18next';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useNow } from '@/lib/now';
+import type { PresentCtx } from '@/ui/present/present-funding';
+
+const METHOD_NAMESPACES = ['method', 'funding', 'record', 'common', 'errors', 'profile'] as const;
+
+/** The translate function of the method screens, with the catalogs they read. */
+export type MethodT = TFunction<typeof METHOD_NAMESPACES>;
+
+/** The translate function of the method screens, as each of its readers takes it. */
+export type MethodWords = {
+  /** For the screens' own labels and sentences. */
+  t: MethodT;
+  /** For the helpers that take a key as a plain string. */
+  plain: PlainT;
+  /** For the line renderer and the change log's presenter. */
+  lines: TFunction;
+  locale: string;
+  ctx: PresentCtx;
+};
+
+/** The words of the method screens: one translate function and the reader's language and moment. */
+export function useMethodWords(): MethodWords {
+  const { t, i18n } = useTranslation(METHOD_NAMESPACES);
+  const now = useNow();
+  const locale = i18n.language;
+  return useMemo(
+    () => ({
+      t,
+      // The typed t accepts catalog keys only; these readers pass each key as a plain string.
+      plain: t as unknown as PlainT,
+      lines: t as unknown as TFunction,
+      locale,
+      ctx: { locale, now },
+    }),
+    [t, locale, now],
+  );
+}
+
+/**
+ * The sentence of an error code. The one code whose sentence holds a date these screens do not have
+ * reads the generic sentence.
+ */
+export function errorSentence(code: string, t: PlainT): string {
+  return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
+}
