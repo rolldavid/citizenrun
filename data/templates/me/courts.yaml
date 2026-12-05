@@ -1,0 +1,1093 @@
+schema_version: 1
+state: 'ME'
+government_types:
+  - key: 'county'
+    offices:
+      - key: 'androscoggin-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Androscoggin County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'aroostook-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Aroostook County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cumberland-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Cumberland County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'franklin-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Franklin County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'hancock-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Hancock County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kennebec-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Kennebec County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'knox-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Knox County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'lincoln-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Lincoln County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'oxford-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Oxford County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'penobscot-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Penobscot County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'piscataquis-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Piscataquis County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sagadahoc-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Sagadahoc County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'somerset-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Somerset County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: false
+          source_url: 'https://www1.maine.gov/sos/sites/maine.gov.sos/files/inline-files/2026%20County%20Offices%20Appearing%20on%20Ballot%20By%20Election%20Cycle%202%2012%2026.pdf'
+          quote: 'Pursuant to County Charter, Somerset County elects all county offices – except District Attorney – as non-partisan offices.'
+          citation: 'Secretary of State, County Offices Appearing on the Ballot By Election Cycle (Year), note 7'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'waldo-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Waldo County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'washington-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Washington County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'york-judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^York County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Judge of Probate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+            quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+            citation: '4 M.R.S. §306'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec306.html'
+          quote: 'The orders, decrees and decisions of the judge holding such terms have the same force and validity as if made by the judge of the county in which such terms are held.'
+          citation: '4 M.R.S. §306'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf'
+          quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
+        term_limit_terms: null
+        schedule: 'me_court_probate'
+        track_set: 'me_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
+          quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
+          citation: '21-A M.R.S. §331(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an attorney admitted to the general practice of law in Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of Maine'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'Only attorneys at law admitted to the general practice of law in this State and resident in this State may be elected or appointed as judges of probate.'
+            citation: '4 M.R.S. §301'
+          - kind: 'residency'
+            value: 'a resident of and a voter in the county on the primary petition filing date'
+            source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec333.html'
+            quote: 'A candidate for any county office must be a resident of and a voter in the electoral division the candidate seeks to represent on the date established for filing primary petitions in the year the candidate seeks election.'
+            citation: '21-A M.R.S. §333'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not act as attorney or counselor in a matter that relates to a decree the judge made'
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec309.html'
+            quote: "A judge of probate may not have a voice in judging and determining or be attorney or counselor in or out of court in any civil action or matter that depends on or relates to any sentence or decree made by that judge of probate in that judge of probate's office"
+            citation: '4 M.R.S. §309'
+        district: null
+        wikidata_position: null
+        roster_url: null

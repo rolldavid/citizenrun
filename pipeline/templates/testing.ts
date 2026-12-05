@@ -154,11 +154,19 @@ function ownerOf(kind: GovernmentType['kind']): TemplateFamily {
 
 /**
  * A full entry for an extension key with no full entry in the fragment: the fixture's county
- * entry with that key, its kind read from the key (`county`, `city`, `township`,
- * `school-district`), matching every unit of the kind and holding no office of its own.
+ * entry with that key, its kind the one `stubKinds` gives the key, else read from the key
+ * (`county`, `city`, `township`, `school-district`), matching every unit of the kind and holding
+ * no office of its own.
  */
-function stubGovernmentType(zz: StateTemplate, key: string, state: string): GovernmentType {
-  const kind = GovernmentTypeSchema.shape.kind.safeParse(key.replaceAll('-', '_'));
+function stubGovernmentType(
+  zz: StateTemplate,
+  key: string,
+  state: string,
+  stubKinds: Readonly<Record<string, GovernmentType['kind']>>,
+): GovernmentType {
+  const kind = GovernmentTypeSchema.shape.kind.safeParse(
+    Object.hasOwn(stubKinds, key) ? stubKinds[key] : key.replaceAll('-', '_'),
+  );
   const county = zz.government_types.find((type) => type.kind === 'county');
   if (!kind.success || county === undefined) {
     throw new Error(`fragmentTemplateForTest cannot stub the government type ${key}`);
@@ -169,13 +177,25 @@ function stubGovernmentType(zz: StateTemplate, key: string, state: string): Gove
   );
 }
 
+export type FragmentTemplateOptions = {
+  /**
+   * The kind of each government type an extension entry names whose key is not a kind's name
+   * (`municipality: 'city'`), for the stub that stands in for the full entry another family writes.
+   */
+  readonly stubKinds?: Readonly<Record<string, GovernmentType['kind']>>;
+};
+
 /**
  * The fragment at `fragmentPath` as a whole template: merged with a header for its state and,
  * for every key the schema requires that the fragment lacks, the smallest schema-valid section of
- * `__fixtures__/zz-template.yaml` with its state code replaced; with the keys it stubbed. A test of
+ * `__fixtures__/zz-template.yaml` with its state code replaced; with the keys it stubbed. An
+ * extension entry whose key is not a kind's name needs its kind in `options.stubKinds`. A test of
  * one family asserts only on its own offices.
  */
-export async function fragmentTemplateForTest(fragmentPath: string): Promise<FragmentTemplate> {
+export async function fragmentTemplateForTest(
+  fragmentPath: string,
+  options: FragmentTemplateOptions = {},
+): Promise<FragmentTemplate> {
   const file = basename(fragmentPath);
   const id = fragmentIdOfFile(file);
   if (id === null) {
@@ -210,7 +230,7 @@ export async function fragmentTemplateForTest(fragmentPath: string): Promise<Fra
     if ('kind' in type || fullKeys.has(type.key)) {
       continue;
     }
-    const full = stubGovernmentType(zz, type.key, state);
+    const full = stubGovernmentType(zz, type.key, state, options.stubKinds ?? {});
     const owner = ownerOf(full.kind);
     if (owner === id) {
       throw new Error(`${file} extends ${type.key} without its full entry`);

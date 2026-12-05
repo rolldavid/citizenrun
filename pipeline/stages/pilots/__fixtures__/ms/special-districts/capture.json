@@ -1,0 +1,26 @@
+{
+  "state": "MS",
+  "counties": [
+    "28027",
+    "28049",
+    "28149",
+    "28151"
+  ],
+  "captured_at": "2026-12-04T17:39:06.704Z",
+  "stage1_finished_at": "2026-11-27T08:07:37.487Z",
+  "stage2_finished_at": "2026-12-04T11:38:36.778Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 9,
+    "districts": 13,
+    "district_fallbacks": 8,
+    "geometry": 13,
+    "listing": 8,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 8 special districts (one per block of the fragment, a second housing authority, and three no block classifies) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

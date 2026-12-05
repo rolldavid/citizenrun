@@ -1,0 +1,26 @@
+{
+  "state": "TN",
+  "counties": [
+    "47037",
+    "47127",
+    "47169"
+  ],
+  "captured_at": "2026-12-05T05:55:39.998Z",
+  "stage1_finished_at": "2026-11-27T17:49:27.102Z",
+  "stage2_finished_at": "2026-12-04T11:39:15.975Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 0,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 47037, 47127, 47169 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state and the three metropolitan governments' city units: the counties family's metropolitan county officers are extension entries of the city type.",
+    "Kept no stage 2 office ref: the county officers read none."
+  ]
+}

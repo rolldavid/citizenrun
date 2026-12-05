@@ -340,6 +340,7 @@ describe('templates --check', () => {
     expect(checks[1]?.paths).toEqual(['file']);
   });
 
+  // It validates every state's template in the repository, so its time grows with each state added.
   it('exits 0 on the repository folder, which holds valid templates or none', async () => {
     const { deps } = fixtureDeps({
       loadEnv: () => {
@@ -347,7 +348,7 @@ describe('templates --check', () => {
       },
     });
     expect(await main(['templates', '--check'], deps)).toBe(0);
-  });
+  }, 60_000);
 
   it('takes no other option', async () => {
     const { deps } = checkDeps(dir);

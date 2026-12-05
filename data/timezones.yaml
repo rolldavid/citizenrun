@@ -56,3 +56,115 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
   quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
   citation: 49 CFR 71.4
+
+- state: NE
+  default: America/Chicago
+  county_overrides:
+    - { county_geoid: '31005', zone: America/Denver }
+    - { county_geoid: '31007', zone: America/Denver }
+    - { county_geoid: '31013', zone: America/Denver }
+    - { county_geoid: '31029', zone: America/Denver }
+    - { county_geoid: '31033', zone: America/Denver }
+    - { county_geoid: '31045', zone: America/Denver }
+    - { county_geoid: '31049', zone: America/Denver }
+    - { county_geoid: '31057', zone: America/Denver }
+    - { county_geoid: '31069', zone: America/Denver }
+    - { county_geoid: '31075', zone: America/Denver }
+    - { county_geoid: '31091', zone: America/Denver }
+    - { county_geoid: '31101', zone: America/Denver }
+    - { county_geoid: '31105', zone: America/Denver }
+    - { county_geoid: '31123', zone: America/Denver }
+    - { county_geoid: '31135', zone: America/Denver }
+    - { county_geoid: '31157', zone: America/Denver }
+    - { county_geoid: '31161', zone: America/Denver }
+    - { county_geoid: '31165', zone: America/Denver }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-7.html
+  quote: thence south along the range line between Rs. 30 and 31 W. to the southwest corner of sec. 19, T. 33 N., R. 30 W.; thence easterly along section lines to the northeast corner of sec. 29, T. 33 N., R. 30 W.; thence southerly along section lines with their offsets to the northeast corner of sec. 17, T. 32 N., R. 30 W.; thence westerly along section lines to the northwest corner of sec. 18, T. 32 N., R. 30 W.; thence southerly along the range line to the southwest corner of T. 31 N., R. 30 W.; thence easterly along the township line to the northeast corner of T. 30 N., R. 30 W.; thence southerly along the range line to the southwest corner of T. 29 N., R. 29 W.; thence westerly along the township line to the northwest corner of sec. 4, T. 28 N., R. 30 W.; thence southerly along section lines to the southwest corner of sec. 33, T. 28 N., R. 30 W.; thence easterly along the township line to the northeast corner of sec. 4, T. 27 N., R. 30 W.; thence southerly along section lines to the southwest corner of sec. 22, T. 26 N., R. 30 W.; thence easterly along section lines to the southeast corner of sec. 24, T. 26 N., R. 30 W.; thence southerly along the range line to the north line of Thomas County; thence westerly along the north line of Thomas County to the west line of Thomas County; thence south along the west line of Thomas County to the north line of McPherson County; thence west along the north line of McPherson County to the west line of McPherson County; thence south along the west line of McPherson County to the north line of Keith County; thence east along the north line of Keith County to the west line of Lincoln County; thence south along the west line of Lincoln County to the north line of Hayes County; thence west along the north lines of Hayes County to the west line of Hayes County; thence south along the west line of Hayes and Hitchcock Counties to the Nebraska-Kansas boundary.
+  citation: 49 CFR 71.7(c)
+
+- state: MN
+  default: America/Chicago
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
+  quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
+  citation: 49 CFR 71.6
+
+- state: ME
+  default: America/New_York
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
+  quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
+  citation: 49 CFR 71.4
+
+- state: SD
+  default: America/Chicago
+  county_overrides:
+    - { county_geoid: '46007', zone: America/Denver }
+    - { county_geoid: '46019', zone: America/Denver }
+    - { county_geoid: '46031', zone: America/Denver }
+    - { county_geoid: '46033', zone: America/Denver }
+    - { county_geoid: '46041', zone: America/Denver }
+    - { county_geoid: '46047', zone: America/Denver }
+    - { county_geoid: '46055', zone: America/Denver }
+    - { county_geoid: '46063', zone: America/Denver }
+    - { county_geoid: '46071', zone: America/Denver }
+    - { county_geoid: '46081', zone: America/Denver }
+    - { county_geoid: '46093', zone: America/Denver }
+    - { county_geoid: '46102', zone: America/Denver }
+    - { county_geoid: '46103', zone: America/Denver }
+    - { county_geoid: '46105', zone: America/Denver }
+    - { county_geoid: '46137', zone: America/Denver }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-7.html
+  quote: From the junction of the North Dakota-South Dakota boundary with the Missouri River southerly along the main channel of that river to the crossing of the original Chicago & North Western Railway near Pierre; thence southwesterly to the northern boundary of Jones County at the northeast corner of the NE 1, Sec. 6, T. 2 N., R. 30 E.; thence west along the northern boundary of Jones County; thence south along the western boundaries of Jones, Mellette and Todd Counties to the South Dakota-Nebraska boundary.
+  citation: 49 CFR 71.7(b)
+
+- state: UT
+  default: America/Denver
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-9.html
+  quote: From the northeast corner of the State of Nevada southerly along the Utah-Nevada boundary to the junction with the northern border of the City of West Wendover, Nevada. Then westward along the northern, western, and southern boundaries of the City of West Wendover back to the Utah-Nevada boundary. Then southerly along the Utah-Nevada boundary, the Nevada-Arizona boundary, and the Arizona-California boundary to the boundary between the United States and Mexico.
+  citation: 49 CFR 71.9(b)
+
+- state: TN
+  default: America/Chicago
+  county_overrides:
+    - { county_geoid: '47001', zone: America/New_York }
+    - { county_geoid: '47009', zone: America/New_York }
+    - { county_geoid: '47011', zone: America/New_York }
+    - { county_geoid: '47013', zone: America/New_York }
+    - { county_geoid: '47019', zone: America/New_York }
+    - { county_geoid: '47025', zone: America/New_York }
+    - { county_geoid: '47029', zone: America/New_York }
+    - { county_geoid: '47057', zone: America/New_York }
+    - { county_geoid: '47059', zone: America/New_York }
+    - { county_geoid: '47063', zone: America/New_York }
+    - { county_geoid: '47065', zone: America/New_York }
+    - { county_geoid: '47067', zone: America/New_York }
+    - { county_geoid: '47073', zone: America/New_York }
+    - { county_geoid: '47089', zone: America/New_York }
+    - { county_geoid: '47091', zone: America/New_York }
+    - { county_geoid: '47093', zone: America/New_York }
+    - { county_geoid: '47105', zone: America/New_York }
+    - { county_geoid: '47107', zone: America/New_York }
+    - { county_geoid: '47121', zone: America/New_York }
+    - { county_geoid: '47123', zone: America/New_York }
+    - { county_geoid: '47129', zone: America/New_York }
+    - { county_geoid: '47139', zone: America/New_York }
+    - { county_geoid: '47143', zone: America/New_York }
+    - { county_geoid: '47145', zone: America/New_York }
+    - { county_geoid: '47151', zone: America/New_York }
+    - { county_geoid: '47155', zone: America/New_York }
+    - { county_geoid: '47163', zone: America/New_York }
+    - { county_geoid: '47171', zone: America/New_York }
+    - { county_geoid: '47173', zone: America/New_York }
+    - { county_geoid: '47179', zone: America/New_York }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-5.html
+  quote: From the junction of the west line of McCreary County, Ky., with the Kentucky-Tennessee boundary westerly along that boundary to the west line of Scott County, Tenn.; thence southerly along the west line of Scott County, the north and west lines of Morgan County, and the north line of Roane County to the north line of Rhea County; thence northwesterly along the north line of Rhea County; and thence southwesterly along the west lines of Rhea and Hamilton Counties to the Tennessee-Georgia boundary.
+  citation: 49 CFR 71.5(d)
+
+- state: MS
+  default: America/Chicago
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
+  quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
+  citation: 49 CFR 71.6

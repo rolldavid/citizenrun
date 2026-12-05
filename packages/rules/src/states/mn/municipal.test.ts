@@ -1,0 +1,287 @@
+import { eachZone } from '@citizenrun/shared/testing';
+import { describe, expect, it } from 'vitest';
+import { MN_MUNICIPAL_FIXTURES } from '../../__fixtures__/mn/municipal/index.ts';
+import {
+  checkCitesStatute,
+  checkMatchesCalendar,
+  checkOfficialSource,
+  checkPartyAndIndependent,
+  checkThreeYearsAndRoll,
+  checkValidFrom,
+  checkZoneProof,
+} from '../../testing/check-fixtures.ts';
+import type {
+  RuleDeclaration,
+  StateSuiteInput,
+  SuiteProblem,
+} from '../../testing/check-fixtures.ts';
+import { partRulesForTest } from '../../testing/part.ts';
+import type { ContestRef, OfficeRef } from '../../types.ts';
+import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import {
+  MN_MUNI_CITY,
+  MN_MUNI_CITY_CHARTER,
+  MN_MUNI_CITY_WITH_PRIMARY,
+  MN_MUNI_NO_PRIMARY,
+  MN_MUNI_TOWN,
+  MN_MUNI_TOWN_MARCH,
+  MN_MUNI_WITH_PRIMARY,
+  mnMunicipalPart,
+} from './municipal.ts';
+
+// The family runs alone with the federal holidays (D-951): every date its fixtures hold is a
+// business day under Minnesota's list too (645.44, subd. 5), so no case waits for the state test.
+const rules = partRulesForTest('MN', mnMunicipalPart);
+
+const declaredRules: readonly RuleDeclaration[] = [
+  {
+    id: 'mn.mn_muni_no_primary.nonpartisan',
+    trackSet: MN_MUNI_NO_PRIMARY,
+    track: 'nonpartisan',
+    rolled: {
+      never: true,
+      fields: ['opensOn', 'closesOn'],
+      reason:
+        'Affidavits for a November election with no primary are filed 112 to 98 days (98 to 84 before 2026) before the first Tuesday after the first Monday in November: Tuesdays from 13 July to 2 August (27 July to 16 August), which no legal holiday of 645.44 reaches',
+    },
+  },
+  {
+    id: 'mn.mn_muni_with_primary.nonpartisan',
+    trackSet: MN_MUNI_WITH_PRIMARY,
+    track: 'nonpartisan',
+    rolled: {
+      never: true,
+      fields: ['opensOn', 'closesOn'],
+      reason:
+        'Affidavits before a city primary are filed 84 to 70 days before the second Tuesday in August: Tuesdays from 16 to 22 May and from 30 May to 5 June, which no legal holiday of 645.44 reaches',
+    },
+  },
+  {
+    id: 'mn.mn_muni_town.nonpartisan',
+    trackSet: MN_MUNI_TOWN,
+    track: 'nonpartisan',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'Affidavits for the March town election close 56 days before the second Tuesday in March: a Tuesday from 11 to 18 January, which no legal holiday of 645.44 reaches (the third Monday in January is a Monday); 645.15 moves only a last day, so the opening is not rolled',
+    },
+  },
+];
+
+const suite: StateSuiteInput = {
+  state: 'MN',
+  rules,
+  fixtures: MN_MUNICIPAL_FIXTURES,
+  declaredRules,
+  officialHosts: ['sos.mn.gov', 'revisor.mn.gov'],
+  // City and town offices are on the ballot without partisan designation (205.13, subd. 1(a)).
+  partisanOfficeTypes: [],
+  partyPrimaryExempt: false,
+};
+
+function office(overrides: Partial<OfficeRef>): OfficeRef {
+  return {
+    state: 'MN',
+    templateKey: 'city-mayor',
+    officeTypeId: 'mayor',
+    jurisdictionKind: 'city',
+    countyGeoid: null,
+    partisan: false,
+    schedule: MN_MUNI_CITY,
+    trackSet: MN_MUNI_NO_PRIMARY,
+    staggerGroup: null,
+    termYears: null,
+    payAnnualCents: null,
+    population: null,
+    ...overrides,
+  };
+}
+
+const MAYOR = office({});
+const NEW_HOPE = office({
+  templateKey: 'new-hope-council',
+  officeTypeId: 'city-council',
+  schedule: MN_MUNI_CITY_WITH_PRIMARY,
+  trackSet: MN_MUNI_WITH_PRIMARY,
+});
+const MINNEAPOLIS = office({ templateKey: 'minneapolis-mayor', schedule: MN_MUNI_CITY_CHARTER });
+const TOWN = office({
+  templateKey: 'town-supervisors',
+  officeTypeId: 'township-board',
+  jurisdictionKind: 'township',
+  schedule: MN_MUNI_TOWN_MARCH,
+  trackSet: MN_MUNI_TOWN,
+});
+
+function contestsOf(target: OfficeRef, year: number): [string, string, string | null][] {
+  return rules.contests({ office: target, year }).map((c) => [c.date, c.kind, c.party]);
+}
+
+function trackOf(target: OfficeRef, contest: ContestRef) {
+  const [only, ...rest] = rules.filingTracks({ office: target, contest });
+  expect(rest).toEqual([]);
+  if (only === undefined) {
+    throw new Error('no track');
+  }
+  return only;
+}
+
+describe('Minnesota municipal family', () => {
+  const checks: readonly [string, (input: StateSuiteInput) => readonly SuiteProblem[]][] = [
+    ['matches the official calendar', checkMatchesCalendar],
+    ['cites its statute', checkCitesStatute],
+    ['respects valid_from', checkValidFrom],
+    ['three years per rule, one with a roll', checkThreeYearsAndRoll],
+    ['the source is official', checkOfficialSource],
+    ['a party-primary and an independent filer per partisan office type', checkPartyAndIndependent],
+  ];
+  describe('fixtures reproduce the published calendars', () => {
+    for (const [name, check] of checks) {
+      it(name, async () => {
+        await eachZone(() => {
+          expect(check(suite)).toEqual([]);
+        });
+      });
+    }
+    it('zone-proof', async () => {
+      expect(await checkZoneProof(suite)).toEqual([]);
+    });
+    it('the published 2024 and 2026 calendars are present', () => {
+      const years = new Set(
+        MN_MUNICIPAL_FIXTURES.flatMap((f) => f.cases.map((c) => c.contest.date.slice(0, 4))),
+      );
+      expect([years.has('2024'), years.has('2026')]).toEqual([true, true]);
+    });
+  });
+
+  // That each id is named by an entry of data/templates/mn/municipal.yaml is checked in the
+  // pipeline's family test, which reads the fragment.
+  it('ids carry the family prefix', () => {
+    for (const id of [...mnMunicipalPart.schedules, ...mnMunicipalPart.trackSets]) {
+      expect(id.startsWith('mn_muni_'), id).toBe(true);
+    }
+    expect(mnMunicipalPart.family).toBe('municipal');
+  });
+
+  it('one track of each kind', () => {
+    for (const fixture of MN_MUNICIPAL_FIXTURES) {
+      for (const item of fixture.cases) {
+        const kinds = rules
+          .filingTracks({ office: office(item.office), contest: item.contest })
+          .map((t) => t.track);
+        expect(new Set(kinds).size, item.id).toBe(kinds.length);
+      }
+    }
+  });
+
+  it('run plans pass the shared check', () => {
+    for (const type of mnMunicipalPart.runPlanOfficeTypes) {
+      const plan = rules.runPlan(type, 'nonpartisan', '2026-07-14');
+      expect(plan, type).not.toBeNull();
+      if (plan !== null) {
+        assertRunPlanTemplate(plan, 'MN');
+        expect(plan.steps.map((s) => [s.id, s.anchor])).toEqual([
+          ['check_eligibility', null],
+          ['choose_ballot_line', null],
+          ['collect_signatures', 'petition_due'],
+          ['prepare_declaration', 'closes_on'],
+          ['pay_filing_fee', 'closes_on'],
+          ['file_paperwork', 'closes_on'],
+          ['confirm_on_ballot', null],
+        ]);
+      }
+      // No party or independent paper is filed for a city or town office.
+      expect(rules.runPlan(type, 'party_primary', '2026-07-14')).toBeNull();
+    }
+    expect(mnMunicipalPart.runPlanOfficeTypes).toEqual([
+      'mayor',
+      'city-council',
+      'township-board',
+      'township-officer',
+    ]);
+  });
+
+  it('the 2026 period with no primary', () => {
+    // 112 and 98 days before 3 November 2026 (205.13, subd. 1a, from 1 January 2026).
+    const track = trackOf(MAYOR, { date: '2026-11-03', kind: 'general', party: null });
+    expect([track.opensOn?.value, track.closesOn.value, track.closesTime?.value]).toEqual([
+      '2026-07-14',
+      '2026-07-28',
+      '17:00',
+    ]);
+    // The same contest under the old text: 98 and 84 days before 4 November 2025.
+    const old = trackOf(MAYOR, { date: '2025-11-04', kind: 'general', party: null });
+    expect([old.opensOn?.value, old.closesOn.value]).toEqual(['2025-07-29', '2025-08-12']);
+    expect([old.closesOn.citation.validTo, track.closesOn.citation.validFrom]).toEqual([
+      '2025-12-31',
+      '2026-01-01',
+    ]);
+  });
+
+  it('the windows count back from the election', () => {
+    // A city primary: 84 days before (12 weeks) and 70 days before (10 weeks), each a Tuesday.
+    const cases: [string, string, string][] = [
+      ['2025-08-12', '2025-05-20', '2025-06-03'],
+      ['2024-08-13', '2024-05-21', '2024-06-04'],
+      ['2026-08-11', '2026-05-19', '2026-06-02'],
+    ];
+    for (const [primary, opens, closes] of cases) {
+      const track = trackOf(NEW_HOPE, { date: primary, kind: 'primary', party: null });
+      expect([track.opensOn?.value, track.closesOn.value], primary).toEqual([opens, closes]);
+    }
+    // The general after the primary takes no papers.
+    expect(
+      rules.filingTracks({
+        office: NEW_HOPE,
+        contest: { date: '2026-11-03', kind: 'general', party: null },
+      }),
+    ).toEqual([]);
+  });
+
+  it('cities elect in November of even years and towns every March', () => {
+    expect(contestsOf(MAYOR, 2026)).toEqual([['2026-11-03', 'general', null]]);
+    expect(contestsOf(MAYOR, 2027)).toEqual([]);
+    expect(contestsOf(NEW_HOPE, 2026)).toEqual([
+      ['2026-08-11', 'primary', null],
+      ['2026-11-03', 'general', null],
+    ]);
+    expect(contestsOf(NEW_HOPE, 2025)).toEqual([]);
+    expect(contestsOf(TOWN, 2027)).toEqual([['2027-03-09', 'general', null]]);
+    expect(contestsOf(TOWN, 2028)).toEqual([['2028-03-14', 'general', null]]);
+    // A charter city's years are its charter's, which this family does not read.
+    expect(contestsOf(MINNEAPOLIS, 2025)).toEqual([]);
+    expect(contestsOf(MINNEAPOLIS, 2026)).toEqual([]);
+  });
+
+  it('a town pays two dollars and files with the clerk', () => {
+    const track = trackOf(TOWN, { date: '2027-03-09', kind: 'general', party: null });
+    expect([track.fee?.value, track.whereToFile?.value, track.withdrawalDeadline?.value]).toEqual([
+      { kind: 'fixed', cents: 200 },
+      'the municipal clerk',
+      '2027-01-14',
+    ]);
+    // A city's fee depends on its class and its own ordinance (205.13, subd. 3): not known yet.
+    expect(trackOf(MAYOR, { date: '2026-11-03', kind: 'general', party: null }).fee).toBeNull();
+  });
+
+  it('the town opening stays where it falls', () => {
+    // 70 days before Tuesday 12 March 2030 is Tuesday 1 January 2030, New Year's Day; 645.15 moves
+    // only the last day, so the opening stays and the close (56 days before) is 15 January.
+    const track = trackOf(TOWN, { date: '2030-03-12', kind: 'general', party: null });
+    expect([track.opensOn?.value, track.closesOn.value]).toEqual(['2030-01-01', '2030-01-15']);
+  });
+
+  it('certification is the last day of the canvass', () => {
+    const at = (target: OfficeRef, kind: ContestRef['kind'], date: string) =>
+      rules.certificationDate({ office: target, contest: { date, kind, party: null } })?.value ??
+      null;
+    // 205.185, subd. 3: the tenth day before 1 August 2026, the 14th from it; a March town within two.
+    expect(at(MAYOR, 'general', '2024-11-05')).toBe('2024-11-15');
+    expect(at(MAYOR, 'general', '2026-11-03')).toBe('2026-11-17');
+    expect(at(TOWN, 'general', '2026-03-10')).toBe('2026-03-12');
+    // 205.065, subd. 5: the second or third day after the primary.
+    expect(at(NEW_HOPE, 'primary', '2026-08-11')).toBe('2026-08-14');
+    expect(at(MINNEAPOLIS, 'general', '2025-11-04')).toBeNull();
+  });
+});

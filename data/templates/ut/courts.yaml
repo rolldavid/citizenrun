@@ -1,0 +1,1450 @@
+schema_version: 1
+state: 'UT'
+statewide:
+  - key: 'supreme-court-justice'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Justice of the Utah Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter3/C78A-3-S101_2026013120260131.html'
+        quote: 'The Supreme Court consists of seven justices.'
+        citation: 'Utah Code 78A-3-101(1)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter3/C78A-3-S101_2026013120260131.html'
+      quote: 'After the first term of appointment under Subsection (2)(a), the term of office of a justice of the Supreme Court is 10 years and commences on the first Monday in January following the date of election.'
+      citation: 'Utah Code 78A-3-101(2)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Supreme court justices shall be at least 30 years old, United States citizens, Utah residents for five years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Supreme court justices shall be at least 30 years old, United States citizens, Utah residents for five years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for five years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Supreme court justices shall be at least 30 years old, United States citizens, Utah residents for five years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Supreme court justices shall be at least 30 years old, United States citizens, Utah residents for five years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district: null
+    wikidata_position: 'Q3001113'
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/appellate-courts/supreme-court.html'
+  - key: 'court-of-appeals-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge of the Utah Court of Appeals'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 9
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter4/C78A-4-S102_2026031320260313.html'
+        quote: 'The Court of Appeals consists of nine judges.'
+        citation: 'Utah Code 78A-4-102(1)(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter4/C78A-4-S102_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(b), the term of office of a judge of the Court of Appeals is six years and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-4-102(1)(c)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district: null
+    wikidata_position: 'Q134384192'
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/appellate-courts/court-of-appeals.html'
+  - key: 'business-and-chancery-court-judge'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Utah Business and Chancery Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S103.5_2024070120240501.html'
+        quote: 'The Business and Chancery Court shall consist of one judge.'
+        citation: 'Utah Code 78A-1-103.5(1)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5a/C78A-5a-S201_2023050320240701.html'
+      quote: 'After the initial term described in Subsection (1), the term of office of a judge of the Business and Chancery Court is six years and commences on the first Monday in January following the date of election.'
+      citation: 'Utah Code 78A-5a-201(2)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district: null
+    wikidata_position: 'Q127425012'
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/business-chancery.html'
+  - key: 'district-court-judge-1'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, First Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S103_2026013120260131.html'
+        quote: 'four district court judges in the First Judicial District'
+        citation: 'Utah Code 78A-1-103(1)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-1'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/district-courts/first-district-court.html'
+  - key: 'district-court-judge-2'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 14
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S103_2026013120260131.html'
+        quote: '14 district court judges in the Second Judicial District'
+        citation: 'Utah Code 78A-1-103(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-2'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/district-courts/second-district-court.html'
+  - key: 'district-court-judge-3'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 33
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S103_2026013120260131.html'
+        quote: '33 district court judges in the Third Judicial District'
+        citation: 'Utah Code 78A-1-103(3)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-3'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/district-courts/third-district-court.html'
+  - key: 'district-court-judge-4'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Fourth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 14
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S103_2026013120260131.html'
+        quote: '14 district court judges in the Fourth Judicial District'
+        citation: 'Utah Code 78A-1-103(4)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-4'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/district-courts/fourth-district-court.html'
+  - key: 'district-court-judge-5'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Fifth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 8
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S103_2026013120260131.html'
+        quote: 'eight district court judges in the Fifth Judicial District'
+        citation: 'Utah Code 78A-1-103(5)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-5'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/district-courts/fifth-district-court.html'
+  - key: 'district-court-judge-6'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Sixth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S103_2026013120260131.html'
+        quote: 'two district court judges in the Sixth Judicial District'
+        citation: 'Utah Code 78A-1-103(6)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-6'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/district-courts/sixth-district-court.html'
+  - key: 'district-court-judge-7'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Seventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S103_2026013120260131.html'
+        quote: 'three district court judges in the Seventh Judicial District'
+        citation: 'Utah Code 78A-1-103(7)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-7'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/district-courts/seventh-district-court.html'
+  - key: 'district-court-judge-8'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Eighth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S103_2026013120260131.html'
+        quote: 'three district court judges in the Eighth Judicial District'
+        citation: 'Utah Code 78A-1-103(8)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-8'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/district-courts/eighth-district-court.html'
+  - key: 'juvenile-court-judge-1'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Juvenile Court, First Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S104_2024050120240501.html'
+        quote: 'two juvenile court judges in the First Judicial District'
+        citation: 'Utah Code 78A-1-104(1)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-1'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/juvenile-courts/first-district-juvenile-court.html'
+  - key: 'juvenile-court-judge-2'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Juvenile Court, Second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S104_2024050120240501.html'
+        quote: 'six juvenile court judges in the Second Judicial District'
+        citation: 'Utah Code 78A-1-104(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-2'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/juvenile-courts/second-district-juvenile-court.html'
+  - key: 'juvenile-court-judge-3'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Juvenile Court, Third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 9
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S104_2024050120240501.html'
+        quote: 'nine juvenile court judges in the Third Judicial District'
+        citation: 'Utah Code 78A-1-104(3)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-3'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/juvenile-courts/third-district-juvenile-court.html'
+  - key: 'juvenile-court-judge-4'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Juvenile Court, Fourth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S104_2024050120240501.html'
+        quote: 'seven juvenile court judges in the Fourth Judicial District'
+        citation: 'Utah Code 78A-1-104(4)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-4'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/juvenile-courts/fourth-district-juvenile-court.html'
+  - key: 'juvenile-court-judge-5'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Juvenile Court, Fifth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S104_2024050120240501.html'
+        quote: 'three juvenile court judges in the Fifth Judicial District'
+        citation: 'Utah Code 78A-1-104(5)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-5'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/juvenile-courts/fifth-district-juvenile-court.html'
+  - key: 'juvenile-court-judge-6'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Juvenile Court, Sixth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S104_2024050120240501.html'
+        quote: 'two juvenile court judges in the Sixth Judicial District'
+        citation: 'Utah Code 78A-1-104(6)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-6'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/juvenile-courts/sixth-district-juvenile-court.html'
+  - key: 'juvenile-court-judge-7'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Juvenile Court, Seventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S104_2024050120240501.html'
+        quote: 'two juvenile court judges in the Seventh Judicial District'
+        citation: 'Utah Code 78A-1-104(7)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-7'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/juvenile-courts/seventh-district-juvenile-court.html'
+  - key: 'juvenile-court-judge-8'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Juvenile Court, Eighth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S104_2024050120240501.html'
+        quote: 'two juvenile court judges in the Eighth Judicial District'
+        citation: 'Utah Code 78A-1-104(8)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    term_limit_terms: null
+    schedule: 'ut_court_retention'
+    track_set: 'ut_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
+      quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
+      citation: 'Utah Const. art. VIII, sec. 9'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'citizen of the United States'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'Utah resident for three years preceding selection'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'admitted to practice law in Utah'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'Judges of other courts of record shall be at least 25 years old, United States citizens, Utah residents for three years preceding selection, and admitted to practice law in Utah.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'residency'
+        value: 'resides in the judicial district for which the judge is selected'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S7_1800010118000101.html'
+        quote: 'If geographic divisions are provided for any court, judges of that court shall reside in the geographic division for which they are selected.'
+        citation: 'Utah Const. art. VIII, sec. 7'
+      - kind: 'other'
+        value: 'a justice or judge who wishes to retain office files a declaration of candidacy with the lieutenant governor or the county clerk from July 1 to 5 p.m. on July 15 of the regular general election year, and pays a filing fee of $50'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: "file a declaration of candidacy with the lieutenant governor, or with the county clerk in the candidate's county of residence, within the period beginning on July 1 and ending at 5 p.m. on July 15 in the year of a regular general election"
+        citation: 'Utah Code 20A-12-201(2)(a)(i)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law, hold any elective nonjudicial public office, or hold office in a political party while holding office'
+        source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S10_1800010118000101.html'
+        quote: 'Supreme court justices, district court judges, and judges of all other courts of record while holding office may not practice law, hold any elective nonjudicial public office, or hold office in a political party.'
+        citation: 'Utah Const. art. VIII, sec. 10'
+    district:
+      county_union: 'court-judicial-district-8'
+    wikidata_position: null
+    roster_url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/juvenile-courts/eighth-district-juvenile-court.html'
+county_sets:
+  - id: 'court-judicial-district-1'
+    name: 'First Judicial District'
+    counties:
+      - '49003'
+      - '49005'
+      - '49033'
+    source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S102_2026031320260313.html'
+    quote: 'First Judicial District, which includes Box Elder, Cache, and Rich Counties'
+    citation: 'Utah Code 78A-1-102(1)(a)'
+  - id: 'court-judicial-district-2'
+    name: 'Second Judicial District'
+    counties:
+      - '49057'
+      - '49011'
+      - '49029'
+    source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S102_2026031320260313.html'
+    quote: 'Second Judicial District, which includes Weber, Davis, and Morgan Counties'
+    citation: 'Utah Code 78A-1-102(1)(b)'
+  - id: 'court-judicial-district-3'
+    name: 'Third Judicial District'
+    counties:
+      - '49035'
+      - '49043'
+      - '49045'
+    source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S102_2026031320260313.html'
+    quote: 'Third Judicial District, which includes Salt Lake, Summit, and Tooele Counties'
+    citation: 'Utah Code 78A-1-102(1)(c)'
+  - id: 'court-judicial-district-4'
+    name: 'Fourth Judicial District'
+    counties:
+      - '49049'
+      - '49051'
+      - '49023'
+      - '49027'
+    source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S102_2026031320260313.html'
+    quote: 'Fourth Judicial District, which includes Utah, Wasatch, Juab, and Millard Counties'
+    citation: 'Utah Code 78A-1-102(1)(d)'
+  - id: 'court-judicial-district-5'
+    name: 'Fifth Judicial District'
+    counties:
+      - '49001'
+      - '49021'
+      - '49053'
+    source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S102_2026031320260313.html'
+    quote: 'Fifth Judicial District, which includes Beaver, Iron, and Washington Counties'
+    citation: 'Utah Code 78A-1-102(1)(e)'
+  - id: 'court-judicial-district-6'
+    name: 'Sixth Judicial District'
+    counties:
+      - '49017'
+      - '49025'
+      - '49031'
+      - '49039'
+      - '49041'
+      - '49055'
+    source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S102_2026031320260313.html'
+    quote: 'Sixth Judicial District, which includes Garfield, Kane, Piute, Sanpete, Sevier, and Wayne Counties'
+    citation: 'Utah Code 78A-1-102(1)(f)'
+  - id: 'court-judicial-district-7'
+    name: 'Seventh Judicial District'
+    counties:
+      - '49007'
+      - '49015'
+      - '49019'
+      - '49037'
+    source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S102_2026031320260313.html'
+    quote: 'Seventh Judicial District, which includes Carbon, Emery, Grand, and San Juan Counties'
+    citation: 'Utah Code 78A-1-102(1)(g)'
+  - id: 'court-judicial-district-8'
+    name: 'Eighth Judicial District'
+    counties:
+      - '49009'
+      - '49013'
+      - '49047'
+    source_url: 'https://le.utah.gov/xcode/Title78A/Chapter1/C78A-1-S102_2026031320260313.html'
+    quote: 'Eighth Judicial District, which includes Daggett, Duchesne, and Uintah Counties'
+    citation: 'Utah Code 78A-1-102(1)(h)'

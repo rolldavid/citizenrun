@@ -1,0 +1,27 @@
+{
+  "state": "ME",
+  "counties": [
+    "23003",
+    "23005",
+    "23011",
+    "23025"
+  ],
+  "captured_at": "2026-12-04T16:42:32.141Z",
+  "stage1_finished_at": "2026-11-27T07:10:24.417Z",
+  "stage2_finished_at": "2026-12-04T11:38:27.609Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 190
+  },
+  "transformations": [
+    "Kept the rows of the counties 23003, 23005, 23011, 23025 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut to the state and the 4 county units: the counties family writes only the county government type."
+  ]
+}
