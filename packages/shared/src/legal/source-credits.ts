@@ -47,6 +47,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Washington Secretary of State', url: 'https://results.vote.wa.gov/' },
   { name: 'Louisiana Secretary of State', url: 'https://voterportal.sos.la.gov/' },
   { name: 'Virginia Department of Elections', url: 'https://historical.elections.virginia.gov/' },
+  { name: 'Granicus, for each government client', url: 'https://webapi.legistar.com/' },
   { name: 'The unitedstates project, images', url: 'https://unitedstates.github.io/' },
   { name: 'Library of Congress', url: 'https://api.congress.gov/' },
   { name: 'Wikimedia Foundation', url: 'https://en.wikipedia.org/' },

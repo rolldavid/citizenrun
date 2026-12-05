@@ -53,6 +53,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Washington Secretary of State: https://results.vote.wa.gov/
 - Louisiana Secretary of State: https://voterportal.sos.la.gov/
 - Virginia Department of Elections: https://historical.elections.virginia.gov/
+- Granicus, for each government client: https://webapi.legistar.com/
 - The unitedstates project, images: https://unitedstates.github.io/
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/
