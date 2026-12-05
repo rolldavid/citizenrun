@@ -16,19 +16,12 @@ const SizesSchema = z.strictObject({
 export type RouteSizes = z.infer<typeof SizesSchema>;
 
 /** The shape of `docs/perf/web-bundle.json` (D-164, D-448, D-822). */
-export const BundleConfigSchema = z
-  .strictObject({
-    limitBytes: z.number().int().positive(),
-    routes: z.array(z.string().min(1)).min(1),
-    lazy: z.array(z.string().min(1)),
-    baseline: z.record(z.string(), SizesSchema),
-    /** A route's own limit in place of `limitBytes`, set only with a `note` that says why. */
-    routeLimits: z.record(z.string(), z.number().int().positive()).optional(),
-    note: z.string().min(1).optional(),
-  })
-  .refine((config) => config.routeLimits === undefined || config.note !== undefined, {
-    message: 'routeLimits needs a note that says why',
-  });
+export const BundleConfigSchema = z.strictObject({
+  limitBytes: z.number().int().positive(),
+  routes: z.array(z.string().min(1)).min(1),
+  lazy: z.array(z.string().min(1)),
+  baseline: z.record(z.string(), SizesSchema),
+});
 export type BundleConfig = z.infer<typeof BundleConfigSchema>;
 
 /**
@@ -193,22 +186,17 @@ export function sizeGroups(groups: RouteGroups, sizeOf: (name: string) => number
  * One line per failure: a route with no chunk, a route at or over the limit, a route or layout whose
  * chunk list was not found, a chunk the export lacks, a lazy module loaded.
  */
-export function bundleProblems(
-  measures: readonly RouteMeasure[],
-  limitBytes: number,
-  routeLimits: Readonly<Record<string, number>> = {},
-): string[] {
+export function bundleProblems(measures: readonly RouteMeasure[], limitBytes: number): string[] {
   const problems: string[] = [];
   for (const measure of measures) {
-    const limit = routeLimits[measure.route] ?? limitBytes;
     if (measure.routeFile === null) {
       problems.push(
         `route ${measure.route}: no chunk holds ${routeFileCandidates(measure.route).join(', ')}`,
       );
     }
-    if (measure.sizes.total >= limit) {
+    if (measure.sizes.total >= limitBytes) {
       problems.push(
-        `route ${measure.route}: ${String(measure.sizes.total)} gzipped bytes, the limit is under ${String(limit)} (D-448, D-822)`,
+        `route ${measure.route}: ${String(measure.sizes.total)} gzipped bytes, the limit is under ${String(limitBytes)} (D-448, D-822)`,
       );
     }
     for (const module of measure.unresolved) {
@@ -446,7 +434,7 @@ export async function main(args: readonly string[]): Promise<number> {
     await writeBaseline(configPath, config, measures);
     console.log('wrote the measured baseline to docs/perf/web-bundle.json');
   }
-  const problems = bundleProblems(measures, config.limitBytes, config.routeLimits);
+  const problems = bundleProblems(measures, config.limitBytes);
   for (const problem of problems) {
     console.error(problem);
   }
