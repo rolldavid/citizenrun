@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { candidacyFilings, electorContests, issues, offices, parties, people } from '@citizenrun/db';
+import {
+  candidacyFilings,
+  electorContests,
+  issues,
+  offices,
+  parties,
+  people,
+} from '@citizenrun/db';
 import {
   insertBookmark,
   insertCandidacy,
