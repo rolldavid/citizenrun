@@ -949,6 +949,21 @@ function setValue(env: Env, name: string): string | null {
 }
 
 /**
+ * The environment every job gets: the parent's with TZ=UTC. When the shell names the test server
+ * and not the pipeline's scratch server, the scratch server is the test server, so the pipeline's
+ * scratch-database tests reach the same Postgres as every other integration test on a machine
+ * whose server is not on the default address (D-869).
+ */
+export function jobEnv(parent: Env): Env {
+  const env: Record<string, string | undefined> = { ...parent, TZ: 'UTC' };
+  const testServer = setValue(parent, 'TEST_DATABASE_URL');
+  if (testServer !== null && setValue(parent, 'PIPELINE_SCRATCH_URL') === null) {
+    env.PIPELINE_SCRATCH_URL = testServer;
+  }
+  return env;
+}
+
+/**
  * The variables of the `e2e` build: the development variant, the emulator's API origin, and the
  * Firebase file only when the shell holds its path.
  */
@@ -1605,7 +1620,7 @@ async function main(argv: readonly string[]): Promise<number> {
     throw error;
   }
   const root = repoRoot();
-  const env: Env = { ...process.env, TZ: 'UTC' };
+  const env = jobEnv(process.env);
 
   if (args.durations) {
     const report = await readDurations({ env, runsFile: runsFile(root), machine: machineLabel() });

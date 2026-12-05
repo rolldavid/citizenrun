@@ -20,6 +20,7 @@ import {
   descendantsOf,
   freeSpaceFailure,
   gitleaksAssetFor,
+  jobEnv,
   median,
   parseCiLocalArgs,
   readDurations,
@@ -832,5 +833,30 @@ describe('a long-running child of a job', () => {
     expect(isRunning(grandchild)).toBe(true);
     await stopChild(started);
     expect(isRunning(grandchild)).toBe(false);
+  });
+});
+
+describe("the jobs' environment", () => {
+  const TEST_SERVER = 'postgres://citizenrun:citizenrun@127.0.0.1:55432/postgres';
+
+  it('runs every job in UTC', () => {
+    expect(jobEnv({ TZ: 'America/Los_Angeles' }).TZ).toBe('UTC');
+  });
+
+  it("points the pipeline's scratch server at the test server when only that one is named", () => {
+    expect(jobEnv({ TEST_DATABASE_URL: TEST_SERVER }).PIPELINE_SCRATCH_URL).toBe(TEST_SERVER);
+    expect(
+      jobEnv({ TEST_DATABASE_URL: TEST_SERVER, PIPELINE_SCRATCH_URL: '' }).PIPELINE_SCRATCH_URL,
+    ).toBe(TEST_SERVER);
+  });
+
+  it('keeps a scratch server the shell names, and adds none without a test server', () => {
+    const scratch = 'postgresql://citizenrun:citizenrun@127.0.0.1:55433/postgres';
+    expect(
+      jobEnv({ TEST_DATABASE_URL: TEST_SERVER, PIPELINE_SCRATCH_URL: scratch })
+        .PIPELINE_SCRATCH_URL,
+    ).toBe(scratch);
+    expect(jobEnv({})).not.toHaveProperty('PIPELINE_SCRATCH_URL');
+    expect(jobEnv({ TEST_DATABASE_URL: '' })).not.toHaveProperty('PIPELINE_SCRATCH_URL');
   });
 });
