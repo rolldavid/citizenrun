@@ -123,10 +123,12 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
   'notify.deadlines': {},
+  'reports.sla': { scope: 'digest' },
   'money.poll': {},
   'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
   'record-reports.export': {},
   'record-overrides.export': {},
+  'record-reports.sla': {},
 };
 
 const LONG = 'a'.repeat(65);
@@ -216,6 +218,7 @@ describe('the job list', () => {
     const at = kinds.indexOf('push_credentials');
     expect(at).toBeGreaterThanOrEqual(0);
     expect(kinds[at + 1]).toBe('cost_projection');
+    expect(kinds.at(-1)).toBe('moderation_digest');
     expect(
       JOB_PAYLOADS['ops.alert'].safeParse({ kind: 'push_credentials', values: {} }).success,
     ).toBe(true);
@@ -430,18 +433,71 @@ describe('the job list', () => {
   });
 
   it('each new job takes an empty payload and refuses a key', () => {
-    for (const name of ['record-reports.export', 'record-overrides.export'] as const) {
+    for (const name of [
+      'record-reports.export',
+      'record-overrides.export',
+      'record-reports.sla',
+    ] as const) {
       expect(JOB_NAMES, name).toContain(name);
       expect(JOB_POLICIES[name], name).toBe('stately');
       expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
       expect(JOB_PAYLOADS[name].safeParse({ reportId: SAMPLE_ID }).success, name).toBe(false);
     }
-    // The money load's names come first; the dispute clock's job is not a name before its handler.
+    // The money load's names come first, then the two exports and the dispute clock.
     expect(JOB_NAMES.slice(JOB_NAMES.indexOf('money.load'))).toEqual([
       'money.load',
       'record-reports.export',
       'record-overrides.export',
+      'record-reports.sla',
     ]);
+  });
+
+  it('reports.sla takes its scope and nothing else', () => {
+    const schema = JOB_PAYLOADS['reports.sla'];
+    expect(JOB_POLICIES['reports.sla']).toBe('stately');
+    expect(schema.safeParse({ scope: 'hourly' }).success).toBe(true);
+    expect(schema.safeParse({ scope: 'digest' }).success).toBe(true);
+    expect(schema.safeParse({ scope: 'nightly' }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'hourly', extra: 1 }).success).toBe(false);
+  });
+
+  it('a record report alert parses', () => {
+    for (const kind of ['record_report_due', 'record_report_overdue'] as const) {
+      expect(
+        JOB_PAYLOADS['notify.event'].safeParse({
+          event: 'admin_alert',
+          kind,
+          subjectType: 'record_report',
+          subjectId: SAMPLE_ID,
+        }).success,
+        kind,
+      ).toBe(true);
+    }
+    expect(
+      JOB_PAYLOADS['notify.email'].safeParse({ template: 'admin_alert', notificationId: SAMPLE_ID })
+        .success,
+    ).toBe(true);
+  });
+
+  it('a record report alert with a post subject is refused', () => {
+    const alert = {
+      event: 'admin_alert',
+      kind: 'record_report_due',
+      subjectType: 'record_report',
+      subjectId: SAMPLE_ID,
+    };
+    expect(NotifyEventSchema.safeParse(alert).success).toBe(true);
+    expect(NotifyEventSchema.safeParse({ ...alert, subjectType: 'post' }).success).toBe(false);
+    expect(
+      NotifyEventSchema.safeParse({ ...alert, kind: 'removal_due', subjectType: 'record_report' })
+        .success,
+    ).toBe(false);
+    expect(
+      NotifyEventSchema.safeParse({ ...alert, kind: 'auto_hidden', subjectType: 'post' }).success,
+    ).toBe(true);
+    expect(NotifyEventSchema.safeParse({ ...alert, subjectType: 'record' }).success).toBe(false);
+    expect(NotifyEventSchema.safeParse({ ...alert, subjectId: 'r-1' }).success).toBe(false);
+    expect(NotifyEventSchema.safeParse({ ...alert, note: 'x' }).success).toBe(false);
   });
 });
 

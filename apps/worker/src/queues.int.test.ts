@@ -220,10 +220,12 @@ describe('the queue registry', () => {
       'notify.push': ['standard', 30, 900, 300, null],
       'notify.push-receipts': ['standard', 300, 1800, 300, null],
       'notify.deadlines': ['stately', 300, 3600, 3600, 60],
+      'reports.sla': ['stately', 120, 1800, 300, null],
       'money.poll': ['singleton', 60, 900, 300, null],
       'money.load': ['singleton', 300, 3600, 14400, 60],
       'record-reports.export': ['stately', 300, 3600, 600, null],
       'record-overrides.export': ['stately', 60, 900, 300, null],
+      'record-reports.sla': ['stately', 120, 1800, 300, null],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -653,9 +655,12 @@ describe('the queue registry', () => {
         ['S-score.issues.weekly', '30 12 * * 0', 'once'],
         ['S-score.offices.nightly', '10 11 * * *', 'once'],
         ['S-notify.deadlines', '5 16 * * *', 'once'],
+        ['S-reports.sla.hourly', '10 * * * *', 'skip'],
+        ['S-reports.sla.digest', '2 14 * * *', 'once'],
         ['S-money.poll', '45 * * * *', 'skip'],
         ['S-record-reports.export', '40 5 * * *', 'once'],
         ['S-record-overrides.export', '45 5 * * *', 'once'],
+        ['S-record-reports.sla', '15 * * * *', 'skip'],
       ]);
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
@@ -915,7 +920,36 @@ describe('the account job queues and schedules', () => {
           singletonKey: 'nightly',
         },
       ]);
-      const others = schedules.filter((schedule) => schedule.name !== 'cleanup.retention');
+      // The two moderation-clock schedules share a queue, so each has its key as its singleton.
+      const sla = schedules
+        .filter((schedule) => schedule.name === 'reports.sla')
+        .sort((left, right) => left.key.localeCompare(right.key))
+        .map((schedule) => ({
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      expect(sla).toEqual([
+        {
+          cron: '2 14 * * *',
+          data: { scope: 'digest' },
+          key: 'digest',
+          missed: 'once',
+          singletonKey: 'digest',
+        },
+        {
+          cron: '10 * * * *',
+          data: { scope: 'hourly' },
+          key: 'hourly',
+          missed: 'skip',
+          singletonKey: 'hourly',
+        },
+      ]);
+      const others = schedules.filter(
+        (schedule) => schedule.name !== 'cleanup.retention' && schedule.name !== 'reports.sla',
+      );
       expect(others.map((schedule) => schedule.name).sort()).toEqual([
         'backup.check',
         'bundle.poll',
@@ -928,6 +962,7 @@ describe('the account job queues and schedules', () => {
         'ops.heartbeat',
         'record-overrides.export',
         'record-reports.export',
+        'record-reports.sla',
         'score.issues',
         'score.offices',
       ]);
@@ -1683,6 +1718,7 @@ describe('the record export queues and schedules', () => {
   const RECORD_QUEUES = [
     'record-reports.export',
     'record-overrides.export',
+    'record-reports.sla',
   ] as const satisfies readonly JobName[];
 
   it('the record export queues are registered with their options', async () => {
@@ -1716,6 +1752,12 @@ describe('the record export queues and schedules', () => {
         retryDelayMax: 900,
         expireInSeconds: 300,
         pollingIntervalSeconds: 5,
+      },
+      'record-reports.sla': {
+        retryDelay: 120,
+        retryDelayMax: 1800,
+        expireInSeconds: 300,
+        pollingIntervalSeconds: 10,
       },
     } as const;
     for (const name of RECORD_QUEUES) {
@@ -1753,7 +1795,7 @@ describe('the record export queues and schedules', () => {
     }
   });
 
-  it('the two daily export schedules exist after boot', async () => {
+  it('the two daily export schedules and the dispute clock exist after boot', async () => {
     const boss = await startBoss();
     try {
       await registerSchedules(boss, testLogger());
@@ -1788,12 +1830,21 @@ describe('the record export queues and schedules', () => {
           missed: 'once',
           singletonKey: undefined,
         },
+        {
+          name: 'record-reports.sla',
+          cron: '15 * * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'skip',
+          singletonKey: undefined,
+        },
       ]);
       expect(
         SCHEDULE_REGISTRY.filter((entry) =>
           (RECORD_QUEUES as readonly string[]).includes(entry.queue),
         ).map((entry) => entry.id),
-      ).toEqual(['S-record-reports.export', 'S-record-overrides.export']);
+      ).toEqual(['S-record-reports.export', 'S-record-overrides.export', 'S-record-reports.sla']);
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
         await boss.unschedule(entry.queue, entry.key);

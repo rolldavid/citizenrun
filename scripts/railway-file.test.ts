@@ -189,6 +189,8 @@ describe('.railway/railway.ts', () => {
       expect(api, env).not.toHaveProperty('ADMIN_URL');
       expect(admin.PUBLIC_URL, env).toEqual(literal(`https://${hosts[env].site}`));
       expect(admin.ADMIN_URL, env).toEqual(literal(`https://${hosts[env].admin}`));
+      const worker = await envOf('worker', env);
+      expect(worker.ADMIN_URL, env).toEqual(literal(`https://${hosts[env].admin}`));
     }
   });
 
@@ -312,6 +314,7 @@ describe('.railway/railway.ts', () => {
         'LOG_LEVEL',
         'DATABASE_URL',
         'PUBLIC_URL',
+        'ADMIN_URL',
         'RESEND_API_KEY',
         'EMAIL_FROM',
         'ADMIN_EMAILS',

@@ -30,6 +30,8 @@ import { moneyLoad } from './jobs/records/money-load.ts';
 import { moneyPoll } from './jobs/records/money-poll.ts';
 import { recordOverridesExport } from './jobs/records/record-overrides-export.ts';
 import { recordReportsExport } from './jobs/records/record-reports-export.ts';
+import { recordReportsSla } from './jobs/records/record-reports-sla.ts';
+import { reportsSla } from './jobs/reports/sla.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
 import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
@@ -73,10 +75,12 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   notifyPush,
   notifyPushReceipts,
   notifyDeadlines,
+  reportsSla,
   moneyPoll,
   moneyLoad,
   recordReportsExport,
   recordOverridesExport,
+  recordReportsSla,
 ];
 
 /** Every schedule, crons in UTC; nothing else calls pg-boss `schedule`. */
@@ -191,6 +195,25 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'once',
   },
+  // The removal requests' 12-hour and 2-hour reminders and their daily overdue alert (D-353).
+  // The key is also the singleton key, so a queued hourly run never refuses the digest.
+  {
+    id: 'S-reports.sla.hourly',
+    queue: 'reports.sla',
+    cron: '10 * * * *',
+    data: { scope: 'hourly' },
+    key: 'hourly',
+    missed: 'skip',
+  },
+  // Morning Eastern digest of the moderation counts.
+  {
+    id: 'S-reports.sla.digest',
+    queue: 'reports.sla',
+    cron: '2 14 * * *',
+    data: { scope: 'digest' },
+    key: 'digest',
+    missed: 'once',
+  },
   // Hourly; a weekly money bundle is loaded within the hour of its publication.
   {
     id: 'S-money.poll',
@@ -217,6 +240,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'once',
+  },
+  // The hourly dispute clock: due and overdue alerts on open record reports.
+  {
+    id: 'S-record-reports.sla',
+    queue: 'record-reports.sla',
+    cron: '15 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
   },
 ];
 

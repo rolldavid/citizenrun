@@ -304,4 +304,35 @@ describe('renderOpsAlert', () => {
       expect(part).not.toContain('opsAlert');
     }
   });
+
+  it('renders the moderation digest with the record counts', () => {
+    const rendered = renderOpsAlert(
+      {
+        kind: 'moderation_digest',
+        values: {
+          reports: 0,
+          heldMedia: 0,
+          heldText: 0,
+          claims: 0,
+          filings: 4,
+          fieldReports: 2,
+          removals: 1,
+          links: 0,
+          recordReports: 3,
+          recordReportsOverdue: 1,
+          recordHolds: 2,
+        },
+        env: 'staging',
+      },
+      t,
+    );
+    expect(rendered.subject).toBe(`[${BRAND.displayName} staging] Moderation queue`);
+    expect(rendered.text.split('\n')[0]).toBe(
+      'Open reports: 0. Held media: 0. Held text: 0. Pending claims: 0. Unmatched filings: 4. Field reports: 2. Removal requests: 1. Pending links: 0. Record reports: 3. Overdue record reports: 1. Active record holds: 2.',
+    );
+    for (const part of [rendered.subject, rendered.text, rendered.html]) {
+      expect(part).not.toContain('{{');
+      expect(part).not.toContain('opsAlert');
+    }
+  });
 });

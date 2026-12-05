@@ -418,6 +418,23 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-notify.deadlines
     },
   },
+  'reports.sla': {
+    queue: {
+      policy: JOB_POLICIES['reports.sla'], // J-reports.sla
+      retryLimit: 2, // D-238
+      retryDelay: 120, // J-reports.sla
+      retryBackoff: true, // D-238
+      retryDelayMax: 1800, // J-reports.sla
+      expireInSeconds: 300, // J-reports.sla
+      heartbeatSeconds: null, // J-reports.sla
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-reports.sla
+      pollingIntervalSeconds: 10, // J-reports.sla
+    },
+  },
   'money.poll': {
     queue: {
       policy: JOB_POLICIES['money.poll'], // J-money.poll
@@ -484,6 +501,23 @@ export const QUEUE_OPTIONS: {
     work: {
       localConcurrency: 1, // J-record-overrides.export
       pollingIntervalSeconds: 5, // J-record-overrides.export
+    },
+  },
+  'record-reports.sla': {
+    queue: {
+      policy: JOB_POLICIES['record-reports.sla'], // J-record-reports.sla
+      retryLimit: 2, // D-238
+      retryDelay: 120, // J-record-reports.sla
+      retryBackoff: true, // D-238
+      retryDelayMax: 1800, // J-record-reports.sla
+      expireInSeconds: 300, // J-record-reports.sla
+      heartbeatSeconds: null, // J-record-reports.sla
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-record-reports.sla
+      pollingIntervalSeconds: 10, // J-record-reports.sla
     },
   },
 };

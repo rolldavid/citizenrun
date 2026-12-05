@@ -149,6 +149,7 @@ describe('stackEnv', () => {
     expect(env.DATA_BUCKET).toBe('e2e-data');
     expect(env.BACKUPS_BUCKET).toBe('e2e-backups');
     expect(env.MEDIA_BUCKET).toBe('e2e-media');
+    expect(env.ADMIN_URL).toBe('http://localhost:8070');
     expect(env.ENABLE_DEV_ROUTES).toBeUndefined();
     expect(env.CLIENT_IP_HEADER).toBeUndefined();
     for (const prefix of ['MEDIA', 'DATA', 'BACKUPS', 'LEGAL']) {

@@ -174,6 +174,7 @@ export default defineRailway((ctx) => {
       LOG_LEVEL: 'info',
       DATABASE_URL: postgres.env.WORKER_DATABASE_URL, // role app_worker
       PUBLIC_URL: `https://${host}`,
+      ADMIN_URL: `https://${adminHost}`, // D-801: the admin_alert email's links
       RESEND_API_KEY: preserve(), // sealed; the dead-letter email (D-238)
       EMAIL_FROM: preserve(),
       ADMIN_EMAILS: preserve(),

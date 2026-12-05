@@ -2,10 +2,12 @@ import type { DeadlineChange } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   AccountNoticeTargetSchema,
+  AdminAlertTargetSchema,
   DeadlineChangedTargetSchema,
   DeadlineReminderTargetSchema,
   PublicDeclarationTargetSchema,
   accountNoticeRow,
+  adminAlertRow,
   deadlineChangedRow,
   deadlineReminderRow,
   publicDeclarationRow,
@@ -298,5 +300,55 @@ describe('notification storage builders', () => {
       utcDate: '2027-03-05',
     });
     expect(AccountNoticeTargetSchema.safeParse({ ...notice.target, ...extra }).success).toBe(false);
+  });
+});
+
+describe('adminAlertRow', () => {
+  const base = { subjectId: SUBJECT, utcDate: '2027-03-05', window: null } as const;
+
+  it('writes the queue target with no actor and the kind in the key', () => {
+    const row = adminAlertRow({ ...base, kind: 'record_report_due', subjectType: 'record_report' });
+    expect(row).toEqual({
+      type: 'admin_alert',
+      actorId: null,
+      target: {
+        type: 'queue',
+        id: SUBJECT,
+        alert: 'record_report_due',
+        subject_type: 'record_report',
+      },
+      groupKey: null,
+      dedupeKey: `admin_alert:record_report_due:${SUBJECT}`,
+      pinned: false,
+    } satisfies NotificationRowInput);
+  });
+
+  it('the daily kinds carry the UTC date and removal_due its window', () => {
+    for (const kind of ['removal_overdue', 'cybertip_task', 'record_report_overdue'] as const) {
+      const subjectType = kind === 'record_report_overdue' ? 'record_report' : 'removal_request';
+      expect(adminAlertRow({ ...base, kind, subjectType }).dedupeKey).toBe(
+        `admin_alert:${kind}:${SUBJECT}:2027-03-05`,
+      );
+    }
+    for (const window of ['12h', '2h'] as const) {
+      expect(
+        adminAlertRow({ ...base, kind: 'removal_due', subjectType: 'removal_request', window })
+          .dedupeKey,
+      ).toBe(`admin_alert:removal_due:${SUBJECT}:${window}`);
+    }
+    expect(() =>
+      adminAlertRow({ ...base, kind: 'removal_due', subjectType: 'removal_request' }),
+    ).toThrow();
+    expect(adminAlertRow({ ...base, kind: 'auto_hidden', subjectType: 'post' }).dedupeKey).toBe(
+      `admin_alert:auto_hidden:${SUBJECT}`,
+    );
+  });
+
+  it('the target is strict', () => {
+    const row = adminAlertRow({ ...base, kind: 'report_sla', subjectType: 'report' });
+    expect(AdminAlertTargetSchema.safeParse({ ...row.target, note: 'x' }).success).toBe(false);
+    expect(() =>
+      adminAlertRow({ ...base, kind: 'report_sla', subjectType: 'report', subjectId: 'r-1' }),
+    ).toThrow();
   });
 });

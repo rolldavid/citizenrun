@@ -439,6 +439,8 @@ export function stackEnv(input: {
   }
   return {
     ...env,
+    // The admin stack's origin, with which the admin_alert email's link starts (D-801).
+    ADMIN_URL: 'http://localhost:8070',
     ...bucketSet('DATA', buckets.data, endpoint),
     ...bucketSet('BACKUPS', buckets.backups, endpoint),
     ...bucketSet('LEGAL', buckets.legal, endpoint),

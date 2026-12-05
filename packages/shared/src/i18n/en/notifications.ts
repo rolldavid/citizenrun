@@ -44,6 +44,20 @@ export const notifications = {
   accountNotice: {
     exportReady: 'Your data export is ready. Download it from Settings within 24 hours.',
   },
+  adminAlert: {
+    childSafetyReport: 'A child-safety report needs review now.',
+    intimateImageReport: 'An intimate-image report needs review now.',
+    intimateImageRequest:
+      'A removal request for an intimate image arrived and must be decided within 48 hours.',
+    threatReport: 'A report of a threat needs review.',
+    autoHidden: 'Content was hidden after three reports and needs review.',
+    reportSla: 'A report is close to the 24-hour decision target.',
+    removalDue: 'A removal request is close to its deadline.',
+    removalOverdue: 'A removal request is past its deadline.',
+    cybertipTask: 'A CyberTipline report still needs to be filed for a legal hold.',
+    recordReportDue: 'A record report is close to its decision deadline.',
+    recordReportOverdue: 'A record report is past its decision deadline.',
+  },
   emailSigninMethod: {
     subject: 'A sign-in method was added to your {{appName}} account',
     bodyApple: 'Sign in with Apple was added to your account on {{date}}.',
@@ -95,6 +109,9 @@ export const notifications = {
     caution: 'Confirm with your election office.',
     cta: 'See what changed',
     why: "You get this email because you're running for this office.",
+  },
+  emailAdminAlert: {
+    cta: 'Open the admin queue',
   },
   opsAlert: {
     jobFailed: {
@@ -148,6 +165,10 @@ export const notifications = {
     pushCredentials: {
       subject: '[{{appName}} {{env}}] Push credentials rejected',
       body: "The push service rejected the app's credentials. Check the APNs key and the FCM key in EAS.",
+    },
+    moderationDigest: {
+      subject: '[{{appName}} {{env}}] Moderation queue',
+      body: 'Open reports: {{reports}}. Held media: {{heldMedia}}. Held text: {{heldText}}. Pending claims: {{claims}}. Unmatched filings: {{filings}}. Field reports: {{fieldReports}}. Removal requests: {{removals}}. Pending links: {{links}}. Record reports: {{recordReports}}. Overdue record reports: {{recordReportsOverdue}}. Active record holds: {{recordHolds}}.',
     },
   },
 } as const;

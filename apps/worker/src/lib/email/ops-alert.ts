@@ -35,7 +35,8 @@ type OpsAlertName =
   | 'bundleRejected'
   | 'bundleHeld'
   | 'pushCredentials'
-  | 'costProjection';
+  | 'costProjection'
+  | 'moderationDigest';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -105,6 +106,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.costProjection.subject', options),
         body: costLineBody(options.replace, t),
+      };
+    case 'moderation_digest':
+      return {
+        subject: t('notifications:opsAlert.moderationDigest.subject', options),
+        body: t('notifications:opsAlert.moderationDigest.body', options),
       };
     default:
       return assertNever(kind);

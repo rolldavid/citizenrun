@@ -31,11 +31,14 @@ export const JOB_NAMES = [
   'notify.push',
   'notify.push-receipts',
   'notify.deadlines',
+  // m5, built early with the dispute clock (D-976)
+  'reports.sla',
   // m14
   'money.poll',
   'money.load',
   'record-reports.export',
   'record-overrides.export',
+  'record-reports.sla',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -71,10 +74,12 @@ export const JOB_POLICIES = {
   'notify.push': 'standard',
   'notify.push-receipts': 'standard',
   'notify.deadlines': 'stately',
+  'reports.sla': 'stately',
   'money.poll': 'singleton',
   'money.load': 'singleton',
   'record-reports.export': 'stately',
   'record-overrides.export': 'stately',
+  'record-reports.sla': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -88,6 +93,7 @@ export const OpsAlertKindSchema = z.enum([
   'bundle_held',
   'push_credentials',
   'cost_projection',
+  'moderation_digest',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 
@@ -188,6 +194,30 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       subjectId: Id,
     })
     .strict(),
+  // Carries no window: J-notify.event derives removal_due's ':12h' or ':2h' from the request's
+  // due_at. `record_report` is the subject of the dispute clock's two kinds.
+  z
+    .object({
+      event: z.literal('admin_alert'),
+      kind: AdminAlertKindSchema,
+      subjectType: z.enum([
+        'report',
+        'removal_request',
+        'post',
+        'comment',
+        'legal_hold',
+        'record_report',
+      ]),
+      subjectId: Id,
+    })
+    .strict()
+    // A record report's two kinds name a record report, and no other kind does.
+    .refine(
+      (alert) =>
+        (alert.kind === 'record_report_due' || alert.kind === 'record_report_overdue') ===
+        (alert.subjectType === 'record_report'),
+      { message: 'a record report alert names a record report' },
+    ),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
@@ -256,6 +286,7 @@ export const JOB_PAYLOADS = {
         fields: z.array(DeadlineChangeSchema.shape.field).min(1).max(11),
       })
       .strict(),
+    z.object({ template: z.literal('admin_alert'), notificationId: Id }).strict(),
     // The decision on a /support request; the money loader sends it when a fixed resolution
     // decides a linked correction-form request. Skipped until its template is built (D-957).
     z.object({ template: z.literal('removal_outcome'), requestId: Id }).strict(),
@@ -282,10 +313,12 @@ export const JOB_PAYLOADS = {
     })
     .strict(),
   'notify.deadlines': Empty,
+  'reports.sla': z.object({ scope: z.enum(['hourly', 'digest']) }).strict(),
   'money.poll': Empty,
   'money.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
   'record-reports.export': Empty,
   'record-overrides.export': Empty,
+  'record-reports.sla': Empty,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

@@ -71,6 +71,8 @@ import {
   recordReportsExport,
   recordReportsExportKey,
 } from './jobs/records/record-reports-export.ts';
+import { recordReportsSla } from './jobs/records/record-reports-sla.ts';
+import { reportsSla } from './jobs/reports/sla.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
 import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
@@ -767,6 +769,71 @@ async function recordOverridesExportPaths(): Promise<void> {
   expect(anyLineHolds(admin.id)).toBe(false);
 }
 
+// A send that always fails, so a job that only enqueues takes its retry path.
+function failingEnqueue(): Promise<string | null> {
+  return Promise.reject(new RetryableJobError('fixture enqueue failure'));
+}
+
+// An open removal request whose requester and text hold the marker, due within the hour.
+async function insertMarkedRemovalRequest(now: Date): Promise<string> {
+  const id = newId();
+  await getTestDb().execute(
+    sql`insert into removal_requests
+          (id, kind, requester_name, requester_contact, description, received_at, due_at)
+        values (${id}::uuid, 'photo', ${`Fixture requester ${marker()}`},
+                ${`fixture-${marker()}@example.test`}, ${`Fixture description ${marker()}`},
+                ${now.toISOString()}::timestamptz,
+                ${new Date(now.getTime() + 60 * 60 * 1000).toISOString()}::timestamptz)`,
+  );
+  return id;
+}
+
+async function reportsSlaPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const requestId = await insertMarkedRemovalRequest(BUNDLE_NOW);
+  const report = await insertRecordReport(getTestDb(), { dueAt: BUNDLE_NOW });
+  expect(report.note).toContain(marker());
+
+  // Retry: the alert cannot be sent.
+  const retried = await runJob(reportsSla, { scope: 'hourly' }, { clock, enqueue: failingEnqueue });
+  expect(retried.outcome).toBe('failed');
+
+  // Success: the alert names the request by id only, and the digest carries counts only.
+  expect((await runJob(reportsSla, { scope: 'hourly' }, { clock })).outcome).toBe('completed');
+  expect((await peekQueue('notify.event')).map((job) => job.data)).toEqual([
+    {
+      event: 'admin_alert',
+      kind: 'removal_due',
+      subjectType: 'removal_request',
+      subjectId: requestId,
+    },
+  ]);
+  expect((await runJob(reportsSla, { scope: 'digest' }, { clock })).outcome).toBe('completed');
+  await expectNoMarkerOutsideRows();
+}
+
+async function recordReportsSlaPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const report = await insertRecordReport(getTestDb(), { dueAt: BUNDLE_NOW });
+  expect(report.note).toContain(marker());
+
+  // Retry: the alert cannot be sent.
+  const retried = await runJob(recordReportsSla, {}, { clock, enqueue: failingEnqueue });
+  expect(retried.outcome).toBe('failed');
+
+  // Success: the alert names the report by id only.
+  expect((await runJob(recordReportsSla, {}, { clock })).outcome).toBe('completed');
+  expect((await peekQueue('notify.event')).map((job) => job.data)).toEqual([
+    {
+      event: 'admin_alert',
+      kind: 'record_report_overdue',
+      subjectType: 'record_report',
+      subjectId: report.id,
+    },
+  ]);
+  await expectNoMarkerOutsideRows();
+}
+
 async function dbSizeCheckPaths(): Promise<void> {
   // Success over the line with the fake reader: the alert's values hold only gb and pct.
   const over = createDbSizeCheckJob({
@@ -1121,6 +1188,11 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: notifyDeadlinesPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish',
   },
+  'reports.sla': {
+    covered: true,
+    run: reportsSlaPaths,
+    noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
+  },
   'money.poll': {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it reads the money pointer and bundle rows only`,
@@ -1132,6 +1204,11 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   },
   'record-reports.export': { covered: true, run: recordReportsExportPaths },
   'record-overrides.export': { covered: true, run: recordOverridesExportPaths },
+  'record-reports.sla': {
+    covered: true,
+    run: recordReportsSlaPaths,
+    noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {
@@ -1215,6 +1292,14 @@ describe('worker privacy', () => {
 
   it('record override exports carry no admin and no note', async () => {
     await runCovered('record-overrides.export');
+  });
+
+  it('the moderation clock names requests by id and sends counts only', async () => {
+    await runCovered('reports.sla');
+  });
+
+  it('the dispute clock names reports by id only', async () => {
+    await runCovered('record-reports.sla');
   });
 
   it('the size alert carries only its size', async () => {
