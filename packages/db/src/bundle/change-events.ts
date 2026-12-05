@@ -99,6 +99,16 @@ function isTrackKind(value: string): value is TrackKind {
   return TRACK_KINDS.includes(value);
 }
 
+/** The live track kinds of an election, from the keyed live tracks; which one a line selects depends on them (D-959). */
+function liveKindsOf(rows: ReadonlyMap<string, TrackRow>, electionKey: string | null): string[] {
+  if (electionKey === null) {
+    return [];
+  }
+  return TRACK_KINDS.filter(
+    (kind) => isTrackKind(kind) && rows.has(filingTrackKey(electionKey, kind)),
+  );
+}
+
 /** L-target-election rules 1 and 2: the next fileable election, never a runoff; null when none. */
 function nextFileable(elections: readonly ElectionRow[], today: string): ElectionRow | null {
   const open = elections.filter(
@@ -428,7 +438,8 @@ export async function detectDeadlineChanges(
     for (const d of page) {
       const election = chosen.get(d.id) ?? null;
       if (election !== null) {
-        for (const kind of selectedTrackKinds(d.ballot_line, d.partisan)) {
+        const electionKinds = liveKindsOf(liveTrackRows, election.source_key);
+        for (const kind of selectedTrackKinds(d.ballot_line, d.partisan, electionKinds)) {
           trackKeys.add(filingTrackKey(election.source_key, kind));
         }
       }
@@ -452,8 +463,8 @@ export async function detectDeadlineChanges(
 
     for (const d of page) {
       const election = chosen.get(d.id) ?? null;
-      const kinds = selectedTrackKinds(d.ballot_line, d.partisan);
       const key = election?.source_key ?? null;
+      const kinds = selectedTrackKinds(d.ballot_line, d.partisan, liveKindsOf(liveTrackRows, key));
       const liveOffice: OfficeRequirements = {
         filing_fee_cents: d.filing_fee_cents,
         signatures_required: d.signatures_required,

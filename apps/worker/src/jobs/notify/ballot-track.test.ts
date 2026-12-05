@@ -1,3 +1,4 @@
+import { BALLOT_TRACK_CASES } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { isTrackKind, reminderElectionId, trackSelected } from './ballot-track.ts';
 import type { ElectionFacts, TrackKind } from './ballot-track.ts';
@@ -148,7 +149,7 @@ describe('trackSelected', () => {
   it('selects exactly the tracks of each ballot line', () => {
     for (const { name, line, partisan, selects } of CASES) {
       for (const track of TRACKS) {
-        expect(trackSelected(line, partisan, track), `${name} ${track}`).toBe(
+        expect(trackSelected(line, partisan, track, TRACKS), `${name} ${track}`).toBe(
           selects.includes(track),
         );
       }
@@ -157,10 +158,28 @@ describe('trackSelected', () => {
 
   it('a null line on an office not known to be partisan selects the nonpartisan track', () => {
     for (const track of TRACKS) {
-      expect(trackSelected(null, null, track), track).toBe(
+      expect(trackSelected(null, null, track, TRACKS), track).toBe(
         track === 'nonpartisan' || track === 'incumbent',
       );
     }
+  });
+
+  it('agrees with the shared ballot-track cases on a partisan office (D-959)', () => {
+    for (const { name, line, trackKinds, selects } of BALLOT_TRACK_CASES) {
+      for (const track of trackKinds) {
+        expect(trackSelected(line, true, track, trackKinds), `${name} ${track}`).toBe(
+          track === 'incumbent' || track === selects,
+        );
+      }
+    }
+  });
+
+  it('every line but write-in selects the only nonpartisan track of a top-two election', () => {
+    const topTwo: readonly TrackKind[] = ['nonpartisan'];
+    for (const line of [null, 'party:democratic', 'independent']) {
+      expect(trackSelected(line, true, 'nonpartisan', topTwo), String(line)).toBe(true);
+    }
+    expect(trackSelected('write_in', true, 'nonpartisan', topTwo)).toBe(false);
   });
 
   it('knows the stored track kinds', () => {

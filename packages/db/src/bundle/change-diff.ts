@@ -1,3 +1,4 @@
+import { nonpartisanTrackServesLine } from '@citizenrun/shared';
 import type { DeadlineChange } from '@citizenrun/shared';
 
 // The comparison of PIPE-loader-change-events rule 1: what a declaration's run
@@ -68,11 +69,20 @@ const OFFICE_FIELDS: readonly {
 /** DeadlineChangeSchema's maximum. */
 const MAX_CHANGES = 20;
 
-/** L-ballot-line: the track kinds the ballot line selects; every kind for a partisan office with no line. */
+/**
+ * L-ballot-line: the track kinds the ballot line selects; every kind for a partisan office with no
+ * line. On an election whose only filing track is nonpartisan (`electionTrackKinds`, every track
+ * kind of the compared election), a null line, `party:<k>` and `independent` select that track
+ * (D-959).
+ */
 export function selectedTrackKinds(
   ballotLine: string | null,
   partisan: boolean | null,
+  electionTrackKinds: readonly string[],
 ): readonly TrackKind[] {
+  if (ballotLine !== null && nonpartisanTrackServesLine(ballotLine, electionTrackKinds)) {
+    return ['nonpartisan'];
+  }
   if (ballotLine !== null) {
     if (ballotLine.startsWith('party:')) {
       return ['party_primary'];

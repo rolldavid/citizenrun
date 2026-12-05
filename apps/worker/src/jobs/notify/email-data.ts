@@ -50,24 +50,24 @@ async function selectedTrack(
   ballotLine: string | null,
   partisan: boolean | null,
 ): Promise<DeadlineEmailFacts['track']> {
-  // index: filing_tracks_closes
-  const rows = await db
+  // Every track of the election: which one the line selects depends on all of them (D-959).
+  // index: filing_tracks_track_key
+  const tracks = await db
     .select({
       track: filingTracks.track,
+      closesOn: filingTracks.closesOn,
       confidence: filingTracks.confidence,
       sourceUrl: filingTracks.sourceUrl,
     })
     .from(filingTracks)
-    .where(
-      and(
-        eq(filingTracks.electionId, reminder.electionId),
-        eq(filingTracks.closesOn, reminder.closesOn),
-      ),
-    )
+    .where(eq(filingTracks.electionId, reminder.electionId))
     .orderBy(asc(filingTracks.track));
+  const kinds = tracks.map((row) => row.track);
+  const rows = tracks.filter((row) => row.closesOn === reminder.closesOn);
   const chosen =
-    rows.find((row) => isTrackKind(row.track) && trackSelected(ballotLine, partisan, row.track)) ??
-    rows[0];
+    rows.find(
+      (row) => isTrackKind(row.track) && trackSelected(ballotLine, partisan, row.track, kinds),
+    ) ?? rows[0];
   if (chosen === undefined || !isConfidence(chosen.confidence)) {
     return null;
   }
