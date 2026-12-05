@@ -1,4 +1,5 @@
-import { issues, people } from '@citizenrun/db';
+import { randomUUID } from 'node:crypto';
+import { electorContests, issues, offices, people } from '@citizenrun/db';
 import {
   insertBookmark,
   insertCandidacy,
@@ -36,6 +37,7 @@ import {
   civicReadContextOf,
   loadCandidacyViews,
   loadElectionViews,
+  loadElectorContests,
   loadOfficeSummaries,
   loadPersonSummaries,
   loadResultViews,
@@ -1039,5 +1041,342 @@ describe('statement counts', () => {
       (await loadOfficeSummaries(db, { ids: [], viewerId: null, now: NOW, ctx: ctx() })).size,
     ).toBe(0);
     expect(testApp.statementCount()).toBe(0);
+  });
+});
+
+describe('the national offices', () => {
+  const ARCHIVES = 'https://example.test/fixture-electoral-college';
+  const CANDIDATES_PROOF = {
+    source_url: ARCHIVES,
+    quote: 'Fixture electoral quote.',
+    confidence: 'high',
+    checked_at: '2027-02-01T08:00:00.000Z',
+    conflict: [
+      {
+        value: 'Fixture Candidate B',
+        source_url: 'https://example.test/fixture-precinct-returns',
+        quote: 'Fixture returns quote.',
+        checked_at: '2027-02-01T08:00:00.000Z',
+      },
+    ],
+  } as const;
+
+  type ContestSpec = {
+    state: string;
+    unit?: string;
+    electoralVotes: number;
+    candidates?: { name: string; party: string | null; votes: number | null; ev: number | null }[];
+    totalVotes?: number;
+    marginVotes?: number;
+    fieldMeta?: Record<string, unknown>;
+    ballotTracks?: unknown[];
+  };
+
+  /** A fixture nation with a President's office whose next election is the 2028 general, and a sheriff. */
+  async function nationWithContests(): Promise<{
+    presidentId: string;
+    sheriffId: string;
+    general2028: string;
+  }> {
+    const db = testApp.deps.db;
+    const nation = await insertJurisdiction(db, {
+      kind: 'nation',
+      name: 'Fixture Nation',
+      state: 'US',
+      timezone: null,
+    });
+    const district = await insertDistrict(db, { jurisdictionId: nation.id, level: 'federal' });
+    const president = await insertOffice(db, {
+      jurisdictionId: nation.id,
+      districtId: district.id,
+      officeTypeId: 'us-president',
+      state: 'US',
+      seats: 1,
+    });
+    const general = await insertElection(db, {
+      officeId: president.id,
+      kind: 'general',
+      electionDate: '2028-11-07',
+      turnoutClass: 'presidential_general',
+    });
+    await db
+      .update(offices)
+      .set({ nextElectionId: general.id })
+      .where(eq(offices.id, president.id));
+    const contest = (date: string, electionId: string | null, spec: ContestSpec) => {
+      const unit = spec.unit ?? 'state';
+      return {
+        id: randomUUID(),
+        sourceKey: `fixture-national-office|${date}|${spec.state}${unit === 'state' ? '' : `-${unit}`}`,
+        officeId: president.id,
+        electionId,
+        electionDate: date,
+        state: spec.state,
+        unit,
+        allocation: unit === 'state' && spec.state !== 'ZQ' ? 'statewide' : 'district',
+        electoralVotes: spec.electoralVotes,
+        totalVotes: spec.totalVotes ?? null,
+        winnerVotes: null,
+        marginVotes: spec.marginVotes ?? null,
+        candidates:
+          spec.candidates?.map((c) => ({
+            name: c.name,
+            party: c.party,
+            votes: c.votes,
+            electoral_votes: c.ev,
+            winner: c.ev !== null && c.ev > 0,
+          })) ?? null,
+        certified: spec.candidates !== undefined,
+        ballotTracks: spec.ballotTracks ?? null,
+        sourceUrl: spec.candidates === undefined ? null : ARCHIVES,
+        checkedAt: spec.candidates === undefined ? null : new Date('2027-02-01T08:00:00.000Z'),
+        fieldMeta: spec.fieldMeta ?? {},
+      };
+    };
+    // 2028: eight states of 60, and ZQ's 55 at large and three districts of one: 538 electors.
+    const coming: ContestSpec[] = ['ZH', 'ZG', 'ZF', 'ZE', 'ZD', 'ZC', 'ZB', 'ZA'].map((state) => ({
+      state,
+      electoralVotes: 60,
+    }));
+    coming.push(
+      { state: 'ZQ', unit: 'cd:3', electoralVotes: 1 },
+      { state: 'ZQ', electoralVotes: 55 },
+      { state: 'ZQ', unit: 'cd:1', electoralVotes: 1 },
+      { state: 'ZQ', unit: 'cd:2', electoralVotes: 1 },
+    );
+    // 2024: candidate A has 30 electoral votes and B 21; ZA's popular margin is 12.5 points.
+    const past: ContestSpec[] = [
+      {
+        state: 'ZB',
+        electoralVotes: 20,
+        candidates: [
+          { name: 'Fixture Candidate B', party: null, votes: 600, ev: 20 },
+          { name: 'Fixture Candidate A', party: 'fixture', votes: 400, ev: 0 },
+        ],
+      },
+      {
+        state: 'ZA',
+        electoralVotes: 30,
+        totalVotes: 1000,
+        marginVotes: 125,
+        candidates: [
+          { name: 'Fixture Candidate A', party: 'fixture', votes: 560, ev: 30 },
+          { name: 'Fixture Candidate B', party: null, votes: 435, ev: 0 },
+        ],
+        fieldMeta: { candidates: CANDIDATES_PROOF },
+        ballotTracks: [
+          {
+            track: 'independent',
+            opens_on: null,
+            closes_on: '2024-08-01',
+            closes_time: null,
+            petition_opens: null,
+            petition_due: '2024-08-01',
+            fee_cents: null,
+            signatures: 1000,
+            where_to_file: null,
+            basis: 'computed',
+            source_url: 'https://example.test/fixture-ballot-access',
+            quote: 'Fixture ballot access quote.',
+            rule_citation: 'Fixture Code 1-1',
+            confidence: 'high',
+            checked_at: '2027-02-01T08:00:00.000Z',
+          },
+        ],
+      },
+      {
+        state: 'ZC',
+        unit: 'cd:1',
+        electoralVotes: 1,
+        candidates: [{ name: 'Fixture Candidate B', party: null, votes: null, ev: 1 }],
+      },
+    ];
+    // 2020: older, so never the last result.
+    const older: ContestSpec[] = [
+      {
+        state: 'ZA',
+        electoralVotes: 30,
+        candidates: [{ name: 'Fixture Candidate C', party: null, votes: 700, ev: 30 }],
+      },
+    ];
+    await db
+      .insert(electorContests)
+      .values([
+        ...coming.map((spec) => contest('2028-11-07', general.id, spec)),
+        ...past.map((spec) => contest('2024-11-05', null, spec)),
+        ...older.map((spec) => contest('2020-11-03', null, spec)),
+      ]);
+    const sheriff = await chicagoOffice({ officeTypeId: 'sheriff' });
+    return { presidentId: president.id, sheriffId: sheriff.id, general2028: general.id };
+  }
+
+  it('electoral for the President: 538 electors, 270 to win and the last winner; null for a sheriff', async () => {
+    const { presidentId, sheriffId } = await nationWithContests();
+    const president = await summaryOf(presidentId);
+    expect(OfficeSummarySchema.parse(president).electoral).toEqual({
+      electionDate: '2028-11-07',
+      totalElectors: 538,
+      electoralVotesToWin: 270,
+      last: {
+        electionDate: '2024-11-05',
+        winnerName: 'Fixture Candidate A',
+        winnerParty: 'fixture',
+        winnerElectoralVotes: 30,
+        totalElectoralVotes: 51,
+        sourceUrl: ARCHIVES,
+        checkedAt: '2027-02-01T08:00:00.000Z',
+      },
+    });
+    // The national offices have no popular votes to win (R1).
+    expect(president.votesToWin).toBeNull();
+    expect((await summaryOf(sheriffId)).electoral).toBeNull();
+  });
+
+  it('a national office with no contests has no electors and no last result', async () => {
+    const db = testApp.deps.db;
+    const nation = await insertJurisdiction(db, { kind: 'nation', state: 'US', timezone: null });
+    const office = await insertOffice(db, {
+      jurisdictionId: nation.id,
+      officeTypeId: 'us-vice-president',
+      state: 'US',
+    });
+    expect((await summaryOf(office.id)).electoral).toEqual({
+      electionDate: null,
+      totalElectors: null,
+      electoralVotesToWin: null,
+      last: null,
+    });
+  });
+
+  it('a tie for the most electoral votes names no winner', async () => {
+    const db = testApp.deps.db;
+    const nation = await insertJurisdiction(db, { kind: 'nation', state: 'US', timezone: null });
+    const office = await insertOffice(db, {
+      jurisdictionId: nation.id,
+      officeTypeId: 'us-president',
+      state: 'US',
+    });
+    await db.insert(electorContests).values(
+      (['ZA', 'ZB'] as const).map((state, i) => ({
+        id: randomUUID(),
+        sourceKey: `fixture-tie|2024-11-05|${state}`,
+        officeId: office.id,
+        electionDate: '2024-11-05',
+        state,
+        unit: 'state',
+        allocation: 'statewide',
+        electoralVotes: 10,
+        candidates: [
+          {
+            name: `Fixture Candidate ${String(i)}`,
+            party: null,
+            votes: null,
+            electoral_votes: 10,
+            winner: true,
+          },
+        ],
+      })),
+    );
+    expect((await summaryOf(office.id)).electoral?.last).toEqual({
+      electionDate: '2024-11-05',
+      winnerName: null,
+      winnerParty: null,
+      winnerElectoralVotes: null,
+      totalElectoralVotes: 20,
+      sourceUrl: null,
+      checkedAt: null,
+    });
+  });
+
+  it('electorContests: the target election, then the newest past one, each by state then unit', async () => {
+    const { presidentId, sheriffId, general2028 } = await nationWithContests();
+    testApp.resetStatementCount();
+    const loaded = await loadElectorContests(testApp.deps.db, {
+      ids: [presidentId, sheriffId],
+      now: NOW,
+      ctx: ctx(),
+    });
+    expect(testApp.statementCount()).toBe(1);
+    expect(loaded.has(sheriffId)).toBe(false);
+    const contests = loaded.get(presidentId) ?? [];
+    expect(contests.map((c) => `${c.electionDate} ${c.state} ${c.unit}`)).toEqual([
+      '2028-11-07 ZA state',
+      '2028-11-07 ZB state',
+      '2028-11-07 ZC state',
+      '2028-11-07 ZD state',
+      '2028-11-07 ZE state',
+      '2028-11-07 ZF state',
+      '2028-11-07 ZG state',
+      '2028-11-07 ZH state',
+      '2028-11-07 ZQ cd:1',
+      '2028-11-07 ZQ cd:2',
+      '2028-11-07 ZQ cd:3',
+      '2028-11-07 ZQ state',
+      '2024-11-05 ZA state',
+      '2024-11-05 ZB state',
+      '2024-11-05 ZC cd:1',
+    ]);
+    expect(contests.slice(0, 12).reduce((sum, c) => sum + c.electoralVotes, 0)).toBe(538);
+    const za = contests.find((c) => c.electionDate === '2024-11-05' && c.state === 'ZA');
+    expect(za).toMatchObject({
+      allocation: 'statewide',
+      electoralVotes: 30,
+      totalVotes: 1000,
+      marginVotes: 125,
+      marginPoints: 12.5,
+      certified: true,
+      sourceUrl: ARCHIVES,
+      checkedAt: '2027-02-01T08:00:00.000Z',
+      candidates: [
+        {
+          name: 'Fixture Candidate A',
+          party: 'fixture',
+          votes: 560,
+          electoralVotes: 30,
+          winner: true,
+        },
+        { name: 'Fixture Candidate B', party: null, votes: 435, electoralVotes: 0, winner: false },
+      ],
+    });
+    // The disagreement between the two sources is shown, never resolved (D-944).
+    expect(za?.fieldMeta.candidates?.conflict).toEqual([
+      {
+        value: 'Fixture Candidate B',
+        sourceUrl: 'https://example.test/fixture-precinct-returns',
+        checkedAt: '2027-02-01T08:00:00.000Z',
+      },
+    ]);
+    expect(za?.ballotAccess).toHaveLength(1);
+    expect(za?.ballotAccess?.[0]).toMatchObject({
+      track: 'independent',
+      closesOn: '2024-08-01',
+      signatures: 1000,
+      sourceUrl: 'https://example.test/fixture-ballot-access',
+    });
+    // No rules module defines the ballot tracks: not known yet.
+    expect(contests[0]?.ballotAccess).toBeNull();
+    expect(contests[0]?.candidates).toBeNull();
+    expect(contests[0]?.marginPoints).toBeNull();
+
+    const detail = await loadOfficeDetail(testApp.deps, {
+      idOrSlug: presidentId,
+      viewerId: null,
+      singleIssueId: null,
+      now: NOW,
+    });
+    const parsed = OfficeDetailSchema.parse(detail);
+    expect(parsed.electorContests).toEqual(contests);
+    expect(parsed.nextElection?.id).toBe(general2028);
+    expect(parsed.electoral?.electoralVotesToWin).toBe(270);
+    const sheriff = OfficeDetailSchema.parse(
+      await loadOfficeDetail(testApp.deps, {
+        idOrSlug: sheriffId,
+        viewerId: null,
+        singleIssueId: null,
+        now: NOW,
+      }),
+    );
+    expect(sheriff.electorContests).toEqual([]);
+    expect(sheriff.electoral).toBeNull();
   });
 });

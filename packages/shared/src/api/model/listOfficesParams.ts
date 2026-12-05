@@ -19,7 +19,7 @@ export type ListOfficesParams = {
   level?: string;
   /** @pattern ^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,9}$ */
   officeType?: string;
-  /** @pattern ^(state|county|city|township|school_district|special_district|coop|party)(,(state|county|city|township|school_district|special_district|coop|party)){0,7}$ */
+  /** @pattern ^(state|county|city|township|school_district|special_district|coop|party|nation)(,(state|county|city|township|school_district|special_district|coop|party|nation)){0,7}$ */
   jurisdictionKind?: string;
   /**
    * @minimum 0

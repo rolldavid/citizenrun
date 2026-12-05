@@ -106,6 +106,7 @@ const OFFICE: OfficeSummary = {
   featuredHolderTermEnd: null,
   openSeat: null,
   lastResult: null,
+  electoral: null,
   fieldMeta: { payAnnualCents: proof('high'), filingDeadline: proof('high') },
   retiredAt: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },

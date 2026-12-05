@@ -106,6 +106,7 @@ const KNOWN_OFFICE: OfficeSummary = {
   featuredHolderTermEnd: null,
   openSeat: null,
   lastResult: null,
+  electoral: null,
   fieldMeta: {
     payAnnualCents: {
       sourceUrl: 'https://elections.wrencounty.example/budget-2026',

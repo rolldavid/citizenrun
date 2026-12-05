@@ -13,4 +13,5 @@ export const JurisdictionKind = {
   special_district: 'special_district',
   coop: 'coop',
   party: 'party',
+  nation: 'nation',
 } as const;

@@ -131,6 +131,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   featuredHolderTermEnd: null,
   openSeat: null,
   lastResult: null,
+  electoral: null,
   fieldMeta: {
     payAnnualCents: PAY_PROOF,
     hoursPerWeek: LOW_PROOF,

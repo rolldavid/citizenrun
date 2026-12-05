@@ -123,6 +123,7 @@ const COUNCIL_WARD_3: OfficeSummary = fixtureOfficeSummary({
   issues: [{ issueId: 'rent-housing', relevance: 3 }],
   openSeat: 'not_running',
   lastResult: null,
+  electoral: null,
   fieldMeta: {
     payAnnualCents: proof('fixture-city/council', 'Council members are paid $1,000 a month.'),
     filingDeadline: proof('fixture-city/elections', 'Filing closes at 5:00 pm on November 20.'),
