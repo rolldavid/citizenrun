@@ -90,6 +90,7 @@ const KNOWN: OfficeSummary = {
   featuredHolderTermEnd: null,
   openSeat: null,
   lastResult: null,
+  electoral: null,
   fieldMeta: { payAnnualCents: HIGH_PROOF },
   retiredAt: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },

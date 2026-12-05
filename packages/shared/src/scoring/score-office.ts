@@ -5,6 +5,7 @@ import { ease, easeConfidence, type EaseProofs } from './ease.ts';
 import type { EaseInputRow } from './ease-inputs.ts';
 import type { EaseWeights } from './ease-weights.ts';
 import { effort, type Effort } from './effort.ts';
+import { isElectoralOfficeType } from './electoral.ts';
 import { entrenched } from './entrenched.ts';
 import { pivot, scale, termFactor } from './factors.ts';
 import { holdersUpNext, type ScoringHolder } from './holders.ts';
@@ -52,7 +53,8 @@ export type OfficeScores = {
   easeInputs: EaseInputRow[] | null;
   easeConfidence: 'high' | 'medium' | 'low' | null;
   entrenched: boolean | null;
-  decidedIn: 'primary' | 'general';
+  /** Null for an office the electoral college fills (L-score-office). */
+  decidedIn: 'primary' | 'general' | null;
   votesToWin: number | null;
   votesLow: number | null;
   votesHigh: number | null;
@@ -64,6 +66,40 @@ export type OfficeScores = {
   scoredElectionId: string | null;
 };
 
+/**
+ * The President and the Vice President: Impact's factors only. Their votes to win is the electoral
+ * figure, never a popular count, so the popular votes model, Ease and everything built on them are
+ * null; the next election follows L-target-election, where no track means no deadline (D-943).
+ */
+function scoreElectoralOffice(
+  input: OfficeScoringInput,
+  s: number,
+  p: number,
+  t: number,
+  now: Date,
+): OfficeScores {
+  const { nextFileable } = targetElection(input.elections, 'general', null, input.zone, now);
+  return {
+    scale: s,
+    pivot: p,
+    termFactor: t,
+    ease: null,
+    easeInputs: null,
+    easeConfidence: null,
+    entrenched: null,
+    decidedIn: null,
+    votesToWin: null,
+    votesLow: null,
+    votesHigh: null,
+    votesEstimated: null,
+    effort: null,
+    rankBase: null,
+    nextElectionId: nextFileable?.id ?? null,
+    nextFilingDeadline: nextFileable?.filingDeadline ?? null,
+    scoredElectionId: null,
+  };
+}
+
 /** Every stored score of one office at `now`; with no election to score, Ease, its inputs, confidence, entrenched, effort, rank_base and votes are null. A placeholder is scored like any office. */
 export function scoreOffice(
   input: OfficeScoringInput,
@@ -73,6 +109,9 @@ export function scoreOffice(
   const s = scale(input.districtPopulation, input.jurisdictionPopulation);
   const p = pivot(input.officeTypeId, input.bodySize, input.seatsUpNext);
   const t = termFactor(input.termYears);
+  if (isElectoralOfficeType(input.officeTypeId)) {
+    return scoreElectoralOffice(input, s, p, t, now);
+  }
   const decided = decidedIn(input.partisan, input.leanPoints);
   const party = dominantParty(input.partisan, input.leanPoints);
   const { nextFileable, target, filingClosed } = targetElection(

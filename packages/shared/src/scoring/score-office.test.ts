@@ -360,6 +360,93 @@ describe('scoreOffice', () => {
     });
   });
 
+  it('a us-president office gets Impact and null votes to win, Ease and rank', async () => {
+    // Fixture E3 has every Ease input known; the national branch must still drop them all.
+    const president: OfficeScoringInput = {
+      ...fixtures.fixtureOfficeE3,
+      officeTypeId: 'us-president',
+      partisan: null,
+      bodySize: 1,
+      districtPopulation: 331_449_281,
+      zone: null,
+      elections: [
+        {
+          id: 'general-2028',
+          electionDate: '2028-11-07',
+          kind: 'general',
+          party: null,
+          filingOpens: null,
+          filingDeadline: null,
+          filingDeadlineTime: null,
+          turnoutClass: 'presidential_general',
+        },
+      ],
+    };
+    await eachZone(() => {
+      for (const officeTypeId of ['us-president', 'us-vice-president']) {
+        const scores = scoreOffice(
+          { ...president, officeTypeId },
+          EASE_WEIGHTS,
+          fixtures.fixtureNowE3,
+        );
+        expect(scores).toEqual({
+          scale: 1,
+          pivot: 1,
+          termFactor: 1,
+          ease: null,
+          easeInputs: null,
+          easeConfidence: null,
+          entrenched: null,
+          decidedIn: null,
+          votesToWin: null,
+          votesLow: null,
+          votesHigh: null,
+          votesEstimated: null,
+          effort: null,
+          rankBase: null,
+          nextElectionId: 'general-2028',
+          nextFilingDeadline: null,
+          scoredElectionId: null,
+        });
+      }
+      // The same input as any other office type is scored for Ease and votes to win.
+      const other = scoreOffice(
+        { ...president, officeTypeId: 'governor' },
+        EASE_WEIGHTS,
+        fixtures.fixtureNowE3,
+      );
+      expect(other.ease).not.toBeNull();
+      expect(other.votesToWin).not.toBeNull();
+      expect(other.rankBase).not.toBeNull();
+    });
+  });
+
+  it('a national office past its election has no next election', async () => {
+    await eachZone(() => {
+      const scores = scoreOffice(
+        {
+          ...fixtures.fixtureOfficeE1,
+          officeTypeId: 'us-vice-president',
+          elections: [
+            {
+              id: 'general-2024',
+              electionDate: '2024-11-05',
+              kind: 'general',
+              party: null,
+              filingOpens: null,
+              filingDeadline: null,
+              filingDeadlineTime: null,
+              turnoutClass: 'presidential_general',
+            },
+          ],
+        },
+        EASE_WEIGHTS,
+        fixtures.fixtureNowE1,
+      );
+      expect(scores).toMatchObject({ nextElectionId: null, ease: null, votesToWin: null });
+    });
+  });
+
   it('a district with no adults gives no votes to win and a finite Ease', async () => {
     await eachZone(() => {
       const scores = scoreOffice(

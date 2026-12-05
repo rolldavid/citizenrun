@@ -236,6 +236,7 @@ export const fixtureRunOffice = {
   nextElectionDetail: fixtureRunElection,
   upcomingElections: [fixtureRunElection],
   results: [],
+  electorContests: [],
   officeholders: [],
   boardControl: null,
   candidates: [],

@@ -7,6 +7,7 @@ import {
   decidedIn,
   dominantParty,
   fieldFamily,
+  isElectoralOfficeType,
   localDateTimeIn,
   targetElection,
   toFieldMeta,
@@ -349,9 +350,14 @@ export async function loadScoringBatch(
       population18: population18 === null ? null : { checkedAt: population18.checkedAt },
       vacancy: proofOf(office.vacancy_meta, 'offices', 'vacant_seats_up_next', args.now),
     };
+    // The President and the Vice President take no popular votes model and no run-plan template:
+    // their state is US, which is never a rules module's state (L-score-office, D-943).
+    const electoral = isElectoralOfficeType(office.office_type_id);
     // J-score.offices: the run-plan template's costs; the track is null because scoring follows no declaration
     const today = localDateTimeIn(office.timezone ?? 'America/New_York', args.now).date; // L-days-until; the fallback zone
-    const template = templateFor(office.jurisdiction_state, office.office_type_id, today);
+    const template = electoral
+      ? null
+      : templateFor(office.jurisdiction_state, office.office_type_id, today);
     const input: OfficeScoringInput = {
       officeTypeId: office.office_type_id,
       partisan: office.partisan,
@@ -374,7 +380,7 @@ export async function loadScoringBatch(
       notarizationCents: template?.notarizationCents ?? null,
       requiredAdsCents: template?.requiredAdsCents ?? null,
       elections: scoringElections,
-      results: (results.get(office.id) ?? []).map(toResult),
+      results: electoral ? [] : (results.get(office.id) ?? []).map(toResult),
       holders: (holders.get(office.id) ?? []).map(toHolder),
       zone,
       proofs,
