@@ -217,6 +217,37 @@ describe('selectBallot', () => {
     }
   });
 
+  it('a top-two primary with a write-in track serves the null line with its nonpartisan track (D-959)', () => {
+    // California's voter-nominated offices: the primary's declaration track and write-in track,
+    // and a general with no filing track.
+    const ctx: BallotContext = {
+      officeId: 'office',
+      partisan: true,
+      nextElectionId: 'primary',
+      timezone: 'America/Los_Angeles',
+      upcoming: [
+        {
+          id: 'primary',
+          kind: 'primary',
+          party: null,
+          electionDate: '2027-06-01',
+          trackKinds: ['nonpartisan', 'write_in'],
+        },
+        { id: 'general', kind: 'general', party: null, electionDate: '2027-11-02', trackKinds: [] },
+      ],
+    };
+    expect(selectBallot(ctx, null)).toEqual({
+      electionId: 'primary',
+      trackKind: 'nonpartisan',
+      hasIncumbentTrack: false,
+    });
+    expect(selectBallot(ctx, 'write_in')).toEqual({
+      electionId: 'primary',
+      trackKind: 'write_in',
+      hasIncumbentTrack: false,
+    });
+  });
+
   it('null on a partisan office whose next election is not upcoming takes the first upcoming', () => {
     const ctx: BallotContext = { ...party(), nextElectionId: electionIdOf(PARTY, 'green') };
     expect(selectBallot(ctx, null).electionId).toBe(electionIdOf(PARTY, 'dem1'));

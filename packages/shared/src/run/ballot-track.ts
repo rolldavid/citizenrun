@@ -3,12 +3,17 @@
 
 const PARTY_PREFIX = 'party:';
 
+// Tracks that no ballot line but their own selects, so they never make a second ballot route: the
+// incumbent track sits beside the selected one, and the write-in track serves only `write_in`.
+const ASIDE: ReadonlySet<string> = new Set(['incumbent', 'write_in']);
+
 /**
- * True when an election's filing tracks, the incumbent track aside, are the nonpartisan track alone:
- * a top-two or other single-ballot primary (D-959).
+ * True when an election's filing tracks, the incumbent and write-in tracks aside, are the
+ * nonpartisan track alone: a top-two or other single-ballot primary (D-959), such as Washington's
+ * filing week or California's voter-nominated primary with its write-in track.
  */
 export function onlyNonpartisanTrack(trackKinds: readonly string[]): boolean {
-  const kinds = trackKinds.filter((kind) => kind !== 'incumbent');
+  const kinds = trackKinds.filter((kind) => !ASIDE.has(kind));
   return kinds.length > 0 && kinds.every((kind) => kind === 'nonpartisan');
 }
 
