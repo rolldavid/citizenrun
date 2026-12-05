@@ -30,6 +30,13 @@ import { sdPartyPart } from './states/sd/party.ts';
 import { sdSchoolsPart } from './states/sd/schools.ts';
 import { sdSpecialDistrictsPart } from './states/sd/special-districts.ts';
 import { sdStatewidePart } from './states/sd/statewide.ts';
+import { tnCountiesPart } from './states/tn/counties.ts';
+import { tnCourtsPart } from './states/tn/courts.ts';
+import { tnMunicipalPart } from './states/tn/municipal.ts';
+import { tnPartyPart } from './states/tn/party.ts';
+import { tnSchoolsPart } from './states/tn/schools.ts';
+import { tnSpecialDistrictsPart } from './states/tn/special-districts.ts';
+import { tnStatewidePart } from './states/tn/statewide.ts';
 import { utCountiesPart } from './states/ut/counties.ts';
 import { utCourtsPart } from './states/ut/courts.ts';
 import { utMunicipalPart } from './states/ut/municipal.ts';
@@ -48,7 +55,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(13);
+      expect(STATE_MODULES.size).toBe(14);
     });
   });
 
@@ -72,6 +79,7 @@ describe('@citizenrun/rules', () => {
         'NE',
         'OH',
         'SD',
+        'TN',
         'TX',
         'UT',
         'VA',
@@ -197,6 +205,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('sd_primary_general');
       expect(rules?.trackSets).toContain('sd_convention');
+    });
+  });
+
+  it('rulesFor returns TN', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('TN');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('TN');
+      expect(STATE_MODULES.get('TN')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...tnStatewidePart.schedules,
+        ...tnCountiesPart.schedules,
+        ...tnMunicipalPart.schedules,
+        ...tnSchoolsPart.schedules,
+        ...tnSpecialDistrictsPart.schedules,
+        ...tnCourtsPart.schedules,
+        ...tnPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...tnStatewidePart.trackSets,
+        ...tnCountiesPart.trackSets,
+        ...tnMunicipalPart.trackSets,
+        ...tnSchoolsPart.trackSets,
+        ...tnSpecialDistrictsPart.trackSets,
+        ...tnCourtsPart.trackSets,
+        ...tnPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('tn_senate');
+      expect(rules?.trackSets).toContain('tn_county_partisan');
     });
   });
 

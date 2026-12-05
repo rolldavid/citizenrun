@@ -124,3 +124,40 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-9.html
   quote: From the northeast corner of the State of Nevada southerly along the Utah-Nevada boundary to the junction with the northern border of the City of West Wendover, Nevada. Then westward along the northern, western, and southern boundaries of the City of West Wendover back to the Utah-Nevada boundary. Then southerly along the Utah-Nevada boundary, the Nevada-Arizona boundary, and the Arizona-California boundary to the boundary between the United States and Mexico.
   citation: 49 CFR 71.9(b)
+
+- state: TN
+  default: America/Chicago
+  county_overrides:
+    - { county_geoid: '47001', zone: America/New_York }
+    - { county_geoid: '47009', zone: America/New_York }
+    - { county_geoid: '47011', zone: America/New_York }
+    - { county_geoid: '47013', zone: America/New_York }
+    - { county_geoid: '47019', zone: America/New_York }
+    - { county_geoid: '47025', zone: America/New_York }
+    - { county_geoid: '47029', zone: America/New_York }
+    - { county_geoid: '47057', zone: America/New_York }
+    - { county_geoid: '47059', zone: America/New_York }
+    - { county_geoid: '47063', zone: America/New_York }
+    - { county_geoid: '47065', zone: America/New_York }
+    - { county_geoid: '47067', zone: America/New_York }
+    - { county_geoid: '47073', zone: America/New_York }
+    - { county_geoid: '47089', zone: America/New_York }
+    - { county_geoid: '47091', zone: America/New_York }
+    - { county_geoid: '47093', zone: America/New_York }
+    - { county_geoid: '47105', zone: America/New_York }
+    - { county_geoid: '47107', zone: America/New_York }
+    - { county_geoid: '47121', zone: America/New_York }
+    - { county_geoid: '47123', zone: America/New_York }
+    - { county_geoid: '47129', zone: America/New_York }
+    - { county_geoid: '47139', zone: America/New_York }
+    - { county_geoid: '47143', zone: America/New_York }
+    - { county_geoid: '47145', zone: America/New_York }
+    - { county_geoid: '47151', zone: America/New_York }
+    - { county_geoid: '47155', zone: America/New_York }
+    - { county_geoid: '47163', zone: America/New_York }
+    - { county_geoid: '47171', zone: America/New_York }
+    - { county_geoid: '47173', zone: America/New_York }
+    - { county_geoid: '47179', zone: America/New_York }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-5.html
+  quote: From the junction of the west line of McCreary County, Ky., with the Kentucky-Tennessee boundary westerly along that boundary to the west line of Scott County, Tenn.; thence southerly along the west line of Scott County, the north and west lines of Morgan County, and the north line of Roane County to the north line of Rhea County; thence northwesterly along the north line of Rhea County; and thence southwesterly along the west lines of Rhea and Hamilton Counties to the Tennessee-Georgia boundary.
+  citation: 49 CFR 71.5(d)

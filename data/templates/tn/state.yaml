@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'TN'
+name: 'Tennessee'
+rules_module: 'tn'
+notes: null
