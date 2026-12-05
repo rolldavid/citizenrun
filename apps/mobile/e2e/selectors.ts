@@ -135,6 +135,8 @@ export const SELECTORS = {
       return `office.declared-runner-${index}`;
     }),
     declaredShowAll: 'office.declared-show-all',
+    // The funding pointer under each listed person; the list is read by position.
+    fundingPointer: 'office.funding-pointer',
   },
   run: {
     // The run plan: a sheet on a phone, a page wider.
@@ -273,6 +275,11 @@ export const SELECTORS = {
     emptyExplore: 'profile.empty-explore',
     retry: 'profile.retry',
   },
+  person: {
+    screen: 'person.screen',
+    // The fixed row that opens the person's Funding where the page shows "I'll help".
+    fundingEntry: 'person.funding-entry',
+  },
   settings: {
     rowProfile: 'settings.row-profile',
     rowIssues: 'settings.row-issues',
@@ -332,6 +339,8 @@ export const SELECTORS = {
     aboutPrivacy: 'settings.about-privacy',
     aboutTerms: 'settings.about-terms',
     aboutContentPolicy: 'settings.about-content-policy',
+    aboutHowWeCount: 'settings.about-how-we-count',
+    aboutCorrections: 'settings.about-corrections',
     locationDevice: 'settings.location-device',
     locationAddress: 'settings.location-address',
     locationFind: 'settings.location-find',
@@ -387,5 +396,74 @@ export const SELECTORS = {
     agreementsPrivacy: 'system.agreements-privacy',
     agreementsDelete: 'system.agreements-delete',
     agreementsAgree: 'system.agreements-agree',
+  },
+  funding: {
+    // The section, inline on a person's page or on its own screen.
+    section: 'funding.section',
+    methodLink: 'funding.method-link',
+    // The period control, and each of its cells by cycle.
+    period: 'funding.period',
+    periodCell: derived('funding.period', (cycle: string) => `funding.period-${cycle}`),
+    raised: 'funding.raised',
+    ieNone: 'funding.ie-none',
+    ieNoneReport: 'funding.ie-none-report',
+    ieUnchecked: 'funding.ie-unchecked',
+    noCommitteeMoneyReport: 'funding.no-committee-money-report',
+    notShown: 'funding.not-shown',
+    footer: 'funding.footer',
+    underReview: 'funding.under-review',
+    // A row's detail sheet: its links by position, its committee page, its report and its share.
+    detail: 'funding.detail',
+    detailLink: derived('funding.detail', (n: string) => `funding.detail-link-${n}`),
+    detailCommittee: derived<'committee'>('funding.detail', () => 'funding.detail-committee'),
+    detailReport: derived<'report'>('funding.detail', () => 'funding.detail-report'),
+    detailShare: derived<'share'>('funding.detail', () => 'funding.detail-share'),
+    // The person's own Funding screen.
+    screen: 'funding.screen',
+    person: 'funding.person',
+    notFound: 'funding.not-found',
+  },
+  committee: {
+    screen: 'committee.screen',
+    header: 'committee.header',
+    kind: 'committee.kind',
+    facts: 'committee.facts',
+    // Each fact by position, and its report control.
+    fact: derived('committee.fact', (n: string) => `committee.fact-${n}`),
+    factReport: derived('committee.fact', (n: string) => `committee.fact-report-${n}`),
+    totals: 'committee.totals',
+    totalsReported: 'committee.totals-reported',
+    totalsShown: 'committee.totals-shown',
+    reach: 'committee.reach',
+    transfers: 'committee.transfers',
+    status: 'committee.status',
+    links: 'committee.links',
+    changes: 'committee.changes',
+    report: 'committee.report',
+    notFound: 'committee.not-found',
+  },
+  method: {
+    screen: 'method.screen',
+    contents: 'method.contents',
+    notFound: 'method.not-found',
+  },
+  corrections: {
+    screen: 'corrections.screen',
+    none: 'corrections.none',
+    notFound: 'corrections.not-found',
+  },
+  record: {
+    // The report sheet, on every screen that draws it, and its parts.
+    reportSheet: 'record.report-sheet',
+    reportSheetPart: derived(
+      'record.report-sheet',
+      (part: 'reason' | 'source' | 'note' | 'send' | 'error' | 'sent' | 'done') =>
+        `record.report-sheet-${part}`,
+    ),
+    // One reason of the sheet's choice, by its value.
+    reportSheetReason: derived(
+      'record.report-sheet',
+      (reason: string) => `record.report-sheet-reason-${reason}`,
+    ),
   },
 } as const;

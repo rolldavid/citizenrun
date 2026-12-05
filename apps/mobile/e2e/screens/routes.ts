@@ -968,6 +968,48 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: waitForGallerySection,
   },
+  {
+    id: 'dev-gallery-section-committee-header',
+    path: '/dev/gallery?only=committee-header',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-committee-facts',
+    path: '/dev/gallery?only=committee-facts',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-committee-totals',
+    path: '/dev/gallery?only=committee-totals',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-record-report-sheet',
+    path: '/dev/gallery?only=record-report-sheet',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-label-change-row',
+    path: '/dev/gallery?only=label-change-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-method-section',
+    path: '/dev/gallery?only=method-section',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-method-table',
+    path: '/dev/gallery?only=method-table',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
   // The gallery at 130% text, one section at a time, as above: the whole of it at that size is
   // taller still.
   {
@@ -1600,6 +1642,48 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: waitForGallerySection,
   },
+  {
+    id: 'dev-gallery-section-committee-header-x130',
+    path: '/dev/gallery?only=committee-header&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-committee-facts-x130',
+    path: '/dev/gallery?only=committee-facts&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-committee-totals-x130',
+    path: '/dev/gallery?only=committee-totals&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-record-report-sheet-x130',
+    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-label-change-row-x130',
+    path: '/dev/gallery?only=label-change-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-method-section-x130',
+    path: '/dev/gallery?only=method-section&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-method-table-x130',
+    path: '/dev/gallery?only=method-table&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
   // Each overlay is captured over its own section of the gallery: the whole gallery behind an
   // overlay would be captured again, one screen at a time.
   {
@@ -1698,6 +1782,79 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: openGallerySelect('gallery.select-long-list'),
   },
+  // The detail sheet of a money row and the report sheet, each state open over its section.
+  {
+    id: 'dev-gallery-money-row-detail-raw',
+    path: '/dev/gallery?only=money-row-detail',
+    auth: 'none',
+    prepare: openGalleryOverlay('money-row-detail-raw'),
+  },
+  {
+    id: 'dev-gallery-money-row-detail-bulk',
+    path: '/dev/gallery?only=money-row-detail',
+    auth: 'none',
+    prepare: openGalleryOverlay('money-row-detail-bulk'),
+  },
+  {
+    id: 'dev-gallery-money-row-detail-small-group',
+    path: '/dev/gallery?only=money-row-detail',
+    auth: 'none',
+    prepare: openGalleryOverlay('money-row-detail-small-group'),
+  },
+  {
+    id: 'dev-gallery-money-row-detail-no-page',
+    path: '/dev/gallery?only=money-row-detail',
+    auth: 'none',
+    prepare: openGalleryOverlay('money-row-detail-no-page'),
+  },
+  {
+    id: 'dev-gallery-money-row-detail-logged-out',
+    path: '/dev/gallery?only=money-row-detail',
+    auth: 'none',
+    prepare: openGalleryOverlay('money-row-detail-logged-out'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-idle',
+    path: '/dev/gallery?only=record-report-sheet',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-idle'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-one-reason',
+    path: '/dev/gallery?only=record-report-sheet',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-one-reason'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-invalid-link',
+    path: '/dev/gallery?only=record-report-sheet',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-invalid-link'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-sending',
+    path: '/dev/gallery?only=record-report-sheet',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-sending'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-error',
+    path: '/dev/gallery?only=record-report-sheet',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-error'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-sent-held',
+    path: '/dev/gallery?only=record-report-sheet',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-sent-held'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-sent-queued',
+    path: '/dev/gallery?only=record-report-sheet',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-sent-queued'),
+  },
   // Each overlay again at 130% text: the section entries at that size show only its opener.
   {
     id: 'dev-gallery-sheet-open-x130',
@@ -1794,6 +1951,78 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/gallery?only=select&textScale=1.3',
     auth: 'none',
     prepare: openGallerySelect('gallery.select-long-list'),
+  },
+  {
+    id: 'dev-gallery-money-row-detail-raw-x130',
+    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('money-row-detail-raw'),
+  },
+  {
+    id: 'dev-gallery-money-row-detail-bulk-x130',
+    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('money-row-detail-bulk'),
+  },
+  {
+    id: 'dev-gallery-money-row-detail-small-group-x130',
+    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('money-row-detail-small-group'),
+  },
+  {
+    id: 'dev-gallery-money-row-detail-no-page-x130',
+    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('money-row-detail-no-page'),
+  },
+  {
+    id: 'dev-gallery-money-row-detail-logged-out-x130',
+    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('money-row-detail-logged-out'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-idle-x130',
+    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-idle'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-one-reason-x130',
+    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-one-reason'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-invalid-link-x130',
+    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-invalid-link'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-sending-x130',
+    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-sending'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-error-x130',
+    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-error'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-sent-held-x130',
+    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-sent-held'),
+  },
+  {
+    id: 'dev-gallery-record-report-sheet-sent-queued-x130',
+    path: '/dev/gallery?only=record-report-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: openGalleryOverlay('record-report-sheet-sent-queued'),
   },
   {
     id: 'root-layout-root-starting',
@@ -4295,6 +4524,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'committees-id-committee-ready-x130',
     path: '/dev/screens/committees-id/committeeReady?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-long-name-x130',
+    path: '/dev/screens/c-slug/personLongName?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-long-name-x130',
+    path: '/dev/screens/office-slug/officeLongName?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-about-about-m1-x130',
+    path: '/dev/screens/settings-about/aboutM1?textScale=1.3',
     auth: 'none',
   },
   { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },
