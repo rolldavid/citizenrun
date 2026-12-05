@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { electoralVotesToWin } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
@@ -33,11 +34,6 @@ const KNOWN = join(import.meta.dirname, '..', '__fixtures__', 's02', 'known');
 async function savedPage(name: string): Promise<{ html: string; url: string }> {
   const { bytes, meta } = await readSavedSample(join(KNOWN, name));
   return { html: new TextDecoder('utf-8').decode(bytes), url: meta.url };
-}
-
-/** Strictly more than half: the majority Amendment XII's quote names. */
-function majorityOf(totalElectors: number): number {
-  return Math.floor(totalElectors / 2) + 1;
 }
 
 describe('the presidency constants', () => {
@@ -96,7 +92,7 @@ describe('the presidency constants', () => {
     const register = await loadElectoralVotes();
     const total = register.states.reduce((sum, row) => sum + row.electoral_votes, 0);
     expect(total).toBe(538);
-    expect(majorityOf(total)).toBe(270);
+    expect(electoralVotesToWin(total)).toBe(270);
   });
 
   it('the register follows the elector constants: House seats plus two, the District three', async () => {

@@ -31,6 +31,6 @@ ALTER TABLE "elector_contests" ADD CONSTRAINT "elector_contests_office_id_fkey" 
 ALTER TABLE "elector_contests" ADD CONSTRAINT "elector_contests_election_id_fkey" FOREIGN KEY ("election_id") REFERENCES "elections"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "jurisdictions" DROP CONSTRAINT "jurisdictions_kind_check", ADD CONSTRAINT "jurisdictions_kind_check" CHECK ("kind" in ('state', 'county', 'city', 'township', 'school_district', 'special_district', 'coop', 'party', 'nation'));--> statement-breakpoint
 insert into office_types (id, name, level, illustration, electorate, aliases) values
-  ('us-president', 'President of the United States', 'federal', 'us-president', 'public', array['president', 'us president']::text[]),
-  ('us-vice-president', 'Vice President of the United States', 'federal', 'us-vice-president', 'public', array['vice president']::text[])
+  ('us-president', 'President of the United States', 'federal', 'us-president', 'public', array['president of the united states', 'us president']::text[]),
+  ('us-vice-president', 'Vice President of the United States', 'federal', 'us-vice-president', 'public', array['vice president of the united states', 'us vice president']::text[])
 on conflict (id) do update set name = excluded.name, level = excluded.level, illustration = excluded.illustration, electorate = excluded.electorate, aliases = excluded.aliases;
