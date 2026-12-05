@@ -1977,7 +1977,14 @@
                   "declaration_hidden",
                   "declaration_ended",
                   "ballot_line_invalid",
-                  "source_not_official"
+                  "source_not_official",
+                  "already_decided",
+                  "already_held",
+                  "already_active",
+                  "already_withdrawn",
+                  "value_invalid",
+                  "action_not_allowed",
+                  "use_report_decision"
                 ]
               },
               "message": {
