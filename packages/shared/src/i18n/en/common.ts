@@ -232,6 +232,13 @@ export const common = {
     million: '{{value}}M',
     billion: '{{value}}B',
   },
+  age: {
+    now: 'now',
+    minutes: '{{count}}m',
+    hours: '{{count}}h',
+    days: '{{count}}d',
+    weeks: '{{count}}w',
+  },
   time: {
     closingUnknown: 'Closing time not known yet',
     noon: '12:00 noon',
