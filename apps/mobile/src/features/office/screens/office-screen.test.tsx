@@ -13,7 +13,7 @@ import type {
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, size } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import { OfficeScreenView } from './office-screen';
 
@@ -1093,6 +1093,57 @@ describe('OfficeScreenView', () => {
       expect(drawn.textOverflow).not.toBe('ellipsis');
       expect(drawn.whiteSpace).not.toBe('nowrap');
     }
+  });
+
+  it("the holder's initials stand over its link, never in it", () => {
+    setViewport(360, 740);
+    draw(fixtures.officeReady);
+    const holder = within(screen.getByTestId('office.hero')).getByTestId('office.hero-holder');
+    expect(holder.getAttribute('role')).toBe('link');
+    const wordsOf = (words: string): string =>
+      words
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim();
+    const walker = document.createTreeWalker(holder, NodeFilter.SHOW_TEXT);
+    const parts: string[] = [];
+    while (walker.nextNode() !== null) {
+      parts.push(walker.currentNode.nodeValue ?? '');
+    }
+    // Every word the link prints is in its name, in the order it is drawn, from the first word on.
+    const printed = wordsOf(parts.join(' '));
+    expect(printed.startsWith('carol wynn')).toBe(true);
+    expect(wordsOf(nameOf(holder))).toBe(printed);
+    // The link keeps the avatar's room, empty, so the words stand where they stood.
+    const discs = (inside: Element): HTMLElement[] =>
+      [...inside.querySelectorAll<HTMLElement>('*')].filter(
+        (part) =>
+          part.style.width === `${String(size.avatar.sm)}px` &&
+          part.style.height === `${String(size.avatar.sm)}px`,
+      );
+    expect(discs(holder)).toHaveLength(1);
+    expect(discs(holder)[0]?.childElementCount).toBe(0);
+    // The initials are drawn once, on the card and over the link: at the start of the card and the
+    // middle of its height, passed through by a pointer and by a screen reader.
+    const card = holder.parentElement;
+    if (card === null) {
+      throw new Error('the holder stands in a box');
+    }
+    const initials = within(card).getByText('CW');
+    expect(holder.contains(initials)).toBe(false);
+    let over: HTMLElement | null = initials;
+    while (over !== null && !(over.style.top === '0px' && over.style.bottom === '0px')) {
+      over = over.parentElement;
+    }
+    if (over === null) {
+      throw new Error('the initials are drawn in the row, not over it');
+    }
+    expect(over.parentElement).toBe(card);
+    expect(over.style.position).toBe('absolute');
+    expect(over.style.left).toBe(`${String(space.rowPadding)}px`);
+    expect(over.getAttribute('aria-hidden')).toBe('true');
+    expect(window.getComputedStyle(over).pointerEvents).toBe('none');
+    expect(discs(over)).toHaveLength(1);
   });
 
   it('the pay figure steps down a size at large text, so it stands whole in its panel on a narrow phone', () => {

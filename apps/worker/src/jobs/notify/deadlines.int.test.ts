@@ -422,6 +422,35 @@ describe('J-notify.deadlines', () => {
     }
   });
 
+  it('every line but write-in selects the only nonpartisan track of a top-two election', async () => {
+    // D-959: a partisan office whose general carries only a nonpartisan track.
+    const fixture = await fixtureOffice({
+      partisan: true,
+      elections: [
+        {
+          kind: 'general',
+          tracks: [{ track: 'nonpartisan', closesOn: CLOSES_ON, closesTime: '17:00' }],
+        },
+      ],
+    });
+    const [general] = fixture.electionIds;
+    const independent = await declarer(fixture, { ballotLine: 'independent' });
+    const party = await declarer(fixture, {
+      ballotLine: 'party:democratic',
+      electionId: general ?? null,
+    });
+    const undecided = await declarer(fixture, { ballotLine: null });
+    const writeIn = await declarer(fixture, { ballotLine: 'write_in' });
+
+    await run(at(14));
+    for (const runner of [independent, party, undecided]) {
+      expect(summary(await remindersOf(runner.userId))).toEqual([
+        { election: general, closesOn: CLOSES_ON, days: 14, threshold: 14 },
+      ]);
+    }
+    expect(await remindersOf(writeIn.userId)).toEqual([]);
+  });
+
   it('a followed office counts to the headline deadline', async () => {
     // The election's headline is its earliest track: the incumbent track closing 2027-03-25 at
     // 12:00. The nonpartisan track closes later, on 2027-04-01 at 17:00.

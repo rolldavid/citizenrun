@@ -1,4 +1,4 @@
-// Washington's run-plan templates (PIPE-runplan-format, PIPE-state-pilots-runplan, R-063): the
+// Washington's run-plan templates (PIPE-runplan-format, PIPE-state-pilots-runplan): the
 // generic steps with title 29A's notes, and the Public Disclosure Commission's registration step.
 // The one filing week (RCW 29A.24.050) is the track's window, so no step has an anchor of its own,
 // and no group names `party_primary` (the top-two primary has none).

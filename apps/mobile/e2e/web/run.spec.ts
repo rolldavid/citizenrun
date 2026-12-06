@@ -200,9 +200,16 @@ async function isOn(page: Page, testID: string): Promise<boolean> {
   return (await page.getByTestId(testID).getAttribute('aria-checked')) === 'true';
 }
 
-/** Leaves the plan for the office page: the sheet's close control on a phone, back on a desktop. */
+/**
+ * Leaves the plan for the office page: the sheet's close control on a phone, the plan's own back
+ * control on a desktop, where the office page under it keeps a back control of its own.
+ */
 async function closePlan(page: Page, projectName: string): Promise<void> {
-  await page.getByTestId(projectName.startsWith('phone') ? run.close : shell.appBarBack).click();
+  if (projectName.startsWith('phone')) {
+    await page.getByTestId(run.close).click();
+    return;
+  }
+  await page.getByTestId(run.sheet).getByTestId(shell.appBarBack).click();
 }
 
 /** Turns the declaration private through the plan's switch when it is public. */

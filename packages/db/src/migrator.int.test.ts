@@ -6,6 +6,7 @@ import { createLogger } from '@citizenrun/shared';
 import { describe, expect, inject, it, vi } from 'vitest';
 import { MigrationConnectError, runMigrations } from './migrator.ts';
 import { getTestDatabaseUrl } from './testing/index.ts';
+import { scratchDatabaseName } from './testing/names.ts';
 import {
   connectHarnessClient,
   databaseUrlFor,
@@ -31,7 +32,8 @@ async function withScratchDatabase(
   options: { owner?: string } = {},
 ): Promise<void> {
   scratchCount += 1;
-  const name = `os_mig_${inject('harness').runId}_${String(scratchCount)}`;
+  const { stamp, runId } = inject('harness');
+  const name = scratchDatabaseName(stamp, runId, `mig_${String(scratchCount)}`);
   const { databaseUrl } = harnessSettings();
   const admin = await connectHarnessClient(databaseUrl, 'os-test-migrator');
   try {
@@ -219,7 +221,7 @@ describe('runMigrations', () => {
   it('stops at once on a missing database', async () => {
     const url = databaseUrlFor(
       getTestDatabaseUrl(),
-      `os_mig_${inject('harness').runId}_missing_fixture`,
+      scratchDatabaseName(inject('harness').stamp, inject('harness').runId, 'mig_missing'),
     );
     const startedAt = Date.now();
     const error = await connectFailure(runMigrations(url));

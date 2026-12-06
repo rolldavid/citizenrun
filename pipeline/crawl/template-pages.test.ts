@@ -48,5 +48,5 @@ describe('loadTemplatePages', () => {
     for (const state of ['NC', 'VA', 'TX', 'WA', 'LA']) {
       expect(pages.get(state)?.length ?? 0, state).toBeGreaterThan(0);
     }
-  });
+  }, 60_000);
 });

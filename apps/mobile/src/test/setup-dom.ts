@@ -11,6 +11,7 @@ import { resetSystemState } from '@/features/system/data/system-state';
 import { resetSessionPresence } from '@/lib/session-state';
 import { gesturePartsSettled } from '@/ui/components/gesture-parts-loader';
 import { setPageLoad } from '@/ui/first-screen';
+import { resetHapticGap } from '@/ui/haptic';
 
 import { resetPlatformFakes } from './platform';
 import { setNavigators, setScreenFocused } from './router';
@@ -59,6 +60,8 @@ beforeEach(() => {
   // The app's module-level state starts each test as the app starts: not booted, no session known.
   resetSystemState();
   resetSessionPresence();
+  // A haptic of the previous test is not the last one, so the 100 ms gap drops nothing here.
+  resetHapticGap();
   // A test mounts its screen as a route change brings it; a test of the first screen starts a page load.
   setPageLoad('behind');
   // And in front: a test of a covered screen says so.

@@ -1,8 +1,8 @@
 import { runAgainstAltText } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { createElement, useImperativeHandle } from 'react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { createElement, useImperativeHandle, useState } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -407,6 +407,40 @@ describe('OwnProfileScreenView', () => {
     expect(onTabChange).toHaveBeenLastCalledWith('running');
   });
 
+  it('a key on the tabs keeps the focus on them', () => {
+    // The screen as its route holds it: the view-model answers a change with the other tab.
+    function Held(): ReactElement {
+      const [tab, setTab] = useState<OwnProfileTab>('running');
+      const vm = tab === 'running' ? fixtures.ownProfileRunning : fixtures.ownProfileBookmarksRows;
+      return (
+        <NowOverrideContext.Provider value={NOW}>
+          <OwnProfileScreenView vm={withData(vm, { onTabChange: setTab })} />
+        </NowOverrideContext.Provider>
+      );
+    }
+    cleanup();
+    setViewport(COMPACT[0], COMPACT[1]);
+    renderWithProviders(<Held />);
+
+    const running = screen.getByTestId('profile.tab-running');
+    act(() => {
+      running.focus();
+    });
+    // Each tab has its own list with the tabs at its top, so the row is drawn again.
+    fireEvent.keyDown(running, { key: 'ArrowRight' });
+    expect(running.isConnected).toBe(false);
+    expect(screen.getByTestId('profile.tab-bookmarks').getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(screen.getByTestId('profile.tab-bookmarks'));
+    // The grid learns its width and draws the tabs itself: the focus stays on them.
+    gridAt(PHONE_GRID);
+    expect(screen.getAllByRole('tablist')).toHaveLength(1);
+    expect(document.activeElement).toBe(screen.getByTestId('profile.tab-bookmarks'));
+    // The next key is read from there, and leads back.
+    fireEvent.keyDown(screen.getByTestId('profile.tab-bookmarks'), { key: 'ArrowLeft' });
+    expect(screen.getByTestId('profile.tab-running').getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(screen.getByTestId('profile.tab-running'));
+  });
+
   it('running rows', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       const vm = fixtures.ownProfileRunning;
@@ -547,14 +581,18 @@ describe('OwnProfileScreenView', () => {
     expect(screen.getByText('@test_fixture')).toBeTruthy();
   });
 
-  it('a pending photo', () => {
+  it('a pending photo', async () => {
     draw(fixtures.ownProfileAvatarPending);
+    // The photo draws once its image module has loaded, whichever case ran first.
+    await waitFor(() => {
+      const drawn = screen.getByTestId('profile.header');
+      expect(drawn.querySelector('[data-stand-in="photo"]')).not.toBeNull();
+    });
     const header = screen.getByTestId('profile.header');
     const note = within(header).getByText('Your new photo is being checked.');
     // Under the bio, and over the way into editing.
     expect(before(within(header).getByText('Night shift, day questions.'), note)).toBe(true);
     expect(before(note, screen.getByTestId('profile.edit'))).toBe(true);
-    expect(header.querySelector('[data-stand-in="photo"]')).not.toBeNull();
     // No other profile says it.
     draw(fixtures.ownProfileRunning);
     expect(screen.queryByText('Your new photo is being checked.')).toBeNull();

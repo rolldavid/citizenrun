@@ -2,7 +2,7 @@
 // lists candidates who qualified, so a row's presence is its status, PRESENCE_STATUS.LA (`qualified`).
 // Its `Outcome` column is empty until an election is held; a label it then carries names an outcome,
 // and an outcome never closes a race here: a candidate elected at the primary closes as `won` only
-// through certified results (PIPE-adapter-la, R-060). A label the map lacks is never defaulted.
+// through certified results (PIPE-adapter-la). A label the map lacks is never defaulted.
 import type { CandidacyStatusFromFiling } from '@citizenrun/shared';
 import { PRESENCE_STATUS, filingParty } from '../../status-map.ts';
 import type { StatusMap } from '../../status-map.ts';

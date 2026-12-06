@@ -566,6 +566,10 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByTestId('run.fill-remember').getAttribute('aria-checked')).toBe('false');
     expect(screen.queryByTestId('run.fill-forget')).toBeNull();
     expect(screen.getByText(english('common:device.pdf.rememberNote'))).toBeTruthy();
+    // The box's row runs the width of the form: a row held to its own width leaves a phone's
+    // label no room, and the box would stand alone.
+    const row = screen.getByTestId('run.fill-remember').parentElement?.parentElement;
+    expect(window.getComputedStyle(row ?? document.body).alignItems).toBe('stretch');
 
     // Where the device cannot remember, nothing offers to.
     draw(fillWith(fixtures.runPlanFill, { rememberSupported: false }));

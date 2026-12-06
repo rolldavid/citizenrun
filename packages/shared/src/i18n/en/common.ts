@@ -383,6 +383,6 @@ export const common = {
       signatures_one: 'signature',
       signatures_other: 'signatures',
     },
-    calendar: { day: '{{event}}, {{weekday}} {{day}}' },
+    calendar: { day: '{{day}} {{weekday}}, {{event}}' },
   },
 } as const;

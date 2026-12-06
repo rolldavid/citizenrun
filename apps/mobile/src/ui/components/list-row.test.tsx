@@ -6,9 +6,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, radius, space } from '@/ui/tokens';
+import { color, radius, size, space } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
+import { Avatar } from './avatar';
 import { Button } from './button';
 import { IssueTile } from './issue-tile';
 import { ListRow } from './list-row';
@@ -127,6 +128,44 @@ function frameOf(row: HTMLElement): HTMLElement {
     throw new Error('the row draws no frame');
   }
   return frame;
+}
+
+/** The words of a text, without case or punctuation: how a name and what a target prints compare. */
+function wordsOf(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+/** The words a target prints, part by part in the order of the page. */
+function printedIn(target: HTMLElement): string {
+  const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+  const parts: string[] = [];
+  while (walker.nextNode() !== null) {
+    parts.push(walker.currentNode.nodeValue ?? '');
+  }
+  return wordsOf(parts.join(' '));
+}
+
+/** What is drawn over a target: the box, out of the row's layout, that holds the given part. */
+function overOf(part: HTMLElement): HTMLElement {
+  let box: HTMLElement | null = part;
+  while (box !== null && !(box.style.top === '0px' && box.style.bottom === '0px')) {
+    box = box.parentElement;
+  }
+  if (box === null || box.style.position !== 'absolute') {
+    throw new Error('the part is drawn in the row, not over it');
+  }
+  return box;
+}
+
+/** The boxes of a small avatar's size inside an element: an avatar's disc, or its empty room. */
+function smallAvatars(inside: Element): HTMLElement[] {
+  const side = `${String(size.avatar.sm)}px`;
+  return [...inside.querySelectorAll<HTMLElement>('*')].filter(
+    (part) => part.style.width === side && part.style.height === side,
+  );
 }
 
 /** The small button a row carries as its action. */
@@ -413,6 +452,109 @@ describe('ListRow', () => {
     draw({ subtitle: <Text role="caption">Filing closes Fri, Nov 27</Text> });
     expect(lines('Filing closes Fri, Nov 27')).toBeUndefined();
     expect(screen.getByText('Filing closes Fri, Nov 27')).toBeTruthy();
+  });
+
+  it('beside an action the title is never cut', () => {
+    const long = STATES.longTitle.title;
+    const title = (): Record<string, unknown> | undefined =>
+      texts.props.find((props) => props['children'] === long);
+    const forms: Partial<ListRowProps>[] = [{}, { href: '/dev/gallery' }, { form: 'floating' }];
+    for (const given of forms) {
+      texts.props = [];
+      draw({ title: long, trailing: edit(() => undefined), ...given });
+      // The whole title is drawn, on as many lines as it takes, and the row grows with it.
+      expect(title()).toBeDefined();
+      expect(title()?.['numberOfLines']).toBeUndefined();
+      expect(screen.getByText(long)).toBeTruthy();
+    }
+    // Any other row still cuts a long title at two lines.
+    const others: Partial<ListRowProps>[] = [
+      {},
+      { trailing: { kind: 'chevron' } },
+      { trailing: { kind: 'count', value: 3 } },
+    ];
+    for (const given of others) {
+      texts.props = [];
+      draw({ title: long, href: '/dev/gallery', ...given });
+      expect(title()?.['numberOfLines']).toBe(2);
+    }
+  });
+
+  it("an avatar's initials stand over the target, never in it", () => {
+    const carol = (
+      <Avatar size="sm" image={null} name="Carol Wynn" handle="carol_wynn" decorative={true} />
+    );
+    const given = { leading: carol, title: 'Carol Wynn', subtitle: 'Wren County Treasurer' };
+    const targets: Partial<ListRowProps>[] = [
+      { href: '/dev/gallery' },
+      { onPress: () => undefined },
+    ];
+    for (const form of ['inCard', 'floating'] as const) {
+      for (const how of targets) {
+        const row = draw({ ...given, ...how, form, trailing: { kind: 'chevron' } });
+        // Every word the target prints is in its name, and the initials are not among them.
+        expect(printedIn(row), form).toBe('carol wynn wren county treasurer');
+        expect(wordsOf(row.getAttribute('aria-label') ?? ''), form).toContain(printedIn(row));
+        // The target keeps the avatar's room, empty, so the words stand where they stood.
+        expect(smallAvatars(row), form).toHaveLength(1);
+        expect(smallAvatars(row)[0]?.childElementCount, form).toBe(0);
+        expect(smallAvatars(row)[0]?.parentElement?.style.marginRight, form).toBe('12px');
+        // The initials are drawn once, over the target: in the box round it, at the start of the
+        // row and the middle of its height, passed through by a pointer and by a screen reader.
+        const over = overOf(screen.getByText('CW'));
+        expect(row.contains(over), form).toBe(false);
+        expect(over.parentElement, form).toBe(row.parentElement);
+        expect(smallAvatars(over), form).toHaveLength(1);
+        expect(over.style.top, form).toBe('0px');
+        expect(over.style.bottom, form).toBe('0px');
+        expect(over.style.left, form).toBe(
+          form === 'floating' ? `${String(space.rowPadding)}px` : '0px',
+        );
+        expect(window.getComputedStyle(over).pointerEvents, form).toBe('none');
+      }
+    }
+
+    // A link with an action beside it: the avatar lies over the link, and the action stays clear.
+    const link = draw({ ...given, href: '/dev/gallery', trailing: edit(() => undefined) });
+    expect(printedIn(link)).toBe('carol wynn wren county treasurer');
+    const beside = overOf(screen.getByText('CW'));
+    expect(beside.parentElement).toBe(link.parentElement);
+    expect(beside.style.left).toBe('0px');
+    expect(beside.parentElement?.contains(screen.getByTestId(EDIT))).toBe(false);
+
+    // A pressed row card moves once, as one with the avatar over it, and fills.
+    const pressed = (options: RenderWithProvidersOptions = {}): HTMLElement => {
+      cleanup();
+      renderWithProviders(
+        <InteractionPreview state={{ pressed: true }}>
+          <ListRow {...given} form="floating" href="/dev/gallery" testID={PROBE} />
+        </InteractionPreview>,
+        options,
+      );
+      return screen.getByTestId(PROBE);
+    };
+    const moved = pressed();
+    expect(moved.parentElement?.style.transform).toBe('scale(0.96)');
+    expect(moved.parentElement?.contains(screen.getByText('CW'))).toBe(true);
+    expect(moved.querySelector('[style*="transform"]')).toBeNull();
+    expect(frameOf(moved).style.backgroundColor).toBe(written(color.light.pressedBg));
+    // Under reduced motion it only fills.
+    const still = pressed({ reducedMotion: true });
+    expect(['', 'scale(1)']).toContain(still.parentElement?.style.transform ?? '');
+    expect(frameOf(still).style.backgroundColor).toBe(written(color.light.pressedBg));
+
+    // A row that is no target prints the initials in itself: there is no name for them to miss.
+    const plain = draw(given);
+    expect(plain.textContent).toContain('CW');
+    expect(smallAvatars(document.body)).toHaveLength(1);
+    // An avatar with nothing to print stays in the target, with nothing over it.
+    const nobody = draw({
+      ...given,
+      href: '/dev/gallery',
+      leading: <Avatar size="sm" image={null} name={null} handle={null} decorative={true} />,
+    });
+    expect(smallAvatars(nobody)).toHaveLength(1);
+    expect(smallAvatars(document.body)).toHaveLength(1);
   });
 
   it('a setting or a count at the end of a row is part of its name', () => {

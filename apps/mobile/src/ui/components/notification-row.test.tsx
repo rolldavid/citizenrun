@@ -173,6 +173,43 @@ function cardOf(inside: HTMLElement): HTMLElement {
   return card;
 }
 
+/** The words of a text, without case or punctuation: how a name and what a target prints compare. */
+function wordsOf(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+/** The words a target prints, part by part in the order of the page. */
+function printedIn(target: HTMLElement): string {
+  const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+  const parts: string[] = [];
+  while (walker.nextNode() !== null) {
+    parts.push(walker.currentNode.nodeValue ?? '');
+  }
+  return wordsOf(parts.join(' '));
+}
+
+/** What is drawn over a target: the box, out of the row's layout, that holds the given part. */
+function overOf(part: HTMLElement): HTMLElement {
+  let box: HTMLElement | null = part;
+  while (box !== null && !(box.style.top === '0px' && box.style.bottom === '0px')) {
+    box = box.parentElement;
+  }
+  if (box === null || box.style.position !== 'absolute') {
+    throw new Error('the part is drawn in the row, not over it');
+  }
+  return box;
+}
+
+/** The square parts of one side drawn inside an element: an avatar's disc, a tile, an icon's box. */
+function sized(inside: Element, side: number): HTMLElement[] {
+  return [...inside.querySelectorAll<HTMLElement>('*')].filter(
+    (part) => part.style.width === `${String(side)}px` && part.style.height === `${String(side)}px`,
+  );
+}
+
 /** A small button whose press a test can count. */
 function action(onPress: () => void): ReactElement {
   return (
@@ -453,28 +490,30 @@ describe('NotificationRow', () => {
   });
 
   it('leading by kind', () => {
-    const sized = (row: HTMLElement, side: number): HTMLElement[] =>
-      [...row.querySelectorAll<HTMLElement>('*')].filter(
-        (part) =>
-          part.style.width === `${String(side)}px` && part.style.height === `${String(side)}px`,
-      );
     // A person: the small round avatar.
     const read = drawState('read');
     const [avatar] = sized(read, size.avatar.sm);
     expect(avatar?.style.borderRadius).toBe('9999px');
     expect(avatar?.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(drawState('noPhoto').textContent).toContain('LO');
+    // With no photo the initials are drawn, on the row card and over its link: the link's name does
+    // not hold them, so the link's own text does not either.
+    const noPhoto = drawState('noPhoto');
+    expect(noPhoto.parentElement?.textContent).toContain('LO');
+    expect(noPhoto.textContent).not.toContain('LO');
 
-    // Several people: the stack of two, with its gap in the card's own color.
-    const grouped = drawState('grouped');
+    // Several people: the stack of two, with its gap in the card's own color. One of the two has
+    // no photo, so the stack lies over the link, in the box round it.
+    const grouped = drawState('grouped').parentElement ?? document.body;
     const stacked = sized(grouped, size.avatar.xs);
     expect(stacked).toHaveLength(2);
     expect(stacked.at(-1)?.parentElement?.style.backgroundColor).toBe(written(color.light.surface));
     expect(stacked[0]?.closest('[aria-hidden="true"]')).not.toBeNull();
     draw(STATES.grouped, {}, { hovered: true });
     expect(
-      sized(screen.getByTestId(STATES.grouped.testID), size.avatar.xs).at(-1)?.parentElement?.style
-        .backgroundColor,
+      sized(
+        screen.getByTestId(STATES.grouped.testID).parentElement ?? document.body,
+        size.avatar.xs,
+      ).at(-1)?.parentElement?.style.backgroundColor,
     ).toBe(written(color.light.hoverBg));
 
     // An office: the rounded square of the middle size, never round.
@@ -495,6 +534,95 @@ describe('NotificationRow', () => {
     for (const state of ['read', 'grouped', 'deadline', 'accountNotice'] as const) {
       expect(drawState(state).querySelectorAll('[role="img"]'), state).toHaveLength(0);
     }
+  });
+
+  it("an avatar's initials stand over the target, never in it", () => {
+    const luis = STATES.noPhoto.leading;
+
+    // One person with no photo: the link keeps the avatar's room, empty, and the avatar lies over it.
+    const row = drawState('noPhoto');
+    expect(printedIn(row)).toBe(wordsOf(`${DECLARED} 2:14 pm`));
+    expect(wordsOf(row.getAttribute('aria-label') ?? '')).toContain(printedIn(row));
+    expect(sized(row, size.avatar.sm)).toHaveLength(1);
+    expect(sized(row, size.avatar.sm)[0]?.childElementCount).toBe(0);
+    expect(sized(row, size.avatar.sm)[0]?.parentElement?.style.marginRight).toBe(
+      `${String(space.x3)}px`,
+    );
+    const over = overOf(screen.getByText('LO'));
+    expect(row.contains(over)).toBe(false);
+    expect(over.parentElement).toBe(row.parentElement);
+    expect(sized(over, size.avatar.sm)).toHaveLength(1);
+    // At the start of the card and the middle of its height, where the bare disc stands.
+    expect(over.style.left).toBe(`${String(space.rowPadding)}px`);
+    expect(over.style.top).toBe('0px');
+    expect(over.style.bottom).toBe('0px');
+    // A pointer passes through it to the link, and no screen reader meets it.
+    expect(window.getComputedStyle(over).pointerEvents).toBe('none');
+    expect(over.querySelectorAll('[role="img"]')).toHaveLength(0);
+
+    // Two people, one with no photo: the whole stack lies over the link, on the ground the link
+    // shows, and the link keeps a room as wide and as high as the stack.
+    const grouped = drawState('grouped');
+    expect(wordsOf(grouped.getAttribute('aria-label') ?? '')).toContain(printedIn(grouped));
+    expect(grouped.textContent).not.toContain('LO');
+    const stack = overOf(screen.getByText('LO'));
+    expect(sized(grouped, size.avatar.xs)).toHaveLength(0);
+    expect(sized(stack, size.avatar.xs)).toHaveLength(2);
+    const drawn = stack.firstElementChild as HTMLElement;
+    const kept = [...grouped.querySelectorAll<HTMLElement>('*')].filter(
+      (part) => part.style.width === drawn.style.width && part.style.height === drawn.style.height,
+    );
+    expect(drawn.style.width).toBe(`${String(size.avatar.xs * 2 - size.avatarStackOverlap)}px`);
+    expect(drawn.style.height).toBe(`${String(size.avatar.xs)}px`);
+    expect(kept).toHaveLength(1);
+    expect(kept[0]?.childElementCount).toBe(0);
+    // One person in a stack is that person's small avatar alone, and the room is its size.
+    const alone = draw({ ...STATES.grouped, leading: { kind: 'avatars', people: [luis] } });
+    expect(sized(alone, size.avatar.xs)).toHaveLength(1);
+    expect(sized(alone, size.avatar.xs)[0]?.childElementCount).toBe(0);
+    expect(sized(overOf(screen.getByText('LO')), size.avatar.xs)).toHaveLength(1);
+    drawState('grouped');
+    const regrouped = overOf(screen.getByText('LO'));
+    expect(sized(regrouped, size.avatar.xs).at(-1)?.parentElement?.style.backgroundColor).toBe(
+      written(color.light.surface),
+    );
+    draw(STATES.grouped, {}, { hovered: true });
+    expect(
+      sized(overOf(screen.getByText('LO')), size.avatar.xs).at(-1)?.parentElement?.style
+        .backgroundColor,
+    ).toBe(written(color.light.hoverBg));
+
+    // A link with an action beside it: the avatar lies over the link, and the action stays clear.
+    const link = draw({ ...STATES.withAction, leading: luis });
+    expect(wordsOf(link.getAttribute('aria-label') ?? '')).toContain(printedIn(link));
+    const beside = overOf(screen.getByText('LO'));
+    expect(beside.parentElement).toBe(link.parentElement);
+    expect(beside.style.left).toBe('0px');
+    expect(beside.parentElement?.contains(screen.getByText('Follow'))).toBe(false);
+
+    // A pressed row moves once, as one with the avatar over it, and fills.
+    const moved = draw(STATES.noPhoto, {}, { pressed: true });
+    expect(moved.parentElement?.style.transform).toBe(MOVED);
+    expect(moved.parentElement?.contains(screen.getByText('LO'))).toBe(true);
+    expect(moved.querySelector('[style*="transform"]')).toBeNull();
+    expect(cardOf(screen.getByText('2:14 pm')).style.backgroundColor).toBe(
+      written(color.light.pressedBg),
+    );
+    // Under reduced motion it only fills.
+    const still = draw(STATES.noPhoto, { reducedMotion: true }, { pressed: true });
+    expect(AT_REST).toContain(still.parentElement?.style.transform ?? '');
+    expect(cardOf(screen.getByText('2:14 pm')).style.backgroundColor).toBe(
+      written(color.light.pressedBg),
+    );
+
+    // A row that is no target prints the initials in itself: there is no name for them to miss.
+    const plain = draw({ ...STATES.noLink, leading: luis });
+    expect(plain.textContent).toContain('LO');
+    expect(sized(document.body, size.avatar.sm)).toHaveLength(1);
+    // A photo prints nothing, so its avatar stays in the link, with nothing over it.
+    const photo = drawState('read');
+    expect(sized(photo, size.avatar.sm)).toHaveLength(1);
+    expect(sized(document.body, size.avatar.sm)).toHaveLength(1);
   });
 
   it('a press marks before the link', () => {

@@ -1,13 +1,17 @@
-import { createContext, useContext } from 'react';
-import type { JSX, ReactElement, ReactNode } from 'react';
+import { createContext, isValidElement, useContext, useEffect, useState } from 'react';
+import type { Dispatch, JSX, ReactElement, ReactNode, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { elevationStyle } from '@/ui/elevation';
+import { usePressMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
+import { Avatar, avatarInitials } from './avatar';
+import type { AvatarProps } from './avatar';
 import { HoverGroundContext } from './hover-ground';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
@@ -85,6 +89,61 @@ const LINK_PART: ViewStyle = { flex: 1, minWidth: 0 };
 const LINK_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 // Out of the row's layout, so a word space takes no room in it.
 const WORD_SPACE: ViewStyle = { position: 'absolute' };
+// Over a target, from its top to its bottom, with what it holds at the middle of that height.
+const OVER: ViewStyle = { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' };
+
+/** The hover and the press of a row's target, as the row knows them outside that target. */
+export type RowTouch = { hovered: boolean; pressed: boolean };
+
+/** A row no pointer is on and nothing presses. */
+export const UNTOUCHED: RowTouch = { hovered: false, pressed: false };
+
+/**
+ * Tells a row the state of its target, from inside that target, so what the row draws outside it
+ * follows the same hover and the same press. It draws nothing.
+ */
+export function TouchTold({
+  hovered,
+  pressed,
+  tell,
+}: RowTouch & { tell: Dispatch<SetStateAction<RowTouch>> }): null {
+  useEffect(() => {
+    tell((known) =>
+      known.hovered === hovered && known.pressed === pressed ? known : { hovered, pressed },
+    );
+  }, [hovered, pressed, tell]);
+  return null;
+}
+
+/**
+ * What a row draws over its target and not in it: an avatar that prints initials. The initials are
+ * for the eye alone, and text inside a link or a button belongs in its name, so the target keeps
+ * the avatar's room, empty, and the avatar lies over that room, `left` from the start of the box
+ * round the target and at the middle of its height. It takes no press, so the target under it
+ * does, and no screen reader meets it.
+ */
+export function OverTarget({ left, children }: { left: number; children: ReactNode }): JSX.Element {
+  return (
+    <View
+      style={[OVER, { left }]}
+      pointerEvents="none"
+      aria-hidden={true}
+      accessibilityElementsHidden={true}
+      importantForAccessibility="no-hide-descendants"
+    >
+      {children}
+    </View>
+  );
+}
+
+/** True for a leading element that is a decorative avatar with no photo and initials to print. */
+function printsInitials(leading: ReactNode): leading is ReactElement<AvatarProps> {
+  if (!isValidElement<AvatarProps>(leading) || leading.type !== Avatar) {
+    return false;
+  }
+  const { image, name, handle, decorative } = leading.props;
+  return decorative === true && image === null && avatarInitials(name, handle) !== '';
+}
 
 /**
  * A space between two parts of what a row says. Each part stands in a box of its own with nothing
@@ -119,6 +178,9 @@ function ListRowParts({
 }: ListRowProps & { given: string | null }): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  // A row card that draws an avatar over its target moves as one with it when pressed.
+  const [touch, tell] = useState(UNTOUCHED);
+  const press = usePressMotion('control', touch.pressed);
   const least = sizeName === 'compact' ? size.listRowCompact : size.listRowMin;
   const floating = form === 'floating';
   const corner = floating ? radius.row : radius.none;
@@ -159,9 +221,19 @@ function ListRowParts({
   const name = unread ? t('ui.row.unread', { label: said }) : said;
   const action = trailing?.kind === 'action' ? trailing.node : null;
   const tag = trailing?.kind === 'tag' ? trailing.node : null;
+  // An avatar that prints initials stands over the row's target; the target keeps its room.
+  const initialed = printsInitials(leading) ? leading : null;
+  const side = initialed === null ? 0 : size.avatar[initialed.props.size];
+  const room = initialed === null ? leading : <View style={{ width: side, height: side }} />;
 
+  // An action takes its width off the words, so beside one the title is never cut: it wraps and
+  // the row grows with it. Any other row cuts a long title at two lines.
   const titleText = (
-    <Text role="label" tone={destructive ? 'danger' : 'primary'} numberOfLines={2}>
+    <Text
+      role="label"
+      tone={destructive ? 'danger' : 'primary'}
+      {...(action === null ? { numberOfLines: 2 } : {})}
+    >
       {title}
     </Text>
   );
@@ -191,13 +263,14 @@ function ListRowParts({
   );
   /**
    * The leading element and the words, with a tag in the words' own row; `onFill` while the row
-   * shows its hover or pressed fill.
+   * shows its hover or pressed fill. `lead` is what stands at the start: the leading element, or
+   * inside a target the empty room of an avatar that lies over it.
    */
-  const body = (onFill: boolean): ReactNode => (
+  const body = (onFill: boolean, lead: ReactNode = leading): ReactNode => (
     <>
-      {leading === undefined ? null : (
+      {lead === undefined ? null : (
         <View style={LEADING}>
-          <HoverGroundContext.Provider value={onFill}>{leading}</HoverGroundContext.Provider>
+          <HoverGroundContext.Provider value={onFill}>{lead}</HoverGroundContext.Provider>
         </View>
       )}
       {tag === null ? (
@@ -255,11 +328,12 @@ function ListRowParts({
           >
             {({ hovered, pressed }) => (
               <View style={[LINK_LINE, { minHeight: least - space.x2 * 2 }]}>
-                {body(hovered || pressed)}
+                {body(hovered || pressed, room)}
                 {dot === null ? null : <View style={TAIL}>{dot}</View>}
               </View>
             )}
           </Pressable>
+          {initialed === null ? null : <OverTarget left={0}>{initialed}</OverTarget>}
         </View>
         <View style={TAIL}>{action}</View>
       </View>
@@ -282,7 +356,9 @@ function ListRowParts({
       </View>
     );
   }
-  return (
+  // With an avatar over it, a row card is moved from outside its target, so the two move as one.
+  const movedFromOutside = floating && initialed !== null;
+  const target = (
     <Pressable
       role={href === undefined ? 'button' : 'link'}
       {...(href === undefined ? {} : { href })}
@@ -290,24 +366,46 @@ function ListRowParts({
       label={name}
       // A row card has a ground of its own, so it paints its fills itself and moves when pressed.
       hover={floating ? 'none' : 'fill'}
-      feedback={floating ? 'move' : 'fill'}
+      feedback={floating ? (movedFromOutside ? 'none' : 'move') : 'fill'}
       radius={corner}
       testID={testID}
     >
       {({ hovered, pressed }) => (
-        <View style={[frame, groundOf(hovered, pressed)]}>
-          {body(hovered || pressed)}
-          {tail}
-        </View>
+        <>
+          {movedFromOutside ? <TouchTold hovered={hovered} pressed={pressed} tell={tell} /> : null}
+          <View style={[frame, groundOf(hovered, pressed)]}>
+            {body(hovered || pressed, room)}
+            {tail}
+          </View>
+        </>
       )}
     </Pressable>
+  );
+  if (initialed === null) {
+    return target;
+  }
+  if (floating) {
+    return (
+      <Animated.View style={press.style}>
+        {target}
+        <OverTarget left={space.rowPadding}>{initialed}</OverTarget>
+      </Animated.View>
+    );
+  }
+  return (
+    <View>
+      {target}
+      <OverTarget left={0}>{initialed}</OverTarget>
+    </View>
   );
 }
 
 /**
  * C-ListRow: the row of every list. A leading element, a title over one caption line, and one
  * trailing element. A trailing tag goes under the words where the row is too narrow to hold both
- * on one line, and the row grows with it. Standing alone in a list it is a row card, a raised
+ * on one line, and the row grows with it. Beside a trailing action the title is never cut. An
+ * avatar's initials are drawn over the row's target and never in it, so the target's name holds
+ * every word in it. Standing alone in a list it is a row card, a raised
  * surface with rounded corners; inside a card or a sheet it stands on that surface. No line is
  * drawn under it in either form. With `onPress` or `href` the whole row is one target that fills
  * under a pointer and while pressed. A row whose trailing element is an action is a target only

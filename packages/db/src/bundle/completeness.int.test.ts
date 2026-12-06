@@ -12,7 +12,7 @@ import {
 import type { FixtureBundleInput, FixtureRows } from '../testing/index.ts';
 import { revertBundle } from './revert.ts';
 
-// TEST-bundle-loader, milestone 11 rows: PIPE-loader-completeness on fixture ZZ bundles. Twenty
+// TEST-bundle-loader: PIPE-loader-completeness on fixture ZZ bundles. Twenty
 // offices, so one track or office fewer stays inside the shrink gate: the first is built complete,
 // the second partial, the third and the rest minimal (only a low deadline), the fourth a placeholder.
 

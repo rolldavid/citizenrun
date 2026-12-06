@@ -227,6 +227,11 @@ describe('EligibilityRow', () => {
       expect(unknown.getAttribute('aria-label'), theme).toBe(
         'Registered voter in the district. Not known yet. We could not find the rule. Ask your election office.',
       );
+      // The requirement, the tag and the line under it are three parts of the row's text, as its
+      // name says them: the tag's last word does not run into the line's first.
+      expect(unknown.textContent, theme).toBe(
+        `Registered voter in the district ${UNKNOWN} We could not find the rule. Ask your election office.`,
+      );
     }
     // Only the unknown row says so.
     drawState('meets');
