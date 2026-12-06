@@ -8,22 +8,22 @@
   ],
   "baseline": {
     "(tabs)/index": {
-      "entry": 317648,
-      "common": 609816,
-      "route": 554,
-      "total": 928018
+      "entry": 319244,
+      "common": 611084,
+      "route": 552,
+      "total": 930880
     },
     "office/[slug]/index": {
-      "entry": 317648,
-      "common": 621173,
+      "entry": 319244,
+      "common": 622611,
       "route": 569,
-      "total": 939390
+      "total": 942424
     },
     "c/[slug]/index": {
-      "entry": 317648,
-      "common": 627714,
-      "route": 568,
-      "total": 945930
+      "entry": 319244,
+      "common": 631996,
+      "route": 567,
+      "total": 951807
     }
   }
 }
