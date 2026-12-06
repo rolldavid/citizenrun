@@ -1677,6 +1677,7 @@
         [FILING_ID, AMEND_ID, LINE_ITEM, REC_TYPE, FORM_TYPE, AMOUNT_A, AMOUNT_B, AMOUNT_C, ELEC_DT]
   notes: 'The Secretary of State''s CAL-ACCESS export, linked "CAL-ACCESS raw data (ZIP)" from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity, which says the extracts are updated once per day: one zip of tab-separated files with a header line, 1,610,750,011 bytes on 2026-12-04. Only the two files listed are opened, for the ending cash balance (Form 460 line 16) of state candidates and their controlled committees. The cover file carries filers'', candidates'' and treasurers'' cities, states, ZIP codes, phones, faxes and emails (FILER_CITY to FILE_EMAIL, MAIL_*, TRES_*, CAND_CITY to CAND_EMAIL) and employer columns; none of them is read. The documentation is calaccess-documentation.zip on the same host. Robots: campaignfinance.cdn.sos.ca.gov has no robots.txt; cal-access.sos.ca.gov disallows every path, and no page of it is requested or linked.'
   cadence: weekly
+  fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: money, cron: '37 11 * * *' }
 
 - id: nc-enrs
