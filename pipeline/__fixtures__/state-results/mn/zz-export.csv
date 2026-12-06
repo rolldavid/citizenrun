@@ -1,0 +1,33 @@
+Fixture County,Fixture Precinct,Fixture Unit,Fixture Contest,Fixture District,Fixture Choice,Fixture Party,Fixture Write-In,Fixture Number To Elect,Fixture Votes
+Fixture County,Fixture Precinct 1,Fixtureville,COUNCIL MEMBER WARD 2,WARD 2,Fixture Candidate A,,N,1,120
+Fixture County,Fixture Precinct 1,Fixtureville,COUNCIL MEMBER WARD 2,WARD 2,Fixture Candidate B,,N,1,98
+Fixture County,Fixture Precinct 1,Fixtureville,COUNCIL MEMBER WARD 2,WARD 2,WRITE-IN,,N,1,3
+Fixture County,Fixture Precinct 2,Fixtureville,COUNCIL MEMBER WARD 2,WARD 2,Fixture Candidate A,,N,1,85
+Fixture County,Fixture Precinct 2,Fixtureville,COUNCIL MEMBER WARD 2,WARD 2,Fixture Candidate B,,N,1,101
+Fixture County,Fixture Precinct 2,Fixtureville,COUNCIL MEMBER WARD 2,WARD 2,WRITE-IN,,N,1,1
+Fixture County,Fixture Precinct 2,Fixtureville,COUNCIL MEMBER WARD 2,WARD 2,Fixture Write-In Person,,Y,1,2
+Fixture County,Fixture Precinct 3,Fixtureville,COUNCIL MEMBER WARD 2,WARD 2,Fixture Candidate A,,N,1,40
+Fixture County,Fixture Precinct 3,Fixtureville,COUNCIL MEMBER WARD 2,WARD 2,Fixture Candidate B,,N,1,22
+Fixture County,Fixture Precinct 3,Fixtureville,COUNCIL MEMBER WARD 2,WARD 2,WRITE-IN,,N,1,0
+Fixture County,Fixture Precinct 1,Fixture ISD 1,SCHOOL BOARD MEMBER,,Fixture Candidate C,,N,3,300
+Fixture County,Fixture Precinct 1,Fixture ISD 1,SCHOOL BOARD MEMBER,,Fixture Candidate D,,N,3,280
+Fixture County,Fixture Precinct 1,Fixture ISD 1,SCHOOL BOARD MEMBER,,Fixture Candidate E,,N,3,150
+Fixture County,Fixture Precinct 1,Fixture ISD 1,SCHOOL BOARD MEMBER,,Fixture Candidate F,,N,3,90
+Fixture County,Fixture Precinct 1,Fixture ISD 1,SCHOOL BOARD MEMBER,,WRITE-IN,,N,3,5
+Fixture East County,Fixture Precinct 9,Fixture ISD 1,SCHOOL BOARD MEMBER,,Fixture Candidate C,,N,3,40
+Fixture East County,Fixture Precinct 9,Fixture ISD 1,SCHOOL BOARD MEMBER,,Fixture Candidate D,,N,3,55
+Fixture East County,Fixture Precinct 9,Fixture ISD 1,SCHOOL BOARD MEMBER,,Fixture Candidate E,,N,3,70
+Fixture East County,Fixture Precinct 9,Fixture ISD 1,SCHOOL BOARD MEMBER,,Fixture Candidate F,,N,3,12
+Fixture East County,Fixture Precinct 9,Fixture ISD 1,SCHOOL BOARD MEMBER,,WRITE-IN,,N,3,2
+Fixture East County,Fixture Precinct 9,Fixture ISD 2,SCHOOL BOARD MEMBER,,Fixture Candidate G,,N,2,61
+Fixture East County,Fixture Precinct 9,Fixture ISD 2,SCHOOL BOARD MEMBER,,Fixture Candidate H,,N,2,47
+Fixture East County,Fixture Precinct 9,Fixture ISD 2,SCHOOL BOARD MEMBER,,Fixture Candidate I,,N,2,30
+Fixture East County,Fixture Precinct 10,Fixture ISD 2,SCHOOL BOARD MEMBER,,Fixture Candidate G,,N,2,15
+Fixture East County,Fixture Precinct 10,Fixture ISD 2,SCHOOL BOARD MEMBER,,Fixture Candidate H,,N,2,20
+Fixture East County,Fixture Precinct 10,Fixture ISD 2,SCHOOL BOARD MEMBER,,Fixture Candidate I,,N,2,33
+Fixture County,Fixture Precinct 1,,FIXTURE STATEWIDE OFFICE,,Fixture Candidate J,FXA,N,1,500
+Fixture County,Fixture Precinct 1,,FIXTURE STATEWIDE OFFICE,,Fixture Candidate K,FXB,N,1,450
+Fixture County,Fixture Precinct 2,,FIXTURE STATEWIDE OFFICE,,Fixture Candidate J,FXA,N,1,410
+Fixture County,Fixture Precinct 2,,FIXTURE STATEWIDE OFFICE,,Fixture Candidate K,FXB,N,1,300
+Fixture East County,Fixture Precinct 9,,FIXTURE STATEWIDE OFFICE,,Fixture Candidate J,FXA,N,1,200
+Fixture East County,Fixture Precinct 9,,FIXTURE STATEWIDE OFFICE,,Fixture Candidate K,FXB,N,1,260

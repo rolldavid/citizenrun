@@ -1,0 +1,8 @@
+Year,EmployerType,EmployerName,Position,ElectedOfficial,MinPositionSalary,MaxPositionSalary,RegularPay,TotalWages,DefinedBenefitPlanContribution,EmployeesRetirementCostCovered,DeferredCompensationPlan,HealthDentalVision,EmployerCounty
+2025,City,Fixture City,Council Member,True,7200.00,7200.00,7200.00,7200.00,500.00,0.00,0.00,12000.50,Alameda
+2025,City,Fixture City,Mayor,True,0.00,0.00,9600.00,9600.00,0.00,0.00,0.00,0.00,Alameda
+2025,City,Fixture City,Fixture Analyst II,False,60000.00,80000.00,70000.00,70000.00,9000.00,0.00,0.00,15000.00,Alameda
+2025,County,Alameda,"Supervisor, Board of",True,100000.00,120000.00,115000.25,115000.25,20000.00,0.00,1000.00,18000.00,Alameda
+2025,Special District,Fixture Water District,Board Member,True,0.00,0.00,1500.00,1500.00,,,,,Alameda
+2025,State Department,Fixture State Board,Board Member,True,0.00,0.00,1000.00,1000.00,,,,,Sacramento
+2025,K-12 Education,Fixture Unified School District,Board Member,False,0.00,0.00,2400.00,2400.00,,,,,Alameda

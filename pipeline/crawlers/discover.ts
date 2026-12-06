@@ -152,6 +152,7 @@ export function refusalOf(result: FetchResult): StopReason | null {
         case 'retry_later':
           return 'deferred';
         case 'election_night':
+        case 'election_night_pace':
         case 'not_https':
           return 'unreachable';
       }

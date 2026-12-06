@@ -16,6 +16,7 @@ import type {
   JurisdictionKind,
   Level,
   PayKind,
+  PayMaxPeriod,
   PayPeriod,
 } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
@@ -100,6 +101,10 @@ export type OfficeSummaryRow = {
   payKind: PayKind | null;
   payAmountCents: number | null;
   payPeriod: PayPeriod | null;
+  /** offices.pay_max_cents: a statutory maximum, never pay (D-942). */
+  payMaxCents: number | null;
+  payMaxPeriod: PayMaxPeriod | null;
+  payMaxAnnualCents: number | null;
   hoursPerWeek: number | null;
   fitsDayJob: FitsDayJob | null;
   fullTime: boolean | null;
@@ -197,6 +202,8 @@ type OfficeSummaryDbRow = Omit<
   OfficeSummaryRow,
   | 'payAnnualCents'
   | 'payAmountCents'
+  | 'payMaxCents'
+  | 'payMaxAnnualCents'
   | 'hoursPerWeek'
   | 'filingFeeCents'
   | 'costToRunCents'
@@ -210,6 +217,8 @@ type OfficeSummaryDbRow = Omit<
 > & {
   payAnnualCents: NumericText | null;
   payAmountCents: NumericText | null;
+  payMaxCents: NumericText | null;
+  payMaxAnnualCents: NumericText | null;
   hoursPerWeek: NumericText | null;
   filingFeeCents: NumericText | null;
   costToRunCents: NumericText | null;
@@ -314,6 +323,9 @@ export async function officeSummaryRows(
           o.pay_kind as "payKind",
           o.pay_amount_cents as "payAmountCents",
           o.pay_period as "payPeriod",
+          o.pay_max_cents as "payMaxCents",
+          o.pay_max_period as "payMaxPeriod",
+          o.pay_max_annual_cents as "payMaxAnnualCents",
           o.hours_per_week as "hoursPerWeek",
           o.fits_day_job as "fitsDayJob",
           o.full_time as "fullTime",
@@ -537,6 +549,8 @@ export async function officeSummaryRows(
       ...row,
       payAnnualCents: nullable(row.payAnnualCents, toSafeInteger),
       payAmountCents: nullable(row.payAmountCents, toSafeInteger),
+      payMaxCents: nullable(row.payMaxCents, toSafeInteger),
+      payMaxAnnualCents: nullable(row.payMaxAnnualCents, toSafeInteger),
       hoursPerWeek: nullable(row.hoursPerWeek, toNumber),
       filingFeeCents: nullable(row.filingFeeCents, toSafeInteger),
       costToRunCents: nullable(row.costToRunCents, toSafeInteger),

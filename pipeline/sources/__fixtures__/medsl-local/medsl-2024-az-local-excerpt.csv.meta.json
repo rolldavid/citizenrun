@@ -1,0 +1,11 @@
+{
+  "url": "https://doi.org/10.7910/DVN/NYTPDU",
+  "fetchedAt": "2026-12-01T05:45:18.000Z",
+  "sha256": "1957575dd87a231bf20e6e251aef307e2aa063c7cc3bfcae75a04b1a64b4cb4f",
+  "contentType": "text/csv",
+  "originalSha256": "9edb9c9a63d82583d11d3a81ee47f6e63544859e228b7a5ded850e3f39d9128a",
+  "transformations": [
+    "2024-az-precinct-general.csv of the dataset's 2026-05-01 edition",
+    "kept the header line and lines 7152 to 7217 unchanged: the first rows of precinct 01 RED BUTTE in Navajo County"
+  ]
+}

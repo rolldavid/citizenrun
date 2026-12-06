@@ -147,6 +147,9 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['pay_amount_cents', 'bigint'],
     ['pay_period', 'text'],
     ['pay_change_note', 'text'],
+    ['pay_max_cents', 'bigint'],
+    ['pay_max_period', 'text'],
+    ['pay_max_annual_cents', 'bigint'],
     ['benefits', 'text[]'],
     ['hours_per_week', 'numeric'],
     ['full_time', 'bool'],
@@ -319,7 +322,7 @@ export function isLoaderTable(table: string): table is LoaderTable {
 
 /**
  * The columns a load writes after the upsert, in the same transaction, each with its own
- * bundle_changes row whose `before` holds only these keys (T-bundle_changes from milestone 11):
+ * bundle_changes row whose `before` holds only these keys (T-bundle_changes):
  * PIPE-loader-completeness and PIPE-loader-field-reports. Never in LOADER_COLUMNS: the bundle
  * carries no completeness, so an upsert of it would null the label (08 B-offices).
  */

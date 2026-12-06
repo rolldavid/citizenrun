@@ -252,7 +252,7 @@ function contest(
   return { date, kind, party, dateCitation, electsOutright };
 }
 
-/** The top-two primary and the general (party null, the primary never elects; D-329, R-016). */
+/** The top-two primary and the general (party null, the primary never elects; D-329). */
 function topTwo(year: number): readonly ContestOut[] {
   const primary = statewidePrimary(year);
   if (primary === null) {

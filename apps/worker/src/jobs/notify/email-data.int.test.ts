@@ -114,6 +114,33 @@ describe('loadDeadlineEmailFacts', () => {
     expect(followed?.track).toEqual({ confidence: 'low', sourceUrl: null });
   });
 
+  it("takes the declarer's own track before the incumbent track closing the same day", async () => {
+    const db = getTestDb();
+    const { office, election } = await partisanOffice();
+    await insertFilingTrack(db, {
+      electionId: election.id,
+      track: 'incumbent',
+      closesOn: CLOSES_ON,
+      closesTime: '17:00',
+      confidence: 'medium',
+      sourceUrl: 'https://elections.example.test/incumbent',
+    });
+    const user = await insertUser(db);
+    const declared = await insertDeclaration(db, {
+      userId: user.id,
+      officeId: office.id,
+      ballotLine: 'party:democratic',
+    });
+    const id = await reminderFor(user.id, office.id, election.id, declared.id);
+
+    const facts = await loadDeadlineEmailFacts(db, id, 'deadline_reminder');
+
+    expect(facts?.track).toEqual({
+      confidence: 'high',
+      sourceUrl: 'https://elections.example.test/primary',
+    });
+  });
+
   it('falls back to no track', async () => {
     const db = getTestDb();
     const { office, election } = await partisanOffice();

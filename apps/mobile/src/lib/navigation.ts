@@ -92,6 +92,25 @@ function stepOfPath(path: string): OnboardingStepName | null {
 
 const STAY: GuardResult = { kind: 'stay' };
 
+/** SCR-root-layout; L-route-classes */
+export function visitorMayStay(cls: RouteClass): boolean {
+  switch (cls) {
+    case 'public':
+    case 'auth':
+    case 'record_page':
+      return true;
+    case 'onboarding':
+    case 'session':
+    case 'dev':
+    case 'unknown':
+      return false;
+    default: {
+      const unplaced: never = cls;
+      return unplaced;
+    }
+  }
+}
+
 function redirect(to: Href): GuardResult {
   return { kind: 'redirect', to };
 }
@@ -112,7 +131,7 @@ export function resolveGuard(input: GuardInput): GuardResult {
     if (cls === 'public' && input.path === '/' && !input.landingPageSupported) {
       return redirect(welcomeHref(input.next));
     }
-    if (cls === 'public' || cls === 'auth') {
+    if (visitorMayStay(cls)) {
       return STAY;
     }
     if (cls === 'onboarding') {

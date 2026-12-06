@@ -1,0 +1,12 @@
+{
+  "url": "https://results.enr.clarityelections.com/PA/Allegheny/122424/355869/reports/detailxml.zip",
+  "fetchedAt": "2026-12-06T17:50:24.000Z",
+  "sha256": "7f9d30faf74a5408f7e8157360a3e29697c3dad06d28a69d242d92e4ab34a3ba",
+  "contentType": "application/zip",
+  "originalSha256": "3c0b67503361a0e71ffa398a037ec8db58689973ce620adeabcb0e35713ac826",
+  "transformations": [
+    "detail.xml (sha256 f08979ed805679d2647c40d31e44270c50279c4edd024dbf55b6da458990a3cb) cut to 4 of its 38 contests (keys 0034, 0035, 0036, 0038); every kept line unchanged",
+    "the VoterTurnout precinct rows cut to the precincts the kept contests name",
+    "re-zipped holding only detail.xml"
+  ]
+}

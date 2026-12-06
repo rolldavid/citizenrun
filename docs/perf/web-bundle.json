@@ -1,6 +1,6 @@
 {
   "limitBytes": 960000,
-  "routes": ["(tabs)/index", "office/[slug]/index"],
+  "routes": ["(tabs)/index", "office/[slug]/index", "c/[slug]/index"],
   "lazy": [
     "node_modules/maplibre-gl/",
     "node_modules/@cantoo/pdf-lib/",
@@ -8,16 +8,22 @@
   ],
   "baseline": {
     "(tabs)/index": {
-      "entry": 317588,
-      "common": 624473,
-      "route": 554,
-      "total": 942615
+      "entry": 319244,
+      "common": 611084,
+      "route": 552,
+      "total": 930880
     },
     "office/[slug]/index": {
-      "entry": 317588,
-      "common": 635862,
-      "route": 568,
-      "total": 954018
+      "entry": 319244,
+      "common": 622611,
+      "route": 569,
+      "total": 942424
+    },
+    "c/[slug]/index": {
+      "entry": 319244,
+      "common": 631996,
+      "route": 567,
+      "total": 951807
     }
   }
 }

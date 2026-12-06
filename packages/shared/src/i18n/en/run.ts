@@ -58,7 +58,7 @@ export const run = {
       partyMember: 'Party membership: {{value}}',
       outsideEmploymentBan: 'Limits on other jobs: {{value}}',
       resignToRun: 'Resign to run: {{value}}',
-      other: '{{value}}',
+      other: 'Also required: {{value}}',
     },
     answer: {
       label: 'Do you meet this?',

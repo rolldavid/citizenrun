@@ -90,6 +90,8 @@ type DeclaredRow = {
   timezone: string | null;
   election_id: string;
   track: string;
+  /** Every filing track kind of the track's election (D-959). */
+  election_tracks: string[] | null;
   closes_on: string;
   closes_time: string | null;
 };
@@ -136,7 +138,10 @@ async function declaredPairs(
     sql`select d.id as declaration_id, d.user_id, d.office_id,
                d.election_id as stored_election_id, d.ballot_line,
                u.notification_settings, o.partisan, o.next_election_id, j.timezone,
-               t.election_id, t.track, t.closes_on::text as closes_on,
+               t.election_id, t.track,
+               (select array_agg(ft.track order by ft.track) from filing_tracks ft
+                where ft.election_id = e.id) as election_tracks,
+               t.closes_on::text as closes_on,
                to_char(t.closes_time, 'HH24:MI') as closes_time
         from declarations d
         join users u on u.id = d.user_id
@@ -182,7 +187,7 @@ async function declaredPairs(
     return (
       row.election_id === chosen &&
       isTrackKind(row.track) &&
-      trackSelected(row.ballot_line, row.partisan, row.track)
+      trackSelected(row.ballot_line, row.partisan, row.track, row.election_tracks ?? [])
     );
   });
   kept.sort(

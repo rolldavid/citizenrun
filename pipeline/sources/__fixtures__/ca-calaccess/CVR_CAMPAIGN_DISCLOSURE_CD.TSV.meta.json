@@ -1,0 +1,17 @@
+{
+  "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+  "fetchedAt": "2026-12-05T02:58:57.224Z",
+  "sha256": "2850857add7920fd68a9ec1167fbd8212f0736060ba2c61b730ccb7eb613fe65",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "8db016dc88248c1c2915c36205e33c74fdd32499d117fb2737813b2c78bbbc1c",
+  "transformations": [
+    "the original is the member CalAccess/DATA/CVR_CAMPAIGN_DISCLOSURE_CD.TSV of the export zip (sha256 2b3ee65b03bc4f32...)",
+    "kept the header and the 18 cover rows (every amendment) of 16 Form 460 filings chosen for the reader's cases, in file order",
+    "every city, state and ZIP column with a value overwritten with Testville, ZZ and 00000, the parts of 123 Fixture St, Testville, ZZ 00000",
+    "every phone and fax column with a value overwritten with 555-0100 and every email column with fixture@example.test",
+    "every treasurer last name overwritten with Fixture Treasurer and the treasurer first name, title and suffix emptied",
+    "every employer, business and interest column with a value overwritten with Fixture Employer, the occupation with Fixture Occupation",
+    "every amendment explanation with a value overwritten with Fixture amendment explanation",
+    "candidate and committee names, office codes, dates and filing ids are as filed"
+  ]
+}

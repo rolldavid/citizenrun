@@ -9,6 +9,7 @@ import {
   GENERIC_ANCHOR_FALLBACK,
   genericRunPlanTemplate,
   localDateTimeIn,
+  partisanStepHolds,
   readPlanState,
 } from '@citizenrun/shared';
 import type {
@@ -317,13 +318,23 @@ export function assembleRunPlan(
     office.whereToFile,
   );
 
-  // 4. Steps.
+  // 4. Steps. The ballot-line step asks the runner to pick a line, so it is kept only where the
+  // plan's picker is drawn, a partisan office with more than one line (06b block 3), and never on a
+  // top-two election, where every line selects the one nonpartisan track (D-959).
+  const ballotLineOptions = ballotOptions(ballot);
   const holds = (when: RunPlanTemplateStep['when']): boolean => {
     switch (when) {
       case 'always':
         return true;
       case 'partisan':
-        return office.partisan === true;
+        // Not on a nonpartisan-only election, where the line chooses nothing (D-959).
+        return (
+          ballotLineOptions.length > 1 &&
+          partisanStepHolds(
+            office.partisan,
+            election === null ? null : election.tracks.map((item) => item.track),
+          )
+        );
       case 'signatures':
         return signatures.value !== null && signatures.value > 0;
       case 'fee':
@@ -413,7 +424,7 @@ export function assembleRunPlan(
     generatedAt: now.toISOString(),
     state: office.state,
     ballotLine: declaration.ballotLine,
-    ballotLineOptions: ballotOptions(ballot),
+    ballotLineOptions,
     election,
     track,
     incumbentTrack,

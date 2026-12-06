@@ -211,6 +211,15 @@ export const SourceEntrySchema = z.strictObject({
   hosts: z.array(HostnameSchema).min(1).max(10).optional(),
   forbidden: z.boolean().default(false),
   results_host: z.boolean().default(false),
+  /** The text an export or its page prints to mark the certified canvass (PIPE-results-state rule 3). */
+  certified_label: text(200).optional(),
+  /** The host's terms allow automated reading of live election-night returns (D-945). */
+  election_night_reads: z.boolean().default(false),
+  /** The state's poll-closing hour, local time, that opens an election-night reader's window (D-945). */
+  polls_close_local: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .optional(),
   /** The state a source serves; `US` for a national source. */
   state: z.union([StateCodeSchema, z.literal('US')]).optional(),
   /** The county of a county-level list. */
@@ -352,6 +361,23 @@ export const SourcesFileSchema = z
           message: 'publication is present exactly when cadence is on_publication',
         });
       }
+      // An election-night reader is a results host with a poll-closing hour (D-945).
+      if (entry.election_night_reads) {
+        if (entry.polls_close_local === undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [i, 'polls_close_local'],
+            message: 'election_night_reads needs polls_close_local',
+          });
+        }
+        if (!entry.results_host) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [i, 'results_host'],
+            message: 'election_night_reads needs results_host',
+          });
+        }
+      }
       // A source that is not read records no terms (PIPE-data-registers).
       if (
         !KINDS_WITH_TERMS.has(entry.kind) ||
@@ -404,7 +430,18 @@ export function sourceHosts(entry: SourceEntry): readonly string[] {
 export function sourceHostRules(entries: readonly SourceEntry[]): SourceHostRules {
   const collect = (keep: (entry: SourceEntry) => boolean): readonly string[] =>
     Object.freeze([...new Set(entries.filter(keep).flatMap(sourceHosts))]);
+  // Results hosts whose terms allow reading live returns on election night (D-945).
+  const electionNightHosts = entries.flatMap((entry) => {
+    const close = entry.polls_close_local;
+    if (!entry.results_host || !entry.election_night_reads || close === undefined) {
+      return [];
+    }
+    return sourceHosts(entry).map((host) => Object.freeze({ host, pollsCloseLocal: close }));
+  });
   return Object.freeze({
+    ...(electionNightHosts.length === 0
+      ? {}
+      : { electionNightHosts: Object.freeze(electionNightHosts) }),
     forbiddenHosts: collect((entry) => entry.forbidden || entry.link_only === true),
     resultsHosts: collect((entry) => entry.results_host),
     keyedApis: Object.freeze(

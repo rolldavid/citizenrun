@@ -1389,6 +1389,83 @@ describe('the request path', () => {
     );
   });
 
+  describe('results on election night where the terms allow it (D-945)', () => {
+    const READER = 'reader.example.test';
+    const READER_PAGE = `https://${READER}/results.csv`;
+    const rules: SourceHostRules = {
+      forbiddenHosts: [],
+      resultsHosts: [HOST, READER],
+      keyedApis: [],
+      electionNightHosts: [{ host: READER, pollsCloseLocal: '20:00' }],
+    };
+    const make = (at: string, stateDir?: string) =>
+      makeFetcher({
+        clock: new TestClock(at),
+        handler: site(() => ok()),
+        hostRules: rules,
+        ...(stateDir === undefined ? {} : { stateDir }),
+        zoneForState: (state) => (state === 'WA' ? 'America/Los_Angeles' : null),
+        electionDatesForState: (state) => (state === 'WA' ? ['2026-11-03'] : []),
+      });
+
+    it('an allowed results host is read after polls close', async () => {
+      // 20:00 and 05:59 the next morning, Los Angeles.
+      for (const at of ['2026-11-04T04:00:00.000Z', '2026-11-04T13:59:00.000Z']) {
+        const { fetcher, transport } = await make(at);
+        const result = await fetcher.fetch({ url: READER_PAGE, class: 'adapter', state: 'WA' });
+        expect(result.kind, at).toBe('ok');
+        expect(transport.requests.map((req) => req.url)).toEqual([
+          `https://${READER}/robots.txt`,
+          READER_PAGE,
+        ]);
+      }
+    });
+
+    it('a second request within 30 minutes is refused with election_night_pace', async () => {
+      const first = await make('2026-11-04T04:00:00.000Z');
+      expect(
+        (await first.fetcher.fetch({ url: READER_PAGE, class: 'adapter', state: 'WA' })).kind,
+      ).toBe('ok');
+      // Another process on the machine, 29 minutes later: the pace is kept in the shared folder.
+      const second = await make('2026-11-04T04:29:00.000Z', first.stateDir);
+      expect(
+        await second.fetcher.fetch({ url: READER_PAGE, class: 'adapter', state: 'WA' }),
+      ).toEqual({ kind: 'disallowed', reason: 'election_night_pace' });
+      expect(second.transport.requests).toHaveLength(0);
+      // Thirty minutes after the first request the host is asked again.
+      const third = await make('2026-11-04T04:30:00.000Z', first.stateDir);
+      expect(
+        (await third.fetcher.fetch({ url: READER_PAGE, class: 'adapter', state: 'WA' })).kind,
+      ).toBe('ok');
+      // A dataset or crawl request is not an adapter request and keeps no election-night pace.
+      const dataset = await make('2026-11-04T04:31:00.000Z', first.stateDir);
+      expect(
+        (await dataset.fetcher.fetch({ url: READER_PAGE, class: 'dataset', state: 'WA' })).kind,
+      ).toBe('ok');
+    });
+
+    it('a host without election night reads is still refused', async () => {
+      const { fetcher, transport } = await make('2026-11-04T05:00:00.000Z');
+      expect(await fetcher.fetch({ url: PAGE, class: 'adapter', state: 'WA' })).toEqual({
+        kind: 'disallowed',
+        reason: 'election_night',
+      });
+      expect(transport.requests).toHaveLength(0);
+    });
+
+    it('before polls close every results host is refused', async () => {
+      // 19:59 local on the election date: election night has begun, the polls are still open.
+      const { fetcher, transport } = await make('2026-11-04T03:59:00.000Z');
+      for (const url of [READER_PAGE, PAGE]) {
+        expect(await fetcher.fetch({ url, class: 'adapter', state: 'WA' })).toEqual({
+          kind: 'disallowed',
+          reason: 'election_night',
+        });
+      }
+      expect(transport.requests).toHaveLength(0);
+    });
+  });
+
   it('fetch.done never carries the URL', async () => {
     const { log, lines } = captureLogger();
     const { fetcher } = await makeFetcher({

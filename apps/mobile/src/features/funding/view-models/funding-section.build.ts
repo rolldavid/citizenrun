@@ -1,0 +1,95 @@
+import type { MoneyGroupName, PersonMoney } from '@citizenrun/shared';
+import { parseMoneyRowKey } from '@citizenrun/shared/funding';
+
+import type { ItemFocus } from '@/features/record';
+
+import type { ShowAllEntry } from './funding-section.types';
+
+/** The key of one group's "Show all" in one period. */
+export function allKey(cycle: number, group: MoneyGroupName): string {
+  return `${String(cycle)}:${group}`;
+}
+
+/**
+ * The period a row key belongs to and the group whose "Show all" holds it; null when it is in no
+ * period of the answer. The key is read only to find where to look, never to build a report target.
+ */
+export function locateRow(
+  money: PersonMoney,
+  rowKey: string,
+): { cycle: number; group: MoneyGroupName; inShortList: boolean } | null {
+  for (const period of money.periods) {
+    for (const group of period.groups) {
+      if (group.rows.some((row) => row.key === rowKey)) {
+        return { cycle: period.cycle, group: group.group, inShortList: true };
+      }
+    }
+  }
+  const parts = parseMoneyRowKey(rowKey);
+  if (parts === null) {
+    return null;
+  }
+  const period = money.periods.find((each) => each.cycle === parts.cycle);
+  if (period === undefined) {
+    return null;
+  }
+  const holders = period.groups.filter(
+    (group) => group.showAll?.channels.includes(parts.channel) === true,
+  );
+  const [holder] = holders;
+  return holders.length === 1 && holder !== undefined
+    ? { cycle: period.cycle, group: holder.group, inShortList: false }
+    : null;
+}
+
+/**
+ * The period drawn first. A new period that is not the default is never chosen unless asked for;
+ * `?cycle=` outside the window is ignored.
+ */
+export function initialCycle(
+  money: PersonMoney,
+  request: { cycle: number | null; focus: ItemFocus },
+): number | null {
+  const first = money.periods[0];
+  if (first === undefined) {
+    return null;
+  }
+  const inWindow = (cycle: number | null): cycle is number =>
+    cycle !== null && money.periods.some((period) => period.cycle === cycle);
+  const { focus } = request;
+  if (focus?.param === 'row') {
+    const located = locateRow(money, focus.value);
+    if (located !== null) {
+      return located.cycle;
+    }
+  }
+  if (focus?.param === 'none' && inWindow(request.cycle)) {
+    return request.cycle;
+  }
+  if (inWindow(request.cycle)) {
+    return request.cycle;
+  }
+  if (inWindow(money.defaultCycle)) {
+    return money.defaultCycle;
+  }
+  return first.cycle;
+}
+
+/**
+ * Where a group's paging stands. `isError` means the first page failed (no page arrived); a failed
+ * later page is `isFetchNextPageError`.
+ */
+export function toShowAllStatus(q: {
+  isPending: boolean;
+  isError: boolean;
+  isFetchingNextPage: boolean;
+  hasNextPage: boolean;
+  isFetchNextPageError: boolean;
+}): ShowAllEntry['status'] {
+  if (q.isPending) return 'loading';
+  if (q.isError) return 'moreFailed';
+  if (q.isFetchNextPageError) return 'moreFailed';
+  if (q.isFetchingNextPage) return 'loadingMore';
+  if (!q.hasNextPage) return 'end';
+  return 'ready';
+}

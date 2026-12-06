@@ -1,0 +1,299 @@
+import { useState } from 'react';
+import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import { rule, space } from '@/ui/tokens';
+
+import { Button } from './button';
+import { MoneyGroupHeading } from './money-group-heading';
+import { MoneyRow } from './money-row';
+import type { MoneyRowProps } from './money-row';
+import { Notice } from './notice';
+import { Rule } from './rule';
+import { Skeleton } from './skeleton';
+import { Text } from './text';
+import { UnderReview } from './under-review';
+
+/** A control that reports a problem: it opens the report sheet, or with `href` the correction form. */
+type Report = { label: string; onPress: () => void } | { label: string; href: string };
+
+export type FundingPeriodProps = {
+  totals: readonly {
+    id:
+      | 'raised'
+      | 'noCommitteeMoney'
+      | 'typeBreakdown'
+      | 'typeBreakdownRow'
+      | 'registrantTotal'
+      | 'individualsTotal';
+    text: string;
+    /** In the secondary caption: a line that stands under another. */
+    quiet: boolean;
+    report: Report | null;
+    /** A held line: the under-review notice with `text`, in the line's place. */
+    underReview: boolean;
+    testID: string | null;
+    reportTestID: string | null;
+  }[];
+  /** The one line of a period that is not covered; then no group is drawn. */
+  coverageLine: string | null;
+  groups: readonly {
+    id: string;
+    /** `sentence`: a heading sent as a sentence; false: a short label. */
+    heading: { text: string; sentence: boolean };
+    rows: readonly MoneyRowProps[];
+    /** The one "none" a group may carry, as it was sent. */
+    noneLine: { text: string; report: Report | null; underReview: boolean } | null;
+    /** A check that could not be made: not a "none", and not reportable. */
+    uncheckedLine: string | null;
+    showAll: { label: string; onPress: () => void } | null;
+    /** While "Show all" is open. */
+    more: {
+      status: 'idle' | 'loading' | 'failed' | 'end';
+      moreLabel: string;
+      fewerLabel: string;
+      onMore: () => void;
+      onFewer: () => void;
+      onRetry: () => void;
+    } | null;
+    partTestIDs: {
+      showAll: string;
+      showMore: string;
+      showFewer: string;
+      noneLine: string;
+      noneReport: string;
+      unchecked: string;
+    };
+    testID: string;
+  }[];
+  testID: string;
+};
+
+type Total = FundingPeriodProps['totals'][number];
+type Group = FundingPeriodProps['groups'][number];
+
+/** The id of the notice that stands in a held item's place in the Funding section. */
+const UNDER_REVIEW_ID = 'funding.under-review';
+
+// The totals, then each group, the same room between them all.
+const PERIOD: ViewStyle = { gap: space.x6 };
+const TOTALS: ViewStyle = { gap: space.x2 };
+const UNDER: ViewStyle = { marginTop: space.x1 };
+const LINE: ViewStyle = { paddingVertical: space.x3 };
+const CONTROLS: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: space.x2,
+  marginTop: space.x2,
+};
+const WAITING: ViewStyle = { paddingVertical: space.x3 };
+const FAILED: ViewStyle = { marginTop: space.x2 };
+// What opening a group says is heard, not seen: one point of room, with nothing drawn outside it.
+const SAID: ViewStyle = {
+  position: 'absolute',
+  width: rule.hairline,
+  height: rule.hairline,
+  overflow: 'hidden',
+};
+
+/** A report control as a quiet small button: a press, or a link to the correction form. */
+function ReportButton({ report, testID }: { report: Report; testID: string }): JSX.Element {
+  return 'href' in report ? (
+    <Button variant="quiet" size="sm" label={report.label} href={report.href} testID={testID} />
+  ) : (
+    <Button
+      variant="quiet"
+      size="sm"
+      label={report.label}
+      onPress={report.onPress}
+      testID={testID}
+    />
+  );
+}
+
+/** One line of the period's totals, with its report control under it. */
+function TotalLine({ total, reportTestID }: { total: Total; reportTestID: string }): JSX.Element {
+  if (total.underReview) {
+    return (
+      <View testID={total.testID ?? undefined}>
+        <UnderReview text={total.text} testID={UNDER_REVIEW_ID} />
+      </View>
+    );
+  }
+  return (
+    <View testID={total.testID ?? undefined}>
+      {total.quiet ? (
+        <Text role="caption" tone="secondary" selectable={true}>
+          {total.text}
+        </Text>
+      ) : (
+        <Text role="body" selectable={true}>
+          {total.text}
+        </Text>
+      )}
+      {total.report === null ? null : (
+        <View style={UNDER}>
+          <ReportButton report={total.report} testID={reportTestID} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Two groups of bars in the place of the rows that are loading; each says that it is loading. */
+function WaitingRows(): JSX.Element {
+  return (
+    <View>
+      <Rule variant="soft" />
+      <View style={WAITING}>
+        <Skeleton shape="line" lines={3} />
+      </View>
+      <Rule variant="soft" />
+      <View style={WAITING}>
+        <Skeleton shape="line" lines={3} />
+      </View>
+    </View>
+  );
+}
+
+/** One group: its heading, its rows as a list named by the heading, its line and its paging. */
+function GroupBlock({ group }: { group: Group }): JSX.Element {
+  const { t } = useTranslation('common');
+  // The sentence of "Show all", kept from the press that opened the group, for the status below.
+  const [opened, setOpened] = useState<string | null>(null);
+  const { heading, rows, noneLine, uncheckedLine, showAll, more, partTestIDs } = group;
+  return (
+    <View testID={group.testID}>
+      <MoneyGroupHeading text={heading.text} sentence={heading.sentence} level={3} />
+      {rows.length === 0 ? null : (
+        <View role="list" aria-label={heading.text}>
+          {rows.map((row, index) => (
+            <View key={row.testID} role="listitem">
+              {index === 0 ? null : <Rule variant="soft" />}
+              <MoneyRow {...row} />
+            </View>
+          ))}
+        </View>
+      )}
+      {noneLine === null ? null : noneLine.underReview ? (
+        <View style={LINE} testID={partTestIDs.noneLine}>
+          <UnderReview text={noneLine.text} testID={UNDER_REVIEW_ID} />
+        </View>
+      ) : (
+        <View style={LINE} testID={partTestIDs.noneLine}>
+          <Text role="body" selectable={true}>
+            {noneLine.text}
+          </Text>
+          {noneLine.report === null ? null : (
+            <View style={UNDER}>
+              <ReportButton report={noneLine.report} testID={partTestIDs.noneReport} />
+            </View>
+          )}
+        </View>
+      )}
+      {uncheckedLine === null ? null : (
+        <View style={LINE} testID={partTestIDs.unchecked}>
+          <Text role="body" selectable={true}>
+            {uncheckedLine}
+          </Text>
+        </View>
+      )}
+      {more !== null && more.status === 'loading' ? <WaitingRows /> : null}
+      {more !== null && more.status === 'failed' ? (
+        <View style={FAILED}>
+          <Notice
+            kind="error"
+            text={t('states.errorTitle')}
+            action={{
+              label: t('ui.retry'),
+              onPress: more.onRetry,
+              testID: `${partTestIDs.showMore}-retry`,
+            }}
+          />
+        </View>
+      ) : null}
+      {more === null ? (
+        showAll === null ? null : (
+          <View style={CONTROLS}>
+            <Button
+              variant="secondary"
+              size="sm"
+              label={showAll.label}
+              onPress={() => {
+                setOpened(showAll.label);
+                showAll.onPress();
+              }}
+              testID={partTestIDs.showAll}
+            />
+          </View>
+        )
+      ) : (
+        <View style={CONTROLS}>
+          {more.status === 'idle' ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              label={more.moreLabel}
+              onPress={more.onMore}
+              testID={partTestIDs.showMore}
+            />
+          ) : null}
+          <Button
+            variant="quiet"
+            size="sm"
+            label={more.fewerLabel}
+            onPress={() => {
+              setOpened(null);
+              more.onFewer();
+            }}
+            testID={partTestIDs.showFewer}
+          />
+        </View>
+      )}
+      {/* Opening a group is said to a screen reader as a status that waits its turn. */}
+      <View style={SAID} role="status" aria-live="polite" pointerEvents="none">
+        {more === null || opened === null ? null : <Text role="caption">{opened}</Text>}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * C-FundingPeriod: one two-year period of a person's funding. Its totals as sentences, each in the
+ * order given, then its groups: a heading, the rows split by soft rules, the one line a group may
+ * carry, and "Show all" with its paging. A period that is not covered draws its one line and no
+ * group. Nothing is summed, sorted or moved between groups, and a group has no total.
+ */
+export function FundingPeriod({
+  totals,
+  coverageLine,
+  groups,
+  testID,
+}: FundingPeriodProps): JSX.Element {
+  return (
+    <View style={PERIOD} testID={testID}>
+      {totals.length === 0 ? null : (
+        <View style={TOTALS}>
+          {totals.map((total, index) => (
+            <TotalLine
+              key={index}
+              total={total}
+              reportTestID={total.reportTestID ?? `${testID}-report-${String(index)}`}
+            />
+          ))}
+        </View>
+      )}
+      {coverageLine === null ? null : (
+        <Text role="body" selectable={true}>
+          {coverageLine}
+        </Text>
+      )}
+      {coverageLine === null
+        ? groups.map((group) => <GroupBlock key={group.id} group={group} />)
+        : null}
+    </View>
+  );
+}

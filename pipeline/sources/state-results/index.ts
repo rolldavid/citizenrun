@@ -1,12 +1,16 @@
-// PIPE-results-state: the official results of North Carolina, Washington, Louisiana and Virginia as
-// B-results rows, mapped to offices through each state's filing contest map, certified only after
-// the state's certification date, and never asked for on election night.
+// PIPE-results-state: the official results of the states' results sources as B-results rows,
+// mapped to offices through each state's filing contest map or the contest inventory, certified only
+// after the state's certification date, and asked for on election night only where the host's
+// terms allow it (D-945).
 import { classifyTurnout, novemberElectionDay } from '@citizenrun/rules';
-import { TurnoutClassSchema } from '@citizenrun/shared';
+import { STATE_CODES, TurnoutClassSchema } from '@citizenrun/shared';
+import type { StateCode } from '@citizenrun/shared';
 import type { BResult, TurnoutClass } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { ContestOffice, ParseContext } from '../../filings/types.ts';
 import { BucketJsonError } from '../../lib/bucket.ts';
+import { loadSources } from '../../lib/data-files.ts';
+import { electionNightAllowed } from '../../lib/fetch/hours.ts';
 import { NdjsonLineError } from '../../lib/ndjson.ts';
 import {
   StageOutputMismatchError,
@@ -19,42 +23,109 @@ import { loadTimezoneRegister, zoneForState } from '../../lib/timezones.ts';
 import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-map.ts';
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { tallyToResult } from './aggregate.ts';
+import { claritySource } from './clarity.ts';
+import { SOURCE as coSosResults } from './co.ts';
 import { resolveResultContest } from './contest.ts';
-import type { ResolvedResultContest } from './contest.ts';
+import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { dueElectionDates, isElectionNight, localDateTime } from './due.ts';
+import { SOURCE as flDosResults } from './fl.ts';
 import { laResults } from './la.ts';
+import { SOURCE as mnSosResults } from './mn.ts';
 import { ncEnrs } from './nc.ts';
+import { SOURCE as neSosResults } from './ne.ts';
+import { SOURCE as ohSosResults } from './oh.ts';
+import { SOURCE as paDosResults } from './pa.ts';
 import { listStoredExports, readListing, readTallies, writeListing } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
 import { vaResults } from './va.ts';
 import { waResults } from './wa.ts';
+import { SOURCE as wiWecResults } from './wi.ts';
 
 export type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
 export { ResultsFetchError, ResultsFormatError } from './types.ts';
 export { isStateExportRow, mergeResultRows } from './merge.ts';
 
-export const STATE_RESULTS_SOURCES: Readonly<Record<ResultsState, StateResultsSource>> =
-  Object.freeze({ NC: ncEnrs, WA: waResults, LA: laResults, VA: vaResults });
+export type { InventoryResolveContext } from './contest.ts';
 
-/** The states with a results export. */
-export const RESULTS_STATES: readonly ResultsState[] = ['NC', 'WA', 'LA', 'VA'];
+/** The states whose county Clarity sites data/clarity-elections.yaml lists (`clarity-enr`). */
+export const CLARITY_COUNTY_STATES = ['MI', 'PA', 'TX'] as const satisfies readonly StateCode[];
+
+const clarityCounty: Readonly<Partial<Record<StateCode, StateResultsSource>>> = Object.freeze(
+  Object.fromEntries(CLARITY_COUNTY_STATES.map((state) => [state, claritySource(state, 'county')])),
+);
+
+/** A state's statewide source (if any), then its county Clarity source (if any). */
+function sourcesOf(state: StateCode, statewide: StateResultsSource | null) {
+  const county = clarityCounty[state];
+  return Object.freeze([
+    ...(statewide === null ? [] : [statewide]),
+    ...(county === undefined ? [] : [county]),
+  ]);
+}
+
+/** Each state's results sources, run in list order: a statewide source first, then county ones. */
+export const STATE_RESULTS_SOURCES: Readonly<
+  Partial<Record<StateCode, readonly StateResultsSource[]>>
+> = Object.freeze({
+  NC: sourcesOf('NC', ncEnrs),
+  WA: sourcesOf('WA', waResults),
+  LA: sourcesOf('LA', laResults),
+  VA: sourcesOf('VA', vaResults),
+  MN: sourcesOf('MN', mnSosResults),
+  NE: sourcesOf('NE', neSosResults),
+  CO: sourcesOf('CO', coSosResults),
+  FL: sourcesOf('FL', flDosResults),
+  WI: sourcesOf('WI', wiWecResults),
+  OH: sourcesOf('OH', ohSosResults),
+  PA: sourcesOf('PA', paDosResults),
+  MI: sourcesOf('MI', null),
+  TX: sourcesOf('TX', null),
+});
+
+/** The states with a results source. */
+export const RESULTS_STATES: readonly ResultsState[] = STATE_CODES.filter(
+  (code) => (STATE_RESULTS_SOURCES[code]?.length ?? 0) > 0,
+);
+
+type Check = { readonly name: string; readonly passed: boolean; readonly detail: string };
+type Coverage = {
+  readonly status: 'loaded' | 'robots' | 'none';
+  readonly dates: number;
+  readonly contests: number;
+  readonly mapped: number;
+  readonly unmapped: number;
+  readonly skipped: number;
+};
 
 export type StateResultsOutcome = {
   readonly rows: readonly BResult[];
   readonly datasets: Readonly<
     Record<string, { edition: string; downloaded_on: string; source_url: string }>
   >;
-  readonly check: { readonly name: string; readonly passed: boolean; readonly detail: string };
-  readonly coverage: {
-    readonly status: 'loaded' | 'robots' | 'none';
-    readonly dates: number;
-    readonly contests: number;
-    readonly mapped: number;
-    readonly unmapped: number;
-    readonly skipped: number;
-  };
+  /** `results_export:<ST>`: the state's one source, or every source of the state summed. */
+  readonly check: Check;
+  /** One `results_export:<ST>:<source id>` check per source, in list order. */
+  readonly checks?: readonly Check[];
+  readonly coverage: Coverage;
 };
+
+/** A source's election-night reading (data/sources.yaml `election_night_reads`, D-945): its poll-closing hour, or null. */
+let electionNightReads: Promise<ReadonlyMap<string, string>> | null = null;
+
+async function pollsCloseOf(source: StateResultsSource): Promise<string | null> {
+  electionNightReads ??= loadSources().then(
+    (entries) =>
+      new Map(
+        entries.flatMap((entry) =>
+          entry.results_host && entry.election_night_reads && entry.polls_close_local !== undefined
+            ? [[entry.id, entry.polls_close_local] as const]
+            : [],
+        ),
+      ),
+  );
+  return (await electionNightReads).get(source.id) ?? null;
+}
 
 /** A listing older than this is read again. */
 const LISTING_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -174,12 +245,14 @@ type Counts = { contests: number; mapped: number; unmapped: number; tooMany: num
 function rowsOfDate(input: {
   readonly ctx: RunContext;
   readonly state: ResultsState;
+  readonly source: StateResultsSource;
   readonly stored: StoredExport;
   readonly tallies: readonly ContestTally[];
   readonly parse: ParseContext;
   readonly certification: ReadonlyMap<string, string>;
   readonly facts: Awaited<ReturnType<typeof expandFacts>>;
   readonly offices: ReadonlyMap<string, ContestOffice>;
+  readonly inventory: InventoryResolveContext | null;
   readonly counts: Counts;
 }): BResult[] {
   const { ctx, state, stored, parse, counts } = input;
@@ -188,7 +261,15 @@ function rowsOfDate(input: {
   seen.president = isPresidentialDate(stored.date);
   for (const tally of input.tallies) {
     counts.contests += 1;
-    const contest = resolveResultContest(state, tally, stored.date, stored.url, parse);
+    const contest = resolveResultContest(
+      state,
+      tally,
+      stored.date,
+      stored.url,
+      parse,
+      input.source,
+      input.inventory,
+    );
     if (contest === null) {
       counts.unmapped += 1;
       continue;
@@ -268,26 +349,45 @@ function dropSharedKeys(rows: readonly BResult[], counts: Counts): BResult[] {
   return kept.sort((a, b) => byteOrder(a.source_key, b.source_key));
 }
 
-export async function runStateResults(
+type SourceRun = {
+  readonly source: StateResultsSource;
+  readonly rows: readonly BResult[];
+  readonly datasets: StateResultsOutcome['datasets'];
+  readonly failures: number;
+  readonly status: 'loaded' | 'robots' | 'terms' | 'none';
+  readonly dates: number;
+  readonly counts: Counts;
+};
+
+type StateInput = {
+  readonly parseContext: ParseContext; // loadParseContext(ctx, state, ctx.today)
+  readonly certificationByElectionKey: ReadonlyMap<string, string>; // from stage-out/s05-deadlines/<ST>/certification.ndjson.gz
+  /** The contest inventory's rules, units and offices, for a source whose resolver is `inventory`. */
+  readonly inventory?: InventoryResolveContext;
+};
+
+/** One source of the state: its requests (none on election night) and every stored date's rows. */
+async function runSource(
   ctx: RunContext,
   state: ResultsState,
-  input: {
-    readonly parseContext: ParseContext; // loadParseContext(ctx, state, ctx.today)
-    readonly certificationByElectionKey: ReadonlyMap<string, string>; // from stage-out/s05-deadlines/<ST>/certification.ndjson.gz
+  source: StateResultsSource,
+  input: StateInput,
+  shared: {
+    readonly zone: string;
+    readonly facts: Awaited<ReturnType<typeof expandFacts>>;
+    readonly offices: ReadonlyMap<string, ContestOffice>;
   },
-): Promise<StateResultsOutcome> {
+): Promise<SourceRun> {
   const started = Date.now();
-  const source = STATE_RESULTS_SOURCES[state];
   const counts: Counts = { contests: 0, mapped: 0, unmapped: 0, tooMany: 0, tie: 0 };
-  const outcome = (
-    status: 'loaded' | 'robots' | 'none',
+  const done = (
+    status: SourceRun['status'],
     rows: readonly BResult[],
     dates: number,
     failures: number,
     datasets: StateResultsOutcome['datasets'],
     fetched: number,
-  ): StateResultsOutcome => {
-    const skipped = counts.tooMany + counts.tie;
+  ): SourceRun => {
     ctx.log.info('results_export.done', {
       state,
       source: source.id,
@@ -296,60 +396,54 @@ export async function runStateResults(
       contests: counts.contests,
       mapped: counts.mapped,
       unmapped: counts.unmapped,
-      skipped,
+      skipped: counts.tooMany + counts.tie,
       durationMs: Date.now() - started,
     });
-    return {
-      rows,
-      datasets,
-      check: {
-        name: `results_export:${state}`,
-        passed: failures === 0,
-        detail: JSON.stringify({
-          source: source.id,
-          status,
-          dates,
-          contests: counts.contests,
-          mapped: counts.mapped,
-          unmapped: counts.unmapped,
-          skipped: { too_many_candidates: counts.tooMany, tie: counts.tie },
-        }),
-      },
-      coverage: {
-        status,
-        dates,
-        contests: counts.contests,
-        mapped: counts.mapped,
-        unmapped: counts.unmapped,
-        skipped,
-      },
-    };
+    return { source, rows, datasets, failures, status, dates, counts };
   };
 
   // No allowed machine-readable path: no request.
-  if (source.status === 'robots') {
-    return outcome('robots', [], 0, 0, {}, 0);
+  if (source.status !== 'export') {
+    return done(source.status, [], 0, 0, {}, 0);
   }
 
-  const zone = await stateZone(state);
+  const { zone } = shared;
   const parse = input.parseContext;
   const localToday = localDateTime(ctx.now, zone).date;
   const stored = new Map((await listStoredExports(ctx, source)).map((s) => [s.date, s]));
-  const stateDates = [...new Set(parse.elections.map((election) => election.date))].sort();
+  // A source that lists its elections without a request (the Clarity sites of
+  // data/clarity-elections.yaml) adds them to the state's own; North Carolina's listing is read below.
+  const ownList = state === 'NC' ? null : await source.listDates(ctx);
+  const stateDates = [
+    ...new Set([...parse.elections.map((election) => election.date), ...(ownList ?? [])]),
+  ].sort();
   const knownDates = new Set([...stateDates.filter((date) => date < localToday), ...stored.keys()]);
   let fetched = 0;
   let failures = 0;
 
-  // No request on election night (D-331).
-  const night = isElectionNight({
-    electionDates: [...knownDates, ...stateDates],
-    now: ctx.now,
-    zone,
-  });
-  if (night) {
+  // No request on election night (D-331), except to a host whose terms allow reading live returns,
+  // from the state's poll-closing hour (D-945).
+  const nightDates = [...knownDates, ...stateDates];
+  const pollsClose = await pollsCloseOf(source);
+  const night = isElectionNight({ electionDates: nightDates, now: ctx.now, zone });
+  const readsTonight =
+    pollsClose !== null &&
+    electionNightAllowed({
+      electionDates: nightDates,
+      now: ctx.now.getTime(),
+      zone,
+      pollsCloseLocal: pollsClose,
+    });
+  if (night && !readsTonight) {
     ctx.log.info('results_export.election_night', { state, source: source.id });
   } else {
-    const due = dueElectionDates({ electionDates: stateDates, now: ctx.now, zone });
+    const due = dueElectionDates({
+      electionDates: stateDates,
+      now: ctx.now,
+      zone,
+      electionNight: pollsClose !== null,
+      pollsCloseLocal: pollsClose,
+    });
     let backfill: readonly string[];
     if (state === 'NC') {
       const listing = await readListing(ctx, state);
@@ -410,8 +504,6 @@ export async function runStateResults(
   }
 
   // Every stored date's tallies to rows.
-  const facts = await expandFacts(ctx, state);
-  const offices = new Map(parse.offices.map((office) => [office.slug, office]));
   const all: BResult[] = [];
   let read = 0;
   for (const date of [...stored.keys()].sort()) {
@@ -431,12 +523,14 @@ export async function runStateResults(
       ...rowsOfDate({
         ctx,
         state,
+        source,
         stored: export_,
         tallies,
         parse,
         certification: input.certificationByElectionKey,
-        facts,
-        offices,
+        facts: shared.facts,
+        offices: shared.offices,
+        inventory: input.inventory ?? null,
         counts,
       }),
     );
@@ -454,5 +548,80 @@ export async function runStateResults(
             source_url: newest.url,
           },
         };
-  return outcome(read > 0 ? 'loaded' : 'none', rows, read, failures, datasets, fetched);
+  return done(read > 0 ? 'loaded' : 'none', rows, read, failures, datasets, fetched);
+}
+
+/** The check detail of one source, or of several summed (their ids joined by `,`). */
+function checkOf(name: string, runs: readonly SourceRun[]): { check: Check; coverage: Coverage } {
+  const sum = (pick: (run: SourceRun) => number): number =>
+    runs.reduce((total, run) => total + pick(run), 0);
+  // A host refused by its robots file or its terms made no request: the coverage report's `robots`.
+  const status: Coverage['status'] = runs.some((run) => run.status === 'loaded')
+    ? 'loaded'
+    : runs.some((run) => run.status === 'none')
+      ? 'none'
+      : 'robots';
+  const dates = sum((run) => run.dates);
+  const contests = sum((run) => run.counts.contests);
+  const mapped = sum((run) => run.counts.mapped);
+  const unmapped = sum((run) => run.counts.unmapped);
+  const tooMany = sum((run) => run.counts.tooMany);
+  const tie = sum((run) => run.counts.tie);
+  return {
+    check: {
+      name,
+      passed: runs.every((run) => run.failures === 0),
+      detail: JSON.stringify({
+        source: runs.map((run) => run.source.id).join(','),
+        status,
+        dates,
+        contests,
+        mapped,
+        unmapped,
+        skipped: { too_many_candidates: tooMany, tie },
+      }),
+    },
+    coverage: { status, dates, contests, mapped, unmapped, skipped: tooMany + tie },
+  };
+}
+
+/**
+ * Runs every source of the state in list order (PIPE-results-state). A key two sources both give
+ * keeps the row of the source listed first.
+ */
+export async function runStateResults(
+  ctx: RunContext,
+  state: ResultsState,
+  input: StateInput,
+): Promise<StateResultsOutcome> {
+  const sources = STATE_RESULTS_SOURCES[state] ?? [];
+  const live = sources.some((source) => source.status === 'export');
+  const shared = {
+    zone: live ? await stateZone(state) : FALLBACK_ZONE,
+    facts: live
+      ? await expandFacts(ctx, state)
+      : { seatsUpNext: new Map<string, number | null>(), turnout: new Map<string, TurnoutClass>() },
+    offices: new Map(input.parseContext.offices.map((office) => [office.slug, office])),
+  };
+  const runs: SourceRun[] = [];
+  for (const source of sources) {
+    runs.push(await runSource(ctx, state, source, input, shared));
+  }
+  const rows = new Map<string, BResult>();
+  const datasets: Record<string, { edition: string; downloaded_on: string; source_url: string }> =
+    {};
+  for (const run of runs) {
+    for (const row of run.rows) {
+      if (!rows.has(row.source_key)) rows.set(row.source_key, row);
+    }
+    Object.assign(datasets, run.datasets);
+  }
+  const total = checkOf(`results_export:${state}`, runs);
+  return {
+    rows: [...rows.values()].sort((a, b) => byteOrder(a.source_key, b.source_key)),
+    datasets,
+    check: total.check,
+    checks: runs.map((run) => checkOf(`results_export:${state}:${run.source.id}`, [run]).check),
+    coverage: total.coverage,
+  };
 }

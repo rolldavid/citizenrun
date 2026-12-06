@@ -289,10 +289,43 @@
     - { url: 'https://legislature.maine.gov/senate/', page_kind: site }
     - { url: 'https://legislature.maine.gov/house/', page_kind: site }
     - { url: 'https://legislature.maine.gov/Calendar/', page_kind: calendar }
+    - {
+        url: 'https://legislature.maine.gov/bills/billdirectory_ps.asp?snum=133&ldFrom=1',
+        page_kind: site,
+      }
+    - {
+        url: 'https://legislature.maine.gov/bills/billdirectory_ps.asp?snum=133&ldFrom=201',
+        page_kind: site,
+      }
+    - {
+        url: 'https://legislature.maine.gov/bills/billdirectory_ps.asp?snum=133&ldFrom=401',
+        page_kind: site,
+      }
+    - {
+        url: 'https://legislature.maine.gov/bills/billdirectory_ps.asp?snum=133&ldFrom=601',
+        page_kind: site,
+      }
+    - {
+        url: 'https://legislature.maine.gov/bills/billdirectory_ps.asp?snum=133&ldFrom=801',
+        page_kind: site,
+      }
+    - {
+        url: 'https://legislature.maine.gov/bills/billdirectory_ps.asp?snum=133&ldFrom=1001',
+        page_kind: site,
+      }
+    - {
+        url: 'https://legislature.maine.gov/bills/billdirectory_ps.asp?snum=133&ldFrom=1201',
+        page_kind: site,
+      }
+    - {
+        url: 'https://legislature.maine.gov/bills/billdirectory_ps.asp?snum=133&ldFrom=1401',
+        page_kind: site,
+      }
   listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/maine.htm' }
   read_on: '2026-12-05'
-  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
-  notes: "The state portal maine.gov answered a challenge, so the Justice Department's Maine page is the list read. The bill search (LawMakerWeb) is disallowed by robots.txt. Roll-call listing: not read."
+  terms:
+    { url: 'https://legislature.maine.gov/disclaimer.htm', read_on: '2026-12-05', decision: allow }
+  notes: "The state portal maine.gov answered a challenge, so the Justice Department's Maine page is the list read. The bill search forms (LawMakerWeb and the bill tracking search) answer only a posted form or a session cookie, so the session's bills are watched on the bill directory, a public GET list of 200 LDs a page (snum is the Legislature's number, 133 from December 2026; the watch list cap holds LD 1 to 1600). The Legislative Information Office disclaimer limits only liability. Roll-call listing: not read."
 - key: legislature-md
   state: MD
   name: 'Maryland General Assembly'
@@ -588,10 +621,20 @@
     - { url: 'https://www.rilegislature.gov/representatives', page_kind: roster }
     - { url: 'https://www.rilegislature.gov/senators', page_kind: roster }
     - { url: 'https://www.rilegislature.gov/pages/legislation.aspx', page_kind: site }
+    - { url: 'https://status.rilegislature.gov/calendars.aspx', page_kind: calendar }
+    - {
+        url: 'https://status.rilegislature.gov/legislative_committee_calendar.aspx',
+        page_kind: calendar,
+      }
+    - { url: 'https://status.rilegislature.gov/agendas.aspx', page_kind: agenda }
+    - {
+        url: 'https://status.rilegislature.gov/commission_board_calendar.aspx',
+        page_kind: calendar,
+      }
   listed_by: { source: usagov-states, page: 'https://www.ri.gov/' }
   read_on: '2026-12-05'
   terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
-  notes: 'The session calendars on status.rilegislature.gov are disallowed by robots.txt. Roll-call listing: not read. The pages read wrap their text in a form element.'
+  notes: 'The session calendars on status.rilegislature.gov list the upcoming floor and consent calendars, committee meetings and agendas, and commission meetings on public GET pages; robots.txt disallows them, which is recorded and no longer limits a request (D-982). The Privacy Policy link (webserver.rilegislature.gov/PrivPol.html) answered 404 over https on 2026-12-05. Roll-call listing: not read. The pages read wrap their text in a form element.'
 - key: legislature-sc
   state: SC
   name: 'South Carolina General Assembly'
@@ -649,6 +692,14 @@
     - { url: 'https://capitol.texas.gov/Members/Members.aspx?Chamber=S', page_kind: roster }
     - { url: 'https://capitol.texas.gov/Calendars/CalendarsHouse.aspx', page_kind: calendar }
     - { url: 'https://capitol.texas.gov/Calendars/CalendarsSenate.aspx', page_kind: calendar }
+    - {
+        url: 'https://capitol.texas.gov/Reports/Report.aspx?LegSess=90R&ID=housefiled',
+        page_kind: site,
+      }
+    - {
+        url: 'https://capitol.texas.gov/Reports/Report.aspx?LegSess=90R&ID=senatefiled',
+        page_kind: site,
+      }
   listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/texas.htm' }
   read_on: '2026-12-05'
   terms:
@@ -657,7 +708,7 @@
       read_on: '2026-12-05',
       decision: allow,
     }
-  notes: "The state portal texas.gov names no legislature link, so the Justice Department's Texas page is the list read. The bill search and the votes-by-date reports are disallowed by robots.txt. Roll-call listing: the chamber journals (https://house.texas.gov/journals, https://journals.senate.texas.gov/), not read."
+  notes: "The state portal texas.gov names no legislature link, so the Justice Department's Texas page is the list read. The bill search is a posted form; the session's bills are watched on the Legislature's own filed-bill reports, public GET pages (LegSess is the session code, 90R for the regular session of 2027). robots.txt disallows the reports; it is recorded and no longer limits a request (D-982). Roll-call listing: the chamber journals (https://house.texas.gov/journals, https://journals.senate.texas.gov/), not read."
 - key: legislature-ut
   state: UT
   name: 'Utah State Legislature'

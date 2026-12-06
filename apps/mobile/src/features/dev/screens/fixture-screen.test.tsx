@@ -8,6 +8,13 @@ import { activityFixtures } from '@/features/activity';
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth';
 import { exploreFixtures } from '@/features/explore';
 import { homeFixtures } from '@/features/feed';
+import {
+  committeeFixtures,
+  fundingSectionFixtures,
+  personFundingFixtures,
+  personSectionFixtures,
+} from '@/features/funding';
+import { correctionsFixtures, howWeCountFixtures } from '@/features/method';
 import { officeFixtures } from '@/features/office';
 import { ownProfileFixtures, personFixtures } from '@/features/profile';
 import { runPlanFixtures } from '@/features/run';
@@ -310,7 +317,12 @@ describe('the registry', () => {
       'settings-calendar': Object.keys(settingsCalendarFixtures).sort(),
       'office-slug': Object.keys(officeFixtures).sort(),
       'office-slug-run': Object.keys(runPlanFixtures).sort(),
-      'c-slug': Object.keys(personFixtures).sort(),
+      'c-slug': Object.keys({ ...personFixtures, ...personSectionFixtures }).sort(),
+      'how-we-count': Object.keys(howWeCountFixtures).sort(),
+      corrections: Object.keys(correctionsFixtures).sort(),
+      'c-slug-funding': Object.keys(personFundingFixtures).sort(),
+      'committees-id': Object.keys(committeeFixtures).sort(),
+      'funding-section': Object.keys(fundingSectionFixtures).sort(),
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {
       expect(entry.fixtures.length).toBeGreaterThan(0);

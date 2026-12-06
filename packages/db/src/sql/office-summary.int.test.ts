@@ -631,6 +631,45 @@ describe('officeSummaryRows', () => {
     });
   });
 
+  it('a pay maximum is returned', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db, {
+      payMaxCents: 10000,
+      payMaxPeriod: 'meeting',
+      payMaxAnnualCents: 240000,
+    });
+    const row = await rowFor(db, office.id);
+    expect(row).toMatchObject({
+      payMaxCents: 10000,
+      payMaxPeriod: 'meeting',
+      payMaxAnnualCents: 240000,
+      // A maximum is never pay (D-942).
+      payAnnualCents: null,
+      payAmountCents: null,
+      payPeriod: null,
+    });
+    expect(typeof row.payMaxCents).toBe('number');
+    expect(typeof row.payMaxAnnualCents).toBe('number');
+    // A per-meeting maximum with no yearly cap keeps the cap null.
+    const uncapped = await insertOffice(db, { payMaxCents: 5000, payMaxPeriod: 'day' });
+    expect(await rowFor(db, uncapped.id)).toMatchObject({
+      payMaxCents: 5000,
+      payMaxPeriod: 'day',
+      payMaxAnnualCents: null,
+    });
+  });
+
+  it('no maximum gives nulls', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db, { payAnnualCents: 1200000, payPeriod: 'year' });
+    expect(await rowFor(db, office.id)).toMatchObject({
+      payAnnualCents: 1200000,
+      payMaxCents: null,
+      payMaxPeriod: null,
+      payMaxAnnualCents: null,
+    });
+  });
+
   it('no result gives no last result', async () => {
     const db = getTestDb();
     const office = await insertOffice(db);

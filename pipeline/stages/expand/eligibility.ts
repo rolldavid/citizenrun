@@ -1,4 +1,4 @@
-// An office's eligibility list (PIPE-expand step 2, B-offices, R-022): the template entry's own
+// An office's eligibility list (PIPE-expand step 2, B-offices): the template entry's own
 // eligibility and job restrictions, with the state's common rules for the kinds the entry does not
 // set. Pure; imports nothing from the stage module.
 import { EligibilityItemSchema } from '@citizenrun/shared';

@@ -3,6 +3,7 @@ import type { OfficeRef, PersonDetail } from '@citizenrun/shared';
 import { AVATAR_PHOTO_FIXTURE } from '@/ui/components/__fixtures__/avatar-photo';
 
 import type { PersonReadyData, PersonViewModel } from './person.types';
+import { showsSolicitingControl } from './soliciting';
 
 // SCR-c-slug's states. Every person, office and place here is invented: Carol Wynn, the County
 // Treasurer of Fixture Wren County in the state ZZ, who was its Deputy Treasurer before.
@@ -100,16 +101,19 @@ const CAROL_WYNN: PersonDetail = {
 
 /** The ready data of a person, as the builder gives it for a detail and the party rule's answer. */
 function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
+  const links = {
+    website: person.website === null ? null : noop,
+    donate: person.donateUrl === null ? null : noop,
+    volunteer: person.volunteerUrl === null ? null : noop,
+  };
   return {
     person,
     showParty,
     onToggleFollow: null,
-    links: {
-      website: person.website === null ? null : noop,
-      donate: null,
-      volunteer: null,
-    },
+    links,
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
+    soliciting: showsSolicitingControl({ links, help: null }),
+    funding: null,
     onRefresh: noop,
   };
 }

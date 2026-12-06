@@ -29,6 +29,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const FIXTURES: Readonly<Record<string, SettingsAboutViewModel>> = fixtures;
 
 const ROWS = ['settings.about-privacy', 'settings.about-terms', 'settings.about-content-policy'];
+const METHOD_ROWS = ['settings.about-how-we-count', 'settings.about-corrections'];
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
 function draw(vm: SettingsAboutViewModel): HTMLElement {
@@ -46,7 +47,7 @@ function rowIds(root: HTMLElement): string[] {
 
 describe('SettingsAboutScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES).sort()).toEqual(['aboutM1', 'aboutSources']);
+    expect(Object.keys(FIXTURES).sort()).toEqual(['aboutM1', 'aboutMethodRows', 'aboutSources']);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -175,6 +176,51 @@ describe('SettingsAboutScreenView', () => {
     expect(root.textContent).not.toContain('Confirm with your election office.');
     expect(within(root).queryAllByRole('listitem')).toEqual([]);
     expect(root.querySelector('[data-testid^="settings.about-source-"]')).toBeNull();
+  });
+
+  it('the method rows open their pages in the app', () => {
+    const onOpen = vi.fn();
+    const root = draw({ ...fixtures.aboutMethodRows, onOpen });
+    // After the policies, in the order sent, each one a link to its page with a chevron.
+    const ids = [...root.querySelectorAll('[data-testid^="settings.about-"]')]
+      .map((row) => row.getAttribute('data-testid') ?? '')
+      .filter((id) => [...ROWS, ...METHOD_ROWS].includes(id));
+    expect(ids).toEqual([...ROWS, ...METHOD_ROWS]);
+    const how = screen.getByTestId('settings.about-how-we-count');
+    const corrections = screen.getByTestId('settings.about-corrections');
+    expect(how.textContent).toBe('How we count');
+    expect(corrections.textContent).toBe('Corrections');
+    for (const [row, href] of [
+      [how, '/how-we-count'],
+      [corrections, '/corrections'],
+    ] as const) {
+      const link = row.closest('a') ?? row.querySelector('a');
+      expect(link?.getAttribute('href'), href).toBe(href);
+      // A page of the app: it opens in place, never in another tab.
+      expect(link?.getAttribute('target'), href).toBeNull();
+      expect(row.querySelector('svg'), href).not.toBeNull();
+    }
+    // The address is the one sent, and the view-model's opener is for pages outside the app. The
+    // test page stays where it is: jsdom follows no link.
+    const stay = (event: Event): void => {
+      event.preventDefault();
+    };
+    window.addEventListener('click', stay, true);
+    fireEvent.click(how);
+    fireEvent.click(corrections);
+    window.removeEventListener('click', stay, true);
+    expect(onOpen).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('settings.about-privacy'));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    // Without the two links, neither row is drawn.
+    for (const vm of [fixtures.aboutM1, fixtures.aboutSources]) {
+      draw(vm);
+      for (const id of METHOD_ROWS) {
+        expect(screen.queryByTestId(id), id).toBeNull();
+      }
+      expect(document.body.textContent).not.toContain('How we count');
+    }
   });
 
   it('a link with no row of its own is not drawn', () => {

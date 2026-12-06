@@ -1,0 +1,568 @@
+import type { MoneyRow, PersonMoney } from '@citizenrun/shared';
+import { line } from '@citizenrun/shared/record';
+import type { RenderedLine } from '@citizenrun/shared/record';
+
+import { noop } from '@/lib/view-models/__fixtures__/common';
+
+import type { FundingSectionModel } from './funding-section.types';
+import {
+  COMMITTEE_A,
+  COMMITTEE_B,
+  COMMITTEE_C,
+  COMMITTEE_D,
+  COMMITTEE_E,
+  COMMITTEE_F,
+  FIXTURE_CAMPAIGN,
+  FIXTURE_CYCLE,
+  FIXTURE_PERSON,
+  FIXTURE_THROUGH,
+  LONG_NAME_A,
+  LONG_NAME_B,
+  TEN_COMMITTEES,
+  committeeLink,
+  directRow,
+  moneyGroup,
+  moneyPeriod,
+  moneyRow,
+  noneItemUrl,
+  noneTarget,
+  personMoney,
+  sectionReady,
+  showAllEntry,
+  spendingRow,
+} from './money-fixture-builders';
+
+// The Funding section's states (FundingSectionModel). Every person and committee is invented; the
+// lines are the server's templates with their values, so each screenshot shows the catalog's words.
+
+const NAME = FIXTURE_PERSON.name;
+const CYCLE = FIXTURE_CYCLE;
+
+const raised = (cycle: number, totalCents: number): RenderedLine =>
+  line('money.raised', { name: NAME, totalCents, cycle });
+
+const individuals = (cycle: number): RenderedLine =>
+  line('money.individuals_total', {
+    itemizedCents: 184_220_000,
+    unitemizedCents: 61_480_000,
+    cycle,
+  });
+
+/** The ten committees' own contributions, largest first, as the short list sends them. */
+const TEN_DIRECT: readonly MoneyRow[] = TEN_COMMITTEES.map((committee, index) =>
+  directRow(committee, 2_500_000 - index * 150_000),
+);
+
+const EARMARKED_COUNTED = moneyRow({
+  committee: COMMITTEE_E,
+  channel: 'earmarked_through',
+  amountCents: 4_812_300,
+  count: 602,
+  line: line('money.earmarked', {
+    amountCents: 4_812_300,
+    recipientCommittee: FIXTURE_CAMPAIGN.name,
+    count: 602,
+    committee: COMMITTEE_E.name,
+    cycle: CYCLE,
+  }),
+  sideLine: line('money.earmark_median_house', {
+    cycle: CYCLE,
+    floorCents: 100_000,
+    committee: COMMITTEE_E.name,
+    medianCents: 1_906_500,
+  }),
+});
+
+const EARMARKED_NO_COUNT = moneyRow({
+  committee: COMMITTEE_B,
+  channel: 'earmarked_through',
+  amountCents: 3_100_000,
+  line: line('money.earmarked_no_count', {
+    amountCents: 3_100_000,
+    recipientCommittee: FIXTURE_CAMPAIGN.name,
+    committee: COMMITTEE_B.name,
+    cycle: CYCLE,
+  }),
+});
+
+const IE_SUPPORT = spendingRow(COMMITTEE_C, 'ie_support', 2_450_000);
+const IE_OPPOSE = spendingRow(COMMITTEE_A, 'ie_oppose', 1_830_000);
+
+/** A House member's covered period: the totals, the three groups and nothing held. */
+function readyPeriod(cycle: number = CYCLE): ReturnType<typeof moneyPeriod> {
+  return moneyPeriod({
+    cycle,
+    raised: raised(cycle, 412_345_600),
+    individualsTotal: individuals(cycle),
+    groups: [
+      moneyGroup('campaign', TEN_DIRECT, { rowCount: 147, showAll: true }),
+      moneyGroup('earmarked', [EARMARKED_COUNTED, EARMARKED_NO_COUNT]),
+      moneyGroup('others', [IE_SUPPORT, IE_OPPOSE]),
+    ],
+  });
+}
+
+const READY_MONEY: PersonMoney = personMoney({ periods: [readyPeriod()] });
+
+/** The money of a covered period holding these groups and nothing else. */
+function withGroups(
+  groups: ReturnType<typeof moneyPeriod>['groups'],
+  over: Partial<ReturnType<typeof moneyPeriod>> = {},
+): PersonMoney {
+  return personMoney({
+    periods: [moneyPeriod({ raised: raised(CYCLE, 412_345_600), groups, ...over })],
+  });
+}
+
+/** A coverage line in place of every period. */
+function notCovered(coverage: PersonMoney['coverage'], coverageLine: RenderedLine): PersonMoney {
+  return personMoney({ coverage, coverageLine, periods: [], defaultCycle: null });
+}
+
+const FIRST_DIRECT = TEN_DIRECT[0];
+if (FIRST_DIRECT === undefined) {
+  throw new RangeError('the short list has ten rows');
+}
+
+export const fundingLoading: FundingSectionModel = { status: 'loading' };
+
+export const fundingReady: FundingSectionModel = sectionReady(READY_MONEY);
+
+// A senator: the seat line and two periods of the window, the newer the default.
+export const fundingSenatorWindow: FundingSectionModel = sectionReady(
+  personMoney({
+    seat: {
+      senateClass: 1,
+      upInCycle: false,
+      nextElectionYear: 2030,
+      line: line('money.seat_window', { nextElectionYear: 2030 }),
+    },
+    periods: [
+      moneyPeriod({
+        cycle: 2026,
+        raised: raised(2026, 286_400_000),
+        groups: [moneyGroup('campaign', TEN_DIRECT.slice(0, 4))],
+      }),
+      moneyPeriod({
+        cycle: 2024,
+        raised: raised(2024, 1_915_000_000),
+        groups: [
+          moneyGroup(
+            'campaign',
+            TEN_COMMITTEES.slice(4, 8).map((committee) =>
+              directRow(committee, 1_000_000, { cycle: 2024 }),
+            ),
+          ),
+        ],
+      }),
+    ],
+  }),
+);
+
+export const fundingTwoCampaigns: FundingSectionModel = sectionReady(
+  withGroups([moneyGroup('campaign', TEN_DIRECT.slice(0, 3))], {
+    raised: line('money.raised_campaigns', { name: NAME, totalCents: 512_000_000, cycle: CYCLE }),
+  }),
+);
+
+// A new period with no campaign report yet: first in the control, never the first drawn.
+export const fundingSoFar: FundingSectionModel = sectionReady(
+  personMoney({
+    defaultCycle: 2026,
+    periods: [
+      moneyPeriod({
+        cycle: 2028,
+        soFar: true,
+        heading: line('money.so_far', { cycle: 2028 }),
+        groups: [moneyGroup('campaign', [directRow(COMMITTEE_A, 1_000_000, { cycle: 2028 })])],
+      }),
+      readyPeriod(2026),
+    ],
+  }),
+);
+
+const PARTIAL_CONTEXT = (committee: { name: string }, totalCents: number): RenderedLine =>
+  line('money.ie_context_partial', {
+    committee: committee.name,
+    totalCents,
+    cycle: CYCLE,
+    through: FIXTURE_THROUGH,
+    count: 7,
+    noticesCents: 640_000,
+    noticesSince: '2026-10-01',
+  });
+
+export const fundingSpending: FundingSectionModel = sectionReady(
+  withGroups([
+    moneyGroup('others', [
+      spendingRow(COMMITTEE_A, 'ie_oppose', 3_210_000, {
+        filerStatus: 'partial',
+        sideLine: PARTIAL_CONTEXT(COMMITTEE_A, 9_800_000),
+        notes: [line('money.ie_partial', { committee: COMMITTEE_A.name })],
+      }),
+      spendingRow(COMMITTEE_C, 'ie_support', 1_270_000, {
+        filerStatus: 'partial',
+        sideLine: PARTIAL_CONTEXT(COMMITTEE_C, 5_400_000),
+        notes: [line('money.ie_partial', { committee: COMMITTEE_C.name })],
+      }),
+      moneyRow({
+        committee: COMMITTEE_F,
+        channel: 'comm_cost_support',
+        election: 'general',
+        amountCents: 845_000,
+        line: line('money.comm_cost_support', {
+          organization: COMMITTEE_F.name,
+          amountCents: 845_000,
+          name: NAME,
+          election: 'general',
+          year: CYCLE,
+        }),
+      }),
+      moneyRow({
+        committee: COMMITTEE_B,
+        channel: 'ec',
+        election: 'general',
+        amountCents: 512_000,
+        line: line('money.ec', {
+          organization: COMMITTEE_B.name,
+          amountCents: 512_000,
+          name: NAME,
+          year: CYCLE,
+        }),
+      }),
+    ]),
+  ]),
+);
+
+const IE_NONE = line('money.ie_none', { name: NAME, through: FIXTURE_THROUGH });
+
+export const fundingNoSpending: FundingSectionModel = sectionReady(
+  withGroups([moneyGroup('campaign', TEN_DIRECT.slice(0, 3)), moneyGroup('others', [])], {
+    ieNone: IE_NONE,
+    noneItemUrls: { ie: noneItemUrl('ie_none'), committeeMoney: null },
+    noneReportTargets: { ie: noneTarget('ie_none'), committeeMoney: null },
+  }),
+);
+
+export const fundingSpendingUnchecked: FundingSectionModel = sectionReady(
+  withGroups([moneyGroup('campaign', TEN_DIRECT.slice(0, 3)), moneyGroup('others', [])], {
+    ieNone: line('money.ie_unchecked', {}),
+  }),
+);
+
+export const fundingNoneUnderReview: FundingSectionModel = sectionReady(
+  withGroups([moneyGroup('campaign', TEN_DIRECT.slice(0, 3)), moneyGroup('others', [])], {
+    ieNone: line('money.under_review', {}),
+    noneItemUrls: { ie: noneItemUrl('ie_none'), committeeMoney: null },
+    noneReportTargets: { ie: noneTarget('ie_none'), committeeMoney: null },
+  }),
+);
+
+export const fundingNoCommitteeMoney: FundingSectionModel = sectionReady(
+  personMoney({
+    periods: [
+      moneyPeriod({
+        raised: raised(CYCLE, 38_250_000),
+        noCommitteeMoney: line('money.no_committee_money', { cycle: CYCLE }),
+        individualsTotal: individuals(CYCLE),
+        noneItemUrls: { ie: null, committeeMoney: noneItemUrl('no_committee_money') },
+        noneReportTargets: { ie: null, committeeMoney: noneTarget('no_committee_money') },
+      }),
+    ],
+  }),
+);
+
+export const fundingTypeBreakdown: FundingSectionModel = sectionReady(
+  withGroups([moneyGroup('campaign', TEN_DIRECT.slice(0, 3))], {
+    typeBreakdown: line('money.type_breakdown', { committeeCents: 61_500_000, cycle: CYCLE }),
+    typeBreakdownRows: [
+      line('money.type_breakdown_row', { kind: 'party', amountCents: 30_000_000 }),
+      line('money.type_breakdown_row', { kind: 'pac_corporation', amountCents: 21_500_000 }),
+      line('money.type_breakdown_row', { kind: 'leadership_pac', amountCents: 10_000_000 }),
+    ],
+  }),
+);
+
+const SMALL_GROUP = moneyRow({
+  committee: COMMITTEE_B,
+  channel: 'earmarked_through',
+  smallGroup: true,
+  line: line('money.earmarked_small', {
+    recipientCommittee: FIXTURE_CAMPAIGN.name,
+    committee: COMMITTEE_B.name,
+    cycle: CYCLE,
+  }),
+  links: [committeeLink(COMMITTEE_B)],
+});
+
+export const fundingSmallGroup: FundingSectionModel = sectionReady(
+  withGroups([moneyGroup('earmarked', [EARMARKED_COUNTED, SMALL_GROUP])]),
+  { focus: { param: 'row', value: SMALL_GROUP.key } },
+);
+
+const UNDER_DIRECT = TEN_COMMITTEES.slice(5, 7).map((committee) =>
+  moneyRow({
+    committee,
+    channel: 'direct',
+    underFloor: true,
+    line: line('money.under_direct', {
+      committee: committee.name,
+      floorCents: 100_000,
+      recipientCommittee: FIXTURE_CAMPAIGN.name,
+      cycle: CYCLE,
+    }),
+  }),
+);
+
+const UNDER_EARMARKED = moneyRow({
+  committee: COMMITTEE_D,
+  channel: 'earmarked_through',
+  underFloor: true,
+  line: line('money.under_earmarked', {
+    floorCents: 100_000,
+    recipientCommittee: FIXTURE_CAMPAIGN.name,
+    committee: COMMITTEE_D.name,
+    cycle: CYCLE,
+  }),
+});
+
+// "Show all" open on both contribution groups: the rows under the floor in their published places.
+export const fundingUnderFloor: FundingSectionModel = sectionReady(
+  withGroups([
+    moneyGroup('campaign', TEN_DIRECT.slice(0, 5), { rowCount: 7, showAll: true }),
+    moneyGroup('earmarked', [EARMARKED_COUNTED], { rowCount: 2, showAll: true }),
+  ]),
+  {
+    all: {
+      [`${String(CYCLE)}:campaign`]: showAllEntry(
+        [...TEN_DIRECT.slice(0, 5), ...UNDER_DIRECT],
+        'end',
+      ),
+      [`${String(CYCLE)}:earmarked`]: showAllEntry([EARMARKED_COUNTED, UNDER_EARMARKED], 'end'),
+    },
+  },
+);
+
+const LEADERSHIP_PAC = COMMITTEE_D;
+
+export const fundingLeadershipJfc: FundingSectionModel = sectionReady(
+  withGroups([
+    moneyGroup('campaign', TEN_DIRECT.slice(0, 2)),
+    moneyGroup('leadership', [
+      moneyRow({
+        committee: COMMITTEE_A,
+        channel: 'direct',
+        recipientKind: 'leadership_pac',
+        recipient: LEADERSHIP_PAC,
+        amountCents: 500_000,
+        line: line('money.leadership', {
+          committee: COMMITTEE_A.name,
+          amountCents: 500_000,
+          leadershipPac: LEADERSHIP_PAC.name,
+          name: NAME,
+          cycle: CYCLE,
+        }),
+      }),
+    ]),
+    moneyGroup('jfc', [
+      moneyRow({
+        committee: COMMITTEE_E,
+        channel: 'jfc_transfer',
+        amountCents: 2_400_000,
+        line: line('money.jfc_transfer', {
+          jfc: COMMITTEE_E.name,
+          name: NAME,
+          amountCents: 2_400_000,
+          recipientCommittee: FIXTURE_CAMPAIGN.name,
+          cycle: CYCLE,
+        }),
+      }),
+      moneyRow({
+        committee: COMMITTEE_B,
+        channel: 'via_jfc',
+        jfc: COMMITTEE_E,
+        amountCents: 1_000_000,
+        line: line('money.via_jfc', {
+          committee: COMMITTEE_B.name,
+          jfc: COMMITTEE_E.name,
+          recipientCommittee: FIXTURE_CAMPAIGN.name,
+          amountCents: 1_000_000,
+          cycle: CYCLE,
+        }),
+      }),
+      moneyRow({
+        committee: COMMITTEE_C,
+        channel: 'earmarked_through',
+        recipientKind: 'jfc',
+        recipient: COMMITTEE_E,
+        amountCents: 3_600_000,
+        count: 214,
+        line: line('money.jfc_line', {
+          jfc: COMMITTEE_E.name,
+          amountCents: 3_600_000,
+          committee: COMMITTEE_C.name,
+          cycle: CYCLE,
+        }),
+      }),
+    ]),
+  ]),
+);
+
+export const fundingRefundVoid: FundingSectionModel = sectionReady(
+  withGroups([
+    moneyGroup('campaign', [
+      directRow(COMMITTEE_A, 1_000_000, {
+        notes: [
+          line('money.refunded_by_recipient', {
+            recipientCommittee: FIXTURE_CAMPAIGN.name,
+            amountCents: 250_000,
+            committee: COMMITTEE_A.name,
+            cycle: CYCLE,
+          }),
+          line('money.refunded_by_giver', {
+            committee: COMMITTEE_A.name,
+            amountCents: 250_000,
+            recipientCommittee: FIXTURE_CAMPAIGN.name,
+            cycle: CYCLE,
+          }),
+        ],
+      }),
+      moneyRow({
+        committee: COMMITTEE_B,
+        channel: 'direct',
+        line: line('money.voided', {
+          committee: COMMITTEE_B.name,
+          amountCents: 500_000,
+          recipientCommittee: FIXTURE_CAMPAIGN.name,
+        }),
+      }),
+    ]),
+  ]),
+);
+
+const LAGGING = directRow(COMMITTEE_A, 1_000_000, {
+  filerStatus: 'lagging',
+  filerAsOf: line('money.filer_asof_lagging', {
+    oCents: 18_400_000,
+    sCents: 26_150_000,
+    committee: COMMITTEE_A.name,
+    cycle: CYCLE,
+    through: FIXTURE_THROUGH,
+  }),
+});
+
+export const fundingLagging: FundingSectionModel = sectionReady(
+  withGroups([moneyGroup('campaign', [LAGGING, ...TEN_DIRECT.slice(1, 3)])]),
+  { focus: { param: 'row', value: LAGGING.key } },
+);
+
+export const fundingNotShown: FundingSectionModel = sectionReady(
+  personMoney({ periods: [readyPeriod()], notShown: line('money.not_shown', { count: 5 }) }),
+);
+
+const HELD_ROW = directRow(TEN_COMMITTEES[1] ?? COMMITTEE_B, 950_000, {
+  line: line('money.under_review', {}),
+  sideLine: null,
+  notes: [],
+  links: [],
+  underReview: true,
+});
+
+export const fundingUnderReview: FundingSectionModel = sectionReady(
+  withGroups([moneyGroup('campaign', [FIRST_DIRECT, HELD_ROW, ...TEN_DIRECT.slice(2, 4)])]),
+);
+
+export const fundingNoLink: FundingSectionModel = sectionReady(
+  notCovered('no_committee_link', line('money.no_link', { name: NAME, cycle: CYCLE })),
+);
+
+export const fundingNoRegistration: FundingSectionModel = sectionReady(
+  notCovered('no_registration', line('money.no_registration', { thresholdCents: 500_000 })),
+);
+
+export const fundingRacePending: FundingSectionModel = sectionReady(
+  notCovered('race_pending', line('money.race_pending', {})),
+);
+
+// A senator's window: the newer period covered, the older one not loaded yet and selected.
+export const fundingWindowGap: FundingSectionModel = sectionReady(
+  personMoney({
+    periods: [
+      readyPeriod(2026),
+      moneyPeriod({
+        cycle: 2024,
+        coverage: 'window_gap',
+        coverageLine: line('money.window_gap', { cycle: 2024 }),
+      }),
+    ],
+  }),
+  { selectedCycle: 2024 },
+);
+
+export const fundingNotCovered: FundingSectionModel = sectionReady(
+  notCovered('not_covered', line('money.not_covered', {})),
+);
+
+export const fundingShowAllLoading: FundingSectionModel = sectionReady(READY_MONEY, {
+  all: { [`${String(CYCLE)}:campaign`]: showAllEntry([], 'loading') },
+});
+
+export const fundingShowAllMoreFailed: FundingSectionModel = sectionReady(READY_MONEY, {
+  all: { [`${String(CYCLE)}:campaign`]: showAllEntry(TEN_DIRECT, 'moreFailed') },
+});
+
+/** A line from a newer server: its template is in no catalog this build holds. */
+const NEWER_LINE = JSON.parse('{"template":"money.not_in_this_build","values":{}}') as RenderedLine;
+
+export const fundingNewerLines: FundingSectionModel = sectionReady(
+  withGroups([
+    moneyGroup('campaign', [
+      FIRST_DIRECT,
+      moneyRow({ committee: COMMITTEE_A, channel: 'direct', line: NEWER_LINE }),
+    ]),
+  ]),
+);
+
+const LONG_A = { ...COMMITTEE_A, name: LONG_NAME_A, nameAsFiled: LONG_NAME_A.toUpperCase() };
+const LONG_B = { ...COMMITTEE_E, name: LONG_NAME_B };
+
+const LONG_MONEY = withGroups([
+  moneyGroup('campaign', [directRow(LONG_A, 1_000_000), ...TEN_DIRECT.slice(0, 2)]),
+  moneyGroup('earmarked', [
+    moneyRow({
+      committee: LONG_B,
+      channel: 'earmarked_through',
+      amountCents: 2_200_000,
+      count: 187,
+      line: line('money.earmarked', {
+        amountCents: 2_200_000,
+        recipientCommittee: FIXTURE_CAMPAIGN.name,
+        count: 187,
+        committee: LONG_B.name,
+        cycle: CYCLE,
+      }),
+    }),
+  ]),
+]);
+
+export const fundingLongNames: FundingSectionModel = sectionReady(LONG_MONEY);
+
+// The same section as fundingReady; its capture draws the text 30% larger.
+export const fundingTextScale: FundingSectionModel = sectionReady(READY_MONEY);
+
+// One covered period whose every nullable value is null, and an others group with nothing in it:
+// the heading and the footer only.
+export const fundingAllUnknown: FundingSectionModel = sectionReady(
+  personMoney({
+    defaultCycle: null,
+    periods: [moneyPeriod({ through: null, groups: [moneyGroup('others', [])] })],
+  }),
+);
+
+export const fundingError: FundingSectionModel = {
+  status: 'error',
+  code: 'internal',
+  onRetry: noop,
+};
+
+export const fundingStale: FundingSectionModel = sectionReady(READY_MONEY, {}, { stale: true });

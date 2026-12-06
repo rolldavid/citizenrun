@@ -13,6 +13,7 @@ import type { FreshnessFamily, FreshnessTable } from '@citizenrun/shared';
 import { z } from 'zod';
 import { readAllIndexRows } from '../crawl/daily.ts';
 import { PageIndexRowSchema } from '../extract/stage6-files.ts';
+import { PAY_FILES, StatutePageRowSchema } from '../pay/schema.ts';
 import { openWindowStates } from '../stages/s06-crawl.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 import { QuoteRowSchema, S03_FILES } from '../templates/output.ts';
@@ -105,6 +106,7 @@ const META_STAGES = [
   's02-known',
   's02-coops',
   's03-templates',
+  's03-pay',
   's04-expand',
   's05-deadlines',
   's06-crawl',
@@ -331,6 +333,19 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
     )) {
       const host = hostOf(quote.source_url);
       if (host !== null && quote.checked_at !== null) newer(hosts, host, quote.checked_at);
+    }
+  }
+  // The pay stage's daily check of each statute page it grounds (PIPE-pay step 5, D-945).
+  for (const state of await listStageStates(ctx, 's03-pay')) {
+    for (const page of await readRowsQuietly(
+      ctx,
+      's03-pay',
+      state,
+      PAY_FILES.pages,
+      StatutePageRowSchema,
+    )) {
+      const host = hostOf(page.url);
+      if (host !== null) newer(hosts, host, page.checked_at);
     }
   }
   for await (const info of ctx.bucket.list(bucketKeys.pagesPrefix())) {

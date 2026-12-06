@@ -1,8 +1,9 @@
 import { createI18n, typeRoles } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { loadOfficeFundingPointer } from '@/features/office/components/funding-pointer-loader';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type {
   OfficeFieldReport,
@@ -12,7 +13,7 @@ import type {
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, size } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import { OfficeScreenView } from './office-screen';
 
@@ -1094,6 +1095,57 @@ describe('OfficeScreenView', () => {
     }
   });
 
+  it("the holder's initials stand over its link, never in it", () => {
+    setViewport(360, 740);
+    draw(fixtures.officeReady);
+    const holder = within(screen.getByTestId('office.hero')).getByTestId('office.hero-holder');
+    expect(holder.getAttribute('role')).toBe('link');
+    const wordsOf = (words: string): string =>
+      words
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim();
+    const walker = document.createTreeWalker(holder, NodeFilter.SHOW_TEXT);
+    const parts: string[] = [];
+    while (walker.nextNode() !== null) {
+      parts.push(walker.currentNode.nodeValue ?? '');
+    }
+    // Every word the link prints is in its name, in the order it is drawn, from the first word on.
+    const printed = wordsOf(parts.join(' '));
+    expect(printed.startsWith('carol wynn')).toBe(true);
+    expect(wordsOf(nameOf(holder))).toBe(printed);
+    // The link keeps the avatar's room, empty, so the words stand where they stood.
+    const discs = (inside: Element): HTMLElement[] =>
+      [...inside.querySelectorAll<HTMLElement>('*')].filter(
+        (part) =>
+          part.style.width === `${String(size.avatar.sm)}px` &&
+          part.style.height === `${String(size.avatar.sm)}px`,
+      );
+    expect(discs(holder)).toHaveLength(1);
+    expect(discs(holder)[0]?.childElementCount).toBe(0);
+    // The initials are drawn once, on the card and over the link: at the start of the card and the
+    // middle of its height, passed through by a pointer and by a screen reader.
+    const card = holder.parentElement;
+    if (card === null) {
+      throw new Error('the holder stands in a box');
+    }
+    const initials = within(card).getByText('CW');
+    expect(holder.contains(initials)).toBe(false);
+    let over: HTMLElement | null = initials;
+    while (over !== null && !(over.style.top === '0px' && over.style.bottom === '0px')) {
+      over = over.parentElement;
+    }
+    if (over === null) {
+      throw new Error('the initials are drawn in the row, not over it');
+    }
+    expect(over.parentElement).toBe(card);
+    expect(over.style.position).toBe('absolute');
+    expect(over.style.left).toBe(`${String(space.rowPadding)}px`);
+    expect(over.getAttribute('aria-hidden')).toBe('true');
+    expect(window.getComputedStyle(over).pointerEvents).toBe('none');
+    expect(discs(over)).toHaveLength(1);
+  });
+
   it('the pay figure steps down a size at large text, so it stands whole in its panel on a narrow phone', () => {
     setViewport(360, 740);
     const figure = (): HTMLElement =>
@@ -1203,5 +1255,132 @@ describe('OfficeScreenView', () => {
       expect(screen.queryByTestId('office.hero')).toBeNull();
     }
     setViewport(...COMPACT);
+  });
+});
+
+describe('funding pointer lines on the office page', () => {
+  // The lines' code and words load on demand; loaded first, the page draws them on its first render.
+  beforeAll(async () => {
+    await loadOfficeFundingPointer();
+  });
+
+  const POINTER = 'Funding on record for 2025-26. See funding.';
+
+  it('one identical line under each person who has one', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeFundingPointers);
+      const data = dataOf(fixtures.officeFundingPointers);
+      const lines = screen.getAllByTestId('office.funding-pointer');
+      expect(lines).toHaveLength(3);
+      // The same words for the holder and for each person who filed.
+      expect(lines.map((line) => line.textContent)).toEqual([POINTER, POINTER, POINTER]);
+      // Each leads to its own person's Funding.
+      const slugs = [
+        ...data.officeholders.map(({ holder }) => holder.person.slug),
+        ...data.candidates.entries.map(({ candidacy }) => candidacy.person.slug),
+      ];
+      expect(lines.map((line) => line.getAttribute('href'))).toEqual(
+        slugs.map((slug) => `/c/${slug}/funding`),
+      );
+      expect(screen.getAllByRole('link')).toEqual(expect.arrayContaining(lines));
+      // The holder's line stands in the holders' block, the two others in the running block.
+      const holders = sectionOf(screen.getByRole('heading', { name: 'Who holds it' }));
+      const running = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+      expect(within(holders).getAllByTestId('office.funding-pointer')).toHaveLength(1);
+      expect(within(running).getAllByTestId('office.funding-pointer')).toHaveLength(2);
+      // Each line stands under its person's row, and is no part of the row.
+      const rows = [
+        ...within(holders).getAllByRole('link'),
+        ...within(running).getAllByRole('link'),
+      ].filter((link) => /^\/c\/[a-z0-9-]+$/u.test(link.getAttribute('href') ?? ''));
+      expect(rows).toHaveLength(3);
+      rows.forEach((row, index) => {
+        const line = lines[index];
+        if (line === undefined) {
+          throw new Error('a person row has no line');
+        }
+        expect(row.contains(line)).toBe(false);
+        expect(follows(row, line)).toBe(true);
+        expect(row.getAttribute('href')).toBe(`/c/${slugs[index] ?? ''}`);
+      });
+      // No amount, no committee and no count stands in a line, and nothing keeps it from a snippet.
+      for (const line of lines) {
+        expect(line.textContent).not.toMatch(/\$|PAC|Committee/u);
+        expect(line.closest('[data-nosnippet]')).toBeNull();
+      }
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('a person with no period reads the line with none', () => {
+    setViewport(...COMPACT);
+    const data = dataOf(fixtures.officeFundingPointers);
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: {
+        ...data,
+        officeholders: data.officeholders.map((item) => ({
+          ...item,
+          holder: { ...item.holder, fundingPointer: { cycle: null } },
+        })),
+      },
+    });
+    const lines = screen.getAllByTestId('office.funding-pointer');
+    expect(lines.map((line) => line.textContent)).toEqual([
+      'Funding on record. See funding.',
+      POINTER,
+      POINTER,
+    ]);
+  });
+
+  it('pointers off', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officePointersOff);
+    const data = dataOf(fixtures.officePointersOff);
+    expect(data.candidates.entries.length).toBeGreaterThan(0);
+    for (const { candidacy } of data.candidates.entries) {
+      expect(candidacy.fundingPointer).toBeNull();
+    }
+    expect(screen.queryAllByTestId('office.funding-pointer')).toEqual([]);
+    expect(screen.queryByText(/See funding\./u)).toBeNull();
+  });
+
+  it('no other fixture of the page draws one', { timeout: 30_000 }, () => {
+    setViewport(...COMPACT);
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      if (vm.status !== 'ready') {
+        continue;
+      }
+      draw(vm);
+      const sent =
+        vm.data.officeholders.filter(({ holder }) => holder.fundingPointer !== null).length +
+        vm.data.candidates.entries.filter(({ candidacy }) => candidacy.fundingPointer !== null)
+          .length;
+      // The page draws a line exactly where one was sent: it has no condition of its own.
+      expect(screen.queryAllByTestId('office.funding-pointer'), name).toHaveLength(sent);
+    }
+  });
+
+  it('declared runners never carry one', () => {
+    setViewport(...COMPACT);
+    // The filed candidates of the pointer fixture, beside people who only say they are running.
+    const pointed = dataOf(fixtures.officeFundingPointers);
+    const declared = dataOf(fixtures.officeDeclaredRunners);
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: { ...pointed, declaredRunners: declared.declaredRunners },
+    });
+    const view = screen.getByTestId('office.declared-runners');
+    expect(within(view).getAllByTestId(/^office\.declared-runner-\d+$/u).length).toBeGreaterThan(0);
+    expect(within(view).queryAllByTestId('office.funding-pointer')).toEqual([]);
+    // The three lines are the holder's and the filed candidates', as before.
+    expect(screen.getAllByTestId('office.funding-pointer')).toHaveLength(3);
+    draw(fixtures.officeDeclaredRunners);
+    expect(screen.queryAllByTestId('office.funding-pointer')).toEqual([]);
   });
 });

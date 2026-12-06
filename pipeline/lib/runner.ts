@@ -17,6 +17,8 @@ export type StageId =
   | 's02-known'
   | 's02-coops'
   | 's03-templates'
+  | 's03-contests'
+  | 's03-pay'
   | 's04-expand'
   | 's05-deadlines'
   | 's06-crawl'
@@ -109,6 +111,8 @@ const StageIdSchema = z.enum([
   's02-known',
   's02-coops',
   's03-templates',
+  's03-contests',
+  's03-pay',
   's04-expand',
   's05-deadlines',
   's06-crawl',

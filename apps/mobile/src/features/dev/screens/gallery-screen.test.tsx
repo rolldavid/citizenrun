@@ -24,6 +24,9 @@ import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
+import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
+import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
+import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
 import * as countBadgeFixtures from '@/ui/components/count-badge.fixtures';
 import * as deadlineBlockFixtures from '@/ui/components/deadline-block.fixtures';
 import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
@@ -39,6 +42,10 @@ import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
 import * as formFieldFixtures from '@/ui/components/form-field.fixtures';
+import * as fundingFooterFixtures from '@/ui/components/funding-footer.fixtures';
+import * as fundingPeriodFixtures from '@/ui/components/funding-period.fixtures';
+import * as fundingPointerFixtures from '@/ui/components/funding-pointer.fixtures';
+import * as fundingSectionFixtures from '@/ui/components/funding-section.fixtures';
 import * as gradientSurfaceFixtures from '@/ui/components/gradient-surface.fixtures';
 import * as handleFieldFixtures from '@/ui/components/handle-field.fixtures';
 import * as iconButtonFixtures from '@/ui/components/icon-button.fixtures';
@@ -47,10 +54,13 @@ import * as issueChipFixtures from '@/ui/components/issue-chip.fixtures';
 import * as issueGridFixtures from '@/ui/components/issue-grid.fixtures';
 import * as issueTileFixtures from '@/ui/components/issue-tile.fixtures';
 import * as leanBarFixtures from '@/ui/components/lean-bar.fixtures';
+import * as labelChangeRowFixtures from '@/ui/components/label-change-row.fixtures';
 import * as linkFixtures from '@/ui/components/link.fixtures';
 import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
 import * as meterInputsFixtures from '@/ui/components/meter-inputs.fixtures';
+import * as methodSectionFixtures from '@/ui/components/method-section.fixtures';
+import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
@@ -59,6 +69,9 @@ import * as heroFixtures from '@/ui/components/hero.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
+import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
+import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
+import * as moneyRowFixtures from '@/ui/components/money-row.fixtures';
 import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
 import * as progressRingFixtures from '@/ui/components/progress-ring.fixtures';
@@ -78,6 +91,8 @@ import * as proseFixtures from '@/ui/components/prose.fixtures';
 import * as pullToRefreshFixtures from '@/ui/components/pull-to-refresh.fixtures';
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
+import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
+import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
 import * as searchFieldFixtures from '@/ui/components/search-field.fixtures';
@@ -99,6 +114,7 @@ import * as textFieldFixtures from '@/ui/components/text-field.fixtures';
 import * as textFixtures from '@/ui/components/text.fixtures';
 import * as toastFixtures from '@/ui/components/toast.fixtures';
 import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
+import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import * as appBarFixtures from '@/ui/shells/app-bar.fixtures';
 import * as appShellFixtures from '@/ui/shells/app-shell.fixtures';
@@ -313,6 +329,70 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'GroupCard', slug: 'group-card', states: Object.keys(groupCardFixtures.STATES) },
   { id: 'C-ProgressRing', slug: 'progress-ring', states: Object.keys(progressRingFixtures.STATES) },
   { id: 'C-ProgressCard', slug: 'progress-card', states: Object.keys(progressCardFixtures.STATES) },
+  {
+    id: 'C-FundingSection',
+    slug: 'funding-section',
+    states: Object.keys(fundingSectionFixtures.STATES),
+  },
+  {
+    id: 'C-FundingPeriod',
+    slug: 'funding-period',
+    states: Object.keys(fundingPeriodFixtures.STATES),
+  },
+  {
+    id: 'C-MoneyGroupHeading',
+    slug: 'money-group-heading',
+    states: Object.keys(moneyGroupHeadingFixtures.STATES),
+  },
+  { id: 'C-MoneyRow', slug: 'money-row', states: Object.keys(moneyRowFixtures.STATES) },
+  {
+    id: 'C-MoneyRowDetail',
+    slug: 'money-row-detail',
+    states: Object.keys(moneyRowDetailFixtures.STATES),
+  },
+  { id: 'C-ReceiptLinks', slug: 'receipt-links', states: Object.keys(receiptLinksFixtures.STATES) },
+  {
+    id: 'C-FundingFooter',
+    slug: 'funding-footer',
+    states: Object.keys(fundingFooterFixtures.STATES),
+  },
+  {
+    id: 'C-FundingPointer',
+    slug: 'funding-pointer',
+    states: Object.keys(fundingPointerFixtures.STATES),
+  },
+  { id: 'C-UnderReview', slug: 'under-review', states: Object.keys(underReviewFixtures.STATES) },
+  {
+    id: 'C-CommitteeHeader',
+    slug: 'committee-header',
+    states: Object.keys(committeeHeaderFixtures.STATES),
+  },
+  {
+    id: 'C-CommitteeFacts',
+    slug: 'committee-facts',
+    states: Object.keys(committeeFactsFixtures.STATES),
+  },
+  {
+    id: 'C-CommitteeTotals',
+    slug: 'committee-totals',
+    states: Object.keys(committeeTotalsFixtures.STATES),
+  },
+  {
+    id: 'C-RecordReportSheet',
+    slug: 'record-report-sheet',
+    states: Object.keys(recordReportSheetFixtures.STATES),
+  },
+  {
+    id: 'C-LabelChangeRow',
+    slug: 'label-change-row',
+    states: Object.keys(labelChangeRowFixtures.STATES),
+  },
+  {
+    id: 'C-MethodSection',
+    slug: 'method-section',
+    states: Object.keys(methodSectionFixtures.STATES),
+  },
+  { id: 'C-MethodTable', slug: 'method-table', states: Object.keys(methodTableFixtures.STATES) },
 ];
 
 /** The civic components, in the order of the design system, and the still of the mini map after them. */
@@ -548,6 +628,22 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'GroupCard',
       'C-ProgressRing',
       'C-ProgressCard',
+      'C-FundingSection',
+      'C-FundingPeriod',
+      'C-MoneyGroupHeading',
+      'C-MoneyRow',
+      'C-MoneyRowDetail',
+      'C-ReceiptLinks',
+      'C-FundingFooter',
+      'C-FundingPointer',
+      'C-UnderReview',
+      'C-CommitteeHeader',
+      'C-CommitteeFacts',
+      'C-CommitteeTotals',
+      'C-RecordReportSheet',
+      'C-LabelChangeRow',
+      'C-MethodSection',
+      'C-MethodTable',
     ]);
     expect(COMPONENTS.map((component) => component.id)).toEqual(sectionHeadings());
     // The gallery's own heading is the page's, and the page has one main landmark of its own, which

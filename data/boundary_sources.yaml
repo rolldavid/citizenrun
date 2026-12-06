@@ -71,3 +71,39 @@
   label_field: Name
   label_prefix: 'District '
   format: geojson
+- key: il-aurora-council-districts
+  place_geoid: '1703012'
+  url: https://services1.arcgis.com/79UxTxnBeBW8JHY4/arcgis/rest/services/Aurora_City_Wards_2022/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
+  publisher: 'City of Aurora'
+  licence_text: 'No special terms of use. Acknowledgment of the City of Aurora GIS Division would be appreciated in products derived from this data. © 2023 City of Aurora, Illinois'
+  retrieved_on: 2026-12-04
+  label_field: WARD
+  label_prefix: 'Ward '
+  format: geojson
+- key: ca-los-angeles-council-districts
+  place_geoid: '0644000'
+  url: https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/13/query?where=1%3D1&outFields=District&f=geojson
+  publisher: 'City of Los Angeles'
+  licence_text: 'No licence is stated on the layer, its map service or its ArcGIS Online item "LA City Council Districts (Adopted 2021)", whose description reads "LA City Council Districts (Adopted 2021) Ordinance 187279 - Effective 12/10/2021"; the publisher is the City of Los Angeles itself.'
+  retrieved_on: 2026-12-05
+  label_field: District
+  label_prefix: 'District '
+  format: geojson
+- key: ca-san-diego-council-districts
+  place_geoid: '0666000'
+  url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0/query?where=code%3D%27SD%27&outFields=district&f=geojson
+  publisher: 'SanGIS'
+  licence_text: 'Open Data Commons Public Domain Dedication and License (https://opendefinition.org/licenses/odc-pddl/), the licence the City of San Diego Open Data Portal gives the dataset "City Council districts", publisher SanGIS (https://data.sandiego.gov/datasets/city-council-districts/).'
+  retrieved_on: 2026-12-05
+  label_field: district
+  label_prefix: 'District '
+  format: geojson
+- key: ca-san-francisco-supervisor-districts
+  place_geoid: '0667000'
+  url: https://services.arcgis.com/Zs2aNLFN00jrS4gG/arcgis/rest/services/Current_Supervisor_Districts_from_DataSF_pulled_nightly_/FeatureServer/0/query?where=1%3D1&outFields=sup_dist&f=geojson
+  publisher: 'City and County of San Francisco'
+  licence_text: 'Open Data Commons Public Domain Dedication and License: http://opendatacommons.org/licenses/pddl/1.0/'
+  retrieved_on: 2026-12-05
+  label_field: sup_dist
+  label_prefix: 'District '
+  format: geojson

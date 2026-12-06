@@ -10,6 +10,7 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import { resetPushRegistration, usePushRegistration } from './push-registration';
 import { resetPushWiring, usePushWiring } from './push-wiring';
 import type { PushWiringInput } from './push-wiring';
+import { resetSessionPresence, setSessionPresence } from './session-state';
 
 const appState = vi.hoisted(() => {
   const state: { listeners: Set<(next: string) => void> } = { listeners: new Set() };
@@ -66,6 +67,7 @@ afterEach(() => {
   resetRouterMock();
   resetPushWiring();
   resetPushRegistration();
+  resetSessionPresence();
 });
 
 function requestsTo(path: string) {
@@ -282,6 +284,80 @@ describe('usePushWiring', () => {
     rerender({ ...props, navigatorReady: true });
     await settle();
     expect(routerCalls).toHaveLength(1);
+  });
+
+  it('a cold-start tap while Me loads is marked read once Me is loaded', async () => {
+    // The real order: a session exists, boot is ready, and the launch tap is taken before Me answers.
+    act(() => {
+      setSessionPresence('present');
+    });
+    pushFake.scriptLaunchData({
+      url: '/office/county-treasurer/run',
+      nid: NID,
+      t: 'deadline_changed',
+    });
+    const { rerender, props, onUnreadChanged } = renderWiring({ signedIn: false });
+    await initialized();
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'push', path: '/office/county-treasurer/run' }]);
+    });
+    await settle();
+    expect(requestsTo(READ)).toEqual([]);
+
+    rerender({ ...props, signedIn: true });
+    await waitFor(() => {
+      expect(onUnreadChanged).toHaveBeenCalledWith(4);
+    });
+    expect(requestsTo(READ)).toHaveLength(1);
+    expect(requestsTo(READ)[0]?.body).toStrictEqual({ ids: [NID] });
+
+    // Posted once: later renders send nothing more.
+    rerender({ ...props, signedIn: true, navigatorReady: false });
+    await settle();
+    expect(requestsTo(READ)).toHaveLength(1);
+    expect(onUnreadChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it('a tap held while Me loads is dropped when the session ends', async () => {
+    act(() => {
+      setSessionPresence('present');
+    });
+    const { rerender, props, onUnreadChanged } = renderWiring({ signedIn: false });
+    await initialized();
+    act(() => {
+      pushFake.emitOpen({ url: '/office/county-treasurer/run', nid: NID, t: 'deadline_changed' });
+    });
+    await settle();
+    act(() => {
+      setSessionPresence('absent');
+    });
+    await settle();
+    act(() => {
+      setSessionPresence('present');
+    });
+    rerender({ ...props, signedIn: true });
+    await settle();
+    expect(routerCalls).toEqual([{ op: 'push', path: '/office/county-treasurer/run' }]);
+    expect(requestsTo(READ)).toEqual([]);
+    expect(onUnreadChanged).not.toHaveBeenCalled();
+  });
+
+  it('a tap with no session is not held for a later sign-in', async () => {
+    act(() => {
+      setSessionPresence('absent');
+    });
+    const { rerender, props } = renderWiring({ signedIn: false });
+    await initialized();
+    act(() => {
+      pushFake.emitOpen({ url: '/office/county-treasurer/run', nid: NID, t: 'deadline_changed' });
+    });
+    await settle();
+    act(() => {
+      setSessionPresence('present');
+    });
+    rerender({ ...props, signedIn: true });
+    await settle();
+    expect(requestsTo(READ)).toEqual([]);
   });
 
   it('stops listening for taps when unmounted', async () => {

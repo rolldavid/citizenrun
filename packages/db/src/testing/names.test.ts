@@ -4,12 +4,22 @@ import {
   lastUsedComment,
   parseLastUsed,
   parseStamp,
+  scratchDatabaseName,
   stampOf,
   templateName,
   workerDatabaseName,
 } from './names.ts';
 
 describe('harness names', () => {
+  it("a test's own scratch database carries the run's stamp, so the stale sweep ages it", () => {
+    const name = scratchDatabaseName('202703052200', 'a1b2c3', 'mig_3');
+    expect(name).toBe('os_t_202703052200_a1b2c3_mig_3');
+    expect(parseStamp(name)).toEqual(new Date(Date.UTC(2027, 2, 5, 22, 0)));
+    // Never a worker clone's name, which the run's own teardown drops.
+    expect(name).not.toMatch(/^os_t_[0-9]{12}_[0-9a-f]{6}_[0-9]+$/);
+    expect(() => scratchDatabaseName('202703052200', 'a1b2c3', '3')).toThrow();
+  });
+
   it('two slots get two databases', () => {
     const one = workerDatabaseName('202703052200', 'a1b2c3', '1');
     const two = workerDatabaseName('202703052200', 'a1b2c3', '2');

@@ -1,0 +1,166 @@
+import type { JSX, ReactElement } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import type { DisplayValue } from '@/ui/display-value';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { size, space } from '@/ui/tokens';
+
+import { FactRow } from './fact-row';
+import { Link } from './link';
+import { Rule } from './rule';
+import { Table } from './table';
+import type { TableProps } from './table';
+import { Tag } from './tag';
+import { Text } from './text';
+
+export type MethodTableProps = {
+  /** Names the table for a screen reader. */
+  caption: string;
+  columns: readonly { id: string; header: string; numeric?: boolean }[];
+  rows: readonly {
+    id: string;
+    /** By column id. A column the row leaves out is a value nobody knows. */
+    cells: Readonly<Record<string, DisplayValue>>;
+    /** The page the row opens. */
+    href?: string;
+  }[];
+  /** The one line drawn when there are no rows. */
+  empty?: string;
+  testID: string;
+};
+
+type Column = MethodTableProps['columns'][number];
+type Row = MethodTableProps['rows'][number];
+
+/** From this many columns a phone draws each row as a block. */
+const BLOCKS_FROM = 3;
+
+const UNKNOWN: DisplayValue = { text: null, about: false };
+
+const BLOCK: ViewStyle = { paddingVertical: space.x3 };
+// A name that opens a page keeps a target's height to itself.
+const NAME_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+// Words that wrap keep room over and under them, so two rows of sentences never touch.
+const WORDS: ViewStyle = { paddingVertical: space.x2 };
+const EMPTY_IN_TABLE: ViewStyle = { paddingHorizontal: space.x2, paddingVertical: space.x3 };
+
+/** A value as it is worded: "about" before an estimate, and null for one nobody knows. */
+function wordsOf(value: DisplayValue, about: (value: string) => string): string | null {
+  return value.text === null ? null : value.about ? about(value.text) : value.text;
+}
+
+/**
+ * C-MethodTable: a small table of published numbers. A table with its caption as its name; on a
+ * phone, a table of three columns or more is drawn row by row instead, each row a block under its
+ * first value, so nothing scrolls sideways. A value nobody knows is the unknown tag and an estimate
+ * reads "about". The rows stand in the order given: nothing is sorted, ranked, marked or added up.
+ */
+export function MethodTable({
+  caption,
+  columns,
+  rows,
+  empty,
+  testID,
+}: MethodTableProps): JSX.Element | null {
+  const { breakpoint } = useBreakpoint();
+  const { t } = useTranslation('common');
+  const about = (value: string): string => t('aboutValue', { value });
+
+  if (breakpoint !== 'compact' || columns.length < BLOCKS_FROM) {
+    // Words wrap inside their column, so a sentence is never cut; a number keeps its one line.
+    const cellsOf = (row: Row): TableProps['rows'][number]['cells'] => {
+      const cells: Record<string, DisplayValue | ReactElement> = {};
+      columns.forEach((column, index) => {
+        const value = row.cells[column.id];
+        if (value === undefined) {
+          return;
+        }
+        const words = wordsOf(value, about);
+        // The first cell of a row that opens a page names the row, so the table words it itself.
+        const named = index === 0 && row.href !== undefined;
+        cells[column.id] =
+          words === null || column.numeric === true || named ? (
+            value
+          ) : (
+            <View style={WORDS}>
+              <Text role="body">{words}</Text>
+            </View>
+          );
+      });
+      return cells;
+    };
+    return (
+      <Table
+        caption={caption}
+        columns={columns}
+        rows={rows.map((row) => ({
+          id: row.id,
+          cells: cellsOf(row),
+          ...(row.href === undefined ? {} : { href: row.href }),
+        }))}
+        {...(empty === undefined
+          ? {}
+          : {
+              empty: (
+                <View style={EMPTY_IN_TABLE}>
+                  <Text role="caption" tone="secondary">
+                    {empty}
+                  </Text>
+                </View>
+              ),
+            })}
+        testID={testID}
+      />
+    );
+  }
+
+  if (rows.length === 0) {
+    return empty === undefined ? null : (
+      <View testID={testID}>
+        <Text role="caption" tone="secondary">
+          {empty}
+        </Text>
+      </View>
+    );
+  }
+
+  const [first, ...rest] = columns;
+  const nameOf = (row: Row): JSX.Element => {
+    const value: DisplayValue = (first === undefined ? undefined : row.cells[first.id]) ?? UNKNOWN;
+    const words = wordsOf(value, about);
+    if (words === null) {
+      return <Tag variant="unknown" />;
+    }
+    if (row.href === undefined) {
+      return <Text role="label">{words}</Text>;
+    }
+    return (
+      <View style={NAME_LINK}>
+        <Text role="label">
+          <Link href={row.href} testID={`${testID}-${row.id}`}>
+            {words}
+          </Link>
+        </Text>
+      </View>
+    );
+  };
+  const factOf = (row: Row, column: Column): JSX.Element => (
+    <FactRow key={column.id} label={column.header} value={row.cells[column.id] ?? UNKNOWN} />
+  );
+
+  return (
+    <View role="list" aria-label={caption} testID={testID}>
+      {rows.map((row, index) => (
+        <View key={row.id} role="listitem">
+          {index === 0 ? null : <Rule variant="soft" />}
+          <View style={BLOCK} testID={row.href === undefined ? `${testID}-${row.id}` : undefined}>
+            {nameOf(row)}
+            {rest.map((column) => factOf(row, column))}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
