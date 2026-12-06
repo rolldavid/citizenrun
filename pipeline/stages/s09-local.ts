@@ -665,7 +665,9 @@ async function runState(
   }
   const legistarCtx: RunContext = { ...ctx, fetcher: run.budget.fetcher };
   const read = new Map<string, ClientRead>();
-  for (const entry of readingOrder(clients, stored)) {
+  // A state with no local office yet (no stage 4 output) has nothing to match: its clients wait.
+  const reading = officesByJurisdiction.size === 0 ? [] : readingOrder(clients, stored);
+  for (const entry of reading) {
     const before = stored.get(entry.client);
     if (run.stop !== null || before === undefined) {
       continue;

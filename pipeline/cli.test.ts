@@ -936,10 +936,13 @@ describe('local-bodies', () => {
     expect(printed).toContain(
       'dry run WA: done; people 0, person_aliases 0, officeholders 0, facts 0, vacancies 0, assets 0',
     );
-    expect(printed).toContain(
-      'local-bodies: clients=0 clients_read=0 holders_legistar=0 holders_wikidata=0 holders_both=0 holder_conflict=0 seat_unknown=0 no_office=0 vacancy_statements=0 meeting_times=0 photos=0 requests_legistar=0',
+    // The committed client list grows as discovery runs, so the client count is not fixed here.
+    expect(printed).toContainEqual(
+      expect.stringMatching(
+        /^local-bodies: clients=\d+ clients_read=0 holders_legistar=0 holders_wikidata=0 holders_both=0 holder_conflict=0 seat_unknown=0 no_office=0 vacancy_statements=0 meeting_times=0 photos=0 requests_legistar=0$/,
+      ),
     );
-    // With no stage 4 output for the state there is no office to ask about.
+    // With no stage 4 output for the state there is no office to ask about, so no client is read.
     expect(recording.requests).toEqual([]);
     // Only the runner's output parts are streamed; no state, meta or report is written.
     expect(bucketCalls.calls.filter((call) => call.startsWith('put'))).toEqual(
