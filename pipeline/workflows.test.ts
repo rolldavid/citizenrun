@@ -118,13 +118,22 @@ describe('pipeline-base.yml', () => {
     const inputs = base.on.workflow_dispatch.inputs;
     expect(inputs.command).toMatchObject({
       type: 'choice',
-      options: ['base', 'known', 'coops', 'people', 'housekeeping', 'lean'],
+      options: [
+        'base',
+        'known',
+        'coops',
+        'people',
+        'housekeeping',
+        'lean',
+        'registration',
+        'budgets',
+      ],
       default: 'base',
     });
     expect(inputs.states).toMatchObject({ type: 'string', default: 'all' });
   });
 
-  it('has the eight jobs, each with its trigger and time limit', () => {
+  it('has the ten jobs, each with its trigger and time limit', () => {
     expect(Object.keys(base.jobs)).toEqual([
       'plan',
       'base',
@@ -134,6 +143,8 @@ describe('pipeline-base.yml', () => {
       'people',
       'housekeeping',
       'coops',
+      'registration',
+      'budgets',
     ]);
     const expected: Record<string, [string, string, number]> = {
       plan: [YEARLY, 'base', 15],
@@ -144,6 +155,8 @@ describe('pipeline-base.yml', () => {
       people: [DAILY, 'people', 300],
       housekeeping: [DAILY, 'housekeeping', 60],
       coops: [MONTHLY, 'coops', 300],
+      registration: [MONTHLY, 'registration', 120],
+      budgets: [MONTHLY, 'budgets', 300],
     };
     for (const [id, [cron, command, minutes]] of Object.entries(expected)) {
       expect(job(base, id).if, id).toContain(trigger(cron, command));
@@ -204,6 +217,38 @@ describe('pipeline-base.yml', () => {
     ]);
     expect(runs(base, 'housekeeping')).toEqual([WEEKDAY_STEP, 'pnpm run pipeline housekeeping']);
     expect(runs(base, 'coops')).toEqual(['pnpm run pipeline coops --state "$STATES"']);
+    expect(runs(base, 'registration')).toEqual([
+      'pnpm run pipeline registration --state "$STATES" --fetch',
+    ]);
+    expect(runs(base, 'budgets')).toEqual([
+      'pnpm run pipeline base --state "$STATES" --refresh budgets',
+    ]);
+  });
+
+  it('the monthly run adds registration and budgets beside coops, each with the environment coops uses', () => {
+    const monthly = Object.entries(base.jobs)
+      .filter(([, entry]) => holds(entry.if, { schedule: MONTHLY, name: 'schedule', command: '' }))
+      .map(([id]) => id);
+    expect(monthly).toEqual(['coops', 'registration', 'budgets']);
+    for (const id of ['registration', 'budgets']) {
+      const entry = job(base, id);
+      expect(entry.if, id).toContain(READY);
+      expect(entry['runs-on'], id).toBe('ubuntu-24.04');
+      expect(entry.environment, id).toBe('staging');
+      expect(entry.env, id).toEqual(job(base, 'coops').env);
+      expect(entry.needs, id).toBeUndefined();
+      expect(entry.services, id).toBeUndefined();
+      // A dispatch of the one command runs that job alone.
+      const dispatch = { schedule: '', name: 'workflow_dispatch', command: id };
+      expect(
+        Object.entries(base.jobs)
+          .filter(([, other]) => holds(other.if, dispatch))
+          .map(([other]) => other),
+        id,
+      ).toEqual([id]);
+      expect(holds(entry.if, { schedule: DAILY, name: 'schedule', command: '' }), id).toBe(false);
+      expect(holds(entry.if, { schedule: YEARLY, name: 'schedule', command: '' }), id).toBe(false);
+    }
   });
 
   it('the holder jobs run daily and housekeeping keeps its Monday', () => {

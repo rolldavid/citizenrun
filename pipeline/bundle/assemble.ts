@@ -4,6 +4,7 @@ import { BPartySchema } from '@citizenrun/shared';
 import type {
   BDistrict,
   BDistrictFallback,
+  BDistrictRegistration,
   BElection,
   BElectorContest,
   BFiling,
@@ -48,6 +49,8 @@ export type AssembledRows = {
   power_phrases: BPowerPhrases[];
   search_synonyms: BSearchSynonym[];
   forms: BForm[];
+  /** Stage 7's registered voters (B-district_registrations), written from revision 10; sorted by key. */
+  district_registrations?: BDistrictRegistration[];
 };
 
 /** The files a full bundle carries, in BundleFileNameSchema's order; a writer emits those of its revision (filesOfRevision). */
@@ -166,6 +169,7 @@ export function emptyRows(): AssembledRows {
     power_phrases: [],
     search_synonyms: [],
     forms: [],
+    district_registrations: [],
   };
 }
 
@@ -184,6 +188,8 @@ export function combineRows(
       (out[file] as unknown[]).push(...rows[file]);
     }
   }
+  const registrations = states.flatMap(({ rows }) => rows.district_registrations ?? []);
+  out.district_registrations = registrations.sort((a, b) => byteOrder(a.source_key, b.source_key));
   out.given_name_aliases.push(...givenNameAliases);
   out.power_phrases.push(...(national.powerPhrases ?? []));
   out.search_synonyms.push(...(national.searchSynonyms ?? []));
@@ -259,6 +265,10 @@ function assembleState(input: StateInputs): {
   rows.results = [...(input.results?.results ?? [])];
   // Stage 12's forms of the state, as its newest complete output wrote them (B-forms).
   rows.forms = [...(input.forms?.forms ?? [])];
+  // Stage 7's registered voters of the state, sorted by key (B-district_registrations).
+  rows.district_registrations = [...(input.registration?.district_registrations ?? [])].sort(
+    (a, b) => byteOrder(a.source_key, b.source_key),
+  );
 
   // People: stage 2's people, plus every stage 9 person a kept stage 9 holder names (statewide
   // holders and the `roster:` people of stage 6's rosters alike).

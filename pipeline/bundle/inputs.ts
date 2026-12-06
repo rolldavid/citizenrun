@@ -1,6 +1,7 @@
 // Step 1 of the bundle writer: the newest complete output of every stage and state it merges.
 import {
   BDistrictFallbackSchema,
+  BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
   BElectorContestSchema,
@@ -22,6 +23,7 @@ import {
 import type {
   BDistrict,
   BDistrictFallback,
+  BDistrictRegistration,
   BElection,
   BElectorContest,
   BFilingTrack,
@@ -182,6 +184,15 @@ export type StateInputs = {
   readonly money?: { readonly meta: StageMeta | null; readonly facts: readonly Fact[] };
   /** Stage 11's lean facts on districts from the newest complete `s11-lean` output. */
   readonly lean?: { readonly meta: StageMeta | null; readonly facts: readonly Fact[] };
+  /**
+   * Stage 7's registered voters from the newest complete `s07-registration` output, with its
+   * counters (PIPE-registration); none without one.
+   */
+  readonly registration?: {
+    readonly meta: StageMeta | null;
+    readonly district_registrations: readonly BDistrictRegistration[];
+    readonly coverage: readonly CoverageRow[];
+  };
   /** Stage 12's forms from the newest complete `s12-forms` output; none without one. */
   readonly forms?: { readonly meta: StageMeta | null; readonly forms: readonly BForm[] };
   /** Stage 8's carried filing sources and their facts; read only by a writer whose revision carries filings. */
@@ -333,6 +344,7 @@ async function readState(
   const results = await stageReader(ctx, 's07-results', state);
   const money = await stageReader(ctx, 's07-money', state);
   const lean = await stageReader(ctx, 's11-lean', state);
+  const registration = await stageReader(ctx, 's07-registration', state);
   const forms = await stageReader(ctx, 's12-forms', state);
   const districts = await base.rows('districts', BDistrictSchema);
   const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
@@ -418,6 +430,14 @@ async function readState(
     results: { meta: results.meta, results: await results.rows('results', BResultSchema) },
     money: { meta: money.meta, facts: await money.rows('facts', FactSchema) },
     lean: { meta: lean.meta, facts: await lean.rows('facts', FactSchema) },
+    registration: {
+      meta: registration.meta,
+      district_registrations: await registration.rows(
+        'district_registrations',
+        BDistrictRegistrationSchema,
+      ),
+      coverage: await registration.rows('coverage', CoverageRowSchema),
+    },
     forms: { meta: forms.meta, forms: await forms.rows('forms', BFormSchema) },
   };
 }
