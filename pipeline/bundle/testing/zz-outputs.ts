@@ -5,7 +5,8 @@ import { randomUUID } from 'node:crypto';
 import { copyFile, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { BDistrictSchema, BZipCentroidSchema } from '@citizenrun/shared';
+import { BDistrictSchema, BJurisdictionSchema, BZipCentroidSchema } from '@citizenrun/shared';
+import type { BElectorContest } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { z } from 'zod';
 import { ZZ_BLOCKS } from '../../__fixtures__/s04/zz-blocks.ts';
@@ -35,7 +36,9 @@ import {
   OPENSTATES_PEOPLE_COMMIT_URL,
   OPENSTATES_PEOPLE_TARBALL,
 } from '../../sources/openstates-executive.ts';
+import { EXECUTIVE_URL } from '../../sources/congress-executive.ts';
 import { HOUSE_TERM, SENATE_TERM } from '../../stages/federal.ts';
+import { NATION_KEY, NATION_NAME, NATION_STATE } from '../../stages/national.ts';
 import { makeS02Coops } from '../../stages/s02-coops.ts';
 import { makeS02Known } from '../../stages/s02-known.ts';
 import { makeS03Templates } from '../../stages/s03-templates.ts';
@@ -117,6 +120,33 @@ function openStatesCsv(): string {
     '',
   ].join('\n');
 }
+
+/** A made-up `executive.yaml`: the fixture President and Vice President, in office until 2029. */
+const EXECUTIVE_YAML = [
+  '- id:',
+  '    govtrack: 900001',
+  '  name:',
+  '    first: Fixture',
+  '    last: President',
+  '  terms:',
+  '  - type: prez',
+  "    start: '2025-01-20'",
+  "    end: '2029-01-20'",
+  '    party: Republican',
+  '    how: election',
+  '- id:',
+  '    govtrack: 900002',
+  '  name:',
+  '    first: Fixture',
+  '    last: Deputy',
+  '  terms:',
+  '  - type: viceprez',
+  "    start: '2025-01-20'",
+  "    end: '2029-01-20'",
+  '    party: Democrat',
+  '    how: election',
+  '',
+].join('\n');
 
 const LEGISLATORS_CSV = [
   [...CONGRESS_REQUIRED, 'nickname', 'wikipedia_id'].join(','),
@@ -239,6 +269,7 @@ export async function zzAnswers(): Promise<(url: string) => Answer | undefined> 
     [SENATE_TERM.source_url, html(federal)],
     [OPENSTATES_URL, { body: openStatesCsv(), contentType: 'text/csv' }],
     [LEGISLATORS_URL, { body: LEGISLATORS_CSV, contentType: 'text/csv' }],
+    [EXECUTIVE_URL, { body: EXECUTIVE_YAML, contentType: 'text/yaml; charset=utf-8' }],
     ...(await coopAnswers()),
     ...(await peopleAnswers()),
   ]);
@@ -290,7 +321,10 @@ export function fixtureStage(
 
 const AnyRow = z.record(z.string(), z.unknown());
 
-/** Rewrites a state's complete output of `stage`, changing the files `changes` names. */
+/**
+ * Rewrites a state's complete output of `stage`, changing the files `changes` names; a named file
+ * the output does not have is added, its change given no rows.
+ */
 export async function rewriteStageOutput(
   ctx: RunContext,
   stage: StageId,
@@ -306,6 +340,9 @@ export async function rewriteStageOutput(
       rows.push(row);
     const change = changes[file.name];
     files[file.name] = change === undefined ? rows : change(rows);
+  }
+  for (const [name, change] of Object.entries(changes)) {
+    if (!Object.hasOwn(files, name)) files[name] = change([]);
   }
   const module = fixtureStage(stage, state, files, {
     checks: meta.checks,
@@ -481,4 +518,73 @@ export async function writeZzStageOutputs(bucket: DataBucket): Promise<void> {
   });
   await run(people, ctx, 'ZZ');
   await run(people, ctx, 'US');
+}
+
+/** The nation's district shape in the fixtures: a box over the ZZ state. */
+export const ZZ_NATION_GEOMETRY = exactGeometry(NATION_KEY, box(-81, 34, -76, 37));
+
+/**
+ * Writes the nation's outputs over the ZZ ones (D-943): stage 1's `US` output with the ZIP centroid,
+ * the nation row, its district and its geometry; the real stage 2 `US` step on the made-up executive
+ * file; and, when given, stage 7's `elector_results`.
+ */
+export async function writeZzNationOutputs(
+  bucket: DataBucket,
+  opts: { readonly electorResults?: readonly BElectorContest[] } = {},
+): Promise<void> {
+  const ctx = await zzContext(bucket, ZZ_NOW, `zz-${randomUUID()}`);
+  const nation = BJurisdictionSchema.parse({
+    source_key: NATION_KEY,
+    kind: 'nation',
+    name: NATION_NAME,
+    state: NATION_STATE,
+    census_id: null,
+    parent_key: null,
+    population: 5000,
+    website: null,
+    timezone: null,
+    budget_cents: null,
+    budget_year: null,
+    census_active: null,
+    label_lng: ZZ_NATION_GEOMETRY.label_point?.[0] ?? null,
+    label_lat: ZZ_NATION_GEOMETRY.label_point?.[1] ?? null,
+    field_meta: {},
+  });
+  const district = BDistrictSchema.parse({
+    source_key: NATION_KEY,
+    jurisdiction_key: NATION_KEY,
+    name: NATION_NAME,
+    level: 'federal',
+    geometry_quality: 'exact',
+    geom_hash: ZZ_NATION_GEOMETRY.geom_hash,
+    population: 5000,
+    population_18: 4000,
+    lean: null,
+    lean_basis: null,
+    field_meta: {},
+  });
+  await run(
+    fixtureStage(
+      's01-base',
+      NATION_STATE,
+      {
+        zip_centroids: [ZZ_ZIP],
+        jurisdictions: [nation],
+        districts: [district],
+        geometry: [ZZ_NATION_GEOMETRY],
+        coverage: [],
+      },
+      { checks: [{ name: 'geometry_valid:US', passed: true, detail: 'fixture' }] },
+    ),
+    ctx,
+    NATION_STATE,
+  );
+  await run(makeS02Known({ rulesFor: () => null }), ctx, NATION_STATE);
+  if (opts.electorResults !== undefined) {
+    await run(
+      fixtureStage('s07-results', NATION_STATE, { elector_results: opts.electorResults }),
+      ctx,
+      NATION_STATE,
+    );
+  }
 }

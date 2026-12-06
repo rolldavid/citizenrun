@@ -28,6 +28,7 @@ export function testWorkerEnv(overrides: Record<string, string | undefined> = {}
     APP_ENV: 'ci',
     LOG_LEVEL: 'debug',
     PUBLIC_URL: 'https://app.example.test',
+    ADMIN_URL: 'https://admin.example.test',
     DATABASE_URL: UNIT_DATABASE_URL,
     BACKUPS_BUCKET: UNIT_BACKUPS_BUCKET,
     BACKUPS_ENDPOINT: testSetting('TEST_S3_ENDPOINT', 'http://localhost:8333'),

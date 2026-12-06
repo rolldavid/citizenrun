@@ -1,10 +1,14 @@
 import type { Db } from '@citizenrun/db';
-import type { CandidacyView, PersonDetail } from '@citizenrun/shared';
+import { fieldFamily, fieldMetaEntries, toFieldMeta } from '@citizenrun/shared';
+import type { CandidacyView, PartyLabel, PersonDetail } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { civicReadContextOf, loadCandidacyViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
+import { partyLabelInOffice } from '../offices/office-detail.ts';
+import { resolveRecordContext } from '../records/context.ts';
+import { personFunding } from './record-keys.ts';
 import { resolvePerson } from './resolve-person.ts';
 
 // E-PPL-01: the person page of an officeholder or candidate. The claim, link and
@@ -15,6 +19,8 @@ type DetailRow = {
   photoSourceUrl: string | null;
   origin: string | null;
   website: string | null;
+  /** people.field_meta as stored; only its `party` entry is sent (D-944). */
+  fieldMeta: unknown;
   followerCount: number;
 };
 
@@ -29,6 +35,9 @@ type SeatRow = {
   state: string;
   jurisdictionName: string;
   retiredAt: string | null;
+  partisan: boolean | null;
+  /** offices.field_meta.partisan as stored. */
+  partisanMeta: unknown;
 };
 
 const ORIGINS = ['bundle', 'filing', 'admin'] as const;
@@ -45,6 +54,7 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
                p.photo_source_url as "photoSourceUrl",
                p.origin ->> 'created_by' as origin,
                p.website,
+               p.field_meta as "fieldMeta",
                (select count(distinct f.follower_id)::int
                 from follows f
                 where (f.target_type = 'person' and f.target_id = p.id)
@@ -57,8 +67,11 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
   return rows[0] ?? null;
 }
 
-/** The person's seats, current first, then by end date. */
-async function readSeats(db: Db, personId: string): Promise<PersonDetail['seats']> {
+/** The person's seats, current first, then by end date, each with the person's party in that seat's office's context. */
+async function readSeats(
+  db: Db,
+  input: { personId: string; partyLabel: PartyLabel; now: Date; ctx: CivicReadContext },
+): Promise<PersonDetail['seats']> {
   // index: officeholders_person, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<SeatRow>(
     sql`select oh.seat_label as "seatLabel",
@@ -70,11 +83,13 @@ async function readSeats(db: Db, personId: string): Promise<PersonDetail['seats'
                o.title,
                o.state::text as state,
                j.name as "jurisdictionName",
-               to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt"
+               to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
+               o.partisan,
+               o.field_meta -> 'partisan' as "partisanMeta"
         from officeholders oh
         join offices o on o.id = oh.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
-        where oh.person_id = ${personId}::uuid
+        where oh.person_id = ${input.personId}::uuid
         order by (oh.until is not null), oh.until desc, oh.id`,
     'objects',
   );
@@ -92,7 +107,27 @@ async function readSeats(db: Db, personId: string): Promise<PersonDetail['seats'
     until: row.until,
     termEnd: row.termEnd,
     current: row.until === null,
+    partyLabel: partyLabelInOffice(
+      input.partyLabel,
+      { partisan: row.partisan, partisanMeta: partisanMetaOf(row, input) },
+      input.now,
+    ),
   }));
+}
+
+/** The proof of a nonpartisan seat's `partisan`; read only when it decides the label. */
+function partisanMetaOf(row: SeatRow, input: { now: Date; ctx: CivicReadContext }) {
+  if (row.partisan !== false || row.partisanMeta === null || row.partisanMeta === undefined) {
+    return null;
+  }
+  const meta = toFieldMeta(row.partisanMeta, {
+    family: fieldFamily('offices', 'partisan'),
+    now: input.now,
+  });
+  if (meta === null) {
+    input.ctx.log.warn('civic.field_meta_invalid', { column: 'partisan' });
+  }
+  return meta;
 }
 
 /** Every candidacy of the person, newest election first. */
@@ -144,13 +179,23 @@ export async function loadPersonDetail(
   if (summary === undefined) {
     return null;
   }
-  const [detail, seats, candidacies] = await Promise.all([
+  const [detail, seats, candidacies, funding] = await Promise.all([
     readDetail(db, summary.id),
-    readSeats(db, summary.id),
+    readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
     readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
+    // The record context is resolved once for the request.
+    resolveRecordContext(deps, now).then((recordCtx) => personFunding(db, recordCtx, summary.id)),
   ]);
   if (detail === null) {
     return null;
+  }
+  // The proof of party, only when the person has one (D-944).
+  const proof = fieldMetaEntries(detail.fieldMeta, [['party', 'party', summary.party]], {
+    table: 'people',
+    now,
+  });
+  for (const column of proof.invalid) {
+    ctx.log.warn('civic.field_meta_invalid', { column });
   }
   return {
     ...summary,
@@ -162,8 +207,10 @@ export async function loadPersonDetail(
     donateUrl: null,
     volunteerUrl: null,
     pendingLinks: null,
+    fieldMeta: proof.entries,
     seats,
     candidacies,
+    funding,
     claimedBy: null,
     followerCount: detail.followerCount,
     tools: { claims: false, links: false, help: false },

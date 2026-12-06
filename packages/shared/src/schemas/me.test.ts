@@ -290,6 +290,7 @@ describe('ExportFile', () => {
     bookmarks: [],
     declarations: [],
     fieldReportsFiled: [],
+    recordReportsFiled: [],
   };
 
   it('ExportFile holds its sections', () => {
@@ -305,6 +306,7 @@ describe('ExportFile', () => {
       'bookmarks',
       'declarations',
       'fieldReportsFiled',
+      'recordReportsFiled',
     ]);
     expect(Object.keys(ExportFileSchema.shape.account.shape)).not.toContain('calendarTokenHash');
     const result = ExportFileSchema.safeParse(EMPTY_FILE);
@@ -348,6 +350,38 @@ describe('ExportFile', () => {
       }).success,
     ).toBe(false);
     expect(ExportFileSchema.safeParse({ ...EMPTY_FILE, bookmarks: undefined }).success).toBe(false);
+  });
+
+  it('the export file holds the record reports the user filed', () => {
+    const filed = {
+      targetType: 'money_row',
+      targetKey: 'fec:2026:C99999801:C99999901:direct',
+      sourceUrl: 'https://www.fec.gov/data/committee/C99999901/',
+      reason: 'wrong_value',
+      note: 'Fixture note',
+      status: 'upheld',
+      resolution: 'fixed',
+      createdAt: AT,
+      decidedAt: AT,
+    };
+    const file = { ...EMPTY_FILE, recordReportsFiled: [filed] };
+    expect(ExportFileSchema.parse(file)).toEqual(file);
+    // Never the deciding admin or the decision note.
+    expect(
+      ExportFileSchema.safeParse({
+        ...EMPTY_FILE,
+        recordReportsFiled: [{ ...filed, decidedBy: USER_ID }],
+      }).success,
+    ).toBe(false);
+    expect(
+      ExportFileSchema.safeParse({
+        ...EMPTY_FILE,
+        recordReportsFiled: [{ ...filed, decisionNote: 'x' }],
+      }).success,
+    ).toBe(false);
+    expect(
+      ExportFileSchema.safeParse({ ...EMPTY_FILE, recordReportsFiled: undefined }).success,
+    ).toBe(false);
   });
 
   it('the export file holds declarations and resolved settings', () => {

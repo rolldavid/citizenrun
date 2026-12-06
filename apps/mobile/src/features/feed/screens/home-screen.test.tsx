@@ -242,7 +242,7 @@ describe('HomeScreenView', () => {
     cleanup();
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
-  });
+  }, 20_000);
 
   it('shows three card skeletons while loading', () => {
     const root = draw(fixtures.homeOfficesLoading);

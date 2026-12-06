@@ -5,6 +5,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BFieldReportResolutionSchema,
   BFilingSchema,
   BFilingTrackSchema,
@@ -15,6 +16,7 @@ import {
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
+  BPartySchema,
   BPersonAliasSchema,
   BPersonSchema,
   BPowerPhrasesSchema,
@@ -27,6 +29,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   BElection,
+  BElectorContest,
   BFiling,
   BFilingTrack,
   BForm,
@@ -39,6 +42,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { ZZ_RULES_IMPLAUSIBLE } from '../__fixtures__/s05/zz-rules-implausible.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { loadParties } from '../lib/data-files.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import type { Fact } from '../lib/facts.ts';
@@ -57,7 +61,12 @@ import {
 } from '../filings/state-files.ts';
 import { FilingFetchError } from '../filings/types.ts';
 import type { FilingAdapter } from '../filings/types.ts';
-import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
+import {
+  FIXTURE_LIST_URL,
+  fakeAdapter,
+  filingsRunContext,
+  fixtureParsedFiling,
+} from '../testing/filings.ts';
 import { jurisdiction } from './testing/rows.ts';
 import { loadSlugRegistry, saveSlugRegistry } from '../lib/slug.ts';
 import { OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
@@ -65,11 +74,12 @@ import { loadStageRows } from '../stages/shared/stage-io.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
 import { FULL_FILES } from './assemble.ts';
-import { CoverageStatsSchema } from './coverage.ts';
+import { CoverageStatsSchema, PARTY_COUNTERS } from './coverage.ts';
 import {
   ZZ_TEMPLATE_FIXTURE,
   fixtureStage,
   rewriteStageOutput,
+  writeZzNationOutputs,
   writeZzStageOutputs,
   zzBundleDeps,
   zzContext,
@@ -1315,7 +1325,7 @@ describe('the bundle writer at revision 2', () => {
     const { bucket, deps } = await setupR2();
     await runBundle(await context(bucket, T1), NO_RERUN, deps);
     expect((await manifestOf(bucket, R2)).schema_revision).toBe(2);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(7);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(9);
   });
 
   it('a loader at revision 1 refuses with loader_too_old', async () => {
@@ -1742,6 +1752,278 @@ describe('the bundle writer at revision 5', () => {
   it('a loader at revision 4 refuses with loader_too_old', async () => {
     const { bucket, deps } = await setupR5();
     await writeLoader(bucket, { ...LOADER, schema_revision: 4 });
+    expect(await runBundle(await context(bucket, T1), FULL, deps)).toEqual({
+      status: 'stopped',
+      reason: 'loader_too_old',
+      failed: [],
+    });
+    await expectNothingPublished(bucket);
+  });
+});
+
+const LOADER_R9 = { ...LOADER, schema_revision: 9 };
+const R9 = '20261126T160000Z-full';
+const CHIEF = 'president-of-the-united-states';
+const DEPUTY = 'vice-president-of-the-united-states';
+
+/** Stage 7's result of the fixture President's 2024 contest in Alabama, an election stage 2 does not write. */
+const RESULT_2024: BElectorContest = {
+  source_key: `${CHIEF}|2024-11-05|AL`,
+  office_key: CHIEF,
+  election_key: null,
+  election_date: '2024-11-05',
+  state: 'AL',
+  unit: 'state',
+  allocation: 'statewide',
+  electoral_votes: 9,
+  total_votes: 1000,
+  winner_votes: 600,
+  margin_votes: 250,
+  candidates: [
+    { name: 'Fixture Candidate One', party: null, votes: 600, electoral_votes: 9, winner: true },
+    { name: 'Fixture Candidate Two', party: null, votes: 350, electoral_votes: 0, winner: false },
+  ],
+  certified: true,
+  ballot_tracks: null,
+  source_url: 'https://example.test/fixture/electoral-results',
+  checked_at: '2026-11-20T00:00:00.000Z',
+  field_meta: {},
+};
+
+async function setupR9(writerRevision = 9): Promise<{ bucket: DataBucket; deps: BundleDeps }> {
+  const { bucket } = await getTestBucket('data');
+  await writeZzStageOutputs(bucket);
+  await writeZzNationOutputs(bucket, { electorResults: [RESULT_2024] });
+  await writeLoader(bucket, LOADER_R9);
+  return { bucket, deps: zzBundleDeps(await zzTemplatesDir(), { writerRevision }) };
+}
+
+describe('the bundle writer with the nation', () => {
+  it('writes the elector contests file and its manifest count', async () => {
+    const { bucket, deps } = await setupR9();
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R9);
+    expect(manifest.schema_revision).toBe(9);
+    expect(manifest.files.map((file) => file.name)).toEqual([
+      ...FULL_FILES,
+      'filings',
+      'field_report_resolutions',
+      'parties',
+      'elector_contests',
+    ]);
+    const entry = manifest.files.find((file) => file.name === 'elector_contests');
+    // 56 units for each office at the 2028 general, and stage 7's 2024 contest.
+    expect(entry).toMatchObject({ state: null, path: 'elector_contests.ndjson.gz', rows: 113 });
+    const bytes = await bucket.getBytes(`bundles/${R9}/elector_contests.ndjson.gz`);
+    expect(bytes?.byteLength).toBe(entry?.bytes);
+    expect(
+      createHash('sha256')
+        .update(bytes ?? new Uint8Array())
+        .digest('hex'),
+    ).toBe(entry?.sha256);
+    const contests = await bundleRows(bucket, R9, 'elector_contests', BElectorContestSchema);
+    expect(contests).toHaveLength(113);
+    expect(contests.find((c) => c.source_key === RESULT_2024.source_key)).toEqual(RESULT_2024);
+    const elections = await bundleRows(bucket, R9, 'elections', BElectionSchema);
+    const electionKeys = new Set(elections.map((e) => e.source_key));
+    for (const contest of contests.filter((c) => c.election_date === '2028-11-07')) {
+      expect(electionKeys.has(contest.election_key ?? '')).toBe(true);
+    }
+    expect(contests.filter((c) => c.office_key === DEPUTY)).toHaveLength(56);
+
+    const offices = await bundleRows(bucket, R9, 'offices', BOfficeSchema);
+    expect(offices.filter((o) => o.jurisdiction_key === 'nation:US').map((o) => o.slug)).toEqual([
+      CHIEF,
+      DEPUTY,
+    ]);
+    const jurisdictions = await bundleRows(bucket, R9, 'jurisdictions', BJurisdictionSchema);
+    expect(jurisdictions.filter((j) => j.kind === 'nation').map((j) => j.source_key)).toEqual([
+      'nation:US',
+    ]);
+    const holders = await bundleRows(bucket, R9, 'officeholders', BOfficeholderSchema);
+    expect(
+      holders
+        .filter((h) => h.office_key === CHIEF || h.office_key === DEPUTY)
+        .map((h) => h.term_end),
+    ).toEqual(['2029-01-20', '2029-01-20']);
+    expect(manifest.checks.every((check) => check.passed)).toBe(true);
+    expect(manifest.checks.map((check) => check.name)).toContain('geometry_valid:US');
+
+    // The nation's geometry is a file of its own in the geometry bundle.
+    const geometry = await manifestOf(bucket, '20261126T160000Z-geometry');
+    expect(geometry.states).toContain('US');
+    expect(geometry.files.some((file) => file.name === 'geometry' && file.state === 'US')).toBe(
+      true,
+    );
+    const coverage = CoverageStatsSchema.parse(
+      await json(bucket, 'reports/coverage/20261126T160000Z-full.json'),
+    );
+    expect(coverage.states['US']?.reported).toMatchObject({
+      nation_offices: 2,
+      elector_contests: 113,
+      elector_results: 1,
+      elector_conflicts: 0,
+    });
+  });
+
+  it('a writer below revision 9 writes no elector contests file', async () => {
+    const { bucket, deps } = await setupR9(8);
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R9);
+    expect(manifest.files.some((file) => file.name === 'elector_contests')).toBe(false);
+    expect(await bucket.getBytes(`bundles/${R9}/elector_contests.ndjson.gz`)).toBeNull();
+  });
+});
+
+// Revision 8: the people's party proof and the parties file (B-people, B-parties; D-944).
+
+const LOADER_R8 = { ...LOADER, schema_revision: 8 };
+const R8 = '20261126T160000Z-full';
+const R8_SECOND = '20261126T160001Z-full';
+const SECOND_PARTY_SOURCE = 'https://example.test/zz/second-party-source';
+const PARTY_PROOF = {
+  source_url: 'https://example.test/zz/party-roster',
+  quote: 'Fixture roster: party column.',
+  confidence: 'high',
+  checked_at: '2026-11-20T00:00:00.000Z',
+  second_source_url: SECOND_PARTY_SOURCE,
+};
+
+/** A ZZ list whose one candidate states the Working Families line, as its file prints it. */
+function partyListAdapter(): FilingAdapter {
+  return fakeAdapter({
+    id: 'zz-alpha',
+    state: 'ZZ',
+    class: 'single_file',
+    conditional: true,
+    bodies: [Buffer.from('Fixture Party Candidate')],
+    rows: () => ({
+      rows: [
+        fixtureParsedFiling(
+          { name: 'Fixture Party Candidate', party: 'working_families' },
+          { officeHint: SHERIFF },
+        ),
+      ],
+      errors: 0,
+      partyLabels: ['Working Families Party'],
+      statusLabels: [],
+    }),
+  });
+}
+
+/** Adds the party proof to every person with a party, in stage 2's and stage 9's rows. */
+function withPartyProof(rows: Record<string, unknown>[]): Record<string, unknown>[] {
+  return rows.map((row) =>
+    row['party'] === null ? row : { ...row, field_meta: { party: PARTY_PROOF } },
+  );
+}
+
+/** The ZZ outputs with party proofs, one labelled minor party in stage 9's labels, a party list and a revision 8 loader. */
+async function setupR8(): Promise<{ bucket: DataBucket; deps: BundleDeps }> {
+  const { bucket } = await getTestBucket('data');
+  await writeZzStageOutputs(bucket);
+  await writeLoader(bucket, LOADER_R8);
+  const ctx = await context(bucket, '2026-11-26T15:05:00.000Z');
+  await rewriteStageOutput(ctx, 's02-known', 'ZZ', { people: withPartyProof });
+  await rewriteStageOutput(ctx, 's09-people', 'ZZ', {
+    people: withPartyProof,
+    party_labels: () => [
+      { key: 'democratic', label: 'Democrat', source_url: SECOND_PARTY_SOURCE, rank: 2 },
+    ],
+  });
+  const result = await runList(bucket, FILED_1, [partyListAdapter()]);
+  expect(result.outcomes.map((outcome) => outcome.outcome)).toEqual(['full']);
+  return {
+    bucket,
+    deps: zzBundleDeps(await zzTemplatesDir(), {
+      writerRevision: 8,
+      filingAdapters: [{ id: 'zz-alpha', state: 'ZZ' }],
+    }),
+  };
+}
+
+describe('the bundle writer at revision 8', () => {
+  it('a full bundle holds parties.ndjson.gz and its manifest counts it', async () => {
+    const { bucket, deps } = await setupR8();
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R8);
+    expect(manifest.schema_revision).toBe(8);
+    expect(manifest.files.map((file) => file.name)).toEqual([
+      ...FULL_FILES,
+      'filings',
+      'field_report_resolutions',
+      'parties',
+    ]);
+    const entry = manifest.files.find((file) => file.name === 'parties');
+    const bytes = await bucket.getBytes(`bundles/${R8}/parties.ndjson.gz`);
+    expect(bytes?.byteLength).toBe(entry?.bytes);
+    expect(sha256(bytes ?? new Uint8Array())).toBe(entry?.sha256);
+
+    const parties = await bundleRows(bucket, R8, 'parties', BPartySchema);
+    expect(parties).toHaveLength(entry?.rows ?? -1);
+    // Every key the bundle's people and filings name has a row, and independent is never a party.
+    const people = await bundleRows(bucket, R8, 'people', BPersonSchema);
+    const named = new Set(
+      people.flatMap((person) => (person.party === null ? [] : [person.party])),
+    );
+    named.add('working_families');
+    named.delete('independent');
+    expect(parties.map((row) => row.key)).toEqual([...named].sort());
+    // A register name beats the label stage 9 read; the list's printed label names its party.
+    const register = await loadParties();
+    const democratic = register.names['democratic'];
+    expect(parties.find((row) => row.key === 'democratic')).toEqual({
+      source_key: 'democratic',
+      key: 'democratic',
+      name: democratic?.name,
+      source_url: democratic?.source_url,
+      checked_at: `${democratic?.retrieved_on ?? ''}T00:00:00.000Z`,
+    });
+    expect(parties.find((row) => row.key === 'working_families')).toEqual({
+      source_key: 'working_families',
+      key: 'working_families',
+      name: 'Working Families Party',
+      source_url: FIXTURE_LIST_URL,
+      checked_at: FILED_1,
+    });
+
+    // Each person with a party carries its proof, both sources kept.
+    const withParty = people.filter((person) => person.party !== null);
+    expect(withParty.length).toBeGreaterThan(0);
+    for (const person of withParty) {
+      expect(person.field_meta.party?.second_source_url).toBe(SECOND_PARTY_SOURCE);
+    }
+
+    const coverage = CoverageStatsSchema.parse(await json(bucket, `reports/coverage/${R8}.json`));
+    const reported = coverage.states['ZZ']?.reported ?? {};
+    expect(reported['party_name_missing']).toBe(0);
+    for (const name of PARTY_COUNTERS) expect(reported[name]).toBeGreaterThanOrEqual(0);
+    expect(reported['party_two_sources']).toBeGreaterThan(0);
+    expect(manifest.checks.every((check) => check.passed)).toBe(true);
+  });
+
+  it('the same outputs give byte-identical parties files', async () => {
+    const { bucket, deps } = await setupR8();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    await runBundle(await context(bucket, T2), NO_RERUN, deps);
+    const a = await bucket.getBytes(`bundles/${R8}/parties.ndjson.gz`);
+    const b = await bucket.getBytes(`bundles/${R8_SECOND}/parties.ndjson.gz`);
+    expect(a).not.toBeNull();
+    expect(Buffer.from(a ?? []).equals(Buffer.from(b ?? []))).toBe(true);
+  });
+
+  it('a writer below revision 8 writes no parties file', async () => {
+    const { bucket } = await setupR8();
+    const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: 7 });
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R8);
+    expect(manifest.files.some((file) => file.name === 'parties')).toBe(false);
+    expect(await bucket.getBytes(`bundles/${R8}/parties.ndjson.gz`)).toBeNull();
+  });
+
+  it('a loader at revision 7 refuses with loader_too_old', async () => {
+    const { bucket, deps } = await setupR8();
+    await writeLoader(bucket, { ...LOADER, schema_revision: 7 });
     expect(await runBundle(await context(bucket, T1), FULL, deps)).toEqual({
       status: 'stopped',
       reason: 'loader_too_old',

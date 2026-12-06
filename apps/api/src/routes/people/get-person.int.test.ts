@@ -21,6 +21,11 @@ import { civicPhotoKey } from '@citizenrun/shared/storage';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { civicReadContextOf, loadPersonSummaries } from '../../services/civic/loaders.ts';
+import {
+  insertCoveredCycle,
+  insertFederalScope,
+  turnFundingOn,
+} from '../../services/funding/testing/worked-examples.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -112,6 +117,17 @@ describe('GET /v1/people/:idOrSlug', () => {
         until: null,
         termEnd: null,
         current: true,
+        // The office's partisan is not known, so the seat keeps the person's own party (D-944).
+        partyLabel: {
+          kind: 'party',
+          key: 'democratic',
+          name: null,
+          lines: [],
+          sourceUrl: null,
+          asOf: null,
+          stale: false,
+          conflict: false,
+        },
       },
     ]);
   });
@@ -423,5 +439,18 @@ describe('GET /v1/people/:idOrSlug', () => {
     );
     expect(loaded.get(person.id)).toEqual(fromPage);
     expect(fromPage['viewer']).toEqual({ following: true });
+  });
+});
+
+describe('GET /v1/people/:idOrSlug funding', () => {
+  it("funding appears on a person's detail when on and is null when off", async () => {
+    const { person } = await holder();
+    const uncovered = (await holder()).person;
+    await insertFederalScope(testApp.deps.db);
+    await insertCoveredCycle(testApp.deps.db, { id: person.id, sourceKey: person.sourceKey });
+    expect((await detailOf(person.slug)).funding).toBeNull();
+    await turnFundingOn(testApp);
+    expect((await detailOf(person.slug)).funding).toEqual({ cycle: 2026 });
+    expect((await detailOf(uncovered.slug)).funding).toEqual({ cycle: null });
   });
 });

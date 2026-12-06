@@ -9,7 +9,11 @@ import {
 } from '@citizenrun/shared';
 import type { LegendThresholds, MapLegend, TileMetricKey } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
-import { TILE_PLACE_MIN_ZOOM } from './tiles-layers.ts';
+import {
+  TILE_PLACE_MIN_ZOOM,
+  UNDRAWN_DISTRICT_KEY_PREFIX,
+  UNDRAWN_OFFICE_STATE,
+} from './tiles-layers.ts';
 import type { DistrictLevel } from './tiles-layers.ts';
 
 // L-tile-districts, L-tile-offices and L-tile-mask: the statements that build one tile. Every value
@@ -104,6 +108,12 @@ function perIssueOutputs(issues: readonly string[], legend: MapLegend): SQL[] {
   ]);
 }
 
+// The nation's district and offices are never in a tile (L-tile-districts, L-tile-offices, D-943).
+function drawnDistrict(d: SQL): SQL {
+  return sql`not starts_with(${d}.source_key, ${UNDRAWN_DISTRICT_KEY_PREFIX}::text)`;
+}
+const DRAWN_OFFICE = sql`o.state <> ${UNDRAWN_OFFICE_STATE}::char(2)`;
+
 // ---------------------------------------------------------------------------------------------------
 // L-tile-districts
 
@@ -140,13 +150,13 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
   select d.id, d.tile_id, d.name, st_area(dd.geom) as area, st_asmvtgeom(dd.geom, b.env, 4096, 64, true) as geom
   from b
   join district_display dd on dd.zoom_band = ${p.band}::smallint and dd.level = ${p.level}::text and dd.geom && b.env_m
-  join districts d on d.id = dd.district_id and d.retired_at is null
+  join districts d on d.id = dd.district_id and d.retired_at is null and ${drawnDistrict(sql`d`)}
 ), o as (
   -- index: offices_district
   select o.id, o.district_id, o.placeholder, o.ease, o.next_filing_deadline,
          o.scale * o.pivot * o.term_factor as spt,
          ${payBandSql(sql`o.pay_annual_cents`, sql`o.pay_kind`, p.legend.payBandsCents)} as pay_band
-  from g join offices o on o.district_id = g.id and o.retired_at is null
+  from g join offices o on o.district_id = g.id and o.retired_at is null and ${DRAWN_OFFICE}
 ), m as (
   -- index: the primary key of office_issues
   select o.district_id, oi.issue_id, o.ease, o.pay_band, o.next_filing_deadline,
@@ -199,17 +209,17 @@ function placeAndOfficeCtes(p: OfficeTileParams, plCte: SQL, poExtra: SQL | null
   -- index: districts_label_point
   select d.id, d.tile_id, d.level, st_transform(d.label_point, 3857) as pt
   from b join districts d on d.label_point && st_transform(b.env, 4326)
-  where d.retired_at is null and d.geometry_quality = 'exact'
+  where d.retired_at is null and d.geometry_quality = 'exact' and ${drawnDistrict(sql`d`)}
 ), ${plCte}, po as (
   -- index: offices_district
   select pl.id as place_id, ${extra}${officeColumns}
-  from pl join offices o on o.district_id = pl.id and o.retired_at is null
+  from pl join offices o on o.district_id = pl.id and o.retired_at is null and ${DRAWN_OFFICE}
   union all
   -- index: district_fallbacks_via, then offices_district
   select pl.id as place_id, ${extra}${officeColumns}
   from pl
   join district_fallbacks f on f.via_district_id = pl.id
-  join offices o on o.district_id = f.district_id and o.retired_at is null
+  join offices o on o.district_id = f.district_id and o.retired_at is null and ${DRAWN_OFFICE}
 ), pi as (
   -- index: the primary key of office_issues
   select po.*, oi.issue_id, oi.relevance,

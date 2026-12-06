@@ -4,15 +4,28 @@ import type { SourceFailure, SourceSnapshot } from '../filings/state-files.ts';
 import { SnapshotSourceSchema, SourceEntrySchema } from '../lib/data-files.ts';
 import type { SnapshotSource, SourceEntry } from '../lib/data-files.ts';
 import { assemble } from './assemble.ts';
-import { CoverageStatsSchema, coverageStats } from './coverage.ts';
+import type { CrawlPage } from '../crawl/change.ts';
+import { writeChangeEvents } from '../crawl/change-events.ts';
+import type { ChangeEvent } from '../crawl/change-events.ts';
+import { crawlIndexKey } from '../crawl/daily.ts';
+import { crawlSitesKey } from '../crawl/inventory.ts';
+import type { CrawlSite } from '../crawl/inventory.ts';
+import { emptyStateReport, writeCrawlReport } from '../crawl/report.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { NO_FETCHER } from '../lib/runner.ts';
+import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { CRAWL_NOT_KNOWN, CoverageStatsSchema, coverageStats, crawlCoverage } from './coverage.ts';
 import type { CoverageInput, FilingCoverageInputs } from './coverage.ts';
 import { extractionCounts } from './inputs.ts';
-import type { BundleInputs, StateInputs } from './inputs.ts';
+import type { BundleInputs, NationInputs, StateInputs } from './inputs.ts';
 import {
   district,
   election,
+  holder,
   jurisdiction,
   office,
+  person,
   proof,
   stageMeta,
   stateInputs,
@@ -316,6 +329,63 @@ describe('coverageStats', () => {
       units_extracted: 12,
       units_queued: 30,
       budget_exhausted: true,
+    });
+  });
+
+  it('the party counters count current holders by label kind, agreement and conflict', () => {
+    const second = 'https://example.test/zz/second-source';
+    const conflict = [
+      {
+        value: 'republican',
+        source_url: second,
+        quote: null,
+        checked_at: '2026-10-01T00:00:00.000Z',
+      },
+    ];
+    const state = stateInputs({
+      known: {
+        meta: stageMeta('s02-known', 'ZZ', {
+          // A stage count of the same name gives way to the bundle's own.
+          checks: [{ name: 'party', passed: true, detail: 'party_known=99' }],
+        }),
+        offices: [
+          office('zz-partisan', { partisan: true }),
+          office('zz-unknown-partisan', { partisan: null }),
+          office('zz-nonpartisan', { partisan: false }),
+        ],
+        people: [
+          person('openstates:zz-1', {
+            party: 'democratic',
+            field_meta: { party: proof({ confidence: 'high', second_source_url: second }) },
+          }),
+          person('openstates:zz-2', {
+            party: 'independent',
+            field_meta: { party: proof({ conflict }) },
+          }),
+          person('openstates:zz-3'),
+          person('openstates:zz-4', { party: 'republican', field_meta: { party: proof() } }),
+          person('openstates:zz-5', { party: 'green', field_meta: { party: proof() } }),
+        ],
+        officeholders: [
+          holder('zz-partisan', 'openstates:zz-1'),
+          holder('zz-unknown-partisan', 'openstates:zz-2'),
+          holder('zz-partisan', 'openstates:zz-3'),
+          // The person's own party does not count in a nonpartisan office's context.
+          holder('zz-nonpartisan', 'openstates:zz-4'),
+          // A former holder is not counted.
+          holder('zz-partisan', 'openstates:zz-5', { until: '2025-01-01' }),
+        ],
+      },
+    });
+    const reported = coverageStats(input(bundleInputs([state]))).states['ZZ']?.reported ?? {};
+    expect(
+      Object.fromEntries(Object.entries(reported).filter(([name]) => name.startsWith('party_'))),
+    ).toEqual({
+      party_known: 2,
+      party_nonpartisan_office: 1,
+      party_two_sources: 1,
+      party_conflict: 1,
+      party_unknown: 1,
     });
   });
 
@@ -776,5 +846,220 @@ describe('coverageStats: results', () => {
       unmapped: 2,
     });
     expect(stats['TX']?.results_export).toBeNull();
+  });
+});
+
+describe('coverageStats: the nation', () => {
+  const CHIEF = 'president-of-the-united-states';
+  const nation: NationInputs = {
+    ...stateInputs({
+      state: 'US',
+      fips: null,
+      base: {
+        meta: stageMeta('s01-base', 'US'),
+        jurisdictions: [jurisdiction('nation:US', { kind: 'nation', state: 'US' })],
+        districts: [district('nation:US', { jurisdiction_key: 'nation:US', level: 'federal' })],
+      },
+      known: {
+        meta: stageMeta('s02-known', 'US', {
+          checks: [
+            { name: 'known', passed: true, detail: 'nation_offices=2 elector_contests=112' },
+          ],
+        }),
+        offices: [
+          office(CHIEF, {
+            jurisdiction_key: 'nation:US',
+            district_key: 'nation:US',
+            office_type_id: 'us-president',
+          }),
+          office('vice-president-of-the-united-states', {
+            jurisdiction_key: 'nation:US',
+            district_key: 'nation:US',
+            office_type_id: 'us-vice-president',
+          }),
+        ],
+      },
+    }),
+    electorContests: [],
+    electorResults: { meta: null, rows: [] },
+  };
+
+  it('the nation is counted under US with its offices and elector counters', () => {
+    const stats = coverageStats(input(bundleInputs([zz()], { nation })));
+    expect(CoverageStatsSchema.parse(stats)).toEqual(stats);
+    const us = stats.states['US'];
+    expect(us?.offices).toEqual({ total: 2, placeholder: 0 });
+    expect(us?.by_office_type['us-president']?.offices).toBe(1);
+    expect(us?.units).toEqual({
+      county: 0,
+      city: 0,
+      township: 0,
+      school_district: 0,
+      special_district: 0,
+      coop: 0,
+      party: 0,
+    });
+    expect(us?.template).toBe('none');
+    expect(us?.reported).toMatchObject({
+      nation_offices: 2,
+      elector_contests: 112,
+      elector_results: 0,
+      elector_conflicts: 0,
+    });
+    expect(Object.keys(stats.states).sort()).toEqual(['US', 'ZZ']);
+  });
+
+  it('without a nation there is no US entry', () => {
+    expect(coverageStats(input(bundleInputs([zz()]))).states['US']).toBeUndefined();
+  });
+});
+
+describe('the daily crawl counts', () => {
+  const TODAY = '2026-11-26';
+  const LISTED = { source: 'fixture-list', page: 'https://www.zz-fixture-list.example.gov/' };
+
+  function crawlSite(key: string, host: string, category: CrawlSite['category']): CrawlSite {
+    return {
+      site_key: key,
+      state: 'ZZ',
+      category,
+      name: 'Fixture site',
+      site: `https://${host}/`,
+      host,
+      pages: [{ url: `https://${host}/`, page_kind: 'site' }],
+      listed_by: LISTED,
+      population: null,
+      also: [],
+    };
+  }
+
+  function crawlRow(site: CrawlSite, overrides: Partial<CrawlPage>): CrawlPage {
+    return {
+      url: site.site,
+      host: site.host,
+      site_key: site.site_key,
+      state: 'ZZ',
+      category: site.category,
+      page_kind: 'site',
+      etag: null,
+      last_modified: null,
+      change_sha256: 'a'.repeat(64),
+      text_sha256: 'b'.repeat(64),
+      checked_at: null,
+      last_changed_at: null,
+      consecutive_failures: 0,
+      last_status: 200,
+      ...overrides,
+    };
+  }
+
+  function changeEvent(
+    site: CrawlSite,
+    observedAt: string,
+    kind: ChangeEvent['kind'],
+  ): ChangeEvent {
+    return {
+      url: site.site,
+      host: site.host,
+      state: 'ZZ',
+      site_key: site.site_key,
+      category: site.category,
+      page_kind: 'site',
+      kind,
+      previous_change_sha256: kind === 'new' ? null : 'a'.repeat(64),
+      change_sha256: kind === 'gone' ? null : 'c'.repeat(64),
+      text_sha256: kind === 'gone' ? null : 'd'.repeat(64),
+      observed_at: observedAt,
+      previous_checked_at: null,
+    };
+  }
+
+  it('reads the inventory, the index, the latest reports and seven days of events', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: new Date(`${TODAY}T10:00:00.000Z`),
+    });
+    const town = crawlSite('census:zz-town', 'www.zz-town.example.gov', 'unit');
+    const board = crawlSite(
+      'election_authority:zz-board',
+      'www.zz-board.example.gov',
+      'election_authority',
+    );
+    const gone = crawlSite('census:zz-gone', 'www.zz-gone.example.gov', 'unit');
+    await bucket.putBytes(
+      crawlSitesKey('ZZ'),
+      encodeNdjsonGz([town, board, gone]),
+      'application/gzip',
+    );
+    await bucket.putBytes(
+      crawlIndexKey('ZZ-0'),
+      encodeNdjsonGz([
+        crawlRow(town, { checked_at: `${TODAY}T04:40:00.000Z` }),
+        crawlRow(board, { checked_at: '2026-11-25T04:40:00.000Z' }),
+        crawlRow(gone, { checked_at: '2026-11-10T04:40:00.000Z', consecutive_failures: 5 }),
+      ]),
+      'application/gzip',
+    );
+    const zz = emptyStateReport();
+    zz.refused_sites.robots = 2;
+    zz.refused_sites.terms = 1;
+    const base = {
+      shard: 'ZZ-0',
+      started_at: `${TODAY}T04:32:00.000Z`,
+      finished_at: `${TODAY}T05:32:00.000Z`,
+      elapsed_minutes: 60,
+      budget_minutes: 105,
+      requests: 10,
+      pages_retried: 0,
+      hosts: 3,
+      held_hosts: [],
+    };
+    // An older day's report is not read: the latest crawl day counts.
+    const older = emptyStateReport();
+    older.refused_sites.blocked = 9;
+    await writeCrawlReport(ctx, { ...base, day: '2026-11-25', states: { ZZ: older } });
+    await writeCrawlReport(ctx, { ...base, day: TODAY, states: { ZZ: zz } });
+    await writeChangeEvents(ctx, 'ZZ', '2026-11-19', 'ZZ-0', [
+      changeEvent(town, '2026-11-19T04:40:00.000Z', 'changed'),
+    ]);
+    await writeChangeEvents(ctx, 'ZZ', '2026-11-20', 'ZZ-0', [
+      changeEvent(town, '2026-11-20T04:40:00.000Z', 'changed'),
+      changeEvent(board, '2026-11-20T04:41:00.000Z', 'new'),
+    ]);
+    await writeChangeEvents(ctx, 'ZZ', TODAY, 'ZZ-0', [
+      changeEvent(board, `${TODAY}T04:41:00.000Z`, 'changed'),
+    ]);
+
+    const counts = await crawlCoverage(ctx, ['ZZ', 'YY']);
+    expect(counts.get('ZZ')).toEqual({
+      sites: {
+        unit: 2,
+        election_authority: 1,
+        legislature: 0,
+        court: 0,
+        party: 0,
+        finance_agency: 0,
+        other_public: 0,
+      },
+      sites_checked_on_day: 1,
+      sites_refused: { robots: 2, terms: 1, blocked: 0, robots_unavailable: 0 },
+      sites_unreachable_7_days: 1,
+      changed_pages_7_days: 2,
+    });
+    // A state with nothing in the home: every count is not known yet.
+    expect(counts.get('YY')).toEqual(CRAWL_NOT_KNOWN);
+  });
+
+  it('a state entry carries the crawl counts only when the writer read them', () => {
+    const without = coverageStats(input(bundleInputs([zz()]))).states['ZZ'];
+    expect(without).not.toHaveProperty('crawl');
+    const known = { ...CRAWL_NOT_KNOWN, sites_checked_on_day: 4 };
+    const stats = coverageStats(input(bundleInputs([zz()]), { crawl: new Map([['ZZ', known]]) }));
+    expect(CoverageStatsSchema.parse(stats)).toEqual(stats);
+    expect(stats.states['ZZ']?.crawl).toEqual(known);
+    const missing = coverageStats(input(bundleInputs([zz()]), { crawl: new Map() }));
+    expect(missing.states['ZZ']?.crawl).toEqual(CRAWL_NOT_KNOWN);
   });
 });

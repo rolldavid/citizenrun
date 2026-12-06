@@ -11,6 +11,18 @@ export function workerDatabaseName(stamp: string, runId: string, slot: string): 
   return `os_t_${stamp}_${runId}_${slot}`;
 }
 
+/**
+ * A scratch database one test makes and drops itself: `os_t_<stamp>_<runId>_<label>`, with a label
+ * that starts with a letter, so the run's teardown leaves it to its test and the stale sweep of a
+ * later run drops it when that test could not.
+ */
+export function scratchDatabaseName(stamp: string, runId: string, label: string): string {
+  if (!/^[a-z][a-z0-9_]*$/.test(label)) {
+    throw new Error('A scratch database label starts with a letter.');
+  }
+  return `os_t_${stamp}_${runId}_${label}`;
+}
+
 /** One test worker's bucket of one kind: `t-<runId>-<slot>-<kind>`. */
 export function bucketName(runId: string, slot: string, kind: BucketKind): string {
   return `t-${runId}-${slot}-${kind}`;

@@ -24,6 +24,18 @@ export const FIXTURE_NOW = new Date('2026-11-15T17:00:00Z');
 
 export type FixtureCanvasVariant = 'known' | 'allUnknown';
 
+/** No source gives the invented holder a party: "not known yet" (L-party-label). */
+const UNKNOWN_PARTY: NonNullable<OfficeSummary['featuredHolderParty']> = {
+  kind: 'unknown',
+  key: null,
+  name: null,
+  lines: [],
+  sourceUrl: null,
+  asOf: null,
+  stale: false,
+  conflict: false,
+};
+
 const CHECKED_AT = '2026-11-09T15:00:00Z';
 
 /** The County Treasurer of Fixture Wren County, ZZ: every act-on value known. */
@@ -95,6 +107,7 @@ const KNOWN_OFFICE: OfficeSummary = {
     slug: 'fixture-carol-wynn',
     name: 'Carol Wynn',
     party: null,
+    partyLabel: UNKNOWN_PARTY,
     photo: null,
     photoCredit: null,
     claimed: false,
@@ -104,8 +117,10 @@ const KNOWN_OFFICE: OfficeSummary = {
   },
   featuredHolderSince: '2019-01-07',
   featuredHolderTermEnd: null,
+  featuredHolderParty: UNKNOWN_PARTY,
   openSeat: null,
   lastResult: null,
+  electoral: null,
   fieldMeta: {
     payAnnualCents: {
       sourceUrl: 'https://elections.wrencounty.example/budget-2026',
@@ -166,6 +181,7 @@ const ALL_UNKNOWN_OFFICE: OfficeSummary = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   featuredHolderTermEnd: null,
+  featuredHolderParty: null,
   headlineIssueId: null,
   issues: [],
   fieldMeta: {},

@@ -1,0 +1,2 @@
+C00710848|DMFI PAC|Fixture Person|123 Fixture St||Testville|DC|00000|U|W||M||JEWISH DEMOCRACY PROJECT|
+C00799031|UNITED DEMOCRACY PROJECT ('UDP')|Fixture Person|123 Fixture St||Testville|DC|00000|U|O||M|||

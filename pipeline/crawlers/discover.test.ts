@@ -166,10 +166,10 @@ describe('discovery', () => {
     expect(found.pages[1]?.title).toBe('Clerk to the Board');
   });
 
-  it('a robots refusal of the home page stops the jurisdiction', async () => {
-    const h = harness({ [SITE]: { kind: 'disallowed', reason: 'robots' } }, CRAWL_NOW);
+  it('a blocked host refusing the home page stops the jurisdiction', async () => {
+    const h = harness({ [SITE]: { kind: 'disallowed', reason: 'blocked_host' } }, CRAWL_NOW);
     const found = await discoverSite(h.ctx, site, new Map());
-    expect(found).toEqual({ pages: [], requests: 1, stopped: 'robots' });
+    expect(found).toEqual({ pages: [], requests: 1, stopped: 'blocked' });
     expect(h.urls()).toEqual([SITE]);
   });
 

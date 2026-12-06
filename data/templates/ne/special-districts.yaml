@@ -1,0 +1,462 @@
+schema_version: 1
+state: 'NE'
+special_districts:
+  - key: 'fire-protection-district'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 35-501 to 35-540 (rural and suburban fire protection districts)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-506'
+      quote: 'Permanent organization shall be effected by the election of a board of directors consisting of five residents of the district.'
+      citation: 'Neb. Rev. Stat. 35-506(1)'
+    elected:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-506'
+      quote: 'Election of directors of existing districts shall be held by the registered voters present at the regular annual meeting provided for in section 35-507 which is held in the calendar year during which the terms of directors are scheduled to expire.'
+      citation: 'Neb. Rev. Stat. 35-506(2)'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: []
+    offices:
+      - key: 'fire-protection-directors'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-506'
+            quote: 'Permanent organization shall be effected by the election of a board of directors consisting of five residents of the district.'
+            citation: 'Neb. Rev. Stat. 35-506(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-506'
+          quote: 'Permanent organization shall be effected by the election of a board of directors consisting of five residents of the district.'
+          citation: 'Neb. Rev. Stat. 35-506(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-506'
+          quote: 'As the terms of these members expire, their successors shall be elected for four years and hold office until their successors have been elected.'
+          citation: 'Neb. Rev. Stat. 35-506(2)'
+        term_limit_terms: null
+        schedule: 'ne_district_annual_meeting'
+        track_set: 'ne_district_no_papers'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-506'
+            quote: 'Permanent organization shall be effected by the election of a board of directors consisting of five residents of the district.'
+            citation: 'Neb. Rev. Stat. 35-506(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'metropolitan-utilities-district'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 32-540 (metropolitan utilities district board of directors)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-540'
+      quote: '(a) The board of directors of a metropolitan utilities district may by resolution provide for the division of the territory of the district into seven election subdivisions composed of substantially equal population and compact and contiguous territory and number the subdivisions consecutively. One member of the board of directors shall be elected from each subdivision.'
+      citation: 'Neb. Rev. Stat. 32-540(2)(a)'
+    elected:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-540'
+      quote: '(c) A successor who resides in the numbered election subdivision shall be nominated and elected at the statewide primary and general elections held in the calendar year prior to the expiration of the term of the member who represents such numbered election subdivision.'
+      citation: 'Neb. Rev. Stat. 32-540(2)(c)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^omaha metropolitan utilities district$']
+    offices:
+      - key: 'metropolitan-utilities-directors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-540'
+            quote: '(a) The board of directors of a metropolitan utilities district may by resolution provide for the division of the territory of the district into seven election subdivisions composed of substantially equal population and compact and contiguous territory and number the subdivisions consecutively. One member of the board of directors shall be elected from each subdivision.'
+            citation: 'Neb. Rev. Stat. 32-540(2)(a)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-540'
+          quote: '(a) The board of directors of a metropolitan utilities district may by resolution provide for the division of the territory of the district into seven election subdivisions composed of substantially equal population and compact and contiguous territory and number the subdivisions consecutively. One member of the board of directors shall be elected from each subdivision.'
+          citation: 'Neb. Rev. Stat. 32-540(2)(a)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-540'
+          quote: 'Except as provided in subsection (2) of this section, members of the board shall hold office for a period of six years from the first Tuesday after the first Monday in January following their election or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-540(3)'
+        term_limit_terms: null
+        schedule: 'ne_district_primary_general'
+        track_set: 'ne_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-540'
+          quote: 'Nomination and election of all directors shall be by nonpartisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-540(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the numbered election subdivision'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-540'
+            quote: '(c) A successor who resides in the numbered election subdivision shall be nominated and elected at the statewide primary and general elections held in the calendar year prior to the expiration of the term of the member who represents such numbered election subdivision.'
+            citation: 'Neb. Rev. Stat. 32-540(2)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'rural-water-district'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 46-1006 and 46-1016 (rural water districts)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=46-1006'
+      quote: 'Immediately following the granting of incorporation by the county board, the owners of land within any such district shall select from their number a board of directors.'
+      citation: 'Neb. Rev. Stat. 46-1006'
+    elected:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=46-1016'
+      quote: 'Each participating member shall be entitled to a single vote, regardless of the number of benefit units to which he has subscribed.'
+      citation: 'Neb. Rev. Stat. 46-1016'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY']
+      name_patterns: ['rural water district']
+    offices: []
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 46-102 and 46-112 (irrigation districts)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=46-112'
+      quote: 'Each member of the board of directors shall be nominated and elected by a majority vote of the electors of the division in the irrigation district and shall be an elector of the division for which he or she is to serve as such director.'
+      citation: 'Neb. Rev. Stat. 46-112'
+    elected:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=46-102'
+      quote: '(A) Owns not less than fifteen acres of land within any such district;'
+      citation: 'Neb. Rev. Stat. 46-102(1)(a)(i)(A)'
+    classifier:
+      function_names: ['64 - IRRIGATION']
+      name_patterns: ['^(?!.*public power).*irrigation district$']
+    offices: []
+  - key: 'hospital-district'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 23-3528 to 23-3552 (local hospital districts)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3529'
+      quote: 'Whenever it shall be conducive to the public health and welfare, a local hospital district may be established in the manner and having the powers and duties provided in sections 23-3528 to 23-3552.'
+      citation: 'Neb. Rev. Stat. 23-3529'
+    elected:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3534'
+      quote: 'The elective officers of a local hospital district shall be a board of directors consisting of five members.'
+      citation: 'Neb. Rev. Stat. 23-3534'
+    classifier:
+      function_names: ['40 - HOSPITALS', '77 - PUBLIC WELFARE INSTITUTIONS']
+      name_patterns: ['hospital district']
+    offices:
+      - key: 'hospital-district-directors'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3534'
+            quote: 'The elective officers of a local hospital district shall be a board of directors consisting of five members.'
+            citation: 'Neb. Rev. Stat. 23-3534'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3534'
+          quote: 'The elective officers of a local hospital district shall be a board of directors consisting of five members.'
+          citation: 'Neb. Rev. Stat. 23-3534'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-550'
+          quote: 'Except as otherwise provided in this section, each member shall serve for a term of four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-550'
+        term_limit_terms: null
+        schedule: 'ne_district_statewide_primary'
+        track_set: 'ne_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-550'
+          quote: 'The members shall be elected on the nonpartisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-550'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3535'
+          quote: 'The members of such board shall serve without compensation, except that each shall be allowed his or her actual and necessary traveling and incidental expenses incurred in the performance of his or her official duties with reimbursement for mileage to be made at the rate provided in section 81-1176.'
+          citation: 'Neb. Rev. Stat. 23-3535'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'hospital-authority'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 23-3580 to 23-35,120 (Hospital Authorities Act)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3586'
+      quote: 'The board of trustees shall not consist of more than eleven members.'
+      citation: 'Neb. Rev. Stat. 23-3586'
+    elected:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3586'
+      quote: 'The county board in appointing the initial trustees shall classify such initial trustees so that approximately one-third of their number shall serve for two years, approximately one-third of their number shall serve for four years, and approximately one-third of their number shall serve for six years, their successors to be thereafter appointed for terms of six years each.'
+      citation: 'Neb. Rev. Stat. 23-3586'
+    classifier:
+      function_names: ['40 - HOSPITALS']
+      name_patterns: ['hospital authority']
+    offices: []
+  - key: 'sanitary-and-improvement-district'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 31-735 (sanitary and improvement districts)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-735'
+      quote: 'The board of trustees shall have five members except as provided in subsection (2) of this section.'
+      citation: 'Neb. Rev. Stat. 31-735(1)'
+    elected:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-735'
+      quote: 'At the first election and at the election held two years after the first election, any person may cast one vote for each trustee for each acre of unplatted land or fraction thereof and one vote for each platted lot which such person may own in the district.'
+      citation: 'Neb. Rev. Stat. 31-735(2)(a)'
+    classifier:
+      function_names:
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '91 - WATER SUPPLY UTILITY'
+        - '44 - HIGHWAYS'
+        - '80 - SEWERAGE'
+        - '81 - SOLID WASTE MANAGEMENT'
+        - '61 - PARKS AND RECREATION'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_patterns: ['sanitary (and |& )?improvement district', '\bsid\b']
+    offices: []
+  - key: 'housing-agency'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 71-1594 (local housing agencies)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1594'
+      quote: 'Such persons so appointed shall constitute the governing body of the local housing agency and shall be called commissioners.'
+      citation: 'Neb. Rev. Stat. 71-1594(2)'
+    elected:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1594'
+      quote: '(a) In the case of cities other than cities of the metropolitan class, the chief elected official of such city shall appoint at least five and not more than seven adult persons;'
+      citation: 'Neb. Rev. Stat. 71-1594(1)(a)'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['housing (authority|agency)']
+    offices: []
+  - key: 'omaha-airport-authority'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 3-502 (Cities Airport Authorities Act)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=3-502'
+      quote: '(1) Any city may create an airport authority to be managed and controlled by a board.'
+      citation: 'Neb. Rev. Stat. 3-502(1)'
+    elected:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=3-502'
+      quote: '(4) Each board in cities of the metropolitan class shall consist of five members who shall be nominated by the mayor and approved by the city council and shall serve for terms of five years.'
+      citation: 'Neb. Rev. Stat. 3-502(4)'
+    classifier:
+      function_names: ['01 - AIR TRANSPORTATION']
+      name_patterns: ['^omaha airport authority$']
+    offices: []
+  - key: 'airport-authority'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 3-502 and 32-547 (city airport authorities); 3-601 to 3-622 and 32-548 (county airport authorities)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-547'
+      quote: 'Each airport authority board created pursuant to the Cities Airport Authorities Act in cities of the primary, first, and second classes and in villages shall consist of five members.'
+      citation: 'Neb. Rev. Stat. 32-547'
+    elected:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-547'
+      quote: 'Except for members initially appointed pursuant to section 3-502, members of the board shall serve for terms of six years and shall be nominated and elected in the manner provided by law for the election of officers of the city concerned and shall take office at the same time as the officers of such city.'
+      citation: 'Neb. Rev. Stat. 32-547'
+    classifier:
+      function_names: ['01 - AIR TRANSPORTATION']
+      name_patterns: ['^(?!stuart-atkinson ).*airport authority$']
+    offices:
+      - key: 'county-airport-authority-members'
+        office_type: 'special-district-other'
+        applies_to:
+          name_pattern: 'county airport authority$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-548'
+            quote: 'Each airport authority board created pursuant to sections 3-601 to 3-622 shall consist of five members.'
+            citation: 'Neb. Rev. Stat. 32-548'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-548'
+          quote: 'Each airport authority board created pursuant to sections 3-601 to 3-622 shall consist of five members.'
+          citation: 'Neb. Rev. Stat. 32-548'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-548'
+          quote: 'Except for members initially appointed pursuant to section 3-611, members shall serve for terms of six years and shall be nominated and elected in the manner provided by law for election of nonpartisan officers of the county.'
+          citation: 'Neb. Rev. Stat. 32-548'
+        term_limit_terms: null
+        schedule: 'ne_district_primary_general'
+        track_set: 'ne_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-548'
+          quote: 'Except for members initially appointed pursuant to section 3-611, members shall serve for terms of six years and shall be nominated and elected in the manner provided by law for election of nonpartisan officers of the county.'
+          citation: 'Neb. Rev. Stat. 32-548'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-airport-authority-members'
+        office_type: 'special-district-other'
+        applies_to:
+          name_pattern: '^(?!.*county airport authority$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-547'
+            quote: 'Each airport authority board created pursuant to the Cities Airport Authorities Act in cities of the primary, first, and second classes and in villages shall consist of five members.'
+            citation: 'Neb. Rev. Stat. 32-547'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-547'
+          quote: 'Each airport authority board created pursuant to the Cities Airport Authorities Act in cities of the primary, first, and second classes and in villages shall consist of five members.'
+          citation: 'Neb. Rev. Stat. 32-547'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-547'
+          quote: 'Except for members initially appointed pursuant to section 3-502, members of the board shall serve for terms of six years and shall be nominated and elected in the manner provided by law for the election of officers of the city concerned and shall take office at the same time as the officers of such city.'
+          citation: 'Neb. Rev. Stat. 32-547'
+        term_limit_terms: null
+        schedule: 'ne_district_parent_election'
+        track_set: 'ne_district_no_papers'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city for which the authority is created'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=3-502'
+            quote: 'Members of such board shall be residents of the city for which such authority is created.'
+            citation: 'Neb. Rev. Stat. 3-502(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'drainage-district'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. Chapter 31, articles 3 and 4 (drainage districts)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-306'
+      quote: 'At such election every acre of land shall represent one share and each owner shall be entitled to one vote for every acre of land owned by him in such district.'
+      citation: 'Neb. Rev. Stat. 31-306'
+    elected:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-407'
+      quote: 'At all elections following the election by which the district is organized, each voter shall have one vote for each unit of benefit then apportioned against the land owned by the voter.'
+      citation: 'Neb. Rev. Stat. 31-407'
+    classifier:
+      function_names: ['51 - DRAINAGE', '63 - FLOOD CONTROL']
+      name_patterns: ['drainage (diking )?district']
+    offices: []
+  - key: 'road-improvement-district'
+    enabling_statute:
+      value: 'Neb. Rev. Stat. 39-1605 and 39-1606 (road improvement districts)'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1605'
+      quote: 'At the same election there shall be elected three members of a board of trustees.'
+      citation: 'Neb. Rev. Stat. 39-1605'
+    elected:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1606'
+      quote: 'Their successors shall be elected for terms of six years at elections held on the first Tuesday after the second Monday in September of odd-numbered years.'
+      citation: 'Neb. Rev. Stat. 39-1606(2)(a)'
+    classifier:
+      function_names: ['44 - HIGHWAYS']
+      name_patterns: ['road improvement district']
+    offices:
+      - key: 'road-improvement-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1605'
+            quote: 'At the same election there shall be elected three members of a board of trustees.'
+            citation: 'Neb. Rev. Stat. 39-1605'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1605'
+          quote: 'At the same election there shall be elected three members of a board of trustees.'
+          citation: 'Neb. Rev. Stat. 39-1605'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1606'
+          quote: 'Their successors shall be elected for terms of six years at elections held on the first Tuesday after the second Monday in September of odd-numbered years.'
+          citation: 'Neb. Rev. Stat. 39-1606(2)(a)'
+        term_limit_terms: null
+        schedule: 'ne_district_road_improvement'
+        track_set: 'ne_district_road_trustee'
+        partisan: null
+        powers: []
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 500
+          period: 'meeting'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1606'
+          quote: 'Each trustee shall receive as his or her salary the sum of five dollars for each meeting.'
+          citation: 'Neb. Rev. Stat. 39-1606(3)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident property owner of the district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1606'
+            quote: '(1) Any resident property owner desiring to file for the office of trustee of a road improvement district may file for such office with the county clerk or election commissioner of the county in which the greater proportion in area of the district is located, not later than forty-five days before the election, by paying a filing fee of five dollars.'
+            citation: 'Neb. Rev. Stat. 39-1606(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

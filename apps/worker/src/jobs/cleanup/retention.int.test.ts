@@ -32,6 +32,9 @@ import {
   insertPushTicket,
   insertPushToken,
   insertRateCounter,
+  insertRecordHold,
+  insertRecordOverride,
+  insertRecordReport,
   insertSearchLogRow,
   insertTileVersion,
   insertUpload,
@@ -83,6 +86,10 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N15: 'N15 deletes tile prefixes that are not served',
   N16: 'N16 push tokens unseen for 180 days are deleted',
   N17: 'N17 notifications are kept 180 days',
+  N31: 'N31 record reports a year after the decision',
+  N32: 'N32 record holds a year after their release',
+  N33: 'N33 record overrides a year after their retirement',
+  N34: 'N34 record-report exports after ninety days',
 };
 
 type Classification =
@@ -117,7 +124,9 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   offices: 'permanent',
   elections: 'permanent',
   results: 'permanent',
+  elector_contests: 'permanent',
   people: 'permanent',
+  parties: 'permanent',
   person_aliases: 'permanent',
   given_name_aliases: 'permanent',
   officeholders: 'permanent',
@@ -164,13 +173,9 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   app_flags: 'permanent',
   suppressions: 'permanent',
   removal_requests: { none: 'kept as the decision log; no age rule deletes its rows' },
-  record_reports: {
-    none: 'aged a year after the decision by N31, which comes with the report jobs',
-  },
-  record_holds: { none: 'aged a year after release by N32, which comes with the report jobs' },
-  record_overrides: {
-    none: 'aged a year after retirement by N33, which comes with the report jobs',
-  },
+  record_reports: { rules: ['N31'] },
+  record_holds: { rules: ['N32'] },
+  record_overrides: { rules: ['N33'] },
   label_changes: 'permanent',
   record_notices: 'permanent',
 };
@@ -955,6 +960,126 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['N12']).toBe(1);
   });
 
+  it(RULE_CASES.N31, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const yearAgo = yearsBefore(now, 1);
+    const decider = await insertUser(getTestDb(), { role: 'admin' });
+    const gone = await insertRecordReport(getTestDb(), {
+      status: 'upheld',
+      decidedAt: shift(yearAgo, -MINUTE_MS),
+      decidedBy: decider.id,
+    });
+    const kept = await insertRecordReport(getTestDb(), {
+      status: 'rejected',
+      decidedAt: shift(yearAgo, MINUTE_MS),
+      decidedBy: decider.id,
+    });
+    const open = await insertRecordReport(getTestDb(), {
+      createdAt: yearsBefore(now, 2),
+      dueAt: shift(yearsBefore(now, 2), 7 * DAY_MS),
+    });
+    await runScope('nightly', clock);
+    const rows = await getTestDb().execute<{ id: string }>(
+      sql`select id from record_reports`,
+      'objects',
+    );
+    const ids = new Set(rows.map((row) => row.id));
+    expect({ gone: ids.has(gone.id), kept: ids.has(kept.id), open: ids.has(open.id) }).toEqual({
+      gone: false,
+      kept: true,
+      open: true,
+    });
+    expect(ruleRows()['N31']).toBe(1);
+  });
+
+  it(RULE_CASES.N32, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const yearAgo = yearsBefore(now, 1);
+    const gone = await insertRecordHold(getTestDb(), {
+      targetKey: fixture('hold'),
+      status: 'released',
+      releasedAt: shift(yearAgo, -MINUTE_MS),
+      releaseReason: 'admin',
+    });
+    const kept = await insertRecordHold(getTestDb(), {
+      targetKey: fixture('hold'),
+      status: 'released',
+      releasedAt: shift(yearAgo, MINUTE_MS),
+      releaseReason: 'rejected',
+    });
+    const active = await insertRecordHold(getTestDb(), {
+      targetKey: fixture('hold'),
+      createdAt: yearsBefore(now, 2),
+    });
+    await runScope('nightly', clock);
+    const rows = await getTestDb().execute<{ id: string }>(
+      sql`select id from record_holds`,
+      'objects',
+    );
+    const ids = new Set(rows.map((row) => row.id));
+    expect({
+      gone: ids.has(gone.id),
+      kept: ids.has(kept.id),
+      active: ids.has(active.id),
+    }).toEqual({ gone: false, kept: true, active: true });
+    expect(ruleRows()['N32']).toBe(1);
+  });
+
+  it(RULE_CASES.N33, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const yearAgo = yearsBefore(now, 1);
+    const gone = await insertRecordOverride(getTestDb(), {
+      targetKey: fixture('override'),
+      status: 'retired',
+      retiredAt: shift(yearAgo, -MINUTE_MS),
+      retireReason: 'withdrawn',
+    });
+    const kept = await insertRecordOverride(getTestDb(), {
+      targetKey: fixture('override'),
+      status: 'retired',
+      retiredAt: shift(yearAgo, MINUTE_MS),
+      retireReason: 'withdrawn',
+    });
+    const active = await insertRecordOverride(getTestDb(), {
+      targetKey: fixture('override'),
+      createdAt: yearsBefore(now, 2),
+    });
+    await runScope('nightly', clock);
+    const rows = await getTestDb().execute<{ id: string }>(
+      sql`select id from record_overrides`,
+      'objects',
+    );
+    const ids = new Set(rows.map((row) => row.id));
+    expect({
+      gone: ids.has(gone.id),
+      kept: ids.has(kept.id),
+      active: ids.has(active.id),
+    }).toEqual({ gone: false, kept: true, active: true });
+    expect(ruleRows()['N33']).toBe(1);
+  });
+
+  it(RULE_CASES.N34, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const dayKey = (days: number): string =>
+      `record-reports/${isoDay(shift(now, -days * DAY_MS))}/x.ndjson.gz`;
+    for (const days of [91, 90, 89]) {
+      await putDataObject(dayKey(days));
+    }
+    await putDataObject('record-reports/not-a-date/x.ndjson.gz');
+    // The field-report folders are N11's: a 91-day-old one there is counted under N11, not N34.
+    await putDataObject(`field-reports/${isoDay(shift(now, -91 * DAY_MS))}/x.ndjson.gz`);
+    await runScope('nightly', clock);
+    expect(await listTestKeys('data', 'record-reports/')).toEqual(
+      [dayKey(90), dayKey(89), 'record-reports/not-a-date/x.ndjson.gz'].sort(),
+    );
+    expect(ruleRows()['N34']).toBe(1);
+    expect(ruleRows()['N11']).toBe(1);
+  });
+
   it(RULE_CASES.N13, async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -1244,6 +1369,32 @@ describe('J-cleanup.retention', () => {
       });
     }
 
+    const decider = await insertUser(getTestDb(), { role: 'admin' });
+    await insertRecordReport(getTestDb(), {
+      status: 'rejected',
+      decidedAt: yearsBefore(now, 2),
+      decidedBy: decider.id,
+    });
+    await insertRecordReport(getTestDb(), {
+      status: 'rejected',
+      decidedAt: now,
+      decidedBy: decider.id,
+    });
+    await insertRecordHold(getTestDb(), {
+      status: 'released',
+      releasedAt: yearsBefore(now, 2),
+      releaseReason: 'admin',
+    });
+    await insertRecordHold(getTestDb(), { targetKey: fixture('hold') });
+    await insertRecordOverride(getTestDb(), {
+      status: 'retired',
+      retiredAt: yearsBefore(now, 2),
+      retireReason: 'withdrawn',
+    });
+    await insertRecordOverride(getTestDb(), { targetKey: fixture('override') });
+    await putDataObject(`record-reports/${isoDay(shift(now, -100 * DAY_MS))}/x.ndjson.gz`);
+    await putDataObject(`record-reports/${isoDay(now)}/x.ndjson.gz`);
+
     const tables = Object.keys(RETENTION_CLASSIFICATION).filter(
       (table) => table !== 'spatial_ref_sys',
     );
@@ -1300,6 +1451,10 @@ describe('J-cleanup.retention', () => {
       'N15',
       'N16',
       'N17',
+      'N31',
+      'N32',
+      'N33',
+      'N34',
     ]);
   });
 

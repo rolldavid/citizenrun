@@ -13,6 +13,15 @@ describe('civicId', () => {
     expect(civicId('jurisdictions', 'census:123456')).toBe('12cb6d8d-d344-54ec-b091-c35e7eb6c9e0');
   });
 
+  it('gives an elector contest its id from its source key (D-943)', () => {
+    expect(civicId('elector_contests', 'president-of-the-united-states|2028-11-07|NC')).toBe(
+      '7c299167-800a-507f-b3b8-f98728e2e82c',
+    );
+    expect(civicId('elector_contests', 'president-of-the-united-states|2028-11-07|NC')).not.toBe(
+      civicId('results', 'president-of-the-united-states|2028-11-07|NC'),
+    );
+  });
+
   it('the same inputs give the same id', () => {
     expect(civicId('offices', 'zz-fixture-office')).toBe(civicId('offices', 'zz-fixture-office'));
   });

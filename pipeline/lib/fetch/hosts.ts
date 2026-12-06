@@ -6,8 +6,11 @@ import type { DataBucket } from '../bucket.ts';
 import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import type { FetchClass } from './types.ts';
 
-/** Never requested, whatever the registers say (D-325: robots.txt disallows everything). */
-export const NEVER_FETCHED_HOSTS = ['elections.il.gov'] as const;
+/**
+ * Never requested, whatever the registers say. Empty: elections.il.gov was listed only because its
+ * robots.txt disallows everything (D-325), which no longer limits a request (D-982).
+ */
+export const NEVER_FETCHED_HOSTS: readonly string[] = [];
 
 /**
  * The fetch class of each host of the records and funding sources (PIPE-host-registry). A
@@ -21,6 +24,7 @@ export const RECORD_HOST_CLASSES: Readonly<Record<string, FetchClass>> = {
   'docquery.fec.gov': 'adapter',
   'efilingapps.fec.gov': 'api',
   'api.open.fec.gov': 'api',
+  'fecgov.statuspage.io': 'api',
 };
 
 /** Throws `host_class` when `host` is listed in RECORD_HOST_CLASSES with another class. */
@@ -53,10 +57,66 @@ export function assertPathAllowed(host: string, pathname: string): void {
 /** A blocked host is tried again from CI once this long has passed. */
 export const BLOCKED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
 
+/** The pipeline variables that hold a key a public API issued the project (D-981). */
+export const API_KEY_VARIABLES = ['FEC_API_KEY'] as const;
+export type ApiKeyVariable = (typeof API_KEY_VARIABLES)[number];
+
+/**
+ * A host of a keyed public API (D-981): the variable that holds its key, the header the key
+ * travels in, and the API's published limit per key and hour.
+ */
+export type KeyedApiHost = {
+  readonly host: string;
+  readonly keyVariable: ApiKeyVariable;
+  readonly keyHeader: string;
+  readonly limitPerHour: number;
+};
+
 export type SourceHostRules = {
   readonly forbiddenHosts: readonly string[];
   readonly resultsHosts: readonly string[];
+  readonly keyedApis: readonly KeyedApiHost[];
 };
+
+/** The share of a keyed API's published hourly limit the fetcher uses (D-981). */
+export const KEYED_API_LIMIT_SHARE = 0.9;
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * The least time between two request starts to a keyed API's host, so that at most
+ * KEYED_API_LIMIT_SHARE of its hourly limit is used in any hour (D-981); never under `floorMs`.
+ */
+export function keyedApiGapMs(limitPerHour: number, floorMs: number): number {
+  const budget = Math.max(1, Math.floor(limitPerHour * KEYED_API_LIMIT_SHARE));
+  return Math.max(floorMs, Math.ceil(HOUR_MS / budget));
+}
+
+/** The keyed API entry of exactly `host` (no subdomain), or null. */
+export function keyedApiFor(host: string, rules: SourceHostRules): KeyedApiHost | null {
+  const lower = host.toLowerCase();
+  return rules.keyedApis.find((entry) => entry.host === lower) ?? null;
+}
+
+/**
+ * The hosts beyond its keyed_api entry that a key is sent to on purpose: the api.data.gov key that
+ * OpenFEC takes is also the key of api.congress.gov, which congress-photos reads (D-981).
+ */
+export const KEY_ALSO_REGISTERED_HOSTS: Readonly<Record<ApiKeyVariable, readonly string[]>> = {
+  FEC_API_KEY: ['api.congress.gov'],
+};
+
+/** Every host the key in `variable` is registered for: its keyed_api hosts and the pairs above. */
+export function keyRegisteredHosts(
+  variable: ApiKeyVariable,
+  rules: SourceHostRules,
+): readonly string[] {
+  const listed = new Map<ApiKeyVariable, readonly string[]>();
+  for (const entry of rules.keyedApis) {
+    listed.set(entry.keyVariable, [...(listed.get(entry.keyVariable) ?? []), entry.host]);
+  }
+  return [...(listed.get(variable) ?? []), ...KEY_ALSO_REGISTERED_HOSTS[variable]];
+}
 
 /** True when `host` is `listed` or a subdomain of it. */
 export function hostIsOrUnder(host: string, listed: string): boolean {

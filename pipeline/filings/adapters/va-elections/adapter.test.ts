@@ -449,7 +449,7 @@ describe('the Virginia adapter', () => {
     }
 
     it("fetch maps the fetch layer's refusals", async () => {
-      const disallowed = setup({ index: { kind: 'disallowed', reason: 'robots' } });
+      const disallowed = setup({ index: { kind: 'disallowed', reason: 'blocked_host' } });
       await expect(disallowed.adapter.fetch(disallowed.ctx)).rejects.toMatchObject({
         name: 'FilingFetchError',
         reason: 'disallowed',

@@ -44,6 +44,7 @@ describe('user agent', () => {
           userAgent: userAgent('0.0.0'),
           repoRoot: dir,
           hostRules: EMPTY_RULES,
+          apiKeys: {},
           zoneForState: () => null,
           electionDatesForState: () => [],
           stateDir: dir,
@@ -69,7 +70,7 @@ describe('user agent', () => {
     expect(policy).toContain(productToken());
     expect(policy).toContain(userAgent('<version>'));
     expect(policy).toContain(`https://github.com/${repo}/issues`);
-    expect(policy).not.toContain('plans/');
+    expect(policy).not.toMatch(/plans\//u);
     expect(policy).not.toMatch(/D-\d{3}/u);
     expect(policy).not.toMatch(/R-\d{3}/u);
     expect(policy).not.toContain('milestone');

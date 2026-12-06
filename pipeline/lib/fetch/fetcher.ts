@@ -1,5 +1,6 @@
 // The pipeline's one way out to the network (PIPE-fetch). Every rule of the crawl policy (D-331)
-// is applied here, in one request path shared by fetch(), download() and stream().
+// is applied here, in one request path shared by fetch(), download() and stream(). robots.txt is
+// read and recorded with each request but never refuses one (D-982).
 import { Readable } from 'node:stream';
 import type { Logger } from '@citizenrun/shared';
 import type { DataBucket } from '../bucket.ts';
@@ -10,16 +11,20 @@ import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import { HostLock } from './host-lock.ts';
 import { FALLBACK_ZONE, isElectionNight } from './hours.ts';
 import {
+  API_KEY_VARIABLES,
   HostRegistry,
   assertHostClass,
   assertPathAllowed,
   hostIsOrUnder,
   isForbiddenHost,
+  keyedApiFor,
+  keyRegisteredHosts,
+  keyedApiGapMs,
   queueForLocalFetch,
 } from './hosts.ts';
-import type { BlockReason, SourceHostRules } from './hosts.ts';
-import { DailyCapError, HostLimiter } from './rate.ts';
-import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision, robotsDecisionForUrl } from './robots.ts';
+import type { ApiKeyVariable, BlockReason, SourceHostRules } from './hosts.ts';
+import { DailyCapError, HostLimiter, MIN_GAP_MS } from './rate.ts';
+import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision } from './robots.ts';
 import type { RobotsRecord, RobotsVerdict } from './robots.ts';
 import type { Transport, TransportResponse } from './transport.ts';
 import type {
@@ -54,6 +59,8 @@ export const RETRY_AFTER_CAP_MS = 3_600_000;
 export const CRAWL_DEFER_AFTER_MS = 60_000;
 /** The bytes of a 403, 429 or 503 body read for the challenge scan. */
 export const CHALLENGE_SCAN_BYTES = 65_536;
+/** The header an API key travels in when no keyed_api entry names another (D-981). */
+export const DEFAULT_KEY_HEADER = 'x-api-key';
 /** The only hosts an Authorization header may go to: those of the api.data.gov key (PIPE-fetch). */
 export const AUTHORIZATION_HOSTS: readonly string[] = ['api.data.gov', 'api.congress.gov'];
 
@@ -68,6 +75,8 @@ export type FetcherDeps = {
   userAgent: string;
   repoRoot: string;
   hostRules: SourceHostRules;
+  /** The keys of the keyed APIs of `hostRules` (D-981), by variable; null or absent when unset. */
+  apiKeys: Readonly<Partial<Record<ApiKeyVariable, string | null>>>;
   zoneForState: (state: string) => string | null;
   electionDatesForState: (state: string) => readonly string[];
   stateDir: string;
@@ -81,6 +90,10 @@ export type ChallengeEntry = {
 };
 
 export interface PipelineFetcher extends Fetcher {
+  /**
+   * What robots.txt says of `url`, read through the cache, for the record: it never refuses a
+   * request (D-982). A challenge page in its place stops the host, and a stopped host reads as one.
+   */
   robotsFor(
     url: string,
   ): Promise<{ verdict: RobotsVerdict; decision: 'allowed' | 'disallowed' | 'absent' }>;
@@ -111,11 +124,18 @@ type Attempt =
   | { kind: 'retry'; status: number; retryAfterMs: number | null; waitMs: number | null }
   | { kind: 'block'; status: number; reason: BlockReason };
 
+/**
+ * What robots.txt says of a request, as the fetch.done line records it (D-982): `disallowed_read`
+ * is a path robots.txt disallows that was requested anyway; `unavailable` is a robots.txt that gave
+ * no answer (a 5xx, a network error, a redirect loop).
+ */
+export type RobotsRecordValue = 'allowed' | 'disallowed_read' | 'absent' | 'unavailable';
+
 /** What the fetch.done line reports. */
 type Trace = {
   host: string | null;
   status: number | null;
-  robots: 'allowed' | 'disallowed' | 'absent' | 'excepted' | null;
+  robots: RobotsRecordValue | null;
   bytes: number;
   cached: boolean;
 };
@@ -242,7 +262,17 @@ function isoAt(ms: number): string {
 export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   assertFetcherMayStart(deps.repoRoot);
   const { transport, clock, bucket, log } = deps;
-  const limiter = new HostLimiter(clock, new HostLock(deps.stateDir, clock));
+  // A keyed API's host keeps the gap its published hourly limit needs (D-981); every other host
+  // keeps MIN_GAP_MS.
+  const gapFor = (host: string): number => {
+    const keyed = keyedApiFor(host, deps.hostRules);
+    return keyed === null ? MIN_GAP_MS : keyedApiGapMs(keyed.limitPerHour, MIN_GAP_MS);
+  };
+  const limiter = new HostLimiter(clock, new HostLock(deps.stateDir, clock), gapFor);
+  // The keys that are set; a request whose URL holds one is refused before it is sent (D-981).
+  const keyValues = Object.values(deps.apiKeys).filter(
+    (value): value is string => typeof value === 'string' && value !== '',
+  );
   const token = productToken();
   const stopped = new Set<string>();
   // Hosts a crawl request may not contact before the instant a long Retry-After named (D-884).
@@ -261,6 +291,72 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   };
 
   const isForbidden = (host: string): boolean => isForbiddenHost(host, deps.hostRules);
+
+  /**
+   * True when `host` is a registered keyed API and the request carries its key, set and equal,
+   * in the key's header (D-981): the daily cap does not govern that request.
+   */
+  const carriesApiKey = (host: string, headers: Readonly<Record<string, string>>): boolean => {
+    const keyed = keyedApiFor(host, deps.hostRules);
+    if (keyed === null) {
+      return false;
+    }
+    const key = deps.apiKeys[keyed.keyVariable] ?? null;
+    if (key === null || key === '') {
+      return false;
+    }
+    const wanted = keyed.keyHeader.toLowerCase();
+    return Object.entries(headers).some(
+      ([name, value]) => name.toLowerCase() === wanted && value === key,
+    );
+  };
+
+  // The header names a key travels in, and every host some key is registered for (D-981).
+  const keyHeaderNames = new Set([
+    DEFAULT_KEY_HEADER,
+    ...deps.hostRules.keyedApis.map((entry) => entry.keyHeader.toLowerCase()),
+  ]);
+  const anyKeyHosts: ReadonlySet<string> = new Set(
+    API_KEY_VARIABLES.flatMap((variable) => keyRegisteredHosts(variable, deps.hostRules)),
+  );
+
+  /**
+   * The hosts a header may carry its value to, or null when it carries no key: a set key's value,
+   * in any header, goes only to the hosts that key is registered for; any value in a key header
+   * goes only to a host some key is registered for.
+   */
+  const keyHostsOf = (name: string, value: string): ReadonlySet<string> | null => {
+    for (const variable of API_KEY_VARIABLES) {
+      const key = deps.apiKeys[variable] ?? null;
+      if (key !== null && key !== '' && value === key) {
+        return new Set(keyRegisteredHosts(variable, deps.hostRules));
+      }
+    }
+    return keyHeaderNames.has(name.toLowerCase()) ? anyKeyHosts : null;
+  };
+
+  /**
+   * The caller's headers for a redirect from `fromHost` to `toHost` (D-981): a key goes on to
+   * another host only when that host is registered for the same key, and is withheld otherwise.
+   */
+  const headersForRedirect = (
+    headers: Readonly<Record<string, string>>,
+    fromHost: string,
+    toHost: string,
+  ): Readonly<Record<string, string>> => {
+    if (toHost === fromHost) {
+      return headers;
+    }
+    const kept = Object.entries(headers).filter(([name, value]) => {
+      const hosts = keyHostsOf(name, value);
+      return hosts === null || hosts.has(toHost);
+    });
+    if (kept.length === Object.keys(headers).length) {
+      return headers;
+    }
+    log.warn('fetch.key_withheld', { from: fromHost, to: toHost });
+    return Object.fromEntries(kept);
+  };
 
   const baseHeaders = (): Record<string, string> => ({ 'User-Agent': deps.userAgent });
 
@@ -681,13 +777,16 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     let target = parseTarget(req.url);
     let method = req.method ?? 'GET';
     let body = req.body;
-    const extraHeaders = req.headers ?? {};
+    let extraHeaders: Readonly<Record<string, string>> = req.headers ?? {};
     for (let hops = 0; ;) {
       const host = target.url.hostname.toLowerCase();
       trace.host = host;
       assertHostClass(host, req.class);
       assertPathAllowed(host, target.url.pathname);
       checkHeaders(extraHeaders, host);
+      if (keyValues.some((key) => target.url.href.includes(key))) {
+        throw new FetchRequestError('an API key travels only in its header, never in a URL');
+      }
       if (isForbidden(host)) {
         throw new ForbiddenHostError(host);
       }
@@ -719,36 +818,46 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         return { kind: 'disallowed', reason: 'election_night' };
       }
 
+      // A keyed public API request keeps its API's pace and skips the daily cap (D-981).
+      const keyed = carriesApiKey(host, extraHeaders);
+      // robots.txt is read and recorded but never refuses a request (D-982). A challenge page in
+      // its place still stops the host. Reading it counts toward the daily cap; a keyed request
+      // whose host has reached the cap goes on without a fresh reading.
       let verdict: RobotsVerdict;
       try {
         verdict = await robots.verdict(host);
       } catch (error) {
-        if (error instanceof DailyCapError) {
+        if (!(error instanceof DailyCapError)) {
+          throw error;
+        }
+        if (!keyed) {
           return { kind: 'disallowed', reason: 'daily_cap' };
         }
-        throw error;
+        verdict = { status: null, kind: 'unavailable', rules: null };
       }
       switch (verdict.kind) {
-        case 'unavailable':
-          return { kind: 'disallowed', reason: 'robots_unavailable' };
         case 'challenge': {
           const status = verdict.status ?? 0;
           trace.status = status;
           await block(host, status, 'challenge', entry);
           return { kind: 'challenge', status };
         }
+        case 'unavailable':
+          trace.robots = 'unavailable';
+          break;
         case 'absent':
           trace.robots = 'absent';
           break;
-        case 'rules': {
-          // An excepted endpoint (D-871) passes a `*`-group disallow, never one for our token.
-          const decision = robotsDecisionForUrl(verdict.rules ?? { groups: [] }, token, target.url);
-          trace.robots = decision;
-          if (decision === 'disallowed') {
-            return { kind: 'disallowed', reason: 'robots' };
-          }
+        case 'rules':
+          trace.robots =
+            robotsDecision(
+              verdict.rules ?? { groups: [] },
+              token,
+              `${target.url.pathname}${target.url.search}`,
+            ) === 'disallowed'
+              ? 'disallowed_read'
+              : 'allowed';
           break;
-        }
       }
 
       // The user agent is always ours: a caller's User-Agent header is dropped.
@@ -771,7 +880,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         const firstRequest = !contacted.has(host);
         let release: () => void;
         try {
-          release = await limiter.acquire(host, utcDate(clock.now()));
+          release = await limiter.acquire(host, utcDate(clock.now()), !keyed);
         } catch (error) {
           if (error instanceof DailyCapError) {
             return { kind: 'disallowed', reason: 'daily_cap' };
@@ -839,6 +948,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           if (next.protocol !== 'https:') {
             return { kind: 'error', status: outcome.status, reason: 'http_status' };
           }
+          if (req.followRedirect !== undefined && !req.followRedirect(next.href)) {
+            return { kind: 'error', status: outcome.status, reason: 'redirect_refused' };
+          }
           if (
             outcome.status === 303 ||
             (outcome.status !== 307 && outcome.status !== 308 && method === 'POST')
@@ -846,6 +958,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             method = method === 'HEAD' ? 'HEAD' : 'GET';
             body = undefined;
           }
+          extraHeaders = headersForRedirect(extraHeaders, host, next.hostname.toLowerCase());
           target = { url: next, upgraded };
           continue;
         }

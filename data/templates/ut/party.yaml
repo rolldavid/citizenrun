@@ -1,0 +1,102 @@
+# Utah: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# The Election Code leaves each party's officers, committees and their selection to the party's own
+# constitution and bylaws (Utah Code 20A-8-401(2)) and defines the convention as the party meeting
+# at which party officers and delegates are selected (20A-1-102(14)): no party office is on a public
+# ballot, so the selection is a party meeting and the offices have no election and no filing (D-318).
+# Neither the code nor the bylaws provisions count the officers or delegates, so both entries hold
+# no count. Utah's election authority publishes no party calendar page.
+schema_version: 1
+state: UT
+party_committee:
+  selection:
+    value: party_meeting
+    source_url: https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S102_2026050620260506.html
+    quote: '"Convention" means the political party convention at which party officers and delegates are selected.'
+    citation: Utah Code 20A-1-102(14)
+  unit: county
+  seats_rule:
+    value: the party officers and committees each party's constitution or bylaws define
+    source_url: https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S401_2025050720250507.html
+    quote: (i) a description of the position, selection process, qualifications, duties, and terms of each party officer and committees defined by constitution and bylaws;
+    citation: Utah Code 20A-8-401(2)(a)(i)
+  term_years: null
+  # D-318's fallback: one office per county party per major party. The Lieutenant Governor's 2026
+  # candidate manual lists seven parties; the Election Code names no major party.
+  parties:
+    - democratic
+    - republican
+  offices:
+    # Delegates to the county or state convention, chosen at the party's own neighborhood caucus as
+    # its bylaws provide; no count is written.
+    - key: convention-delegate
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Delegate to the County or State Convention'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: ut_party_convention
+      track_set: ut_party_no_filing
+      partisan:
+        value: true
+        source_url: https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S101_2025101420251206.html
+        quote: '"County political party" means, for each registered political party, all of the persons within a single county who, under definitions established by the county political party, are members of the registered political party.'
+        citation: Utah Code 20A-8-101(2)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: other
+          value: the requirements the party's constitution or bylaws set for taking part in party processes
+          source_url: https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S401_2025050720250507.html
+          quote: (iii) a description of the requirements for participation in party processes;
+          citation: Utah Code 20A-8-401(2)(a)(iii)
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # The county political party's officers, whose positions, number and selection its bylaws set
+    # and whose names it reports to the Lieutenant Governor (20A-8-402(2)); no count is written.
+    - key: county-party-officer
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} Officer'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: ut_party_convention
+      track_set: ut_party_no_filing
+      partisan:
+        value: true
+        source_url: https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S101_2025101420251206.html
+        quote: '"County political party" means, for each registered political party, all of the persons within a single county who, under definitions established by the county political party, are members of the registered political party.'
+        citation: Utah Code 20A-8-101(2)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: other
+          value: the qualifications the party's constitution or bylaws set for each party officer
+          source_url: https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S401_2025050720250507.html
+          quote: (i) a description of the position, selection process, qualifications, duties, and terms of each party officer and committees defined by constitution and bylaws;
+          citation: Utah Code 20A-8-401(2)(a)(i)
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

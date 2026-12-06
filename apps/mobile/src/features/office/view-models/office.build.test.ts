@@ -18,8 +18,8 @@ function officeOf(vm: typeof officeReady): OfficeDetail {
 const OFFICE = officeOf(officeReady);
 const WITH_CANDIDATES = officeOf(officeCandidates);
 const [FIRST_CANDIDACY, SECOND_CANDIDACY] = WITH_CANDIDATES.candidates as [
-  CandidacyView,
-  CandidacyView,
+  OfficeDetail['candidates'][number],
+  OfficeDetail['candidates'][number],
 ];
 
 const noop = (): void => undefined;
@@ -152,7 +152,7 @@ describe('buildOffice', () => {
         office: {
           ...WITH_CANDIDATES,
           officeholders: [rosterHolder, linkedHolder],
-          candidates: [FIRST_CANDIDACY, rosterCandidacy],
+          candidates: [FIRST_CANDIDACY, { ...rosterCandidacy, fundingPointer: null }],
         },
       }),
     );

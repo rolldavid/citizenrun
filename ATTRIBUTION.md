@@ -29,6 +29,23 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://docquery.fec.gov/
+- Federal Election Commission: https://efilingapps.fec.gov/
+- openFEC API: https://api.open.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://www.fec.gov/
 - Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0: https://doi.org/
 - MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20: https://doi.org/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/

@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'NE'
+name: 'Nebraska'
+rules_module: 'ne'
+notes: 'The Legislature has one chamber whose members are nominated and elected on a nonpartisan ballot (Neb. Const. art. III, secs. 1 and 7), and the elections of the City of Lincoln and of its board of education follow the city''s home rule charter, which no source read gives, so their dates read "not known yet".'

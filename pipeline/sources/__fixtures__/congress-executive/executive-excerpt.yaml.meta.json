@@ -1,0 +1,11 @@
+{
+  "url": "https://unitedstates.github.io/congress-legislators/executive.yaml",
+  "fetchedAt": "2026-12-05T09:10:33.731Z",
+  "sha256": "0553fe3f524e335db96a3675671cb4a33a11f919c95be1d2660d438e187aca68",
+  "contentType": "text/yaml",
+  "originalSha256": "a2ab6d1043f9fb77cffc6ffe97f87d774c7dbdd82bd22919b33e7dba7cba12df",
+  "transformations": [
+    "kept the records of B000444, O000167, govtrack 412733 and V000137, in file order, lines as written",
+    "removed each record's bio block (birthday and gender), which the parser does not read"
+  ]
+}

@@ -28,6 +28,8 @@ import {
   insertNotification,
   insertOffice,
   insertPushToken,
+  insertRecordOverride,
+  insertRecordReport,
   insertUpload,
   insertUser,
   listTestKeys,
@@ -60,6 +62,17 @@ import { notifyPushReceipts } from './jobs/notify/push-receipts.ts';
 import { notifyPush } from './jobs/notify/push.ts';
 import { opsAlertJob } from './jobs/ops/alert.ts';
 import { opsDeadJob } from './jobs/ops/dead.ts';
+import {
+  RECORD_OVERRIDES_KEY,
+  recordOverridesExport,
+} from './jobs/records/record-overrides-export.ts';
+import {
+  RECORD_REPORTS_PREFIX,
+  recordReportsExport,
+  recordReportsExportKey,
+} from './jobs/records/record-reports-export.ts';
+import { recordReportsSla } from './jobs/records/record-reports-sla.ts';
+import { reportsSla } from './jobs/reports/sla.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
 import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
@@ -688,6 +701,139 @@ async function fieldReportsExportPaths(): Promise<void> {
   expect(anyLineHolds(report.userId ?? marker())).toBe(false);
 }
 
+async function recordReportsExportPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const report = await insertRecordReport(getTestDb());
+  expect(report.note).toContain(marker());
+  // Retry: the data bucket does not exist, so the put throws and nothing is marked exported.
+  const retried = await runJob(
+    recordReportsExport,
+    {},
+    { clock, storage: { data: await missingDataBucket() } },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  // Success: the object holds the report's target and link, never the note or the reporter.
+  const done = await runJob(recordReportsExport, {}, { clock });
+  expect(done.outcome).toBe('completed');
+  const key = recordReportsExportKey(BUNDLE_NOW, done.ctx.job.id);
+  expect(await listTestKeys('data', RECORD_REPORTS_PREFIX)).toContain(key);
+  const text = gunzipSync((await getTestObject('data', key)) ?? new Uint8Array()).toString('utf8');
+  expect(text).toContain(report.id);
+  expect(text).not.toContain(marker());
+  expect(text).not.toContain(report.reporterId ?? marker());
+
+  // Permanent: a stored row the export schema refuses; its note stays out of every line.
+  await insertRecordReport(getTestDb(), {
+    sourceUrl: 'https://',
+    targetKey: 'fec:2026:C99999801:C99999909:direct',
+  });
+  const failed = await runJob(recordReportsExport, {}, { clock });
+  expect(failed.outcome).toBe('permanent');
+  await expectNoMarkerOutsideRows();
+  expect(anyLineHolds(report.reporterId ?? marker())).toBe(false);
+}
+
+async function recordOverridesExportPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const admin = await insertUser(getTestDb(), { role: 'admin' });
+  const report = await insertRecordReport(getTestDb());
+  expect(report.note).toContain(marker());
+  await insertRecordOverride(getTestDb(), { createdBy: admin.id, reportId: report.id });
+  // Retry: the data bucket does not exist, so the put throws.
+  const retried = await runJob(
+    recordOverridesExport,
+    {},
+    { clock, storage: { data: await missingDataBucket() } },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  // Success: the object names the report by id, never its note or the admin.
+  const done = await runJob(recordOverridesExport, {}, { clock });
+  expect(done.outcome).toBe('completed');
+  const text = gunzipSync(
+    (await getTestObject('data', RECORD_OVERRIDES_KEY)) ?? new Uint8Array(),
+  ).toString('utf8');
+  expect(text).toContain(report.id);
+  expect(text).not.toContain(marker());
+  expect(text).not.toContain(admin.id);
+
+  // Permanent: a stored value the export schema refuses.
+  await insertRecordOverride(getTestDb(), {
+    targetKey: 'fec:2026:C99999801:C99999909:direct',
+    value: { target_type: 'money_row', action: 'withdraw', fixture: true },
+  });
+  const failed = await runJob(recordOverridesExport, {}, { clock });
+  expect(failed.outcome).toBe('permanent');
+  await expectNoMarkerOutsideRows();
+  expect(anyLineHolds(admin.id)).toBe(false);
+}
+
+// A send that always fails, so a job that only enqueues takes its retry path.
+function failingEnqueue(): Promise<string | null> {
+  return Promise.reject(new RetryableJobError('fixture enqueue failure'));
+}
+
+// An open removal request whose requester and text hold the marker, due within the hour.
+async function insertMarkedRemovalRequest(now: Date): Promise<string> {
+  const id = newId();
+  await getTestDb().execute(
+    sql`insert into removal_requests
+          (id, kind, requester_name, requester_contact, description, received_at, due_at)
+        values (${id}::uuid, 'photo', ${`Fixture requester ${marker()}`},
+                ${`fixture-${marker()}@example.test`}, ${`Fixture description ${marker()}`},
+                ${now.toISOString()}::timestamptz,
+                ${new Date(now.getTime() + 60 * 60 * 1000).toISOString()}::timestamptz)`,
+  );
+  return id;
+}
+
+async function reportsSlaPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const requestId = await insertMarkedRemovalRequest(BUNDLE_NOW);
+  const report = await insertRecordReport(getTestDb(), { dueAt: BUNDLE_NOW });
+  expect(report.note).toContain(marker());
+
+  // Retry: the alert cannot be sent.
+  const retried = await runJob(reportsSla, { scope: 'hourly' }, { clock, enqueue: failingEnqueue });
+  expect(retried.outcome).toBe('failed');
+
+  // Success: the alert names the request by id only, and the digest carries counts only.
+  expect((await runJob(reportsSla, { scope: 'hourly' }, { clock })).outcome).toBe('completed');
+  expect((await peekQueue('notify.event')).map((job) => job.data)).toEqual([
+    {
+      event: 'admin_alert',
+      kind: 'removal_due',
+      subjectType: 'removal_request',
+      subjectId: requestId,
+    },
+  ]);
+  expect((await runJob(reportsSla, { scope: 'digest' }, { clock })).outcome).toBe('completed');
+  await expectNoMarkerOutsideRows();
+}
+
+async function recordReportsSlaPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const report = await insertRecordReport(getTestDb(), { dueAt: BUNDLE_NOW });
+  expect(report.note).toContain(marker());
+
+  // Retry: the alert cannot be sent.
+  const retried = await runJob(recordReportsSla, {}, { clock, enqueue: failingEnqueue });
+  expect(retried.outcome).toBe('failed');
+
+  // Success: the alert names the report by id only.
+  expect((await runJob(recordReportsSla, {}, { clock })).outcome).toBe('completed');
+  expect((await peekQueue('notify.event')).map((job) => job.data)).toEqual([
+    {
+      event: 'admin_alert',
+      kind: 'record_report_overdue',
+      subjectType: 'record_report',
+      subjectId: report.id,
+    },
+  ]);
+  await expectNoMarkerOutsideRows();
+}
+
 async function dbSizeCheckPaths(): Promise<void> {
   // Success over the line with the fake reader: the alert's values hold only gb and pct.
   const over = createDbSizeCheckJob({
@@ -1042,6 +1188,11 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: notifyDeadlinesPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish',
   },
+  'reports.sla': {
+    covered: true,
+    run: reportsSlaPaths,
+    noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
+  },
   'money.poll': {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it reads the money pointer and bundle rows only`,
@@ -1050,6 +1201,13 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     covered: false,
     reason:
       'reads public filing rows of a bundle; its log lines carry ids and counts only, and the core logs nothing',
+  },
+  'record-reports.export': { covered: true, run: recordReportsExportPaths },
+  'record-overrides.export': { covered: true, run: recordOverridesExportPaths },
+  'record-reports.sla': {
+    covered: true,
+    run: recordReportsSlaPaths,
+    noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
   },
 };
 
@@ -1126,6 +1284,22 @@ describe('worker privacy', () => {
 
   it('field-report exports carry no user and no message', async () => {
     await runCovered('field-reports.export');
+  });
+
+  it('record report exports carry no reporter and no note', async () => {
+    await runCovered('record-reports.export');
+  });
+
+  it('record override exports carry no admin and no note', async () => {
+    await runCovered('record-overrides.export');
+  });
+
+  it('the moderation clock names requests by id and sends counts only', async () => {
+    await runCovered('reports.sla');
+  });
+
+  it('the dispute clock names reports by id only', async () => {
+    await runCovered('record-reports.sla');
   });
 
   it('the size alert carries only its size', async () => {

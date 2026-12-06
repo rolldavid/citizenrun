@@ -463,6 +463,8 @@ const PLACEHOLDERS: Readonly<Record<string, readonly string[]>> = {
     'fire-district-board',
     'special-district-other',
     'party-committee',
+    'us-president',
+    'us-vice-president',
   ],
 };
 
@@ -513,14 +515,14 @@ describe('office art and data', () => {
 
   it('reads the data file', () => {
     const ids = readIllustrationIds(readFileSync(join(ROOT, 'data', 'office-types.yaml'), 'utf8'));
-    expect(ids).toHaveLength(39);
+    expect(ids).toHaveLength(41);
     expect(ids).toContain('congress');
     expect(ids).toContain('city-council');
   });
 
   it('office and pin files are the illustration ids', () => {
     const ids = readIllustrationIds(readFileSync(join(ROOT, 'data', 'office-types.yaml'), 'utf8'));
-    expect(ids).toHaveLength(39);
+    expect(ids).toHaveLength(41);
     expect(
       officeArtParityProblems({
         illustrationIds: ids,
@@ -536,7 +538,7 @@ describe('office art and data', () => {
         placeholders.map((placeholder) => [placeholder, relative]),
       ),
     );
-    expect(Object.keys(expected)).toHaveLength(33);
+    expect(Object.keys(expected)).toHaveLength(35);
     for (const folder of [OFFICE_ART_FOLDER, PIN_FOLDER]) {
       const found: Record<string, string> = {};
       for (const file of readdirSync(join(ROOT, folder)).sort()) {

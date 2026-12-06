@@ -27,6 +27,10 @@ const CASES: ReadonlyArray<[string, RouteClass]> = [
   ['/settings/a/b', 'session'],
   ['/dev/gallery', 'dev'],
   ['/dev/screens/office/fixture', 'dev'],
+  ['/c/fixture-person/funding', 'record_page'],
+  ['/committees/C99999901', 'record_page'],
+  ['/how-we-count', 'record_page'],
+  ['/corrections', 'record_page'],
 ];
 
 describe('routeClassOf', () => {
@@ -51,6 +55,10 @@ describe('routeClassOf', () => {
       '',
       '//example.org',
       '/office/a/run/x',
+      '/measures/x',
+      '/c/fixture-person/record',
+      '/committees',
+      '/c/fixture-person/funding/x',
     ]) {
       expect(routeClassOf(path), path).toBe('unknown');
     }
@@ -61,6 +69,12 @@ describe('routeClassOf', () => {
     expect(routeClassOf('/explore#top')).toBe('session');
     expect(routeClassOf('/?next=%2Fexplore')).toBe('public');
     expect(routeClassOf('/admin?x=/explore')).toBe('unknown');
+  });
+
+  it('the record pages stand beside the person page', () => {
+    expect(routeClassOf('/c/abc')).toBe('public');
+    expect(routeClassOf('/c/abc/funding?cycle=2024')).toBe('record_page');
+    expect(routeClassOf('/measures/x')).toBe('unknown');
   });
 
   it('one trailing slash is ignored', () => {
@@ -76,6 +90,7 @@ describe('routeClassOf', () => {
 
   it('the table is the L-route-classes table', () => {
     expect(ROUTE_CLASSES.map((row) => row.routeClass)).toEqual([
+      'record_page',
       'public',
       'auth',
       'onboarding',
@@ -84,6 +99,7 @@ describe('routeClassOf', () => {
     ]);
     const patterns = Object.fromEntries(ROUTE_CLASSES.map((row) => [row.routeClass, row.patterns]));
     expect(patterns).toEqual({
+      record_page: ['/c/:slug/funding', '/committees/:fecId', '/how-we-count', '/corrections'],
       public: ['/', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'],
       auth: ['/welcome', '/sign-in'],
       onboarding: [

@@ -1,4 +1,4 @@
-// Louisiana's run-plan templates (PIPE-runplan-format, PIPE-state-pilots-runplan, R-063): the
+// Louisiana's run-plan templates (PIPE-runplan-format, PIPE-state-pilots-runplan): the
 // generic steps with the Election Code's notes, and the campaign treasurer step for candidates the
 // Campaign Finance Disclosure Act covers. Dates, fees and signatures come from the track
 // (L-run-plan step 4); no step here has an anchor of its own.

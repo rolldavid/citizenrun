@@ -1,6 +1,23 @@
-import { notifications } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
-import { getTestDb, insertNotification, insertUser } from '@citizenrun/db/testing';
+import {
+  declarations,
+  deadlineReminderRow,
+  insertNotificationRows,
+  notifications,
+  offices,
+  publicDeclarationRow,
+  users,
+} from '@citizenrun/db';
+import type { Db, NotificationRowInput, Tx } from '@citizenrun/db';
+import {
+  getTestDb,
+  insertDeclaration,
+  insertElection,
+  insertJurisdiction,
+  insertNotification,
+  insertOffice,
+  insertUser,
+} from '@citizenrun/db/testing';
+import { newId } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { countUnreadNotifications } from './unread.ts';
@@ -24,6 +41,48 @@ async function counted() {
     await insertNotification(db, { userId: other.id, type: 'like', target: null });
   }
   return { db, user, other, unread };
+}
+
+async function writeRow(db: Db, userId: string, row: NotificationRowInput): Promise<void> {
+  await db.transaction((tx) => insertNotificationRows(tx, [{ ...row, id: newId(), userId }]));
+}
+
+/** A viewer with one unread public_declaration row and one unread reminder of the same office. */
+async function declared() {
+  const db = getTestDb();
+  const viewer = await insertUser(db);
+  const declarer = await insertUser(db);
+  const jurisdiction = await insertJurisdiction(db, { timezone: 'America/Chicago' });
+  const seat = await insertOffice(db, { jurisdictionId: jurisdiction.id });
+  const election = await insertElection(db, { officeId: seat.id, electionDate: '2027-11-02' });
+  const declaration = await insertDeclaration(db, {
+    userId: declarer.id,
+    officeId: seat.id,
+    public: true,
+  });
+  await writeRow(
+    db,
+    viewer.id,
+    publicDeclarationRow({
+      declarationId: declaration.id,
+      officeId: seat.id,
+      declarerId: declarer.id,
+    }),
+  );
+  await writeRow(
+    db,
+    viewer.id,
+    deadlineReminderRow({
+      electionId: election.id,
+      officeId: seat.id,
+      declarationId: null,
+      days: 14,
+      threshold: 14,
+      closesOn: '2027-06-01',
+      closesTime: null,
+    }),
+  );
+  return { db, viewer, declarer, seat, declaration };
 }
 
 describe('countUnreadNotifications', () => {
@@ -66,6 +125,51 @@ describe('countUnreadNotifications', () => {
     await insertNotification(db, { userId: admin.id, type: 'admin_alert', target: null });
     await insertNotification(db, { userId: admin.id, type: 'like', target: null });
     expect(await countUnreadNotifications(db, admin.id)).toBe(1);
+  });
+
+  it('counts the rows Activity lists', async () => {
+    const { db, viewer } = await declared();
+    expect(await countUnreadNotifications(db, viewer.id)).toBe(2);
+  });
+
+  it('a public declaration that has ended, gone private or been hidden is not counted', async () => {
+    for (const change of [
+      { endedAt: READ_AT },
+      { isPublic: false },
+      { hiddenAt: READ_AT },
+    ] as const) {
+      const { db, viewer, declaration } = await declared();
+      await db.update(declarations).set(change).where(eq(declarations.id, declaration.id));
+      // The reminder of the same office still counts; the declaration row no longer does.
+      expect(await countUnreadNotifications(db, viewer.id)).toBe(1);
+    }
+  });
+
+  it('a public declaration whose declarer is not active is not counted', async () => {
+    const { db, viewer, declarer } = await declared();
+    await db
+      .update(users)
+      .set({ status: 'suspended', suspendedAt: READ_AT })
+      .where(eq(users.id, declarer.id));
+    expect(await countUnreadNotifications(db, viewer.id)).toBe(1);
+  });
+
+  it('a row of a retired office is not counted', async () => {
+    const { db, viewer, seat } = await declared();
+    await db.update(offices).set({ retiredAt: READ_AT }).where(eq(offices.id, seat.id));
+    expect(await countUnreadNotifications(db, viewer.id)).toBe(0);
+  });
+
+  it('a row with a malformed target is not counted and does not fail the count', async () => {
+    const db = getTestDb();
+    const viewer = await insertUser(db);
+    await insertNotification(db, {
+      userId: viewer.id,
+      type: 'deadline_reminder',
+      target: { type: 'election', id: 'not-a-uuid', office_id: 'not-a-uuid' },
+    });
+    await insertNotification(db, { userId: viewer.id, type: 'like', target: null });
+    expect(await countUnreadNotifications(db, viewer.id)).toBe(1);
   });
 
   it('uses the unread index', async () => {

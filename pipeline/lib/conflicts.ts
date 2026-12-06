@@ -24,6 +24,7 @@ export const CONFLICT_TABLES = [
   'results',
   'people',
   'officeholders',
+  'elector_contests',
 ] as const;
 
 /** A holder date or a party key only: never a person's name or free text. */

@@ -8,14 +8,16 @@ import { entitySpellingKey } from '@citizenrun/shared/funding';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
-import type { Enqueue } from '../queue/enqueue.ts';
+import type { Enqueue, EnqueueOptions } from '../queue/enqueue.ts';
 import {
+  MONEY_GATE_CASES,
   fixtureEnqueue,
   getTestDb,
   insertCandidacy,
   insertCandidacyFiling,
   insertElection,
   insertPerson,
+  insertRecordOverride,
 } from '../testing/index.ts';
 import {
   FIXTURE_CAMPAIGN,
@@ -26,6 +28,7 @@ import {
   baseMoneyRows,
   campaignLink,
   directReceipt,
+  earmarkedReceipt,
   personCycle,
   withChange,
 } from './__fixtures__/money/build.ts';
@@ -571,6 +574,172 @@ describe('loadMoneyBundle', () => {
         sql`select status, source_check from record_reports where id = ${reportId}::uuid`,
       );
       expect(report).toEqual({ status: 'open', source_check: null });
+    });
+
+    describe('the override export send', () => {
+      type Sent = { name: string; payload: unknown; options: EnqueueOptions | undefined };
+      const EARMARKED_2026 = String(earmarkedReceipt().source_key);
+      let sent: Sent[];
+
+      // Wraps the test's enqueue in a recorder that keeps each call, then delegates.
+      beforeEach(() => {
+        sent = [];
+        const send = enqueue;
+        enqueue = (name, payload, options) => {
+          sent.push({ name, payload, options });
+          return send(name, payload, options);
+        };
+      });
+
+      async function activeOverride(targetKey: string): Promise<string> {
+        const row = await insertRecordOverride(db, {
+          targetId: civicId('money_receipts', targetKey),
+          targetKey,
+        });
+        return row.id;
+      }
+
+      function exportCalls(): Sent[] {
+        return sent.filter((call) => call.name === 'record-overrides.export');
+      }
+
+      async function exportJobs(): Promise<{ data: unknown; singleton_key: string | null }[]> {
+        return db.execute<{ data: unknown; singleton_key: string | null }>(
+          sql`select data, singleton_key from pgboss.job where name = 'record-overrides.export'`,
+          'objects',
+        );
+      }
+
+      it("a repository resolution that retires an override sends one override export in the load's transaction", async () => {
+        await loaded(baseMoneyRows(world));
+        const override = await activeOverride(DIRECT_2026);
+        const { bundleId, result } = await load(
+          withChange(world, (rows) => {
+            rows.override_resolutions = [overrideResolution(override, DIRECT_2026, 'repository')];
+          }),
+        );
+        expect(result.status).toBe('loaded');
+        expect(result.stats.overrides_retired).toBe(1);
+        const row = await one<{
+          status: string;
+          retire_reason: string;
+          retired_by_bundle_id: string;
+        }>(
+          sql`select status, retire_reason, retired_by_bundle_id from record_overrides
+              where id = ${override}::uuid`,
+        );
+        expect(row).toEqual({
+          status: 'retired',
+          retire_reason: 'carried_by_bundle',
+          retired_by_bundle_id: bundleId,
+        });
+        const calls = exportCalls();
+        expect(calls).toHaveLength(1);
+        expect(calls[0]?.payload).toEqual({});
+        expect(calls[0]?.options?.singletonKey).toBe('record-overrides');
+        expect(calls[0]?.options?.tx).toBeDefined();
+        expect(await exportJobs()).toEqual([{ data: {}, singleton_key: 'record-overrides' }]);
+      });
+
+      it('two retired overrides send one export', async () => {
+        await loaded(baseMoneyRows(world));
+        const direct = await activeOverride(DIRECT_2026);
+        const earmarked = await activeOverride(EARMARKED_2026);
+        const result = await loaded(
+          withChange(world, (rows) => {
+            rows.override_resolutions = [
+              overrideResolution(direct, DIRECT_2026, 'repository'),
+              overrideResolution(earmarked, EARMARKED_2026, 'repository'),
+            ];
+          }),
+        );
+        expect(result.stats.overrides_retired).toBe(2);
+        expect(exportCalls()).toHaveLength(1);
+        expect(await exportJobs()).toHaveLength(1);
+      });
+
+      it('a bucket resolution sends nothing', async () => {
+        await loaded(baseMoneyRows(world));
+        const override = await activeOverride(DIRECT_2026);
+        const result = await loaded(
+          withChange(world, (rows) => {
+            rows.override_resolutions = [overrideResolution(override, DIRECT_2026, 'bucket')];
+          }),
+        );
+        expect(result.stats.overrides_retired).toBe(0);
+        const row = await one<{ status: string }>(
+          sql`select status from record_overrides where id = ${override}::uuid`,
+        );
+        expect(row.status).toBe('active');
+        expect(exportCalls()).toEqual([]);
+        expect(await exportJobs()).toEqual([]);
+      });
+
+      it('a resolution of an override that is not active sends nothing', async () => {
+        await loaded(baseMoneyRows(world));
+        const gone = await insertOverride(DIRECT_2026, 'retired');
+        const result = await loaded(
+          withChange(world, (rows) => {
+            rows.override_resolutions = [overrideResolution(gone, DIRECT_2026, 'repository')];
+          }),
+        );
+        expect(result.ignored.overrideResolutions).toBe(1);
+        expect(exportCalls()).toEqual([]);
+        expect(await exportJobs()).toEqual([]);
+      });
+
+      it('a rejected bundle sends nothing', async () => {
+        await loaded(baseMoneyRows(world));
+        const override = await activeOverride(DIRECT_2026);
+        const gateCase = MONEY_GATE_CASES.find((entry) => entry.gate === 'money_gate_01');
+        if (gateCase === undefined) {
+          throw new Error('No money_gate_01 case.');
+        }
+        const built = gateCase.build(world);
+        const { result } = await load(
+          {
+            ...built.rows,
+            override_resolutions: [overrideResolution(override, DIRECT_2026, 'repository')],
+          },
+          built.options === undefined ? {} : { fixture: built.options },
+        );
+        expect(result.status).toBe('rejected');
+        expect(firstFailedGate(result)).toBe('money_gate_01');
+        const row = await one<{ status: string }>(
+          sql`select status from record_overrides where id = ${override}::uuid`,
+        );
+        expect(row.status).toBe('active');
+        expect(exportCalls()).toEqual([]);
+        expect(await exportJobs()).toEqual([]);
+      });
+
+      it('a fixed report resolution beside a retired override sends both jobs', async () => {
+        await loaded(baseMoneyRows(world));
+        const { reportId, requestId } = await insertReport({ withRequest: true });
+        const override = await activeOverride(EARMARKED_2026);
+        const result = await loaded(
+          withChange(world, (rows) => {
+            rows.override_resolutions = [
+              overrideResolution(override, EARMARKED_2026, 'repository'),
+            ];
+            rows.record_report_resolutions = [reportResolution(reportId, 'fixed')];
+          }),
+        );
+        expect(result.stats.overrides_retired).toBe(1);
+        expect(result.stats.report_resolutions).toBe(1);
+        const jobs = await db.execute<{ name: string; data: unknown }>(
+          sql`select name, data from pgboss.job order by name`,
+          'objects',
+        );
+        expect(jobs).toEqual([
+          { name: 'notify.email', data: { template: 'removal_outcome', requestId } },
+          { name: 'record-overrides.export', data: {} },
+        ]);
+        expect(sent.map((call) => call.name).sort()).toEqual([
+          'notify.email',
+          'record-overrides.export',
+        ]);
+      });
     });
   });
 

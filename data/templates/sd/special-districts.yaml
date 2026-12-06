@@ -1,0 +1,172 @@
+schema_version: 1
+state: 'SD'
+special_districts:
+  - key: 'water-user-district'
+    enabling_statute:
+      value: 'SDCL 46A-9 (water user districts)'
+      source_url: 'https://sdlegislature.gov/api/Statutes/46A-9-24.html'
+      quote: 'Prior to May first of each year, on dates established by the board, an election shall be held to elect directors to succeed those whose terms are about to expire.'
+      citation: 'SDCL 46A-9-24'
+    elected:
+      value: false
+      source_url: 'https://sdlegislature.gov/api/Statutes/46A-9-26.html'
+      quote: 'Every owner of land and entryman within the district, and every person or corporation which is a party to a contract with the district for the purchase of water, for the collection, treatment, or disposal of wastewater, or other services to be furnished by the district, may cast one vote at each election for each director to be elected for whom the voter is entitled to vote.'
+      citation: 'SDCL 46A-9-26'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY', '64 - IRRIGATION']
+      name_patterns: ['water users? district$']
+    offices: []
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'SDCL 46A-4 (irrigation districts)'
+      source_url: 'https://sdlegislature.gov/api/Statutes/46A-4-25.html'
+      quote: 'The regular election of such districts shall be held on the last Tuesday in October.'
+      citation: 'SDCL 46A-4-25'
+    elected:
+      value: false
+      source_url: 'https://sdlegislature.gov/api/Statutes/46A-4-2.html'
+      quote: 'The term, elector, as used in this chapter and chapters 46A-5 to 46A-7, inclusive, means any person, the United States of America, the State of South Dakota or any political subdivision of the state, or any corporation authorized to do business in the state and owning not less than thirty-five acres of land within any district.'
+      citation: 'SDCL 46A-4-2'
+    classifier:
+      function_names: ['64 - IRRIGATION']
+      name_patterns: ['irrigation district$']
+    offices: []
+  - key: 'watershed-district'
+    enabling_statute:
+      value: 'SDCL 46A-14 (watershed districts)'
+      source_url: 'https://sdlegislature.gov/api/Statutes/46A-14-37.html'
+      quote: 'Before May first of each year, on dates established by the managers, an annual meeting of the district shall be held during which the eligible voters of the district shall elect, by ballot, under the direction of the secretary of the district, managers to replace those whose terms have expired.'
+      citation: 'SDCL 46A-14-37'
+    elected:
+      value: false
+      source_url: 'https://sdlegislature.gov/api/Statutes/46A-14-15.1.html'
+      quote: 'Only persons or public corporations that are landowners of land located within the proposed or existing watershed district are eligible to vote in the formation election or any subsequent election of a watershed district, except as provided in this chapter.'
+      citation: 'SDCL 46A-14-15.1'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: ['watershed district$']
+    offices: []
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'SDCL 38-8 (conservation districts)'
+      source_url: 'https://sdlegislature.gov/api/Statutes/38-8-39.html'
+      quote: 'The governing body of a district shall consist of a board of supervisors.'
+      citation: 'SDCL 38-8-39'
+    elected:
+      value: true
+      source_url: 'https://sdlegislature.gov/api/Statutes/38-8-39.html'
+      quote: 'Each conservation district shall have a board of supervisors consisting of five members, each of whom shall be elected on a nonpartisan ballot at a general election and whose term of office shall be four years commencing on the first of January following election.'
+      citation: 'SDCL 38-8-39'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION']
+      name_patterns: ['conservation district$']
+    offices:
+      - key: 'conservation-district-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://sdlegislature.gov/api/Statutes/38-8-39.html'
+            quote: 'Each conservation district shall have a board of supervisors consisting of five members, each of whom shall be elected on a nonpartisan ballot at a general election and whose term of office shall be four years commencing on the first of January following election.'
+            citation: 'SDCL 38-8-39'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://sdlegislature.gov/api/Statutes/38-8-39.html'
+          quote: 'Each conservation district shall have a board of supervisors consisting of five members, each of whom shall be elected on a nonpartisan ballot at a general election and whose term of office shall be four years commencing on the first of January following election.'
+          citation: 'SDCL 38-8-39'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sdlegislature.gov/api/Statutes/38-8-42.html'
+          quote: 'In succeeding elections all supervisors shall be elected for four-year terms commencing the following January first.'
+          citation: 'SDCL 38-8-42'
+        term_limit_terms: null
+        schedule: 'sd_district_general'
+        track_set: 'sd_district_conservation'
+        partisan:
+          value: false
+          source_url: 'https://sdlegislature.gov/api/Statutes/38-8-39.html'
+          quote: 'Each conservation district shall have a board of supervisors consisting of five members, each of whom shall be elected on a nonpartisan ballot at a general election and whose term of office shall be four years commencing on the first of January following election.'
+          citation: 'SDCL 38-8-39'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter within the district'
+            source_url: 'https://sdlegislature.gov/api/Statutes/38-8-39.html'
+            quote: 'Supervisors shall be registered voters within the district, to be elected at large.'
+            citation: 'SDCL 38-8-39'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'road-district'
+    enabling_statute:
+      value: 'SDCL 31-12A (road districts)'
+      source_url: 'https://sdlegislature.gov/api/Statutes/31-12A-18.html'
+      quote: 'The members of the board of trustees shall serve without compensation.'
+      citation: 'SDCL 31-12A-18'
+    elected:
+      value: false
+      source_url: 'https://sdlegislature.gov/api/Statutes/31-12A-1.2.html'
+      quote: 'Only persons or public corporations that are landowners of land located within the proposed or existing road district are eligible to vote in the formation election or any subsequent election of a road district, except as provided in this chapter.'
+      citation: 'SDCL 31-12A-1.2'
+    classifier:
+      function_names: ['44 - HIGHWAYS']
+      name_patterns: ['road district( \d+)?$']
+    offices: []
+  - key: 'regional-railroad-authority'
+    enabling_statute:
+      value: 'SDCL 49-17A (regional railroad authorities)'
+      source_url: 'https://sdlegislature.gov/api/Statutes/49-17A-6.html'
+      quote: 'All commissioners of a regional railroad authority shall be elected for a term of three years.'
+      citation: 'SDCL 49-17A-6'
+    elected:
+      value: false
+      source_url: 'https://sdlegislature.gov/api/Statutes/49-17A-6.html'
+      quote: 'The representatives of the subdivisions which are members of a regional railroad authority shall elect commissioners of the regional railroad authority.'
+      citation: 'SDCL 49-17A-6'
+    classifier:
+      function_names: ['03 - MISCELLANEOUS COMMERCIAL ACTIVITIES']
+      name_patterns: ['regional railroad authority$']
+    offices: []
+  - key: 'predator-control-district'
+    enabling_statute:
+      value: 'SDCL 40-37 (predator control districts)'
+      source_url: 'https://sdlegislature.gov/api/Statutes/40-37-4.html'
+      quote: 'Every predator control district established pursuant to this chapter shall be governed by a board of directors, all of whom shall be resident livestock owners and taxpayers within the district.'
+      citation: 'SDCL 40-37-4'
+    elected:
+      value: false
+      source_url: 'https://sdlegislature.gov/api/Statutes/40-37-8.html'
+      quote: 'Each sole resident owner of livestock, whether an individual, corporation, or partnership shall be entitled to one vote at the district meeting.'
+      citation: 'SDCL 40-37-8'
+    classifier:
+      function_names: ['59 - OTHER NATURAL RESOURCES']
+      name_patterns: ['predator control district$']
+    offices: []
+  - key: 'regional-recycling-and-waste-management-district'
+    enabling_statute:
+      value: 'SDCL 34A-16 (regional recycling and waste management districts)'
+      source_url: 'https://sdlegislature.gov/api/Statutes/34A-16-3.html'
+      quote: 'The governing body of the regional recycling and waste management district shall consist of commissioners elected or appointed as specified in the proposed articles of incorporation.'
+      citation: 'SDCL 34A-16-3'
+    elected:
+      value: false
+      source_url: 'https://sdlegislature.gov/api/Statutes/34A-16-3.html'
+      quote: 'The commissioners of the regional recycling and waste management district shall be composed solely of elected officials from the local governments that are included in the district.'
+      citation: 'SDCL 34A-16-3'
+    classifier:
+      function_names: ['81 - SOLID WASTE MANAGEMENT']
+      name_patterns: ['waste management district$']
+    offices: []

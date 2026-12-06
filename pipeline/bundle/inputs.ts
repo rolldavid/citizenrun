@@ -3,6 +3,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BFilingTrackSchema,
   BFormSchema,
   BGeometrySchema,
@@ -16,11 +17,13 @@ import {
   BResultSchema,
   BZipCentroidSchema,
   Hex64Schema,
+  PartySchema,
 } from '@citizenrun/shared';
 import type {
   BDistrict,
   BDistrictFallback,
   BElection,
+  BElectorContest,
   BFilingTrack,
   BForm,
   BGeometry,
@@ -39,11 +42,22 @@ import { ledgerMonth, readStopped } from '../extract/ledger.ts';
 import { NoticeRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
-import { loadBoundarySources, loadPowerPhrases, loadSearchSynonyms } from '../lib/data-files.ts';
-import type { BoundarySource, PowerPhrasesRow, SearchSynonymRow } from '../lib/data-files.ts';
+import {
+  loadBoundarySources,
+  loadParties,
+  loadPowerPhrases,
+  loadSearchSynonyms,
+} from '../lib/data-files.ts';
+import type {
+  BoundarySource,
+  PartiesFile,
+  PowerPhrasesRow,
+  SearchSynonymRow,
+} from '../lib/data-files.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { HostRegistry, readQueue } from '../lib/fetch/hosts.ts';
+import type { PrintedPartyLabel } from '../lib/party.ts';
 import { readStageMeta, verifyStageOutput } from '../lib/runner.ts';
 import type { RunContext, StageId, StageMeta } from '../lib/runner.ts';
 import { LISTING_DATASET, PARSED_LISTING_FILE, readParsedListing } from '../sources/census-gus.ts';
@@ -71,6 +85,17 @@ export const AssetRowSchema = z.strictObject({
   content_type: z.literal('image/jpeg'),
 });
 export type AssetRow = z.infer<typeof AssetRowSchema>;
+
+/** Stage 9's stage-internal file of the party labels its sources printed (PIPE-people-photos, D-944). */
+export const PARTY_LABELS_FILE = 'party_labels';
+
+/** One row of stage 9's `party_labels` file: a printed label, the key it normalises to, where it was read and its rank. */
+export const PartyLabelRowSchema = z.strictObject({
+  key: PartySchema,
+  label: z.string().min(1).max(500),
+  source_url: z.string().min(1).max(2048).nullable(),
+  rank: z.int().min(0).max(100),
+});
 
 export type StageFailure = NonNullable<Awaited<ReturnType<typeof newestFailure>>>;
 
@@ -140,6 +165,8 @@ export type StateInputs = {
     readonly person_aliases: readonly BPersonAlias[];
     readonly officeholders: readonly BOfficeholder[];
     readonly assets: readonly AssetRow[];
+    /** The party labels the people's sources printed; absent or empty without the file. */
+    readonly party_labels?: readonly PrintedPartyLabel[];
   };
   /** Hosts marked `blocked_from_ci` whose queue names the state, and challenged quote hosts. */
   readonly blockedHosts: readonly string[];
@@ -164,6 +191,19 @@ export type StateInputs = {
 /** The share extracted (PIPE-coverage-stats `ai`), from the `extraction` check of `s06-extract`. */
 export type ExtractionCounts = { readonly unitsExtracted: number; readonly unitsQueued: number };
 
+/**
+ * The nation (D-943) in the shape of a state's inputs, under `US`: stage 1's nation rows, stage
+ * 2's President and Vice President, stage 9's people of `US` when it has some, and the elector
+ * contests of stage 2 with stage 7's elector results (`elector_results`, keyed by contest).
+ */
+export type NationInputs = StateInputs & {
+  readonly electorContests: readonly BElectorContest[];
+  readonly electorResults: {
+    readonly meta: StageMeta | null;
+    readonly rows: readonly BElectorContest[];
+  };
+};
+
 export type BundleInputs = {
   /** The states with a complete stage 1 output, sorted. */
   readonly states: readonly StateInputs[];
@@ -181,6 +221,10 @@ export type BundleInputs = {
   /** data/power-phrases.yaml and data/search-synonyms.yaml, the national lists of revision 1. */
   readonly powerPhrases?: readonly PowerPhrasesRow[];
   readonly searchSynonyms?: readonly SearchSynonymRow[];
+  /** data/parties.yaml: the official party names and the aliases (B-parties, D-944). */
+  readonly parties?: PartiesFile;
+  /** The nation; null or absent when stage 1's `US` output holds no nation row. */
+  readonly nation?: NationInputs | null;
 };
 
 const EXTRACTION_CHECK = 'extraction';
@@ -365,6 +409,7 @@ async function readState(
       person_aliases: await people.rows('person_aliases', BPersonAliasSchema),
       officeholders: await people.rows('officeholders', BOfficeholderSchema),
       assets: await people.rows('assets', AssetRowSchema),
+      party_labels: await people.rows(PARTY_LABELS_FILE, PartyLabelRowSchema),
     },
     blockedHosts: [...hosts].sort(byteOrder),
     extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),
@@ -374,6 +419,92 @@ async function readState(
     money: { meta: money.meta, facts: await money.rows('facts', FactSchema) },
     lean: { meta: lean.meta, facts: await lean.rows('facts', FactSchema) },
     forms: { meta: forms.meta, forms: await forms.rows('forms', BFormSchema) },
+  };
+}
+
+const NATION = 'US';
+
+/**
+ * The nation's inputs (D-943): null unless stage 1's complete `US` output holds the `nation` row.
+ * Stage 1's `US` coverage counters (the ZIP centroids') are not the nation's, so they are left out.
+ */
+export async function readNation(ctx: RunContext): Promise<NationInputs | null> {
+  const base = await stageReader(ctx, 's01-base', NATION);
+  if (base.meta === null) return null;
+  const jurisdictions = (await base.rows('jurisdictions', BJurisdictionSchema)).filter(
+    (row) => row.kind === 'nation',
+  );
+  if (jurisdictions.length === 0) return null;
+  const keys = new Set(jurisdictions.map((row) => row.source_key));
+  const districts = (await base.rows('districts', BDistrictSchema)).filter((row) =>
+    keys.has(row.jurisdiction_key),
+  );
+  const districtKeys = new Set(districts.map((row) => row.source_key));
+  const known = await stageReader(ctx, 's02-known', NATION);
+  const people = await stageReader(ctx, 's09-people', NATION);
+  const results = await stageReader(ctx, 's07-results', NATION);
+  return {
+    state: NATION,
+    fips: null,
+    base: {
+      meta: base.meta,
+      failure: await newestFailure(ctx, 's01-base', NATION),
+      jurisdictions,
+      districts,
+      district_fallbacks: [],
+      geometry: (await base.rows('geometry', BGeometrySchema)).filter((row) =>
+        districtKeys.has(row.source_key),
+      ),
+      coverage: [],
+    },
+    known: {
+      meta: known.meta,
+      offices: await known.rows('offices', BOfficeSchema),
+      office_powers: await known.rows('office_powers', BOfficePowerSchema),
+      people: await known.rows('people', BPersonSchema),
+      officeholders: await known.rows('officeholders', BOfficeholderSchema),
+      office_refs: [],
+      elections: await known.rows('elections', BElectionSchema),
+    },
+    coops: {
+      meta: null,
+      jurisdictions: [],
+      districts: [],
+      district_fallbacks: [],
+      geometry: [],
+      offices: [],
+      office_powers: [],
+      people: [],
+      officeholders: [],
+      office_refs: [],
+      facts: [],
+    },
+    templates: { meta: null, failure: null, output: null, quotes: [] },
+    expand: {
+      meta: null,
+      offices: [],
+      office_powers: [],
+      elections: [],
+      jurisdictions: [],
+      districts: [],
+      district_fallbacks: [],
+      geometry: [],
+      office_refs: [],
+    },
+    deadlines: { meta: null, filing_tracks: [], facts: [] },
+    people: {
+      meta: people.meta,
+      people: await people.rows('people', BPersonSchema),
+      person_aliases: await people.rows('person_aliases', BPersonAliasSchema),
+      officeholders: await people.rows('officeholders', BOfficeholderSchema),
+      assets: await people.rows('assets', AssetRowSchema),
+    },
+    blockedHosts: [],
+    electorContests: await known.rows('elector_contests', BElectorContestSchema),
+    electorResults: {
+      meta: results.meta,
+      rows: await results.rows('elector_results', BElectorContestSchema),
+    },
   };
 }
 
@@ -420,5 +551,7 @@ export async function readInputs(
     aiStopped: (await readStopped(ctx.bucket, ledgerMonth(ctx.now))) !== null,
     powerPhrases: await loadPowerPhrases(),
     searchSynonyms: await loadSearchSynonyms(),
+    parties: await loadParties(),
+    nation: await readNation(ctx),
   };
 }

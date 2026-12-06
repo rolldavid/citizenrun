@@ -21,6 +21,8 @@ regexes = [
   '''^zz-[a-z0-9-]+$''',
   # The made-up API key of the photo tests.
   '''^fixture-api-key-[0-9]+$''',
+  # The made-up key of the keyed-API fetcher tests.
+  '''^fixture-keyed-api-key-[0-9a-z-]+$''',
   # The webhook signing secret of Svix's published verification example, which the signature
   # tests check against.
   '''^whsec_plJ3nmyCDGBKInavdOK15jsl$''',
@@ -44,6 +46,6 @@ regexes = [
 ]
 paths = [
   '''^data/templates/[a-z]{2}(/[a-z-]+)?\.yaml$''',
-  '''^packages/rules/src/states/[a-z]{2}\.test\.ts$''',
+  '''^packages/rules/src/states/[a-z]{2}(/[a-z-]+)?\.test\.ts$''',
   '''^pipeline/stages/s[0-9]{2}-[a-z-]+\.test\.ts$''',
 ]

@@ -1,0 +1,322 @@
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { FORBIDDEN_RECORD_KEYS } from '../record/forbidden-keys.ts';
+import * as funding from './funding.ts';
+import {
+  CommitteeDetailSchema,
+  PersonMoneyQuerySchema,
+  PersonMoneyRowsQuerySchema,
+  PersonMoneySchema,
+} from './funding.ts';
+import type { CommitteeDetail, MoneyGroup, MoneyRow, PersonMoney } from './funding.ts';
+
+// Fixture values only: no committee, person or amount here is real.
+const PERSON_ID = '01890a5d-ac96-774b-bcce-b302099a8057';
+
+/** Every property name a JSON Schema declares, at any depth. */
+function propertyNames(node: unknown, found: Set<string> = new Set()): Set<string> {
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      propertyNames(item, found);
+    }
+  } else if (typeof node === 'object' && node !== null) {
+    for (const [key, child] of Object.entries(node)) {
+      if (key === 'properties' && typeof child === 'object' && child !== null) {
+        for (const name of Object.keys(child)) {
+          found.add(name);
+        }
+      }
+      propertyNames(child, found);
+    }
+  }
+  return found;
+}
+
+function row(
+  group: string,
+  channel: MoneyRow['channel'],
+  recipientKind: MoneyRow['recipientKind'],
+): MoneyRow {
+  const key = `fixture:${group}:1`;
+  return {
+    key,
+    reportTarget: { targetType: 'money_row', targetKey: key },
+    channel,
+    recipientKind,
+    recipientCommittee: { fecId: 'C00000001', name: 'FIXTURE FOR CONGRESS' },
+    committee: {
+      key: 'fec:C00000002',
+      fecId: 'C00000002',
+      name: 'Fixture Committee A PAC',
+      nameAsFiled: 'FIXTURE COMMITTEE A PAC',
+      fecKind: 'Q',
+      designation: 'U',
+      hasPage: true,
+    },
+    cycle: 2026,
+    election: channel.startsWith('ie_') ? 'general' : null,
+    amountCents: 500000,
+    count: 2,
+    smallGroup: false,
+    underFloor: false,
+    line: {
+      template: 'money.direct',
+      values: {
+        committee: 'Fixture Committee A PAC',
+        amountCents: 500000,
+        recipientCommittee: 'FIXTURE FOR CONGRESS',
+        cycle: 2026,
+      },
+    },
+    sideLine: {
+      template: 'money.limit_multicandidate',
+      values: { committee: 'Fixture Committee A PAC', limitCents: 500000 },
+    },
+    notes: [],
+    filerStatus: 'reconciled',
+    filerAsOf: null,
+    through: '2026-06-30',
+    links: [
+      {
+        label: {
+          template: 'money.link_committee',
+          values: { committee: 'Fixture Committee A PAC' },
+        },
+        url: 'https://www.fec.gov/data/committee/C00000002/',
+        host: 'www.fec.gov',
+      },
+    ],
+    underReview: false,
+    matchedByName: false,
+    itemUrl: `/c/fixture-person/funding#${key}`,
+  };
+}
+
+function group(name: MoneyGroup['group'], rows: MoneyRow[]): MoneyGroup {
+  return { group: name, heading: null, rows, rowCount: rows.length, showAll: null };
+}
+
+const PERSON_MONEY: PersonMoney = {
+  personId: PERSON_ID,
+  name: 'Fixture Person',
+  scope: 'federal',
+  scopes: ['federal'],
+  coverage: 'covered',
+  coverageLine: null,
+  seat: null,
+  defaultCycle: 2026,
+  periods: [
+    {
+      cycle: 2026,
+      soFar: false,
+      heading: null,
+      coverage: 'covered',
+      coverageLine: null,
+      role: 'officeholder',
+      through: '2026-06-30',
+      raised: {
+        template: 'money.raised',
+        values: { name: 'Fixture Person', totalCents: 120000000, cycle: 2026 },
+      },
+      noCommitteeMoney: null,
+      typeBreakdown: null,
+      typeBreakdownRows: [],
+      registrantTotal: null,
+      individualsTotal: null,
+      groups: [
+        group('campaign', [row('campaign', 'direct', 'campaign')]),
+        group('earmarked', [row('earmarked', 'earmarked_through', 'campaign')]),
+        {
+          ...group('others', [row('others', 'ie_support', 'campaign')]),
+          heading: { template: 'money.others_heading', values: { name: 'Fixture Person' } },
+        },
+        group('leadership', [row('leadership', 'direct', 'leadership_pac')]),
+        group('jfc', [row('jfc', 'via_jfc', 'jfc')]),
+      ],
+      ieNone: null,
+      noneItemUrls: { ie: null, committeeMoney: null },
+      noneReportTargets: { ie: null, committeeMoney: null },
+    },
+  ],
+  notShown: null,
+  stateSummary: null,
+  asFiled: false,
+  stateSiteUrl: null,
+  footer: { template: 'money.limits', values: {} },
+  itemUrl: '/c/fixture-person/funding',
+};
+
+const COMMITTEE: CommitteeDetail = {
+  key: 'fec:C00000002',
+  fecId: 'C00000002',
+  name: 'Fixture Committee A PAC',
+  nameAsFiled: 'FIXTURE COMMITTEE A PAC',
+  fecKind: {
+    committeeType: 'Q',
+    designation: 'U',
+    organisationType: null,
+    isLobbyistRegistrant: null,
+    isMulticandidate: true,
+  },
+  connectedOrganisation: null,
+  reportTarget: { targetType: 'entity_platform', targetKey: 'fec:C00000002' },
+  topics: [],
+  facts: [],
+  reported: [
+    {
+      cycle: 2026,
+      line23Cents: 900000,
+      line23Through: '2026-06-30',
+      ieCents: null,
+      ieThrough: null,
+    },
+  ],
+  shownTotals: [{ cycle: 2026, channel: 'direct', amountCents: 500000, rows: 1 }],
+  reach: [{ cycle: 2026, channel: 'direct', house: 1, senate: 0 }],
+  transfers: [
+    {
+      cycle: 2026,
+      to: { key: 'fec:C00000003', fecId: 'C00000003', name: 'Fixture Committee B', hasPage: false },
+      amountCents: 100000,
+    },
+  ],
+  filers: [
+    {
+      cycle: 2026,
+      line23Status: 'reconciled',
+      spendStatus: null,
+      filerAsOf: null,
+      notShown: false,
+    },
+  ],
+  registrant: null,
+  links: [],
+  changes: [],
+  itemUrl: '/committees/C00000002',
+};
+
+const ROWS_QUERY = { cycle: '2026', channel: 'direct', recipientKind: 'campaign' };
+
+describe('funding shapes', () => {
+  it("a person's funding parses", () => {
+    expect(PersonMoneySchema.parse(PERSON_MONEY)).toEqual(PERSON_MONEY);
+    const groups = PERSON_MONEY.periods[0]?.groups.map((g) => g.group);
+    expect(groups).toEqual(['campaign', 'earmarked', 'others', 'leadership', 'jfc']);
+  });
+
+  it('no funding shape holds a forbidden key', () => {
+    const schemas: Array<[string, z.ZodType]> = [];
+    for (const [name, value] of Object.entries(funding)) {
+      if (value instanceof z.ZodType) {
+        schemas.push([name, value]);
+      }
+    }
+    expect(schemas.length).toBeGreaterThan(10);
+    const forbidden: readonly string[] = FORBIDDEN_RECORD_KEYS;
+    for (const [name, schema] of schemas) {
+      const names = propertyNames(z.toJSONSchema(schema, { unrepresentable: 'any', io: 'input' }));
+      expect(
+        [...names].filter((key) => forbidden.includes(key)),
+        name,
+      ).toEqual([]);
+    }
+    // The walk sees nested properties.
+    const nested = propertyNames(z.toJSONSchema(PersonMoneySchema));
+    expect(nested.has('recipientCommittee')).toBe(true);
+    expect(nested.has('targetKey')).toBe(true);
+  });
+
+  it('an odd cycle is refused', () => {
+    expect(PersonMoneyQuerySchema.safeParse({ cycle: '2025' }).success).toBe(false);
+    expect(PersonMoneyQuerySchema.parse({ cycle: '2026' })).toEqual({ cycle: 2026 });
+    expect(PersonMoneyRowsQuerySchema.safeParse({ ...ROWS_QUERY, cycle: '2027' }).success).toBe(
+      false,
+    );
+  });
+
+  it('thirteen channels are refused', () => {
+    const twelve = funding.MoneyChannelSchema.options.join(',');
+    expect(PersonMoneyRowsQuerySchema.safeParse({ ...ROWS_QUERY, channel: twelve }).success).toBe(
+      true,
+    );
+    expect(
+      PersonMoneyRowsQuerySchema.safeParse({ ...ROWS_QUERY, channel: `${twelve},direct` }).success,
+    ).toBe(false);
+    expect(
+      PersonMoneyRowsQuerySchema.safeParse({ ...ROWS_QUERY, channel: 'direct,direct' }).success,
+    ).toBe(false);
+  });
+
+  it('an unknown channel is refused', () => {
+    expect(
+      PersonMoneyRowsQuerySchema.safeParse({ ...ROWS_QUERY, channel: 'direct,gift' }).success,
+    ).toBe(false);
+    expect(PersonMoneyRowsQuerySchema.safeParse({ ...ROWS_QUERY, channel: '' }).success).toBe(
+      false,
+    );
+  });
+
+  it('a committee filter that is not an entity key is refused', () => {
+    expect(
+      PersonMoneyRowsQuerySchema.safeParse({ ...ROWS_QUERY, committee: 'fec:C123' }).success,
+    ).toBe(false);
+    expect(
+      PersonMoneyRowsQuerySchema.safeParse({
+        ...ROWS_QUERY,
+        committee: 'fec:C00000002,fec:C00000003',
+      }).success,
+    ).toBe(true);
+  });
+
+  it('limit 51 is refused and the default is 25', () => {
+    expect(PersonMoneyRowsQuerySchema.safeParse({ ...ROWS_QUERY, limit: '51' }).success).toBe(
+      false,
+    );
+    expect(PersonMoneyRowsQuerySchema.parse(ROWS_QUERY).limit).toBe(25);
+  });
+
+  it('a request drops unknown keys', () => {
+    expect(PersonMoneyRowsQuerySchema.parse({ ...ROWS_QUERY, extra: 'x' })).not.toHaveProperty(
+      'extra',
+    );
+  });
+
+  it('a committee with no topic and no registrant parses', () => {
+    expect(CommitteeDetailSchema.parse(COMMITTEE)).toEqual(COMMITTEE);
+  });
+
+  it('an unreconciled filer with no ratio parses on the method page', () => {
+    const notShown = {
+      cycle: 2026,
+      committee: { key: 'fec:C00000002', name: 'Fixture Committee A PAC' },
+      differenceBp: null,
+      line: {
+        template: 'money.not_shown_item',
+        values: { committee: 'Fixture Committee A PAC', differenceBp: null },
+      },
+    };
+    const method = {
+      ruleM: {
+        directCents: 50000000,
+        independentCents: 100000000,
+        earmarkedCents: 100000000,
+        cycles: [2024, 2026],
+      },
+      thresholds: {
+        rowFloorCents: 100000,
+        smallGroup: 5,
+        medianMinCampaigns: 10,
+        shortListDirectMinCents: 1000000,
+        shortListDirectMax: 10,
+        shortListSpendingMinCents: 1000000,
+        typeBreakdownMinBp: 500,
+      },
+      platforms: [],
+      filersByStatus: [],
+      notShown: [notShown],
+      topics: null,
+      loaded: null,
+    };
+    expect(funding.MoneyMethodSchema.parse(method)).toEqual(method);
+  });
+});

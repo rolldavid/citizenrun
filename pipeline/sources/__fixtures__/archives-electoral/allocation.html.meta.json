@@ -1,0 +1,11 @@
+{
+  "url": "https://www.archives.gov/electoral-college/allocation",
+  "fetchedAt": "2026-12-05T09:07:41.458Z",
+  "sha256": "1a864898c8e5e464a5527d19100ce6ae7baaf3a794f98514bdb037ba3a92bf7e",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "7f0547c9d515d50fed164c1306cb6d9f18c01d81fcdf7dbc85c2229b65b11038",
+  "transformations": [
+    "line endings written as LF: the page mixes CRLF and LF, and the repository stores text files with LF",
+    "the contact email address of the page footer and menu set to fixture@example.test"
+  ]
+}

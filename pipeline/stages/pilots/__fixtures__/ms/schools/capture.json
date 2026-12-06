@@ -1,0 +1,26 @@
+{
+  "state": "MS",
+  "counties": [
+    "28049",
+    "28051",
+    "28083",
+    "28151"
+  ],
+  "captured_at": "2026-12-04T17:23:29.566Z",
+  "stage1_finished_at": "2026-11-27T08:07:37.487Z",
+  "stage2_finished_at": "2026-12-04T11:38:36.778Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 9,
+    "districts": 10,
+    "district_fallbacks": 2,
+    "geometry": 10,
+    "listing": 8,
+    "known_refs": 180
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 8 school district units chosen by PID6 in the counties 28049, 28051, 28083, 28151.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

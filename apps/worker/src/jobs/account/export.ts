@@ -3,15 +3,59 @@ import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { dataExports, users } from '@citizenrun/db';
+import type { Db } from '@citizenrun/db';
+import { recordReports } from '@citizenrun/db/records';
 import { BRAND, EXPORT_FILE_TTL_MS } from '@citizenrun/shared';
+import type { ExportFile } from '@citizenrun/shared';
 import { exportKey } from '@citizenrun/shared/storage';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { deleteKeys, putObject } from '../../lib/bucket-ops.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { buildExportFile } from './export-file.ts';
+
+function isoOrNull(value: Date | null): string | null {
+  return value === null ? null : value.toISOString();
+}
+
+/**
+ * The record reports the user filed, oldest first; never the deciding admin or the decision note.
+ * A `/support` report has no reporter and is in no user's export.
+ */
+export async function recordReportsFiledBy(
+  db: Db,
+  userId: string,
+): Promise<ExportFile['recordReportsFiled']> {
+  // index: record_reports_reporter
+  const rows = await db
+    .select({
+      targetType: recordReports.targetType,
+      targetKey: recordReports.targetKey,
+      sourceUrl: recordReports.sourceUrl,
+      reason: recordReports.reason,
+      note: recordReports.note,
+      status: recordReports.status,
+      resolution: recordReports.resolution,
+      createdAt: recordReports.createdAt,
+      decidedAt: recordReports.decidedAt,
+    })
+    .from(recordReports)
+    .where(eq(recordReports.reporterId, userId))
+    .orderBy(asc(recordReports.id));
+  return rows.map((row) => ({
+    targetType: row.targetType,
+    targetKey: row.targetKey,
+    sourceUrl: row.sourceUrl,
+    reason: row.reason,
+    note: row.note,
+    status: row.status,
+    resolution: row.resolution,
+    createdAt: row.createdAt.toISOString(),
+    decidedAt: isoOrNull(row.decidedAt),
+  }));
+}
 
 // Marks a queued export failed; an export that left `queued` is left as it is.
 async function markFailed(ctx: JobContext, exportId: string): Promise<void> {
@@ -90,7 +134,8 @@ export const accountExport: JobDefinition<'account.export'> = {
 
     try {
       const now = ctx.now();
-      const file = await buildExportFile(ctx.db, ctx.storage.media, row.userId, now);
+      const filed = await recordReportsFiledBy(ctx.db, row.userId);
+      const file = await buildExportFile(ctx.db, ctx.storage.media, row.userId, now, filed);
       await ctx.touch();
       const key = exportKey(row.userId, exportId);
       const bytes = await uploadExport(ctx, key, JSON.stringify(file), now);

@@ -96,7 +96,7 @@ export type FetchedPage = {
 };
 
 /** Why a request ends its jurisdiction's crawl for the run (a home page refusal, a block, the cap). */
-export type StopReason = 'blocked' | 'robots' | 'deferred' | 'unreachable';
+export type StopReason = 'blocked' | 'deferred' | 'unreachable';
 
 const HTML_TYPE = /^(text\/html|application\/xhtml\+xml)\b/i;
 const PDF_TYPE = /^application\/pdf\b/i;
@@ -148,9 +148,6 @@ export function refusalOf(result: FetchResult): StopReason | null {
       switch (result.reason) {
         case 'blocked_host':
           return 'blocked';
-        case 'robots':
-        case 'robots_unavailable':
-          return 'robots';
         case 'daily_cap':
         case 'retry_later':
           return 'deferred';

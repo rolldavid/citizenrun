@@ -383,6 +383,20 @@ export const ExportFileSchema = z
         createdAt: InstantSchema,
       }),
     ),
+    // Every record report the user filed; never the deciding admin or the decision note.
+    recordReportsFiled: z.array(
+      z.strictObject({
+        targetType: z.string(),
+        targetKey: z.string(),
+        sourceUrl: z.string(),
+        reason: z.string(),
+        note: z.string().nullable(),
+        status: z.string(),
+        resolution: z.string().nullable(),
+        createdAt: InstantSchema,
+        decidedAt: InstantSchema.nullable(),
+      }),
+    ),
   })
   .meta({ id: 'ExportFile' });
 

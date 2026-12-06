@@ -1,0 +1,5 @@
+# DATA-funding-scopes
+- scope: federal
+  topic_lines_live: false
+  window_rule: fec_period
+  cycles: [2024, 2026]

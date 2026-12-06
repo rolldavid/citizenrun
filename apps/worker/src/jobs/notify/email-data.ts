@@ -43,31 +43,32 @@ const DECLARATION_COLUMNS = {
 };
 
 // The track of the reminder's election closing on its stored date that the ballot line selects,
-// else the first such track, else null: the stored date and time already hold the headline values.
+// the declarer's own before the incumbent track (which every line keeps beside its own), else the
+// first such track, else null: the stored date and time already hold the headline values.
 async function selectedTrack(
   db: Db,
   reminder: { electionId: string; closesOn: string },
   ballotLine: string | null,
   partisan: boolean | null,
 ): Promise<DeadlineEmailFacts['track']> {
-  // index: filing_tracks_closes
-  const rows = await db
+  // Every track of the election: which one the line selects depends on all of them (D-959).
+  // index: filing_tracks_track_key
+  const tracks = await db
     .select({
       track: filingTracks.track,
+      closesOn: filingTracks.closesOn,
       confidence: filingTracks.confidence,
       sourceUrl: filingTracks.sourceUrl,
     })
     .from(filingTracks)
-    .where(
-      and(
-        eq(filingTracks.electionId, reminder.electionId),
-        eq(filingTracks.closesOn, reminder.closesOn),
-      ),
-    )
+    .where(eq(filingTracks.electionId, reminder.electionId))
     .orderBy(asc(filingTracks.track));
-  const chosen =
-    rows.find((row) => isTrackKind(row.track) && trackSelected(ballotLine, partisan, row.track)) ??
-    rows[0];
+  const kinds = tracks.map((row) => row.track);
+  const rows = tracks.filter((row) => row.closesOn === reminder.closesOn);
+  const selected = rows.filter(
+    (row) => isTrackKind(row.track) && trackSelected(ballotLine, partisan, row.track, kinds),
+  );
+  const chosen = selected.find((row) => row.track !== 'incumbent') ?? selected[0] ?? rows[0];
   if (chosen === undefined || !isConfidence(chosen.confidence)) {
     return null;
   }

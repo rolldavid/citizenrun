@@ -31,6 +31,7 @@ const URL_A = `https://${HOST}/forms/notice.pdf`;
 const URL_B = `https://${HOST}/forms/petition.pdf`;
 const T1 = '2026-12-01T10:00:00.000Z';
 const T2 = '2026-12-08T10:00:00.000Z';
+const T3 = '2026-12-15T10:00:00.000Z';
 
 type Answer =
   | {
@@ -306,7 +307,7 @@ describe('stage 12, forms', () => {
     const load = libraryOf([entry('zz-notice', URL_A)], [mapFor('zz-notice', sha(formA))]);
     await run({ answers: answers([[URL_A, { body: formA }]]), load });
     await run({
-      answers: answers([[URL_A, { kind: 'disallowed', reason: 'robots' }]]),
+      answers: answers([[URL_A, { kind: 'disallowed', reason: 'blocked_host' }]]),
       load,
       now: T2,
       runId: 'zz-forms-2',
@@ -347,6 +348,31 @@ describe('stage 12, forms', () => {
       checked_at: T1,
       status: 'fillable',
     });
+    const state = await bucket.getJson(bucketKeys.formsState('ZZ'), FormsStateSchema);
+    expect(state?.forms[0]).toMatchObject({ origin: 'seeded', last_result: 'seeded' });
+  });
+
+  it('a copy seeded after the last fetch replaces it when the host refuses', async () => {
+    const load = libraryOf([entry('zz-notice', URL_A)], [mapFor('zz-notice', sha(formA))]);
+    await run({ answers: answers([[URL_A, { body: formA }]]), load });
+    const file = join(tempDir, 'newer.pdf');
+    await writeFile(file, formB);
+    const seedCtx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, new Map()),
+      now: new Date(T2),
+    });
+    expect(await seedForm(seedCtx, { file, sourceUrl: URL_A, state: 'ZZ' }, load)).toEqual({
+      sha256: sha(formB),
+    });
+    await run({
+      answers: answers([[URL_A, { kind: 'challenge', status: 403 }]]),
+      load,
+      now: T3,
+      runId: 'zz-forms-3',
+    });
+    const [row] = await rows();
+    expect(row).toMatchObject({ sha256: sha(formB), checked_at: T2 });
     const state = await bucket.getJson(bucketKeys.formsState('ZZ'), FormsStateSchema);
     expect(state?.forms[0]).toMatchObject({ origin: 'seeded', last_result: 'seeded' });
   });

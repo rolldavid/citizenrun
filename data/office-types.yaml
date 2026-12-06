@@ -18,6 +18,18 @@
       'representative in congress',
       'us house',
     ]
+- id: us-president
+  name: 'President of the United States'
+  level: federal
+  illustration: us-president
+  electorate: public
+  aliases: ['president of the united states', 'us president']
+- id: us-vice-president
+  name: 'Vice President of the United States'
+  level: federal
+  illustration: us-vice-president
+  electorate: public
+  aliases: ['vice president of the united states', 'us vice president']
 - id: governor
   name: 'Governor'
   level: state

@@ -1,0 +1,337 @@
+// The FEC's individual-contributions file (`fec-indiv`), streamed once per loaded cycle and never
+// stored: not in the bucket, the cache or on disk (PIPE-money-conduits). Each line is folded in
+// memory into committee pair sums, organisation pairs, the five-contributor flags and the
+// recipient sets of the conduits. No name, address, employer, occupation, memo text or
+// transaction id of a line leaves `foldIndivLine`, and the contributor hashes and the sets are
+// dropped by `finishIndivState` (INV-75). Log lines carry counts only.
+import { createHash } from 'node:crypto';
+import { createInterface } from 'node:readline';
+import type { Readable } from 'node:stream';
+import { tightKey } from '../../extract/grounding.ts';
+import { loadSources } from '../../lib/data-files.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { readZipSequential } from '../../lib/zip-stream.ts';
+import { parseCents } from '../../money/amounts.ts';
+
+export const FEC_INDIV_DATASET = 'fec-indiv';
+
+/** The `indiv` zip is about 2.6 GB; the 200 MB default of a dataset stream would stop it. */
+export const INDIV_MAX_BYTES = 8_000_000_000;
+
+/** A committee's distinct individual contributors are counted up to this many (the five rule). */
+export const FIVE = 5;
+
+/** The columns the fold reads, by position in the verified field list. */
+const READ_COLUMNS = [
+  'CMTE_ID',
+  'TRANSACTION_TP',
+  'ENTITY_TP',
+  'NAME',
+  'ZIP_CODE',
+  'TRANSACTION_AMT',
+  'OTHER_ID',
+  'MEMO_CD',
+] as const;
+
+type ReadColumn = (typeof READ_COLUMNS)[number];
+
+/** The field count every line must have and the position of each column the fold reads. */
+export type IndivFieldIndex = { readonly count: number } & { readonly [K in ReadColumn]: number };
+
+/** The verified field list lacks a column the fold reads. The message names the column only. */
+export class IndivFieldListError extends Error {
+  override readonly name = 'IndivFieldListError';
+}
+
+/** A line has another field count than the verified list: the file fails (12b PIPE-money-bulk). */
+export class IndivFieldCountError extends Error {
+  override readonly name = 'IndivFieldCountError';
+
+  constructor() {
+    super('an indiv line has another field count than the verified field list');
+  }
+}
+
+/** The stream did not complete; `reason` is the fetch result's kind, never a value of the file. */
+export class IndivStreamError extends Error {
+  override readonly name = 'IndivStreamError';
+  readonly reason: string;
+
+  constructor(reason: string) {
+    super(`the indiv stream did not complete: ${reason}`);
+    this.reason = reason;
+  }
+}
+
+/** The index of the columns the fold reads, from the `fec-indiv` entry's `fields`. */
+export function indivFieldIndex(fields: readonly string[]): IndivFieldIndex {
+  const index: Record<string, number> = { count: fields.length };
+  for (const column of READ_COLUMNS) {
+    const at = fields.indexOf(column);
+    if (at < 0) {
+      throw new IndivFieldListError(`the fec-indiv field list lacks ${column}`);
+    }
+    index[column] = at;
+  }
+  return index as IndivFieldIndex;
+}
+
+type PairSum = { cents: number; rows: number };
+
+export type IndivStreamState = {
+  readonly superPacIds: ReadonlySet<string>;
+  readonly listedOrRuleMIds: ReadonlySet<string>;
+  /** `<recipient>|<conduit>` of 15E rows. */
+  readonly pairs15e: Map<string, PairSum>;
+  /** `<conduit>|<recipient>` of 24T and 24I rows. */
+  readonly pairs24: Map<string, PairSum>;
+  /** `<recipient>|<tight key of the organisation's name>`, with the first spelling seen. */
+  readonly orgPairs: Map<string, { recipient: string; orgName: string; cents: number }>;
+  /** Per super PAC, the hashes of its individual contributors, at most five. */
+  readonly contributors: Map<string, Set<string>>;
+  /** Per conduit, its distinct recipient committees. */
+  readonly recipients: Map<string, Set<string>>;
+  readonly counts: { lines: number; memoSkipped: number; no15eConduitId: number };
+};
+
+export type IndivStreamResult = {
+  pairs15e: { recipient: string; conduit: string; cents: number; rows: number }[];
+  pairs24: { conduit: string; recipient: string; cents: number; rows: number }[];
+  orgPairs: { recipient: string; orgName: string; cents: number }[];
+  fiveOrMore: { committeeId: string; fiveOrMore: boolean }[];
+  recipientCounts: { conduit: string; recipients: number }[];
+  counts: { lines: number; memoSkipped: number; no15eConduitId: number };
+};
+
+export function newIndivState(opts: {
+  superPacIds: ReadonlySet<string>;
+  listedOrRuleMIds: ReadonlySet<string>;
+}): IndivStreamState {
+  return {
+    superPacIds: opts.superPacIds,
+    listedOrRuleMIds: opts.listedOrRuleMIds,
+    pairs15e: new Map(),
+    pairs24: new Map(),
+    orgPairs: new Map(),
+    contributors: new Map(),
+    recipients: new Map(),
+    counts: { lines: 0, memoSkipped: 0, no15eConduitId: 0 },
+  };
+}
+
+/** An FEC committee id; a cell filed in any other form (truncated, letter O for zero) names no committee. */
+const COMMITTEE_ID = /^C\d{8}$/;
+
+function addPair(map: Map<string, PairSum>, key: string, cents: number): void {
+  const pair = map.get(key);
+  if (pair === undefined) {
+    map.set(key, { cents, rows: 1 });
+  } else {
+    pair.cents += cents;
+    pair.rows += 1;
+  }
+}
+
+function addRecipient(state: IndivStreamState, conduit: string, recipient: string): void {
+  const set = state.recipients.get(conduit);
+  if (set === undefined) {
+    state.recipients.set(conduit, new Set([recipient]));
+  } else {
+    set.add(recipient);
+  }
+}
+
+/**
+ * Folds one line, already split on `|`, into the state. Pure per line: nothing of the line but
+ * committee ids, an organisation's name as filed, the amount and a hash of an individual's name and
+ * ZIP code is kept, and the hash only until `finishIndivState`.
+ */
+export function foldIndivLine(
+  state: IndivStreamState,
+  fields: readonly string[],
+  index: IndivFieldIndex,
+): void {
+  if (fields.length !== index.count) {
+    throw new IndivFieldCountError();
+  }
+  state.counts.lines += 1;
+  const cell = (at: number): string => (fields[at] ?? '').trim();
+  if (cell(index.MEMO_CD) === 'X') {
+    state.counts.memoSkipped += 1;
+    return;
+  }
+  const committee = cell(index.CMTE_ID);
+  const type = cell(index.TRANSACTION_TP);
+  const entity = cell(index.ENTITY_TP);
+  const other = cell(index.OTHER_ID);
+  const cents = parseCents(cell(index.TRANSACTION_AMT));
+  const paired = COMMITTEE_ID.test(committee) && COMMITTEE_ID.test(other);
+  if (type === '15E') {
+    if (!paired) {
+      state.counts.no15eConduitId += 1;
+    } else {
+      addPair(state.pairs15e, `${committee}|${other}`, cents);
+      addRecipient(state, other, committee);
+    }
+  } else if ((type === '24T' || type === '24I') && paired) {
+    addPair(state.pairs24, `${committee}|${other}`, cents);
+    addRecipient(state, committee, other);
+  }
+  if (entity !== 'IND' && entity !== 'CAN') {
+    if (state.superPacIds.has(committee) || state.listedOrRuleMIds.has(committee)) {
+      const orgName = cell(index.NAME);
+      const key = tightKey(orgName);
+      if (key !== '') {
+        const pairKey = `${committee}|${key}`;
+        const pair = state.orgPairs.get(pairKey);
+        if (pair === undefined) {
+          state.orgPairs.set(pairKey, { recipient: committee, orgName, cents });
+        } else {
+          pair.cents += cents;
+        }
+      }
+    }
+    return;
+  }
+  if (entity === 'IND' && state.superPacIds.has(committee)) {
+    let set = state.contributors.get(committee);
+    if (set === undefined) {
+      set = new Set();
+      state.contributors.set(committee, set);
+    }
+    if (set.size < FIVE) {
+      set.add(
+        createHash('sha256')
+          .update(`${fields[index.NAME] ?? ''}|${(fields[index.ZIP_CODE] ?? '').slice(0, 5)}`)
+          .digest('hex'),
+      );
+    }
+  }
+}
+
+function byText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** The result in a stable order; every hash and set of the state is dropped. */
+export function finishIndivState(state: IndivStreamState): IndivStreamResult {
+  const split = (key: string): [string, string] => {
+    const at = key.indexOf('|');
+    return [key.slice(0, at), key.slice(at + 1)];
+  };
+  const pairs15e = [...state.pairs15e]
+    .map(([key, sum]) => {
+      const [recipient, conduit] = split(key);
+      return { recipient, conduit, cents: sum.cents, rows: sum.rows };
+    })
+    .sort((a, b) => byText(a.recipient, b.recipient) || byText(a.conduit, b.conduit));
+  const pairs24 = [...state.pairs24]
+    .map(([key, sum]) => {
+      const [conduit, recipient] = split(key);
+      return { conduit, recipient, cents: sum.cents, rows: sum.rows };
+    })
+    .sort((a, b) => byText(a.conduit, b.conduit) || byText(a.recipient, b.recipient));
+  const orgPairs = [...state.orgPairs.values()]
+    .map((pair) => ({ recipient: pair.recipient, orgName: pair.orgName, cents: pair.cents }))
+    .sort((a, b) => byText(a.recipient, b.recipient) || byText(a.orgName, b.orgName));
+  const fiveOrMore = [...state.superPacIds].sort(byText).map((committeeId) => ({
+    committeeId,
+    fiveOrMore: (state.contributors.get(committeeId)?.size ?? 0) >= FIVE,
+  }));
+  const recipientCounts = [...state.recipients]
+    .map(([conduit, set]) => ({ conduit, recipients: set.size }))
+    .sort((a, b) => byText(a.conduit, b.conduit));
+  const counts = { ...state.counts };
+  state.pairs15e.clear();
+  state.pairs24.clear();
+  state.orgPairs.clear();
+  for (const set of state.contributors.values()) {
+    set.clear();
+  }
+  state.contributors.clear();
+  for (const set of state.recipients.values()) {
+    set.clear();
+  }
+  state.recipients.clear();
+  return { pairs15e, pairs24, orgPairs, fiveOrMore, recipientCounts, counts };
+}
+
+/** Folds every line of a text stream (one zip entry, or a saved excerpt) into the state. */
+export async function foldIndivLines(
+  state: IndivStreamState,
+  body: Readable,
+  index: IndivFieldIndex,
+): Promise<void> {
+  const lines = createInterface({ input: body, crlfDelay: Infinity });
+  try {
+    for await (const line of lines) {
+      if (line === '') {
+        continue;
+      }
+      foldIndivLine(state, line.split('|'), index);
+    }
+  } finally {
+    lines.close();
+  }
+}
+
+/** `https://www.fec.gov/files/bulk-downloads/<yyyy>/indiv<yy>.zip` from the entry's pattern. */
+export function indivUrl(pattern: string, cycle: number): string {
+  return pattern
+    .replaceAll('<yyyy>', String(cycle))
+    .replaceAll('<yy>', String(cycle % 100).padStart(2, '0'));
+}
+
+/** The `fec-indiv` entry's URL pattern and field index, from `data/sources.yaml`. */
+export async function indivSource(): Promise<{ url: string; index: IndivFieldIndex }> {
+  const entry = (await loadSources()).find((candidate) => candidate.id === FEC_INDIV_DATASET);
+  if (entry?.fields === undefined) {
+    throw new IndivFieldListError('data/sources.yaml has no verified field list for fec-indiv');
+  }
+  return { url: entry.url, index: indivFieldIndex(entry.fields) };
+}
+
+/**
+ * Streams one cycle's `indiv<yy>.zip` through the fetcher and folds its one data entry line by
+ * line. Nothing is written to the bucket, the cache or the disk.
+ */
+export async function streamIndiv(
+  ctx: RunContext,
+  cycle: number,
+  opts: { superPacIds: ReadonlySet<string>; listedOrRuleMIds: ReadonlySet<string> },
+): Promise<IndivStreamResult> {
+  const source = await indivSource();
+  const state = newIndivState(opts);
+  let entries = 0;
+  const result = await ctx.fetcher.stream(
+    { url: indivUrl(source.url, cycle), class: 'dataset', maxBytes: INDIV_MAX_BYTES },
+    async (body) => {
+      await readZipSequential(body, async (_name, open) => {
+        if (entries > 0) {
+          return 'stop';
+        }
+        entries += 1;
+        await foldIndivLines(state, open(), source.index);
+        return 'consume';
+      });
+      return 'done';
+    },
+  );
+  if (result.kind !== 'streamed') {
+    throw new IndivStreamError(result.kind);
+  }
+  if (entries === 0) {
+    throw new IndivStreamError('no_entry');
+  }
+  const out = finishIndivState(state);
+  ctx.log.info('money.indiv_streamed', {
+    cycle,
+    lines: out.counts.lines,
+    memoSkipped: out.counts.memoSkipped,
+    no15eConduitId: out.counts.no15eConduitId,
+    pairs15e: out.pairs15e.length,
+    pairs24: out.pairs24.length,
+    orgPairs: out.orgPairs.length,
+  });
+  return out;
+}

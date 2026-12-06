@@ -7,6 +7,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BFilingSchema,
   BFilingTrackSchema,
   BFormSchema,
@@ -15,6 +16,7 @@ import {
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
+  BPartySchema,
   BPersonAliasSchema,
   BPersonSchema,
   BPowerPhrasesSchema,
@@ -26,8 +28,10 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
   FILE_FIRST_REVISION,
+  looksPersonal,
 } from '@citizenrun/shared';
 import type {
+  BElectorContest,
   BFieldReportResolution,
   BGeometry,
   BResult,
@@ -58,7 +62,14 @@ import { s11Lean } from '../stages/s11-lean.ts';
 import { loadReferenceIds } from '../stages/shared/reference.ts';
 import { rulesFixtureInfo } from '../stages/shared/rules-fixtures.ts';
 import { defaultTemplatesDir, listTemplateFiles } from '../templates/load.ts';
-import { FULL_FILES, assemble, combineRows } from './assemble.ts';
+import {
+  FULL_FILES,
+  assemble,
+  combineRows,
+  partyKeys,
+  partyRows,
+  statePartyLabels,
+} from './assemble.ts';
 import type { AssembledRows, FullFileName } from './assemble.ts';
 import { renderBundleAttribution, usedHosts, usedRegisterDatasets } from './attribution.ts';
 import {
@@ -154,6 +165,10 @@ const FILE_SCHEMAS: Readonly<Record<FullFileName, z.ZodType>> = {
 };
 
 const RESULTS_WITHOUT_OFFICE = 'results_without_office';
+/** The writer's count of the party keys a state's rows name that have no sourced name (B-parties). */
+const PARTY_NAME_MISSING = 'party_name_missing';
+/** A register with no entry: the parties file is then built from the printed labels alone. */
+const NO_PARTIES = { aliases: {}, nonpartisan: [], names: {} } as const;
 
 /**
  * A state's results kept for this bundle (PIPE-bundle-writer): only those whose office is
@@ -175,6 +190,60 @@ export function keepResults(
     });
   }
   return { results: kept, dropped: results.length - kept.length };
+}
+
+/**
+ * The elector contests kept for this bundle (B-elector_contests): only those whose office is in
+ * the bundle's offices, each with `election_key` kept when the bundle has that election and null
+ * otherwise (a past year's contests outlive its election rows). `dropped` counts the rest.
+ */
+export function keepElectorContests(
+  contests: readonly BElectorContest[],
+  rows: Pick<AssembledRows, 'offices' | 'elections'>,
+): { contests: BElectorContest[]; dropped: number } {
+  const offices = new Set(rows.offices.map((office) => office.slug));
+  const elections = new Set(rows.elections.map((election) => election.source_key));
+  const kept: BElectorContest[] = [];
+  for (const contest of contests) {
+    if (!offices.has(contest.office_key)) continue;
+    kept.push(
+      contest.election_key !== null && !elections.has(contest.election_key)
+        ? { ...contest, election_key: null }
+        : contest,
+    );
+  }
+  return { contests: kept, dropped: contests.length - kept.length };
+}
+
+/** The check `elector_contests_personal_data`: no candidate name of a contest looks personal (D-084). */
+function electorContestsPersonalCheck(contests: readonly BElectorContest[]): ManifestCheck {
+  const matches = contests
+    .filter((contest) => (contest.candidates ?? []).some((c) => looksPersonal(c.name)))
+    .map((contest) => contest.source_key);
+  return {
+    name: 'elector_contests_personal_data',
+    passed: matches.length === 0,
+    detail: matches.length === 0 ? 'none' : matches.slice(0, 20).join(' ').slice(0, 2000),
+  };
+}
+
+/** The nation's stage 1 check `geometry_valid:US`, as copyStage1Checks writes a state's. */
+function nationGeometryCheck(inputs: BundleInputs): ManifestCheck | null {
+  const nation = inputs.nation ?? null;
+  if (nation === null) return null;
+  const { meta, failure } = nation.base;
+  const failing =
+    failure !== null && failure.finishedAt > meta.finished_at
+      ? failure.failedChecks
+      : meta.checks.filter((check) => !check.passed).map((check) => check.name);
+  const bad = failing.some(
+    (name) => name === 'geometry_valid' || name.startsWith('geometry_valid:'),
+  );
+  return {
+    name: `geometry_valid:${nation.state}`,
+    passed: !bad,
+    detail: bad ? 'the newest stage 1 run failed geometry_valid' : 'passed',
+  };
 }
 
 /** The non-blocking check `results_without_office`: the count per state with a stage 7 output. */
@@ -326,7 +395,11 @@ function unionDatasets(metas: readonly (StageMeta | null)[], only?: ReadonlySet<
 }
 
 function stageMetas(inputs: BundleInputs): (StageMeta | null)[] {
+  const nation = inputs.nation ?? null;
   return [
+    ...(nation === null
+      ? []
+      : [nation.base.meta, nation.known.meta, nation.people.meta, nation.electorResults.meta]),
     ...inputs.states.flatMap((s) => [
       s.base.meta,
       s.known.meta,
@@ -513,12 +586,47 @@ export async function runBundle(
     counts.confidence_conflict = merged.conflicts;
     return { state: state.state, rows: { ...plausible.rows, results: kept.results }, counts };
   });
+  // The nation's elector contests, kept against its offices and elections after step 4.
+  const nationState = states.find((state) => state.state === inputs.nation?.state);
+  const electorContests = keepElectorContests(
+    assembled.electorContests,
+    nationState?.rows ?? { offices: [], elections: [] },
+  );
+  if (nationState !== undefined) {
+    nationState.counts['elector_contests_without_office'] = electorContests.dropped;
+    nationState.counts['elector_contests'] = electorContests.contests.length;
+  }
   const rows = combineRows(states, assembled.givenNameAliases, {
     powerPhrases: assembled.powerPhrases,
     searchSynonyms: assembled.searchSynonyms,
   });
   // The files this writer's revision declares.
   const fullFiles = FULL_FILES.filter((name) => FILE_FIRST_REVISION[name] <= deps.writerRevision);
+
+  // From revision 8, one parties row per key the people, results and filings name (B-parties);
+  // each state counts the keys of its rows left out for want of a sourced name.
+  const withParties = opts.kind === 'full' && FILE_FIRST_REVISION.parties <= deps.writerRevision;
+  const parties = withParties
+    ? partyRows(
+        partyKeys(rows, filingRows),
+        inputs.parties ?? NO_PARTIES,
+        inputs.states.flatMap((state) => statePartyLabels(state, inputs.parties ?? NO_PARTIES)),
+      )
+    : { parties: [], missing: [] };
+  if (withParties) {
+    const missing = new Set(parties.missing);
+    for (const state of states) {
+      const keys = partyKeys(
+        state.rows,
+        filingRows.filter((row) => row.state === state.state),
+      );
+      state.counts[PARTY_NAME_MISSING] = [...keys].filter((key) => missing.has(key)).length;
+    }
+    ctx.log.info('bundle.party_names', {
+      named: parties.parties.length,
+      missing: parties.missing.length,
+    });
+  }
 
   // 5. Personal data, integrity and stage 1's checks.
   const geometryIndex = new Map<string, BGeometry>();
@@ -527,10 +635,14 @@ export async function runBundle(
   }
   const withForms = opts.kind === 'full' && fullFiles.includes('forms');
   const officeTypeIds = withForms ? (await loadReferenceIds(root)).officeTypeIds : null;
+  const withElectorContests = FILE_FIRST_REVISION.elector_contests <= deps.writerRevision;
+  const nationCheck = nationGeometryCheck(inputs);
   const stepChecks = [
     personalDataCheck(withFilings ? { ...rows, filings: filingRows } : rows),
     integrityCheck(rows, geometryIndex, officeTypeIds),
     ...copyStage1Checks(inputs),
+    ...(nationCheck === null ? [] : [nationCheck]),
+    ...(withElectorContests ? [electorContestsPersonalCheck(electorContests.contests)] : []),
   ];
   const stepFailed = [...failed, ...stepChecks.filter((c) => !c.passed).map((c) => c.name)];
   if (stepFailed.length > 0) return stop('checks_failed', stepFailed);
@@ -681,6 +793,40 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows['field_report_resolutions'] = encoded.rows;
+    }
+    // From revision 8, the party names (B-parties), after the resolutions.
+    if (withParties) {
+      const encoded = encodeFile(parties.parties, BPartySchema, 'parties');
+      const path = 'parties.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name: 'parties',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['parties'] = encoded.rows;
+    }
+    // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
+    if (withElectorContests) {
+      const encoded = encodeFile(
+        electorContests.contests,
+        BElectorContestSchema,
+        'elector_contests',
+      );
+      const path = 'elector_contests.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name: 'elector_contests',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['elector_contests'] = encoded.rows;
     }
     const rules = new Map<
       string,

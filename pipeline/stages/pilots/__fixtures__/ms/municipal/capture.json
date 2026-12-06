@@ -1,0 +1,24 @@
+{
+  "state": "MS",
+  "counties": [
+    "28049"
+  ],
+  "captured_at": "2026-12-04T17:28:51.031Z",
+  "stage1_finished_at": "2026-11-27T08:07:37.487Z",
+  "stage2_finished_at": "2026-12-04T11:38:36.778Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 180
+  },
+  "transformations": [
+    "Kept the state's own jurisdiction and district and, of the county 28049, only these units:",
+    "census:129295, census:129294, census:168638, census:186175, with their districts, fallbacks and geometry.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

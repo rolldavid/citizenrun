@@ -1,0 +1,333 @@
+// Nebraska's counties fragment, alone (D-950, D-951): checked as a fragment and expanded over the
+// captured rows of Arthur County (31005, population 423), Butler County (31023, a county under
+// township organization), Douglas County (31055, more than 400,000 inhabitants) and Lancaster
+// County (31109), with the counties part composed alone on the federal holiday list. Every expected
+// value is written by hand from the fragment, the cited sections and the capture's listing rows;
+// only this family's offices are asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { NE_COUNTY_PARTISAN, neCountiesPart } from '@citizenrun/rules/states/ne/counties';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-11-16';
+const NOW = new Date('2026-11-16T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ne', 'counties.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ne', 'counties');
+
+const ARTHUR_COUNTY = 'census:190785'; // population 423
+const BUTLER_COUNTY = 'census:169486'; // population 8,439; township organization
+const DOUGLAS_COUNTY = 'census:184115'; // population 601,158
+const LANCASTER_COUNTY = 'census:169505'; // population 332,857
+
+const federal = (year: number) => ({ state: 'NE', year, holidays: federalHolidays(year) });
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids with the state's
+ * prefix that no Nebraska part exports yet. A test-only part declares those ids, and only those,
+ * with no contests, so the merged template validates while every id of this fragment must be one
+ * the counties part exports.
+ */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.statewide,
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types.filter((t) => t.kind !== 'county').flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !neCountiesPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !neCountiesPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({ state: 'NE', holidays: federal, parts: [neCountiesPart, stubs] });
+}
+
+let fragmentText: string;
+let rules: StateRules;
+let run: PilotRun;
+let tmp: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  const whole = await fragmentTemplateForTest(FRAGMENT);
+  rules = withStubbedIds(whole.template);
+  tmp = await mkdtemp(join(tmpdir(), 'ne-counties-'));
+  const templatePath = join(tmp, 'ne.yaml');
+  await writeFile(templatePath, whole.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+function byTitle(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+/** The county's offices as [title, office type, seats, placeholder], by title. */
+function countyOffices(key: string): [string, string, number, boolean][] {
+  return officesOf(run, key)
+    .map((o): [string, string, number, boolean] => [
+      o.title,
+      o.office_type_id,
+      o.seats,
+      o.placeholder,
+    ])
+    .sort(byTitle);
+}
+
+function districts(prefix: string, count: number, type = 'county-commission') {
+  return Array.from({ length: count }, (_, i): [string, string, number, boolean] => [
+    `${prefix}, District ${String(i + 1)}`,
+    type,
+    1,
+    false,
+  ]);
+}
+
+function officeByTitle(key: string, title: string) {
+  const found = officesOf(run, key).filter((o) => o.title === title);
+  if (found.length !== 1 || found[0] === undefined) {
+    throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+  }
+  return found[0];
+}
+
+function electionDates(key: string, title: string): [string, string, string | null][] {
+  return electionsOf(run, officeByTitle(key, title).slug).map((e) => [
+    e.election_date,
+    e.kind,
+    e.party,
+  ]);
+}
+
+function elected(primary: string, general: string): [string, string, string | null][] {
+  return [
+    [primary, 'primary', 'democratic'],
+    [primary, 'primary', 'legal_marijuana_now'],
+    [primary, 'primary', 'libertarian'],
+    [primary, 'primary', 'republican'],
+    [general, 'general', null],
+  ];
+}
+
+// 32-401 and 32-403: the primary of 12 May 2026 and the general of 3 November 2026; the window
+// from 400 days before 16 November 2026 to 1,095 days after it holds 2026 and 2028.
+const ELECTED_2026 = elected('2026-05-12', '2026-11-03');
+const ELECTED_2028 = elected('2028-05-09', '2028-11-07');
+
+describe('Nebraska counties fragment', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'NE' })).toEqual({
+      ok: true,
+    });
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const result = validateTemplateText(whole.text, {
+      state: 'NE',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it("the fragment names every id of the part, and only the part's", async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const county = whole.template.government_types.filter((t) => t.kind === 'county');
+    const offices = county.flatMap((t) => t.offices);
+    expect(offices).toHaveLength(21);
+    expect([...new Set(offices.map((o) => o.schedule))]).toEqual([NE_COUNTY_PARTISAN]);
+    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([NE_COUNTY_PARTISAN]);
+    expect(neCountiesPart.schedules).toEqual([NE_COUNTY_PARTISAN]);
+    expect(neCountiesPart.trackSets).toEqual([NE_COUNTY_PARTISAN]);
+    // County pay is left to each county board (23-1114), so the part gives no countyPay.
+    expect(whole.template.county_pay).toBe('local');
+    expect(neCountiesPart.countyPay).toBeUndefined();
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // Arthur County: below 3,500 (no assessor, 32-519), 7,000 (no clerk of the district court,
+    // 32-524) and 20,000 (no register of deeds, 32-518) inhabitants; three commissioners (23-148).
+    expect(countyOffices(ARTHUR_COUNTY)).toEqual(
+      [
+        ...districts('Arthur County Board of Commissioners', 3),
+        ['Arthur County Attorney', 'district-attorney', 1, false],
+        ['Arthur County Clerk', 'county-clerk', 1, false],
+        ['Arthur County Sheriff', 'sheriff', 1, false],
+        ['Arthur County Surveyor', 'county-row-other', 1, false],
+        ['Arthur County Treasurer', 'county-treasurer', 1, false],
+      ].sort(byTitle),
+    );
+    // Butler County: seven supervisors (23-204), an assessor and a clerk of the district court.
+    expect(countyOffices(BUTLER_COUNTY)).toEqual(
+      [
+        ...districts('Butler County Board of Supervisors', 7),
+        ['Butler County Assessor', 'county-assessor', 1, false],
+        ['Butler County Attorney', 'district-attorney', 1, false],
+        ['Butler County Clerk', 'county-clerk', 1, false],
+        ['Butler County Clerk of the District Court', 'county-row-other', 1, false],
+        ['Butler County Sheriff', 'sheriff', 1, false],
+        ['Butler County Surveyor', 'county-row-other', 1, false],
+        ['Butler County Treasurer', 'county-treasurer', 1, false],
+      ].sort(byTitle),
+    );
+    // Douglas County: seven commissioner districts (23-151), an engineer instead of a surveyor
+    // (32-526), a register of deeds and a public defender (23-3401).
+    const douglas = [
+      ...districts('Douglas County Board of Commissioners', 7),
+      ['Douglas County Assessor', 'county-assessor', 1, false],
+      ['Douglas County Attorney', 'district-attorney', 1, false],
+      ['Douglas County Clerk', 'county-clerk', 1, false],
+      ['Douglas County Clerk of the District Court', 'county-row-other', 1, false],
+      ['Douglas County Engineer', 'county-row-other', 1, false],
+      ['Douglas County Public Defender', 'county-row-other', 1, false],
+      ['Douglas County Register of Deeds', 'county-row-other', 1, false],
+      ['Douglas County Sheriff', 'sheriff', 1, false],
+      ['Douglas County Treasurer', 'county-treasurer', 1, false],
+    ];
+    expect(countyOffices(DOUGLAS_COUNTY)).toEqual(douglas.sort(byTitle));
+    // Lancaster County: the same officers, on the three-member default board (23-148).
+    expect(countyOffices(LANCASTER_COUNTY)).toEqual(
+      [
+        ...districts('Lancaster County Board of Commissioners', 3),
+        ...douglas
+          .filter(([title]) => !String(title).includes('Commissioners'))
+          .map(([title, ...rest]) => [String(title).replace('Douglas', 'Lancaster'), ...rest]),
+      ].sort(byTitle),
+    );
+    // No county of the capture takes a placeholder office.
+    for (const key of [ARTHUR_COUNTY, BUTLER_COUNTY, DOUGLAS_COUNTY, LANCASTER_COUNTY]) {
+      expect(
+        officesOf(run, key).filter((o) => o.placeholder),
+        key,
+      ).toEqual([]);
+    }
+  });
+
+  it('commissioner and supervisor counties differ', () => {
+    // Each seat sits on its own district, its county's until a district layer exists.
+    const district = (key: string, title: string) => officeByTitle(key, title).district_key;
+    expect(district(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 7')).toBe(
+      `parent_fallback:${DOUGLAS_COUNTY}:district-7`,
+    );
+    expect(district(BUTLER_COUNTY, 'Butler County Board of Supervisors, District 4')).toBe(
+      `parent_fallback:${BUTLER_COUNTY}:district-4`,
+    );
+    expect(district(ARTHUR_COUNTY, 'Arthur County Board of Commissioners, District 3')).toBe(
+      `parent_fallback:${ARTHUR_COUNTY}:district-3`,
+    );
+    const body = (key: string, title: string) => officeByTitle(key, title).body_size;
+    expect(body(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 1')).toBe(7);
+    expect(body(BUTLER_COUNTY, 'Butler County Board of Supervisors, District 1')).toBe(7);
+    expect(body(ARTHUR_COUNTY, 'Arthur County Board of Commissioners, District 1')).toBe(3);
+  });
+
+  it('county officers are elected in their dated years', () => {
+    // The 1990 and 1994 cycles of 32-517 to 32-526 elect in 2026; the county clerk and the
+    // register of deeds of a county over 400,000 in the 1996 and 1964 cycles, so in 2028.
+    for (const office of ['Clerk', 'Treasurer', 'Sheriff', 'Attorney', 'Assessor', 'Surveyor']) {
+      const title = `Butler County ${office}`;
+      expect(electionDates(BUTLER_COUNTY, title), title).toEqual(ELECTED_2026);
+    }
+    expect(electionDates(BUTLER_COUNTY, 'Butler County Clerk of the District Court')).toEqual(
+      ELECTED_2026,
+    );
+    expect(electionDates(LANCASTER_COUNTY, 'Lancaster County Register of Deeds')).toEqual(
+      ELECTED_2026,
+    );
+    expect(electionDates(LANCASTER_COUNTY, 'Lancaster County Engineer')).toEqual(ELECTED_2026);
+    expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Clerk')).toEqual(ELECTED_2028);
+    expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Register of Deeds')).toEqual(ELECTED_2028);
+    expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Sheriff')).toEqual(ELECTED_2026);
+  });
+
+  it("only Douglas County's districts have years a cited source gives", () => {
+    // 32-528(1): the odd districts in 2026, the even in 2028.
+    expect(
+      electionDates(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 1'),
+    ).toEqual(ELECTED_2026);
+    expect(
+      electionDates(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 2'),
+    ).toEqual(ELECTED_2028);
+    // Which district of a three-member board is elected in which year, and the years of a board
+    // of supervisors (32-529), depend on each county's own history: not known yet (D-923).
+    expect(
+      electionDates(ARTHUR_COUNTY, 'Arthur County Board of Commissioners, District 1'),
+    ).toEqual([]);
+    expect(electionDates(BUTLER_COUNTY, 'Butler County Board of Supervisors, District 1')).toEqual(
+      [],
+    );
+    // A public defender's cycle starts in each county's own year (32-523): not known yet.
+    expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Public Defender')).toEqual([]);
+  });
+
+  it('incumbents and others have separate deadlines', () => {
+    const clerk = officeByTitle(BUTLER_COUNTY, 'Butler County Clerk');
+    const primary = electionsOf(run, clerk.slug).find(
+      (e) => e.kind === 'primary' && e.party === 'republican',
+    );
+    const tracks = tracksOf(run, primary?.source_key ?? '');
+    expect(tracks.map((t) => [t.track, t.opens_on, t.closes_on])).toEqual([
+      ['incumbent', '2026-01-05', '2026-02-17'],
+      ['party_primary', '2026-01-05', '2026-03-02'],
+      ['write_in', null, '2026-05-01'],
+    ]);
+    const general = electionsOf(run, clerk.slug).find((e) => e.kind === 'general');
+    expect(tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on])).toEqual([
+      ['independent', '2026-08-03'],
+      ['write_in', '2026-10-23'],
+    ]);
+  });
+
+  it('county pay is left to the county board', () => {
+    for (const key of [ARTHUR_COUNTY, BUTLER_COUNTY, DOUGLAS_COUNTY, LANCASTER_COUNTY]) {
+      expect(
+        officesOf(run, key).map((o) => o.pay_annual_cents),
+        key,
+      ).toEqual(officesOf(run, key).map(() => null));
+    }
+  });
+
+  it('elections follow the schedules', () => {
+    for (const key of [ARTHUR_COUNTY, BUTLER_COUNTY, DOUGLAS_COUNTY, LANCASTER_COUNTY]) {
+      for (const office of officesOf(run, key)) {
+        for (const election of electionsOf(run, office.slug)) {
+          expect(election.election_date >= '2025-10-12', office.title).toBe(true);
+          expect(election.election_date <= '2029-11-15', office.title).toBe(true);
+          expect(['primary', 'general']).toContain(election.kind);
+        }
+      }
+    }
+  });
+});

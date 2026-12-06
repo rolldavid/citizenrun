@@ -217,8 +217,9 @@ type Refusal =
   Extract<FetchResult, { kind: 'disallowed' | 'challenge' | 'error' }>['kind'] | 'not_pdf';
 
 /**
- * A request that brought no new file: the last good record stands; with none, or when the last
- * good one was itself a seed, the newest hand-seeded copy of the URL; with neither, no file.
+ * A request that brought no new file: the last good record stands unless the owner seeded a copy
+ * of the URL after it was fetched; with none, or when the last good one was itself a seed, the
+ * newest hand-seeded copy of the URL; with neither, no file.
  */
 async function withoutNewFile(
   ctx: RunContext,
@@ -228,11 +229,16 @@ async function withoutNewFile(
   kind: Refusal,
 ): Promise<CollectResult> {
   const now = ctx.now.toISOString();
-  if (previous !== null && previous.sha256 !== null && previous.origin === 'fetched') {
-    const record = { ...previous, last_result: kind, last_attempt_at: now };
-    return { record, bytes: await assetBytes(ctx, previous.sha256), result: kind };
-  }
   const seed = await newestSeed(ctx, state, entry.source_url);
+  if (previous !== null && previous.sha256 !== null && previous.origin === 'fetched') {
+    // ISO instants compare as strings.
+    const seededLater =
+      seed !== null && (previous.checked_at === null || seed.seeded_at > previous.checked_at);
+    if (!seededLater) {
+      const record = { ...previous, last_result: kind, last_attempt_at: now };
+      return { record, bytes: await assetBytes(ctx, previous.sha256), result: kind };
+    }
+  }
   if (seed !== null) {
     const record: FormStateRecord = {
       id: entry.id,

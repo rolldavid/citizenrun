@@ -87,6 +87,22 @@ const RUN_CODE_STATUSES: Record<string, number> = {
   ballot_line_invalid: 422,
 };
 
+// The records and funding codes, written out by hand (L-error-registry).
+const RECORD_CODE_STATUSES: Record<string, number> = {
+  source_not_official: 422,
+};
+
+// The admin codes the records routes answer with, registered early (D-980), and their statuses.
+const RECORD_ADMIN_CODE_STATUSES: Record<string, number> = {
+  already_decided: 409,
+  already_held: 409,
+  already_active: 409,
+  already_withdrawn: 409,
+  value_invalid: 422,
+  action_not_allowed: 422,
+  use_report_decision: 409,
+};
+
 describe('error registry', () => {
   it('every error code maps to one status', () => {
     const entries = Object.entries(ERROR_CODES);
@@ -100,7 +116,7 @@ describe('error registry', () => {
     expect(ERROR_CODES.internal).toEqual({ status: 500, message: 'Internal error.' });
   });
 
-  it('holds exactly the starting, account, bundle, civic and run codes', () => {
+  it('holds exactly the starting, account, bundle, civic, run and record codes', () => {
     expect(Object.keys(ERROR_CODES).sort()).toEqual(
       [
         ...STARTING_CODES,
@@ -108,6 +124,8 @@ describe('error registry', () => {
         ...Object.keys(BUNDLE_CODE_STATUSES),
         ...Object.keys(CIVIC_CODE_STATUSES),
         ...Object.keys(RUN_CODE_STATUSES),
+        ...Object.keys(RECORD_CODE_STATUSES),
+        ...Object.keys(RECORD_ADMIN_CODE_STATUSES),
       ].sort(),
     );
   });
@@ -135,6 +153,35 @@ describe('error registry', () => {
     );
     expect(errors.declaration_ended).toBe('This run has ended.');
     expect(errors.ballot_line_invalid).toBe("That ballot line isn't open for this office.");
+  });
+
+  it('the record code has its status, message and catalog text', () => {
+    expect(ERROR_CODES.source_not_official).toEqual({
+      status: RECORD_CODE_STATUSES['source_not_official'],
+      message: 'The cited link is not on an allowed host.',
+    });
+    expect(errors.source_not_official).toBe('That link is not on an official site for this item.');
+  });
+
+  it('the records admin codes have their statuses and catalog text', () => {
+    const registered = Object.fromEntries(
+      Object.keys(RECORD_ADMIN_CODE_STATUSES).map((code) => [
+        code,
+        Object.hasOwn(ERROR_CODES, code)
+          ? ERROR_CODES[code as ErrorCode].status // narrowed by the hasOwn check above
+          : null,
+      ]),
+    );
+    expect(registered).toEqual(RECORD_ADMIN_CODE_STATUSES);
+    expect(errors.already_decided).toBe('This was already decided. Refresh to see the decision.');
+    expect(errors.already_held).toBe('This item already has a legal hold.');
+    expect(errors.already_active).toBe('This version is already active.');
+    expect(errors.already_withdrawn).toBe('This strike was already withdrawn.');
+    expect(errors.value_invalid).toBe(
+      "That value doesn't fit this office. Check it and try again.",
+    );
+    expect(errors.action_not_allowed).toBe('That decision does not fit this row.');
+    expect(errors.use_report_decision).toBe('Decide this item from its report or removal request.');
   });
 
   it('the civic codes have their statuses', () => {
@@ -210,7 +257,6 @@ describe('error registry', () => {
       'id_conflict',
       'person_retired',
       'claim_email_domain_mismatch',
-      'source_not_official',
       'measure_recently_reviewed',
     ]) {
       expect(Object.hasOwn(ERROR_CODES, code)).toBe(false);

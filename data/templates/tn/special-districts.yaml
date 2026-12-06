@@ -1,0 +1,72 @@
+schema_version: 1
+state: 'TN'
+special_districts:
+  - key: 'watershed-district'
+    enabling_statute:
+      value: 'Tenn. Code Ann. 69-6-101 et seq. (Watershed District Act of 1955)'
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2022/TNCodeBill_Volume2_2022.pdf'
+      quote: 'all the powers conferred by the Watershed District Act of 1955'
+      citation: 'Tenn. Code Ann. 69-6-111(b)'
+    elected:
+      value: false
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2022/TNCodeBill_Volume2_2022.pdf'
+      quote: 'The bylaws of the board of directors shall establish the manner in which the directors shall be appointed or reappointed following such initial six-year term.'
+      citation: 'Tenn. Code Ann. 69-6-122(d)(2)(A)'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - 'watershed district$'
+    offices: []
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'Tenn. Code Ann. 43-14-201 to 43-14-215 (Soil and Water Conservation Districts Law)'
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2022/TNCodeBill_Volume1_2022.pdf'
+      quote: 'This part is known and may be cited as the "Soil and Water Conservation Districts Law."'
+      citation: 'Tenn. Code Ann. 43-14-201'
+    elected:
+      value: false
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2022/TNCodeBill_Volume1_2022.pdf'
+      quote: 'Only landowners within the district are eligible to vote in the election.'
+      citation: 'Tenn. Code Ann. 43-14-214(b)(5)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices: []
+  - key: 'soil-and-water-conservation-district-other-function'
+    enabling_statute:
+      value: 'Tenn. Code Ann. 43-14-201 to 43-14-215 (Soil and Water Conservation Districts Law)'
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2022/TNCodeBill_Volume1_2022.pdf'
+      quote: 'This part is known and may be cited as the "Soil and Water Conservation Districts Law."'
+      citation: 'Tenn. Code Ann. 43-14-201'
+    elected:
+      value: false
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2022/TNCodeBill_Volume1_2022.pdf'
+      quote: 'Only landowners within the district are eligible to vote in the election.'
+      citation: 'Tenn. Code Ann. 43-14-214(b)(5)'
+    classifier:
+      function_names:
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - 'soil conservation district$'
+    offices: []
+  - key: 'railroad-authority'
+    enabling_statute:
+      value: 'Tenn. Code Ann. Title 7, Chapter 56, Part 2 (railroad authorities; the board in 7-56-203)'
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2023/TNCodeBill_Volume1_2023.pdf'
+      quote: 'does not apply to any railroad authority in which a county'
+      citation: 'Tenn. Code Ann. 7-56-203(a)(3)(B)'
+    elected:
+      value: false
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2023/TNCodeBill_Volume1_2023.pdf'
+      quote: 'One (1) member to be selected by the governing body of each county and city becoming a member of the authority'
+      citation: 'Tenn. Code Ann. 7-56-203(a)(2)(A)(iii)'
+    classifier:
+      function_names:
+        - '03 - MISCELLANEOUS COMMERCIAL ACTIVITIES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - 'rail(road| service)? authority$'
+    offices: []

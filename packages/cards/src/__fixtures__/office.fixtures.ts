@@ -16,11 +16,24 @@ export const NO_PHOTO_OPTIONS: FeedCanvasOptions = {
 
 const CHECKED_AT = '2026-11-09T15:00:00Z';
 
+/** No source gives these invented people a party: "not known yet" (L-party-label). */
+const UNKNOWN_PARTY: PersonSummary['partyLabel'] = {
+  kind: 'unknown',
+  key: null,
+  name: null,
+  lines: [],
+  sourceUrl: null,
+  asOf: null,
+  stale: false,
+  conflict: false,
+};
+
 const CAROL_WYNN: PersonSummary = {
   id: 'fixture-person-1',
   slug: 'fixture-carol-wynn',
   name: 'Carol Wynn',
   party: null,
+  partyLabel: UNKNOWN_PARTY,
   photo: null,
   photoCredit: null,
   claimed: false,
@@ -129,8 +142,10 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   featuredOfficeholder: CAROL_WYNN,
   featuredHolderSince: '2019-01-07',
   featuredHolderTermEnd: null,
+  featuredHolderParty: CAROL_WYNN.partyLabel,
   openSeat: null,
   lastResult: null,
+  electoral: null,
   fieldMeta: {
     payAnnualCents: PAY_PROOF,
     hoursPerWeek: LOW_PROOF,
@@ -183,6 +198,7 @@ export const RUN_AGAINST_FIXTURES: Readonly<
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderParty: null,
     headlineIssueId: null,
     issues: [],
     fieldMeta: {},
@@ -231,5 +247,6 @@ export const OFFICE_HERO_FIXTURES: Readonly<
     featuredOfficeholder: DANA_OKAFOR,
     featuredHolderSince: '2021-01-04',
     featuredHolderTermEnd: null,
+    featuredHolderParty: DANA_OKAFOR.partyLabel,
   }),
 };

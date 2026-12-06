@@ -1,0 +1,13 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2024/pas224.zip",
+  "fetchedAt": "2026-12-04T18:28:09.806Z",
+  "sha256": "e5b8e9521f9b53af138f474bf9de773621c7cc908e5a85597ba13d8cb89ad87b",
+  "contentType": "text/plain",
+  "originalSha256": "2e4a101c463a0c46d9a76765636f2b39f703224fac8c099f7ccdf23f3a1f2439",
+  "transformations": [
+    "redacted: replaced NAME, CITY, STATE, ZIP_CODE, EMPLOYER and OCCUPATION with fixture values on 0 rows of individuals, candidates or earmarks",
+    "rebuilt MEMO_TEXT on those rows: 0 as the earmark form, 0 emptied",
+    "replaced 0 TRAN_ID, SUB_ID and IMAGE_NUM values on those rows with FIXTURE-<n>, numbered by first appearance",
+    "cut to 2 rows: every row with CMTE_ID C00104299 and OTHER_ID C00458679"
+  ]
+}

@@ -6,6 +6,7 @@ import { DataFileError, parseYaml } from '../lib/yaml.ts';
 import { joinPath } from './errors.ts';
 import type { TemplateError } from './errors.ts';
 import {
+  COUNTY_UNION_OFFICE_TYPES,
   FAMILY_OFFICE_TYPES,
   FRAGMENT_KEYS,
   FRAGMENT_ORDER,
@@ -246,7 +247,8 @@ function ownerOfKind(kind: string): TemplateFamily | null {
 
 /**
  * The family rules of one fragment (D-951): a full government type only
- * in the family owning its kind, and every office type in the fragment's family. With
+ * in the family owning its kind, and every office type in the fragment's family (or, for a
+ * `statewide` entry on a county union, in the family's `COUNTY_UNION_OFFICE_TYPES`). With
  * `officeTypeIds`, a type `data/office-types.yaml` lacks is an unknown office type.
  */
 function familyErrors(
@@ -277,9 +279,11 @@ function familyErrors(
       errors.push({ path: at(file, `${path}.office_type`), message: 'unknown office type' });
       continue;
     }
+    const onCountyUnion = path.startsWith('statewide.') && entry.district !== null;
     const allowed =
       FAMILY_OFFICE_TYPES[id].includes(type) ||
-      (inGovernmentType && LOCAL_OFFICE_TYPES_ANY_FAMILY.includes(type));
+      (inGovernmentType && LOCAL_OFFICE_TYPES_ANY_FAMILY.includes(type)) ||
+      (onCountyUnion && (COUNTY_UNION_OFFICE_TYPES[id] ?? []).includes(type));
     if (!allowed) {
       const family = familyOfOfficeType(type);
       errors.push({

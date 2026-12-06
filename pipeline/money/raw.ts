@@ -1,0 +1,1405 @@
+// PIPE-money-raw: the selected committees' own F3X filings, read from the posted files, checked to
+// the cent against their own line 23, split into own and earmarked rows, counted, netted for voids
+// and refunds, and written as text-free rows (stage `s07-money-raw`, scope `US`). Transaction ids
+// leave this module only for `funding-private/txn/` (INV-75, INV-86).
+import { IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared';
+import {
+  INDIVIDUAL_LIMIT_CENTS_BY_CYCLE,
+  isSmallGroup,
+  moneyRowKey,
+} from '@citizenrun/shared/funding';
+import { BMoneyReceiptSchema, CycleSchema, FecCommitteeIdSchema } from '@citizenrun/shared/kinds';
+import { z } from 'zod';
+import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
+import type { FundingFiles } from '../lib/data-files.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { repoRoot } from '../lib/paths.ts';
+import { readStageMeta, runStage } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageOutput, StageResult } from '../lib/runner.ts';
+import { listF3xFilings } from '../sources/fec/openfec.ts';
+import { readFilingHeader } from '../sources/fec-raw/header.ts';
+import type { FilingHeader } from '../sources/fec-raw/header.ts';
+import { loadFecMapping } from '../sources/fec-raw/mapping.ts';
+import type { FecMapping } from '../sources/fec-raw/mapping.ts';
+import { readFiling } from '../sources/fec-raw/reader.ts';
+import type { FecRow, FilingRead } from '../sources/fec-raw/reader.ts';
+import { loadFilingHeaders, writeFilingHeader } from './coverage.ts';
+import { readStageRows } from './inputs.ts';
+import { cycleOfDate, cycleStart } from './period.ts';
+import { deletePostedFiling, fetchPostedFiling } from './posted.ts';
+import type { PostedFilingRequest } from './posted.ts';
+import { line23FromRaw } from './status.ts';
+import { RawCheckLineSchema } from './types.ts';
+import type {
+  BMoneyReceipt,
+  ConduitBasis,
+  FilingLogEntry,
+  RawCheckLine,
+  RawCommitteeOutcome,
+  RawFilingCheck,
+} from './types.ts';
+import { matchCancellations } from './voids.ts';
+import type { Cancellation, Contribution } from './voids.ts';
+
+export const RAW_STAGE = 's07-money-raw' as const;
+const SCOPE = 'US';
+
+/** New fetches stop once a backfill session has run 5 hours 30 minutes (PIPE-money-raw rule 13). */
+export const BACKFILL_LIMIT_MS = 19_800_000;
+
+/** One-row conduits: at least this share, in percent, of earmark rows at or under the limit. */
+const ONE_ROW_SHARE_PERCENT = 95;
+
+export type RawReadInputs = {
+  readonly selection: readonly { committeeId: string; cycle: number; basis: ConduitBasis[] }[];
+  readonly loadedCycles: readonly number[];
+  /** Committee id → the FILE_NUMs of its own pas2 and oth rows (the keyless list). */
+  readonly bulkFileNumbers: ReadonlyMap<string, readonly number[]>;
+  readonly filingsLog: readonly FilingLogEntry[];
+  /** Committee id → its name as filed in `cm`, for the batch counts' recipient test. */
+  readonly recipientNames: ReadonlyMap<string, string>;
+  readonly recipientLinks: (
+    recipientCommitteeId: string,
+    cycle: number,
+  ) => { recipientKind: 'campaign' | 'leadership_pac' | 'jfc' } | null;
+  readonly electionsInCycle: (recipientCommitteeId: string, cycle: number) => number | null;
+  readonly tolerances: FundingFiles['tolerances'];
+};
+
+export type RawReadOptions = {
+  readonly committee: string | null;
+  readonly backfill: boolean;
+  readonly elapsedMs: () => number;
+};
+
+/** A filing read whole by the reader, for `rowsFromReads`. */
+export type RawRead = {
+  committeeId: string;
+  cycle: number;
+  fileNumber: number;
+  bytes: Uint8Array;
+  read: Extract<FilingRead, { kind: 'ok' }>;
+};
+
+export type RawTxnLine = { rowKey: string; fileNumber: number; transactionIds: string[] };
+
+// ---------------------------------------------------------------------------------------------
+// Pure rules
+
+function byFileNumber(a: FilingHeader, b: FilingHeader): number {
+  return a.fileNumber - b.fileNumber;
+}
+
+/** Per coverage period (from, through), the filing with the highest file number (rule 4). */
+export function selectLatestAmendments(filings: readonly FilingHeader[]): FilingHeader[] {
+  const latest = new Map<string, FilingHeader>();
+  for (const filing of filings) {
+    if (filing.coverageFrom === null || filing.coverageThrough === null) {
+      continue;
+    }
+    const key = `${filing.coverageFrom}|${filing.coverageThrough}`;
+    const held = latest.get(key);
+    if (held === undefined || filing.fileNumber > held.fileNumber) {
+      latest.set(key, filing);
+    }
+  }
+  return [...latest.values()].sort(
+    (a, b) =>
+      (a.coverageFrom ?? '').localeCompare(b.coverageFrom ?? '') ||
+      (a.coverageThrough ?? '').localeCompare(b.coverageThrough ?? '') ||
+      byFileNumber(a, b),
+  );
+}
+
+function nextDay(date: string): string {
+  const ms = Date.parse(`${date}T00:00:00.000Z`) + 86_400_000;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+/**
+ * The run of filings that covers the cycle without a gap from its first day, in coverage order: a
+ * filing whose coverage begins more than one day after the run's end breaks it, and the run's end
+ * is `gapAfter`. A set whose first filing does not begin on or before the cycle's first day keeps
+ * nothing, with `gapAfter` null (rule 5).
+ */
+export function contiguousRun(
+  filings: readonly FilingHeader[],
+  cycle: number,
+): { kept: FilingHeader[]; gapAfter: string | null } {
+  const ordered = filings
+    .filter((filing) => filing.coverageFrom !== null && filing.coverageThrough !== null)
+    .sort(
+      (a, b) =>
+        (a.coverageFrom ?? '').localeCompare(b.coverageFrom ?? '') ||
+        (a.coverageThrough ?? '').localeCompare(b.coverageThrough ?? '') ||
+        byFileNumber(a, b),
+    );
+  const first = ordered[0];
+  if (first === undefined || (first.coverageFrom ?? '') > cycleStart(cycle)) {
+    return { kept: [], gapAfter: null };
+  }
+  const kept: FilingHeader[] = [first];
+  let end = first.coverageThrough ?? '';
+  for (const filing of ordered.slice(1)) {
+    if ((filing.coverageFrom ?? '') > nextDay(end)) {
+      return { kept, gapAfter: end };
+    }
+    kept.push(filing);
+    if ((filing.coverageThrough ?? '') > end) {
+      end = filing.coverageThrough ?? end;
+    }
+  }
+  return { kept, gapAfter: null };
+}
+
+/**
+ * True when at least 95% of the earmark amounts are at or under the individual limit per election
+ * of the cycle (a conduit that writes one row per contribution), false when fewer are (it reports
+ * in batches), null when the cycle has no limit in the table (rule 8).
+ */
+export function writesOneRowPerContribution(
+  earmarkAmountsCents: readonly number[],
+  cycle: number,
+): boolean | null {
+  const limit = INDIVIDUAL_LIMIT_CENTS_BY_CYCLE[cycle];
+  if (limit === undefined) {
+    return null;
+  }
+  const atOrUnder = earmarkAmountsCents.filter((cents) => cents <= limit).length;
+  return atOrUnder * 100 >= earmarkAmountsCents.length * ONE_ROW_SHARE_PERCENT;
+}
+
+type Channel = 'direct' | 'earmarked_through';
+
+type Sb23 = Extract<FecRow, { type: 'SB23' }>;
+type Sa16 = Extract<FecRow, { type: 'SA16' }>;
+
+/** One pair's sums in one cycle: a giving committee, a recipient and a channel. */
+type PairTotals = {
+  cycle: number;
+  recipient: string;
+  channel: Channel;
+  gross: number;
+  voids: number;
+  refunds: number;
+  voidsUnloaded: number;
+  contributions: number;
+  cancelled: number;
+  files: Set<number>;
+  /** File number → transaction ids behind the pair (earmarked pairs only). */
+  txn: Map<number, Set<string>>;
+};
+
+function pairKey(cycle: number, recipient: string, channel: Channel): string {
+  return `${String(cycle)}|${recipient}|${channel}`;
+}
+
+type Indexed = {
+  id: string;
+  fileNumber: number;
+  cycle: number;
+  transactionId: string | null;
+};
+
+function committeeUrl(committeeId: string, cycle: number): string {
+  return `https://www.fec.gov/data/committee/${committeeId}/?cycle=${String(cycle)}`;
+}
+
+function filingUrl(committeeId: string, fileNumber: number): string {
+  return `https://docquery.fec.gov/cgi-bin/forms/${committeeId}/${String(fileNumber)}/`;
+}
+
+/** The SA11AI receipts of a batch filing that name each recipient, by recipient; null when unreadable. */
+function batchCounts(
+  read: RawRead,
+  mapping: FecMapping,
+  recipients: readonly string[],
+  names: ReadonlyMap<string, string>,
+): Map<string, number> | null {
+  const recipientNames = new Map(recipients.map((id) => [id, names.get(id) ?? ''] as const));
+  const again = readFiling(read.bytes, mapping, {
+    fileNumber: read.fileNumber,
+    lines: ['SA11AI'],
+    recipientNames,
+  });
+  if (again.kind !== 'ok') {
+    return null;
+  }
+  const counts = new Map<string, number>();
+  for (const row of again.rows) {
+    if (row.type === 'SA11AI' && !row.memo && row.earmarkText && row.namesRecipient !== null) {
+      counts.set(row.namesRecipient, (counts.get(row.namesRecipient) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
+/**
+ * Items 6 to 11 of PIPE-money-raw on filings already read and checked: the own and earmark split,
+ * counts, recipients, voids and refunds, the rows and the private transaction lines. Pure: it
+ * makes no request and writes nothing; a batch conduit's filings are parsed again from `bytes`.
+ */
+export function rowsFromReads(
+  reads: readonly RawRead[],
+  mapping: FecMapping,
+  inputs: RawReadInputs,
+  now: string,
+): { rows: BMoneyReceipt[]; txn: RawTxnLine[] } {
+  const rows: BMoneyReceipt[] = [];
+  const txn: RawTxnLine[] = [];
+  const committees = [...new Set(reads.map((read) => read.committeeId))].sort();
+  for (const committeeId of committees) {
+    const own = reads
+      .filter((read) => read.committeeId === committeeId)
+      .sort((a, b) => a.fileNumber - b.fileNumber);
+    const built = committeeRows(committeeId, own, mapping, inputs, now);
+    // A conduit committee files hundreds of thousands of rows; spreading them as call arguments
+    // overflows the stack, so they are appended one by one.
+    for (const row of built.rows) rows.push(row);
+    for (const row of built.txn) txn.push(row);
+  }
+  rows.sort((a, b) => a.source_key.localeCompare(b.source_key));
+  txn.sort((a, b) => a.rowKey.localeCompare(b.rowKey) || a.fileNumber - b.fileNumber);
+  return { rows, txn };
+}
+
+function committeeRows(
+  committeeId: string,
+  reads: readonly RawRead[],
+  mapping: FecMapping,
+  inputs: RawReadInputs,
+  now: string,
+): { rows: BMoneyReceipt[]; txn: RawTxnLine[] } {
+  const cycles = [...new Set(reads.map((read) => read.cycle))].sort((a, b) => a - b);
+  const through = new Map<number, string>();
+  const contributions: (Contribution & Indexed & { channel: Channel; cents: number })[] = [];
+  const cancels: (Cancellation & Indexed & { channel: Channel })[] = [];
+  const earmarkAmounts = new Map<number, number[]>();
+
+  for (const read of reads) {
+    const end = read.read.header.coverageThrough;
+    if (end !== null && end > (through.get(read.cycle) ?? '')) {
+      through.set(read.cycle, end);
+    }
+    const fallbackDate = end ?? cycleStart(read.cycle);
+    read.read.rows.forEach((row, index) => {
+      const id = `${String(read.fileNumber)}:${String(index).padStart(7, '0')}`;
+      if (row.type === 'SB23') {
+        sb23Row(row, id, read, fallbackDate, contributions, cancels, earmarkAmounts);
+      } else if (row.type === 'SA16') {
+        sa16Row(row, id, read, fallbackDate, cancels);
+      }
+    });
+  }
+
+  const oneRow = new Map<number, boolean | null>(
+    cycles.map((cycle) => [
+      cycle,
+      writesOneRowPerContribution(earmarkAmounts.get(cycle) ?? [], cycle),
+    ]),
+  );
+
+  // Batch conduits count their own itemised receipts that name the recipient.
+  const named = new Map<string, number>();
+  const unreadable = new Set<number>();
+  for (const read of reads) {
+    if (oneRow.get(read.cycle) !== false) {
+      continue;
+    }
+    const recipients = [
+      ...new Set(
+        contributions
+          .filter((c) => c.fileNumber === read.fileNumber && c.channel === 'earmarked_through')
+          .map((c) => c.recipient.split('|')[0] ?? ''),
+      ),
+    ];
+    if (recipients.length === 0) {
+      continue;
+    }
+    const counts = batchCounts(read, mapping, recipients, inputs.recipientNames);
+    if (counts === null) {
+      unreadable.add(read.cycle);
+      continue;
+    }
+    for (const [recipient, n] of counts) {
+      const key = pairKey(read.cycle, recipient, 'earmarked_through');
+      named.set(key, (named.get(key) ?? 0) + n);
+    }
+  }
+
+  const matches = matchCancellations(contributions, cancels, inputs.loadedCycles);
+  const contributionById = new Map(contributions.map((c) => [c.id, c]));
+  const cancelById = new Map(cancels.map((c) => [c.id, c]));
+  const pairs = new Map<string, PairTotals>();
+  const pairOf = (cycle: number, recipient: string, channel: Channel): PairTotals => {
+    const key = pairKey(cycle, recipient, channel);
+    let pair = pairs.get(key);
+    if (pair === undefined) {
+      pair = {
+        cycle,
+        recipient,
+        channel,
+        gross: 0,
+        voids: 0,
+        refunds: 0,
+        voidsUnloaded: 0,
+        contributions: 0,
+        cancelled: 0,
+        files: new Set(),
+        txn: new Map(),
+      };
+      pairs.set(key, pair);
+    }
+    return pair;
+  };
+  const noteTxn = (pair: PairTotals, row: Indexed): void => {
+    if (pair.channel !== 'earmarked_through') {
+      return;
+    }
+    const ids = pair.txn.get(row.fileNumber) ?? new Set<string>();
+    if (row.transactionId !== null) {
+      ids.add(row.transactionId);
+    }
+    pair.txn.set(row.fileNumber, ids);
+  };
+
+  for (const c of contributions) {
+    const pair = pairOf(c.cycle, c.recipient.split('|')[0] ?? '', c.channel);
+    pair.gross += c.cents;
+    pair.contributions += 1;
+    pair.files.add(c.fileNumber);
+    noteTxn(pair, c);
+  }
+  for (const match of matches) {
+    const cancel = cancelById.get(match.cancelId);
+    if (cancel === undefined) {
+      continue;
+    }
+    const recipient = cancel.recipient.split('|')[0] ?? '';
+    const matched =
+      match.contributionId === null ? undefined : contributionById.get(match.contributionId);
+    if (match.outcome === 'void_unloaded') {
+      const pair = pairOf(cancel.cycle, recipient, cancel.channel);
+      pair.voidsUnloaded += cancel.amountCents;
+      pair.files.add(cancel.fileNumber);
+      noteTxn(pair, cancel);
+      continue;
+    }
+    const cycle = match.nettedCycle ?? cancel.cycle;
+    const pair = pairOf(cycle, recipient, cancel.channel);
+    if (cancel.kind === 'void') {
+      pair.voids += cancel.amountCents;
+    } else {
+      pair.refunds += cancel.amountCents;
+    }
+    if (matched !== undefined) {
+      pair.cancelled += 1;
+    }
+    pair.files.add(cancel.fileNumber);
+    noteTxn(pair, cancel);
+  }
+
+  const rows: BMoneyReceipt[] = [];
+  const txn: RawTxnLine[] = [];
+  const ordered = [...pairs.values()].sort(
+    (a, b) =>
+      a.cycle - b.cycle ||
+      a.recipient.localeCompare(b.recipient) ||
+      a.channel.localeCompare(b.channel),
+  );
+  for (const pair of ordered) {
+    const link = inputs.recipientLinks(pair.recipient, pair.cycle);
+    const left = pair.contributions - pair.cancelled;
+    if (link === null || (left <= 0 && pair.voidsUnloaded === 0)) {
+      // A recipient no link covers counts in the committee's totals and gets no person row.
+      continue;
+    }
+    const earmarked = pair.channel === 'earmarked_through';
+    const net = pair.gross - pair.voids - pair.refunds;
+    let count: number | null;
+    if (!earmarked) {
+      count = Math.max(left, 0);
+    } else if (oneRow.get(pair.cycle) === true) {
+      count = Math.max(left, 0);
+    } else if (oneRow.get(pair.cycle) === false && !unreadable.has(pair.cycle)) {
+      const n = named.get(pairKey(pair.cycle, pair.recipient, pair.channel)) ?? 0;
+      count = n > 0 ? n : null;
+    } else {
+      count = null;
+    }
+    const countKind = count === null ? 'none' : 'contributions';
+    const small =
+      earmarked &&
+      isSmallGroup({
+        countKind,
+        count,
+        amountNetCents: net,
+        cycle: pair.cycle,
+        electionsInCycle: inputs.electionsInCycle(pair.recipient, pair.cycle),
+      });
+    const files = [...pair.files].sort((a, b) => a - b);
+    const latest = files[files.length - 1] ?? 0;
+    const rowKey = moneyRowKey({
+      form: 'federal_contribution',
+      cycle: pair.cycle,
+      recipientCommitteeId: pair.recipient,
+      committeeId,
+      channel: pair.channel,
+      jfcCommitteeId: null,
+    });
+    const row: BMoneyReceipt = {
+      source_key: rowKey,
+      scope: 'federal',
+      cycle: pair.cycle,
+      channel: pair.channel,
+      election: null,
+      election_year: null,
+      position: null,
+      entity_key: `fec:${committeeId}`,
+      committee_id: committeeId,
+      recipient_committee_id: pair.recipient,
+      candidate_id: null,
+      state_filer_id: null,
+      recipient_kind: link.recipientKind,
+      via_committee_id: null,
+      via_committee_name: null,
+      jfc_own_cents: null,
+      amount_net_cents: small ? null : net,
+      gross_cents: small ? null : pair.gross,
+      voids_cents: small ? null : pair.voids,
+      refunds_cents: small ? null : pair.refunds,
+      refund_source: !small && pair.refunds > 0 ? 'giver_line16' : null,
+      voids_unloaded_cents: small ? null : pair.voidsUnloaded,
+      count: small ? null : count,
+      count_kind: small ? 'none' : countKind,
+      small_group: small,
+      built_from: 'raw_filing',
+      earmark_text: earmarked,
+      notice_cents: null,
+      notices_from: null,
+      max_single_cents: null,
+      matched_by_name: false,
+      through: through.get(pair.cycle) ?? cycleStart(pair.cycle),
+      source_files: small ? null : files,
+      source_url: small ? committeeUrl(committeeId, pair.cycle) : filingUrl(committeeId, latest),
+      filer_status: 'reconciled',
+      checked_at: now,
+    };
+    rows.push(BMoneyReceiptSchema.parse(row));
+    if (earmarked) {
+      for (const [fileNumber, ids] of [...pair.txn].sort((a, b) => a[0] - b[0])) {
+        txn.push({ rowKey, fileNumber, transactionIds: [...ids].sort() });
+      }
+    }
+  }
+  return { rows, txn };
+}
+
+function sb23Row(
+  row: Sb23,
+  id: string,
+  read: RawRead,
+  fallbackDate: string,
+  contributions: (Contribution & Indexed & { channel: Channel; cents: number })[],
+  cancels: (Cancellation & Indexed & { channel: Channel })[],
+  earmarkAmounts: Map<number, number[]>,
+): void {
+  if (row.memo) {
+    return;
+  }
+  const channel: Channel = row.earmarkText ? 'earmarked_through' : 'direct';
+  if (row.earmarkText && row.cents > 0) {
+    const amounts = earmarkAmounts.get(read.cycle) ?? [];
+    amounts.push(row.cents);
+    earmarkAmounts.set(read.cycle, amounts);
+  }
+  if (row.recipientCommitteeId === null || row.cents === 0) {
+    return;
+  }
+  const base = {
+    id,
+    recipient: `${row.recipientCommitteeId}|${channel}`,
+    cycle: read.cycle,
+    date: row.date ?? fallbackDate,
+    fileNumber: read.fileNumber,
+    transactionId: row.transactionId,
+    channel,
+  };
+  if (row.cents > 0) {
+    contributions.push({ ...base, amountCents: row.cents, cents: row.cents });
+  } else {
+    cancels.push({ ...base, amountCents: -row.cents, kind: 'void' });
+  }
+}
+
+function sa16Row(
+  row: Sa16,
+  id: string,
+  read: RawRead,
+  fallbackDate: string,
+  cancels: (Cancellation & Indexed & { channel: Channel })[],
+): void {
+  // A refund the recipient committee made of the filer's own contribution (line 16).
+  if (row.memo || row.refundingCommitteeId === null || row.cents <= 0) {
+    return;
+  }
+  cancels.push({
+    id,
+    recipient: `${row.refundingCommitteeId}|direct`,
+    cycle: read.cycle,
+    date: row.date ?? fallbackDate,
+    amountCents: row.cents,
+    kind: 'refund',
+    fileNumber: read.fileNumber,
+    transactionId: null,
+    channel: 'direct',
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// State and report files
+
+const CommitteeIds = z.array(FecCommitteeIdSchema).max(100_000);
+
+/** `pipeline-state/funding/raw-progress.json`: where the backfill stands. */
+export const RawProgressSchema = z.strictObject({
+  version: z.literal(1),
+  updated_at: IsoInstantSchema,
+  sessions: z
+    .array(
+      z.strictObject({
+        started_at: IsoInstantSchema,
+        stopped_at: IsoInstantSchema,
+        fetched: z.int().min(0),
+        reason: z.enum(['complete', 'time_limit', 'daily_cap']),
+      }),
+    )
+    .max(10_000),
+  cycles: z.record(
+    z.string().regex(/^\d{4}$/),
+    z.strictObject({ done: CommitteeIds, pending: CommitteeIds }),
+  ),
+});
+export type RawProgress = z.infer<typeof RawProgressSchema>;
+
+const FileNumber = z.int().min(1).max(99_999_999);
+
+/** `stage-out/s07-money-raw/US/run-report.json`: counts and ids only. */
+export const RawRunReportSchema = z.strictObject({
+  version: z.literal(1),
+  run_id: z.string().min(1).max(64),
+  generated_at: IsoInstantSchema,
+  mode: z.enum(['weekly', 'backfill', 'committee']),
+  stopped: z.enum(['time_limit', 'daily_cap']).nullable(),
+  counts: z.strictObject({
+    committees_selected: z.int().min(0),
+    committee_cycles_read: z.int().min(0),
+    reconciled: z.int().min(0),
+    unreconciled: z.int().min(0),
+    reader_error: z.int().min(0),
+    unfetched: z.int().min(0),
+    no_filings: z.int().min(0),
+    not_reached: z.int().min(0),
+    filings_fetched: z.int().min(0),
+    filings_stored: z.int().min(0),
+    filings_read: z.int().min(0),
+    rows: z.int().min(0),
+  }),
+  filing_list: z.record(FecCommitteeIdSchema, z.enum(['api', 'bulk_and_log'])),
+  lookups_skipped: z.boolean(),
+  raw_unfetched: z.array(
+    z.strictObject({
+      committee_id: FecCommitteeIdSchema,
+      file_number: FileNumber,
+      reason: z.enum(['refused', 'unavailable', 'deferred']),
+    }),
+  ),
+  faults: z.array(
+    z.strictObject({
+      committee_id: FecCommitteeIdSchema,
+      cycle: CycleSchema.nullable(),
+      file_number: FileNumber.nullable(),
+      reason: z.string().min(1).max(40),
+      line: z.int().min(1).nullable(),
+    }),
+  ),
+  gaps: z.array(
+    z.strictObject({
+      committee_id: FecCommitteeIdSchema,
+      cycle: CycleSchema,
+      kind: z.enum(['gap', 'missing_start']),
+      gap_after: IsoDateSchema.nullable(),
+    }),
+  ),
+  unreconciled: z.array(z.strictObject({ committee_id: FecCommitteeIdSchema, cycle: CycleSchema })),
+});
+export type RawRunReport = z.infer<typeof RawRunReportSchema>;
+
+/** The stage files of one cycle; the runner's file names hold no hyphen. */
+export function rawRowsFile(cycle: number): string {
+  return `rows_${String(cycle)}`;
+}
+
+export function rawChecksFile(cycle: number): string {
+  return `checks_${String(cycle)}`;
+}
+
+export const RAW_RUN_REPORT = 'run-report.json';
+
+/** The rows of the newest complete output's file, or [] when there is none. */
+async function previousRows<T>(ctx: RunContext, file: string, schema: z.ZodType<T>): Promise<T[]> {
+  const meta = await readStageMeta(ctx.bucket, RAW_STAGE, SCOPE);
+  if (meta === null || !meta.files.some((entry) => entry.name === file)) {
+    return [];
+  }
+  const out: T[] = [];
+  try {
+    for await (const row of readStageRows(ctx, RAW_STAGE, SCOPE, file, schema)) {
+      out.push(row);
+    }
+  } catch (error) {
+    ctx.log.warn('money.raw_previous_unreadable', {
+      file,
+      errorClass: error instanceof Error ? error.name : 'UnknownError',
+    });
+    return [];
+  }
+  return out;
+}
+
+async function readProgress(ctx: RunContext): Promise<RawProgress | null> {
+  try {
+    return await ctx.bucket.getJson(
+      bucketKeys.fundingStateKey('raw-progress.json'),
+      RawProgressSchema,
+    );
+  } catch (error) {
+    if (error instanceof BucketJsonError) {
+      ctx.log.warn('money.raw_progress_invalid', {});
+      return null;
+    }
+    throw error;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The stage
+
+type Candidate = { fileNumber: number; filedOn: string | null };
+
+type CycleOutcome = {
+  outcome: RawCommitteeOutcome;
+  line: RawCheckLine | null;
+  rows: BMoneyReceipt[];
+};
+
+type Work = { committeeId: string; cycles: number[] };
+
+const F3X = /^F3X/;
+
+function toleranceFor(
+  tolerances: FundingFiles['tolerances'],
+  committeeId: string,
+  cycle: number,
+): number | null {
+  return (
+    tolerances.find((entry) => entry.entity === `fec:${committeeId}` && entry.cycle === cycle)
+      ?.tolerance_bp ?? null
+  );
+}
+
+function cycleOrNull(date: string | null): number | null {
+  if (date === null) {
+    return null;
+  }
+  try {
+    return cycleOfDate(date);
+  } catch {
+    return null;
+  }
+}
+
+/** The F3X check of one read filing (rule 6). */
+function filingCheck(
+  header: FilingHeader,
+  read: Extract<FilingRead, { kind: 'ok' }>,
+): RawFilingCheck {
+  let ownCents = 0;
+  let earmarkCents = 0;
+  let rows = 0;
+  for (const row of read.rows) {
+    if (row.type === 'SB23' && !row.memo) {
+      rows += 1;
+      if (row.earmarkText) {
+        earmarkCents += row.cents;
+      } else {
+        ownCents += row.cents;
+      }
+    }
+  }
+  const line23 = read.checks.find((check) => check.line === '23');
+  const line16 = read.checks.find((check) => check.line === '16');
+  const form = header.form === 'F3XA' || header.form === 'F3XT' ? header.form : 'F3XN';
+  return {
+    fileNumber: header.fileNumber,
+    form,
+    coverageFrom: header.coverageFrom ?? '',
+    coverageThrough: header.coverageThrough ?? '',
+    amends: header.amendsFileNumber,
+    line23Cents: line23?.summaryCents ?? 0,
+    rowsCents: line23?.rowsCents ?? 0,
+    rows,
+    ownCents,
+    earmarkCents,
+    line16Cents: line16?.summaryCents ?? null,
+    line16RowsCents: line16?.rowsCents ?? null,
+  };
+}
+
+/** The work list, in the order the run reads it: a backfill's pending committees first. */
+function workList(
+  ctx: RunContext,
+  inputs: RawReadInputs,
+  opts: RawReadOptions,
+  progress: RawProgress | null,
+  readBefore: (committeeId: string, cycle: number) => boolean,
+): Work[] {
+  const loaded = new Set(inputs.loadedCycles);
+  const wanted = new Map<string, Set<number>>();
+  const add = (committeeId: string, cycle: number): void => {
+    const cycles = wanted.get(committeeId) ?? new Set<number>();
+    cycles.add(cycle);
+    wanted.set(committeeId, cycles);
+  };
+  const current = cycleOfDate(ctx.today);
+  for (const entry of inputs.selection) {
+    if (!loaded.has(entry.cycle)) {
+      continue;
+    }
+    if (opts.committee !== null) {
+      if (entry.committeeId === opts.committee) {
+        add(entry.committeeId, entry.cycle);
+      }
+    } else if (opts.backfill) {
+      if (!readBefore(entry.committeeId, entry.cycle)) {
+        add(entry.committeeId, entry.cycle);
+      }
+    } else if (entry.cycle === current) {
+      add(entry.committeeId, entry.cycle);
+    }
+  }
+  if (opts.committee !== null && !wanted.has(opts.committee)) {
+    for (const cycle of inputs.loadedCycles) {
+      add(opts.committee, cycle);
+    }
+  }
+  const pendingFirst = new Set(
+    Object.values(progress?.cycles ?? {}).flatMap((cycle) => cycle.pending),
+  );
+  return [...wanted.entries()]
+    .map(([committeeId, cycles]) => ({ committeeId, cycles: [...cycles].sort((a, b) => a - b) }))
+    .sort(
+      (a, b) =>
+        Number(!pendingFirst.has(a.committeeId)) - Number(!pendingFirst.has(b.committeeId)) ||
+        a.committeeId.localeCompare(b.committeeId),
+    );
+}
+
+type RunState = {
+  stopped: 'time_limit' | 'daily_cap' | null;
+  fetched: number;
+  stored: number;
+  read: number;
+  rateLimited: { rateLimited: boolean };
+  report: Omit<RawRunReport, 'counts' | 'version' | 'run_id' | 'generated_at' | 'mode' | 'stopped'>;
+  /** Raw objects of committees whose outputs this run writes; deleted after the stage output. */
+  toDelete: PostedFilingRequest[];
+  txn: Map<string, { cycle: number; recipient: string; committee: string; lines: RawTxnLine[] }>;
+};
+
+/** The filing list of one committee for its cycles (rule 2). */
+async function filingList(
+  ctx: RunContext,
+  inputs: RawReadInputs,
+  work: Work,
+  state: RunState,
+): Promise<Candidate[]> {
+  const key = ctx.env.FEC_API_KEY;
+  if (key !== null && !state.rateLimited.rateLimited) {
+    const found: Candidate[] = [];
+    let complete = true;
+    for (const cycle of work.cycles) {
+      const listed = await listF3xFilings(ctx, key, work.committeeId, cycle, state.rateLimited);
+      if (listed === null) {
+        complete = false;
+        break;
+      }
+      for (const filing of listed) {
+        if (F3X.test(filing.formType.toUpperCase())) {
+          found.push({ fileNumber: filing.fileNumber, filedOn: filing.receiptDate });
+        }
+      }
+    }
+    if (complete) {
+      state.report.filing_list[work.committeeId] = 'api';
+      return dedupe(found);
+    }
+    state.report.lookups_skipped = true;
+  } else {
+    state.report.lookups_skipped = true;
+  }
+  state.report.filing_list[work.committeeId] = 'bulk_and_log';
+  const wanted = new Set(work.cycles);
+  const logged = inputs.filingsLog.filter(
+    (entry) => entry.committeeId === work.committeeId && F3X.test(entry.form.toUpperCase()),
+  );
+  const byNumber = new Map(logged.map((entry) => [entry.fileNumber, entry]));
+  const found: Candidate[] = [];
+  for (const entry of logged) {
+    const cycle = cycleOrNull(entry.coverageThrough);
+    if (cycle === null || wanted.has(cycle)) {
+      found.push({ fileNumber: entry.fileNumber, filedOn: entry.filedOn });
+    }
+  }
+  const bulk = (inputs.bulkFileNumbers.get(work.committeeId) ?? []).filter((n) => !byNumber.has(n));
+  // A cached header tells a bulk file number's cycle without a request.
+  const cached = await loadFilingHeaders(ctx, bulk);
+  for (const fileNumber of bulk) {
+    const cycle = cycleOrNull(cached.get(fileNumber)?.coverageThrough ?? null);
+    if (cycle === null || wanted.has(cycle)) {
+      found.push({ fileNumber, filedOn: null });
+    }
+  }
+  return dedupe(found);
+}
+
+function dedupe(found: readonly Candidate[]): Candidate[] {
+  const out = new Map<number, Candidate>();
+  for (const candidate of found) {
+    const held = out.get(candidate.fileNumber);
+    if (held === undefined || (held.filedOn === null && candidate.filedOn !== null)) {
+      out.set(candidate.fileNumber, candidate);
+    }
+  }
+  return [...out.values()].sort((a, b) => a.fileNumber - b.fileNumber);
+}
+
+type CommitteeResult =
+  { kind: 'not_reached' } | { kind: 'done'; perCycle: Map<number, CycleOutcome> };
+
+async function readCommittee(
+  ctx: RunContext,
+  mapping: FecMapping,
+  inputs: RawReadInputs,
+  opts: RawReadOptions,
+  work: Work,
+  state: RunState,
+): Promise<CommitteeResult> {
+  const { committeeId } = work;
+  const candidates = await filingList(ctx, inputs, work, state);
+  const logCycle = new Map(
+    inputs.filingsLog
+      .filter((entry) => entry.committeeId === committeeId)
+      .map((entry) => [entry.fileNumber, cycleOrNull(entry.coverageThrough)] as const),
+  );
+  const headers: FilingHeader[] = [];
+  const bytesOf = new Map<number, Uint8Array>();
+  const unfetchedCycles = new Set<number | null>();
+  const requests: PostedFilingRequest[] = [];
+  let readerFault: { reason: string; line: number | null; fileNumber: number } | null = null;
+
+  for (const candidate of candidates) {
+    if (state.stopped !== null) {
+      return { kind: 'not_reached' };
+    }
+    if (opts.backfill && opts.elapsedMs() > BACKFILL_LIMIT_MS) {
+      const stored = await ctx.bucket.head(
+        bucketKeys.rawFecFiling(committeeId, candidate.fileNumber),
+      );
+      if (stored === null) {
+        state.stopped = 'time_limit';
+        return { kind: 'not_reached' };
+      }
+    }
+    const req: PostedFilingRequest = {
+      committeeId,
+      fileNumber: candidate.fileNumber,
+      filedOn: candidate.filedOn,
+    };
+    const result = await fetchPostedFiling(ctx, req);
+    if (result.kind === 'deferred') {
+      state.stopped = 'daily_cap';
+      return { kind: 'not_reached' };
+    }
+    if (result.kind !== 'ok') {
+      state.report.raw_unfetched.push({
+        committee_id: committeeId,
+        file_number: candidate.fileNumber,
+        reason: result.kind,
+      });
+      unfetchedCycles.add(logCycle.get(candidate.fileNumber) ?? null);
+      continue;
+    }
+    requests.push(req);
+    if (result.via === 'stored') {
+      state.stored += 1;
+    } else {
+      state.fetched += 1;
+    }
+    const header = readFilingHeader(result.bytes, mapping);
+    if ('error' in header) {
+      readerFault ??= { reason: header.error, line: 1, fileNumber: candidate.fileNumber };
+      continue;
+    }
+    if (!F3X.test(header.form)) {
+      continue;
+    }
+    await writeFilingHeader(ctx, {
+      fileNumber: candidate.fileNumber,
+      committeeId,
+      form: header.form,
+      reportCode: header.reportType,
+      coverageFrom: header.coverageFrom,
+      coverageThrough: header.coverageThrough,
+      amends: header.amendsFileNumber,
+      readAt: ctx.now.toISOString(),
+    });
+    const cycle = cycleOrNull(header.coverageThrough);
+    if (cycle === null || !work.cycles.includes(cycle)) {
+      continue;
+    }
+    headers.push({ ...header, fileNumber: candidate.fileNumber });
+    bytesOf.set(candidate.fileNumber, result.bytes);
+  }
+  for (const request of requests) state.toDelete.push(request);
+
+  const perCycle = new Map<number, CycleOutcome>();
+  const reconciledReads: RawRead[] = [];
+  for (const cycle of work.cycles) {
+    if (readerFault !== null) {
+      perCycle.set(cycle, { outcome: 'reader_error', line: null, rows: [] });
+      continue;
+    }
+    if (unfetchedCycles.has(cycle) || unfetchedCycles.has(null)) {
+      perCycle.set(cycle, { outcome: 'unfetched', line: null, rows: [] });
+      continue;
+    }
+    const ofCycle = headers.filter((header) => cycleOrNull(header.coverageThrough) === cycle);
+    const latest = selectLatestAmendments(ofCycle);
+    const run = contiguousRun(latest, cycle);
+    if (latest.length > 0 && run.kept.length === 0) {
+      state.report.gaps.push({
+        committee_id: committeeId,
+        cycle,
+        kind: 'missing_start',
+        gap_after: null,
+      });
+    } else if (run.gapAfter !== null) {
+      state.report.gaps.push({
+        committee_id: committeeId,
+        cycle,
+        kind: 'gap',
+        gap_after: run.gapAfter,
+      });
+    }
+    const checks: RawFilingCheck[] = [];
+    const reads: RawRead[] = [];
+    for (const header of run.kept) {
+      const bytes = bytesOf.get(header.fileNumber) ?? new Uint8Array();
+      const read = readFiling(bytes, mapping, {
+        fileNumber: header.fileNumber,
+        lines: ['SB23', 'SA16'],
+      });
+      state.read += 1;
+      if (read.kind === 'error') {
+        readerFault = { reason: read.reason, line: read.line, fileNumber: header.fileNumber };
+        break;
+      }
+      checks.push(filingCheck(header, read));
+      reads.push({ committeeId, cycle, fileNumber: header.fileNumber, bytes, read });
+    }
+    if (readerFault !== null) {
+      // A reader error stops this committee for the run.
+      for (const each of work.cycles) {
+        perCycle.set(each, { outcome: 'reader_error', line: null, rows: [] });
+      }
+      reconciledReads.length = 0;
+      break;
+    }
+    const outcome: RawCommitteeOutcome =
+      checks.length === 0
+        ? 'no_filings'
+        : line23FromRaw(checks, toleranceFor(inputs.tolerances, committeeId, cycle));
+    const sum = (pick: (check: RawFilingCheck) => number | null): number =>
+      checks.reduce((total, check) => total + (pick(check) ?? 0), 0);
+    perCycle.set(cycle, {
+      outcome,
+      rows: [],
+      line: {
+        committeeId,
+        cycle,
+        outcome,
+        checks,
+        through: run.kept[run.kept.length - 1]?.coverageThrough ?? null,
+        gapAfter: run.gapAfter,
+        fileNumbers: run.kept.map((header) => header.fileNumber).sort((a, b) => a - b),
+        ownCents: checks.length === 0 ? null : sum((check) => check.ownCents),
+        earmarkCents: checks.length === 0 ? null : sum((check) => check.earmarkCents),
+        line16Cents: checks.length === 0 ? null : sum((check) => check.line16Cents),
+      },
+    });
+    if (outcome === 'reconciled') {
+      reads.forEach((read) => reconciledReads.push(read));
+    } else if (outcome === 'unreconciled') {
+      state.report.unreconciled.push({ committee_id: committeeId, cycle });
+    }
+  }
+  if (readerFault !== null) {
+    state.report.faults.push({
+      committee_id: committeeId,
+      cycle: null,
+      file_number: readerFault.fileNumber,
+      reason: readerFault.reason,
+      line: readerFault.line,
+    });
+    ctx.log.warn('money.raw_reader_fault', {
+      committeeId,
+      fileNumber: readerFault.fileNumber,
+      reason: readerFault.reason,
+      line: readerFault.line,
+    });
+    return { kind: 'done', perCycle };
+  }
+  const built = rowsFromReads(reconciledReads, mapping, inputs, ctx.now.toISOString());
+  for (const row of built.rows) {
+    perCycle.get(row.cycle)?.rows.push(row);
+  }
+  for (const line of built.txn) {
+    const parts = /^fec:(\d{4}):(C\d{8}):(C\d{8}):/.exec(line.rowKey);
+    if (parts === null) {
+      continue;
+    }
+    const [, cycleText = '', recipient = '', committee = ''] = parts;
+    const key = `${cycleText}|${recipient}|${committee}`;
+    const entry = state.txn.get(key) ?? {
+      cycle: Number(cycleText),
+      recipient,
+      committee,
+      lines: [],
+    };
+    entry.lines.push(line);
+    state.txn.set(key, entry);
+  }
+  return { kind: 'done', perCycle };
+}
+
+/** The outcomes that replace a committee's previous lines; the others keep them (rule 2, rule 6). */
+const REPLACING: ReadonlySet<RawCommitteeOutcome> = new Set([
+  'reconciled',
+  'unreconciled',
+  'no_filings',
+]);
+
+/**
+ * PIPE-money-raw for the selected committees: their own F3X filings fetched once each as posted
+ * files, the latest amendment per period kept, the contiguous run from the cycle's first day read
+ * and checked to the cent, and rows written for every committee that reconciles. The stage output
+ * is written with the runner's semantics, `_meta.json` last; the raw objects are deleted once it
+ * is written.
+ */
+export async function readRawForCommittees(
+  ctx: RunContext,
+  inputs: RawReadInputs,
+  opts: RawReadOptions,
+): Promise<StageResult> {
+  const mapping = loadFecMapping(repoRoot());
+  const startedAt = ctx.now.toISOString();
+  const state: RunState = {
+    stopped: null,
+    fetched: 0,
+    stored: 0,
+    read: 0,
+    rateLimited: { rateLimited: false },
+    report: {
+      filing_list: {},
+      lookups_skipped: false,
+      raw_unfetched: [],
+      faults: [],
+      gaps: [],
+      unreconciled: [],
+    },
+    toDelete: [],
+    txn: new Map(),
+  };
+  const box: { result: StageResult | null; failure: unknown } = { result: null, failure: null };
+
+  const module: StageModule = {
+    id: RAW_STAGE,
+    milestone: 14,
+    blockingChecks: [],
+    states: () => Promise.resolve([SCOPE]),
+    async run(_ctx, _state, stageOpts) {
+      try {
+        box.result = await runRaw(ctx, mapping, inputs, opts, state, stageOpts.out, startedAt);
+        return box.result;
+      } catch (error) {
+        box.failure = error;
+        throw error;
+      }
+    },
+  };
+  const outcome = await runStage(module, ctx, [SCOPE], { dryRun: ctx.bucket.dryRun });
+  if (box.failure instanceof Error) {
+    throw box.failure;
+  }
+  if (box.failure !== null) {
+    throw new Error('the raw stage failed');
+  }
+  if (outcome.exitCode === 0 && !ctx.bucket.dryRun) {
+    for (const req of state.toDelete) {
+      await deletePostedFiling(ctx, req);
+    }
+  }
+  if (box.result === null) {
+    throw new Error('the raw stage returned no result');
+  }
+  return box.result;
+}
+
+async function runRaw(
+  ctx: RunContext,
+  mapping: FecMapping,
+  inputs: RawReadInputs,
+  opts: RawReadOptions,
+  state: RunState,
+  out: StageOutput,
+  startedAt: string,
+): Promise<StageResult> {
+  const cycles = [...new Set(inputs.loadedCycles)].sort((a, b) => a - b);
+  const previous = new Map<number, { rows: BMoneyReceipt[]; checks: RawCheckLine[] }>();
+  for (const cycle of cycles) {
+    previous.set(cycle, {
+      rows: await previousRows(ctx, rawRowsFile(cycle), BMoneyReceiptSchema),
+      checks: await previousRows(ctx, rawChecksFile(cycle), RawCheckLineSchema),
+    });
+  }
+  const progress = await readProgress(ctx);
+  const readBefore = (committeeId: string, cycle: number): boolean => {
+    if (progress?.cycles[String(cycle)]?.done.includes(committeeId) === true) {
+      return true;
+    }
+    return (
+      previous
+        .get(cycle)
+        ?.checks.some((line) => line.committeeId === committeeId && REPLACING.has(line.outcome)) ===
+      true
+    );
+  };
+  const work = workList(ctx, inputs, opts, progress, readBefore);
+
+  const newLines = new Map<number, Map<string, CycleOutcome>>(cycles.map((c) => [c, new Map()]));
+  const counts = {
+    reconciled: 0,
+    unreconciled: 0,
+    reader_error: 0,
+    unfetched: 0,
+    no_filings: 0,
+    not_reached: 0,
+  };
+  const reached = new Map<number, Set<string>>(cycles.map((c) => [c, new Set()]));
+  for (const item of work) {
+    const done = await readCommittee(ctx, mapping, inputs, opts, item, state);
+    if (done.kind === 'not_reached') {
+      counts.not_reached += item.cycles.length;
+      continue;
+    }
+    for (const [cycle, cycleOutcome] of done.perCycle) {
+      newLines.get(cycle)?.set(item.committeeId, cycleOutcome);
+      counts[cycleOutcome.outcome] += 1;
+      if (cycleOutcome.outcome !== 'unfetched') {
+        reached.get(cycle)?.add(item.committeeId);
+      }
+    }
+  }
+
+  // Private lines first: the transaction ids behind each earmarked row.
+  for (const entry of [...state.txn.values()].sort((a, b) =>
+    `${String(a.cycle)}${a.recipient}${a.committee}`.localeCompare(
+      `${String(b.cycle)}${b.recipient}${b.committee}`,
+    ),
+  )) {
+    const lines = entry.lines.map((line) => ({
+      row_key: line.rowKey,
+      file_number: line.fileNumber,
+      transaction_ids: line.transactionIds,
+    }));
+    await ctx.bucket.putBytes(
+      bucketKeys.txnKey(entry.cycle, entry.recipient, entry.committee),
+      encodeNdjsonGz(lines),
+      'application/gzip',
+    );
+  }
+
+  const files: { name: string; rows: number; sha256: string }[] = [];
+  let rowCount = 0;
+  for (const cycle of cycles) {
+    const fresh = newLines.get(cycle) ?? new Map<string, CycleOutcome>();
+    const before = previous.get(cycle) ?? { rows: [], checks: [] };
+    const replaced = new Set(
+      [...fresh.entries()]
+        .filter(([committeeId, value]) => {
+          if (REPLACING.has(value.outcome)) {
+            return true;
+          }
+          // A failed committee with no earlier line gets a line naming the failure.
+          return !before.checks.some((line) => line.committeeId === committeeId);
+        })
+        .map(([committeeId]) => committeeId),
+    );
+    const rows = [
+      ...before.rows.filter((row) => row.committee_id === null || !replaced.has(row.committee_id)),
+      ...[...fresh.entries()].filter(([id]) => replaced.has(id)).flatMap(([, value]) => value.rows),
+    ].sort((a, b) => a.source_key.localeCompare(b.source_key));
+    const checks = [
+      ...before.checks.filter((line) => !replaced.has(line.committeeId)),
+      ...[...fresh.entries()]
+        .filter(([id]) => replaced.has(id))
+        .map(
+          ([committeeId, value]) =>
+            value.line ?? {
+              committeeId,
+              cycle,
+              outcome: value.outcome,
+              checks: [],
+              through: null,
+              gapAfter: null,
+              fileNumbers: [],
+              ownCents: null,
+              earmarkCents: null,
+              line16Cents: null,
+            },
+        ),
+    ].sort((a, b) => a.committeeId.localeCompare(b.committeeId));
+    rowCount += rows.filter(
+      (row) => row.committee_id !== null && replaced.has(row.committee_id),
+    ).length;
+    files.push(
+      await out.writeRows(
+        rawRowsFile(cycle),
+        rows.map((row) => BMoneyReceiptSchema.parse(row)),
+      ),
+    );
+    files.push(
+      await out.writeRows(
+        rawChecksFile(cycle),
+        checks.map((line) => RawCheckLineSchema.parse(line)),
+      ),
+    );
+  }
+
+  const mode = opts.committee !== null ? 'committee' : opts.backfill ? 'backfill' : 'weekly';
+  const report: RawRunReport = {
+    version: 1,
+    run_id: ctx.runId,
+    generated_at: ctx.now.toISOString(),
+    mode,
+    stopped: state.stopped,
+    counts: {
+      committees_selected: work.length,
+      committee_cycles_read:
+        counts.reconciled + counts.unreconciled + counts.no_filings + counts.reader_error,
+      ...counts,
+      filings_fetched: state.fetched,
+      filings_stored: state.stored,
+      filings_read: state.read,
+      rows: rowCount,
+    },
+    ...state.report,
+  };
+  await ctx.bucket.putJson(
+    bucketKeys.stageOut(RAW_STAGE, SCOPE, RAW_RUN_REPORT),
+    report,
+    RawRunReportSchema,
+  );
+
+  if (opts.backfill) {
+    const stoppedAt = new Date(Date.parse(startedAt) + Math.max(0, opts.elapsedMs())).toISOString();
+    await writeProgress(ctx, progress, inputs, work, reached, state, startedAt, stoppedAt);
+  }
+  ctx.log.info('money.raw_done', {
+    committees: work.length,
+    reconciled: counts.reconciled,
+    unreconciled: counts.unreconciled,
+    readerErrors: counts.reader_error,
+    unfetched: state.report.raw_unfetched.length,
+    notReached: counts.not_reached,
+    fetched: state.fetched,
+    stopped: state.stopped,
+  });
+  return {
+    files,
+    checks: [
+      {
+        name: 'raw_reader_faults',
+        passed: state.report.faults.length === 0,
+        detail: `${String(state.report.faults.length)} committees stopped by a reader fault`,
+      },
+      {
+        name: 'raw_unreconciled',
+        passed: true,
+        detail: `${String(state.report.unreconciled.length)} committee cycles unreconciled`,
+      },
+    ],
+    datasets: {},
+  };
+}
+
+async function writeProgress(
+  ctx: RunContext,
+  progress: RawProgress | null,
+  inputs: RawReadInputs,
+  work: readonly Work[],
+  reached: ReadonlyMap<number, ReadonlySet<string>>,
+  state: RunState,
+  startedAt: string,
+  stoppedAt: string,
+): Promise<void> {
+  const loaded = new Set(inputs.loadedCycles);
+  const cycles: RawProgress['cycles'] = {};
+  for (const cycle of [...loaded].sort((a, b) => a - b)) {
+    const key = String(cycle);
+    const done = new Set(progress?.cycles[key]?.done ?? []);
+    for (const id of reached.get(cycle) ?? []) {
+      done.add(id);
+    }
+    const selected = new Set(
+      inputs.selection.filter((entry) => entry.cycle === cycle).map((entry) => entry.committeeId),
+    );
+    for (const item of work) {
+      if (item.cycles.includes(cycle)) {
+        selected.add(item.committeeId);
+      }
+    }
+    const pending = [...selected].filter((id) => !done.has(id));
+    cycles[key] = { done: [...done].sort(), pending: pending.sort() };
+  }
+  const value: RawProgress = {
+    version: 1,
+    updated_at: ctx.now.toISOString(),
+    sessions: [
+      ...(progress?.sessions ?? []),
+      {
+        started_at: startedAt,
+        stopped_at: stoppedAt,
+        fetched: state.fetched,
+        reason: state.stopped ?? 'complete',
+      },
+    ],
+    cycles,
+  };
+  await ctx.bucket.putJson(
+    bucketKeys.fundingStateKey('raw-progress.json'),
+    value,
+    RawProgressSchema,
+  );
+}

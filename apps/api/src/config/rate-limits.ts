@@ -95,6 +95,31 @@ export const RATE_LIMIT_POLICIES = {
   web_unsub_post: [
     { subject: 'ip', action: 'web_unsub_post', limit: 600, window: '1m', store: 'memory' },
   ], // E-WEB-13
+  'funding.read': [
+    { subject: 'user', action: 'funding_read', limit: 600, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'funding_read',
+      limit: 240,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+  ],
+  'record.read': [
+    { subject: 'user', action: 'record_read', limit: 600, window: '1m', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'record_read',
+      limit: 240,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+  ],
+  'record.report': [
+    { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
+  ],
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [
     { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },

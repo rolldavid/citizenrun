@@ -2,6 +2,9 @@
 // precincts and modes, then one B-results row with its winners, margin and contested flag.
 import { BResultSchema, looksPersonal } from '@citizenrun/shared';
 import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
+import type { PartiesFile } from '../lib/data-files.ts';
+import { normaliseParty } from '../lib/party.ts';
+import type { MedslRow } from '../sources/medsl.ts';
 
 /**
  * Under and over votes, blanks, totals and ballot-type counts: never a candidate, never counted
@@ -133,6 +136,31 @@ export type BuiltContest = {
   row: BResult;
   origin: { year: number; dataverse: string; office: string; district: string; rows: number };
 };
+
+/** The `party_simplified` value that names no party (PIPE-results-money step 5). */
+const NO_PARTY = 'OTHER';
+
+/**
+ * A MEDSL candidate's party key (PIPE-results-money step 5, D-944): `party_detailed` normalised when
+ * the column holds a value, else `party_simplified` normalised. `OTHER` names no party and gives
+ * null, and so does a fusion label of several lines (`DEMOCRAT / WORKING FAMILIES`): a result lists
+ * one party per candidate, and fusion lines come from candidacies, never from a result.
+ */
+export function medslCandidateParty(
+  row: Pick<MedslRow, 'partyDetailed' | 'partySimplified'>,
+  parties: PartiesFile,
+): string | null {
+  const detailed = (row.partyDetailed ?? '').trim();
+  const label = detailed !== '' ? detailed : row.partySimplified.trim();
+  if (label === '' || label.toUpperCase() === NO_PARTY) {
+    return null;
+  }
+  const lines = label.split('/').map((line) => line.trim());
+  if (lines.filter((line) => line !== '').length > 1) {
+    return null;
+  }
+  return normaliseParty(label, parties);
+}
 
 /** One row's part in a contest, its party already a party key. */
 export type TallyRow = {

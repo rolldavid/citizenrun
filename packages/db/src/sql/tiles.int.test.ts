@@ -15,6 +15,7 @@ import {
   getTestDb,
   insertDistrict,
   insertJurisdiction,
+  insertOffice,
   insertTileVersion,
   insertTileWorld,
 } from '../testing/index.ts';
@@ -592,6 +593,88 @@ describe('L-tile-mask', () => {
         await maskRows(at, z, ['ZZ']),
       );
     }
+  });
+});
+
+describe('the nation', () => {
+  it('no feature for nation:US, and no US office in any place or cluster', async () => {
+    const at: LngLat[] = [world.labelPoints.federal, world.labelPoints.county];
+    const officesBefore: FeatureRow[][] = [];
+    for (const point of at) {
+      for (let z = 3; z <= 14; z += 1) {
+        officesBefore.push(await officeRows(point, z));
+      }
+    }
+
+    // The nation's district over the whole world, every band, with the two national offices on it,
+    // and a third US office on a drawn district, so each of the two rules is tested alone.
+    const nation = await insertJurisdiction(db(), {
+      kind: 'nation',
+      name: 'Fixture Nation',
+      state: 'US',
+      timezone: null,
+    });
+    const [w, s, e, n] = [-102.0, 38.0, -97.0, 42.0];
+    const nationDistrict = await insertDistrict(db(), {
+      level: 'federal',
+      sourceKey: 'nation:US',
+      jurisdictionId: nation.id,
+      wkt: `POLYGON((${String(w)} ${String(s)},${String(e)} ${String(s)},${String(e)} ${String(n)},${String(w)} ${String(n)},${String(w)} ${String(s)}))`,
+    });
+    await db().execute(
+      sql`insert into district_display (district_id, zoom_band, level, geom)
+          select d.id, b.band, d.level, st_multi(st_transform(d.geom, 3857))
+          from districts d cross join (values (0::smallint), (1::smallint), (2::smallint)) as b(band)
+          where d.id = ${nationDistrict.id}::uuid`,
+    );
+    for (const officeTypeId of ['us-president', 'us-vice-president']) {
+      await insertOffice(db(), {
+        jurisdictionId: nation.id,
+        districtId: nationDistrict.id,
+        officeTypeId,
+        state: 'US',
+      });
+    }
+    await insertOffice(db(), {
+      jurisdictionId: nation.id,
+      districtId: world.districts.county.id,
+      officeTypeId: 'us-president',
+      state: 'US',
+    });
+    const [label] = await db().execute<{ lng: number; lat: number }>(
+      sql`select st_x(label_point) as lng, st_y(label_point) as lat from districts
+          where id = ${nationDistrict.id}::uuid`,
+      'objects',
+    );
+    if (label === undefined) {
+      throw new Error('No nation district.');
+    }
+
+    for (const level of DISTRICT_LEVELS) {
+      for (let z = 3; z <= 12; z += 1) {
+        if (!layerShowsZoom(districtLayer(level), z)) {
+          continue;
+        }
+        for (const point of [...at, [label.lng, label.lat] as LngLat]) {
+          const rows = await districtRows(level, point, z);
+          expect(rows.map((row) => row.props['district_id'])).not.toContain(nationDistrict.id);
+        }
+      }
+    }
+    const officesAfter: FeatureRow[][] = [];
+    for (const point of at) {
+      for (let z = 3; z <= 14; z += 1) {
+        officesAfter.push(await officeRows(point, z));
+      }
+    }
+    expect(officesAfter).toEqual(officesBefore);
+    for (let z = 13; z <= 14; z += 1) {
+      const rows = await officeRows([label.lng, label.lat], z);
+      expect(rows.map((row) => row.props['district_id'])).not.toContain(nationDistrict.id);
+    }
+    // The county district's own fill still counts only its own office.
+    const county = await districtRows('county', world.labelPoints.county, 5);
+    expect(rowOf(county, world.districts.county.tileId)['n']).toBe(1);
   });
 });
 

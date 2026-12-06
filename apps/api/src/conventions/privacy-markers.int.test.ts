@@ -14,6 +14,7 @@ import {
   insertDataExport,
   insertDeclaration,
   insertDistrict,
+  insertMoneySurfaceFixture,
   insertNotification,
   insertOffice,
   insertOfficeholder,
@@ -24,12 +25,14 @@ import {
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
+import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
 import { randomToken } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { buildOpenApiDocument } from '../openapi.ts';
 import { calendarTokenHash } from '../services/calendar/calendar-token.ts';
+import { resetRecordContextCache } from '../services/records/context.ts';
 import { insertBallotShape } from '../services/run/__fixtures__/ballot-shapes.fixtures.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
@@ -53,7 +56,11 @@ type CallParameters = {
 };
 
 /** Operations whose parameters the fixtures cannot fill, with the calls they are made with. */
-function explicitParameters(target: Target): Readonly<Record<string, readonly CallParameters[]>> {
+function explicitParameters(
+  target: Target,
+  money: MoneySurfaceFixture,
+): Readonly<Record<string, readonly CallParameters[]>> {
+  const moneyPersonId = money.personIds[0] ?? '';
   return {
     checkHandle: [{ query: { handle: 'fixture_b' } }],
     // The office A saved and runs for privately, and the office A runs for publicly.
@@ -83,6 +90,20 @@ function explicitParameters(target: Target): Readonly<Record<string, readonly Ca
     listExplore: [{ query: {} }],
     // B's own Activity, beside A's notifications about A's private declaration.
     listNotifications: [{ query: {} }],
+    // The money fixture's person, committee and change log, whose report holds the marker in
+    // its note.
+    getPersonMoney: [
+      { path: { id: moneyPersonId }, query: {} },
+      { path: { id: moneyPersonId }, query: { cycle: '2026' } },
+    ],
+    listPersonMoneyRows: [
+      {
+        path: { id: moneyPersonId },
+        query: { cycle: '2026', channel: 'direct', recipientKind: 'campaign' },
+      },
+    ],
+    getCommittee: [{ path: { fecId: money.fecId }, query: {} }],
+    listCorrections: [{ query: {} }],
   };
 }
 
@@ -120,6 +141,14 @@ const A_PICK_POSITIONS = [16, 17, 18] as const;
 const A_STARRED_POSITION = 18;
 const B_PICK_POSITIONS = [0, 1, 2] as const;
 const IOS = 'ios/1.4.0';
+// The money and correction reads, each called on the money fixture (Funding on).
+const MONEY_OPERATIONS: readonly string[] = [
+  'getPersonMoney',
+  'listPersonMoneyRows',
+  'getCommittee',
+  'getMoneyMethod',
+  'listCorrections',
+];
 // The operations that read one declaration by its id.
 const DECLARATION_OPERATIONS: readonly string[] = [
   'getDeclaration',
@@ -439,7 +468,11 @@ describe('the private columns', () => {
       .where(eq(notifications.userId, target.userId));
     expect(JSON.stringify(reminders)).toContain(target.privateDeclarationId);
 
-    const explicit = explicitParameters(target);
+    // The money fixture, with Funding on: its open report's note holds the marker.
+    const money = await insertMoneySurfaceFixture(testApp.deps.db);
+    resetRecordContextCache();
+    testApp.deps.clock.advance(30_000);
+    const explicit = explicitParameters(target, money);
     const operations = getOperations();
     const unfillable = operations
       .filter((operation) => operation.hasParameters)
@@ -497,6 +530,10 @@ describe('the private columns', () => {
           if (operation.operationId === 'getPerson') {
             expect(response.status).toBe(200);
           }
+          if (MONEY_OPERATIONS.includes(operation.operationId)) {
+            // Funding is on: each money read answers, logged out and signed in.
+            expect(response.status, label).toBe(200);
+          }
           // A public listing shows who runs: A's user id is public there by A's choice.
           const shown = parameters.reads === 'publicRunner' ? target.userId.toLowerCase() : null;
           for (const text of forbidden) {
@@ -527,6 +564,7 @@ describe('the private columns', () => {
       'listOfficeDeclarations',
       'listMyBookmarks',
       'listNotifications',
+      ...MONEY_OPERATIONS,
     ]) {
       expect(called).toContain(operationId);
     }

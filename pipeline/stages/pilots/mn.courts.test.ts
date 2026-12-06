@@ -1,0 +1,295 @@
+// Minnesota's courts fragment (data/templates/mn/courts.yaml) checked alone and expanded in process
+// over the captured rows of Cook County (27031), Goodhue County (27049) and Hennepin County (27053)
+// with the state's own row, with the family's rules part (D-950, D-951). Every expected value below
+// is written by hand from the fragment, the Minnesota Constitution's article VI, Minn. Stat. 2.722,
+// 480.01 and 204B.06, and the part.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules } from '@citizenrun/rules';
+import { MN_COURT_STATE, mnCourtsPart } from '@citizenrun/rules/states/mn/courts';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import type { FragmentTemplate } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-11-16';
+const NOW = new Date('2026-11-16T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mn', 'courts.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'mn', 'courts');
+
+const STATE_KEY = 'state:MN';
+const COOK_COUNTY = 'census:128637';
+const GOODHUE_COUNTY = 'census:184128';
+const HENNEPIN_COUNTY = 'census:167358';
+const COURT_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES.courts);
+
+/** The part alone with the federal holiday list, as the family's rules test runs it. */
+const PART_RULES: StateRules = composeStateRules({
+  state: 'MN',
+  holidays: (year) => ({ state: 'MN', year, holidays: federalHolidays(year) }),
+  parts: [mnCourtsPart],
+});
+
+/**
+ * The part with the ids of the sections fragmentTemplateForTest stubs from the fixture template,
+ * which give no contest and no track, so the stubbed sections validate; every id of the fragment
+ * itself is answered by the part.
+ */
+function withStubIds(rules: StateRules, template: StateTemplate): StateRules {
+  const own = new Set([...rules.schedules, ...rules.trackSets]);
+  const named = [
+    ...template.statewide,
+    ...template.legislature,
+    ...template.government_types.flatMap((t) => t.offices),
+    ...template.special_districts.flatMap((b) => b.offices),
+    ...template.party_committee.offices,
+    template.federal.us_house,
+    template.federal.us_senate,
+  ];
+  const stubSchedules = new Set(named.map((e) => e.schedule).filter((id) => !own.has(id)));
+  const stubTrackSets = new Set(named.map((e) => e.track_set).filter((id) => !own.has(id)));
+  return {
+    ...rules,
+    schedules: [...rules.schedules, ...stubSchedules],
+    trackSets: [...rules.trackSets, ...stubTrackSets],
+    contests: (input) => (stubSchedules.has(input.office.schedule) ? [] : rules.contests(input)),
+    filingTracks: (input) =>
+      stubTrackSets.has(input.office.trackSet) ? [] : rules.filingTracks(input),
+    certificationDate: (input) =>
+      stubSchedules.has(input.office.schedule) ? null : rules.certificationDate(input),
+  };
+}
+
+let dir: string;
+let fragment: FragmentTemplate;
+let rules: StateRules;
+let run: PilotRun;
+
+beforeAll(async () => {
+  fragment = await fragmentTemplateForTest(FRAGMENT);
+  dir = await mkdtemp(join(tmpdir(), 'mn-courts-'));
+  const templatePath = join(dir, 'mn.yaml');
+  await writeFile(templatePath, fragment.text);
+  rules = withStubIds(PART_RULES, fragment.template);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function courtOffices(jurisdictionKey: string) {
+  return officesOf(run, jurisdictionKey).filter((o) => COURT_TYPES.has(o.office_type_id));
+}
+
+function rows(jurisdictionKey: string) {
+  return courtOffices(jurisdictionKey)
+    .map(
+      (o) =>
+        [o.title, o.office_type_id, o.seats, o.term_years, o.partisan, o.district_key] as const,
+    )
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('Minnesota courts fragment', () => {
+  it('the fragment checks alone', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    const reference = await loadReferenceIds(repoRoot());
+    expect(checkFragment(text, 'courts', reference, { state: 'MN' })).toEqual({ ok: true });
+    const validated = validateTemplateText(fragment.text, {
+      state: 'MN',
+      officeTypeIds: reference.officeTypeIds,
+      powerIds: reference.powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(validated.ok ? [] : validated.errors).toEqual([]);
+    // Every entry of the fragment is a court on the part's schedule and one of its track sets.
+    expect(fragment.template.government_types.flatMap((t) => t.offices)).not.toContainEqual(
+      expect.objectContaining({ office_type: 'trial-judge' }),
+    );
+    const courts = fragment.template.statewide.filter((e) => COURT_TYPES.has(e.office_type));
+    expect(courts).toHaveLength(13);
+    for (const entry of courts) {
+      expect(entry.schedule, entry.key).toBe(MN_COURT_STATE);
+      expect(mnCourtsPart.trackSets, entry.key).toContain(entry.track_set);
+    }
+    // And each id of the part is named by an entry of the fragment.
+    for (const id of mnCourtsPart.schedules) {
+      expect(
+        courts.some((e) => e.schedule === id),
+        id,
+      ).toBe(true);
+    }
+    for (const id of mnCourtsPart.trackSets) {
+      expect(
+        courts.some((e) => e.track_set === id),
+        id,
+      ).toBe(true);
+    }
+  });
+
+  it('the judicial districts divide every county once and hold the judges the statute gives', () => {
+    // Minn. Stat. 2.722, subd. 1: ten districts of 7, 1, 11, 1, 15, 4, 10, 13, 17 and 8 counties,
+    // with 36, 26, 23, 60, 17, 15, 30, 11, 24 and 45 judges.
+    const sets = fragment.template.county_sets.filter((s) => s.id.startsWith('court-'));
+    expect(sets.map((s) => [s.id, s.counties.length])).toEqual([
+      ['court-judicial-district-1', 7],
+      ['court-judicial-district-2', 1],
+      ['court-judicial-district-3', 11],
+      ['court-judicial-district-4', 1],
+      ['court-judicial-district-5', 15],
+      ['court-judicial-district-6', 4],
+      ['court-judicial-district-7', 10],
+      ['court-judicial-district-8', 13],
+      ['court-judicial-district-9', 17],
+      ['court-judicial-district-10', 8],
+    ]);
+    const all = sets.flatMap((s) => s.counties);
+    expect(all).toHaveLength(87);
+    expect(new Set(all).size).toBe(87);
+    expect(all.every((g) => /^27\d{3}$/.test(g))).toBe(true);
+    const districtOf = (geoid: string) => sets.find((s) => s.counties.includes(geoid))?.id;
+    expect(districtOf('27049')).toBe('court-judicial-district-1'); // Goodhue
+    expect(districtOf('27123')).toBe('court-judicial-district-2'); // Ramsey
+    expect(districtOf('27053')).toBe('court-judicial-district-4'); // Hennepin
+    expect(districtOf('27031')).toBe('court-judicial-district-6'); // Cook
+    expect(districtOf('27077')).toBe('court-judicial-district-9'); // Lake of the Woods
+    const judges = fragment.template.statewide
+      .filter((e) => e.key.startsWith('district-court-judge-'))
+      .map((e) => [e.key, e.seats.count?.value, e.district?.county_union]);
+    expect(judges).toEqual([
+      ['district-court-judge-1', 36, 'court-judicial-district-1'],
+      ['district-court-judge-2', 26, 'court-judicial-district-2'],
+      ['district-court-judge-3', 23, 'court-judicial-district-3'],
+      ['district-court-judge-4', 60, 'court-judicial-district-4'],
+      ['district-court-judge-5', 17, 'court-judicial-district-5'],
+      ['district-court-judge-6', 15, 'court-judicial-district-6'],
+      ['district-court-judge-7', 30, 'court-judicial-district-7'],
+      ['district-court-judge-8', 11, 'court-judicial-district-8'],
+      ['district-court-judge-9', 24, 'court-judicial-district-9'],
+      ['district-court-judge-10', 45, 'court-judicial-district-10'],
+    ]);
+    expect(judges.reduce((sum, [, count]) => sum + Number(count), 0)).toBe(287);
+  });
+
+  it('the appellate courts hold their justices and judges', () => {
+    // Minn. Stat. 480.01, subd. 1: one chief justice and six associate justices; the court of
+    // appeals' 19 judges (its budget narrative), each court voted on statewide.
+    const appellate = fragment.template.statewide
+      .filter((e) => e.office_type === 'state-appellate-judge')
+      .map((e) => [e.key, e.seats.count?.value, e.track_set, e.district, e.wikidata_position]);
+    expect(appellate).toEqual([
+      ['chief-justice-of-the-supreme-court', 1, 'mn_court_appellate', null, 'Q2113741'],
+      ['associate-justice-of-the-supreme-court', 6, 'mn_court_appellate', null, 'Q2113741'],
+      ['court-of-appeals-judge', 19, 'mn_court_appellate', null, 'Q3694687'],
+    ]);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // The capture holds Cook, Goodhue and Hennepin, so the First, Fourth and Sixth districts' unions
+    // are kept, each narrowed to its captured county, and the others are removed with their entries.
+    expect(rows(STATE_KEY)).toEqual([
+      [
+        'Associate Justice of the Minnesota Supreme Court',
+        'state-appellate-judge',
+        6,
+        6,
+        false,
+        'tiger:state:27',
+      ],
+      [
+        'Chief Justice of the Minnesota Supreme Court',
+        'state-appellate-judge',
+        1,
+        6,
+        false,
+        'tiger:state:27',
+      ],
+      [
+        'Judge of the District Court, First Judicial District',
+        'trial-judge',
+        36,
+        6,
+        false,
+        'county_union:MN:court-judicial-district-1',
+      ],
+      [
+        'Judge of the District Court, Fourth Judicial District',
+        'trial-judge',
+        60,
+        6,
+        false,
+        'county_union:MN:court-judicial-district-4',
+      ],
+      [
+        'Judge of the District Court, Sixth Judicial District',
+        'trial-judge',
+        15,
+        6,
+        false,
+        'county_union:MN:court-judicial-district-6',
+      ],
+      [
+        'Judge of the Minnesota Court of Appeals',
+        'state-appellate-judge',
+        19,
+        6,
+        false,
+        'tiger:state:27',
+      ],
+    ]);
+    // The family writes no county entry: the counties carry no court office.
+    for (const county of [COOK_COUNTY, GOODHUE_COUNTY, HENNEPIN_COUNTY]) {
+      expect(rows(county), county).toEqual([]);
+    }
+  });
+
+  it('district judges sit on their county unions', () => {
+    const unions = run.expand.districts
+      .filter((d) => d.source_key.startsWith('county_union:MN:'))
+      .map((d) => d.source_key)
+      .sort();
+    expect(unions).toEqual([
+      'county_union:MN:court-judicial-district-1',
+      'county_union:MN:court-judicial-district-4',
+      'county_union:MN:court-judicial-district-6',
+    ]);
+    const geometryKeys = new Set(run.expand.geometry.map((g) => g.source_key));
+    for (const key of unions) {
+      expect(geometryKeys.has(key), key).toBe(true);
+    }
+  });
+
+  it('judgeships have no election year the sources give', () => {
+    // Six-year terms on a schedule of every even year with no stagger: each seat's year follows
+    // its last election or the appointment to a vacancy (Minn. Const. art. VI, sec. 8), so no
+    // contest is written (D-923).
+    const offices = courtOffices(STATE_KEY);
+    expect(offices).toHaveLength(6);
+    for (const office of offices) {
+      expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    }
+  });
+
+  it('every court office is nonpartisan', () => {
+    for (const office of courtOffices(STATE_KEY)) {
+      expect(office.partisan, office.title).toBe(false);
+    }
+  });
+});

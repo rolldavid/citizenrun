@@ -1,0 +1,25 @@
+{
+  "state": "MN",
+  "counties": [
+    "27053",
+    "27123"
+  ],
+  "captured_at": "2026-12-04T16:03:22.348Z",
+  "stage1_finished_at": "2026-11-27T08:01:30.358Z",
+  "stage2_finished_at": "2026-12-04T11:38:32.230Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 7,
+    "districts": 7,
+    "district_fallbacks": 0,
+    "geometry": 7,
+    "listing": 6,
+    "known_refs": 211
+  },
+  "transformations": [
+    "Kept the rows of the counties 27053, 27123 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut to the state and 6 units: 167602, 167605, 168316, 193551, 204749, 208475."
+  ]
+}

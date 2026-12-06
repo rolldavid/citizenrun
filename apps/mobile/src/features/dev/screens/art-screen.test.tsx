@@ -494,7 +494,7 @@ describe('ArtScreen', () => {
     const light = color.light;
     const { at, drawingAt } = indexed();
     const specimens = [...document.querySelectorAll('[data-testid^="art.placeholder-"]')];
-    expect(specimens).toHaveLength(33);
+    expect(specimens).toHaveLength(35);
     const ids = specimens.map((specimen) =>
       (specimen.getAttribute('data-testid') ?? '').slice('art.placeholder-'.length),
     );
@@ -533,10 +533,10 @@ describe('ArtScreen', () => {
     press('art.theme-light');
     const light = color.light;
     const { at, drawingAt } = indexed();
-    expect(OFFICE_ART_IDS).toHaveLength(39);
-    expect(document.querySelectorAll('[data-testid^="art.glyph-tile-"]')).toHaveLength(39);
-    expect(document.querySelectorAll('[data-testid^="art.pin-large-"]')).toHaveLength(39);
-    expect(document.querySelectorAll('[data-testid^="art.pin-medium-"]')).toHaveLength(39);
+    expect(OFFICE_ART_IDS).toHaveLength(41);
+    expect(document.querySelectorAll('[data-testid^="art.glyph-tile-"]')).toHaveLength(41);
+    expect(document.querySelectorAll('[data-testid^="art.pin-large-"]')).toHaveLength(41);
+    expect(document.querySelectorAll('[data-testid^="art.pin-medium-"]')).toHaveLength(41);
     const drawn: string[] = [];
     for (const id of OFFICE_ART_IDS) {
       const row = at(`art.glyph-row-${id}`);

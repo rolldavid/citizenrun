@@ -444,14 +444,14 @@ describe('runSnapshots', () => {
     });
   });
 
-  it('a refused robots path is recorded, not failed', async () => {
+  it('a refused request is recorded, not failed', async () => {
     const { ctx, bucket } = setup({
       now: '2026-11-16T05:53:12.000Z',
-      script: () => ({ kind: 'disallowed', reason: 'robots' }),
+      script: () => ({ kind: 'disallowed', reason: 'blocked_host' }),
     });
     const outcomes = await run(ctx, [getEntry()]);
     expect(outcomes).toEqual([
-      { source: 'nc-sbe', state: 'NC', result: 'disallowed', reason: 'robots', bytes: null },
+      { source: 'nc-sbe', state: 'NC', result: 'disallowed', reason: 'blocked_host', bytes: null },
     ]);
     expect(snapshotsExitCode(outcomes)).toBe(0);
     expect(bucket.keys()).toEqual([]);
@@ -516,7 +516,7 @@ describe('runSnapshots', () => {
     const { ctx } = setup({ now: '2026-11-16T05:30:12.000Z' });
     const session: BrowserSession = {
       readElectionIds: () => Promise.resolve([]),
-      exportDownload: () => Promise.reject(new BrowserExportError('disallowed', 'robots')),
+      exportDownload: () => Promise.reject(new BrowserExportError('disallowed', 'refused_path')),
       close: () => Promise.resolve(),
     };
     const outcomes = await run(
@@ -536,7 +536,7 @@ describe('runSnapshots', () => {
       { browser: () => Promise.resolve(session) },
     );
     expect(outcomes).toEqual([
-      { source: 'la-sos', state: 'LA', result: 'disallowed', reason: 'robots', bytes: null },
+      { source: 'la-sos', state: 'LA', result: 'disallowed', reason: 'refused_path', bytes: null },
     ]);
   });
 

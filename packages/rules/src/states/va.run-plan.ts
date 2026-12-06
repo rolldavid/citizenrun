@@ -1,4 +1,4 @@
-// Virginia's run-plan templates (PIPE-runplan-format, PIPE-state-pilots-runplan, R-063): the
+// Virginia's run-plan templates (PIPE-runplan-format, PIPE-state-pilots-runplan): the
 // generic steps with the Code of Virginia's notes, the statement of organization step for state and
 // local candidates, and, from July 1, 2026, the cited use of campaign funds for dependent care.
 // Petitions are filed with the declaration (Va. Code §§ 24.2-507, 24.2-521), so `collect_signatures`

@@ -10,10 +10,12 @@ import type {
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
+import { resolveRecordContext } from '../records/context.ts';
 import {
   civicReadContextOf,
   loadCandidacyViews,
   loadElectionViews,
+  loadElectorContests,
   loadOfficeSummaryEntries,
   loadResultViews,
 } from '../civic/loaders.ts';
@@ -27,7 +29,8 @@ import {
 import { buildImpactBlock } from './impact-office.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
 import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
-import type { OfficeDetailRow } from './office-detail.ts';
+import { officeFundingPointer } from './record-pointers.ts';
+import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { resolveOffice } from './resolve-office.ts';
 
 // E-OFF-01: the office page. The summary keys come from L-office-summary; the page's own reads run
@@ -243,7 +246,7 @@ type HolderRow = {
 async function readOfficeholders(
   db: Db,
   input: { officeId: string; viewerId: string | null; now: Date; ctx: CivicReadContext },
-): Promise<{ officeholders: OfficeDetail['officeholders']; parties: Array<string | null> }> {
+): Promise<{ officeholders: OfficeholderInput[]; parties: Array<string | null> }> {
   // index: officeholders_office, people_pkey
   const rows = await db.execute<HolderRow>(
     sql`select oh.person_id as "personId",
@@ -374,6 +377,8 @@ export async function loadOfficeDetail(
     viewerIssues,
     runners,
     runnersCount,
+    electorContests,
+    fundingPointer,
   ] = await Promise.all([
     readDetailRow(db, officeId),
     readPowers(db, officeId),
@@ -392,6 +397,13 @@ export async function loadOfficeDetail(
       now,
     }),
     countDeclaredRunners(db, { officeId, now }),
+    loadElectorContests(db, { ids: [officeId], now, ctx }),
+    // Only a federal office carries a pointer, so no other office reads the record context.
+    office.level === 'federal'
+      ? resolveRecordContext(deps, now).then((recordCtx) =>
+          officeFundingPointer(db, recordCtx, { id: officeId, level: office.level, today }),
+        )
+      : null,
   ]);
   if (row === null) {
     return null;
@@ -425,10 +437,12 @@ export async function loadOfficeDetail(
       nextElectionDetail: elections.next,
       upcomingElections: elections.upcoming,
       results,
+      electorContests: electorContests.get(officeId) ?? [],
       officeholders: holders.officeholders,
       holderParties: holders.parties,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
+      fundingPointer,
       declaredRunners: runners.items,
       declaredRunnersCount: runnersCount,
     },

@@ -1,3 +1,4 @@
+import { toPartyLabel } from '@citizenrun/shared';
 import type {
   CandidacyView,
   ElectionView,
@@ -70,12 +71,23 @@ const LOW_NO_LINK: FieldMeta = {
   conflict: null,
 };
 
+/** The instant the fixture people's labels are read at; none has a dated source. */
+const FIXTURE_PARTY_NOW = new Date('2026-11-15T17:00:00.000Z');
+
 function person(id: string, slug: string, name: string, party: string | null): PersonSummary {
   return {
     id,
     slug,
     name,
     party,
+    // No source or name is given for these invented people's parties.
+    partyLabel: toPartyLabel({
+      partyKey: party,
+      officePartisan: undefined,
+      names: new Map(),
+      proof: { sourceUrl: null, checkedAt: null, conflict: false },
+      now: FIXTURE_PARTY_NOW,
+    }),
     photo: null,
     photoCredit: null,
     claimed: false,
@@ -121,6 +133,7 @@ type Officeholder = OfficeDetail['officeholders'][number];
 function holder(who: PersonSummary, since: string | null): Officeholder {
   return {
     person: who,
+    partyLabel: who.partyLabel,
     seatLabel: null,
     since,
     termEnd: null,
@@ -131,6 +144,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,
+    fundingPointer: null,
   };
 }
 
@@ -385,8 +399,10 @@ const OFFICE: OfficeDetail = {
   featuredOfficeholder: CAROL_WYNN,
   featuredHolderSince: '2019-01-01',
   featuredHolderTermEnd: null,
+  featuredHolderParty: CAROL_WYNN.partyLabel,
   openSeat: null,
   lastResult: null,
+  electoral: null,
   retiredAt: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
   officeTypeName: 'County Treasurer',
@@ -488,6 +504,7 @@ const OFFICE: OfficeDetail = {
   nextElectionDetail: ELECTION,
   upcomingElections: [ELECTION],
   results: pastResults(true),
+  electorContests: [],
   officeholders: [CAROL_HOLDER],
   boardControl: null,
   candidates: [],
@@ -704,6 +721,7 @@ function candidacy(
     electionKind: 'general',
     electionParty: null,
     party: who.party,
+    partyLabel: who.partyLabel,
     status,
     statusHistory: [{ status, on, sourceUrl: FILING_SOURCE }],
     filedOn,
@@ -746,6 +764,7 @@ const longNameData: OfficeReadyData = {
     jurisdiction: { ...OFFICE.jurisdiction, name: LONG_PLACE },
     district: { ...OFFICE.district, name: LONG_PLACE },
     featuredOfficeholder: LONG_HOLDER,
+    featuredHolderParty: LONG_HOLDER.partyLabel,
     officeholders: [holder(LONG_HOLDER, '2019-01-01')],
     whereToFile: LONG_WHERE_TO_FILE,
   }),
@@ -835,6 +854,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderParty: null,
     budget: { cents: null, year: null, meta: null },
     powers: [],
     officeholders: [],
@@ -1071,7 +1091,7 @@ export const officePartySelection: OfficeViewModel = ready(
 
 export const officeCandidates: OfficeViewModel = ready({
   ...withOffice({
-    candidates: [LUIS_FILED, DANA_COMMITTEE],
+    candidates: [LUIS_FILED, DANA_COMMITTEE].map((each) => ({ ...each, fundingPointer: null })),
     candidatesCount: 3,
     nextElectionDetail: { ...ELECTION, candidatesCount: 3 },
     upcomingElections: [{ ...ELECTION, candidatesCount: 3 }],
@@ -1129,7 +1149,7 @@ export const officeCandidatesAndDeclared: OfficeViewModel = (() => {
     ...data,
     office: {
       ...data.office,
-      candidates: [LUIS_FILED],
+      candidates: [{ ...LUIS_FILED, fundingPointer: null }],
       candidatesCount: 1,
       nextElectionDetail: { ...ELECTION, candidatesCount: 1 },
       upcomingElections: [{ ...ELECTION, candidatesCount: 1 }],

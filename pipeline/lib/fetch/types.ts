@@ -15,7 +15,9 @@ export type FetchRequest = {
   readonly conditional?: { readonly etag: string | null; readonly lastModified: string | null };
   readonly maxBytes?: number; // default: 20 MB pages, 200 MB datasets (streamed to the bucket)
   readonly state?: string; // the state the request serves, for election night
-  readonly purpose?: string; // 'cache' (the default) or 'snapshot:<source id>': how a queued URL is finished by the local fetch (PIPE-host-registry)
+  readonly purpose?: string; // 'cache' (the default), 'snapshot:<source id>' or 'fec_raw:<committee id>': how a queued URL is finished by the local fetch (PIPE-host-registry)
+  /** A redirect is followed only to a URL this accepts; otherwise the answer is `redirect_refused` and the target is never contacted. Every redirect is followed when absent. */
+  readonly followRedirect?: (url: string) => boolean;
 };
 
 export type FetchResult =
@@ -33,20 +35,21 @@ export type FetchResult =
   | { readonly kind: 'not_modified'; readonly finalUrl: string }
   | {
       readonly kind: 'disallowed';
+      /** `retry_later`: crawl only, the host asked for a wait over a minute (D-884). */
       readonly reason:
-        | 'robots'
-        | 'robots_unavailable'
-        | 'blocked_host'
-        | 'daily_cap'
-        | 'election_night'
-        | 'not_https'
-        | 'retry_later'; // crawl only: the host asked for a wait over a minute (D-884)
+        'blocked_host' | 'daily_cap' | 'election_night' | 'not_https' | 'retry_later';
     }
   | { readonly kind: 'challenge'; readonly status: number }
   | {
       readonly kind: 'error';
       readonly status: number | null;
-      readonly reason: 'timeout' | 'too_large' | 'network' | 'http_status' | 'too_many_redirects';
+      readonly reason:
+        | 'timeout'
+        | 'too_large'
+        | 'network'
+        | 'http_status'
+        | 'too_many_redirects'
+        | 'redirect_refused'; // the request's `followRedirect` refused the target
     };
 
 /** What `stream()` came to: the body was handed to the consumer, or any result but `ok`. */

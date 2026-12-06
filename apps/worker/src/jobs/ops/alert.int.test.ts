@@ -31,6 +31,19 @@ const SAMPLES = {
   },
   push_credentials: {},
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },
+  moderation_digest: {
+    reports: 0,
+    heldMedia: 0,
+    heldText: 0,
+    claims: 0,
+    filings: 4,
+    fieldReports: 2,
+    removals: 1,
+    links: 0,
+    recordReports: 3,
+    recordReportsOverdue: 1,
+    recordHolds: 2,
+  },
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
 class RejectingMailer extends CaptureMailer {

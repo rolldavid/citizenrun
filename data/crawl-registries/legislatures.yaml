@@ -1,0 +1,804 @@
+# State legislatures, the Council of the District of Columbia and the two chambers of
+# Congress, watched by the daily crawl (PIPE-data-registers). Each entry was read on the
+# official list it cites; notes give the roll-call listing and its format where one was read.
+- key: legislature-al
+  state: AL
+  name: 'Alabama Legislature'
+  site: 'https://alaleg.gov/'
+  pages:
+    - { url: 'https://alaleg.gov/house/leaders-and-members/members', page_kind: roster }
+    - { url: 'https://alaleg.gov/senate/leaders-and-members/members', page_kind: roster }
+    - { url: 'https://alaleg.gov/schedule', page_kind: calendar }
+    - { url: 'https://alaleg.gov/legislation', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.alabama.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://alaleg.gov/privacy-statement', read_on: '2026-12-05', decision: allow }
+  notes: 'The portal links www.legislature.state.al.us, which redirects here. Roll-call listing: none found on the pages read; the member pages hold little text without script.'
+- key: legislature-ak
+  state: AK
+  name: 'Alaska State Legislature'
+  site: 'https://akleg.gov/'
+  pages:
+    - { url: 'https://akleg.gov/house.php', page_kind: roster }
+    - { url: 'https://akleg.gov/senate.php', page_kind: roster }
+    - { url: 'https://akleg.gov/docs/pdf/CALENDS27.pdf', page_kind: calendar }
+    - { url: 'https://www.akleg.gov/basis/Home/BillsandLaws', page_kind: site }
+    - { url: 'https://www.akleg.gov/basis/Journal/Find', page_kind: roll_calls }
+  listed_by: { source: usagov-states, page: 'https://alaska.gov/akdir1.html' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://akleg.gov/disclaimer.php', read_on: '2026-12-05', decision: allow }
+  notes: "Roll-call listing: https://www.akleg.gov/basis/Journal/Find (HTML index of the House and Senate journals, which carry the roll calls). The disclaimer asks for permission to reproduce the site's information; it does not address automated reading."
+- key: legislature-az
+  state: AZ
+  name: 'Arizona State Legislature'
+  site: 'https://www.azleg.gov/'
+  pages:
+    - { url: 'https://www.azleg.gov/MemberRoster/?body=S', page_kind: roster }
+    - { url: 'https://www.azleg.gov/MemberRoster/?body=H', page_kind: roster }
+    - {
+        url: 'https://www.azleg.gov/Weekly_Schedule/House/Weekly_Schedule.pdf',
+        page_kind: calendar,
+      }
+    - { url: 'https://www.azleg.gov/bills/', page_kind: site }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/arizona.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "The state portal az.gov answered a challenge, so the Justice Department's Arizona page is the list read. Roll-call listing: none found on the pages read. The roster and bill pages hold little text without script."
+- key: legislature-ar
+  state: AR
+  name: 'Arkansas State Legislature'
+  site: 'https://www.arkleg.state.ar.us/'
+  pages:
+    - { url: 'https://www.arkleg.state.ar.us/Legislators/List', page_kind: roster }
+    - { url: 'https://www.arkleg.state.ar.us/Calendars/Meetings', page_kind: calendar }
+    - { url: 'https://www.arkleg.state.ar.us/Bills/Search', page_kind: site }
+    - { url: 'https://www.arkleg.state.ar.us/Calendars/HouseRollCall', page_kind: roll_calls }
+  listed_by: { source: usagov-states, page: 'https://portal.arkansas.gov/' }
+  read_on: '2026-12-05'
+  terms:
+    { url: 'https://www.arkleg.state.ar.us/Bureau/Privacy', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: https://www.arkleg.state.ar.us/Calendars/HouseRollCall (HTML, the House roll calls of the day).'
+- key: legislature-ca
+  state: CA
+  name: 'California State Legislature'
+  site: 'https://leginfo.legislature.ca.gov/faces/home.xhtml'
+  pages:
+    - { url: 'https://www.assembly.ca.gov/assemblymembers', page_kind: roster }
+    - { url: 'https://www.senate.ca.gov/senators', page_kind: roster }
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/california.htm' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://www.assembly.ca.gov/privacy-and-conditions-use-policy',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: "The state portal ca.gov names no legislature link, so the Justice Department's California page is the list read. leginfo.legislature.ca.gov answered a challenge on 2026-12-05 and www.legislature.ca.gov a 521; the chamber rosters are on assembly.ca.gov and senate.ca.gov. Roll-call listing: not read."
+- key: legislature-co
+  state: CO
+  name: 'Colorado General Assembly'
+  site: 'https://leg.colorado.gov/'
+  pages:
+    - { url: 'https://leg.colorado.gov/legislators', page_kind: roster }
+    - { url: 'https://leg.colorado.gov/schedule', page_kind: calendar }
+    - { url: 'https://leg.colorado.gov/bills', page_kind: site }
+    - { url: 'https://leg.colorado.gov/senate/journal', page_kind: roll_calls }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/colorado.htm' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://content.leg.colorado.gov/privacy-policy',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: "The state portal colorado.gov answered a challenge, so the Justice Department's Colorado page is the list read. Roll-call listing: the Senate cumulative journal (https://leg.colorado.gov/senate/journal). robots.txt disallows both journals; it is recorded and no longer limits a request (D-982). The House journal (https://leg.colorado.gov/house/journal) is larger than the 20 MB a page may be and is not watched."
+- key: legislature-ct
+  state: CT
+  name: 'Connecticut General Assembly'
+  site: 'https://www.cga.ct.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://portal.ct.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Not read: robots.txt of www.cga.ct.gov and cga.ct.gov was unreachable on 2026-12-05 (network error), so no page or terms page could be read; the crawl reports the host until it answers.'
+- key: legislature-de
+  state: DE
+  name: 'Delaware General Assembly'
+  site: 'https://legis.delaware.gov/'
+  pages:
+    - { url: 'https://legis.delaware.gov/Chambers/Senate/AssemblyMembers', page_kind: roster }
+    - { url: 'https://legis.delaware.gov/Chambers/House/AssemblyMembers', page_kind: roster }
+    - { url: 'https://legis.delaware.gov/Meetings', page_kind: calendar }
+    - { url: 'https://legis.delaware.gov/Legislation/House', page_kind: site }
+    - { url: 'https://legis.delaware.gov/Chambers/House/RollCall', page_kind: roll_calls }
+    - { url: 'https://legis.delaware.gov/Chambers/Senate/RollCall', page_kind: roll_calls }
+  listed_by: { source: usagov-states, page: 'https://delaware.gov/' }
+  read_on: '2026-12-05'
+  terms:
+    { url: 'https://legis.delaware.gov/Footer/Disclaimer', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: https://legis.delaware.gov/RollCall/House and https://legis.delaware.gov/RollCall/Senate (HTML tables of roll calls). The member pages hold little text without script.'
+- key: legislature-dc
+  state: DC
+  name: 'Council of the District of Columbia'
+  site: 'https://dccouncil.gov/the-council/'
+  pages:
+    - { url: 'https://dccouncil.gov/councilmembers/', page_kind: roster }
+    - { url: 'https://dccouncil.gov/events', page_kind: calendar }
+  listed_by: { source: usagov-states, page: 'https://www.usa.gov/states/district-of-columbia' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://dccouncil.gov/privacy-policy/', read_on: '2026-12-05', decision: allow }
+  notes: "Legislation and votes are in the Council's legislative information system, lims.dccouncil.gov, whose robots.txt disallows its hearings page; roll-call listing: not read."
+- key: legislature-fl
+  state: FL
+  name: 'Florida Legislature'
+  site: 'https://www.leg.state.fl.us/'
+  pages:
+    - { url: 'https://www.flsenate.gov/Senators', page_kind: roster }
+    - {
+        url: 'https://www.flhouse.gov/Sections/Representatives/representatives.aspx',
+        page_kind: roster,
+      }
+    - { url: 'https://www.flsenate.gov/Session/Calendars', page_kind: calendar }
+    - { url: 'https://www.flsenate.gov/Session/Bills', page_kind: site }
+    - { url: 'https://www.flsenate.gov/Session/Journals', page_kind: roll_calls }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/florida.htm' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://www.leg.state.fl.us/cgi-bin/View_Page.pl?File=privacy.html&Directory=welcome/&Location=app&Tab=info_center&Submenu=4',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: "The state portal myflorida.gov loads its links with script, so the Justice Department's Florida page is the list read. The chambers publish on flsenate.gov and flhouse.gov. Roll-call listing: https://www.flsenate.gov/Session/Journals (HTML index of daily Senate journals, PDF)."
+- key: legislature-ga
+  state: GA
+  name: 'Georgia General Assembly'
+  site: 'https://www.legis.ga.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://georgia.gov/contact-state-legislators' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'The site loads all of its content with script (the page read says Loading...), so no page could be checked and no terms page found; the crawl needs a browser for it.'
+- key: legislature-hi
+  state: HI
+  name: 'Hawaii State Legislature'
+  site: 'https://www.capitol.hawaii.gov/'
+  pages:
+    - {
+        url: 'https://www.capitol.hawaii.gov/members/legislators.aspx?chamber=S',
+        page_kind: roster,
+      }
+    - {
+        url: 'https://www.capitol.hawaii.gov/members/legislators.aspx?chamber=H',
+        page_kind: roster,
+      }
+  listed_by:
+    { source: usagov-states, page: 'https://portal.ehawaii.gov/government/hawaii-legislature' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'The host answered a Cloudflare challenge on 2026-12-05 (robots.txt and pages); the two rosters are the links the portal names, not read. Terms not read. Roll-call listing: not read.'
+- key: legislature-id
+  state: ID
+  name: 'Idaho Legislature'
+  site: 'https://legislature.idaho.gov/'
+  pages:
+    - { url: 'https://legislature.idaho.gov/senate/senate-membership/', page_kind: roster }
+    - { url: 'https://legislature.idaho.gov/house/house-membership/', page_kind: roster }
+    - { url: 'https://legislature.idaho.gov/sessioninfo/', page_kind: calendar }
+    - { url: 'https://legislature.idaho.gov/sessioninfo/bill-center/', page_kind: site }
+    - { url: 'https://legislature.idaho.gov/senate/senate-journals/', page_kind: roll_calls }
+    - { url: 'https://legislature.idaho.gov/house-2/house-journals/', page_kind: roll_calls }
+  listed_by: { source: usagov-states, page: 'https://idaho.gov/government/legislative-branch/' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://legislature.idaho.gov/site-disclaimer/',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: 'Roll-call listing: the Senate and House journal pages (HTML, linking the daily journals as PDF).'
+- key: legislature-il
+  state: IL
+  name: 'Illinois General Assembly'
+  site: 'https://www.ilga.gov/'
+  pages: []
+  listed_by:
+    { source: usagov-states, page: 'https://www.illinois.gov/government/legislative-branch.html' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'Not read: robots.txt of www.ilga.gov and ilga.gov was unreachable on 2026-12-05 (network error).'
+- key: legislature-in
+  state: IN
+  name: 'Indiana General Assembly'
+  site: 'https://iga.in.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://www.in.gov/core/government.html' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'The site loads all of its content with script (the home page gave no text or links), so no page could be checked and no terms page found.'
+- key: legislature-ia
+  state: IA
+  name: 'Iowa Legislature'
+  site: 'https://www.legis.iowa.gov/'
+  pages:
+    - { url: 'https://www.legis.iowa.gov/legislators', page_kind: roster }
+    - { url: 'https://www.legis.iowa.gov/committees', page_kind: calendar }
+    - {
+        url: 'https://www.legis.iowa.gov/legislation/findLegislation/floorVotes?chamberID=H',
+        page_kind: roll_calls,
+      }
+    - {
+        url: 'https://www.legis.iowa.gov/legislation/findLegislation/floorVotes?chamberID=S',
+        page_kind: roll_calls,
+      }
+  listed_by: { source: usagov-states, page: 'https://www.iowa.gov/your-government' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.legis.iowa.gov/misc/privacy', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: the House and Senate floor votes by bill (HTML, one large page per chamber).'
+- key: legislature-ks
+  state: KS
+  name: 'Kansas Legislature'
+  site: 'https://www.kslegislature.gov/li/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://portal.kansas.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'The host answered a challenge on 2026-12-05; no page or terms page could be read.'
+- key: legislature-ky
+  state: KY
+  name: 'Kentucky General Assembly'
+  site: 'https://legislature.ky.gov/'
+  pages:
+    - { url: 'https://legislature.ky.gov/Legislators/senate', page_kind: roster }
+    - { url: 'https://legislature.ky.gov/Legislators/house-of-representatives', page_kind: roster }
+    - {
+        url: 'https://legislature.ky.gov/Schedules-Calendars/Pages/default.aspx',
+        page_kind: calendar,
+      }
+    - { url: 'https://legislature.ky.gov/Legislation/Pages/default.aspx', page_kind: site }
+  listed_by:
+    { source: usagov-states, page: 'https://www.kentucky.gov/government/Pages/default.aspx' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://legislature.ky.gov/policies-security/Pages/Disclaimers.aspx',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: 'Roll-call listing: not read. The pages read wrap their text in a form element.'
+- key: legislature-la
+  state: LA
+  name: 'Louisiana State Legislature'
+  site: 'https://legis.la.gov/legis/Home.aspx'
+  pages:
+    - { url: 'https://legis.la.gov/legis/Bios.aspx?cid=H', page_kind: roster }
+    - { url: 'https://legis.la.gov/legis/Bios.aspx?cid=S', page_kind: roster }
+    - { url: 'https://legis.la.gov/legis/ByCmte.aspx', page_kind: calendar }
+    - { url: 'https://legis.la.gov/legis/BillSearch.aspx?sid=current', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.louisiana.gov/' }
+  read_on: '2026-12-05'
+  terms:
+    { url: 'https://legis.la.gov/legis/Disclaimer.aspx', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: not read. The pages read wrap their text in a form element.'
+- key: legislature-me
+  state: ME
+  name: 'Maine State Legislature'
+  site: 'https://legislature.maine.gov/'
+  pages:
+    - { url: 'https://legislature.maine.gov/senate/', page_kind: site }
+    - { url: 'https://legislature.maine.gov/house/', page_kind: site }
+    - { url: 'https://legislature.maine.gov/Calendar/', page_kind: calendar }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/maine.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "The state portal maine.gov answered a challenge, so the Justice Department's Maine page is the list read. The bill search (LawMakerWeb) is disallowed by robots.txt. Roll-call listing: not read."
+- key: legislature-md
+  state: MD
+  name: 'Maryland General Assembly'
+  site: 'https://mgaleg.maryland.gov/mgawebsite'
+  pages:
+    - { url: 'https://mgaleg.maryland.gov/mgawebsite/Members/Index/senate', page_kind: roster }
+    - { url: 'https://mgaleg.maryland.gov/mgawebsite/Members/Index/house', page_kind: roster }
+    - { url: 'https://mgaleg.maryland.gov/mgawebsite/Meetings/Week', page_kind: calendar }
+    - { url: 'https://mgaleg.maryland.gov/mgawebsite/Legislation/Index/house', page_kind: site }
+  listed_by:
+    { source: usagov-states, page: 'https://www.maryland.gov/your-government/state-government' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://mgaleg.maryland.gov/mgawebsite/Information/Text/privacy_notice',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: 'Roll-call listing: not read. The home page links a bill master list per session as CSV and JSON (https://mgaleg.maryland.gov/2027rs/misc/billsmasterlist/legislation.json).'
+- key: legislature-ma
+  state: MA
+  name: 'Massachusetts General Court'
+  site: 'https://malegislature.gov/'
+  pages:
+    - { url: 'https://malegislature.gov/Legislators/Members/Senate', page_kind: roster }
+    - { url: 'https://malegislature.gov/Legislators/Members/House', page_kind: roster }
+    - { url: 'https://malegislature.gov/ClerksOffice/Senate/Calendar', page_kind: calendar }
+    - { url: 'https://malegislature.gov/ClerksOffice/House/Calendar', page_kind: calendar }
+    - { url: 'https://malegislature.gov/Bills/Search', page_kind: site }
+    - { url: 'https://malegislature.gov/Journal/House', page_kind: roll_calls }
+  listed_by: { source: usagov-states, page: 'https://www.mass.gov/topics/legislative-branch' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://malegislature.gov/StateHouse/TermsAndConditions',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: 'Roll-call listing: https://malegislature.gov/Journal/House (HTML index of House journals by month); the Senate journal index timed out on 2026-12-05.'
+- key: legislature-mi
+  state: MI
+  name: 'Michigan Legislature'
+  site: 'https://legislature.mi.gov/'
+  pages:
+    - { url: 'https://legislature.mi.gov/Legislature/Legislators', page_kind: roster }
+    - { url: 'https://legislature.mi.gov/Legislature/Calendars', page_kind: calendar }
+    - { url: 'https://legislature.mi.gov/Legislature/Journals', page_kind: roll_calls }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/michigan.htm' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://legislature.mi.gov/Home/Privacy', read_on: '2026-12-05', decision: allow }
+  notes: "The state portal michigan.gov answered a challenge, so the Justice Department's Michigan page is the list read; it links www.legislature.mi.gov, whose robots.txt was unreachable, and legislature.mi.gov answered. Roll-call listing: https://legislature.mi.gov/Legislature/Journals (HTML list of House and Senate journals)."
+- key: legislature-mn
+  state: MN
+  name: 'Minnesota Legislature'
+  site: 'https://www.leg.mn.gov/'
+  pages:
+    - { url: 'https://www.house.mn.gov/members/list', page_kind: roster }
+    - { url: 'https://www.senate.mn/members', page_kind: roster }
+    - { url: 'https://www.leg.mn.gov/leg/schedules', page_kind: calendar }
+    - { url: 'https://www.leg.mn.gov/leg/legis', page_kind: site }
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/minnesota.htm' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.leg.mn.gov/leg/about', read_on: '2026-12-05', decision: allow }
+  notes: "The state portal mn.gov loads its government page with script, so the Justice Department's Minnesota page is the list read (www.leg.state.mn.us redirects here). The chambers publish on house.mn.gov and mnsenate.gov. Roll-call listing: not read."
+- key: legislature-ms
+  state: MS
+  name: 'Mississippi Legislature'
+  site: 'https://www.legislature.ms.gov/'
+  pages:
+    - { url: 'https://www.legislature.ms.gov/legislators/house-roster/', page_kind: roster }
+    - { url: 'https://www.legislature.ms.gov/legislators/senate-roster/', page_kind: roster }
+    - { url: 'https://www.legislature.ms.gov/calendars-and-schedules/', page_kind: calendar }
+    - { url: 'https://billstatus.ls.state.ms.us/', page_kind: site }
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/mississippi.htm' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://www.legislature.ms.gov/terms-and-conditions/',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: "The state portal ms.gov answered a challenge; the Justice Department's Mississippi page links the legislature's bill status host billstatus.ls.state.ms.us. Roll-call listing: not read."
+- key: legislature-mo
+  state: MO
+  name: 'Missouri General Assembly'
+  site: 'https://house.mo.gov/'
+  pages:
+    - { url: 'https://house.mo.gov/MemberRoster.aspx', page_kind: roster }
+    - { url: 'https://www.senate.mo.gov/senators/index', page_kind: roster }
+    - { url: 'https://www.senate.mo.gov/BillTracking/Calendar/', page_kind: calendar }
+    - { url: 'https://www.senate.mo.gov/journallist/', page_kind: roll_calls }
+    - { url: 'https://house.mo.gov/BillList.aspx', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://mo.gov/government' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'The chambers publish separately (house.mo.gov, senate.mo.gov); the joint site moga.mo.gov was unreachable on 2026-12-05. The House bill list (https://house.mo.gov/BillList.aspx) is disallowed by robots.txt; it is recorded and no longer limits a request (D-982). Roll-call listing: https://www.senate.mo.gov/journallist/ (HTML list of Senate journals).'
+- key: legislature-mt
+  state: MT
+  name: 'Montana Legislature'
+  site: 'https://www.legmt.gov/'
+  pages:
+    - { url: 'https://www.legmt.gov/legislators/', page_kind: roster }
+    - { url: 'https://www.legmt.gov/calendar/', page_kind: calendar }
+    - { url: 'https://bills.legmt.gov/', page_kind: site }
+    - { url: 'https://votes.legmt.gov/', page_kind: roll_calls }
+  listed_by: { source: usagov-states, page: 'https://mt.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.legmt.gov/privacy/', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: https://votes.legmt.gov/ (vote history application; loads its content with script). The legislator and bill explorers also load with script.'
+- key: legislature-ne
+  state: NE
+  name: 'Nebraska Legislature'
+  site: 'https://nebraskalegislature.gov/'
+  pages:
+    - { url: 'https://nebraskalegislature.gov/senators/senator_list.php', page_kind: roster }
+    - { url: 'https://nebraskalegislature.gov/calendar/calendar.php', page_kind: calendar }
+    - { url: 'https://nebraskalegislature.gov/bills/', page_kind: site }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/nebraska.htm' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://nebraskalegislature.gov/contact/disclaimer.php',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: "The state portal's government page gave no links (script), so the Justice Department's Nebraska page is the list read. Roll-call listing: not read."
+- key: legislature-nv
+  state: NV
+  name: 'Nevada Legislature'
+  site: 'https://www.leg.state.nv.us/'
+  pages:
+    - { url: 'https://www.leg.state.nv.us/App/Legislator/A/Senate/', page_kind: roster }
+    - { url: 'https://www.leg.state.nv.us/App/Legislator/A/Assembly/', page_kind: roster }
+    - { url: 'https://www.leg.state.nv.us/App/Calendar/A/', page_kind: calendar }
+    - { url: 'https://www.leg.state.nv.us/App/NELIS/REL/', page_kind: site }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/nevada.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "The state portal nv.gov disallows all robots, so the Justice Department's Nevada page is the list read. Roll-call listing: not read (votes are in NELIS per measure)."
+- key: legislature-nh
+  state: NH
+  name: 'New Hampshire General Court'
+  site: 'https://gc.nh.gov/'
+  pages:
+    - { url: 'https://gc.nh.gov/house/members/', page_kind: roster }
+    - { url: 'https://gc.nh.gov/senate/members/senate_roster.aspx', page_kind: roster }
+    - { url: 'https://gc.nh.gov/house/calendars_journals/', page_kind: calendar }
+    - { url: 'https://gc.nh.gov/senate/calendars_journals/', page_kind: calendar }
+    - { url: 'https://gc.nh.gov/bill_Status/quickSearch.aspx', page_kind: site }
+    - { url: 'https://gc.nh.gov/nhgcrollcalls/', page_kind: roll_calls }
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/newhampshire.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "The state portal nh.gov answered a challenge; the Justice Department's page links gencourt.state.nh.us, which redirects here. Roll-call listing: https://gc.nh.gov/nhgcrollcalls/ (voting records). The pages read wrap their text in a form element."
+- key: legislature-nj
+  state: NJ
+  name: 'New Jersey Legislature'
+  site: 'https://www.njleg.state.nj.us/'
+  pages:
+    - { url: 'https://www.njleg.state.nj.us/legislative-roster', page_kind: roster }
+    - { url: 'https://www.njleg.state.nj.us/legislative-calendar', page_kind: calendar }
+    - { url: 'https://www.njleg.state.nj.us/bill-search', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.nj.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.njleg.state.nj.us/disclaimer', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: not read (votes are shown per bill). The roster and calendar load with script.'
+- key: legislature-nm
+  state: NM
+  name: 'New Mexico Legislature'
+  site: 'https://www.nmlegis.gov/'
+  pages:
+    - { url: 'https://www.nmlegis.gov/Members/Legislator_List?T=R', page_kind: roster }
+    - { url: 'https://www.nmlegis.gov/Members/Legislator_List?T=S', page_kind: roster }
+    - { url: 'https://www.nmlegis.gov/Legislation/Legislation_List', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.nm.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.nmlegis.gov/PrivacyPolicy', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: not read. The pages read wrap their text in a form element.'
+- key: legislature-ny
+  state: NY
+  name: 'New York State Assembly'
+  site: 'https://nyassembly.gov/'
+  pages:
+    - { url: 'https://nyassembly.gov/mem/', page_kind: roster }
+    - { url: 'https://nyassembly.gov/leg/', page_kind: site }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/newyork.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "The state portal ny.gov names no legislature link; the Justice Department's page links the Assembly (assembly.state.ny.us, now nyassembly.gov) and the Senate (www.nysenate.gov), which answered a challenge on 2026-12-05 and is not listed. Roll-call listing: not read."
+- key: legislature-nc
+  state: NC
+  name: 'North Carolina General Assembly'
+  site: 'https://www.ncleg.gov/'
+  pages:
+    - { url: 'https://www.ncleg.gov/Members/MemberList/H', page_kind: roster }
+    - { url: 'https://www.ncleg.gov/Members/MemberList/S', page_kind: roster }
+    - { url: 'https://www.ncleg.gov/LegislativeCalendar/', page_kind: calendar }
+    - { url: 'https://www.ncleg.gov/Legislation', page_kind: site }
+    - { url: 'https://www.ncleg.gov/Legislation/Votes', page_kind: roll_calls }
+  listed_by: { source: usagov-states, page: 'https://www.nc.gov/your-government/legislative' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.ncleg.gov/Disclaimer', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: https://www.ncleg.gov/Legislation/Votes (HTML vote reports by session).'
+- key: legislature-nd
+  state: ND
+  name: 'North Dakota Legislative Branch'
+  site: 'https://ndlegis.gov/'
+  pages:
+    - { url: 'https://ndlegis.gov/assembly/70-2027/regular/members', page_kind: roster }
+    - { url: 'https://ndlegis.gov/calendar', page_kind: calendar }
+    - { url: 'https://ndlegis.gov/assembly/70-2027/bill-index.html', page_kind: site }
+    - {
+        url: 'https://ndlegis.gov/assembly/70-2027/regular/journals/journal-index.html',
+        page_kind: roll_calls,
+      }
+  listed_by: { source: usagov-states, page: 'https://www.nd.gov/government/state-government' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://ndlegis.gov/disclaimer', read_on: '2026-12-05', decision: allow }
+  notes: 'The portal links www.legis.nd.gov, which redirects here. Roll-call listing: https://ndlegis.gov/assembly/70-2027/regular/journals/journal-index.html (HTML index of daily journals).'
+- key: legislature-oh
+  state: OH
+  name: 'Ohio General Assembly'
+  site: 'https://www.legislature.ohio.gov/'
+  pages:
+    - { url: 'https://www.ohiohouse.gov/members/directory', page_kind: roster }
+    - { url: 'https://www.ohiosenate.gov/members/directory', page_kind: roster }
+    - { url: 'https://www.ohiohouse.gov/session/schedule', page_kind: calendar }
+    - { url: 'https://www.ohiosenate.gov/session/calendar', page_kind: calendar }
+    - { url: 'https://www.ohiohouse.gov/session/journals', page_kind: roll_calls }
+    - { url: 'https://www.ohiosenate.gov/session/journals', page_kind: roll_calls }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/ohio.htm' }
+  read_on: '2026-12-05'
+  terms:
+    { url: 'https://www.ohiohouse.gov/legal/disclaimer', read_on: '2026-12-05', decision: allow }
+  notes: "The state portal ohio.gov answered an error, so the Justice Department's Ohio page is the list read. robots.txt of www.legislature.ohio.gov was unreachable on 2026-12-05; the chambers publish on ohiohouse.gov and ohiosenate.gov. Roll-call listing: the House and Senate journal pages (HTML, journals as PDF)."
+- key: legislature-ok
+  state: OK
+  name: 'Oklahoma Legislature'
+  site: 'https://www.oklegislature.gov/'
+  pages:
+    - { url: 'https://www.okhouse.gov/representatives', page_kind: roster }
+    - { url: 'https://www.okhouse.gov/calendars', page_kind: calendar }
+    - { url: 'https://www.oklegislature.gov/JointAandBCalendar.aspx', page_kind: calendar }
+  listed_by: { source: usagov-states, page: 'https://oklahoma.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'robots.txt of www.oklegislature.gov disallows the home page; it is recorded and no longer limits a request (D-982). Read through the fetcher on 2026-12-05 with no challenge; no terms page was found. The Senate pages on oksenate.gov answered a redirect with no address and are not watched. Roll-call listing: not read.'
+- key: legislature-or
+  state: OR
+  name: 'Oregon State Legislature'
+  site: 'https://www.oregonlegislature.gov/'
+  pages:
+    - { url: 'https://www.oregonlegislature.gov/senate/Pages/SenatorsAll.aspx', page_kind: roster }
+    - {
+        url: 'https://www.oregonlegislature.gov/house/Pages/RepresentativesAll.aspx',
+        page_kind: roster,
+      }
+    - { url: 'https://olis.oregonlegislature.gov/liz/2026R1/', page_kind: calendar }
+    - { url: 'https://www.oregonlegislature.gov/bills_laws', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.oregon.gov/pages/index.aspx' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://www.oregonlegislature.gov/Pages/disclaimer.aspx',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: 'Roll-call listing: not read (votes are shown per measure in OLIS). The pages read wrap their text in a form element.'
+- key: legislature-pa
+  state: PA
+  name: 'Pennsylvania General Assembly'
+  site: 'https://www.palegis.us/'
+  pages:
+    - { url: 'https://www.palegis.us/senate/members', page_kind: roster }
+    - { url: 'https://www.palegis.us/house/members', page_kind: roster }
+    - { url: 'https://www.palegis.us/senate/session/calendars', page_kind: calendar }
+    - { url: 'https://www.palegis.us/house/session/calendars', page_kind: calendar }
+    - { url: 'https://www.palegis.us/legislation/bills', page_kind: site }
+    - { url: 'https://www.palegis.us/senate/roll-calls', page_kind: roll_calls }
+    - { url: 'https://www.palegis.us/house/roll-calls', page_kind: roll_calls }
+  listed_by: { source: usagov-states, page: 'https://www.pa.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.palegis.us/legal', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: https://www.palegis.us/senate/roll-calls and https://www.palegis.us/house/roll-calls (HTML lists of recent floor votes with an RSS feed).'
+- key: legislature-ri
+  state: RI
+  name: 'Rhode Island General Assembly'
+  site: 'https://www.rilegislature.gov/'
+  pages:
+    - { url: 'https://www.rilegislature.gov/representatives', page_kind: roster }
+    - { url: 'https://www.rilegislature.gov/senators', page_kind: roster }
+    - { url: 'https://www.rilegislature.gov/pages/legislation.aspx', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.ri.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'The session calendars on status.rilegislature.gov are disallowed by robots.txt. Roll-call listing: not read. The pages read wrap their text in a form element.'
+- key: legislature-sc
+  state: SC
+  name: 'South Carolina General Assembly'
+  site: 'https://www.scstatehouse.gov/'
+  pages:
+    - { url: 'https://www.scstatehouse.gov/member.php?chamber=S', page_kind: roster }
+    - { url: 'https://www.scstatehouse.gov/member.php?chamber=H', page_kind: roster }
+    - { url: 'https://www.scstatehouse.gov/legislation.php', page_kind: site }
+    - { url: 'https://www.scstatehouse.gov/votehistory', page_kind: roll_calls }
+  listed_by:
+    {
+      source: usagov-states,
+      page: 'https://sc.gov/government/getting-know-your-government/state-government',
+    }
+  read_on: '2026-12-05'
+  terms:
+    { url: 'https://www.scstatehouse.gov/disclaimer.php', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: the vote history page (https://www.scstatehouse.gov/votehistory, where votehistory.php redirects); robots.txt disallows it, which is recorded and no longer limits a request (D-982). The journals are listed at https://www.scstatehouse.gov/sessphp/sjournal.php (not read).'
+- key: legislature-sd
+  state: SD
+  name: 'South Dakota Legislature'
+  site: 'https://sdlegislature.gov/'
+  pages: []
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/southdakota.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'The state portal sd.gov and this site load their content with script; no page could be checked and no terms page found.'
+- key: legislature-tn
+  state: TN
+  name: 'Tennessee General Assembly'
+  site: 'https://www.capitol.tn.gov/'
+  pages:
+    - {
+        url: 'https://wapp.capitol.tn.gov/apps/LegislatorInfo/Directory?chamber=S',
+        page_kind: roster,
+      }
+    - {
+        url: 'https://wapp.capitol.tn.gov/apps/LegislatorInfo/Directory?chamber=H',
+        page_kind: roster,
+      }
+    - { url: 'https://wapp.capitol.tn.gov/apps/Schedule/Default?type=senate', page_kind: calendar }
+    - { url: 'https://wapp.capitol.tn.gov/apps/Schedule/Default?type=house', page_kind: calendar }
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/tennessee.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "The state portal tn.gov answered a challenge; the Justice Department's page links www.legislature.state.tn.us. robots.txt of www.capitol.tn.gov disallows all robots but named search engines; it is recorded and no longer limits a request (D-982). Read through the fetcher on 2026-12-05 with no challenge; no terms page was found. Roll-call listing: not read."
+- key: legislature-tx
+  state: TX
+  name: 'Texas Legislature'
+  site: 'https://capitol.texas.gov/'
+  pages:
+    - { url: 'https://capitol.texas.gov/Members/Members.aspx?Chamber=H', page_kind: roster }
+    - { url: 'https://capitol.texas.gov/Members/Members.aspx?Chamber=S', page_kind: roster }
+    - { url: 'https://capitol.texas.gov/Calendars/CalendarsHouse.aspx', page_kind: calendar }
+    - { url: 'https://capitol.texas.gov/Calendars/CalendarsSenate.aspx', page_kind: calendar }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/texas.htm' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://capitol.texas.gov/resources/policies.aspx',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: "The state portal texas.gov names no legislature link, so the Justice Department's Texas page is the list read. The bill search and the votes-by-date reports are disallowed by robots.txt. Roll-call listing: the chamber journals (https://house.texas.gov/journals, https://journals.senate.texas.gov/), not read."
+- key: legislature-ut
+  state: UT
+  name: 'Utah State Legislature'
+  site: 'https://le.utah.gov/'
+  pages:
+    - { url: 'https://le.utah.gov/asp/roster/roster.asp', page_kind: roster }
+    - { url: 'https://le.utah.gov/sessionSchedule/sessdates.jsp', page_kind: calendar }
+    - { url: 'https://le.utah.gov/bills/billSearch.jsp', page_kind: site }
+    - { url: 'https://le.utah.gov/asp/schedule/journal.asp', page_kind: roll_calls }
+  listed_by: { source: usagov-states, page: 'https://www.utah.gov/government/legislative.html' }
+  read_on: '2026-12-05'
+  terms:
+    { url: 'https://le.utah.gov/documents/disclaimer.htm', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: https://le.utah.gov/asp/schedule/journal.asp (HTML index of certified House and Senate journals).'
+- key: legislature-vt
+  state: VT
+  name: 'Vermont General Assembly'
+  site: 'https://legislature.vermont.gov/'
+  pages:
+    - { url: 'https://legislature.vermont.gov/people/all/2026/House', page_kind: roster }
+    - { url: 'https://legislature.vermont.gov/people/all/2026/Senate', page_kind: roster }
+    - { url: 'https://legislature.vermont.gov/committee/meetings/2026', page_kind: calendar }
+    - { url: 'https://legislature.vermont.gov/bill/search/2026', page_kind: site }
+    - { url: 'https://legislature.vermont.gov/house/service/2026/journal', page_kind: roll_calls }
+    - { url: 'https://legislature.vermont.gov/senate/service/2026/journal', page_kind: roll_calls }
+  listed_by: { source: usagov-states, page: 'https://www.vermont.gov/' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://legislature.vermont.gov/home/site-resources/disclaimers',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: 'Roll-call listing: the House and Senate journal pages of the 2025-2026 session (HTML, journals as PDF).'
+- key: legislature-va
+  state: VA
+  name: 'Virginia General Assembly'
+  site: 'https://vga.virginia.gov/'
+  pages:
+    - { url: 'https://vga.virginia.gov/engage/members-and-committees/', page_kind: roster }
+    - { url: 'https://vga.virginia.gov/engage/meeting-calendars-schedules/', page_kind: calendar }
+  listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/virginia.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "The Justice Department's page links virginiageneralassembly.gov, which redirects here; the portal links the Legislative Information System (lis.virginia.gov), whose home gave no readable page. The terms of service page said its content was coming. Roll-call listing: not read."
+- key: legislature-wa
+  state: WA
+  name: 'Washington State Legislature'
+  site: 'https://leg.wa.gov/'
+  pages:
+    - { url: 'https://leg.wa.gov/legislators/', page_kind: roster }
+    - { url: 'https://leg.wa.gov/bills-meetings-and-session/session/', page_kind: calendar }
+    - { url: 'https://leg.wa.gov/bills-meetings-and-session/bills/', page_kind: site }
+    - {
+        url: 'https://leg.wa.gov/bills-meetings-and-session/session/session-documents/',
+        page_kind: roll_calls,
+      }
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/washington.htm' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://leg.wa.gov/disclaimer/', read_on: '2026-12-05', decision: allow }
+  notes: "The state portal wa.gov disallows all robots; the Justice Department's Washington page links the legislature's pages on leg.wa.gov. Roll-call listing: the session documents page (HTML), which links the journals."
+- key: legislature-wv
+  state: WV
+  name: 'West Virginia Legislature'
+  site: 'https://www.wvlegislature.gov/'
+  pages:
+    - { url: 'https://www.wvlegislature.gov/Senate1/roster.cfm', page_kind: roster }
+    - { url: 'https://www.wvlegislature.gov/House/roster.cfm', page_kind: roster }
+    - {
+        url: 'https://www.wvlegislature.gov/Bulletin_Board/calendar/calendar_2026.cfm',
+        page_kind: calendar,
+      }
+    - { url: 'https://www.wvlegislature.gov/Bill_Status/bill_status.cfm', page_kind: site }
+  listed_by: { source: usagov-states, page: 'https://www.wv.gov/Pages/default.aspx' }
+  read_on: '2026-12-05'
+  terms:
+    { url: 'https://www.wvlegislature.gov/termsofuse.cfm', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: not read.'
+- key: legislature-wi
+  state: WI
+  name: 'Wisconsin State Legislature'
+  site: 'https://legis.wisconsin.gov/'
+  pages:
+    - { url: 'https://docs.legis.wisconsin.gov/2025/legislators/senate', page_kind: roster }
+    - { url: 'https://docs.legis.wisconsin.gov/2025/legislators/assembly', page_kind: roster }
+    - {
+        url: 'https://docs.legis.wisconsin.gov/current/related/session_calendar/calendar',
+        page_kind: calendar,
+      }
+    - { url: 'https://docs.legis.wisconsin.gov/2025/proposals', page_kind: site }
+    - {
+        url: 'https://docs.legis.wisconsin.gov/2025/related/journals/senate',
+        page_kind: roll_calls,
+      }
+    - {
+        url: 'https://docs.legis.wisconsin.gov/2025/related/journals/assembly',
+        page_kind: roll_calls,
+      }
+  listed_by:
+    { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/wisconsin.htm' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: "The portal's legislature link is a list item page, so the Justice Department's Wisconsin page is the list read (legis.state.wi.us, now legis.wisconsin.gov). Roll-call listing: the Senate and Assembly journal pages of the 2025 session (HTML)."
+- key: legislature-wy
+  state: WY
+  name: 'Wyoming Legislature'
+  site: 'https://www.wyoleg.gov/'
+  pages: []
+  listed_by: { source: usagov-states, page: 'https://www.wyo.gov/' }
+  read_on: '2026-12-05'
+  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
+  notes: 'The site loads all of its content with script; no page could be checked and no terms page found.'
+- key: congress-house
+  state: US
+  name: 'U.S. House of Representatives'
+  site: 'https://www.house.gov/'
+  pages:
+    - { url: 'https://www.house.gov/representatives', page_kind: roster }
+    - { url: 'https://www.house.gov/legislative-activity', page_kind: calendar }
+    - { url: 'https://clerk.house.gov/Votes', page_kind: roll_calls }
+  listed_by: { source: usagov-elected-officials, page: 'https://www.usa.gov/elected-officials' }
+  read_on: '2026-12-05'
+  terms: { url: 'https://www.house.gov/terms-of-use', read_on: '2026-12-05', decision: allow }
+  notes: 'Roll-call listing: https://clerk.house.gov/Votes (HTML list of roll-call votes of the session).'
+- key: congress-senate
+  state: US
+  name: 'U.S. Senate'
+  site: 'https://www.senate.gov/'
+  pages:
+    - { url: 'https://www.senate.gov/senators/index.htm', page_kind: roster }
+    - {
+        url: 'https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_119_2.htm',
+        page_kind: roll_calls,
+      }
+  listed_by: { source: usagov-elected-officials, page: 'https://www.usa.gov/elected-officials' }
+  read_on: '2026-12-05'
+  terms:
+    {
+      url: 'https://www.senate.gov/usage/internetpolicy.htm',
+      read_on: '2026-12-05',
+      decision: allow,
+    }
+  notes: "Roll-call listing: https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_119_2.htm (HTML list of the session's roll-call votes)."

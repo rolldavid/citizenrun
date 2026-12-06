@@ -1,5 +1,6 @@
+import type { PublicPageMeta } from '@citizenrun/shared';
 import { sha256Source } from '../config/csp.ts';
-import { escapeHtml } from './escape.ts';
+import { escapeHtml, isSafeHref, jsonForScript } from './escape.ts';
 
 /** The marker a shell response replaces with its head tags (L-web-shell). */
 export const HEAD_MARKER = '<!--os:head-->';
@@ -112,4 +113,62 @@ export function fillShell(
 ): string {
   const head = `<title>${escapeHtml(input.title)}</title>${input.noindex === true ? NOINDEX_META : ''}`;
   return replaceOnce(replaceOnce(template.html, HEAD_MARKER, head), BODY_MARKER, '');
+}
+
+// One `<meta>` element; every value through escapeHtml (L-html-escape).
+function metaTag(attribute: 'name' | 'property', key: string, content: string): string {
+  return `<meta ${attribute}="${key}" content="${escapeHtml(content)}">`;
+}
+
+/**
+ * The head tags of a page the server fills (L-public-page-meta), in their order, every value escaped. An
+ * indexed page carries no robots meta (the record pages, D-949); an image's tags appear only when
+ * the page has one, and the Smart App Banner only when it is set. URLs must pass isSafeHref.
+ */
+export function renderPageHead(meta: PublicPageMeta, appName: string): string {
+  if (!isSafeHref(meta.canonicalUrl) || (meta.image !== null && !isSafeHref(meta.image.url))) {
+    throw new Error('A head URL is not a safe link');
+  }
+  const tags = [
+    `<title>${escapeHtml(meta.title)}</title>`,
+    metaTag('name', 'description', meta.description),
+    `<link rel="canonical" href="${escapeHtml(meta.canonicalUrl)}">`,
+    ...(meta.robots === 'noindex' ? [NOINDEX_META] : []),
+    metaTag('property', 'og:site_name', appName),
+    metaTag('property', 'og:type', meta.ogType),
+    metaTag('property', 'og:title', meta.title),
+    metaTag('property', 'og:description', meta.description),
+    metaTag('property', 'og:url', meta.canonicalUrl),
+    metaTag('property', 'og:locale', meta.locale),
+  ];
+  if (meta.image !== null) {
+    tags.push(
+      metaTag('property', 'og:image', meta.image.url),
+      metaTag('property', 'og:image:width', String(meta.image.width)),
+      metaTag('property', 'og:image:height', String(meta.image.height)),
+      metaTag('property', 'og:image:type', 'image/png'),
+      metaTag('property', 'og:image:alt', meta.image.alt),
+      metaTag('name', 'twitter:image', meta.image.url),
+      metaTag('name', 'twitter:image:alt', meta.image.alt),
+    );
+  }
+  tags.push(
+    metaTag('name', 'twitter:card', meta.twitterCard),
+    metaTag('name', 'twitter:title', meta.title),
+    metaTag('name', 'twitter:description', meta.description),
+  );
+  if (meta.appleItunesApp !== null) {
+    tags.push(metaTag('name', 'apple-itunes-app', meta.appleItunesApp));
+  }
+  return tags.join('');
+}
+
+/** The page-data block of a public page (L-public-page-data): JSON only through jsonForScript. */
+export function pageDataBlock(data: unknown): string {
+  return `<script type="application/json" id="os-page-data">${jsonForScript(data)}</script>`;
+}
+
+/** A shell response whose head and body are already rendered (the head through renderPageHead). */
+export function fillShellParts(template: ShellTemplate, head: string, body: string): string {
+  return replaceOnce(replaceOnce(template.html, HEAD_MARKER, head), BODY_MARKER, body);
 }

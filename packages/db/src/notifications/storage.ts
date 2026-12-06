@@ -1,8 +1,12 @@
 // What each notification row stores in `actor_id`, `target`, `group_key` and
 // `dedupe_key` (D-432): the worker writes rows only through these builders, and the API reads
 // targets only through these schemas. Target keys are snake_case ids and small scalars, never text.
-import { AccountNoticeKindSchema, DeadlineChangeSchema } from '@citizenrun/shared';
-import type { AccountNoticeKind, DeadlineChange } from '@citizenrun/shared';
+import {
+  AccountNoticeKindSchema,
+  AdminAlertKindSchema,
+  DeadlineChangeSchema,
+} from '@citizenrun/shared';
+import type { AccountNoticeKind, AdminAlertKind, DeadlineChange } from '@citizenrun/shared';
 import { z } from 'zod';
 
 /** The days before a filing deadline at which J-notify.deadlines reminds. */
@@ -82,9 +86,33 @@ export const AccountNoticeTargetSchema = z
   .strict();
 export type AccountNoticeTarget = z.infer<typeof AccountNoticeTargetSchema>;
 
+export const AdminAlertSubjectTypeSchema = z.enum([
+  'report',
+  'removal_request',
+  'post',
+  'comment',
+  'legal_hold',
+  'record_report',
+]);
+export type AdminAlertSubjectType = z.infer<typeof AdminAlertSubjectTypeSchema>;
+
+export const AdminAlertTargetSchema = z
+  .object({
+    type: z.literal('queue'),
+    id: Id,
+    alert: AdminAlertKindSchema,
+    subject_type: AdminAlertSubjectTypeSchema,
+  })
+  .strict();
+export type AdminAlertTarget = z.infer<typeof AdminAlertTargetSchema>;
+
 /** The notification types whose rows these builders write. */
 export type StoredNotificationType =
-  'public_declaration' | 'deadline_reminder' | 'deadline_changed' | 'account_notice';
+  | 'public_declaration'
+  | 'deadline_reminder'
+  | 'deadline_changed'
+  | 'account_notice'
+  | 'admin_alert';
 
 /** One notification row's stored columns, before its id and recipient are chosen. */
 export type NotificationRowInput = {
@@ -220,6 +248,51 @@ export function accountNoticeRow(input: {
     target,
     groupKey: null,
     dedupeKey: DATED_NOTICES.has(target.notice) ? `${base}:${IsoDate.parse(input.utcDate)}` : base,
+    pinned: false,
+  };
+}
+
+// The admin alerts that J-reports.sla and the dispute clock repeat once a day carry the UTC date.
+const DATED_ADMIN_ALERTS: ReadonlySet<AdminAlertKind> = new Set([
+  'removal_overdue',
+  'cybertip_task',
+  'record_report_overdue',
+]);
+
+/**
+ * The row of an alert to one admin: the subject's queue target and no actor. `removal_due` takes
+ * its window (`12h` or `2h`), which the caller reads from the request's due time; the kinds
+ * repeated daily append `utcDate`, the caller's UTC `YYYY-MM-DD`. Throws on a bad value.
+ */
+export function adminAlertRow(input: {
+  kind: AdminAlertKind;
+  subjectType: AdminAlertSubjectType;
+  subjectId: string;
+  utcDate: string;
+  window: '12h' | '2h' | null;
+}): NotificationRowInput {
+  const target = AdminAlertTargetSchema.parse({
+    type: 'queue',
+    id: input.subjectId,
+    alert: input.kind,
+    subject_type: input.subjectType,
+  });
+  const base = `admin_alert:${target.alert}:${target.id}`;
+  let dedupeKey = base;
+  if (target.alert === 'removal_due') {
+    if (input.window === null) {
+      throw new Error('A removal_due alert needs its window');
+    }
+    dedupeKey = `${base}:${input.window}`;
+  } else if (DATED_ADMIN_ALERTS.has(target.alert)) {
+    dedupeKey = `${base}:${IsoDate.parse(input.utcDate)}`;
+  }
+  return {
+    type: 'admin_alert',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey,
     pinned: false,
   };
 }

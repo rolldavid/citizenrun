@@ -1,5 +1,6 @@
 import {
   accountNoticeRow,
+  adminAlertRow,
   deadlineChangedRow,
   insertNotificationRows,
   publicDeclarationRow,
@@ -18,6 +19,7 @@ type NotifyEventPayload = JobPayload<'notify.event'>;
 type PublicDeclarationEvent = Extract<NotifyEventPayload, { event: 'public_declaration' }>;
 type DeadlineChangedEvent = Extract<NotifyEventPayload, { event: 'deadline_changed' }>;
 type AccountNoticeEvent = Extract<NotifyEventPayload, { event: 'account_notice' }>;
+type AdminAlertEvent = Extract<NotifyEventPayload, { event: 'admin_alert' }>;
 
 /** Why an event writes no notification; logged as `notify.event.dropped`. */
 type DropReason =
@@ -365,6 +367,91 @@ async function accountNotice(
   finish(ctx, event, { recipients: 1, inserted });
 }
 
+// A removal request due within this many milliseconds gets the `2h` reminder, else the `12h` one.
+const REMOVAL_DUE_SHORT_MS = 2 * 60 * 60 * 1000; // J-reports.sla step 2
+
+// The window of a `removal_due` alert, read from the request when the job runs: the event carries
+// none. Null when the request is gone.
+async function removalDueWindow(
+  ctx: JobContext,
+  requestId: string,
+  now: Date,
+): Promise<'12h' | '2h' | null> {
+  const [request] = await ctx.db.execute<{ due_at: string | Date }>(
+    sql`select due_at from removal_requests where id = ${requestId}::uuid`,
+    'objects',
+  );
+  if (request === undefined) {
+    return null;
+  }
+  const dueAt = new Date(request.due_at).getTime();
+  return dueAt - now.getTime() <= REMOVAL_DUE_SHORT_MS ? '2h' : '12h';
+}
+
+// Every active admin, one batch keyset by user id.
+async function adminBatch(ctx: JobContext, after: string): Promise<{ user_id: string }[]> {
+  return ctx.db.execute<{ user_id: string }>(
+    sql`select id as user_id from users
+        where role = 'admin' and status = 'active' and id > ${after}::uuid
+        order by id
+        limit ${NOTIFY_BATCH_SIZE}`,
+    'objects',
+  );
+}
+
+// An alert to every active admin, written for its dedupe and its record and delivered by email
+// only: no push, and the recipients' settings are ignored (D-801). It reads no table of the
+// subject's feature; only a `removal_due` alert reads its request's due time.
+async function adminAlert(payload: AdminAlertEvent, ctx: JobContext, now: Date): Promise<void> {
+  const { event, kind } = payload;
+  let window: '12h' | '2h' | null = null;
+  if (kind === 'removal_due') {
+    window = await removalDueWindow(ctx, payload.subjectId, now);
+    if (window === null) {
+      drop(ctx, event, 'gone');
+      return;
+    }
+  }
+  const row = adminAlertRow({
+    kind,
+    subjectType: payload.subjectType,
+    subjectId: payload.subjectId,
+    utcDate: utcDateOf(now),
+    window,
+  });
+
+  const totals: Counts = { recipients: 0, inserted: 0 };
+  let after = FIRST_USER_ID;
+  for (;;) {
+    const batch = await adminBatch(ctx, after);
+    if (batch.length === 0) {
+      break;
+    }
+    const inserted = await ctx.db.transaction(async (tx) => {
+      const created = await insertNotificationRows(
+        tx,
+        batch.map((admin) => ({ ...row, id: newId(), userId: admin.user_id })),
+      );
+      for (const notification of created) {
+        await ctx.enqueue(
+          'notify.email',
+          { template: 'admin_alert', notificationId: notification.id },
+          { tx },
+        );
+      }
+      return created.length;
+    });
+    totals.recipients += batch.length;
+    totals.inserted += inserted;
+    const last = batch.at(-1);
+    if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
+      break;
+    }
+    after = last.user_id;
+  }
+  finish(ctx, event, totals);
+}
+
 /**
  * J-notify.event: turns one domain event into notification rows, with the push of each inserted
  * row and, for a changed deadline, its email, in the transaction that writes the row. A retry
@@ -384,6 +471,8 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
         return deadlineChanged(payload, ctx, now);
       case 'account_notice':
         return accountNotice(payload, ctx, now);
+      case 'admin_alert':
+        return adminAlert(payload, ctx, now);
       default:
         return assertNever(payload);
     }

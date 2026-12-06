@@ -1,0 +1,57 @@
+{
+  "about": "A made-up House race in state ZZ with three filed candidates for the 2026 general: the sitting member's own filing, a challenger with a reviewed link and a challenger with none.",
+  "office": { "officeKey": "zz-us-house-district-1", "officeType": "us-house", "state": "ZZ", "district": "01" },
+  "elections": [
+    { "electionKey": "zz-us-house-district-1|2026-06-02|primary|", "date": "2026-06-02", "kind": "primary" },
+    { "electionKey": "zz-us-house-district-1|2026-08-25|runoff|", "date": "2026-08-25", "kind": "runoff" },
+    { "electionKey": "zz-us-house-district-1|2026-11-03|general|", "date": "2026-11-03", "kind": "general" }
+  ],
+  "incumbent": {
+    "personKey": "bioguide:Z000101",
+    "bioguideId": "Z000101",
+    "fecIds": ["H4ZZ01001"],
+    "senateClass": null,
+    "chamber": "house",
+    "state": "ZZ",
+    "district": "1",
+    "nameTokens": ["fixture", "incumbent"]
+  },
+  "filings": [
+    {
+      "personKey": "filing:fixture-zz-incumbent",
+      "filingKey": "fixture-zz-incumbent",
+      "officeKey": "zz-us-house-district-1",
+      "officeType": "us-house",
+      "state": "ZZ",
+      "district": "01",
+      "electionKey": "zz-us-house-district-1|2026-11-03|general|",
+      "source": "fec",
+      "fecCandidateId": "H4ZZ01001",
+      "nameTokens": ["fixture", "incumbent"]
+    },
+    {
+      "personKey": "filing:fixture-zz-linked",
+      "filingKey": "fixture-zz-linked",
+      "officeKey": "zz-us-house-district-1",
+      "officeType": "us-house",
+      "state": "ZZ",
+      "district": "01",
+      "electionKey": "zz-us-house-district-1|2026-11-03|general|",
+      "source": "fec",
+      "fecCandidateId": "H6ZZ01002",
+      "nameTokens": ["fixture", "linked"]
+    },
+    {
+      "personKey": "filing:fixture-zz-unreviewed",
+      "filingKey": "fixture-zz-unreviewed",
+      "officeKey": "zz-us-house-district-1",
+      "officeType": "us-house",
+      "state": "ZZ",
+      "district": "01",
+      "electionKey": "zz-us-house-district-1|2026-11-03|general|",
+      "source": "zz-state-list",
+      "fecCandidateId": null,
+      "nameTokens": ["fixture", "unreviewed"]
+    }
+  ]
+}

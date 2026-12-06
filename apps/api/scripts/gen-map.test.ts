@@ -130,7 +130,7 @@ describe('gen:map', () => {
     expect(retina).toEqual(plain);
     // OFFICE_ART_IDS is the exported list of PIN_GLYPHS' keys: the generated map satisfies a record over it.
     const expected = [...OFFICE_ART_IDS, 'map-dot', 'map-box'].sort();
-    expect(expected).toHaveLength(41);
+    expect(expected).toHaveLength(43);
     expect(plain).toEqual(expected);
   });
 
@@ -193,7 +193,7 @@ describe('gen:map', () => {
     expect(names).toEqual([...names].sort());
     expect(names).toContain('map-dot');
     expect(names).toContain('map-box');
-    expect(names).toHaveLength(41);
+    expect(names).toHaveLength(43);
   });
 
   it('fillForValidation leaves the original', async () => {

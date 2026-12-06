@@ -8,6 +8,7 @@ import {
   TurnoutClassSchema,
 } from '../bundle/common.ts';
 import type { MeetingTime } from '../bundle/fits-day-job.ts';
+import { PartyLabelSchema } from '../party/label.ts';
 import { LIMITS } from '../policy/limits.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
 import {
@@ -45,6 +46,7 @@ export const JurisdictionKindSchema = z
     'special_district',
     'coop',
     'party',
+    'nation', // D-943: the one row of the President's and the Vice President's offices
   ])
   .meta({ id: 'JurisdictionKind' });
 
@@ -246,6 +248,8 @@ export const PersonSummarySchema = z
     slug: z.string(),
     name: z.string(),
     party: nullableText,
+    /** The person's own party, never `nonpartisan` (L-party-label without an office, D-944). */
+    partyLabel: PartyLabelSchema,
     photo: MediaSchema.nullable(),
     photoCredit: nullableText,
     claimed: z.boolean(),
@@ -268,6 +272,8 @@ export const CandidacyViewSchema = z
     electionKind: ElectionKindComponent,
     electionParty: nullableText,
     party: nullableText,
+    /** `candidacies.party` in the office's context, with the fusion lines of the same person and election (D-944). */
+    partyLabel: PartyLabelSchema,
     status: CandidacyStatusSchema,
     statusHistory: z.array(
       z.object({ status: CandidacyStatusSchema, on: IsoDateSchema, sourceUrl: nullableText }),
@@ -278,6 +284,19 @@ export const CandidacyViewSchema = z
   .meta({ id: 'CandidacyView' });
 
 export type CandidacyView = z.infer<typeof CandidacyViewSchema>;
+
+/**
+ * The one Funding pointer of a person listed on an office page, and a person's own Funding key:
+ * the default period shared, or null; the whole value is null while Funding does not show.
+ */
+const FundingPointerSchema = z.object({ cycle: z.number().int().nullable() }).nullable();
+
+/** A candidacy as an office page lists it: with the Funding pointer every listed person shares (PC12C-13). */
+export const OfficeCandidateViewSchema = CandidacyViewSchema.extend({
+  fundingPointer: FundingPointerSchema,
+}).meta({ id: 'OfficeCandidateView' });
+
+export type OfficeCandidateView = z.infer<typeof OfficeCandidateViewSchema>;
 
 /** What others see of a public declaration: no ballot line, election, plan or progress (D-482). */
 export const PublicDeclarationViewSchema = z
@@ -316,6 +335,34 @@ export const OfficeLastResultSchema = z
   .meta({ id: 'OfficeLastResult' });
 
 export type OfficeLastResult = z.infer<typeof OfficeLastResultSchema>;
+
+/** The electoral college figures of the President's and the Vice President's offices (D-943). */
+export const ElectoralSummarySchema = z
+  .object({
+    /** The target election's date (offices.next_election_id); null when none. */
+    electionDate: nullableDate,
+    /** The sum of electoral_votes of that election's contests of this office. */
+    totalElectors: nullableInt,
+    /** L-electoral-votes-to-win of totalElectors; null with it. */
+    electoralVotesToWin: nullableInt,
+    /** The newest election with electoral votes recorded; null when none is. */
+    last: z
+      .object({
+        electionDate: IsoDateSchema,
+        /** The candidate with the most electoral votes of this office; null on a tie. */
+        winnerName: nullableText,
+        winnerParty: nullableText,
+        winnerElectoralVotes: nullableInt,
+        /** Electoral votes cast in that election for this office. */
+        totalElectoralVotes: nullableInt,
+        sourceUrl: nullableText,
+        checkedAt: InstantSchema.nullable(),
+      })
+      .nullable(),
+  })
+  .meta({ id: 'ElectoralSummary' });
+
+export type ElectoralSummary = z.infer<typeof ElectoralSummarySchema>;
 
 /** Card-level office data with the viewer's flags (L-office-summary). */
 export const OfficeSummarySchema = z
@@ -377,8 +424,12 @@ export const OfficeSummarySchema = z
     featuredHolderSince: nullableDate,
     /** officeholders.term_end of the featured officeholder; null when there is none or it is not known. */
     featuredHolderTermEnd: nullableDate,
+    /** The featured officeholder's party in this office's context; null with featuredOfficeholder (D-944). */
+    featuredHolderParty: PartyLabelSchema.nullable(),
     openSeat: z.enum(['vacant', 'term_limited', 'not_running']).nullable(),
     lastResult: OfficeLastResultSchema.nullable(),
+    /** Non-null only for us-president and us-vice-president. */
+    electoral: ElectoralSummarySchema.nullable(),
     fieldMeta: z.object({
       payAnnualCents: FieldMetaSchema.optional(),
       payAmountCents: FieldMetaSchema.optional(),
@@ -522,6 +573,47 @@ export const ResultViewSchema = z
 
 export type ResultView = z.infer<typeof ResultViewSchema>;
 
+/** One state's (or one congressional district's) contest for the electors of a presidential election (T-elector_contests, D-943). */
+export const ElectorContestViewSchema = z
+  .object({
+    id: z.uuid(),
+    electionDate: IsoDateSchema,
+    state: z.string(),
+    /** 'state', or 'cd:<n>' for a district of a state that allocates by district. */
+    unit: z.string().regex(/^(state|cd:[0-9]{1,2})$/),
+    allocation: z.enum(['statewide', 'district']),
+    electoralVotes: z.number().int(),
+    /** The state's popular figures; null for the Vice President and for a district unit. */
+    totalVotes: nullableInt,
+    marginVotes: nullableInt,
+    /** 100 x marginVotes / totalVotes to one decimal (L-rounding); null when either is null or totalVotes is 0. */
+    marginPoints: z.number().nullable(),
+    candidates: z
+      .array(
+        z.object({
+          name: z.string(),
+          party: nullableText,
+          votes: nullableInt,
+          electoralVotes: nullableInt,
+          winner: z.boolean(),
+        }),
+      )
+      .nullable(),
+    certified: z.boolean(),
+    /** The ways onto the state's presidential ballot; null: not known yet. */
+    ballotAccess: z.array(FilingTrackSchema).nullable(),
+    sourceUrl: nullableText,
+    checkedAt: InstantSchema.nullable(),
+    fieldMeta: z.object({
+      electoralVotes: FieldMetaSchema.optional(),
+      allocation: FieldMetaSchema.optional(),
+      candidates: FieldMetaSchema.optional(),
+    }),
+  })
+  .meta({ id: 'ElectorContestView' });
+
+export type ElectorContestView = z.infer<typeof ElectorContestViewSchema>;
+
 /** The office page: every summary key and the page's own. */
 export const OfficeDetailSchema = OfficeSummarySchema.extend({
   officeTypeName: z.string(),
@@ -634,9 +726,13 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   nextElectionDetail: ElectionViewSchema.nullable(),
   upcomingElections: z.array(ElectionViewSchema),
   results: z.array(ResultViewSchema),
+  /** The two national offices: the target election's contests, then the newest past election's, each by state then unit; [] for every other office. */
+  electorContests: z.array(ElectorContestViewSchema),
   officeholders: z.array(
     z.object({
       person: PersonSummarySchema,
+      /** The holder's party in this office's context (D-944). */
+      partyLabel: PartyLabelSchema,
       seatLabel: nullableText,
       since: nullableDate,
       termEnd: nullableDate,
@@ -650,6 +746,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       cashOnHandCents: nullableInt,
       cashAsOf: nullableDate,
       cashSourceUrl: nullableText,
+      fundingPointer: FundingPointerSchema,
     }),
   ),
   boardControl: z
@@ -663,7 +760,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
         .nullable(),
     })
     .nullable(),
-  candidates: z.array(CandidacyViewSchema),
+  candidates: z.array(OfficeCandidateViewSchema),
   candidatesCount: z.number().int().min(0),
   declaredRunners: z.array(PublicDeclarationViewSchema),
   declaredRunnersCount: z.number().int().min(0),
@@ -739,6 +836,9 @@ export type SearchResult = z.infer<typeof SearchResultSchema>;
 
 /** The keys of OfficeDetail that hold user-written or user-identifying content (D-480). */
 export const OFFICE_USER_CONTENT_KEYS = ['declaredRunners', 'declaredRunnersCount'] as const;
+
+/** The item keys of OfficeDetail's listed people that the Funding feature adds (D-575). */
+export const OFFICE_RECORD_KEYS = ['fundingPointer'] as const;
 
 /** A page of offices, as the viewer's bookmarks are listed (E-OFF-11). */
 export const OfficeSummaryPageSchema = pageSchema(OfficeSummarySchema, 'OfficeSummaryPage');
@@ -956,6 +1056,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
       requestedAt: InstantSchema,
     })
     .nullable(),
+  /** The proof of `party` (`people.field_meta.party`), with a second source or a conflict (D-944). */
+  fieldMeta: z.object({ party: FieldMetaSchema.optional() }),
   seats: z.array(
     z.object({
       office: OfficeRefSchema,
@@ -964,9 +1066,13 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
       until: nullableDate,
       termEnd: nullableDate,
       current: z.boolean(),
+      /** The person's party in that seat's office's context (D-944). */
+      partyLabel: PartyLabelSchema,
     }),
   ),
   candidacies: z.array(CandidacyViewSchema),
+  /** The person's Funding: the default period when it is covered; null while Funding does not show. */
+  funding: FundingPointerSchema,
   // The owner's UserSummary arrives with claims; until then no profile is claimed in a response.
   claimedBy: z.null(),
   followerCount: z.number().int().min(0),
@@ -987,6 +1093,9 @@ export type PersonDetail = z.infer<typeof PersonDetailSchema>;
 
 /** The keys of PersonDetail that hold user-identifying content (D-480). */
 export const PERSON_USER_CONTENT_KEYS = ['claimedBy'] as const;
+
+/** The keys of PersonDetail that the Funding feature adds (D-575). */
+export const PERSON_RECORD_KEYS = ['funding'] as const;
 
 // ---------------------------------------------------------------------------------------------------
 // Field reports

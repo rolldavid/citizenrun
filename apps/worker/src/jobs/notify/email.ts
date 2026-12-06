@@ -1,4 +1,4 @@
-import { users } from '@citizenrun/db';
+import { AdminAlertTargetSchema, notifications, users } from '@citizenrun/db';
 import {
   BRAND,
   LIMITS,
@@ -11,6 +11,7 @@ import {
 import type { JobPayload } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
+import { adminAlertPath } from '../../lib/email/admin-alert.ts';
 import { renderEmail, toEmailMessage } from '../../lib/email/render.ts';
 import type { EmailContacts, NotificationsT, RenderedUserEmail } from '../../lib/email/render.ts';
 import { unsubscribeUrl } from '../../lib/email/unsubscribe.ts';
@@ -24,6 +25,7 @@ import type { DeadlineEmailFacts } from './email-data.ts';
 type EmailPayload = JobPayload<'notify.email'>;
 type SigninMethodAdded = Extract<EmailPayload, { template: 'signin_method_added' }>;
 type DeadlineEmail = Extract<EmailPayload, { template: 'deadline_reminder' | 'deadline_changed' }>;
+type AdminAlertEmail = Extract<EmailPayload, { template: 'admin_alert' }>;
 
 /** Why an email was not sent; logged as `email.skipped`. */
 type SkipReason =
@@ -260,6 +262,42 @@ async function sendDeadlineEmail(payload: DeadlineEmail, ctx: JobContext): Promi
   await deliver(ctx, template, rendered, check.to, contacts);
 }
 
+// An admin alert (D-801): the notification's recipient, never skipped by settings or counted in the
+// cap, with one link to ADMIN_URL followed by the item's admin path.
+async function sendAdminAlert(payload: AdminAlertEmail, ctx: JobContext): Promise<void> {
+  const { template } = payload;
+  const [row] = await ctx.db
+    .select({
+      userId: notifications.userId,
+      type: notifications.type,
+      target: notifications.target,
+    })
+    .from(notifications)
+    .where(eq(notifications.id, payload.notificationId));
+  const target = row?.type === 'admin_alert' ? AdminAlertTargetSchema.safeParse(row.target) : null;
+  if (row === undefined || target === null || !target.success) {
+    ctx.log.info('email.skipped', { template, reason: 'no_notification' });
+    return;
+  }
+  const recipient = await loadRecipient(ctx, row.userId);
+  if (recipient.skip !== null) {
+    ctx.log.info('email.skipped', { template, reason: recipient.skip });
+    return;
+  }
+  const contacts = brandContacts();
+  const rendered = renderEmail(
+    'admin_alert',
+    {
+      locale: recipient.locale,
+      contacts,
+      kind: target.data.alert,
+      link: `${ctx.env.ADMIN_URL}${adminAlertPath(target.data.subject_type, target.data.id)}`,
+    },
+    translatorFor(recipient.locale),
+  );
+  await deliver(ctx, template, rendered, recipient.to, contacts);
+}
+
 /**
  * J-notify.email: sends one user email by template. Skips, logging `email.skipped` with a reason,
  * when the recipient, the address or an active account is missing, the address bounced, the user
@@ -278,6 +316,8 @@ export const notifyEmail: JobDefinition<'notify.email'> = {
       case 'deadline_reminder':
       case 'deadline_changed':
         return sendDeadlineEmail(payload, ctx);
+      case 'admin_alert':
+        return sendAdminAlert(payload, ctx);
       case 'removal_outcome':
         // No template renders it yet: the job completes and sends nothing (D-957).
         ctx.log.info('email.skipped', { template: payload.template, reason: 'template_not_built' });

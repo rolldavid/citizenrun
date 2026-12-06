@@ -1,0 +1,16 @@
+{
+  "url": "https://docquery.fec.gov/dcdev/posted/1956675.fec",
+  "fetchedAt": "2026-12-04T18:04:58.438Z",
+  "sha256": "314154da4b39419d5a3697a3586caa8e68b39af897d983f37f212f0a6002e947",
+  "contentType": "text/plain",
+  "originalSha256": "e574882e1d395cc188a087bfc096bf984b2222c337635a3bd6a826c052345547",
+  "transformations": [
+    "redacted: replaced 71 individual last names with Fixture and 71 first names with Person; emptied 70 middle names, prefixes and suffixes",
+    "replaced 71 street lines with 123 Fixture St, 71 cities with Testville, 71 address states with ZZ, 71 ZIP codes with 00000",
+    "replaced 0 employers and occupations with Fixture; emptied 0 telephone numbers and email addresses",
+    "replaced 70 memo texts with the earmark form, 0 of them followed by the recipient committee's name as filed",
+    "replaced 70 purpose texts with the earmark form; emptied 0 other memo, purpose and text fields",
+    "replaced 70 transaction ids and back references with FIXTURE-<n>, numbered by first appearance",
+    "cut to the header, the summary lines and the 70 Schedule B rows to C00573949"
+  ]
+}

@@ -170,9 +170,9 @@ describe('pnpm pipeline freshness', () => {
     expect(status.get('congress-portraits')?.last_fetch).toBe('2027-03-10T06:10:00.000Z');
     expect(status.get('wikidata')?.status).toBe('stale');
     expect(status.get('acs5')?.status).toBe('never_fetched');
-    expect(status.get('fec-oth')?.status).toBe('unscheduled');
+    expect(status.get('voteview-rollcalls')?.status).toBe('unscheduled');
     expect(status.get('unit-websites')?.status).toBe('schedule_below_target');
-    expect(status.get('fec-weball')?.status).toBe('schedule_below_target');
+    expect(status.get('fec-weball')?.status).toBe('never_fetched');
     expect(result.report.families).toEqual([
       {
         state: 'ZZ',

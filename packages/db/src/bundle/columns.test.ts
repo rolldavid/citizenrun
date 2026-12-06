@@ -3,6 +3,7 @@ import type { Table } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import {
   elections,
+  electorContests,
   filingTracks,
   forms,
   officePowers,
@@ -31,6 +32,7 @@ const TABLES: { readonly [T in LoaderTable]: Table } = {
   powers,
   search_synonyms: searchSynonyms,
   forms,
+  elector_contests: electorContests,
 };
 
 function columnNames(table: Table): string[] {
@@ -110,6 +112,18 @@ describe('the loader columns', () => {
     expect([...recorded, 'id', 'created_at'].sort()).toEqual(columnNames(forms).sort());
   });
 
+  it('records every elector contest column but id and created_at', () => {
+    expect(KEY_COLUMNS.elector_contests).toEqual(['id']);
+    expect(RETIRING_TABLES).not.toContain('elector_contests');
+    const recorded = LOADER_COLUMNS.elector_contests.map((column) => column.name);
+    expect(recorded).toHaveLength(17);
+    expect([...recorded, 'id', 'created_at'].sort()).toEqual(columnNames(electorContests).sort());
+    expect(columnType('elector_contests', 'candidates')).toBe('jsonb');
+    expect(columnType('elector_contests', 'ballot_tracks')).toBe('jsonb');
+    expect(columnType('elector_contests', 'electoral_votes')).toBe('int');
+    expect(columnType('elector_contests', 'election_id')).toBe('uuid');
+  });
+
   it('records the term end, its proof and the retention columns', () => {
     const holder = LOADER_COLUMNS.officeholders.map((column) => [column.name, column.type]);
     expect(holder).toEqual(
@@ -126,6 +140,12 @@ describe('the loader columns', () => {
         ['retained', 'bool'],
       ]),
     );
+  });
+
+  it("records the proof of a person's party", () => {
+    const person = LOADER_COLUMNS.people.map((column) => [column.name, column.type]);
+    expect(person).toEqual(expect.arrayContaining([['field_meta', 'jsonb']]));
+    expect(columnType('people', 'field_meta')).toBe('jsonb');
   });
 
   it('nothing private is recorded', () => {

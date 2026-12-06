@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ISSUE_IDS } from '../design/issues.ts';
-import { CandidacyViewSchema } from './civic.ts';
+import { OfficeCandidateViewSchema } from './civic.ts';
 import { pageSchema } from './common.ts';
 
 // The request and response schemas of the `offices` area.
@@ -63,7 +63,7 @@ export const ListMyBookmarksQuerySchema = z
 export type ListMyBookmarksQuery = z.infer<typeof ListMyBookmarksQuerySchema>;
 
 /** A page of an office's candidacies (E-OFF-02). */
-export const CandidacyViewPageSchema = pageSchema(CandidacyViewSchema, 'CandidacyViewPage');
+export const CandidacyViewPageSchema = pageSchema(OfficeCandidateViewSchema, 'CandidacyViewPage');
 
 export type CandidacyViewPage = z.infer<typeof CandidacyViewPageSchema>;
 

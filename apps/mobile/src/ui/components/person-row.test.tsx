@@ -8,6 +8,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
+import { avatarInitials } from './avatar';
 import { PersonRow } from './person-row';
 import type { PersonRowProps } from './person-row';
 import { GROUND, PREVIEW, STATES } from './person-row.fixtures';
@@ -99,7 +100,8 @@ describe('PersonRow', () => {
       for (const scale of [1, 1.3]) {
         for (const state of STATE_NAMES) {
           const fixture = ALL[state];
-          const frame = frameOf(draw(fixture, { theme, textScale: scale }));
+          const row = draw(fixture, { theme, textScale: scale });
+          const frame = frameOf(row);
           const name = `${state} ${theme} ${String(scale)}`;
           // A regular row: at least 56 points, whatever it carries.
           expect(frame.style.minHeight, name).toBe('56px');
@@ -109,10 +111,14 @@ describe('PersonRow', () => {
           expect(parseFloat(title?.style.fontSize ?? ''), name).toBeCloseTo(
             (typography.label.style.fontSize ?? 0) * scale,
           );
-          // A round avatar of 36 leads.
-          const avatar = frame.querySelector<HTMLElement>('[style*="border-radius: 9999px"]');
-          expect(avatar?.style.width, name).toBe(`${String(size.avatar.sm)}px`);
-          expect(avatar?.style.height, name).toBe(`${String(size.avatar.sm)}px`);
+          // One round avatar of 36 leads: in the row, or over its link where it prints initials.
+          const side = `${String(size.avatar.sm)}px`;
+          const avatars = [
+            ...(row.parentElement ?? frame).querySelectorAll<HTMLElement>(
+              '[style*="border-radius: 9999px"]',
+            ),
+          ].filter((part) => part.style.width === side && part.style.height === side);
+          expect(avatars, name).toHaveLength(1);
           if (fixture.line !== null) {
             const line = within(frame).getByText(fixture.line);
             expect(line.style.fontFamily, name).toBe(typography.caption.style.fontFamily);
@@ -164,6 +170,12 @@ describe('PersonRow', () => {
       expect(row.getAttribute('aria-label'), state).toContain(fixture.name ?? fixture.handle ?? '');
       // The avatar adds nothing: the name is printed beside it.
       expect(row.querySelectorAll('[role="img"]'), state).toHaveLength(0);
+      // Its initials are drawn over the link and never in it: the link's name does not hold them.
+      if (fixture.image === null) {
+        const initials = avatarInitials(fixture.name, fixture.handle);
+        expect(screen.getByText(initials), state).toBeTruthy();
+        expect(within(row).queryByText(initials), state).toBeNull();
+      }
     }
   });
 

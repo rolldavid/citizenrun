@@ -151,6 +151,42 @@ describe('fragmentTemplateForTest', () => {
     expect(await validates(result.text)).toBe(true);
   });
 
+  it('stubs a government type whose key is not a kind, with the kind given', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'fragment-test-'));
+    try {
+      const text = await readFile(join(EXTENSION, 'courts.yaml'), 'utf8');
+      expect(text).toContain('  - key: county\n');
+      const path = join(dir, 'courts.yaml');
+      await writeFile(path, text.replace('  - key: county\n', '  - key: municipality\n'));
+      await expect(fragmentTemplateForTest(path)).rejects.toThrow(
+        'fragmentTemplateForTest cannot stub the government type municipality',
+      );
+      await expect(
+        fragmentTemplateForTest(path, { stubKinds: { municipality: 'no-such-kind' as 'city' } }),
+      ).rejects.toThrow('fragmentTemplateForTest cannot stub the government type municipality');
+      const result = await fragmentTemplateForTest(path, { stubKinds: { municipality: 'city' } });
+      expect(result.stubbed[0]).toBe('government_types:municipality');
+      expect(
+        result.template.government_types.map((t) => [
+          t.key,
+          t.kind,
+          t.unit_type_codes,
+          t.offices.map((o) => o.key),
+        ]),
+      ).toEqual([['municipality', 'city', null, ['county-trial-judge']]]);
+      expect(await validates(result.text)).toBe(true);
+      // A key that names a kind needs no entry in stubKinds, and one there is not read for it.
+      const county = await fragmentTemplateForTest(join(EXTENSION, 'courts.yaml'), {
+        stubKinds: { municipality: 'city' },
+      });
+      expect(county.template.government_types.map((t) => [t.key, t.kind])).toEqual([
+        ['county', 'county'],
+      ]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("replaces the fixture's state code in the stubbed sections", async () => {
     const dir = await mkdtemp(join(tmpdir(), 'fragment-test-'));
     try {

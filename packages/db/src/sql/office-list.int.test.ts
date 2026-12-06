@@ -382,6 +382,65 @@ describe('L-office-list statements', () => {
     expect(await walk([...states])).toEqual(byDescNullsLast(made));
   });
 
+  it('an NC filter returns the national offices, on the set and the ranked path', async () => {
+    const db = getTestDb();
+    const nation = await insertJurisdiction(db, { kind: 'nation', state: 'US', timezone: null });
+    const nationDistrict = await insertDistrict(db, {
+      jurisdictionId: nation.id,
+      level: 'federal',
+    });
+    const national: string[] = [];
+    for (const officeTypeId of ['us-president', 'us-vice-president']) {
+      const office = await insertOffice(db, {
+        jurisdictionId: nation.id,
+        districtId: nationDistrict.id,
+        officeTypeId,
+        state: 'US',
+        payAnnualCents: 40_000_000,
+      });
+      national.push(office.id);
+    }
+    const nc = await insertJurisdiction(db, { state: 'NC' });
+    const ncOffice = await insertOffice(db, { jurisdictionId: nc.id, payAnnualCents: 100 });
+    const wa = await insertJurisdiction(db, { state: 'WA' });
+    const waOffice = await insertOffice(db, { jurisdictionId: wa.id, payAnnualCents: 100 });
+
+    const set = idsOf(await setPage(db, { set: { state: 'NC' }, sort: 'pay' }));
+    expect(set.sort()).toEqual([...national, ncOffice.id].sort());
+    expect(set).not.toContain(waOffice.id);
+
+    // US has no state_rules row; the ranked path reads the states it is given.
+    const ranked = await officeListRankedPage(db, {
+      states: ['NC', 'US'],
+      filters: NO_FILTERS,
+      sort: 'pay',
+      todayPagoPago: TODAY,
+      after: null,
+      limit: 10,
+    });
+    expect(idsOf(ranked).sort()).toEqual([...national, ncOffice.id].sort());
+    // Ease is null for the national offices: an ease sort puts them last.
+    const byEase = await officeListRankedPage(db, {
+      states: ['NC', 'US'],
+      filters: NO_FILTERS,
+      sort: 'ease',
+      todayPagoPago: TODAY,
+      after: null,
+      limit: 10,
+    });
+    await db.execute(sql`update offices set ease = 40 where id = ${ncOffice.id}::uuid`);
+    const byEaseScored = await officeListRankedPage(db, {
+      states: ['NC', 'US'],
+      filters: NO_FILTERS,
+      sort: 'ease',
+      todayPagoPago: TODAY,
+      after: null,
+      limit: 10,
+    });
+    expect(idsOf(byEase)).toHaveLength(3);
+    expect(idsOf(byEaseScored)[0]).toBe(ncOffice.id);
+  });
+
   it('total counts every match before the limit', async () => {
     const db = getTestDb();
     const district = await insertDistrict(db);

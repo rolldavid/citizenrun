@@ -31,7 +31,7 @@ import type { LoadResult } from './load.ts';
 import { bucketReader } from './reader.ts';
 import { revertBundle } from './revert.ts';
 
-// TEST-bundle-loader, milestone 11 rows: PIPE-loader-field-reports. Fixture offices of state ZZ,
+// TEST-bundle-loader: PIPE-loader-field-reports. Fixture offices of state ZZ,
 // reports from the harness factories.
 
 const TODAY = '2027-01-15';
@@ -256,7 +256,7 @@ describe('the field-reports step', () => {
     const { bundleId } = await load(input(1), [resolution(r1.id, O)], LATER);
     await revertBundle(getTestDb(), bundleId, LATER);
     expect((await report(r1.id)).status).toBe('open');
-    // A filings bundle carries no resolutions file and runs neither milestone 11 step.
+    // A filings bundle carries no resolutions file and runs neither step.
     const filings: FixtureBundleInput = {
       version: version(2, 'filings'),
       files: {},

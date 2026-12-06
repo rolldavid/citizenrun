@@ -24,7 +24,8 @@ import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { peekQueue, runJob } from '../../testing/job.ts';
+import { CaptureMailer } from '../../testing/fakes/mailer.ts';
+import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
 import { notifyEvent } from './event.ts';
 
 // J-notify.event and TEST-notify-rules' rows: the declaration half of `new filing or
@@ -740,5 +741,150 @@ describe('J-notify.event storage', () => {
     for (const forbidden of [title, slug, 'fixture_declarer', 'fixture_green']) {
       expect(text).not.toContain(forbidden);
     }
+  });
+});
+
+describe('admin alerts', () => {
+  async function twoAdmins() {
+    const db = getTestDb();
+    const admins = [
+      await insertUser(db, { role: 'admin' }),
+      await insertUser(db, { role: 'admin' }),
+    ];
+    // Neither a user nor an inactive admin is a recipient.
+    await insertUser(db);
+    await insertUser(db, { role: 'admin', ...SUSPENDED });
+    return admins;
+  }
+
+  it('a record report alert reaches every admin with its target and key', async () => {
+    const admins = await twoAdmins();
+    const reportId = newId();
+    await run({
+      event: 'admin_alert',
+      kind: 'record_report_due',
+      subjectType: 'record_report',
+      subjectId: reportId,
+    });
+    const found = await rows();
+    expect(found.map((row) => row.userId).sort()).toEqual(admins.map((admin) => admin.id).sort());
+    for (const row of found) {
+      expect(row).toMatchObject({
+        type: 'admin_alert',
+        actorId: null,
+        groupKey: null,
+        pinned: false,
+        target: {
+          type: 'queue',
+          id: reportId,
+          alert: 'record_report_due',
+          subject_type: 'record_report',
+        },
+        dedupeKey: `admin_alert:record_report_due:${reportId}`,
+      });
+    }
+    // A second run inserts nothing and sends nothing more.
+    const emails = (await peekQueue('notify.email')).length;
+    await run({
+      event: 'admin_alert',
+      kind: 'record_report_due',
+      subjectType: 'record_report',
+      subjectId: reportId,
+    });
+    expect(await rows()).toHaveLength(admins.length);
+    expect(await peekQueue('notify.email')).toHaveLength(emails);
+  });
+
+  it('a record report alert is emailed with the admin link and never pushed', async () => {
+    const admins = await twoAdmins();
+    const reportId = newId();
+    await run({
+      event: 'admin_alert',
+      kind: 'record_report_overdue',
+      subjectType: 'record_report',
+      subjectId: reportId,
+    });
+    expect(await peekQueue('notify.push')).toEqual([]);
+    expect(await peekQueue('notify.email')).toHaveLength(admins.length);
+    const mailer = new CaptureMailer();
+    await runQueued({ queues: ['notify.email'], clock: new FakeClock(NOW), mailer });
+    expect(mailer.sent).toHaveLength(admins.length);
+    for (const email of mailer.sent) {
+      expect(email.subject).toBe('A record report is past its decision deadline.');
+      expect(email.text).toContain(`https://admin.example.test/admin/records/reports/${reportId}`);
+      expect(email.text).not.toContain('/admin/queue');
+      expect(email.headers).not.toHaveProperty('List-Unsubscribe');
+    }
+    expect(await peekQueue('notify.push')).toEqual([]);
+  });
+
+  it('a moderation alert links to the admin queue', async () => {
+    await twoAdmins();
+    await run({
+      event: 'admin_alert',
+      kind: 'auto_hidden',
+      subjectType: 'post',
+      subjectId: newId(),
+    });
+    const mailer = new CaptureMailer();
+    await runQueued({ queues: ['notify.email'], clock: new FakeClock(NOW), mailer });
+    expect(mailer.sent).toHaveLength(2);
+    for (const email of mailer.sent) {
+      expect(email.text).toContain('https://admin.example.test/admin/queue');
+    }
+  });
+
+  it("an overdue alert's key carries the UTC date", async () => {
+    await twoAdmins();
+    const reportId = newId();
+    await run({
+      event: 'admin_alert',
+      kind: 'record_report_overdue',
+      subjectType: 'record_report',
+      subjectId: reportId,
+    });
+    for (const row of await rows()) {
+      expect(row.dedupeKey).toBe(`admin_alert:record_report_overdue:${reportId}:${TODAY}`);
+    }
+  });
+
+  it('the alert is written without a record_reports row', async () => {
+    const admins = await twoAdmins();
+    // A fresh id that no stored report holds: the branch reads no table of the feature.
+    const reportId = newId();
+    await run({
+      event: 'admin_alert',
+      kind: 'record_report_overdue',
+      subjectType: 'record_report',
+      subjectId: reportId,
+    });
+    expect(await rows()).toHaveLength(admins.length);
+  });
+
+  it("a removal reminder's window is read from the request", async () => {
+    await twoAdmins();
+    const requestId = newId();
+    await getTestDb().execute(
+      sql`insert into removal_requests (id, kind, requester_name, requester_contact, due_at)
+          values (${requestId}::uuid, 'photo', 'Fixture requester', 'fixture@example.test',
+                  ${new Date(Date.parse(NOW) + 90 * 60 * 1000).toISOString()}::timestamptz)`,
+    );
+    await run({
+      event: 'admin_alert',
+      kind: 'removal_due',
+      subjectType: 'removal_request',
+      subjectId: requestId,
+    });
+    for (const row of await rows()) {
+      expect(row.dedupeKey).toBe(`admin_alert:removal_due:${requestId}:2h`);
+    }
+    // A request that is gone writes nothing.
+    await run({
+      event: 'admin_alert',
+      kind: 'removal_due',
+      subjectType: 'removal_request',
+      subjectId: newId(),
+    });
+    expect(await rows()).toHaveLength(2);
   });
 });

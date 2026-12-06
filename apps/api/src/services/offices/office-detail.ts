@@ -6,6 +6,7 @@ import {
   fieldMetaEntries,
   termPayCents,
   toFieldMeta,
+  toPartyLabel,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -14,6 +15,7 @@ import type {
   FieldMeta,
   OfficeDetail,
   OfficeSummary,
+  PartyLabel,
   PublicDeclarationView,
   ResultView,
 } from '@citizenrun/shared';
@@ -57,6 +59,40 @@ export type OfficeDetailRow = {
   leanBasis: OfficeDetail['lean']['basis'];
 };
 
+/** One current officeholder as read, before its party is put in this office's context. */
+export type OfficeholderInput = Omit<
+  OfficeDetail['officeholders'][number],
+  'partyLabel' | 'fundingPointer'
+>;
+
+/**
+ * A person's own PartyLabel in an office's context (L-party-label, D-944): an office whose
+ * `partisan` is false gives `nonpartisan` with the proof of `partisan`, whatever the person's
+ * party; any other office keeps the person's own label, which carries no fusion lines (a holder's
+ * lines come from no candidacy).
+ */
+export function partyLabelInOffice(
+  own: PartyLabel,
+  office: { partisan: boolean | null; partisanMeta: FieldMeta | null },
+  now: Date,
+): PartyLabel {
+  if (office.partisan !== false) {
+    return own;
+  }
+  const meta = office.partisanMeta;
+  return toPartyLabel({
+    partyKey: null,
+    officePartisan: false,
+    names: new Map<string, string>(),
+    proof: { sourceUrl: null, checkedAt: null, conflict: false },
+    officeProof:
+      meta === null
+        ? null
+        : { sourceUrl: meta.sourceUrl, checkedAt: meta.checkedAt, conflict: false },
+    now,
+  });
+}
+
 /** Everything buildOfficeDetail reads. */
 export type OfficeDetailInput = {
   /** The read's instant: each proof's `stale` is computed against it (D-945). */
@@ -70,11 +106,15 @@ export type OfficeDetailInput = {
   nextElectionDetail: ElectionView | null;
   upcomingElections: ElectionView[];
   results: ResultView[];
-  officeholders: OfficeDetail['officeholders'];
+  /** loadElectorContests' list of the office; [] for every office but the two national ones (D-943). */
+  electorContests: OfficeDetail['electorContests'];
+  officeholders: OfficeholderInput[];
   /** `people.party` of every current officeholder, for the party split. */
   holderParties: ReadonlyArray<string | null>;
   candidates: CandidacyView[];
   candidatesCount: number;
+  /** The one Funding pointer of every person listed (officeFundingPointer). */
+  fundingPointer: OfficeDetail['candidates'][number]['fundingPointer'];
   /** The first page of public declared runners (E-OFF-10's rule and order). */
   declaredRunners: PublicDeclarationView[];
   declaredRunnersCount: number;
@@ -288,9 +328,21 @@ export function buildOfficeDetail(
     nextElectionDetail: input.nextElectionDetail,
     upcomingElections: input.upcomingElections,
     results: input.results,
-    officeholders: input.officeholders,
+    electorContests: input.electorContests,
+    officeholders: input.officeholders.map((holder) => ({
+      ...holder,
+      partyLabel: partyLabelInOffice(
+        holder.person.partyLabel,
+        { partisan: summary.partisan, partisanMeta: fieldMeta.partisan ?? null },
+        input.now,
+      ),
+      fundingPointer: input.fundingPointer,
+    })),
     boardControl: boardControlOf(summary, input.holderParties),
-    candidates: input.candidates,
+    candidates: input.candidates.map((candidacy) => ({
+      ...candidacy,
+      fundingPointer: input.fundingPointer,
+    })),
     candidatesCount: input.candidatesCount,
     // No declaration exists yet, so no one is a declared runner.
     declaredRunners: input.declaredRunners,

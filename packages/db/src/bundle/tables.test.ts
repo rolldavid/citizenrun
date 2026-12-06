@@ -27,10 +27,28 @@ describe('the staged files', () => {
       'power_phrases',
       'search_synonyms',
       'forms',
+      'parties',
+      'elector_contests',
     ]);
     expect(isFullFile('forms')).toBe(true);
     expect(isFullFile('filings')).toBe(false);
     expect(CIVIC_ID_TABLE.forms).toBe('forms');
     expect(ROW_SCHEMAS.forms).toBeDefined();
+  });
+
+  it('stage the parties file after the forms, keyed by the party key', () => {
+    expect(isFullFile('parties')).toBe(true);
+    expect(CIVIC_ID_TABLE.parties).toBeNull();
+    expect(ROW_SCHEMAS.parties.safeParse({ source_key: 'x_party', key: 'y_party' }).success).toBe(
+      false,
+    );
+  });
+
+  it('stage the elector contests last, keyed by their source key', () => {
+    expect(isFullFile('elector_contests')).toBe(true);
+    expect(CIVIC_ID_TABLE.elector_contests).toBe('elector_contests');
+    expect(
+      ROW_SCHEMAS.elector_contests.safeParse({ source_key: 'x', unit: 'district 2' }).success,
+    ).toBe(false);
   });
 });

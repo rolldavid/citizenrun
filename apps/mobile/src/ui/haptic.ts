@@ -44,6 +44,11 @@ export function playHaptic(name: HapticName): void {
   play(name);
 }
 
+/** Tests only: forget the last haptic, so a test starts as the app does. */
+export function resetHapticGap(): void {
+  lastPlayedAt = null;
+}
+
 /**
  * True where a pull is a phone gesture: the haptics module is supported on phones only. C-List mounts
  * C-PullToRefresh only then.

@@ -3,6 +3,9 @@
  */
 import type { CandidacyView } from './candidacyView.ts';
 import type { Media } from './media.ts';
+import type { PartyLabel } from './partyLabel.ts';
+import type { PersonDetailFieldMeta } from './personDetailFieldMeta.ts';
+import type { PersonDetailFunding } from './personDetailFunding.ts';
 import type { PersonDetailHelp } from './personDetailHelp.ts';
 import type { PersonDetailOrigin } from './personDetailOrigin.ts';
 import type { PersonDetailPendingLinks } from './personDetailPendingLinks.ts';
@@ -17,6 +20,7 @@ export interface PersonDetail {
   name: string;
   /** @nullable */
   party: string | null;
+  partyLabel: PartyLabel;
   photo: Media | null;
   /** @nullable */
   photoCredit: string | null;
@@ -41,8 +45,11 @@ export interface PersonDetail {
   volunteerUrl: string | null;
   /** @nullable */
   pendingLinks: PersonDetailPendingLinks;
+  fieldMeta: PersonDetailFieldMeta;
   seats: PersonDetailSeatsItem[];
   candidacies: CandidacyView[];
+  /** @nullable */
+  funding: PersonDetailFunding;
   /** @nullable */
   claimedBy: null;
   /** @minimum 0 */

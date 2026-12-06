@@ -1,7 +1,12 @@
 import { RECORD_TEMPLATE_IDS, countClaim, familyLines } from '@citizenrun/shared/record';
 import type { CountedVote, FamilyLinesInput, YesMeans } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
-import { ENGLISH_RECORD_LINES, SPIKE_BODY_NAMES, renderEnglish } from './english.ts';
+import {
+  ENGLISH_RECORD_LINES,
+  SPIKE_BODY_NAMES,
+  SPIKE_TEMPLATE_IDS,
+  renderEnglish,
+} from './english.ts';
 
 /** The English column, written out. */
 const OTHER: Record<string, string> = {
@@ -81,13 +86,17 @@ function member(
 const repeat = (n: number, spec: Spec): Spec[] => Array.from({ length: n }, () => spec);
 
 describe('the English line table', () => {
-  it('every id of RECORD_TEMPLATE_IDS has an English line', () => {
-    expect(Object.keys(ENGLISH_RECORD_LINES).sort()).toEqual([...RECORD_TEMPLATE_IDS].sort());
-    expect(RECORD_TEMPLATE_IDS).toHaveLength(19);
+  it('every spike id has an English line', () => {
+    expect(Object.keys(ENGLISH_RECORD_LINES).sort()).toEqual([...SPIKE_TEMPLATE_IDS].sort());
+    expect(SPIKE_TEMPLATE_IDS).toHaveLength(19);
+  });
+
+  it('the spike ids are the first 19 record ids', () => {
+    expect(RECORD_TEMPLATE_IDS.slice(0, 19)).toEqual([...SPIKE_TEMPLATE_IDS]);
   });
 
   it("the lines equal the contract's English", () => {
-    for (const id of RECORD_TEMPLATE_IDS) {
+    for (const id of SPIKE_TEMPLATE_IDS) {
       expect(ENGLISH_RECORD_LINES[id].other, id).toBe(OTHER[id]);
     }
   });
@@ -114,9 +123,9 @@ describe('the English line table', () => {
     );
   });
 
-  it('a line with another template id is refused', () => {
+  it('a line the spike does not draw is refused', () => {
     expect(() =>
-      renderEnglish({ template: 'record.correction_in_force' as 'record.effect', values: {} }),
+      renderEnglish({ template: 'record.correction_in_force', values: { date: '2026-11-16' } }),
     ).toThrow(RangeError);
   });
 

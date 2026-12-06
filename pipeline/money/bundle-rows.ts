@@ -1,0 +1,268 @@
+// The rows `money-bundle` works on (PIPE-money-bundle step 2): the newest complete `s07-funding`
+// output, the cited-filing facts, the reports and queues money-build wrote, the raw reader's checks
+// and the last published `money` bundle. The B- files are read as objects and checked by the
+// pipeline-side gates (gate 08 is the strict parse), so a bad row stops the publish with its gate.
+import { gunzipSync } from 'node:zlib';
+import {
+  BDonorEntitySchema,
+  BEntityLinkSchema,
+  BLabelChangeSchema,
+  BMoneyReceiptSchema,
+  KindManifestSchema,
+  KindPointerSchema,
+  MONEY_FILES_R6,
+} from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
+import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
+import {
+  StageOutputMismatchError,
+  StageOutputMissingError,
+  readStageMeta,
+  readStageRows,
+} from '../lib/runner.ts';
+import type { RunContext, StageMeta } from '../lib/runner.ts';
+import { sha256Hex } from '../bundle/files.ts';
+import { FilingFactSchema, RawCheckLineSchema } from './types.ts';
+import type {
+  BDonorEntity,
+  BDonorEntityName,
+  BEntityGroup,
+  BEntityLink,
+  BFinanceFilerLink,
+  BLabelChange,
+  BMoneyComparison,
+  BMoneyFiler,
+  BMoneyFiling,
+  BMoneyPersonCycle,
+  BMoneyReceipt,
+  BMoneyScope,
+  BOverrideResolution,
+  BRecordReportResolution,
+  FilingFact,
+  RawCheckLine,
+} from './types.ts';
+
+export const FUNDING_STAGE = 's07-funding' as const;
+export const RAW_STAGE_ID = 's07-money-raw' as const;
+export const BULK_STAGE_ID = 's07-money-bulk' as const;
+export const MONEY_SCOPE = 'US';
+
+/** The ten B- files money-build writes (PIPE-money), in the bundle's file order. */
+export const BUILD_FILES = [
+  'entity_groups',
+  'donor_entities',
+  'donor_entity_names',
+  'entity_links',
+  'money_scopes',
+  'money_filers',
+  'finance_filer_links',
+  'money_receipts',
+  'money_person_cycles',
+  'money_comparisons',
+] as const satisfies readonly MoneyFileName[];
+export type BuildFileName = (typeof BUILD_FILES)[number];
+
+/** The cited-filing facts money-build writes beside the B- files. */
+export const FILING_FACTS_FILE = 'filing_facts';
+
+/** The bundle's files, in load order (B-kind-manifest, revision 6). */
+export const BUNDLE_FILES: readonly MoneyFileName[] = MONEY_FILES_R6;
+
+type MoneyRowTypes = {
+  entity_groups: BEntityGroup;
+  donor_entities: BDonorEntity;
+  donor_entity_names: BDonorEntityName;
+  entity_links: BEntityLink;
+  money_scopes: BMoneyScope;
+  money_filers: BMoneyFiler;
+  money_filings: BMoneyFiling;
+  finance_filer_links: BFinanceFilerLink;
+  money_receipts: BMoneyReceipt;
+  money_person_cycles: BMoneyPersonCycle;
+  money_comparisons: BMoneyComparison;
+  label_changes: BLabelChange;
+  override_resolutions: BOverrideResolution;
+  record_report_resolutions: BRecordReportResolution;
+};
+
+/** Every row of one money bundle, by file. Rows read from a build are checked by the gates, not here. */
+export type MoneyRows = { [F in MoneyFileName]: MoneyRowTypes[F][] };
+
+export function emptyMoneyRows(): MoneyRows {
+  const out: Partial<Record<MoneyFileName, unknown[]>> = {};
+  for (const name of BUNDLE_FILES) {
+    out[name] = [];
+  }
+  return out as MoneyRows;
+}
+
+/** The last published `money` bundle: what gate 14, the label changes and the dispute checks read. */
+export type PreviousBundle = {
+  readonly version: string;
+  readonly created_at: string;
+  readonly manifest: KindManifest;
+  readonly rows: Pick<
+    MoneyRows,
+    'donor_entities' | 'entity_links' | 'money_receipts' | 'label_changes'
+  >;
+};
+
+const LooseRowSchema = z.record(z.string(), z.unknown());
+
+/** A report or queue file of the build: its file name and its rows, copied as they are. */
+export type BuildReport = { readonly name: string; readonly rows: readonly unknown[] };
+
+export type FundingOutput = {
+  readonly meta: StageMeta;
+  readonly rows: MoneyRows;
+  readonly facts: readonly FilingFact[];
+  readonly reports: readonly BuildReport[];
+};
+
+/** An s07-funding output that is missing, incomplete or does not match its `_meta.json`. */
+export class FundingOutputMissing extends Error {
+  override readonly name = 'FundingOutputMissing';
+  readonly file: string;
+
+  constructor(file: string) {
+    super(`the s07-funding output lacks ${file}`);
+    this.file = file;
+  }
+}
+
+const REPORT_FILE = /^(report|queue)_[a-z0-9_]+$/;
+
+async function allRows<T>(
+  ctx: RunContext,
+  stage: typeof FUNDING_STAGE | typeof RAW_STAGE_ID,
+  file: string,
+  schema: z.ZodType<T>,
+): Promise<T[]> {
+  const out: T[] = [];
+  for await (const row of readStageRows(ctx.bucket, stage, MONEY_SCOPE, file, schema)) {
+    out.push(row);
+  }
+  return out;
+}
+
+/**
+ * The newest complete `s07-funding` output: the ten B- files as objects, the filing facts parsed
+ * with their schema, and every `report_*` and `queue_*` file. Throws FundingOutputMissing naming
+ * the first file that is absent or fails its SHA-256.
+ */
+export async function readFundingOutput(ctx: RunContext, meta: StageMeta): Promise<FundingOutput> {
+  const names = new Set(meta.files.map((file) => file.name));
+  const rows = emptyMoneyRows();
+  for (const file of [...BUILD_FILES, FILING_FACTS_FILE]) {
+    if (!names.has(file)) {
+      throw new FundingOutputMissing(file);
+    }
+  }
+  try {
+    for (const file of BUILD_FILES) {
+      (rows as Record<string, unknown[]>)[file] = await allRows(
+        ctx,
+        FUNDING_STAGE,
+        file,
+        LooseRowSchema,
+      );
+    }
+    const facts = await allRows(ctx, FUNDING_STAGE, FILING_FACTS_FILE, FilingFactSchema);
+    const reports: BuildReport[] = [];
+    for (const file of meta.files) {
+      if (REPORT_FILE.test(file.name)) {
+        reports.push({
+          name: file.name,
+          rows: await allRows(ctx, FUNDING_STAGE, file.name, z.unknown()),
+        });
+      }
+    }
+    return { meta, rows, facts, reports };
+  } catch (error) {
+    if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
+      throw new FundingOutputMissing('a file of its _meta.json');
+    }
+    throw error;
+  }
+}
+
+const RAW_CHECKS_FILE = /^checks_\d{4}$/;
+
+/** Every committee line of the newest `s07-money-raw` output's checks files; [] when there is none. */
+export async function readRawChecks(
+  ctx: RunContext,
+): Promise<{ meta: StageMeta | null; lines: RawCheckLine[] }> {
+  const meta = await readStageMeta(ctx.bucket, RAW_STAGE_ID, MONEY_SCOPE);
+  if (meta === null) {
+    return { meta: null, lines: [] };
+  }
+  const lines: RawCheckLine[] = [];
+  for (const file of meta.files) {
+    if (RAW_CHECKS_FILE.test(file.name)) {
+      lines.push(...(await allRows(ctx, RAW_STAGE_ID, file.name, RawCheckLineSchema)));
+    }
+  }
+  return { meta, lines };
+}
+
+/** `bundles/index/money.json`, the money kind's pointer (B-kind-manifest). */
+export function moneyPointerKey(): string {
+  return `${bucketKeys.bundlesIndexPrefix()}money.json`;
+}
+
+/** A file of the previous bundle that is missing or does not match its manifest. */
+export class PreviousBundleInvalid extends Error {
+  override readonly name = 'PreviousBundleInvalid';
+
+  constructor(file: string) {
+    super(`the last published money bundle's ${file} is missing or does not match its manifest`);
+  }
+}
+
+async function previousFile<T>(
+  ctx: RunContext,
+  manifest: KindManifest,
+  name: MoneyFileName,
+  schema: z.ZodType<T>,
+): Promise<T[]> {
+  const entry = manifest.files.find((file) => file.name === name && file.part === '');
+  if (entry === undefined) {
+    return [];
+  }
+  const bytes = await ctx.bucket.getBytes(bucketKeys.bundleFile(manifest.version, entry.path));
+  if (bytes === null || sha256Hex(bytes) !== entry.sha256) {
+    throw new PreviousBundleInvalid(name);
+  }
+  const text = gunzipSync(bytes).toString('utf8');
+  const out: T[] = [];
+  for (const line of text.split('\n')) {
+    if (line !== '') {
+      out.push(schema.parse(JSON.parse(line)));
+    }
+  }
+  return out;
+}
+
+/** The last published `money` bundle named by the pointer, or null on the first publish. */
+export async function readPreviousBundle(ctx: RunContext): Promise<PreviousBundle | null> {
+  const pointer = await ctx.bucket.readIndexFile(moneyPointerKey(), KindPointerSchema);
+  if (pointer === null) {
+    return null;
+  }
+  const manifest = await ctx.bucket.getJson(pointer.manifest, KindManifestSchema);
+  if (manifest === null) {
+    throw new PreviousBundleInvalid('manifest.json');
+  }
+  return {
+    version: manifest.version,
+    created_at: manifest.created_at,
+    manifest,
+    rows: {
+      donor_entities: await previousFile(ctx, manifest, 'donor_entities', BDonorEntitySchema),
+      entity_links: await previousFile(ctx, manifest, 'entity_links', BEntityLinkSchema),
+      money_receipts: await previousFile(ctx, manifest, 'money_receipts', BMoneyReceiptSchema),
+      label_changes: await previousFile(ctx, manifest, 'label_changes', BLabelChangeSchema),
+    },
+  };
+}

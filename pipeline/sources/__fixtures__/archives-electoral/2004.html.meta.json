@@ -1,0 +1,11 @@
+{
+  "url": "https://www.archives.gov/electoral-college/2004",
+  "fetchedAt": "2026-12-05T09:09:48.800Z",
+  "sha256": "868d3281201737abb1e1726dc55d5dff9831e4913e3f102ede2a2f5824d5637d",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "2494d94b9f34c966df625ce73b56b059b7c7f83e90854c1a1a2b860d7653c1e2",
+  "transformations": [
+    "line endings written as LF: the page mixes CRLF and LF, and the repository stores text files with LF",
+    "the contact email address of the page footer and menu set to fixture@example.test"
+  ]
+}

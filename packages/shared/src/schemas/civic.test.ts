@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { BallotLineSchema } from '../bundle/common.ts';
+import { PartyLabelSchema } from '../party/label.ts';
 import {
   BALLOT_LINE_PATTERN,
   CandidacyViewSchema,
@@ -8,12 +9,15 @@ import {
   DeclarationViewPageSchema,
   DeclarationViewSchema,
   ElectionViewSchema,
+  ElectoralSummarySchema,
+  ElectorContestViewSchema,
   FIELD_REPORT_FIELDS,
   FieldReportInputSchema,
   FilingTrackSchema,
   FormKindSchema,
   FormViewPageSchema,
   FormViewSchema,
+  JurisdictionKindSchema,
   MeetingTimeSchema,
   OFFICE_USER_CONTENT_KEYS,
   OfficeDetailSchema,
@@ -31,14 +35,23 @@ import {
   RunPlanStepSchema,
 } from './civic.ts';
 import {
+  candidacyViewFusionFixture,
   declarationViewFixture,
   declarationViewNullsFixture,
+  electorContestViewFixture,
   fillableFormFixture,
   linkOnlyFormFixture,
   officeDetailWithTermEnd,
+  officeSummaryElectoral,
   officeSummaryFixture,
   officeSummaryUnopposed,
   officeSummaryWonBy,
+  partyLabelNonpartisanFixture,
+  partyLabelPartyFixture,
+  partyLabelUnknownFixture,
+  personDetailWithPartyFixture,
+  personSummaryFixture,
+  personSummaryWithPartyFixture,
   publicDeclarationViewFixture,
   resultRetention,
   runPlanFixture,
@@ -85,6 +98,8 @@ describe('civic shapes', () => {
     const shapes = {
       OfficeSummarySchema,
       OfficeLastResultSchema,
+      ElectoralSummarySchema,
+      ElectorContestViewSchema,
       OfficeDetailSchema,
       ElectionViewSchema,
       FilingTrackSchema,
@@ -112,7 +127,12 @@ describe('civic shapes', () => {
   });
 
   it('the keys inside a fieldMeta object are optional', () => {
-    for (const schema of [OfficeSummarySchema, OfficeDetailSchema, FilingTrackSchema]) {
+    for (const schema of [
+      OfficeSummarySchema,
+      OfficeDetailSchema,
+      FilingTrackSchema,
+      ElectorContestViewSchema,
+    ]) {
       for (const child of Object.values(schema.shape.fieldMeta.shape)) {
         expect(child).toBeInstanceOf(z.ZodOptional);
       }
@@ -182,6 +202,9 @@ describe('civic shapes', () => {
     const ids = {
       OfficeSummary: OfficeSummarySchema,
       OfficeLastResult: OfficeLastResultSchema,
+      ElectoralSummary: ElectoralSummarySchema,
+      ElectorContestView: ElectorContestViewSchema,
+      JurisdictionKind: JurisdictionKindSchema,
       OfficeDetail: OfficeDetailSchema,
       ElectionView: ElectionViewSchema,
       FilingTrack: FilingTrackSchema,
@@ -314,6 +337,76 @@ describe('the last result on an office summary', () => {
     expect(OfficeLastResultSchema.safeParse({ ...base, electionDate: '2024-11' }).success).toBe(
       false,
     );
+  });
+});
+
+describe('the electoral college on the national offices', () => {
+  it('a nation jurisdiction kind parses', () => {
+    expect(JurisdictionKindSchema.parse('nation')).toBe('nation');
+    expect(JurisdictionKindSchema.safeParse('country').success).toBe(false);
+  });
+
+  it('electoral sits after lastResult, is never left out, and is null on other offices', () => {
+    const keys = Object.keys(OfficeSummarySchema.shape);
+    expect(keys.indexOf('electoral')).toBe(keys.indexOf('lastResult') + 1);
+    expect(OfficeSummarySchema.parse(officeSummaryFixture).electoral).toBeNull();
+    expect(OfficeSummarySchema.safeParse(without(officeSummaryFixture, 'electoral')).success).toBe(
+      false,
+    );
+    expect(OfficeDetailSchema.shape.electoral).toBe(OfficeSummarySchema.shape.electoral);
+  });
+
+  it('a national office carries its electors, votes to win and last result', () => {
+    expect(OfficeSummarySchema.parse(officeSummaryElectoral).electoral).toEqual({
+      electionDate: '2028-11-07',
+      totalElectors: 538,
+      electoralVotesToWin: 270,
+      last: {
+        electionDate: '2024-11-05',
+        winnerName: 'Fixture Candidate A',
+        winnerParty: 'fixture',
+        winnerElectoralVotes: 300,
+        totalElectoralVotes: 538,
+        sourceUrl: 'https://example.test/fixture-electoral',
+        checkedAt: '2027-01-15T10:00:00.000Z',
+      },
+    });
+    const none = { electionDate: null, totalElectors: null, electoralVotesToWin: null, last: null };
+    expect(ElectoralSummarySchema.parse(none)).toEqual(none);
+    expect(ElectoralSummarySchema.safeParse({ ...none, totalElectors: 538.5 }).success).toBe(false);
+  });
+
+  it('an elector contest view parses; a unit is state or cd:<n>', () => {
+    expect(ElectorContestViewSchema.parse(electorContestViewFixture)).toEqual(
+      electorContestViewFixture,
+    );
+    const district = { ...electorContestViewFixture, unit: 'cd:2', allocation: 'district' };
+    expect(ElectorContestViewSchema.safeParse(district).success).toBe(true);
+    for (const unit of ['district 2', 'cd:', 'cd:123', 'State']) {
+      expect(
+        ElectorContestViewSchema.safeParse({ ...electorContestViewFixture, unit }).success,
+        unit,
+      ).toBe(false);
+    }
+    expect(
+      ElectorContestViewSchema.safeParse({ ...electorContestViewFixture, allocation: 'other' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('office detail lists elector contests, [] for every other office', () => {
+    expect(OfficeDetailSchema.parse(officeDetailWithTermEnd).electorContests).toEqual([]);
+    const keys = Object.keys(OfficeDetailSchema.shape);
+    expect(keys.indexOf('electorContests')).toBe(keys.indexOf('results') + 1);
+    expect(
+      OfficeDetailSchema.safeParse({
+        ...officeDetailWithTermEnd,
+        electorContests: [electorContestViewFixture],
+      }).success,
+    ).toBe(true);
+    expect(
+      OfficeDetailSchema.safeParse(without(officeDetailWithTermEnd, 'electorContests')).success,
+    ).toBe(false);
   });
 });
 
@@ -540,5 +633,93 @@ describe('run shapes', () => {
         nextCursor: 'abc',
       }).items,
     ).toHaveLength(1);
+  });
+});
+
+describe('party labels', () => {
+  it('the party fixtures parse', () => {
+    for (const label of [
+      partyLabelUnknownFixture,
+      partyLabelPartyFixture,
+      partyLabelNonpartisanFixture,
+    ]) {
+      expect(PartyLabelSchema.parse(label)).toEqual(label);
+    }
+    expect(PersonSummarySchema.parse(personSummaryFixture)).toEqual(personSummaryFixture);
+    expect(PersonSummarySchema.parse(personSummaryWithPartyFixture)).toEqual(
+      personSummaryWithPartyFixture,
+    );
+    expect(CandidacyViewSchema.parse(candidacyViewFusionFixture)).toEqual(
+      candidacyViewFusionFixture,
+    );
+    expect(PersonDetailSchema.parse(personDetailWithPartyFixture)).toEqual(
+      personDetailWithPartyFixture,
+    );
+    expect(OfficeSummarySchema.parse(officeSummaryFixture)).toEqual(officeSummaryFixture);
+    expect(OfficeDetailSchema.parse(officeDetailWithTermEnd)).toEqual(officeDetailWithTermEnd);
+  });
+
+  it('a PartyLabel with kind nonpartisan and a key is refused', () => {
+    const keyed = { ...partyLabelNonpartisanFixture, key: 'democratic' };
+    expect(PartyLabelSchema.safeParse(keyed).success).toBe(false);
+    expect(
+      PersonSummarySchema.safeParse({ ...personSummaryFixture, partyLabel: keyed }).success,
+    ).toBe(false);
+    expect(
+      OfficeSummarySchema.safeParse({ ...officeSummaryFixture, featuredHolderParty: keyed })
+        .success,
+    ).toBe(false);
+    expect(
+      CandidacyViewSchema.safeParse({ ...candidacyViewFusionFixture, partyLabel: keyed }).success,
+    ).toBe(false);
+  });
+
+  it('a party label with no key, or an unknown one with lines, is refused', () => {
+    expect(PartyLabelSchema.safeParse({ ...partyLabelPartyFixture, key: null }).success).toBe(
+      false,
+    );
+    expect(
+      PartyLabelSchema.safeParse({
+        ...partyLabelUnknownFixture,
+        lines: [{ key: 'democratic', name: 'Fixture Democratic Party' }],
+      }).success,
+    ).toBe(false);
+    expect(PartyLabelSchema.safeParse({ ...partyLabelPartyFixture, kind: 'other' }).success).toBe(
+      false,
+    );
+  });
+
+  it('every holder and candidate shape carries its label and is never left out', () => {
+    expect(PersonSummarySchema.safeParse(without(personSummaryFixture, 'partyLabel')).success).toBe(
+      false,
+    );
+    expect(
+      CandidacyViewSchema.safeParse(without(candidacyViewFusionFixture, 'partyLabel')).success,
+    ).toBe(false);
+    expect(
+      OfficeSummarySchema.safeParse(without(officeSummaryFixture, 'featuredHolderParty')).success,
+    ).toBe(false);
+    expect(Object.keys(OfficeDetailSchema.shape.officeholders.element.shape)).toContain(
+      'partyLabel',
+    );
+    expect(Object.keys(PersonDetailSchema.shape.seats.element.shape)).toContain('partyLabel');
+    expect(Object.keys(PersonDetailSchema.shape.fieldMeta.shape)).toEqual(['party']);
+    const holder = officeDetailWithTermEnd.officeholders[0];
+    expect(holder).toBeDefined();
+    expect(
+      OfficeDetailSchema.safeParse({
+        ...officeDetailWithTermEnd,
+        officeholders: [without(holder ?? {}, 'partyLabel')],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('featuredHolderParty sits after featuredHolderTermEnd', () => {
+    const keys = Object.keys(OfficeSummarySchema.shape);
+    expect(keys.indexOf('featuredHolderParty')).toBe(keys.indexOf('featuredHolderTermEnd') + 1);
+  });
+
+  it('the label has its component id', () => {
+    expect(z.globalRegistry.get(PartyLabelSchema)?.id).toBe('PartyLabel');
   });
 });

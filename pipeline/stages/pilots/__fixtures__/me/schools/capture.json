@@ -1,0 +1,26 @@
+{
+  "state": "ME",
+  "counties": [
+    "23011",
+    "23015",
+    "23019",
+    "23029"
+  ],
+  "captured_at": "2026-12-04T16:44:39.649Z",
+  "stage1_finished_at": "2026-11-27T07:10:24.417Z",
+  "stage2_finished_at": "2026-12-04T11:38:27.609Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 10,
+    "districts": 11,
+    "district_fallbacks": 1,
+    "geometry": 11,
+    "listing": 9,
+    "known_refs": 190
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 9 school units chosen by PID6 in the counties 23011, 23015, 23019, 23029.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

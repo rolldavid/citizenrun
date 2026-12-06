@@ -1,0 +1,30 @@
+{
+  "api_version": "1.0",
+  "pagination": { "count": 3, "page": 1, "pages": 1, "per_page": 100 },
+  "results": [
+    {
+      "committee_id": "C99000001",
+      "name": "FIXTURE MEMBERSHIP PAC",
+      "designation": "B",
+      "committee_type": "Q",
+      "organization_type": "M",
+      "affiliated_committee_name": "FIXTURE MEMBERSHIP ORGANISATION"
+    },
+    {
+      "committee_id": "C99000002",
+      "name": "FIXTURE SUPER PAC",
+      "designation": "U",
+      "committee_type": "O",
+      "organization_type": null,
+      "affiliated_committee_name": "NONE"
+    },
+    {
+      "committee_id": "C99000003",
+      "name": "FIXTURE TRADE PAC",
+      "designation": "U",
+      "committee_type": "Q",
+      "organization_type": "T",
+      "affiliated_committee_name": "  "
+    }
+  ]
+}

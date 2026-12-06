@@ -1,8 +1,8 @@
-import { OfficeDetailSchema } from '@citizenrun/shared';
-import type { OfficeSummary } from '@citizenrun/shared';
+import { OfficeDetailSchema, toFieldMeta, fieldFamily } from '@citizenrun/shared';
+import type { OfficeSummary, PartyLabel, PersonSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
-import type { OfficeDetailInput, OfficeDetailRow } from './office-detail.ts';
+import { buildOfficeDetail, officeholderFieldMeta, partyLabelInOffice } from './office-detail.ts';
+import type { OfficeDetailInput, OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 
 // Hand-built fixture rows: ids are fixed fixture uuids, every fact a test does not set is null.
 const OFFICE_ID = '00000000-0000-7000-8000-000000000001';
@@ -16,6 +16,62 @@ const PROOF = {
 } as const;
 // Four hours after the proof's check: inside every family's target.
 const NOW = new Date('2027-02-01T12:00:00.000Z');
+
+const UNKNOWN_PARTY: PartyLabel = {
+  kind: 'unknown',
+  key: null,
+  name: null,
+  lines: [],
+  sourceUrl: null,
+  asOf: null,
+  stale: false,
+  conflict: false,
+};
+
+const DEMOCRATIC: PartyLabel = {
+  kind: 'party',
+  key: 'democratic',
+  name: 'Fixture Democratic Party',
+  lines: [],
+  sourceUrl: 'https://example.test/fixture-roster',
+  asOf: '2027-02-01',
+  stale: false,
+  conflict: false,
+};
+
+/** A fixture person with a party label. */
+function person(partyLabel: PartyLabel = UNKNOWN_PARTY): PersonSummary {
+  return {
+    id: '00000000-0000-7000-8000-000000000004',
+    slug: 'fixture-person-1',
+    name: 'Fixture Person 1',
+    party: partyLabel.key,
+    partyLabel,
+    photo: null,
+    photoCredit: null,
+    claimed: false,
+    rosterOnly: false,
+    retiredAt: null,
+    viewer: { following: false },
+  };
+}
+
+/** One current holder of the office with the given person and no dates. */
+function holder(who: PersonSummary): OfficeholderInput {
+  return {
+    person: who,
+    seatLabel: null,
+    since: null,
+    termEnd: null,
+    fieldMeta: {},
+    seatUpNext: null,
+    termLimited: null,
+    notRunning: null,
+    cashOnHandCents: null,
+    cashAsOf: null,
+    cashSourceUrl: null,
+  };
+}
 
 function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
   return {
@@ -76,8 +132,10 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderParty: null,
     openSeat: null,
     lastResult: null,
+    electoral: null,
     fieldMeta: {},
     retiredAt: null,
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
@@ -149,10 +207,12 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     nextElectionDetail: null,
     upcomingElections: [],
     results: [],
+    electorContests: [],
     officeholders: [],
     holderParties: [],
     candidates: [],
     candidatesCount: 0,
+    fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
     ...overrides,
@@ -419,18 +479,7 @@ describe('buildOfficeDetail', () => {
     });
     const officeholders = [
       {
-        person: {
-          id: '00000000-0000-7000-8000-000000000004',
-          slug: 'fixture-person-1',
-          name: 'Fixture Person 1',
-          party: null,
-          photo: null,
-          photoCredit: null,
-          claimed: false,
-          rosterOnly: false,
-          retiredAt: null,
-          viewer: { following: false },
-        },
+        person: person(),
         seatLabel: null,
         since: '2023-01-02',
         termEnd: '2027-01-04',
@@ -444,7 +493,9 @@ describe('buildOfficeDetail', () => {
       },
     ];
     const detail = buildOfficeDetail(input({ officeholders }));
-    expect(OfficeDetailSchema.parse(detail).officeholders).toEqual(officeholders);
+    expect(OfficeDetailSchema.parse(detail).officeholders).toEqual(
+      officeholders.map((item) => ({ ...item, partyLabel: UNKNOWN_PARTY, fundingPointer: null })),
+    );
   });
 
   it('an officeholder date that is null or unproven has no proof; one that does not parse is named', () => {
@@ -465,5 +516,136 @@ describe('buildOfficeDetail', () => {
     expect(detail.declaredRunners).toEqual([]);
     expect(detail.declaredRunnersCount).toBe(0);
     expect(detail.viewer.running).toBe(false);
+    expect(detail.electorContests).toEqual([]);
+    expect(detail.electoral).toBeNull();
+  });
+
+  it("a national office's electoral summary and elector contests are sent as loaded", () => {
+    const electoral: OfficeSummary['electoral'] = {
+      electionDate: '2028-11-07',
+      totalElectors: 538,
+      electoralVotesToWin: 270,
+      last: null,
+    };
+    const contest: OfficeDetailInput['electorContests'][number] = {
+      id: '00000000-0000-7000-8000-000000000010',
+      electionDate: '2028-11-07',
+      state: 'ZZ',
+      unit: 'state',
+      allocation: 'statewide',
+      electoralVotes: 10,
+      totalVotes: null,
+      marginVotes: null,
+      marginPoints: null,
+      candidates: null,
+      certified: false,
+      ballotAccess: null,
+      sourceUrl: null,
+      checkedAt: null,
+      fieldMeta: {},
+    };
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary({ officeTypeId: 'us-president', level: 'federal', electoral }),
+        electorContests: [contest],
+      }),
+    );
+    expect(OfficeDetailSchema.safeParse(detail).success).toBe(true);
+    expect(detail.electoral).toEqual(electoral);
+    expect(detail.electorContests).toEqual([contest]);
+  });
+});
+
+describe('party labels in the office context', () => {
+  const CHARTER = {
+    source_url: 'https://example.test/fixture-charter',
+    quote: 'Fixture charter quote.',
+    confidence: 'high',
+    checked_at: '2027-01-31T20:00:00.000Z',
+  } as const;
+  const charterMeta = toFieldMeta(CHARTER, {
+    family: fieldFamily('offices', 'partisan'),
+    now: NOW,
+  });
+
+  it('a nonpartisan office makes every holder nonpartisan with the proof of partisan', () => {
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary({ partisan: false }),
+        row: row({ fieldMeta: { partisan: CHARTER } }),
+        officeholders: [holder(person(DEMOCRATIC))],
+      }),
+    );
+    expect(OfficeDetailSchema.parse(detail).officeholders[0]?.partyLabel).toEqual({
+      kind: 'nonpartisan',
+      key: null,
+      name: null,
+      lines: [],
+      sourceUrl: 'https://example.test/fixture-charter',
+      asOf: '2027-01-31',
+      stale: false,
+      conflict: false,
+    });
+    // The person keeps their own party (R2).
+    expect(detail.officeholders[0]?.person.partyLabel).toEqual(DEMOCRATIC);
+  });
+
+  it("a partisan office, or one whose partisan is not known, keeps the holder's own label", () => {
+    for (const partisan of [true, null]) {
+      const detail = buildOfficeDetail(
+        input({ summary: summary({ partisan }), officeholders: [holder(person(DEMOCRATIC))] }),
+      );
+      expect(detail.officeholders[0]?.partyLabel).toEqual(DEMOCRATIC);
+    }
+  });
+
+  it('featuredHolderParty follows the featured holder', () => {
+    for (const [partisan, meta] of [
+      [false, charterMeta],
+      [true, null],
+    ] as const) {
+      const featured = person(DEMOCRATIC);
+      const featuredHolderParty = partyLabelInOffice(
+        featured.partyLabel,
+        { partisan, partisanMeta: meta },
+        NOW,
+      );
+      const detail = buildOfficeDetail(
+        input({
+          summary: summary({ partisan, featuredOfficeholder: featured, featuredHolderParty }),
+          row: row({ fieldMeta: { partisan: CHARTER } }),
+          officeholders: [holder(featured)],
+        }),
+      );
+      expect(detail.featuredHolderParty).toEqual(detail.officeholders[0]?.partyLabel);
+      expect(detail.featuredHolderParty?.kind).toBe(partisan ? 'party' : 'nonpartisan');
+    }
+  });
+
+  it('a nonpartisan office with no proof of partisan has a label with no source', () => {
+    expect(partyLabelInOffice(DEMOCRATIC, { partisan: false, partisanMeta: null }, NOW)).toEqual({
+      ...UNKNOWN_PARTY,
+      kind: 'nonpartisan',
+    });
+  });
+});
+
+describe('buildOfficeDetail funding pointer', () => {
+  it('every officeholder carries the one pointer it is given', () => {
+    const detail = buildOfficeDetail(
+      input({
+        officeholders: [holder(person(DEMOCRATIC)), holder(person())],
+        fundingPointer: { cycle: 2026 },
+      }),
+    );
+    expect(OfficeDetailSchema.safeParse(detail).success).toBe(true);
+    expect(detail.officeholders.map((h) => h.fundingPointer)).toEqual([
+      { cycle: 2026 },
+      { cycle: 2026 },
+    ]);
+    expect(
+      buildOfficeDetail(input({ officeholders: [holder(person())] })).officeholders[0]
+        ?.fundingPointer,
+    ).toBeNull();
   });
 });

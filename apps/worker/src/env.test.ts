@@ -48,6 +48,7 @@ function infra(appEnv: string, extra: Source = {}): Source {
     APP_ENV: appEnv,
     DATABASE_URL: 'postgresql://fixture:fixture@localhost:5432/fixture',
     PUBLIC_URL: 'https://app.example.test',
+    ADMIN_URL: 'https://admin.example.test',
     BACKUPS_BUCKET: 'backups',
     BACKUPS_ENDPOINT: 'http://localhost:8333',
     BACKUPS_REGION: 'us-east-1',

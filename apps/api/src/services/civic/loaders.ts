@@ -1,13 +1,18 @@
 import { officeSummaryRows } from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
+  BallotTrackSchema,
+  civicId,
+  electoralVotesToWin,
   fieldFamily,
   fieldMetaEntries,
   freshnessOf,
+  isElectoralOfficeType,
   localDateTimeIn,
   roundDiv,
   roundHalfAwayFromZero,
   toFieldMeta,
+  toPartyLabel,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
@@ -16,11 +21,15 @@ import type {
   DeadlineBasis,
   ElectionKind,
   ElectionView,
+  ElectoralSummary,
+  ElectorContestView,
   FieldMeta,
   FieldMetaOptions,
   FilingTrack,
+  FreshnessFamily,
   Logger,
   OfficeSummary,
+  PartyLabel,
   PersonSummary,
   ResultView,
   TrackKind,
@@ -28,9 +37,11 @@ import type {
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import type { MediaBucket } from '../../lib/media.ts';
 import { filingStatusFor, officeFilingStatus } from '../offices/filing-status.ts';
+import { partyLabelInOffice } from '../offices/office-detail.ts';
 import { pickNextElection } from './next-election.ts';
 import type { ElectionCandidate } from './next-election.ts';
 import { personSummaryRows } from './person-summary.ts';
@@ -150,6 +161,99 @@ function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
   };
 }
 
+/** One candidate of an elector contest as stored (T-elector_contests `candidates`). */
+const StoredElectorCandidateSchema = z.object({
+  name: z.string(),
+  party: z.string().nullable(),
+  votes: z.number().int().nullable(),
+  electoral_votes: z.number().int().nullable(),
+  winner: z.boolean(),
+});
+
+type StoredElectorCandidate = z.infer<typeof StoredElectorCandidateSchema>;
+
+/** The contests of the newest election with electoral votes recorded, as the summary statement returns them. */
+const StoredLastContestsSchema = z.array(
+  z.object({
+    state: z.string(),
+    unit: z.string(),
+    candidates: z.array(StoredElectorCandidateSchema).nullable(),
+    source_url: z.string().nullable(),
+    checked_at: z.string().nullable(),
+  }),
+);
+
+/**
+ * The last presidential election of a national office (ElectoralSummary.last): the electoral votes
+ * of each candidate summed over that election's contests; the winner is the candidate with the
+ * most, and on a tie for the most there is no winner to name (D-943). The source is the first
+ * contest's, in state then unit order, and the check is the latest.
+ */
+function electoralLastOf(
+  row: OfficeSummaryRow,
+  ctx: CivicReadContext,
+): NonNullable<ElectoralSummary['last']> | null {
+  if (row.electoralLastElectionDate === null || row.electoralLastContests === null) {
+    return null;
+  }
+  const parsed = StoredLastContestsSchema.safeParse(row.electoralLastContests);
+  if (!parsed.success) {
+    logInvalid(ctx, ['candidates']);
+    return null;
+  }
+  const byName = new Map<string, { votes: number; party: string | null }>();
+  let total = 0;
+  let sourceUrl: string | null = null;
+  let checkedAt: string | null = null;
+  for (const contest of parsed.data) {
+    sourceUrl ??= contest.source_url;
+    if (contest.checked_at !== null && (checkedAt === null || contest.checked_at > checkedAt)) {
+      checkedAt = contest.checked_at;
+    }
+    for (const candidate of contest.candidates ?? []) {
+      if (candidate.electoral_votes === null) {
+        continue;
+      }
+      total += candidate.electoral_votes;
+      const entry = byName.get(candidate.name);
+      if (entry === undefined) {
+        byName.set(candidate.name, { votes: candidate.electoral_votes, party: candidate.party });
+      } else {
+        entry.votes += candidate.electoral_votes;
+        entry.party ??= candidate.party;
+      }
+    }
+  }
+  const most = Math.max(0, ...[...byName.values()].map((entry) => entry.votes));
+  const leaders = [...byName].filter(([, entry]) => entry.votes === most);
+  const [winner] = leaders;
+  const single = leaders.length === 1 && winner !== undefined && most > 0 ? winner : null;
+  return {
+    electionDate: row.electoralLastElectionDate,
+    winnerName: single === null ? null : single[0],
+    winnerParty: single === null ? null : single[1].party,
+    winnerElectoralVotes: single === null ? null : single[1].votes,
+    totalElectoralVotes: byName.size === 0 ? null : total,
+    sourceUrl,
+    checkedAt,
+  };
+}
+
+/** The electoral college figures of the President's and the Vice President's offices; null on every other office (D-943). */
+function electoralOf(row: OfficeSummaryRow, ctx: CivicReadContext): ElectoralSummary | null {
+  if (!isElectoralOfficeType(row.officeTypeId)) {
+    return null;
+  }
+  const total = row.electoralTotalElectors;
+  return {
+    electionDate: row.electoralElectionDate,
+    totalElectors: total,
+    // L-electoral-votes-to-win; null with the total.
+    electoralVotesToWin: total === null || total <= 0 ? null : electoralVotesToWin(total),
+    last: electoralLastOf(row, ctx),
+  };
+}
+
 /** A value sent rounded (PB-04, L-rounding); null stays null. */
 function rounded(value: number | null): number | null {
   return value === null ? null : roundHalfAwayFromZero(value);
@@ -233,6 +337,26 @@ function toOfficeSummary(
   );
   logInvalid(input.ctx, holder.invalid);
   Object.assign(fieldMeta, holder.entries);
+  // The featured holder's party in this office's context (D-944); the proof of partisan is read
+  // only when it decides the label.
+  const featuredHolderParty =
+    featured === undefined
+      ? null
+      : partyLabelInOffice(
+          featured.partyLabel,
+          {
+            partisan: row.partisan,
+            partisanMeta:
+              row.partisan === false && isRecord(row.fieldMeta)
+                ? storedProof(input.ctx, row.fieldMeta['partisan'], 'partisan', {
+                    family: fieldFamily('offices', 'partisan'),
+                    now: input.now,
+                    windowOpen,
+                  })
+                : null,
+          },
+          input.now,
+        );
   return {
     id: row.id,
     slug: row.slug,
@@ -295,8 +419,10 @@ function toOfficeSummary(
     featuredOfficeholder: featured ?? null,
     featuredHolderSince,
     featuredHolderTermEnd,
+    featuredHolderParty,
     openSeat: openSeatOf(row),
     lastResult: lastResultOf(row),
+    electoral: electoralOf(row, input.ctx),
     fieldMeta,
     retiredAt: row.retiredAt,
     // L-office-summary step 4: the viewer's open declaration, null when logged out (00 6.10).
@@ -376,6 +502,32 @@ export function loadPersonSummaries(
   input: { ids: readonly string[]; viewerId: string | null; now: Date; ctx: CivicReadContext },
 ): Promise<Map<string, PersonSummary>> {
   return personSummaryRows(db, { ...input, includeRosterOnly: false });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Party names
+
+/** The display name of each party key and where it was read (`parties`, D-944); a key with no row is left out. */
+export async function loadPartyNames(
+  db: Db | Tx,
+  keys: readonly string[],
+): Promise<Map<string, { name: string; sourceUrl: string | null }>> {
+  const result = new Map<string, { name: string; sourceUrl: string | null }>();
+  const wanted = [...new Set(keys)];
+  if (wanted.length === 0) {
+    return result;
+  }
+  // index: parties_pkey
+  const rows = await db.execute<{ key: string; name: string; sourceUrl: string | null }>(
+    sql`select key, name, source_url as "sourceUrl"
+        from parties
+        where key = any(${sql.param(wanted)}::text[])`,
+    'objects',
+  );
+  for (const row of rows) {
+    result.set(row.key, { name: row.name, sourceUrl: row.sourceUrl });
+  }
+  return result;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -727,6 +879,209 @@ export async function loadResultViews(
 }
 
 // ---------------------------------------------------------------------------------------------------
+// ElectorContestView
+
+type ElectorContestDbRow = {
+  id: string;
+  officeId: string;
+  sourceKey: string;
+  electionDate: string;
+  state: string;
+  unit: string;
+  allocation: 'statewide' | 'district';
+  electoralVotes: number;
+  totalVotes: number | null;
+  marginVotes: number | null;
+  candidates: unknown;
+  certified: boolean;
+  ballotTracks: unknown;
+  sourceUrl: string | null;
+  checkedAt: string | null;
+  fieldMeta: unknown;
+  /** The state's zone, for the ballot tracks' deadlines. */
+  timezone: string | null;
+};
+
+// The family of each proof of a contest: the apportionment is reference data; the votes are results.
+const ELECTOR_CONTEST_PROOFS = [
+  ['electoralVotes', 'electoral_votes', 'reference'],
+  ['allocation', 'allocation', 'reference'],
+  ['candidates', 'candidates', 'results'],
+] as const satisfies ReadonlyArray<
+  readonly [keyof ElectorContestView['fieldMeta'], string, FreshnessFamily]
+>;
+
+function electorCandidatesOf(
+  stored: unknown,
+  ctx: CivicReadContext,
+): ElectorContestView['candidates'] {
+  if (stored === null) {
+    return null;
+  }
+  const parsed = z.array(StoredElectorCandidateSchema).safeParse(stored);
+  if (!parsed.success) {
+    logInvalid(ctx, ['candidates']);
+    return null;
+  }
+  return parsed.data.map((candidate: StoredElectorCandidate) => ({
+    name: candidate.name,
+    party: candidate.party,
+    votes: candidate.votes,
+    electoralVotes: candidate.electoral_votes,
+    winner: candidate.winner,
+  }));
+}
+
+/** The ways onto the ballot as FilingTrack (A3's presidentialTracks); null: not known yet. Each act-on value shares its track's proof. */
+function ballotAccessOf(
+  row: ElectorContestDbRow,
+  ctx: CivicReadContext,
+  now: Date,
+): ElectorContestView['ballotAccess'] {
+  if (row.ballotTracks === null) {
+    return null;
+  }
+  // The stored rows are B-elector_contests' ballot tracks (A3's presidentialTracks).
+  const parsed = z.array(BallotTrackSchema).safeParse(row.ballotTracks);
+  if (!parsed.success) {
+    logInvalid(ctx, ['ballot_tracks']);
+    return null;
+  }
+  return parsed.data.map((track) =>
+    toFilingTrack(
+      // A ballot track has no row of its own: its id is the civic id of the contest's key and track.
+      { ...track, id: civicId('filing_tracks', `${row.sourceKey}|${track.track}`), field_meta: {} },
+      row.timezone,
+      ctx,
+      { now, windowOpen: false },
+    ),
+  );
+}
+
+function toElectorContestView(
+  row: ElectorContestDbRow,
+  ctx: CivicReadContext,
+  now: Date,
+): ElectorContestView {
+  const stored = isRecord(row.fieldMeta) ? row.fieldMeta : {};
+  const values: Record<(typeof ELECTOR_CONTEST_PROOFS)[number][1], unknown> = {
+    electoral_votes: row.electoralVotes,
+    allocation: row.allocation,
+    candidates: row.candidates,
+  };
+  const fieldMeta: ElectorContestView['fieldMeta'] = {};
+  for (const [wireKey, storedKey, family] of ELECTOR_CONTEST_PROOFS) {
+    if (values[storedKey] === null || !Object.hasOwn(stored, storedKey)) {
+      continue;
+    }
+    const meta = storedProof(ctx, stored[storedKey], storedKey, {
+      family,
+      now,
+      certified: row.certified,
+      electionDate: row.electionDate,
+    });
+    if (meta !== null) {
+      fieldMeta[wireKey] = meta;
+    }
+  }
+  const total = row.totalVotes;
+  const margin = row.marginVotes;
+  return {
+    id: row.id,
+    electionDate: row.electionDate,
+    state: row.state,
+    unit: row.unit,
+    allocation: row.allocation,
+    electoralVotes: row.electoralVotes,
+    totalVotes: total,
+    marginVotes: margin,
+    // Points in TypeScript with the shared rounding (L-rounding).
+    marginPoints:
+      margin !== null && total !== null && total > 0
+        ? roundHalfAwayFromZero((100 * margin) / total, 1)
+        : null,
+    candidates: electorCandidatesOf(row.candidates, ctx),
+    certified: row.certified,
+    ballotAccess: ballotAccessOf(row, ctx, now),
+    sourceUrl: row.sourceUrl,
+    checkedAt: row.checkedAt,
+    fieldMeta,
+  };
+}
+
+/**
+ * The elector contests of each office id (OfficeDetail.electorContests, D-943): those of its target
+ * election (offices.next_election_id), then those of its newest past election, each by state then
+ * unit. An office with no contest, which is every office but the President's and the Vice
+ * President's, has no entry, and its caller reads [].
+ */
+export async function loadElectorContests(
+  db: Db | Tx,
+  input: { ids: readonly string[]; now: Date; ctx: CivicReadContext },
+): Promise<Map<string, ElectorContestView[]>> {
+  const ids = [...new Set(input.ids)];
+  const result = new Map<string, ElectorContestView[]>();
+  if (ids.length === 0) {
+    return result;
+  }
+  // The nation has no zone of its own (jurisdictions.timezone null): its today is the fallback
+  // zone's (L-days-until).
+  const today = localDateTimeIn(null, input.now).date;
+  // index: offices_pkey, elector_contests_election, elector_contests_contest_key (office prefix),
+  // jurisdictions_source_key_key
+  const rows = await db.execute<ElectorContestDbRow>(
+    sql`with o as (
+          select o.id, o.next_election_id from offices o
+          where o.id = any(${sql.param(ids)}::uuid[])
+        ), past as (
+          select ec.office_id, max(ec.election_date) as election_date
+          from o join elector_contests ec on ec.office_id = o.id
+          where ec.election_date < ${today}::date
+            and ec.election_id is distinct from o.next_election_id
+          group by ec.office_id
+        )
+        select ec.id,
+               ec.office_id as "officeId",
+               ec.source_key as "sourceKey",
+               ec.election_date::text as "electionDate",
+               ec.state::text as "state",
+               ec.unit,
+               ec.allocation,
+               ec.electoral_votes as "electoralVotes",
+               ec.total_votes as "totalVotes",
+               ec.margin_votes as "marginVotes",
+               ec.candidates,
+               ec.certified,
+               ec.ballot_tracks as "ballotTracks",
+               ec.source_url as "sourceUrl",
+               ${isoInstant(sql`ec.checked_at`)} as "checkedAt",
+               ec.field_meta as "fieldMeta",
+               (select sj.timezone from jurisdictions sj
+                 where sj.source_key = 'state:' || ec.state::text) as timezone
+        from o
+        join elector_contests ec on ec.office_id = o.id
+        left join past p on p.office_id = o.id
+        where (o.next_election_id is not null and ec.election_id = o.next_election_id)
+           or (ec.election_date = p.election_date
+               and ec.election_id is distinct from o.next_election_id)
+        order by ec.office_id,
+                 case when ec.election_id = o.next_election_id then 0 else 1 end,
+                 ec.state, ec.unit collate "C"`,
+    'objects',
+  );
+  for (const row of rows) {
+    const view = toElectorContestView(row, input.ctx, input.now);
+    const list = result.get(row.officeId);
+    if (list === undefined) {
+      result.set(row.officeId, [view]);
+    } else {
+      list.push(view);
+    }
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------------------------------
 // CandidacyView
 
 type CandidacyDbRow = {
@@ -741,6 +1096,15 @@ type CandidacyDbRow = {
   statusHistory: { status: CandidacyStatus; on: string; source_url?: string | null }[];
   filedOn: string | null;
   sourceUrl: string | null;
+  /** parties.name of party; null when no row names it. */
+  partyName: string | null;
+  /** The newest last_seen_at of the candidacy's filing rows: when its source last stated it. */
+  checkedAt: string | null;
+  /** The parties of every candidacy of the same person in the same election, the earliest filed first. */
+  lines: { key: string; name: string | null }[];
+  officePartisan: boolean | null;
+  /** offices.field_meta.partisan as stored. */
+  partisanMeta: unknown;
   officeId: string;
   officeSlug: string;
   officeTitle: string;
@@ -748,6 +1112,43 @@ type CandidacyDbRow = {
   jurisdictionName: string;
   officeRetiredAt: string | null;
 };
+
+/**
+ * A candidacy's PartyLabel (L-party-label, D-944): `candidacies.party` in the office's context,
+ * with the source of the candidacy and the newest time its list was read; the lines are the
+ * parties of the same person's candidacies in the same election, the earliest filed first.
+ */
+function candidacyPartyLabel(row: CandidacyDbRow, now: Date, ctx: CivicReadContext): PartyLabel {
+  const names = new Map<string, string>();
+  for (const line of row.lines) {
+    if (line.name !== null) {
+      names.set(line.key, line.name);
+    }
+  }
+  if (row.party !== null && row.partyName !== null) {
+    names.set(row.party, row.partyName);
+  }
+  const partisanMeta =
+    row.officePartisan === false
+      ? storedProof(ctx, row.partisanMeta, 'partisan', {
+          family: fieldFamily('offices', 'partisan'),
+          now,
+        })
+      : null;
+  return toPartyLabel({
+    partyKey: row.party,
+    officePartisan: row.officePartisan,
+    lines: row.lines.map((line) => line.key),
+    names,
+    // A candidacy states one party on one list; it carries no second source or conflict.
+    proof: { sourceUrl: row.sourceUrl, checkedAt: row.checkedAt, conflict: false },
+    officeProof:
+      partisanMeta === null
+        ? null
+        : { sourceUrl: partisanMeta.sourceUrl, checkedAt: partisanMeta.checkedAt, conflict: false },
+    now,
+  });
+}
 
 /** CandidacyView of each id; a candidacy whose person does not resolve is left out. */
 export async function loadCandidacyViews(
@@ -759,7 +1160,8 @@ export async function loadCandidacyViews(
   if (ids.length === 0) {
     return result;
   }
-  // index: candidacies_pkey, elections_pkey, offices_pkey, jurisdictions_pkey
+  // index: candidacies_pkey, elections_pkey, offices_pkey, jurisdictions_pkey, parties_pkey
+  // index: candidacy_filings_candidacy, candidacies_person_election_key (person and election prefix)
   const rows = await db.execute<CandidacyDbRow>(
     sql`select c.id,
                c.person_id as "personId",
@@ -772,6 +1174,20 @@ export async function loadCandidacyViews(
                c.status_history as "statusHistory",
                c.filed_on::text as "filedOn",
                c.source_url as "sourceUrl",
+               pa.name as "partyName",
+               (select ${isoInstant(sql`max(cf.last_seen_at)`)}
+                from candidacy_filings cf
+                where cf.candidacy_id = c.id) as "checkedAt",
+               coalesce((
+                 select jsonb_agg(jsonb_build_object('key', s.party, 'name', sp.name)
+                                  order by s.filed_on nulls last, s.created_at, s.id)
+                 from candidacies s
+                 left join parties sp on sp.key = s.party
+                 where s.person_id = c.person_id
+                   and s.election_id = c.election_id
+                   and s.party is not null), '[]'::jsonb) as lines,
+               o.partisan as "officePartisan",
+               o.field_meta -> 'partisan' as "partisanMeta",
                o.id as "officeId",
                o.slug as "officeSlug",
                o.title as "officeTitle",
@@ -782,6 +1198,7 @@ export async function loadCandidacyViews(
         join elections e on e.id = c.election_id
         join offices o on o.id = e.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
+        left join parties pa on pa.key = c.party
         where c.id = any(${sql.param(ids)}::uuid[])`,
     'objects',
   );
@@ -813,6 +1230,7 @@ export async function loadCandidacyViews(
       electionKind: row.electionKind,
       electionParty: row.electionParty,
       party: row.party,
+      partyLabel: candidacyPartyLabel(row, input.now, input.ctx),
       status: row.status,
       statusHistory: row.statusHistory.map((entry) => ({
         status: entry.status,

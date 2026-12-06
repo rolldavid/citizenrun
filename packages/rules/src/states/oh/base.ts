@@ -874,7 +874,7 @@ function template(): RunPlanTemplate {
     state: STATE,
     validFrom: RUN_PLAN_FROM,
     steps: steps(),
-    // No notary fee, paid notice or child care use is cited for Ohio yet (R-007, R-038).
+    // No notary fee, paid notice or child care use is cited for Ohio yet.
     notarizationCents: null,
     requiredAdsCents: null,
     campaignFundsChildcare: null,

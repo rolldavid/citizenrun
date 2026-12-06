@@ -366,6 +366,7 @@ export function workerRunArgs(): string[] {
     LOG_LEVEL: 'info',
     DATABASE_URL: CI_DATABASE_URL,
     PUBLIC_URL: `http://localhost:${String(API_HOST_PORT)}`,
+    ADMIN_URL: 'http://localhost:8070',
     BACKUPS_BUCKET: BACKUP_BUCKET,
     BACKUPS_ENDPOINT: 'http://seaweedfs:8333',
     BACKUPS_REGION: 'us-east-1',
@@ -946,6 +947,21 @@ const EMULATOR_BOOT_SECONDS = 300;
 function setValue(env: Env, name: string): string | null {
   const value = env[name];
   return value === undefined || value === '' ? null : value;
+}
+
+/**
+ * The environment every job gets: the parent's with TZ=UTC. When the shell names the test server
+ * and not the pipeline's scratch server, the scratch server is the test server, so the pipeline's
+ * scratch-database tests reach the same Postgres as every other integration test on a machine
+ * whose server is not on the default address (D-869).
+ */
+export function jobEnv(parent: Env): Env {
+  const env: Record<string, string | undefined> = { ...parent, TZ: 'UTC' };
+  const testServer = setValue(parent, 'TEST_DATABASE_URL');
+  if (testServer !== null && setValue(parent, 'PIPELINE_SCRATCH_URL') === null) {
+    env.PIPELINE_SCRATCH_URL = testServer;
+  }
+  return env;
 }
 
 /**
@@ -1605,7 +1621,7 @@ async function main(argv: readonly string[]): Promise<number> {
     throw error;
   }
   const root = repoRoot();
-  const env: Env = { ...process.env, TZ: 'UTC' };
+  const env = jobEnv(process.env);
 
   if (args.durations) {
     const report = await readDurations({ env, runsFile: runsFile(root), machine: machineLabel() });

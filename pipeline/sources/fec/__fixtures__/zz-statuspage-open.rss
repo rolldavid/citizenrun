@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Fixture Status - Incident History</title>
+    <link>https://fixture.example</link>
+    <description>Statuspage</description>
+    <item>
+      <title>Data refresh delayed</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt;03&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;09:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Identified&lt;/strong&gt; - The nightly refresh of the bulk downloads is late. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt;03&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;07:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are investigating. &lt;/p&gt;      </description>
+      <pubDate>Thu, 03 Dec 2026 09:00:00 -0500</pubDate>
+      <link>https://fixture.example/incidents/1</link>
+      <guid>https://fixture.example/incidents/1</guid>
+    </item>
+    <item>
+      <title>Legal search slow</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt;02&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;10:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - Searches of legal documents are slow. &lt;/p&gt;      </description>
+      <pubDate>Wed, 02 Dec 2026 10:00:00 -0500</pubDate>
+      <link>https://fixture.example/incidents/2</link>
+      <guid>https://fixture.example/incidents/2</guid>
+    </item>
+    <item>
+      <title>openFEC API system maintenance</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Dec &lt;var data-var=&apos;date&apos;&gt;10&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;12:00&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Scheduled&lt;/strong&gt; - The API will be down for maintenance. &lt;/p&gt;      </description>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 -0500</pubDate>
+      <link>https://fixture.example/incidents/3</link>
+      <guid>https://fixture.example/incidents/3</guid>
+    </item>
+    <item>
+      <title>Degraded website and API data performance</title>
+      <description>
+&lt;p&gt; &lt;small&gt;Nov &lt;var data-var=&apos;date&apos;&gt;04&lt;/var&gt;, &lt;var data-var=&apos;time&apos;&gt;20:52&lt;/var&gt; EST&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - This incident has been resolved. &lt;/p&gt;      </description>
+      <pubDate>Wed, 04 Nov 2026 20:52:10 -0500</pubDate>
+      <link>https://fixture.example/incidents/4</link>
+      <guid>https://fixture.example/incidents/4</guid>
+    </item>
+  </channel>
+</rss>

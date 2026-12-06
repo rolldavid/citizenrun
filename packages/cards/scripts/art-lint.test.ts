@@ -456,7 +456,7 @@ describe('the art sources', () => {
           );
         }
       }
-      expect(placeholders, group).toBe(33);
+      expect(placeholders, group).toBe(35);
     }
   });
 });

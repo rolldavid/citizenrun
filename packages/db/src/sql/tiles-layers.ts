@@ -27,6 +27,18 @@ export const TILE_LAYER_ZOOMS: Readonly<Record<TileLayer, { minzoom: number; max
   mask: { minzoom: 3, maxzoom: 10 },
 };
 
+/** A district whose source key begins with this is never in a tile: the nation's (L-tile-districts, D-943). */
+export const UNDRAWN_DISTRICT_KEY_PREFIX = 'nation:';
+/** An office of this state is never in a tile: the President's and the Vice President's (L-tile-offices, D-943). */
+export const UNDRAWN_OFFICE_STATE = 'US';
+
+/** True when a district or office is never drawn on the map: the nation's district and offices (D-943). */
+export function neverInTile(row: { sourceKey: string; state: string }): boolean {
+  return (
+    row.sourceKey.startsWith(UNDRAWN_DISTRICT_KEY_PREFIX) || row.state === UNDRAWN_OFFICE_STATE
+  );
+}
+
 /** D-051: one feature per place from this zoom; clusters below it. */
 export const TILE_PLACE_MIN_ZOOM = 13;
 /** The zooms the pre-warm builds (D-055, D-204 rule 7). */

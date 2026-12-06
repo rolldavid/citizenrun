@@ -1,0 +1,139 @@
+import type { Db, Tx } from '@citizenrun/db';
+import { personLinks, receiptsThroughLinks } from '@citizenrun/db/records';
+import { MoneyChannelSchema, RecipientKindSchema } from '@citizenrun/shared';
+import type { MoneyChannel, MoneyRow, MoneyRowPage, RecipientKind } from '@citizenrun/shared';
+import {
+  compareRows,
+  ELECTION_ORDER,
+  listRecipientKind,
+  MONEY_CHANNELS,
+  channelIndex,
+} from '@citizenrun/shared/funding';
+import type { RowOrderKey } from '@citizenrun/shared/funding';
+import { fundingShown } from '@citizenrun/shared/record';
+import { z } from 'zod';
+import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
+import {
+  coverageOf,
+  federalCycles,
+  loadChangesFor,
+  reachOf,
+  resolveMoneyPerson,
+} from './person-money.ts';
+import { buildPeriodRows } from './rows.ts';
+import type { FundingReadContext } from './rows.ts';
+
+// E-FND-02: every listed row of a person in one period, channel list and recipient kind, in the
+// published order, rows under the floor included. A person's rows of one period are at most a few
+// thousand, so the filtered list is built in memory and the cursor is a keyset over it.
+
+const FEDERAL = 'federal';
+
+/** The cursor of E-FND-02: channel index, giving committee's FEC id or '', state donor name or '' (16), election index or -1, row key. */
+const MoneyRowCursorSchema = z.object({
+  c: z
+    .number()
+    .int()
+    .min(0)
+    .max(MONEY_CHANNELS.length - 1),
+  f: z.string().regex(/^(C\d{8})?$/),
+  n: z.string().max(300).optional(),
+  e: z
+    .number()
+    .int()
+    .min(-1)
+    .max(ELECTION_ORDER.length - 1),
+  k: z.string().min(1).max(300),
+});
+
+type MoneyRowCursor = z.infer<typeof MoneyRowCursorSchema>;
+
+function orderKeyOf(cursor: MoneyRowCursor): RowOrderKey {
+  const channel = MONEY_CHANNELS[cursor.c] ?? 'direct';
+  return {
+    channel,
+    committeeFecId: cursor.f === '' ? null : cursor.f,
+    election: cursor.e === -1 ? null : (ELECTION_ORDER[cursor.e] ?? null),
+    key: cursor.k,
+  };
+}
+
+function cursorOf(order: RowOrderKey): string {
+  return encodeCursor(MoneyRowCursorSchema, {
+    c: channelIndex(order.channel),
+    f: order.committeeFecId ?? '',
+    e: order.election === null ? -1 : ELECTION_ORDER.indexOf(order.election),
+    k: order.key,
+  });
+}
+
+function keptKind(channel: string, stored: string | null, wanted: RecipientKind): boolean {
+  const parsedChannel = MoneyChannelSchema.safeParse(channel);
+  const parsedKind = RecipientKindSchema.nullable().safeParse(stored);
+  if (!parsedChannel.success || !parsedKind.success) {
+    return false;
+  }
+  try {
+    return listRecipientKind(parsedChannel.data, parsedKind.data) === wanted;
+  } catch {
+    return false; // a contribution row with no recipient kind, which the database refuses
+  }
+}
+
+/** E-FND-02: one page of a person's rows; `not_found` as E-FND-01, and for a period that is not the person's. */
+export async function buildMoneyRowPage(
+  tx: Db | Tx,
+  ctx: FundingReadContext,
+  personRef: string,
+  query: {
+    cycle: number;
+    channels: readonly MoneyChannel[];
+    recipientKind: RecipientKind;
+    committees: readonly string[] | null;
+    scope?: string | undefined;
+    cursor: string | null;
+    limit: number;
+  },
+): Promise<MoneyRowPage | 'not_found'> {
+  const after = query.cursor === null ? null : decodeCursor(MoneyRowCursorSchema, query.cursor);
+  if (!fundingShown(ctx, FEDERAL) || (query.scope !== undefined && query.scope !== FEDERAL)) {
+    return 'not_found';
+  }
+  const person = await resolveMoneyPerson(tx, personRef);
+  if (person === null) {
+    return 'not_found';
+  }
+  const pc = (await federalCycles(tx, person.id)).find((c) => c.cycle === query.cycle);
+  if (pc === undefined) {
+    return 'not_found';
+  }
+  if (coverageOf(pc.coverage) !== 'covered') {
+    return { items: [], nextCursor: null };
+  }
+  const links = await personLinks(tx, person.id, FEDERAL, [pc.cycle]);
+  const receipts = (await receiptsThroughLinks(tx, reachOf(links), query.channels)).filter((r) =>
+    keptKind(r.channel, r.recipientKind, query.recipientKind),
+  );
+  const changes = await loadChangesFor(tx, links, receipts, []);
+  const built = await buildPeriodRows(tx, ctx, {
+    person,
+    cycle: pc.cycle,
+    electionsInCycle: pc.electionsInCycle,
+    links,
+    receipts,
+    changes,
+  });
+  const committees = query.committees === null ? null : new Set(query.committees);
+  const start = after === null ? null : orderKeyOf(after);
+  const listed = built.rows
+    .filter((r) => committees === null || committees.has(r.row.committee.key))
+    .sort((a, b) => compareRows(a.order, b.order))
+    .filter((r) => start === null || compareRows(r.order, start) > 0);
+  const page = listed.slice(0, query.limit);
+  const last = page.at(-1);
+  const items: MoneyRow[] = page.map((r) => r.row);
+  return {
+    items,
+    nextCursor: listed.length > query.limit && last !== undefined ? cursorOf(last.order) : null,
+  };
+}

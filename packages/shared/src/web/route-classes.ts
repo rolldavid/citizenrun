@@ -1,7 +1,8 @@
 // The route classes of the web shell and the app's guard (L-route-classes, D-537): one table both read.
 // The public app has no admin route, so `/admin` and the paths under it are `unknown` (D-801).
 
-export type RouteClass = 'public' | 'auth' | 'onboarding' | 'session' | 'dev' | 'unknown';
+export type RouteClass =
+  'public' | 'record_page' | 'auth' | 'onboarding' | 'session' | 'dev' | 'unknown';
 
 export type RouteClassRow = {
   readonly routeClass: Exclude<RouteClass, 'unknown'>;
@@ -10,6 +11,11 @@ export type RouteClassRow = {
 
 /** The class table as data, in its order; `:name` is one segment and a final `*` one or more. */
 export const ROUTE_CLASSES: readonly RouteClassRow[] = [
+  // The record pages (E-RWEB-01 to E-RWEB-04), indexed and listed in the sitemap (D-949).
+  {
+    routeClass: 'record_page',
+    patterns: ['/c/:slug/funding', '/committees/:fecId', '/how-we-count', '/corrections'],
+  },
   { routeClass: 'public', patterns: ['/', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'] },
   { routeClass: 'auth', patterns: ['/welcome', '/sign-in'] },
   {

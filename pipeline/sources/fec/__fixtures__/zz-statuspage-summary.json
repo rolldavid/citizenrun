@@ -1,0 +1,128 @@
+{
+  "page": {
+    "id": "fixture0page",
+    "name": "Fixture Status",
+    "url": "https://fixture.example",
+    "time_zone": "America/New_York",
+    "updated_at": "2026-12-03T09:00:00.000-05:00"
+  },
+  "components": [
+    {
+      "id": "h5y6sjq1c5yn",
+      "name": "Campaign finance data",
+      "status": "operational",
+      "group": true,
+      "group_id": null,
+      "page_id": "fixture0page",
+      "position": 1,
+      "description": null,
+      "showcase": false,
+      "only_show_if_degraded": false,
+      "components": ["ljp2rbs5sd4y", "d8cmgl3j96fz", "qnxrw7psgxxq"]
+    },
+    {
+      "id": "ljp2rbs5sd4y",
+      "name": "Downloads",
+      "status": "operational",
+      "group": false,
+      "group_id": "h5y6sjq1c5yn",
+      "page_id": "fixture0page",
+      "position": 7,
+      "description": null,
+      "showcase": true,
+      "only_show_if_degraded": false
+    },
+    {
+      "id": "d8cmgl3j96fz",
+      "name": "Data refresh",
+      "status": "operational",
+      "group": false,
+      "group_id": "h5y6sjq1c5yn",
+      "page_id": "fixture0page",
+      "position": 8,
+      "description": null,
+      "showcase": true,
+      "only_show_if_degraded": false
+    },
+    {
+      "id": "qnxrw7psgxxq",
+      "name": "Raising",
+      "status": "operational",
+      "group": false,
+      "group_id": "h5y6sjq1c5yn",
+      "page_id": "fixture0page",
+      "position": 1,
+      "description": null,
+      "showcase": true,
+      "only_show_if_degraded": false
+    },
+    {
+      "id": "6vlrg4p15w5j",
+      "name": "openFEC API",
+      "status": "operational",
+      "group": true,
+      "group_id": null,
+      "page_id": "fixture0page",
+      "position": 4,
+      "description": null,
+      "showcase": false,
+      "only_show_if_degraded": false,
+      "components": ["2j3ctjxtdc9h", "rshs82sw3xv0"]
+    },
+    {
+      "id": "2j3ctjxtdc9h",
+      "name": "Candidate",
+      "status": "operational",
+      "group": false,
+      "group_id": "6vlrg4p15w5j",
+      "page_id": "fixture0page",
+      "position": 1,
+      "description": null,
+      "showcase": true,
+      "only_show_if_degraded": false
+    },
+    {
+      "id": "rshs82sw3xv0",
+      "name": "Filings",
+      "status": "operational",
+      "group": false,
+      "group_id": "6vlrg4p15w5j",
+      "page_id": "fixture0page",
+      "position": 6,
+      "description": null,
+      "showcase": true,
+      "only_show_if_degraded": false
+    },
+    {
+      "id": "p102mc3wzf7d",
+      "name": "Legal resources",
+      "status": "operational",
+      "group": true,
+      "group_id": null,
+      "page_id": "fixture0page",
+      "position": 3,
+      "description": null,
+      "showcase": false,
+      "only_show_if_degraded": false,
+      "components": ["p4ktmf7ln1gz"]
+    },
+    {
+      "id": "p4ktmf7ln1gz",
+      "name": "Statutes",
+      "status": "operational",
+      "group": false,
+      "group_id": "p102mc3wzf7d",
+      "page_id": "fixture0page",
+      "position": 3,
+      "description": null,
+      "showcase": true,
+      "only_show_if_degraded": false
+    }
+  ],
+  "incidents": [],
+  "scheduled_maintenances": [],
+  "status": {
+    "indicator": "none",
+    "description": "All Systems Operational"
+  }
+}

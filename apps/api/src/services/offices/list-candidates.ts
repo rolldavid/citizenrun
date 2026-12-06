@@ -1,11 +1,13 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, IsoDateSchema, localDateTimeIn } from '@citizenrun/shared';
-import type { CandidacyView, Page } from '@citizenrun/shared';
+import type { OfficeCandidateView, Page } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews } from '../civic/loaders.ts';
+import { resolveRecordContext } from '../records/context.ts';
+import { officeFundingPointer } from './record-pointers.ts';
 import { resolveOfficeById } from './resolve-office.ts';
 
 // E-OFF-02: an office's candidacies, by election date, status, name and id (PB-32). People on a
@@ -129,7 +131,7 @@ async function isElectionOf(db: Db | Tx, electionId: string, officeId: string): 
   return rows.length > 0;
 }
 
-/** E-OFF-02: one page of an office's candidacies with the viewer's flags. */
+/** E-OFF-02: one page of an office's candidacies with the viewer's flags and the office's one Funding pointer. */
 export async function listOfficeCandidates(
   deps: Deps,
   input: {
@@ -140,7 +142,7 @@ export async function listOfficeCandidates(
     viewerId: string | null;
     now: Date;
   },
-): Promise<Page<CandidacyView>> {
+): Promise<Page<OfficeCandidateView>> {
   const after = input.cursor === null ? null : decodeCursor(CandidacyCursorSchema, input.cursor);
   const office = await resolveOfficeById(deps.db, input.officeId);
   if (office === null) {
@@ -149,10 +151,11 @@ export async function listOfficeCandidates(
   if (input.electionId !== null && !(await isElectionOf(deps.db, input.electionId, office.id))) {
     throw new ApiError('not_found');
   }
+  const today = localDateTimeIn(office.timezone, input.now).date;
   const rows = await listCandidacyIds(deps.db, {
     officeId: office.id,
     electionId: input.electionId,
-    today: localDateTimeIn(office.timezone, input.now).date,
+    today,
     after,
     limit: input.limit,
   });
@@ -162,15 +165,23 @@ export async function listOfficeCandidates(
     rows.length > input.limit && last !== undefined
       ? encodeCursor(CandidacyCursorSchema, { s: last.key, i: last.id })
       : null;
-  const views = await loadCandidacyViews(deps.db, {
-    ids: page.map((row) => row.id),
-    viewerId: input.viewerId,
-    now: input.now,
-    ctx: civicReadContextOf(deps),
-  });
+  const [views, fundingPointer] = await Promise.all([
+    loadCandidacyViews(deps.db, {
+      ids: page.map((row) => row.id),
+      viewerId: input.viewerId,
+      now: input.now,
+      ctx: civicReadContextOf(deps),
+    }),
+    // Only a federal office carries a pointer, so no other office reads the record context.
+    office.level === 'federal'
+      ? resolveRecordContext(deps, input.now).then((recordCtx) =>
+          officeFundingPointer(deps.db, recordCtx, { id: office.id, level: office.level, today }),
+        )
+      : null,
+  ]);
   const items = page.flatMap((row) => {
     const view = views.get(row.id);
-    return view === undefined ? [] : [view];
+    return view === undefined ? [] : [{ ...view, fundingPointer }];
   });
   return { items, nextCursor };
 }
