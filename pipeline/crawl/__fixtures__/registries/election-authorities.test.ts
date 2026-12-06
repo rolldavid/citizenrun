@@ -21,6 +21,26 @@ const TERMS_REFUSED_STATE_OFFICES: readonly string[] = ['NE'];
 
 const STATE_OFFICE_KEY = /^([a-z]{2})-state-election-office$/;
 
+/**
+ * County and parish office hosts whose published terms forbid automated collection or copying
+ * (D-331 rule 6, D-982), read through the fetcher on 2026-12-05: they keep no entry.
+ */
+const TERMS_REFUSED_HOSTS: readonly string[] = [
+  'www.calhouncountyil.gov',
+  'www.colesco.illinois.gov',
+  'www.cookcountyclerkil.gov',
+  'marshallcountyillinois.gov',
+];
+
+/** The official list each state's county and local offices were read on. */
+const LOCAL_LISTS: Readonly<Record<string, { source: string; page: string; count: number }>> = {
+  IL: {
+    source: 'il-county-election-offices',
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx',
+    count: 78,
+  },
+};
+
 /** Field names that would hold a person rather than an office. */
 const PERSON_FIELD = /director|official|clerk_name|contact|person|staff|supervisor_name|email|phone/i;
 
@@ -73,6 +93,26 @@ describe('the election-authority registry', () => {
         expect(field).not.toMatch(PERSON_FIELD);
       }
       expect(entry.name).toMatch(OFFICE_NAME);
+    }
+  });
+
+  it('keeps no entry on a host whose terms forbid automated collection', async () => {
+    for (const entry of await entries()) {
+      expect(TERMS_REFUSED_HOSTS, entry.key).not.toContain(new URL(entry.site).hostname);
+    }
+  });
+
+  it('cites the state list for every Illinois local office', async () => {
+    const local = (await entries()).filter((entry) => !STATE_OFFICE_KEY.test(entry.key));
+    for (const [state, list] of Object.entries(LOCAL_LISTS)) {
+      const offices = local.filter((entry) => entry.state === state);
+      expect(offices, state).toHaveLength(list.count);
+      for (const office of offices) {
+        expect(office.listed_by, office.key).toEqual({ source: list.source, page: list.page });
+        expect(office.terms.decision === 'allow' || office.terms.url === null, office.key).toBe(
+          true,
+        );
+      }
     }
   });
 

@@ -3921,6 +3921,23 @@
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
 
+- id: il-county-election-offices
+  kind: crawl_host
+  name: Illinois election authorities
+  publisher: Illinois State Board of Elections
+  url: https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-05
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Illinois State Board of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of the 108 election authorities (101 county clerks, one county election commission and six municipal election commissions), shown when a visitor chooses All Election Authorities on the page's public search form; read on 2026-12-05 through the fetcher. robots.txt disallows the host; it is recorded and no longer limits a request (D-982). An office enters the crawl registry only with a website the list gives."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
 - id: md-county-election-offices
   kind: crawl_host
   name: Maryland county election offices
