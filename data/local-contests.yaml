@@ -1,0 +1,622 @@
+# The contest inventory's placing rules (PIPE-contest-inventory, D-942 O-B): office strings of local
+# contests, as each source writes them, placed on a unit, an office type and a seat label.
+# The first rule of a state and source whose anchored pattern matches the office string places it.
+# A rule is written only from measured office strings, and only where every string it matches names
+# one office type; a string no rule matches is counted and listed, never guessed.
+
+# --- NC (MEDSL: office strings name the county, city or school system; district holds the seat) ---
+- state: NC
+  source: medsl
+  office_pattern: '^(?<unit>.+) COUNTY BOARD OF COMMISSIONERS$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: district
+  title: 'Board of Commissioners'
+- state: NC
+  source: medsl
+  office_pattern: '^(?<unit>.+) BOARD OF EDUCATION$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words:
+    [county public schools, county schools, city schools, public schools, schools, county, city]
+  district_from: district
+  title: 'Board of Education'
+- state: NC
+  source: medsl
+  office_pattern: '^(?:CITY|TOWN|VILLAGE) OF (?<unit>.+) MAYOR$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town, village]
+  district_from: none
+  title: 'Mayor'
+- state: NC
+  source: medsl
+  office_pattern: '^(?:CITY|TOWN|VILLAGE) OF (?<unit>.+?) (?:CITY |TOWN |VILLAGE )?COUNCIL(?: MEMBER)?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town, village]
+  district_from: district
+  title: 'Council'
+- state: NC
+  source: medsl
+  office_pattern: '^(?:CITY|TOWN|VILLAGE) OF (?<unit>.+?) BOARD OF COMMISSIONERS$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town, village]
+  district_from: district
+  title: 'Board of Commissioners'
+- state: NC
+  source: medsl
+  office_pattern: '^(?:CITY|TOWN|VILLAGE) OF (?<unit>.+?) (?:CITY |TOWN )?COMMISSIONER$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town, village]
+  district_from: district
+  title: 'Commissioner'
+- state: NC
+  source: medsl
+  office_pattern: '^(?:CITY|TOWN|VILLAGE) OF (?<unit>.+) ALDERMAN$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town, village]
+  district_from: district
+  title: 'Alderman'
+- state: NC
+  source: medsl
+  office_pattern: '^(?<unit>.+) SOIL AND WATER CONSERVATION DISTRICT SUPERVISOR$'
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words:
+    [
+      county soil and water conservation district,
+      soil and water conservation district,
+      county soil conservation district,
+      soil conservation district,
+    ]
+  district_from: none
+  title: 'Supervisor'
+- state: NC
+  source: medsl
+  office_pattern: '^(?:[A-Z]+ - )?(?<unit>.+) SANITARY DISTRICT SUPERVISORS?$'
+  office_type_id: water-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: [sanitary district]
+  district_from: none
+  title: 'Supervisor'
+
+# --- VA (MEDSL: a town council's district column holds the town; a school board's, the school division) ---
+- state: VA
+  source: medsl
+  office_pattern: '^(?:SPECIAL )?(?<unit>.+ CITY) COUNCIL MEMBER$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: []
+  district_from: district
+  title: 'Council'
+- state: VA
+  source: medsl
+  office_pattern: '^(?:SPECIAL )?(?<unit>.+) TOWN COUNCIL MEMBER$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: district
+  strip_words: [town]
+  district_from: none
+  title: 'Town Council'
+- state: VA
+  source: medsl
+  office_pattern: '^(?<unit>.+) MAYOR$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [town]
+  district_from: none
+  title: 'Mayor'
+- state: VA
+  source: medsl
+  office_pattern: '^(?:SPECIAL )?(?:.+ )?SCHOOL BOARD MEMBER$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: district
+  strip_words: [public schools, schools]
+  district_from: none
+  title: 'School Board'
+- state: VA
+  source: medsl
+  office_pattern: '^BOARD OF SUPERVISORS MEMBER$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: district
+  title: 'Board of Supervisors'
+- state: VA
+  source: medsl
+  office_pattern: "^COMMONWEALTH'S ATTORNEY FOR (?<unit>.+ COUNTY)$"
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: unit
+  strip_words: []
+  district_from: none
+  title: "Commonwealth's Attorney"
+- state: VA
+  source: medsl
+  office_pattern: '^(?<unit>.+ COUNTY) TREASURER$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: unit
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+- state: VA
+  source: medsl
+  office_pattern: '^(?<unit>.+ COUNTY) MEMBER COUNTY BOARD$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: unit
+  strip_words: []
+  district_from: none
+  title: 'Board'
+- state: VA
+  source: medsl
+  office_pattern: '^(?<unit>.+ CITY) SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: city
+  unit_from: unit
+  strip_words: []
+  district_from: none
+  title: 'Sheriff'
+
+# --- CA (MEDSL: the place column holds the county; a city or district body is not named) ---
+- state: CA
+  source: medsl
+  office_pattern: '^BOARD OF SUPERVISORS$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Board of Supervisors'
+- state: CA
+  source: medsl
+  office_pattern: '^DISTRICT ATTORNEY$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'District Attorney'
+- state: CA
+  source: medsl
+  office_pattern: '^SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Sheriff'
+
+# --- LA (MEDSL: the district column holds the town) ---
+- state: LA
+  source: medsl
+  office_pattern: '^MAYOR$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: district
+  strip_words: [town of, city of, village of, town, city, village]
+  district_from: none
+  title: 'Mayor'
+- state: LA
+  source: medsl
+  office_pattern: '^ALDERMEN$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: district
+  strip_words: [town of, city of, village of, town, city, village]
+  district_from: none
+  title: 'Board of Aldermen'
+
+# --- ME (MEDSL: office strings name the county; rows are reported by town) ---
+- state: ME
+  source: medsl
+  office_pattern: '^(?<unit>.+) COUNTY COMMISIONER$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: district
+  title: 'Commissioner'
+- state: ME
+  source: medsl
+  office_pattern: '^(?<unit>.+) COUNTY TREASURER$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: none
+  title: 'Treasurer'
+- state: ME
+  source: medsl
+  office_pattern: '^(?<unit>.+) SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: ME
+  source: medsl
+  office_pattern: '^(?<unit>.+) JUDGE OF PROBATE$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: none
+  title: 'Judge of Probate'
+
+# --- MN (MEDSL: the place column holds the county) ---
+- state: MN
+  source: medsl
+  office_pattern: '^(?:SPECIAL ELECTION FOR )?COUNTY COMMISSIONER$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Commissioner'
+- state: MN
+  source: medsl
+  office_pattern: '^SOIL AND WATER SUPERVISOR$'
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  strip_words:
+    [county soil and water conservation district, soil and water conservation district, county]
+  district_from: district
+  title: 'Supervisor'
+
+# --- MS (MEDSL: office strings name the county; the place column holds it) ---
+- state: MS
+  source: medsl
+  office_pattern: '^(?:.+ )?ELECTION COMMISSIONER$'
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Election Commissioner'
+- state: MS
+  source: medsl
+  office_pattern: '^(?<unit>.+?)(?: COUNTY)? SCHOOL BOARD$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: [county school district, school district, county]
+  district_from: district
+  title: 'School Board'
+
+# --- OH (MEDSL: the place column holds the county) ---
+- state: OH
+  source: medsl
+  office_pattern: '^PROSECUTING ATTORNEY$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Prosecuting Attorney'
+- state: OH
+  source: medsl
+  office_pattern: '^SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Sheriff'
+- state: OH
+  source: medsl
+  office_pattern: '^COUNTY COMMISSIONER(?: TERM COMMENCING \d{2}/\d{2}/\d{4}| UNEXPIRED TERM ENDING \d{2}/\d{2}/\d{4})?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Commissioner'
+- state: OH
+  source: medsl
+  office_pattern: '^COUNTY COUNCIL$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Council'
+- state: OH
+  source: medsl
+  office_pattern: '^COUNTY TREASURER$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+- state: OH
+  source: medsl
+  office_pattern: '^COUNTY AUDITOR(?: UNEXPIRED TERM ENDING \d{2}/\d{2}/\d{4})?$'
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Auditor'
+- state: OH
+  source: medsl
+  office_pattern: '^COUNTY EXECUTIVE$'
+  office_type_id: county-executive
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Executive'
+
+# --- SD (MEDSL: office strings end with the county) ---
+- state: SD
+  source: medsl
+  office_pattern: '^COUNTY COMMISSIONER AT LARGE (?<unit>.+)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: none
+  title: 'Commissioner'
+- state: SD
+  source: medsl
+  office_pattern: '^COUNTY COMMISSIONER (?<unit>.+) \k<unit>-(?<seat>\d{1,3})$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: seat
+  title: 'Commissioner'
+- state: SD
+  source: medsl
+  office_pattern: '^COUNTY TREASURER (?<unit>.+)$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: none
+  title: 'Treasurer'
+- state: SD
+  source: medsl
+  office_pattern: '^STATES ATTORNEY (?<unit>.+)$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: none
+  title: 'States Attorney'
+
+# --- TX (MEDSL: office strings name the county) ---
+- state: TX
+  source: medsl
+  office_pattern: '^(?<unit>.+) COUNTY COMMISSIONER$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: district
+  title: 'Commissioner'
+- state: TX
+  source: medsl
+  office_pattern: '^(?<unit>.+) COUNTY SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: TX
+  source: medsl
+  office_pattern: '^(?<unit>.+) COUNTY TAX ASSESSOR-COLLECTOR$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: none
+  title: 'Tax Assessor-Collector'
+- state: TX
+  source: medsl
+  office_pattern: '^(?<unit>.+) COUNTY ATTORNEY$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: none
+  title: 'Attorney'
+
+# --- UT (MEDSL: the place column holds the county; a school board string names its district) ---
+- state: UT
+  source: medsl
+  office_pattern: '^(?:[A-Z ]+ COUNTY |COUNTY )?ASSESSOR$'
+  office_type_id: county-assessor
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Assessor'
+- state: UT
+  source: medsl
+  office_pattern: '^(?:[A-Z ]+ COUNTY |COUNTY )?TREASURER$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+- state: UT
+  source: medsl
+  office_pattern: '^(?:[A-Z ]+ COUNTY |COUNTY )?SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Sheriff'
+- state: UT
+  source: medsl
+  office_pattern: '^(?:[A-Z ]+ COUNTY |COUNTY )?COMMISSION(?:ER)?(?: DISTRICT)?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Commission'
+- state: UT
+  source: medsl
+  office_pattern: '^(?:[A-Z ]+ )?COUNTY COUNCIL(?: - DISTRICT| DISTRICT)?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Council'
+- state: UT
+  source: medsl
+  office_pattern: '^COUNTY MAYOR$'
+  office_type_id: county-executive
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Mayor'
+- state: UT
+  source: medsl
+  office_pattern: '^COUNTY ATTORNEY$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Attorney'
+- state: UT
+  source: medsl
+  office_pattern: '^(?:LOCAL )?SCHOOL BOARD DISTRICT$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [county school district, school district, county]
+  district_from: district
+  title: 'School Board'
+- state: UT
+  source: medsl
+  office_pattern: '^(?!STATE )(?<unit>.+?) (?:LOCAL )?SCHOOL (?:BOARD DISTRICT|BOARD|DISTRICT)$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: [county school district, city school district, school district, county, city]
+  district_from: district
+  title: 'School Board'
+- state: UT
+  source: medsl
+  office_pattern: '^SCHOOL BOARD (?<unit>.+)$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: [county school district, city school district, school district, county, city]
+  district_from: district
+  title: 'School Board'
+
+# --- WA (MEDSL: the place column holds the county; county commissioner strings take many forms) ---
+- state: WA
+  source: medsl
+  office_pattern: '^(?!.*\b(?:PUD|PUBLIC|PORT|HOSPITAL|FIRE)\b)(?:[A-Z]+ ){0,2}(?:COUNTY )?COMMISSIONER(?: COMMISSIONER)?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Commissioner'
+- state: WA
+  source: medsl
+  office_pattern: '^COMMISSIONER DISTRICT ALL COUNTY COMMISSIONER,$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Commissioner'
+- state: WA
+  source: medsl
+  office_pattern: '^(?!.*\b(?:PUD|PUBLIC|PORT|HOSPITAL|FIRE)\b)(?:[A-Z]+ ){1,3}COMMISSIONER,? (?:DISTRICT |NO\. )?#?0?(?<seat>\d)(?: COUNTY COMMISSIONER)?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: seat
+  title: 'Commissioner'
+- state: WA
+  source: medsl
+  office_pattern: '^(?:[A-Z]+ )?COUNCIL RESIDENCY DISTRICT (?<seat>\d)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: seat
+  title: 'Council'
+- state: WA
+  source: medsl
+  office_pattern: '^[A-Z]+ COUNTY COUNCILOR$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Councilor'
+- state: WA
+  source: medsl
+  office_pattern: '^[A-Z]+ EXECUTIVE$'
+  office_type_id: county-executive
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Executive'
+- state: WA
+  source: medsl
+  office_pattern: '^[A-Z]+ SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Sheriff'
+- state: WA
+  source: medsl
+  office_pattern: '^[A-Z]+ (?:COUNTY PROSECUTOR|PROSECUTING ATTORNEY)$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Prosecuting Attorney'
+- state: WA
+  source: medsl
+  office_pattern: '^CITY OF (?<unit>.+) COUNCIL POSITION NO\. (?<seat>\d{1,2})$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: seat
+  title: 'Council'

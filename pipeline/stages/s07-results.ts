@@ -149,15 +149,16 @@ export type S07ResultsDeps = {
  * that date is the state part's failure. Older dates that fail are counted in `results_export:<ST>`.
  */
 async function readNewestExport(ctx: RunContext, state: ResultsState): Promise<void> {
-  const source = STATE_RESULTS_SOURCES[state];
-  if (source.status === 'robots') {
-    return;
-  }
-  const newest = [...(await listStoredExports(ctx, source))].sort((a, b) =>
-    byteOrder(b.date, a.date),
-  )[0];
-  if (newest !== undefined) {
-    await readTallies(ctx, source, newest);
+  for (const source of STATE_RESULTS_SOURCES[state] ?? []) {
+    if (source.status !== 'export') {
+      continue;
+    }
+    const newest = [...(await listStoredExports(ctx, source))].sort((a, b) =>
+      byteOrder(b.date, a.date),
+    )[0];
+    if (newest !== undefined) {
+      await readTallies(ctx, source, newest);
+    }
   }
 }
 

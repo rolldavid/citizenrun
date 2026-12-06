@@ -1,6 +1,8 @@
 // A results contest placed on an office through the state's filing contest map (the same maps
-// serve PIPE-results-state), and its election from the state's stage outputs or, when the date has
+// serve PIPE-results-state) or, for a source with none, through the contest inventory's resolver
+// (PIPE-contest-inventory), and its election from the state's stage outputs or, when the date has
 // none, from what the source says.
+import { assertNever } from '@citizenrun/shared';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import { resolveOffice as resolveLa } from '../../filings/adapters/la-sos/contest-map.ts';
 import { resolveLaElection } from '../../filings/adapters/la-sos/elections.ts';
@@ -9,7 +11,14 @@ import { resolveOffice as resolveVa } from '../../filings/adapters/va-elections/
 import { resolveOffice as resolveWa } from '../../filings/adapters/wa-sos/contest-map.ts';
 import { filingParty } from '../../filings/status-map.ts';
 import type { ParseContext } from '../../filings/types.ts';
-import type { ContestTally, ResultsState } from './types.ts';
+import { resolveInventoryContest } from '../../stages/contests/resolve.ts';
+import type {
+  InventoryOfficeRef,
+  PlaceableGroup,
+  UnitIndexEntry,
+} from '../../stages/contests/resolve.ts';
+import type { LocalContestRule } from '../../stages/contests/rules.ts';
+import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
 
 export type ResolvedResultContest = {
   readonly officeSlug: string;
@@ -18,8 +27,18 @@ export type ResolvedResultContest = {
   readonly electionKey: string | null;
 };
 
+/** What the inventory resolver reads: the state's placing rules, units and offices (stage 2 and stage 4 refs). */
+export type InventoryResolveContext = {
+  readonly rules: readonly LocalContestRule[];
+  readonly units: readonly UnitIndexEntry[];
+  readonly offices: readonly InventoryOfficeRef[];
+};
+
+/** The source fields the dispatch reads; a source without `resolver` uses its state's filing map. */
+export type ResultContestSource = Pick<StateResultsSource, 'id' | 'resolver'>;
+
 const CONTEST_MAPS: Readonly<
-  Record<ResultsState, (row: AllowedFilingRow, parse: ParseContext) => string | null>
+  Partial<Record<ResultsState, (row: AllowedFilingRow, parse: ParseContext) => string | null>>
 > = {
   NC: resolveNc,
   WA: resolveWa,
@@ -82,42 +101,89 @@ export function kindFromSource(
   electionDate: string,
   parse: ParseContext,
 ): ElectionKind | null {
-  switch (state) {
-    case 'NC':
-      if (NC_RUNOFF.test(tally.contestName)) return 'primary_runoff';
-      return tally.partyText === null ? 'general' : 'primary';
-    case 'WA': {
-      const month = electionDate.slice(5, 7);
-      if (month === '08') return 'primary';
-      if (month === '11') return 'general';
-      return 'special';
+  if (state === 'NC') {
+    if (NC_RUNOFF.test(tally.contestName)) return 'primary_runoff';
+    return tally.partyText === null ? 'general' : 'primary';
+  }
+  if (state === 'WA') {
+    const month = electionDate.slice(5, 7);
+    if (month === '08') return 'primary';
+    if (month === '11') return 'general';
+    return 'special';
+  }
+  if (state === 'LA') {
+    const labelled = kindFromLabel(tally.electionLabel);
+    if (labelled !== null || tally.electionLabel !== null) return labelled;
+    const [year, month, day] = electionDate.split('-');
+    return (
+      resolveLaElection(`${month ?? ''}/${day ?? ''}/${year ?? ''}`, null, null, parse)?.kind ??
+      null
+    );
+  }
+  // Virginia and every other source name the election, or the kind is not known.
+  return kindFromLabel(tally.electionLabel);
+}
+
+/** The contest a tally is to the inventory resolver: its office, district and place texts as written. */
+export function inventoryGroup(source: ResultContestSource, tally: ContestTally): PlaceableGroup {
+  return {
+    source: source.id,
+    officeText: tally.contestName,
+    districtText: tally.districtText,
+    jurisdictionText: tally.jurisdictionText,
+    countyFips: null,
+  };
+}
+
+/** The office slug of a tally through the source's resolver; null when it places none. */
+function officeOf(
+  state: ResultsState,
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source: ResultContestSource | undefined,
+  inventory: InventoryResolveContext | null,
+): string | null {
+  const resolver = source?.resolver ?? 'filing_map';
+  switch (resolver) {
+    case 'filing_map': {
+      const map = CONTEST_MAPS[state];
+      return map === undefined
+        ? null
+        : map(contestRow(state, tally, electionDate, sourceUrl), parse);
     }
-    case 'LA': {
-      const labelled = kindFromLabel(tally.electionLabel);
-      if (labelled !== null || tally.electionLabel !== null) return labelled;
-      const [year, month, day] = electionDate.split('-');
-      return (
-        resolveLaElection(`${month ?? ''}/${day ?? ''}/${year ?? ''}`, null, null, parse)?.kind ??
-        null
-      );
+    case 'inventory': {
+      if (source === undefined || inventory === null) return null;
+      const found = resolveInventoryContest(inventoryGroup(source, tally), {
+        ...inventory,
+        state,
+      });
+      return 'officeSlug' in found ? found.officeSlug : null;
     }
-    case 'VA':
-      return kindFromLabel(tally.electionLabel);
+    default:
+      return assertNever(resolver);
   }
 }
 
-/** The office, kind, party and election key of a tally; null when the contest map places it on no office or on a placeholder. */
+/**
+ * The office, kind, party and election key of a tally; null when the source's resolver places it
+ * on no office or on a placeholder. `source` picks the resolver (absent: the state's filing contest
+ * map); an `inventory` source needs `inventory`, and places nothing without it.
+ */
 export function resolveResultContest(
   state: ResultsState,
   tally: ContestTally,
   electionDate: string,
   sourceUrl: string,
   parse: ParseContext,
+  source?: ResultContestSource,
+  inventory: InventoryResolveContext | null = null,
 ): ResolvedResultContest | null {
   if (!tally.candidates.some((candidate) => !candidate.writeIn)) {
     return null;
   }
-  const officeSlug = CONTEST_MAPS[state](contestRow(state, tally, electionDate, sourceUrl), parse);
+  const officeSlug = officeOf(state, tally, electionDate, sourceUrl, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;
