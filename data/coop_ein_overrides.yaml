@@ -1,2 +1,40 @@
 # Electric co-op to EIN matches that the matching rule misses.
-[]
+- eia_utility_number: 1884
+  ein: '410155615'
+  reason: 'IRS EO BMF subsection 12 row BLUE EARTH NICOLLET FARIBAULT COOPERATIVE ELECTRIC ASSOCIATION, MANKATO MN, whose IRS sort name is BENCO ELECTRIC COOPERATIVE, the EIA name; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 2316
+  ein: '410167135'
+  reason: 'IRS EO BMF subsection 12 row BROWN COUNTY RURAL ELECTRICAL ASSOCIATION, SLEEPY EYE MN; EIA abbreviates Electrical as Elec; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 4346
+  ein: '410203975'
+  reason: 'IRS EO BMF subsection 12 row COOPERATIVE LIGHT AND POWER ASSOCIATION OF LAKE COUNTY, TWO HARBORS MN; EIA shortens the name to Cooperative Light & Power; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 4577
+  ein: '410208552'
+  reason: 'IRS EO BMF subsection 12 row CROW WING COOPERATIVE POWER & LIGHT COMPANY, BRAINERD MN; EIA cuts Company to Comp; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 9475
+  ein: '410330817'
+  reason: 'IRS EO BMF subsection 12 row ITASCA MANTRAP CO-OP ELECTRICAL ASSN, PARK RAPIDS MN; EIA writes Itasca-Mantrap with a hyphen; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 10618
+  ein: '410363020'
+  reason: 'IRS EO BMF subsection 12 row LAKE REGION ELECTRIC COOPERATIVE, PEL RAPIDS MN; EIA adds the suffix - (MN); EIA 2025 gives no city (D-879).'
+- eia_utility_number: 13731
+  ein: '410449191'
+  reason: 'IRS EO BMF subsection 12 row NORTH STAR ELECTRIC COOPERATIVE INCORPORATED, BAUDETTE MN; EIA abbreviates it North Star Electric Coop, Inc; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 15845
+  ein: '410501059'
+  reason: 'IRS EO BMF subsection 12 row RENVILLE-SIBLEY COOPERATIVE POWER ASSOCIATION, DANUBE MN; EIA abbreviates it Renville-Sibley Coop Pwr Assn; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 18047
+  ein: '410558515'
+  reason: 'IRS EO BMF subsection 12 row STEELE WASECA COOPERATIVE ELECTRIC, OWATONNA MN; EIA writes Steele-Waseca with a hyphen; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 26939
+  ein: '410497361'
+  reason: 'IRS EO BMF subsection 12 row RED RIVER VALLEY COOPERATIVE POWER ASSN, HALSTAD MN; EIA abbreviates Cooperative Power as Coop Pwr; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 27422
+  ein: '410579258'
+  reason: 'IRS EO BMF subsection 12 row TODD WADENA ELECTRIC CO-OPERATIVE, WADENA MN; EIA writes Todd-Wadena Electric Coop; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 40165
+  ein: '870339348'
+  reason: 'IRS EO BMF (edition 2026-11-10) lists DIXIE ESCALANTE RURAL, 71 E HIGHWAY 56, BERYL, UT, subsection 12 (a 501(c)(12) cooperative): the truncated name of the Dixie Escalante Rural Electric Association (EIA name Dixie Escalante R E A, Inc), whose office is in Beryl.'
+- eia_utility_number: 40304
+  ein: '410419129'
+  reason: 'IRS EO BMF subsection 12 row MINNESOTA VALLEY COOPERATIVE LIGHT AND POWER ASSOCIATION, MONTEVIDEO MN; EIA abbreviates it Minnesota Valley Coop L&P Assn; the other near row, MINNESOTA VALLEY ELECTRIC COOPERATIVE (JORDAN), is another co-op; EIA 2025 gives no city (D-879).'

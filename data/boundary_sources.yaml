@@ -107,3 +107,30 @@
   label_field: sup_dist
   label_prefix: 'District '
   format: geojson
+- key: ne-omaha-council-districts
+  place_geoid: '3137000'
+  url: https://dcgis.org/server/rest/services/Hosted/Omaha_City_Council_Districts_(source)_view/FeatureServer/0/query?where=1%3D1&outFields=district&f=geojson
+  publisher: 'Douglas County, Nebraska (DCGIS)'
+  licence_text: 'No licence is stated on the layer or its feature service (its copyright text is empty), whose description reads "Omaha City Council district boundaries." and "The Omaha City Council approved this redistricting plan on 12/21/2021 following the decennial census redistricting process." and "Layer maintained by DCGIS"; the publisher is the Omaha and Douglas County GIS office itself.'
+  retrieved_on: 2026-12-06
+  label_field: district
+  label_prefix: 'District '
+  format: geojson
+- key: mn-minneapolis-council-wards
+  place_geoid: '2743000'
+  url: https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/msvcWards_2022/FeatureServer/0/query?where=1%3D1&outFields=BDNUM&f=geojson
+  publisher: 'City of Minneapolis'
+  licence_text: 'City of Minneapolis has waived all copyright and related or neighboring rights to Open Data.'
+  retrieved_on: 2026-12-06
+  label_field: BDNUM
+  label_prefix: 'Ward '
+  format: geojson
+- key: ut-salt-lake-city-council-districts
+  place_geoid: '4967000'
+  url: https://maps.slc.gov/server/rest/services/BOUNDARIES/City_Council_Districts/MapServer/0/query?where=1%3D1&outFields=CITYCOUNCIL_ID&f=geojson
+  publisher: 'Salt Lake City'
+  licence_text: 'No licence stated (the item''s licenseInfo reads "None"); published by Salt Lake City, SLC Central GIS Team, on its own map server as "Salt Lake City Council Districts 2022".'
+  retrieved_on: 2026-12-06
+  label_field: CITYCOUNCIL_ID
+  label_prefix: 'District '
+  format: geojson
