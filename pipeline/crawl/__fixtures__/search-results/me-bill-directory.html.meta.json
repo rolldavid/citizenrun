@@ -1,0 +1,13 @@
+{
+  "url": "https://legislature.maine.gov/legis/bills/billdirectory_ps.asp?snum=133&ldFrom=1",
+  "fetchedAt": "2026-12-05T23:11:19.393Z",
+  "sha256": "91fb5143c910f3b2039e82f6f3908867979df313ce2fcc3898be03f0c4616d22",
+  "contentType": "text/html",
+  "originalSha256": "ff80b64ec0cec45ab520873870859da63ac0ebb82dd519c4e936e9ab4d968950",
+  "transformations": [
+    "kept the title block heading and the results table (LD 1), unchanged; added a minimal html, head and body around them",
+    "dropped the scripts, navigation and the footer (office contact details)",
+    "dropped two HTML comments that held a server file path",
+    "CRLF line endings changed to LF"
+  ]
+}

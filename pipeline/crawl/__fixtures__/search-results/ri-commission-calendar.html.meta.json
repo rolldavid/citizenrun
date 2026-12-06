@@ -1,0 +1,12 @@
+{
+  "url": "https://status.rilegislature.gov/commission_board_calendar.aspx",
+  "fetchedAt": "2026-12-05T23:08:49.673Z",
+  "sha256": "564ced7c3113e708725eaaf3aa8f93f96ed8af8e75690d1cae23edbd5fe65fef",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "99075489cda02da5de85e5b9e70072eaaf7c37c9efa9d9ee3356975bc86d2574",
+  "transformations": [
+    "kept the calendar heading and the meeting table, unchanged; added a minimal html, head and body around them",
+    "dropped the scripts, navigation, view state and footer",
+    "CRLF line endings changed to LF"
+  ]
+}
