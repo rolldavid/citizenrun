@@ -6795,6 +6795,79 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "turnoutRate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "turnoutBasis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "registered",
+              "adults",
+              null
+            ]
+          },
+          "turnoutDenominator": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "turnoutAsOf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "turnoutPopulationYear": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "turnoutSourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "turnoutConflict": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "registered": {
+                "type": "integer"
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "state_statistics",
+                  "eavs"
+                ]
+              },
+              "asOf": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "sourceUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "registered",
+              "basis",
+              "asOf",
+              "sourceUrl"
+            ]
           }
         },
         "required": [
@@ -6807,7 +6880,14 @@
           "contested",
           "certified",
           "sourceUrl",
-          "checkedAt"
+          "checkedAt",
+          "turnoutRate",
+          "turnoutBasis",
+          "turnoutDenominator",
+          "turnoutAsOf",
+          "turnoutPopulationYear",
+          "turnoutSourceUrl",
+          "turnoutConflict"
         ]
       },
       "OfficeListPage": {

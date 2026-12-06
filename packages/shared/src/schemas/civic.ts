@@ -331,6 +331,26 @@ export const OfficeLastResultSchema = z
     certified: z.boolean(),
     sourceUrl: nullableText,
     checkedAt: InstantSchema.nullable(),
+    /** 100 x totalVotes / turnoutDenominator to one decimal (L-rounding); null when either is null or the denominator is 0. */
+    turnoutRate: z.number().nullable(),
+    /** registered: a district_registrations row; adults: districts.population_18 (D-942). */
+    turnoutBasis: z.enum(['registered', 'adults']).nullable(),
+    turnoutDenominator: nullableInt,
+    /** The registration row's as_of; null for adults. */
+    turnoutAsOf: nullableDate,
+    /** field_meta.population_18.population_year for adults; null for registered. */
+    turnoutPopulationYear: nullableInt,
+    /** The registration row's source_url, or field_meta.population_18.source_url for adults. */
+    turnoutSourceUrl: nullableText,
+    /** A second registration count of another basis within 7 days that differs by more than 2% (D-944). */
+    turnoutConflict: z
+      .object({
+        registered: z.number().int(),
+        basis: z.enum(['state_statistics', 'eavs']),
+        asOf: IsoDateSchema,
+        sourceUrl: z.string(),
+      })
+      .nullable(),
   })
   .meta({ id: 'OfficeLastResult' });
 

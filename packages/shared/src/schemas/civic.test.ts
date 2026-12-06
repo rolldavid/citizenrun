@@ -40,6 +40,8 @@ import {
   declarationViewNullsFixture,
   electorContestViewFixture,
   fillableFormFixture,
+  lastResultAdultTurnout,
+  lastResultRegisteredTurnout,
   linkOnlyFormFixture,
   officeDetailWithTermEnd,
   officeSummaryElectoral,
@@ -299,6 +301,13 @@ describe('the last result on an office summary', () => {
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',
+      turnoutRate: null,
+      turnoutBasis: null,
+      turnoutDenominator: null,
+      turnoutAsOf: null,
+      turnoutPopulationYear: null,
+      turnoutSourceUrl: null,
+      turnoutConflict: null,
     });
     const unopposed = OfficeSummarySchema.parse(officeSummaryUnopposed).lastResult;
     expect(unopposed).toMatchObject({ contested: false, marginVotes: null, marginPoints: null });
@@ -337,6 +346,91 @@ describe('the last result on an office summary', () => {
     expect(OfficeLastResultSchema.safeParse({ ...base, electionDate: '2024-11' }).success).toBe(
       false,
     );
+  });
+});
+
+describe('turnout on the last result', () => {
+  it('the turnout fixtures parse', () => {
+    expect(OfficeLastResultSchema.parse(lastResultRegisteredTurnout)).toEqual(
+      lastResultRegisteredTurnout,
+    );
+    expect(lastResultRegisteredTurnout).toMatchObject({
+      totalVotes: 12400,
+      turnoutDenominator: 31000,
+      turnoutRate: 40,
+      turnoutBasis: 'registered',
+      turnoutAsOf: '2024-10-15',
+      turnoutPopulationYear: null,
+    });
+    expect(OfficeLastResultSchema.parse(lastResultAdultTurnout)).toEqual(lastResultAdultTurnout);
+    expect(lastResultAdultTurnout).toMatchObject({
+      turnoutBasis: 'adults',
+      turnoutAsOf: null,
+      turnoutPopulationYear: 2023,
+    });
+    expect(
+      OfficeSummarySchema.safeParse({
+        ...officeSummaryWonBy,
+        lastResult: lastResultRegisteredTurnout,
+      }).success,
+    ).toBe(true);
+  });
+
+  it('the seven turnout keys follow checkedAt and are never left out', () => {
+    const keys = Object.keys(OfficeLastResultSchema.shape);
+    expect(keys.slice(keys.indexOf('checkedAt') + 1)).toEqual([
+      'turnoutRate',
+      'turnoutBasis',
+      'turnoutDenominator',
+      'turnoutAsOf',
+      'turnoutPopulationYear',
+      'turnoutSourceUrl',
+      'turnoutConflict',
+    ]);
+    for (const key of keys.slice(keys.indexOf('checkedAt') + 1)) {
+      expect(
+        OfficeLastResultSchema.safeParse(without(lastResultRegisteredTurnout, key)).success,
+      ).toBe(false);
+    }
+  });
+
+  it('a basis other than registered or adults is refused', () => {
+    const result = OfficeLastResultSchema.safeParse({
+      ...lastResultRegisteredTurnout,
+      turnoutBasis: 'voters',
+    });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result).map((issue) => issue.path)).toEqual(['turnoutBasis']);
+  });
+
+  it('a conflict names a count, a registration basis, a date and a source', () => {
+    const conflict = {
+      registered: 32000,
+      basis: 'eavs',
+      asOf: '2024-10-10',
+      sourceUrl: 'https://example.test/fixture-eavs',
+    } as const;
+    expect(
+      OfficeLastResultSchema.safeParse({
+        ...lastResultRegisteredTurnout,
+        turnoutConflict: conflict,
+      }).success,
+    ).toBe(true);
+    for (const bad of [
+      { ...conflict, basis: 'registered' },
+      { ...conflict, registered: 31999.5 },
+      { ...conflict, asOf: '2024-10' },
+      without(conflict, 'sourceUrl'),
+    ]) {
+      expect(
+        OfficeLastResultSchema.safeParse({ ...lastResultRegisteredTurnout, turnoutConflict: bad })
+          .success,
+      ).toBe(false);
+    }
+    expect(
+      OfficeLastResultSchema.safeParse({ ...lastResultRegisteredTurnout, turnoutDenominator: 1.5 })
+        .success,
+    ).toBe(false);
   });
 });
 
