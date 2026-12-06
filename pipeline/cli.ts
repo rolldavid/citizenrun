@@ -99,6 +99,12 @@ import {
   openWindowStates,
   sortedStateCodes,
 } from './stages/s06-crawl.ts';
+import {
+  DISCOVERY_BUDGET,
+  DiscoveryOutError,
+  mergeLegistarDiscovery,
+  runLegistarDiscoverWithResult,
+} from './sources/legistar-discover.ts';
 import { spikeLabelsCommand } from './spike/22/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
@@ -1458,6 +1464,89 @@ const secondPassCommand: Command = {
   },
 };
 
+const LEGISTAR_DISCOVER_USAGE =
+  'legistar-discover --out <dir> [--resume] [--budget <1-1200>] | legistar-discover --merge --out <dir>';
+const RESUME = 'resume';
+const MERGE = 'merge';
+const DISCOVER_BUDGET = 'budget';
+const LEGISTAR_DISCOVER_FLAGS: ReadonlySet<string> = new Set([
+  'out',
+  RESUME,
+  MERGE,
+  DISCOVER_BUDGET,
+]);
+
+/** The `--budget` of `legistar-discover`, the default when absent; null when it is not 1 to 1,200. */
+function discoverBudget(args: ParsedArgs): number | null {
+  const text = args.flags.get(DISCOVER_BUDGET);
+  if (text === undefined) {
+    return DISCOVERY_BUDGET;
+  }
+  const budget = /^[1-9]\d{0,3}$/.test(text) ? Number(text) : Number.NaN;
+  return budget >= 1 && budget <= DISCOVERY_BUDGET ? budget : null;
+}
+
+/**
+ * `legistar-discover`: probes Legistar client names derived from the Census listing into `--out`
+ * within a request budget of at most 1,200 (D-770), continuing a run there with `--resume`.
+ * `--merge --out <dir>` writes the clients the folder found into data/legistar-discovery.yaml; it
+ * needs no environment, bucket or fetcher, so it runs before the environment is read.
+ */
+function legistarDiscoverCommand(): Command {
+  return {
+    name: 'legistar-discover',
+    usage: LEGISTAR_DISCOVER_USAGE,
+    needsFetcher: (args) => !args.flags.has(MERGE),
+    async beforeEnv(args) {
+      const out = args.flags.get('out');
+      const merge = args.flags.has(MERGE);
+      if (
+        [...args.flags.keys()].some((flag) => !LEGISTAR_DISCOVER_FLAGS.has(flag)) ||
+        [RESUME, MERGE].some((flag) => (args.flags.get(flag) ?? SWITCH_ON) !== SWITCH_ON) ||
+        out === undefined ||
+        out === '' ||
+        args.states !== null ||
+        args.dryRun ||
+        discoverBudget(args) === null ||
+        (merge && (args.flags.has(RESUME) || args.flags.has(DISCOVER_BUDGET)))
+      ) {
+        console.error(`usage: pnpm run pipeline ${LEGISTAR_DISCOVER_USAGE}`);
+        return 2;
+      }
+      if (!merge) {
+        return null;
+      }
+      try {
+        const result = await mergeLegistarDiscovery({ out: resolve(out) });
+        console.log(
+          `legistar-discover --merge: ${String(result.added)} added, ${String(result.updated)} updated, ${String(result.total)} clients; pass ${result.progress.pass}, done ${String(result.progress.done)}, checked through ${result.progress.checked_through}`,
+        );
+        return 0;
+      } catch (error) {
+        if (error instanceof DiscoveryOutError) {
+          console.error(`legistar-discover --merge: ${error.reason}`);
+          return 1;
+        }
+        throw error;
+      }
+    },
+    async run(ctx, args) {
+      const result = await runLegistarDiscoverWithResult(ctx, {
+        out: resolve(args.flags.get('out') ?? ''),
+        budget: discoverBudget(args) ?? DISCOVERY_BUDGET,
+        resume: args.flags.has(RESUME),
+      });
+      const line = `legistar-discover: stopped=${result.stopped} pass=${result.pass ?? 'none'} next=${String(result.next)}/${String(result.total)} probed=${String(result.probed)} clients=${String(result.clients)} requests=${String(result.requests)}`;
+      if (result.exitCode === 0) {
+        console.log(line);
+      } else {
+        console.error(line);
+      }
+      return result.exitCode;
+    },
+  };
+}
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -1715,6 +1804,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     crawlDailyCommand,
     templatesRegroundCommand,
     secondPassCommand,
+    legistarDiscoverCommand(),
   ];
 }
 
@@ -2235,7 +2325,9 @@ export async function main(
   const publish = archive === null ? null : takeSwitch(archive.argv, PUBLISH);
   const backfill = publish === null ? null : takeSwitch(publish.argv, BACKFILL);
   const spendingOnly = backfill === null ? null : takeSwitch(backfill.argv, SPENDING_ONLY);
-  const replayState = spendingOnly === null ? null : takeReplayState(spendingOnly.argv);
+  const resume = spendingOnly === null ? null : takeSwitch(spendingOnly.argv, RESUME);
+  const merge = resume === null ? null : takeSwitch(resume.argv, MERGE);
+  const replayState = merge === null ? null : takeReplayState(merge.argv);
   if (
     help === null ||
     check === null ||
@@ -2248,6 +2340,8 @@ export async function main(
     publish === null ||
     backfill === null ||
     spendingOnly === null ||
+    resume === null ||
+    merge === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -2285,6 +2379,8 @@ export async function main(
       [publish.on, PUBLISH],
       [backfill.on, BACKFILL],
       [spendingOnly.on, SPENDING_ONLY],
+      [resume.on, RESUME],
+      [merge.on, MERGE],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
