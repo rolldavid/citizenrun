@@ -339,10 +339,10 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of query.wikidata.org disallows /sparql and /bigdata for every user agent. /sparql is read; robots.txt is recorded but does not limit the request (crawl policy).
+  notes: robots.txt of query.wikidata.org disallows /sparql and /bigdata for every user agent. /sparql is read; robots.txt is recorded but does not limit the request (crawl policy). Read daily for local holders (D-945) by the local bodies stage, one SPARQL query per state for the current P39 holders (no P582) of mayor and county executive positions whose P1001 is a place or county of the state, linked to the Census unit by the item's FIPS identifier, and each holder's P18; the people stage still reads it daily for state and federal officials.
   cadence: daily
   fetch_class: api
-  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: nicknames
   kind: dataset
@@ -1741,6 +1741,24 @@
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
 
+- id: legistar
+  kind: dataset
+  name: Legistar Web API
+  publisher: Granicus, for each government client
+  url: https://webapi.legistar.com/
+  terms_url: https://webapi.legistar.com/Home/Examples
+  terms_read_on: 2026-12-05
+  basis: Each client is a government publishing its own public records (its bodies, members' office records and meetings) through its own Legistar instance; the API returns only items the client marks public and viewable on its InSite site. No terms of use or licence is published on the API's home, Help or Examples pages.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  hosts: [webapi.legistar.com]
+  notes: "Read through the fetcher on 2026-12-05: robots.txt answered 404 (no rules); the home page says only that the API exposes Legistar data over HTTPS; the Help page lists the endpoints and states no terms; the Examples page says replies are limited to 1000 rows, to be paged with OData $top and $skip and filtered, that GET items are limited to those marked public and available for view on InSite, and that some clients require an API token, for which the client's own token policy applies. A token client is recorded and never read further (D-331 rule 2); no token is used. Key paths read: Bodies (BodyId, BodyName, BodyActiveFlag); Bodies/<id>/OfficeRecords (OfficeRecordId, OfficeRecordPersonId, OfficeRecordFullName, OfficeRecordTitle, OfficeRecordMemberType, OfficeRecordStartDate, OfficeRecordEndDate, OfficeRecordLastModifiedUtc); Persons (PersonId, PersonFirstName, PersonLastName, PersonFullName; no contact field); Events (EventId, EventBodyId, EventBodyName, EventDate, EventTime, EventComment, EventLastModifiedUtc). Office records and events are read daily by last-modified filters, bodies weekly on Mondays. Budget: the daily local bodies run, started at 03:17 UTC, spends at most 700 requests on the host; one other process a UTC day (from milestone 16 the Saturday records-local run, a discovery run or an intake) spends at most 1,200, so together they stay under the host's 2,000 (D-770)."
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 # --- photo sources ---
 
 - id: congress-portraits
@@ -1803,9 +1821,9 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of commons.wikimedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read; robots.txt is recorded but does not limit the request (crawl policy).
+  notes: robots.txt of commons.wikimedia.org disallows /w/ for every user agent it does not name, except /w/api.php?action=mobileview& and /w/load.php?. /w/api.php is read; robots.txt is recorded but does not limit the request (crawl policy). Read daily by the local bodies stage for the P18 file of a local official found through Wikidata or matched to its item (D-333 as D-942 amends it), checked against the same licence list, when the holder or its item's P18 changes; the people stage still reads it daily for state and federal officials.
   cadence: daily
-  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 # --- adapters: the candidate lists the snapshot archiver reads ---
 
