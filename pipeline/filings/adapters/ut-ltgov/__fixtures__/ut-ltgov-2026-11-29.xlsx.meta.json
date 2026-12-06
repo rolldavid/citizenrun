@@ -1,0 +1,12 @@
+{
+  "url": "https://vote.utah.gov/wp-content/uploads/2026/10/Candidate-Filing-2026.xlsx",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "8e5bbafd9b1de1c816fd81c6cfaea9e95ada9702239969ba6558050de61a7ddb",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "8ed3e2a1c18e14ba3bb8b6ebbb6039185986bd41e132532e5c467d5c10b9e1e5",
+  "transformations": [
+    "kept the sheet's heading row, its section title rows and header rows that frame the kept rows, and data rows 1, 3, 4, 7, 11, 17, 18, 29, 50, 118, 204, 222, 345, 370, 372, 373, 387, 393, 399 of 401, in sheet order, every value unchanged",
+    "the sheet is written again as one workbook of one sheet, Sheet1; empty rows, styles, hyperlinks and print settings are not kept",
+    "no column of the list carries an address, a phone or an email, so no value is overwritten"
+  ]
+}
