@@ -103,6 +103,44 @@ export type UsageCounterRow = typeof usageCounters.$inferSelect;
 export type NewUsageCounterRow = typeof usageCounters.$inferInsert;
 
 /**
+ * The worker's reserve-then-settle ledger for AI screening (T-ai_spend). Amounts are millionths
+ * of a US dollar; `month` is the first day of the month in UTC. A bio screen is stored with
+ * `target_type = 'user'` and a null `target_id`, so the table holds no user id.
+ */
+export const aiSpend = pgTable(
+  'ai_spend',
+  {
+    id: uuid('id').primaryKey(),
+    month: date('month', { mode: 'string' }).notNull(),
+    kind: text('kind').notNull(),
+    targetType: text('target_type'),
+    targetId: uuid('target_id'),
+    model: text('model').notNull(),
+    reservedMicroUsd: bigint('reserved_micro_usd', { mode: 'number' }).notNull(),
+    costMicroUsd: bigint('cost_micro_usd', { mode: 'number' }),
+    inputTokens: integer('input_tokens'),
+    outputTokens: integer('output_tokens'),
+    settledAt: timestamp('settled_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('ai_spend_kind_check', sql`${table.kind} in ('text_screen', 'photo_screen')`),
+    check(
+      'ai_spend_target_type_check',
+      sql`${table.targetType} in ('post', 'post_media', 'comment', 'user')`,
+    ),
+    check(
+      'ai_spend_no_user_id_check',
+      sql`${table.targetType} is distinct from 'user' or ${table.targetId} is null`,
+    ),
+    index('ai_spend_month').on(table.month, table.kind),
+  ],
+);
+
+export type AiSpendRow = typeof aiSpend.$inferSelect;
+export type NewAiSpendRow = typeof aiSpend.$inferInsert;
+
+/**
  * Per-state rules that change without a release: sign-up, its age method and the candidate-facing
  * tools (T-state_rules). The migration inserts the 56 state-level codes with the column defaults.
  */
