@@ -77,6 +77,17 @@ export {
   type PowerScoreRow,
 } from './sql/search.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
+export {
+  activeUser,
+  establishedAuthor,
+  ownComment,
+  ownPost,
+  visibleComment,
+  visiblePost,
+  visibleTo,
+  visibleUser,
+} from './sql/visibility.ts';
+export type { CommentsTable, PostsTable, UsersTable } from './sql/visibility.ts';
 export { lookupDistrictsAtPoint } from './sql/point-lookup.ts';
 // The root's DistrictLevel is the four levels drawn as tile fills; the lookup's five are Level.
 export type {
