@@ -1,0 +1,48 @@
+# The states' own voter registration statistics files the registration stage reads (PIPE-registration,
+# D-942). One entry per state whose election authority publishes counts by county, congressional or
+# legislative district as a file a reader can take; `id` is the state's `<st>-registration-stats` row of
+# data/sources.yaml, which holds the URL, terms, robots decisions and the notes on the file's layout.
+# Only aggregate counts are read; a file of individual voters is never a statistics source (D-084).
+states:
+  - id: ks-registration-stats
+    state: KS
+    list_format: xlsx_file
+    # Each level is on its own sheet (By County, By Congressional District, By KS House, By KS Senate),
+    # with its header on row 1 naming the level's label column.
+    sheet: null
+    levels:
+      - level: county
+        label_column: County
+        count_column: Total
+        active_column: null
+        filter: null
+      - level: cd
+        label_column: U.S. Congressional District
+        count_column: Total
+        active_column: null
+        filter: null
+      - level: sldl
+        label_column: Kansas State House of Representatives
+        count_column: Total
+        active_column: null
+        filter: null
+      - level: sldu
+        label_column: Kansas Senate District
+        count_column: Total
+        active_column: null
+        filter: null
+    # An Excel date serial on every row.
+    as_of: { kind: column, column: Date }
+
+  - id: pa-registration-stats
+    state: PA
+    list_format: xlsx_file
+    sheet: Reg Voter
+    # The header is on row 2; cell A1 states the date.
+    levels:
+      - level: county
+        label_column: CountyName
+        count_column: Total Count of All Voters
+        active_column: null
+        filter: null
+    as_of: { kind: page_text, pattern: 'Information as of (\d{1,2}/\d{1,2}/\d{4})' }
