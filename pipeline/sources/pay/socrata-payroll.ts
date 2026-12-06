@@ -291,7 +291,9 @@ async function* yieldAll(
 const ALL_STATES: readonly string[] = Object.freeze(PIPELINE_STATES.map((row) => row.code));
 
 /** A pay register with the title map its positions give (PIPE-pay step 3). */
-export type DatasetRegister = PayRegister & { readonly titleMap: readonly TitleMapRow[] };
+export type DatasetRegister = PayRegister & {
+  titleMap(): Promise<readonly TitleMapRow[]>;
+};
 
 /**
  * One dataset as a register of its own: its id is the dataset's data/sources.yaml id. It is asked
@@ -304,7 +306,7 @@ export function datasetRegister(
   return {
     id: dataset.id,
     states,
-    titleMap: titleMapOf(dataset),
+    titleMap: () => Promise.resolve(titleMapOf(dataset)),
     fetch: (ctx) => fetchDataset(ctx, dataset),
     rows: (ctx, _state, units) => yieldAll(datasetRecords(ctx, dataset, units)),
   };
@@ -358,4 +360,43 @@ export function makeSocrataPayrollRegister(dir?: string): PayRegister {
   };
 }
 
-export const socrataPayrollRegister: PayRegister = makeSocrataPayrollRegister();
+async function* yieldFrom(
+  records: Promise<AsyncIterable<RegisterRecord>>,
+): AsyncIterable<RegisterRecord> {
+  yield* await records;
+}
+
+/**
+ * The dataset of data/pay/socrata-payroll.yaml with this id as its own register, read from the
+ * file when first used: its title map is the dataset's positions, and a dataset the file does not
+ * list refuses the register.
+ */
+export function socrataPayrollDataset(id: string, dir?: string): DatasetRegister {
+  let found: Promise<DatasetRegister> | null = null;
+  const load = () => {
+    found ??= loadSocrataPayroll(dir).then((file) => {
+      const dataset = file.datasets.find((row) => row.id === id);
+      if (dataset === undefined) {
+        throw new SocrataPayrollError('dataset_not_listed');
+      }
+      return datasetRegister(dataset);
+    });
+    return found;
+  };
+  return {
+    id,
+    states: ALL_STATES,
+    titleMap: async () => (await load()).titleMap(),
+    fetch: async (ctx) => (await load()).fetch(ctx),
+    rows: (ctx, state, units) =>
+      yieldFrom(load().then((register) => register.rows(ctx, state, units))),
+  };
+}
+
+/** Every dataset of `SOURCE_IDS` as its own register, governed by its own data/sources.yaml row. */
+export const SOCRATA_PAYROLL_ENTRIES: readonly {
+  readonly register: PayRegister;
+  readonly sourceIds: readonly string[];
+}[] = Object.freeze(
+  SOURCE_IDS.map((id) => ({ register: socrataPayrollDataset(id), sourceIds: [id] })),
+);

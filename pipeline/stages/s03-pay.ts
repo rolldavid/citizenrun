@@ -122,7 +122,11 @@ async function registerRows(
     [`units_unmatched:${id}`]: 0,
     [`units_ambiguous:${id}`]: 0,
   };
-  const titleMap = await loadTitleMap(id, deps.dataDir);
+  // A register that lists its positions itself carries its title map; any other reads its file.
+  const titleMap =
+    entry.register.titleMap === undefined
+      ? ((await loadTitleMap(id, deps.dataDir))?.rows ?? [])
+      : await entry.register.titleMap();
   const matched: MatchedRecord[] = [];
   for await (const record of entry.register.rows(ctx, state, units)) {
     let key: string | null;
@@ -159,7 +163,7 @@ async function registerRows(
       );
     }
   }
-  const grouped = groupRegister(matched, titleMap?.rows ?? [], previousYear, {
+  const grouped = groupRegister(matched, titleMap, previousYear, {
     register: id,
     checkedAt: ctx.now.toISOString(),
   });

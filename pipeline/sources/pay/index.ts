@@ -3,7 +3,7 @@ import type { PayRegister } from '../../pay/register.ts';
 import { SOURCE_IDS as CA_GCC_IDS, caGccRegister } from './ca-gcc.ts';
 import { SOURCE_IDS as FL_EDR_IDS, flEdrRegister } from './fl-edr.ts';
 import { SOURCE_IDS as IN_GATEWAY_IDS, inGatewayRegister } from './in-gateway.ts';
-import { SOURCE_IDS as SOCRATA_IDS, socrataPayrollRegister } from './socrata-payroll.ts';
+import { SOCRATA_PAYROLL_ENTRIES } from './socrata-payroll.ts';
 
 /** A register and the data/sources.yaml rows whose terms govern it. */
 export type RegisteredPayRegister = {
@@ -14,7 +14,8 @@ export type RegisteredPayRegister = {
 export const PAY_REGISTER_ENTRIES: readonly RegisteredPayRegister[] = Object.freeze([
   { register: caGccRegister, sourceIds: CA_GCC_IDS },
   { register: inGatewayRegister, sourceIds: IN_GATEWAY_IDS },
-  { register: socrataPayrollRegister, sourceIds: SOCRATA_IDS },
+  // One register per payroll dataset, each mapped by its own positions.
+  ...SOCRATA_PAYROLL_ENTRIES,
   { register: flEdrRegister, sourceIds: FL_EDR_IDS },
 ]);
 

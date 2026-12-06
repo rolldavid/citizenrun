@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,6 +9,7 @@ import { stringify } from 'yaml';
 import { z } from 'zod';
 import { zzStage1 } from '../__fixtures__/s04/zz-units.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import { readStageMeta, runStage } from '../lib/runner.ts';
 import type { StageModule, StageResult } from '../lib/runner.ts';
 import {
@@ -16,8 +19,11 @@ import {
   ZZ_TITLE_MAP,
   zzRegister,
 } from '../pay/__fixtures__/zz-register.ts';
+import { loadSocrataPayroll } from '../pay/data-files.ts';
 import { PAY_FILES, PayRegisterRowSchema, StatutePayRowSchema } from '../pay/schema.ts';
+import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { writeDatasetRows } from '../sources/dataset.ts';
+import { SOCRATA_PAYROLL_ENTRIES, payrollUrl } from '../sources/pay/socrata-payroll.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
@@ -257,5 +263,186 @@ describe('the pay stage', () => {
     expect(requested).toBe(0);
     await runStage(module, ctx, ['ZZ'], { dryRun: false });
     expect(module.countsOf('ZZ')?.[`register_rows:${ZZ_REGISTER_ID}`]).toBeUndefined();
+  });
+});
+
+describe('the payroll datasets in the pay stage', () => {
+  const CAMBRIDGE = 'socrata-pay-datacambridgemagov-ixg8-tyau';
+  const MACOUPIN = 'socrata-pay-datamacoupincountyilgov-mvgg-3mfu';
+  const ANSWERS = join(repoRoot(), 'pipeline', 'sources', 'pay', '__fixtures__', 'socrata-payroll');
+
+  /** A listing row of a fixture unit with the PID6 and state of a listed dataset's unit. */
+  function unit(
+    pid6: string,
+    state: string,
+    fips: string,
+    unitType: string,
+    name: string,
+  ): ParsedListingRow {
+    return {
+      tab: 'General Purpose',
+      pid6,
+      unit_name: name,
+      unit_type: unitType,
+      title: null,
+      city: null,
+      state,
+      zip: null,
+      web_address: null,
+      political_code_description: null,
+      population: null,
+      population_source_year: null,
+      fips_state: fips,
+      fips_county: '001',
+      fips_place: null,
+      county_area_name: null,
+      active: true,
+      function_name: null,
+      school_enrollment: null,
+      enrollment_year: null,
+      school_level_description: null,
+      parent_pid6: null,
+      parent_unit_name: null,
+    };
+  }
+
+  /** A fetcher whose `download` answers each URL from `answers` as JSON. */
+  function downloadFetcher(
+    bucket: DataBucket,
+    answers: Readonly<Record<string, string>>,
+  ): Fetcher & { requests: FetchRequest[] } {
+    const requests: FetchRequest[] = [];
+    const fail = (): never => {
+      throw new Error('only download is used');
+    };
+    return {
+      requests,
+      fetch: fail,
+      stream: fail,
+      async download(req, key): Promise<FetchResult> {
+        requests.push(req);
+        const body = answers[req.url];
+        if (body === undefined) return { kind: 'error', status: null, reason: 'network' };
+        const bytes = new TextEncoder().encode(body);
+        await bucket.putBytes(key, bytes, 'application/json');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'application/json;charset=utf-8',
+          etag: '"fixture"',
+          lastModified: null,
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+          bytes: bytes.byteLength,
+          cacheKey: key,
+        };
+      },
+    };
+  }
+
+  it("maps each dataset's rows by its own positions, with no title map file", async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {}),
+      now: NOW,
+      runId: testRunId(),
+    });
+    const base: StageModule = {
+      id: 's01-base',
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve(['MA', 'IL']),
+      run: (): Promise<StageResult> =>
+        Promise.resolve({
+          files: [],
+          checks: [],
+          datasets: {
+            'census-gus': {
+              edition: '2026',
+              downloaded_on: '2026-11-01',
+              source_url: 'https://example.test/listing.zip',
+            },
+          },
+        }),
+    };
+    expect((await runStage(base, ctx, ['MA', 'IL'], { dryRun: false })).exitCode).toBe(0);
+    await writeDatasetRows(
+      ctx,
+      { dataset: 'census-gus', edition: '2026', file: 'parsed.ndjson.gz' },
+      [
+        unit('166448', 'MA', '25', '2 - MUNICIPAL', 'FIXTURE CITY'),
+        unit('162148', 'IL', '17', '1 - COUNTY', 'FIXTURE COUNTY'),
+      ],
+    );
+
+    // The data folder holds the office types and no title map of either dataset.
+    temp = await mkdtemp(join(tmpdir(), 'pay-int-'));
+    await copyFile(join(repoRoot(), 'data', 'office-types.yaml'), join(temp, 'office-types.yaml'));
+    const datasets = (await loadSocrataPayroll()).datasets;
+    const urlOf = (id: string): string => {
+      const dataset = datasets.find((row) => row.id === id);
+      if (dataset === undefined) throw new Error(`no dataset ${id}`);
+      return payrollUrl(dataset);
+    };
+    const fetcher = downloadFetcher(bucket, {
+      [urlOf(CAMBRIDGE)]: readFileSync(join(ANSWERS, 'cambridge-ixg8-tyau-2027.json'), 'utf8'),
+      [urlOf(MACOUPIN)]: readFileSync(join(ANSWERS, 'macoupin-mvgg-3mfu-2026.json'), 'utf8'),
+    });
+    const module = makeS03Pay({
+      registers: SOCRATA_PAYROLL_ENTRIES,
+      statutesDir: STATUTES,
+      dataDir: temp,
+      sources: () =>
+        Promise.resolve(
+          [CAMBRIDGE, MACOUPIN].map((id) => ({
+            id,
+            forbidden: false,
+            adapter: undefined,
+            link_only: undefined,
+          })),
+        ),
+    });
+    const run = fixtureContext({ bucket, fetcher, now: NOW, runId: testRunId() });
+    const fetched = await module.fetchRegisters(run);
+    expect(Object.keys(fetched).sort()).toEqual([CAMBRIDGE, MACOUPIN]);
+    expect(fetched[CAMBRIDGE]?.edition).toBe('2027');
+    expect(fetched[MACOUPIN]?.edition).toBe('2026');
+    expect((await runStage(module, run, ['MA', 'IL'], { dryRun: false })).exitCode).toBe(0);
+
+    // Cambridge's eight councillors agree on one rate: one city-council row.
+    expect(module.countsOf('MA')).toMatchObject({
+      [`register_rows:${CAMBRIDGE}`]: 1,
+      [`positions_unmapped:${CAMBRIDGE}`]: 0,
+      [`units_unmatched:${CAMBRIDGE}`]: 0,
+      [`register_failed:${CAMBRIDGE}`]: 0,
+    });
+    const ma =
+      (await loadStageRows(run, 's03-pay', 'MA', PAY_FILES.register, PayRegisterRowSchema)) ?? [];
+    expect(
+      ma.map((row) => [
+        row.register,
+        row.jurisdiction_key,
+        row.office_type_id,
+        row.rows_reported,
+        row.pay,
+      ]),
+    ).toEqual([
+      [
+        CAMBRIDGE,
+        'census:166448',
+        'city-council',
+        8,
+        { kind: 'salary', amount_cents: 10_273_700, period: 'year' },
+      ],
+    ]);
+
+    // Macoupin County's five officers are all mapped; their stated amounts of 0 give no pay.
+    expect(module.countsOf('IL')).toMatchObject({
+      [`positions_unmapped:${MACOUPIN}`]: 0,
+      [`units_unmatched:${MACOUPIN}`]: 0,
+      [`register_failed:${MACOUPIN}`]: 0,
+      [`register_rows:${MACOUPIN}`]: 0,
+    });
   });
 });

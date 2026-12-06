@@ -1,6 +1,7 @@
 // What a pay register reader gives PIPE-pay: its editions and its records. A record has no name
 // field: a person's name, employee id or department is never read into one (D-084, D-116).
 import type { RunContext } from '../lib/runner.ts';
+import type { TitleMapRow } from './group.ts';
 import type { UnitIndex, UnitKind } from './units.ts';
 
 /** A rate the register states for a position: what the office pays, not what was paid. */
@@ -46,6 +47,11 @@ export type PayRegister = {
   fetch(ctx: RunContext): Promise<RegisterEdition | null>;
   /** The records of the state from the newest stored edition. */
   rows(ctx: RunContext, state: string, units: UnitIndex): AsyncIterable<RegisterRecord>;
+  /**
+   * The register's own title map, when its positions are listed with it (PIPE-pay step 3); a
+   * register without one is mapped by `data/pay/title-maps/<id>.yaml`.
+   */
+  titleMap?(): Promise<readonly TitleMapRow[]>;
 };
 
 /** An iterable that gives no record: the rows of a register with no reader yet. */
