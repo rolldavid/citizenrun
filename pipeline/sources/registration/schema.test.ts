@@ -77,6 +77,50 @@ describe('StateStatisticsFileSchema', () => {
   });
 });
 
+describe("StateStatisticsFileSchema, the reader's further fields", () => {
+  const LINK = '/stats_(?<yyyy>\\d{4})_(?<mm>\\d{2})\\.csv$';
+
+  it('accepts a listing or template source, per-level sheets, patterns and aggregation', () => {
+    const levels = [
+      { ...ENTRY.levels[0], sheet: 'By County', label_pattern: '^(\\d{3}) ', aggregate: 'sum' },
+      { ...ENTRY.levels[1], sheet: null, aggregate: 'repeated', link_pattern: LINK },
+    ];
+    for (const entry of [
+      { ...ENTRY, source: { kind: 'listing', link_pattern: LINK }, levels },
+      {
+        ...ENTRY,
+        source: { kind: 'listing', page: 'https://example.test/zz/', link_pattern: LINK },
+      },
+      {
+        ...ENTRY,
+        source: { kind: 'template', template: 'https://example.test/{yyyy}/{mm}-{Month}.xlsx' },
+      },
+    ]) {
+      expect(StateStatisticsFileSchema.safeParse({ states: [entry] }).success).toBe(true);
+    }
+  });
+
+  it('refuses a level link pattern without a listing, an unnamed year, a bad placeholder or regex', () => {
+    const bad = [
+      { ...ENTRY, levels: [{ ...ENTRY.levels[0], link_pattern: LINK }] },
+      { ...ENTRY, source: { kind: 'listing', link_pattern: '/stats_(\\d{4})\\.csv$' } },
+      { ...ENTRY, source: { kind: 'listing', page: 'http://example.test/', link_pattern: LINK } },
+      { ...ENTRY, source: { kind: 'template', template: 'https://example.test/{dd}.xlsx' } },
+      { ...ENTRY, source: { kind: 'template', template: 'http://example.test/{yyyy}.xlsx' } },
+      { ...ENTRY, levels: [{ ...ENTRY.levels[0], label_pattern: '(' }] },
+      { ...ENTRY, levels: [{ ...ENTRY.levels[0], aggregate: 'max' }] },
+      { ...ENTRY, as_of: { kind: 'url_date', pattern: '\\d{8}' } },
+      { ...ENTRY, as_of: { kind: 'page_text', pattern: '[' } },
+    ];
+    for (const entry of bad) {
+      expect(
+        StateStatisticsFileSchema.safeParse({ states: [entry] }).success,
+        JSON.stringify(entry),
+      ).toBe(false);
+    }
+  });
+});
+
 describe('loadStateStatistics', () => {
   it('an absent file is an empty list', async () => {
     expect(await loadStateStatistics(dir)).toEqual({ states: [] });

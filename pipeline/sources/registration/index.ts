@@ -2,6 +2,7 @@
 // registered here under the id of its entry in data/registration/state-statistics.yaml.
 import type { RunContext, StageResult } from '../../lib/runner.ts';
 import type { RegistrationLevel, StateStatisticsEntry } from './schema.ts';
+import { SOURCE_IDS, readStateStatistics } from './state-statistics.ts';
 
 /** One count of a state's file, its label already mapped to a stage 1 district key. */
 export type StateStatisticsRow = {
@@ -29,6 +30,8 @@ export type StateStatisticsResult = {
   readonly unmapped: Readonly<Partial<Record<RegistrationLevel, number>>>;
   /** The datasets the reader read, for the stage's `_meta.json`. */
   readonly datasets: StageResult['datasets'];
+  /** Why a file or a level gave no rows: unavailable, or not as the entry describes it. */
+  readonly mismatches?: readonly string[];
 };
 
 /**
@@ -46,5 +49,10 @@ export type StateStatisticsReader = (
   },
 ) => Promise<StateStatisticsResult>;
 
-/** The registered readers, by the id of their entry in the register. */
-export const STATE_STATISTICS_READERS: Record<string, StateStatisticsReader> = {};
+/**
+ * The registered readers, by the id of their entry in the register: the one configuration reader
+ * for every entry it reads (`SOURCE_IDS`).
+ */
+export const STATE_STATISTICS_READERS: Record<string, StateStatisticsReader> = Object.fromEntries(
+  SOURCE_IDS.map((id) => [id, readStateStatistics]),
+);
