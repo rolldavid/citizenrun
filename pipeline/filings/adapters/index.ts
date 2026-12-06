@@ -6,6 +6,7 @@ import { caSos } from './ca-sos/adapter.ts';
 import { fecAdapter } from './fec/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
+import { tnSos } from './tn-sos/adapter.ts';
 import { txSos } from './tx-sos/adapter.ts';
 import { vaElections } from './va-elections/adapter.ts';
 import { waSos } from './wa-sos/adapter.ts';
@@ -15,6 +16,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   fecAdapter,
   laSos,
   ncSbe,
+  tnSos,
   txSos,
   txTecRegistrationsAdapter,
   vaElections,
