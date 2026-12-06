@@ -30,7 +30,11 @@ import { HEADER_SEARCH_ROWS, TEMPLATE_MONTHS_BACK } from './schema.ts';
 import type { RegistrationLevel, StateStatisticsEntry } from './schema.ts';
 
 /** The register's entries this reader reads: every id of data/registration/state-statistics.yaml. */
-export const SOURCE_IDS = ['ks-registration-stats', 'pa-registration-stats'] as const;
+export const SOURCE_IDS = [
+  'ks-registration-stats',
+  'pa-registration-stats',
+  'va-registration-stats',
+] as const;
 
 /**
  * The edition every entry's files are kept under (`datasets/<id>/current/`): each run reads the

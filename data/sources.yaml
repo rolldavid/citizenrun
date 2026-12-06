@@ -5451,7 +5451,7 @@
   publisher: 'Idaho Secretary of State'
   url: 'https://voteidaho.gov/data-and-dashboards/voter-registration-totals/'
   adapter: none
-  reason: no_list
+  reason: rendered_table
   terms_url: null
   terms_read_on: null
   basis: 'Not read: no file of counts by county or district is published.'
@@ -5567,7 +5567,7 @@
     ]
   cadence: monthly
   schedule: { workflow: pipeline-base.yml, job: registration, cron: '13 4 1 * *' }
-  notes: 'The Voter Registration Statistics page (https://sos.ks.gov/elections/voter-registration-statistics.html) links one workbook per month, vr-statistics/<yyyy>/<mm>-<yyyy>-Voter-Registration-Numbers-by-County.xlsx (newest on 2026-12-06: October 2026, 46,886 bytes). It has four sheets, each with its header on row 1 and a Date column (an Excel date serial, 46296 in the October file) and a Total column: By County (fields lists its header; County holds the county name without "County"), By Congressional District (label column U.S. Congressional District, values "U.S. Representative 1" to 4), By KS House (Kansas State House of Representatives, "Kansas Representative 1" to 125) and By KS Senate (Kansas Senate District, "Kansas Senate 1" to 40). Total is the sum the file states over the parties. No active count. The month in the file name is not a url_template placeholder, so url is the newest file at the survey and moves monthly. Validators: ETag and Last-Modified.'
+  notes: 'The Voter Registration Statistics page (https://sos.ks.gov/elections/voter-registration-statistics.html) links one workbook per month, vr-statistics/<yyyy>/<mm>-<yyyy>-Voter-Registration-Numbers-by-County.xlsx (newest on 2026-12-06: October 2026, 46,886 bytes). It has four sheets, each with its header on row 1 and a Date column (an Excel date serial, 46296 in the October file) and a Total column: By County (fields lists its header; County holds the county name without "County"), By Congressional District (label column U.S. Congressional District, values "U.S. Representative 1" to 4), By KS House (Kansas State House of Representatives, "Kansas Representative 1" to 125) and By KS Senate (Kansas Senate District, "Kansas Senate 1" to 40). Total is the sum the file states over the parties. No active count. url is the newest file at the survey; data/registration/state-statistics.yaml reads the newest link on the page each run. Validators: ETag and Last-Modified.'
 
 - id: ky-registration-stats
   kind: adapter
@@ -6094,7 +6094,7 @@
   publisher: 'South Carolina Election Commission'
   url: 'https://scvotes.gov/elections-statistics/voter-participation/'
   adapter: none
-  reason: no_list
+  reason: rendered_table
   terms_url: null
   terms_read_on: null
   basis: 'Not read: no file of counts by county or district is published.'
@@ -6118,7 +6118,7 @@
   publisher: 'South Dakota Secretary of State'
   url: 'https://sdsos.gov/elections-voting/upcoming-elections/voter-registration-totals/default.aspx'
   adapter: none
-  reason: no_list
+  reason: rendered_table
   terms_url: null
   terms_read_on: null
   basis: 'Not read: no file of counts by county or district is published.'
@@ -6159,7 +6159,7 @@
   publisher: 'Texas Secretary of State'
   url: 'https://www.sos.texas.gov/elections/historical/nov2026.shtml'
   adapter: none
-  reason: no_list
+  reason: rendered_table
   terms_url: null
   terms_read_on: null
   basis: 'Not read: no file of counts by county or district is published.'
@@ -6261,11 +6261,8 @@
       'TotalOverseasVotersPrecinctLocality',
     ]
   cadence: monthly
-  schedule:
-    {
-      none: 'not configured: one row per precinct with the locality totals repeated, district rows by precinct, and file names that carry the publication time.',
-    }
-  notes: 'The year page lists, per month, CSV and PDF files under media/registration-statistics/<yyyy>/<mm>/csv/, among them Daily_Registrant_Count_By_Locality_<yyyy_mm_dd_hhmmss>.csv and ..._By_Congressional_, _By_Senate_ and _By_House_ (newest on 2026-12-06: the November files dated 2026_12_01, read that day). The locality file has one row per precinct (fields lists the first 15 header names; rows carry more cells than the header), with the locality (Locality: 001 ACCOMACK COUNTY) and its totals repeated on every row and counts written with thousands separators; the district files have one row per precinct and district part (District, Locality, PrecinctCode, PrecinctName, ACTIVE_VOTERS_1, INACTIVE_VOTERS_1, ALL_VOTERS, ...). Not in data/registration/state-statistics.yaml: a row is not one district, and the file names carry the time of publication, which no url_template placeholder expresses. robots.txt of www.elections.virginia.gov disallows *.csv for every agent; recorded and, by D-982, not a limit. Validators: Last-Modified, no ETag.'
+  schedule: { workflow: pipeline-base.yml, job: registration, cron: '13 4 1 * *' }
+  notes: 'The year page lists, per month, CSV and PDF files under media/registration-statistics/<yyyy>/<mm>/csv/, among them Daily_Registrant_Count_By_Locality_<yyyy_mm_dd_hhmmss>.csv and ..._By_Congressional_, _By_Senate_ and _By_House_ (newest on 2026-12-06: the November files dated 2026_12_01, read that day). The locality file has one row per precinct (fields lists the first 15 header names; rows carry more cells than the header), with the locality (Locality: 001 ACCOMACK COUNTY) and its totals repeated on every row and counts written with thousands separators; the district files have one row per precinct and district part (District, Locality, PrecinctCode, PrecinctName, ACTIVE_VOTERS_1, INACTIVE_VOTERS_1, ALL_VOTERS, ...). data/registration/state-statistics.yaml reads the newest link of each of the four files on the year page, sums the precinct rows of a locality, and takes each district total from the district columns its rows repeat. robots.txt of www.elections.virginia.gov disallows *.csv for every agent; recorded and, by D-982, not a limit. Validators: Last-Modified, no ETag.'
 
 - id: vt-registration-stats
   kind: adapter

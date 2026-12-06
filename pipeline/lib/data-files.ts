@@ -62,6 +62,7 @@ const CHALLENGED = /^Host challenged the check on (\d{4}-\d{2}-\d{2})/;
 /** Why a source the plan looked at is not read (PIPE-filing-adapters-wave). */
 const NO_ADAPTER_REASONS = [
   'no_list',
+  'rendered_table',
   'pdf_only',
   'robots',
   'terms',

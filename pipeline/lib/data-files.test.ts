@@ -373,6 +373,31 @@ describe('SourcesFileSchema', () => {
         SourcesFileSchema,
       ),
     ).toEqual([]);
+    // Counts shown only as a page's table, with no file to read.
+    expect(
+      problemsOf(
+        sourceYaml({
+          kind: 'adapter',
+          adapter: 'none',
+          reason: 'rendered_table',
+          cadence: OMIT,
+          schedule: OMIT,
+        }),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        sourceYaml({
+          kind: 'adapter',
+          adapter: 'none',
+          reason: 'html_only',
+          cadence: OMIT,
+          schedule: OMIT,
+        }),
+        SourcesFileSchema,
+      ),
+    ).not.toEqual([]);
   });
 
   it('publication goes with on_publication', () => {

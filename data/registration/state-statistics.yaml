@@ -7,6 +7,11 @@ states:
   - id: ks-registration-stats
     state: KS
     list_format: xlsx_file
+    # The page links one workbook per month; the newest is read.
+    source:
+      kind: listing
+      page: 'https://sos.ks.gov/elections/voter-registration-statistics.html'
+      link_pattern: '/vr-statistics/(?<yyyy>\d{4})/(?<mm>\d{2})-\d{4}-Voter-Registration-Numbers-by-County\.xlsx$'
     # Each level is on its own sheet (By County, By Congressional District, By KS House, By KS Senate),
     # with its header on row 1 naming the level's label column.
     sheet: null
@@ -46,3 +51,45 @@ states:
         active_column: null
         filter: null
     as_of: { kind: page_text, pattern: 'Information as of (\d{1,2}/\d{1,2}/\d{4})' }
+
+  - id: va-registration-stats
+    state: VA
+    list_format: csv_file
+    sheet: null
+    # The year page lists each month's files, whose names carry the publication time; the newest of
+    # each is read. The locality file has one row per precinct: its counts are summed per locality
+    # (its TotalAllVotersLocality column repeats the statewide total). The district files have one
+    # row per precinct and district part, with the district's total repeated on each.
+    source:
+      kind: listing
+      link_pattern: '/csv/Daily_Registrant_Count_By_Locality_(?<yyyy>\d{4})_(?<mm>\d{2})_(?<dd>\d{2})_\d{6}\.csv$'
+    levels:
+      - level: county
+        label_column: Locality
+        label_pattern: '^Locality: (\d{3}) '
+        count_column: AllVoters
+        active_column: ActiveVoters
+        filter: null
+        aggregate: sum
+      - level: cd
+        label_column: District
+        count_column: TotalAllVotersDistrict
+        active_column: TotalActiveVotersDistrict
+        filter: null
+        aggregate: repeated
+        link_pattern: '/csv/Daily_Registrant_Count_By_Congressional_(?<yyyy>\d{4})_(?<mm>\d{2})_(?<dd>\d{2})_\d{6}\.csv$'
+      - level: sldu
+        label_column: District
+        count_column: TotalAllVotersDistrict
+        active_column: TotalActiveVotersDistrict
+        filter: null
+        aggregate: repeated
+        link_pattern: '/csv/Daily_Registrant_Count_By_Senate_(?<yyyy>\d{4})_(?<mm>\d{2})_(?<dd>\d{2})_\d{6}\.csv$'
+      - level: sldl
+        label_column: District
+        count_column: TotalAllVotersDistrict
+        active_column: TotalActiveVotersDistrict
+        filter: null
+        aggregate: repeated
+        link_pattern: '/csv/Daily_Registrant_Count_By_House_(?<yyyy>\d{4})_(?<mm>\d{2})_(?<dd>\d{2})_\d{6}\.csv$'
+    as_of: { kind: url_date, pattern: '_(\d{4}_\d{2}_\d{2})_\d{6}\.csv$' }
