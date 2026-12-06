@@ -430,7 +430,18 @@ export function sourceHosts(entry: SourceEntry): readonly string[] {
 export function sourceHostRules(entries: readonly SourceEntry[]): SourceHostRules {
   const collect = (keep: (entry: SourceEntry) => boolean): readonly string[] =>
     Object.freeze([...new Set(entries.filter(keep).flatMap(sourceHosts))]);
+  // Results hosts whose terms allow reading live returns on election night (D-945).
+  const electionNightHosts = entries.flatMap((entry) => {
+    const close = entry.polls_close_local;
+    if (!entry.results_host || !entry.election_night_reads || close === undefined) {
+      return [];
+    }
+    return sourceHosts(entry).map((host) => Object.freeze({ host, pollsCloseLocal: close }));
+  });
   return Object.freeze({
+    ...(electionNightHosts.length === 0
+      ? {}
+      : { electionNightHosts: Object.freeze(electionNightHosts) }),
     forbiddenHosts: collect((entry) => entry.forbidden || entry.link_only === true),
     resultsHosts: collect((entry) => entry.results_host),
     keyedApis: Object.freeze(

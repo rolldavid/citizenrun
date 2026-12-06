@@ -1,6 +1,8 @@
 // The pipeline's one way out to the network (PIPE-fetch). Every rule of the crawl policy (D-331)
 // is applied here, in one request path shared by fetch(), download() and stream(). robots.txt is
 // read and recorded with each request but never refuses one (D-982).
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import type { Logger } from '@citizenrun/shared';
 import type { DataBucket } from '../bucket.ts';
@@ -9,7 +11,7 @@ import { isChallenge } from './challenge.ts';
 import type { Clock } from './clock.ts';
 import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import { HostLock } from './host-lock.ts';
-import { FALLBACK_ZONE, isElectionNight } from './hours.ts';
+import { FALLBACK_ZONE, electionNightAllowed, isElectionNight } from './hours.ts';
 import {
   API_KEY_VARIABLES,
   HostRegistry,
@@ -59,6 +61,10 @@ export const RETRY_AFTER_CAP_MS = 3_600_000;
 export const CRAWL_DEFER_AFTER_MS = 60_000;
 /** The bytes of a 403, 429 or 503 body read for the challenge scan. */
 export const CHALLENGE_SCAN_BYTES = 65_536;
+/** On election night, a results host that allows reading is asked at most once in this long (D-945). */
+export const ELECTION_NIGHT_PACE_MS = 30 * 60 * 1000;
+/** The folder of the shared state folder that keeps each such host's last election-night request (D-796). */
+export const ELECTION_NIGHT_DIR = 'election-night';
 /** The header an API key travels in when no keyed_api entry names another (D-981). */
 export const DEFAULT_KEY_HEADER = 'x-api-key';
 /** The only hosts an Authorization header may go to: those of the api.data.gov key (PIPE-fetch). */
@@ -291,6 +297,31 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   };
 
   const isForbidden = (host: string): boolean => isForbiddenHost(host, deps.hostRules);
+
+  // The last election-night request to a results host, kept beside the host locks so that every
+  // process on the machine keeps one pace (D-945, D-796).
+  const paceFile = (host: string): string =>
+    join(deps.stateDir, ELECTION_NIGHT_DIR, encodeURIComponent(host));
+  const lastElectionNightRequest = async (host: string): Promise<number | null> => {
+    try {
+      const value = Number.parseInt((await readFile(paceFile(host), 'utf8')).trim(), 10);
+      return Number.isFinite(value) ? value : null;
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'ENOENT'
+      ) {
+        return null;
+      }
+      throw error;
+    }
+  };
+  const noteElectionNightRequest = async (host: string, at: number): Promise<void> => {
+    await mkdir(join(deps.stateDir, ELECTION_NIGHT_DIR), { recursive: true });
+    await writeFile(paceFile(host), `${String(at)}\n`);
+  };
 
   /**
    * True when `host` is a registered keyed API and the request carries its key, set and equal,
@@ -778,6 +809,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     let method = req.method ?? 'GET';
     let body = req.body;
     let extraHeaders: Readonly<Record<string, string>> = req.headers ?? {};
+    // Election-night hosts this request has already been let through to: a redirect hop or a
+    // retry of the same request keeps going (D-945).
+    const paced = new Set<string>();
     for (let hops = 0; ;) {
       const host = target.url.hostname.toLowerCase();
       trace.host = host;
@@ -808,14 +842,35 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       const zone = (req.state === undefined ? null : deps.zoneForState(req.state)) ?? FALLBACK_ZONE;
       if (
         req.class === 'adapter' &&
-        deps.hostRules.resultsHosts.some((listed) => hostIsOrUnder(host, listed)) &&
-        isElectionNight(
-          now,
-          zone,
-          req.state === undefined ? [] : deps.electionDatesForState(req.state),
-        )
+        deps.hostRules.resultsHosts.some((listed) => hostIsOrUnder(host, listed))
       ) {
-        return { kind: 'disallowed', reason: 'election_night' };
+        // Rule 6 as D-945 amends it: a results host whose terms allow it is read from its state's
+        // poll-closing hour until 06:00 the next day, once in ELECTION_NIGHT_PACE_MS; every other
+        // results host is refused on election night.
+        const dates = req.state === undefined ? [] : deps.electionDatesForState(req.state);
+        const reader = deps.hostRules.electionNightHosts?.find((entry) =>
+          hostIsOrUnder(host, entry.host),
+        );
+        if (
+          reader !== undefined &&
+          electionNightAllowed({
+            electionDates: dates,
+            now,
+            zone,
+            pollsCloseLocal: reader.pollsCloseLocal,
+          })
+        ) {
+          if (!paced.has(host)) {
+            const last = await lastElectionNightRequest(host);
+            if (last !== null && now - last < ELECTION_NIGHT_PACE_MS) {
+              return { kind: 'disallowed', reason: 'election_night_pace' };
+            }
+            await noteElectionNightRequest(host, now);
+            paced.add(host);
+          }
+        } else if (isElectionNight(now, zone, dates)) {
+          return { kind: 'disallowed', reason: 'election_night' };
+        }
       }
 
       // A keyed public API request keeps its API's pace and skips the daily cap (D-981).
