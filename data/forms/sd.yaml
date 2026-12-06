@@ -1,0 +1,108 @@
+# South Dakota's official candidate forms (PIPE-forms, D-334): the Secretary of State's own files. The
+# candidate's declaration is printed on each nominating petition sheet, so it has no file of its own.
+# Forms the office publishes only as Word documents (the circuit court judge, school board and municipal
+# petitions, the lieutenant governor certification) have no entry: the forms stage keeps PDF files only.
+- id: sd-partisan-petition-letter
+  kind: petition
+  title: Nominating Petition, Partisan Election (letter size)
+  office_types: &partisan
+    - us-senate
+    - us-house
+    - governor
+    - state-senate
+    - state-house
+    - county-commission
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sdsos.gov/elections-voting/assets/petition_docs/HB1256PartisanCandidatePetitionLETTER-FILLABLE.pdf
+  field_map: data/forms/sd/sd-partisan-petition-letter.fieldmap.yaml
+- id: sd-partisan-petition-legal
+  kind: petition
+  title: Nominating Petition, Partisan Election (legal size)
+  office_types: *partisan
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sdsos.gov/elections-voting/assets/petition_docs/HB1256PartisanCandidatePetitionLEGAL-FILLABLE.pdf
+  field_map: data/forms/sd/sd-partisan-petition-legal.fieldmap.yaml
+- id: sd-independent-petition-letter
+  kind: petition
+  title: Certificate of Nomination for Independent Candidate (letter size)
+  office_types: &independent
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - statewide-executive-other
+    - oil-gas-land-commission
+    - utility-commission
+    - state-senate
+    - state-house
+    - county-commission
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sdsos.gov/elections-voting/assets/petition_docs/HB1256IndependentCandidateLETTER-FILLABLE.pdf
+  field_map: data/forms/sd/sd-independent-petition-letter.fieldmap.yaml
+- id: sd-independent-petition-legal
+  kind: petition
+  title: Certificate of Nomination for Independent Candidate (legal size)
+  office_types: *independent
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sdsos.gov/elections-voting/assets/petition_docs/HB1256IndependentCandidateLEGAL-FILLABLE.pdf
+  field_map: data/forms/sd/sd-independent-petition-legal.fieldmap.yaml
+- id: sd-statement-of-organization
+  kind: finance_registration
+  title: Statement of Organization
+  office_types:
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - statewide-executive-other
+    - oil-gas-land-commission
+    - utility-commission
+    - state-senate
+    - state-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sdsos.gov/elections-voting/campaign-finance/Assets/StmtOrgFormFillable.pdf
+  field_map: data/forms/sd/sd-statement-of-organization.fieldmap.yaml
+- id: sd-statement-of-organization-local
+  kind: finance_registration
+  title: Statement of Organization, Local Jurisdictions
+  office_types:
+    - county-commission
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - county-row-other
+    - mayor
+    - city-council
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sdsos.gov/elections-voting/campaign-finance/Assets/StmtOrgFormLocalJurisdictionsFillable.pdf
+  field_map: data/forms/sd/sd-statement-of-organization-local.fieldmap.yaml
+- id: sd-judicial-statement-of-organization
+  kind: finance_registration
+  title: Judicial Statement of Organization
+  office_types:
+    - trial-judge
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sdsos.gov/elections-voting/assets/Archive/Prior%20to%202026/JudicialStmtOrgForm.pdf
+  field_map: null
