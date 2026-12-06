@@ -77,6 +77,7 @@ import { readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runLocalFetch } from './lib/local-fetch.ts';
 import { repoRoot } from './lib/paths.ts';
+import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
 import type { ReachabilityTarget } from './lib/reachability.ts';
 import { NO_FETCHER, createRunContext, runStage } from './lib/runner.ts';
@@ -85,6 +86,8 @@ import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
 import { runWaves } from './lib/waves.ts';
 import { DataFileError } from './lib/yaml.ts';
 import { seedDataset } from './stages/base/datasets-seed.ts';
+import { measureLocalCoverage } from './stages/contests/measure.ts';
+import { MedslHeaderError } from './sources/medsl.ts';
 import { s01Base } from './stages/s01-base.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
@@ -730,6 +733,60 @@ const freshnessCommand: Command = {
       `freshness: ${String(result.report.sources.length)} sources, ${String(summary.stale)} stale, ${String(summary.never_fetched)} never fetched, ${String(summary.schedule_below_target)} below target, ${String(summary.unscheduled)} unscheduled; ${String(summary.past_target)} fields past target`,
     );
     return result.exitCode;
+  },
+};
+
+const CONTESTS_MEASURE_USAGE = 'contests-measure --state <ST[,ST...]|all> [--dry-run]';
+
+/** The states `contests-measure` runs, in order; null when `--state` is missing or names US. */
+function measureStates(args: ParsedArgs): readonly string[] | null {
+  const { states } = args;
+  if (states === null) {
+    return null;
+  }
+  if (states === 'all') {
+    return PIPELINE_STATES.map((row) => row.code);
+  }
+  return states.includes('US') ? null : states;
+}
+
+/**
+ * `contests-measure` (D-942 O-B): what MEDSL's LOCAL rows hold, per state in sequence, written to
+ * `reports/contests/measure/<ST>.json`; one line per state. Exit 1 when a state's file lacks a
+ * column read, naming the state and the column.
+ */
+const contestsMeasureCommand: Command = {
+  name: 'contests-measure',
+  usage: CONTESTS_MEASURE_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    if (args.flags.size > 0 || measureStates(args) === null) {
+      console.error(`usage: pnpm run pipeline ${CONTESTS_MEASURE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    let exitCode = 0;
+    for (const state of measureStates(args) ?? []) {
+      try {
+        const coverage = await measureLocalCoverage(ctx, state);
+        const okYears = coverage.years.filter((year) => year.status === 'ok');
+        const contests = okYears.reduce((sum, year) => sum + year.contests, 0);
+        const years = okYears.length === 0 ? 'none' : okYears.map((y) => y.year).join(',');
+        console.log(
+          `${state} years=${years} contests=${String(contests)} offices=${String(coverage.distinctOffices)}`,
+        );
+      } catch (error) {
+        if (error instanceof MedslHeaderError) {
+          console.error(`${state} header: missing ${error.missing.join(', ')}`);
+          exitCode = 1;
+          continue;
+        }
+        throw error;
+      }
+    }
+    return exitCode;
   },
 };
 
@@ -1706,6 +1763,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     },
     wavesCommand,
     freshnessCommand,
+    contestsMeasureCommand,
     filingsCommand(deps),
     replayCommand(deps),
     coverageCommand,

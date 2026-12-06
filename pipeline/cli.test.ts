@@ -23,6 +23,9 @@ import type { MemoryBucket } from './testing/memory-bucket.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import type { FetchRequest } from './lib/fetch/types.ts';
 import { dueStates, sortedStateCodes } from './stages/s06-crawl.ts';
+import { PIPELINE_STATES } from './lib/states.ts';
+import type * as MeasureModule from './stages/contests/measure.ts';
+import { MedslHeaderError } from './sources/medsl.ts';
 
 // Every bucket the command line makes records each call made on it. With `memory` set, the command
 // line gets an empty memory bucket in place of the store, kept in `made`.
@@ -61,6 +64,45 @@ vi.mock('./lib/bucket.ts', async (importOriginal) => {
   };
 });
 
+// `contests-measure` runs this stand-in for the measure: each state is recorded, and a state in
+// `headerErrors` fails its header.
+const measureCalls = vi.hoisted(() => ({
+  states: [] as string[],
+  headerErrors: new Set<string>(),
+}));
+vi.mock('./stages/contests/measure.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof MeasureModule>();
+  return {
+    ...actual,
+    measureLocalCoverage: (_ctx: unknown, state: string) => {
+      measureCalls.states.push(state);
+      if (measureCalls.headerErrors.has(state)) {
+        return Promise.reject(new MedslHeaderError(['jurisdiction_fips']));
+      }
+      const year = (value: number, status: 'ok' | 'needs_seed', contests: number) => ({
+        year: value,
+        status,
+        rows: contests * 4,
+        contests,
+        jurisdictions: 1,
+        withMagnitude: contests,
+        subdivisionContests: 0,
+      });
+      return Promise.resolve({
+        state,
+        years: [
+          year(2018, 'needs_seed', 0),
+          year(2020, 'needs_seed', 0),
+          year(2022, 'ok', 2),
+          year(2024, 'ok', 3),
+        ],
+        offices: [],
+        distinctOffices: 4,
+      });
+    },
+  };
+});
+
 const FIXTURE_ENV: Readonly<Record<string, string>> = {
   DATA_BUCKET: 'fixture-bucket',
   DATA_ENDPOINT: 'http://localhost:8333',
@@ -94,6 +136,8 @@ beforeEach(async () => {
   bucketCalls.calls.length = 0;
   bucketCalls.memory = false;
   bucketCalls.made.length = 0;
+  measureCalls.states.length = 0;
+  measureCalls.headerErrors.clear();
   vi.spyOn(console, 'log').mockImplementation((...parts: unknown[]) => {
     printed.push(parts.map(String).join(' '));
   });
@@ -169,6 +213,7 @@ describe('the command line', () => {
         ...AI_COMMAND_NAMES,
         'waves',
         'freshness',
+        'contests-measure',
         'filings',
         'filings replay',
         'money-bulk',
@@ -719,6 +764,51 @@ describe('freshness', () => {
     printed.length = 0;
     expect(await main(['freshness', '--check', '--source', 'ecfr-time-zones'], deps)).toBe(0);
     expect(printed).toContain('unscheduled: ecfr-time-zones (yearly)');
+  });
+});
+
+describe('contests-measure', () => {
+  it('contests-measure parses its states', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    expect(await main(['contests-measure', '--state', 'NC,WA'], deps)).toBe(0);
+    expect(measureCalls.states).toEqual(['NC', 'WA']);
+    expect(printed).toEqual([
+      'NC years=2022,2024 contests=5 offices=4',
+      'WA years=2022,2024 contests=5 offices=4',
+    ]);
+    measureCalls.states.length = 0;
+    expect(await main(['contests-measure', '--state', 'all', '--dry-run'], deps)).toBe(0);
+    expect(measureCalls.states).toEqual(PIPELINE_STATES.map((row) => row.code));
+    expect(measureCalls.states).toHaveLength(51);
+  });
+
+  it('contests-measure without a state, with US or with another flag is a usage error', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    expect(await main(['contests-measure'], deps)).toBe(2);
+    expect(await main(['contests-measure', '--state', 'US'], deps)).toBe(2);
+    expect(await main(['contests-measure', '--state', 'NC,US'], deps)).toBe(2);
+    expect(await main(['contests-measure', '--state', 'NC', '--year', '2024'], deps)).toBe(2);
+    expect(measureCalls.states).toEqual([]);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('a header error names the state and the column, exits 1 and the other states still run', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    bucketCalls.memory = true;
+    measureCalls.headerErrors.add('NC');
+    const { deps } = fixtureDeps();
+    expect(await main(['contests-measure', '--state', 'NC,WA'], deps)).toBe(1);
+    expect(measureCalls.states).toEqual(['NC', 'WA']);
+    expect(errors).toEqual(['NC header: missing jurisdiction_fips']);
+    expect(printed).toEqual(['WA years=2022,2024 contests=5 offices=4']);
   });
 });
 
