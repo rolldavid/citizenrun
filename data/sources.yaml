@@ -3456,7 +3456,7 @@
   kind: crawl_host
   name: 'Ohio Secretary of State prescribed forms'
   publisher: 'Ohio Secretary of State'
-  url: https://www.sos.state.oh.us/globalassets/elections/forms/
+  url: https://www.ohiosos.gov/assets/
   terms_url: null
   terms_read_on: null
   basis: 'Public government records: official candidate forms, linked to their source.'
@@ -3464,7 +3464,7 @@
   attribution: 'Ohio Secretary of State'
   robots_checked_on: null
   ci_status: unknown
-  notes: "The Secretary of State's form files that data/forms/oh.yaml lists, at the URLs the Secretary of State's 2026 Candidate Requirement Guide links. Not requested: the same office's www.ohiosos.gov answered a challenge on 2026-11-29 and 2026-12-04, so the files wait for the owner's seed (OI-local-fetches). Terms not read."
+  notes: "The Secretary of State's form files that data/forms/oh.yaml lists, at the addresses its Forms and Petitions page links (www.ohiosos.gov/assets/, as captured by the Internet Archive on 2026-11-27); the change of party affiliation form keeps the www.sos.state.oh.us address the 2026 Candidate Requirement Guide links. Not requested: www.ohiosos.gov answered a challenge on 2026-11-29 and 2026-12-04, so each file is the owner's seed of an Internet Archive capture of its address (OI-local-fetches). Terms not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
