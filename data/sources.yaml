@@ -111,16 +111,672 @@
   publisher: U.S. Census Bureau
   url: https://www2.census.gov/programs-surveys/gov-finances/tables/2022/2022_Individual_Unit_File.zip
   terms_url: https://www.census.gov/about/policies/citation.html
-  terms_read_on: 2026-11-26
+  terms_read_on: 2026-12-05
   basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
   licence_spdx: LicenseRef-PD-USGov
   attribution: U.S. Census Bureau
-  robots_checked_on: 2026-11-26
+  robots_checked_on: 2026-12-05
   ci_status: unknown
-  notes: Does not qualify, so no budget is loaded. Opened 2026-11-26 from the directory https://www2.census.gov/programs-surveys/gov-finances/tables/2022/ and downloaded through the fetcher (application/zip, 9,719,280 bytes). The zip holds Fin_PID_2022.txt, a fixed-width unit list whose 12-character id ends in the unit's PID6, and 2022FinEstDAT_07152026modp.txt, the finance data in item-code form, one line per unit and finance item (the 12-character id, a three-character item code and the amount), with no column of each unit's total expenditure. Summing item codes into a total is a classification this pipeline does not define. robots.txt of www2.census.gov allows the directory.
-  cadence: yearly
+  notes: "Read for budgets by the item-code method (PIPE-budgets): a unit's total expenditure is the sum of its item codes that the Government Finance and Employment Classification Manual (2006 edition, https://www2.census.gov/govs/pubs/classification/2006_classification_manual.pdf, section 5.2.2 and Chart 5.A) classes as direct expenditure (object codes E, I, J, F, G and K, and the benefit codes of the insurance trust objects X and Y) or intergovernmental expenditure (L, M, Q, S); every other code is revenue, debt or cash and security holdings. Opened 2026-12-05 from the directory https://www2.census.gov/programs-surveys/gov-finances/tables/2022/ through the fetcher: application/zip, 9,719,280 bytes, Last-Modified Tue, 04 Aug 2026 21:01:07 GMT, no ETag. The layouts in files are those of the zip's own technical documentation, whose item list cites the manual. Each data line is 32 characters ended by CR LF, and amounts are signed. The file holds 88,819 units (88,769 local), no G, K or X code, and E27, F27 and M27 for state governments only. In the same zip, 22statetypepu.txt is the Census Bureau's own sum of the codes by state and level of government; at its local level (3) the E, F, G, I, J and K codes sum to the unit file's local sums of the same codes within 0.04% in every state, and it also carries local X codes (employee retirement) that the unit file lacks. robots.txt of www2.census.gov has no group for the crawler's token, so every path is allowed."
+  cadence: on_publication
   fetch_class: dataset
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'State and Local Government Finances Individual Unit Files: a census year every five years, an annual survey between, each revised with later releases',
+      every_days: 400,
+    }
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/gov-finances/tables/2022/2022_Individual_Unit_File.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-05 }
+  files:
+    - name: '2022_Individual_Unit_files/2022FinEstDAT_07152026modp.txt'
+      columns:
+        [
+          'ID, positions 1-12: 1-2 FIPS state, 3 type of government (0 state, 1 county, 2 city, 3 township, 4 special district, 5 independent school district or educational service agency), 4-6 FIPS county or county-type area, 7-12 unit identifier (the PID6)',
+          'Item code, positions 13-15',
+          'Amount in thousands of dollars, positions 16-27, signed',
+          'Year of data, positions 28-31',
+          'Imputation type/item data flag, position 32 (A analyst correction, I imputed, M unknown, N not applicable, R reported, S alternative source)',
+        ]
+    - name: '2022_Individual_Unit_files/Fin_PID_2022.txt'
+      columns:
+        [
+          'ID, positions 1-12 (as in the data file)',
+          'ID name, positions 13-76',
+          'County name, positions 77-111',
+          'FIPS place code, positions 112-116',
+          'Population, positions 117-125',
+          'Population year, positions 126-127',
+          'Enrollment, positions 128-134',
+          'Enrollment year, positions 135-136',
+          'Function code for special districts, positions 137-138',
+          'School level code, positions 139-140',
+          'Fiscal year ending, positions 141-144',
+          'Survey year, positions 145-146',
+        ]
+    - name: '2022_Individual_Unit_files/22statetypepu.txt'
+      columns:
+        [
+          'FIPS state code, positions 1-2 (00 United States)',
+          'Level of estimate code, position 3 (1 state and local, 2 state, 3 local, 5 county, 6 city, 7 township, 8 special district, 9 school district)',
+          'Item code, positions 5-7',
+          'Amount in thousands of dollars, positions 9-20',
+          'Coefficient of variation, positions 23-32',
+          'Last two digits of survey year, positions 34-35',
+        ]
+    - name: '2022_Individual_Unit_files/2022 S&L Public Use Files Technical Documentation.pdf'
+      columns: []
+    - name: '2022_Individual_Unit_files/2022 SandL Public Use Files Disclaimer.pdf'
+      columns: []
+
+- id: gov-finance-2023
+  kind: dataset
+  name: 2023 Annual Survey of State and Local Government Finances, Individual Unit Files
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/gov-finances/tables/2023/2023_Individual_Unit_Files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The 2023 Annual Survey of State and Local Government Finances unit files, read by the item-code method of gov-finance (PIPE-budgets) for a unit whose row is newer than 2022. Listed 2026-12-05 in https://www2.census.gov/programs-surveys/gov-finances/tables/2023/ and downloaded through the fetcher: application/zip, 4,249,720 bytes, Last-Modified Tue, 04 Aug 2026 21:01:08 GMT, no ETag. A survey of a sample: in years other than those ending in 2 and 7 a sample of the governments is surveyed (2023 methodology), so the file holds 24,872 units (24,822 local) and a unit outside the sample has no row. Same layout and item codes as 2022 (the zip's technical documentation). robots.txt of www2.census.gov has no group for the crawler's token, so every path is allowed."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'State and Local Government Finances Individual Unit Files: a census year every five years, an annual survey between, each revised with later releases',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/gov-finances/tables/2023/2023_Individual_Unit_Files.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-05 }
+  files:
+    - name: '2023_Individual_Unit_Files/2023FinEstDAT_07152026modp.txt'
+      columns:
+        [
+          'ID, positions 1-12: 1-2 FIPS state, 3 type of government (0 state, 1 county, 2 city, 3 township, 4 special district, 5 independent school district or educational service agency), 4-6 FIPS county or county-type area, 7-12 unit identifier (the PID6)',
+          'Item code, positions 13-15',
+          'Amount in thousands of dollars, positions 16-27, signed',
+          'Year of data, positions 28-31',
+          'Imputation type/item data flag, position 32 (A analyst correction, I imputed, M unknown, N not applicable, R reported, S alternative source)',
+        ]
+    - name: '2023_Individual_Unit_Files/Fin_PID_2023.txt'
+      columns:
+        [
+          'ID, positions 1-12 (as in the data file)',
+          'ID name, positions 13-76',
+          'County name, positions 77-111',
+          'FIPS place code, positions 112-116',
+          'Population, positions 117-125',
+          'Population year, positions 126-127',
+          'Enrollment, positions 128-134',
+          'Enrollment year, positions 135-136',
+          'Function code for special districts, positions 137-138',
+          'School level code, positions 139-140',
+          'Fiscal year ending, positions 141-144',
+          'Survey year, positions 145-146',
+        ]
+    - name: '2023_Individual_Unit_Files/23statetypepu.txt'
+      columns:
+        [
+          'FIPS state code, positions 1-2 (00 United States)',
+          'Level of estimate code, position 3 (1 state and local, 2 state, 3 local, 5 county, 6 city, 7 township, 8 special district, 9 school district)',
+          'Item code, positions 5-7',
+          'Amount in thousands of dollars, positions 9-20',
+          'Coefficient of variation, positions 23-32',
+          'Last two digits of survey year, positions 34-35',
+        ]
+    - name: '2023_Individual_Unit_Files/2023 S&L Public Use Files Technical Documentation.pdf'
+      columns: []
+    - name: '2023_Individual_Unit_Files/2023 SandL Public Use Files Disclaimer.pdf'
+      columns: []
+
+- id: gov-finance-2024
+  kind: dataset
+  name: 2024 Annual Survey of State and Local Government Finances, Individual Unit Files
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/gov-finances/tables/2024/2024_Individual_Unit_Files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The 2024 Annual Survey of State and Local Government Finances unit files, read by the item-code method of gov-finance (PIPE-budgets) for a unit whose row is newer than 2022. Listed 2026-12-05 in https://www2.census.gov/programs-surveys/gov-finances/tables/2024/ and downloaded through the fetcher: application/zip, 4,267,040 bytes, Last-Modified Tue, 04 Aug 2026 21:01:08 GMT, no ETag. A survey of a sample: in years other than those ending in 2 and 7 a sample of the governments is surveyed (2024 methodology), so the file holds 24,520 units (24,470 local) and a unit outside the sample has no row. Same layout and item codes as 2022 (the zip's technical documentation). Its documentation states a record length of 33 and the flag at positions 32-33, but every data line is 32 characters before CR LF, as in 2022 and 2023. robots.txt of www2.census.gov has no group for the crawler's token, so every path is allowed."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'State and Local Government Finances Individual Unit Files: a census year every five years, an annual survey between, each revised with later releases',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/gov-finances/tables/2024/2024_Individual_Unit_Files.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-05 }
+  files:
+    - name: '2024_Individual_Unit_Files/2024FinEstDAT_07152026modp.txt'
+      columns:
+        [
+          'ID, positions 1-12: 1-2 FIPS state, 3 type of government (0 state, 1 county, 2 city, 3 township, 4 special district, 5 independent school district or educational service agency), 4-6 FIPS county or county-type area, 7-12 unit identifier (the PID6)',
+          'Item code, positions 13-15',
+          'Amount in thousands of dollars, positions 16-27, signed',
+          'Year of data, positions 28-31',
+          'Imputation type/item data flag, position 32 (A analyst correction, I imputed, M unknown, N not applicable, R reported, S alternative source)',
+        ]
+    - name: '2024_Individual_Unit_Files/Fin_PID_2024.txt'
+      columns:
+        [
+          'ID, positions 1-12 (as in the data file)',
+          'ID name, positions 13-76',
+          'County name, positions 77-111',
+          'FIPS place code, positions 112-116',
+          'Population, positions 117-125',
+          'Population year, positions 126-127',
+          'Enrollment, positions 128-134',
+          'Enrollment year, positions 135-136',
+          'Function code for special districts, positions 137-138',
+          'School level code, positions 139-140',
+          'Fiscal year ending, positions 141-144',
+          'Survey year, positions 145-146',
+        ]
+    - name: '2024_Individual_Unit_Files/24statetypepu.txt'
+      columns:
+        [
+          'FIPS state code, positions 1-2 (00 United States)',
+          'Level of estimate code, position 3 (1 state and local, 2 state, 3 local, 5 county, 6 city, 7 township, 8 special district, 9 school district)',
+          'Item code, positions 5-7',
+          'Amount in thousands of dollars, positions 9-20',
+          'Coefficient of variation, positions 23-32',
+          'Last two digits of survey year, positions 34-35',
+        ]
+    - name: '2024_Individual_Unit_Files/2024 S&L Public Use Files Technical Documentation.pdf'
+      columns: []
+    - name: '2024_Individual_Unit_Files/2024 SandL Public Use Files Disclaimer.pdf'
+      columns: []
+
+- id: gov-finance-summary-2022
+  kind: dataset
+  name: 2022 Census of Governments, State and Local Government Finances by Level of Government and by State (22slsstab1.xlsx)
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/gov-finances/tables/2022/22slsstab1.xlsx
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "Table 1, State and Local Government Finances by Level of Government and by State: 2022, one sheet 2022_US_WY; dollar amounts in thousands. Row 14 is the header in fields. Above it, row 9 names the area (United States Total, then the states and DC in alphabetical order), row 10 the level (State & local, State, Local) and row 12 amount or CV. C1 to C5 are the United States (state and local amount, CV, state amount, local amount, local CV); each state takes the next five columns in that order, so the local amount of the k-th state (Alabama 0 to Wyoming 50) is worksheet column 11 + 5k. Column A holds the line: 54 Expenditure, 55 Intergovernmental expenditure, 56 Direct expenditure, 57 Current operations, 58 Capital outlay, 61 Assistance and subsidies, 62 Interest on debt, 63 Insurance benefits and repayments. Footnote 1, on revenue, expenditure and the intergovernmental lines: 'Duplicative intergovernmental transactions are excluded.' Direct expenditure has no footnote. The local amounts include local employee retirement benefits (line 63), which the unit file does not carry. Created October 18, 2024, before the unit file's July 2026 revision: on 2026-12-05 the unit file's local direct expenditure was within 0.5% of line 56 in 14 states. Downloaded through the fetcher: 225,524 bytes, Last-Modified Wed, 30 Oct 2024 14:41:14 GMT, no ETag."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'Census of Governments finance summary tables, after each census year (years ending in 2 and 7)',
+      every_days: 1900,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/gov-finances/tables/2022/22slsstab1.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-05 }
+  fields:
+    [
+      'Line',
+      'Description',
+      'C1',
+      'C2',
+      'C3',
+      'C4',
+      'C5',
+      'C6',
+      'C7',
+      'C8',
+      'C9',
+      'C10',
+      'C11',
+      'C12',
+      'C13',
+      'C14',
+      'C15',
+      'C16',
+      'C17',
+      'C18',
+      'C19',
+      'C20',
+      'C21',
+      'C22',
+      'C23',
+      'C24',
+      'C25',
+      'C26',
+      'C27',
+      'C28',
+      'C29',
+      'C30',
+      'C31',
+      'C32',
+      'C33',
+      'C34',
+      'C35',
+      'C36',
+      'C37',
+      'C38',
+      'C39',
+      'C40',
+      'C41',
+      'C42',
+      'C43',
+      'C44',
+      'C45',
+      'C46',
+      'C47',
+      'C48',
+      'C49',
+      'C50',
+      'C51',
+      'C52',
+      'C53',
+      'C54',
+      'C55',
+      'C56',
+      'C57',
+      'C58',
+      'C59',
+      'C60',
+      'C61',
+      'C62',
+      'C63',
+      'C64',
+      'C65',
+      'C66',
+      'C67',
+      'C68',
+      'C69',
+      'C70',
+      'C71',
+      'C72',
+      'C73',
+      'C74',
+      'C75',
+      'C76',
+      'C77',
+      'C78',
+      'C79',
+      'C80',
+      'C81',
+      'C82',
+      'C83',
+      'C84',
+      'C85',
+      'C86',
+      'C87',
+      'C88',
+      'C89',
+      'C90',
+      'C91',
+      'C92',
+      'C93',
+      'C94',
+      'C95',
+      'C96',
+      'C97',
+      'C98',
+      'C99',
+      'C100',
+      'C101',
+      'C102',
+      'C103',
+      'C104',
+      'C105',
+      'C106',
+      'C107',
+      'C108',
+      'C109',
+      'C110',
+      'C111',
+      'C112',
+      'C113',
+      'C114',
+      'C115',
+      'C116',
+      'C117',
+      'C118',
+      'C119',
+      'C120',
+      'C121',
+      'C122',
+      'C123',
+      'C124',
+      'C125',
+      'C126',
+      'C127',
+      'C128',
+      'C129',
+      'C130',
+      'C131',
+      'C132',
+      'C133',
+      'C134',
+      'C135',
+      'C136',
+      'C137',
+      'C138',
+      'C139',
+      'C140',
+      'C141',
+      'C142',
+      'C143',
+      'C144',
+      'C145',
+      'C146',
+      'C147',
+      'C148',
+      'C149',
+      'C150',
+      'C151',
+      'C152',
+      'C153',
+      'C154',
+      'C155',
+      'C156',
+      'C157',
+      'C158',
+      'C159',
+      'C160',
+      'C161',
+      'C162',
+      'C163',
+      'C164',
+      'C165',
+      'C166',
+      'C167',
+      'C168',
+      'C169',
+      'C170',
+      'C171',
+      'C172',
+      'C173',
+      'C174',
+      'C175',
+      'C176',
+      'C177',
+      'C178',
+      'C179',
+      'C180',
+      'C181',
+      'C182',
+      'C183',
+      'C184',
+      'C185',
+      'C186',
+      'C187',
+      'C188',
+      'C189',
+      'C190',
+      'C191',
+      'C192',
+      'C193',
+      'C194',
+      'C195',
+      'C196',
+      'C197',
+      'C198',
+      'C199',
+      'C200',
+      'C201',
+      'C202',
+      'C203',
+      'C204',
+      'C205',
+      'C206',
+      'C207',
+      'C208',
+      'C209',
+      'C210',
+      'C211',
+      'C212',
+      'C213',
+      'C214',
+      'C215',
+      'C216',
+      'C217',
+      'C218',
+      'C219',
+      'C220',
+      'C221',
+      'C222',
+      'C223',
+      'C224',
+      'C225',
+      'C226',
+      'C227',
+      'C228',
+      'C229',
+      'C230',
+      'C231',
+      'C232',
+      'C233',
+      'C234',
+      'C235',
+      'C236',
+      'C237',
+      'C238',
+      'C239',
+      'C240',
+      'C241',
+      'C242',
+      'C243',
+      'C244',
+      'C245',
+      'C246',
+      'C247',
+      'C248',
+      'C249',
+      'C250',
+      'C251',
+      'C252',
+      'C253',
+      'C254',
+      'C255',
+      'C256',
+      'C257',
+      'C258',
+      'C259',
+      'C260',
+    ]
+
+- id: school-finance-2022
+  kind: dataset
+  name: Annual Survey of School System Finances, 2022, unit file elsec22t.xlsx
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/school-finances/tables/2022/secondary-education-finance/elsec22t.xlsx
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "Annual Survey of School System Finances, fiscal year 2022 unit file, read to check the computed 2022 total of each school district (PIPE-budgets). Opened 2026-12-05 from https://www2.census.gov/programs-surveys/school-finances/tables/2022/secondary-education-finance/ through the fetcher: 6,274,895 bytes, Last-Modified Tue, 29 Apr 2025 18:14:12 GMT, no ETag. One sheet, elsec22t, with 14,105 data rows; its first 32 columns are those of the 2024 file read as school-finance, through TOTALEXP. STATE is the Census Bureau's alphabetical state code, not FIPS; FIPST is the FIPS state code, and FIPST with PID6 match positions 1-2 and 7-12 of the unit file's ID. Amounts are in thousands of dollars, as the summary tables beside the file state (elsec22_sumtables.xlsx: 'Thousand dollars'). UNIT_TYPE 5 marks 12,917 independent school districts; 0, 1, 2 and 3 (1,188 rows) are systems dependent on a state, county, city or township. Checked 2026-12-05: 12,706 of the 12,917 have a type 5 unit in the 2022 unit file, whose direct plus intergovernmental expenditure codes equal TOTALEXP exactly for 11,327 and within 1% for 12,028 (the direct codes alone: 5,954 within 1%). robots.txt of www2.census.gov has no group for the crawler's token."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication: { name: 'Annual Survey of School System Finances', every_days: 400 }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/school-finances/tables/2022/secondary-education-finance/elsec22t.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-05 }
+  fields:
+    [
+      'STATE',
+      'PID6',
+      'UNIT_TYPE',
+      'FIPST',
+      'NAME',
+      'CONUM',
+      'CSA',
+      'CBSA',
+      'SCHLEV',
+      'NCESID',
+      'YRDATA',
+      'ENROLL',
+      'TOTALREV',
+      'TFEDREV',
+      'FEDRCOMP',
+      'FEDRSPEC',
+      'FEDRNUTR',
+      'FEDROTHR',
+      'TSTREV',
+      'STRFORM',
+      'STRSPEC',
+      'STRTRANS',
+      'STROTHR',
+      'TLOCREV',
+      'LOCRTAX',
+      'LOCRPROP',
+      'LOCRPAR',
+      'LOCRCICO',
+      'LOCROSCH',
+      'LOCRCHAR',
+      'LOCROTHR',
+      'TOTALEXP',
+      'TCURSPND',
+      'TSALWAGE',
+      'TEMPBENE',
+      'TCURINST',
+      'TCURISAL',
+      'TCURIBEN',
+      'TCURSSVC',
+      'TCURSPUP',
+      'TCURSSTA',
+      'TCURSGEN',
+      'TCURSSCH',
+      'TCURSOTH',
+      'TCURONON',
+      'TCAPOUT',
+      'TPAYOTH',
+      'TINTRST',
+      'DEBTOUT',
+      'LONGISSU',
+      'LONGRET',
+      'PCTTOTAL',
+      'PCTFTOT',
+      'PCTFCOMP',
+      'PCTSTOT',
+      'PCTSFORM',
+      'PCTLTOT',
+      'PCTLTAXP',
+      'PCTLOTHG',
+      'PCTLCHAR',
+      'PPCSTOT',
+      'PPSALWG',
+      'PPEMPBEN',
+      'PPITOTAL',
+      'PPISALWG',
+      'PPIEMBEN',
+      'PPSTOTAL',
+      'PPSPUPIL',
+      'PPSSTAFF',
+      'PPSGENAD',
+      'PPSSCHAD',
+    ]
+
+- id: eavs-2024
+  kind: dataset
+  name: Election Administration and Voting Survey 2024, public dataset (CSV)
+  publisher: U.S. Election Assistance Commission
+  url: https://www.eac.gov/sites/default/files/2026-02/2024_EAVS_for_Public_Release_nolabel_V2_csv.zip
+  terms_url: https://www.eac.gov/research-and-data/datasets-codebooks-and-surveys
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105); the Election Assistance Commission is a federal agency, and its datasets page, which links the files, states no terms of use.
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Election Assistance Commission
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "EAC Election Administration and Voting Survey 2024, dataset version 2.0 (released February 12, 2026), the CSV without value labels; the zip holds 2024_EAVS_for_Public_Release_nolabel_V2.csv, one row per reporting jurisdiction (6,461 rows, 535 columns; fields lists the first seven, the prefix a reader checks). Codebook https://www.eac.gov/sites/default/files/2025-06/2024_EAVS_Codebook.xlsx (sheet Variables: A1a 'Total Reg', A1b 'Total Active', A1c 'Total Inactive'). The survey instrument (https://www.eac.gov/sites/default/files/2024-04/2024_EAVS_FINAL_508c.pdf) asks for the total number of people 'who were registered and eligible to vote in the November 2024 general election'; -88 is 'Does not apply' and -99 'Data not available'. FIPSCode is 10 digits: the state, the county and 00000 for a county, or the state, county and county subdivision for the towns of CT, MA, ME, NH, RI and VT; IL's six city election authorities and Kansas City, MO are the state, the place code and 000; WI's 1,851 municipalities carry a 5-digit code that is not a full FIPS code (00100 is the City of Abbotsford); ME also has a statewide UOCAVA row, 23; AK and DC report statewide; Michigan reports by county. A1d 'Other' completes the total. Two CA rows (Alameda, Calaveras) lost the leading zero and have 9 digits. Downloaded through the fetcher on 2026-12-05: 2,119,187 bytes, Last-Modified Tue, 24 Feb 2026 18:11:05 GMT, no ETag. robots.txt of www.eac.gov allows the path."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: registration, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'EAC Election Administration and Voting Survey public datasets, after each federal general election',
+      every_days: 760,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.eac.gov/sites/default/files/2026-02/2024_EAVS_for_Public_Release_nolabel_V2_csv.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-05 }
+  fields: ['FIPSCode', 'Jurisdiction_Name', 'State_Full', 'State_Abbr', 'A1a', 'A1b', 'A1c']
+
+- id: eavs-2022
+  kind: dataset
+  name: Election Administration and Voting Survey 2022, public dataset (CSV)
+  publisher: U.S. Election Assistance Commission
+  url: https://www.eac.gov/sites/default/files/2023-12/2022_EAVS_for_Public_Release_nolabel_V1.1_CSV.zip
+  terms_url: https://www.eac.gov/research-and-data/datasets-codebooks-and-surveys
+  terms_read_on: 2026-12-05
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105); the Election Assistance Commission is a federal agency, and its datasets page, which links the files, states no terms of use.
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Election Assistance Commission
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "EAC Election Administration and Voting Survey 2022, dataset version 1.1 (released December 18, 2023), the CSV without value labels; the zip holds 2022_EAVS_for_Public_Release_nolabel_V1.1_CSV.csv, one row per reporting jurisdiction (6,460 rows, 428 columns; fields lists the first seven, the prefix a reader checks). Codebook https://www.eac.gov/sites/default/files/2023-06/2022_EAVS_Codebook.xlsx (sheet Variables: A1a 'Total Reg', A1b 'Total Active', A1c 'Total Inactive'). The survey instrument (https://www.eac.gov/sites/default/files/EAVS%202022/2022_EAVS_FINAL_508c.pdf) asks for the total number of people 'who were registered and eligible to vote in the November 2022 general election'; -88 is 'Does not apply' and -99 'Data not available'. FIPSCode is 10 digits: the state, the county and 00000 for a county, or the state, county and county subdivision for the towns of CT, MA, ME, NH, RI and VT; IL's six city election authorities and Kansas City, MO are the state, the place code and 000; WI's 1,851 municipalities carry a 5-digit code that is not a full FIPS code (00100 is the City of Abbotsford); ME also has a statewide UOCAVA row, 23; AK and DC report statewide; Michigan reports by county. Downloaded through the fetcher on 2026-12-05: 2,048,270 bytes, Last-Modified Tue, 19 Dec 2023 17:50:32 GMT, no ETag. robots.txt of www.eac.gov allows the path."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: registration, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'EAC Election Administration and Voting Survey public datasets, after each federal general election',
+      every_days: 760,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.eac.gov/sites/default/files/2023-12/2022_EAVS_for_Public_Release_nolabel_V1.1_CSV.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-05 }
+  fields: ['FIPSCode', 'Jurisdiction_Name', 'State_Full', 'State_Abbr', 'A1a', 'A1b', 'A1c']
 
 - id: openstates
   kind: dataset
