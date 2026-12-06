@@ -59,7 +59,7 @@ export class CtCrosswalkLayoutError extends Error {
 }
 
 const cellName = (cell: string): string =>
-  (cell.replace(/^﻿/, '').replace(/^"/, '').split('\n')[0] ?? '').trim();
+  (cell.replace(/^\uFEFF/, '').replace(/^"/, '').split('\n')[0] ?? '').trim();
 
 /**
  * The crosswalk's county subdivision codes, former-county GEOID to planning-region GEOID. The
