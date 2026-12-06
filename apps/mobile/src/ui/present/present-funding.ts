@@ -97,6 +97,11 @@ export function presentMoneyRow(
   const sideLine = row.sideLine === null ? null : presentLine(row.sideLine, t);
   const notes = presentLines(row.notes, t);
   const dropped = notes.dropped + (row.sideLine !== null && sideLine === null ? 1 : 0);
+  // The spoken name begins with the visible words (WCAG 2.5.3, label in name).
+  const receiptLabel =
+    row.through === null
+      ? t('funding:ui.receipt.plain')
+      : t('funding:ui.receipt.through', { date: row.through });
   return {
     props: {
       line,
@@ -105,11 +110,8 @@ export function presentMoneyRow(
       receipt: row.underReview
         ? null
         : {
-            label:
-              row.through === null
-                ? t('funding:ui.receipt.plain')
-                : t('funding:ui.receipt.through', { date: row.through }),
-            accessibilityLabel: t('funding:ui.receipt.open'),
+            label: receiptLabel,
+            accessibilityLabel: t('funding:ui.receipt.open', { label: receiptLabel }),
             onPress: bind.onOpenReceipt,
           },
       underReview: row.underReview,

@@ -320,9 +320,12 @@ describe('FundingPeriod', () => {
       const receipts = fixture.groups.flatMap((group) =>
         group.rows.filter((row) => row.receipt !== null),
       );
-      expect(inside.queryAllByRole('button', { name: 'Filings for this row' }), state).toHaveLength(
-        receipts.length,
-      );
+      expect(
+        inside.queryAllByRole('button', {
+          name: 'Filings · reports through Wednesday, September 30, 2026, for this row',
+        }),
+        state,
+      ).toHaveLength(receipts.length);
     }
   });
 

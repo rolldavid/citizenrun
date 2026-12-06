@@ -194,7 +194,7 @@ export const funding = {
     receipt: {
       through: 'Filings · reports through {{date, date}}',
       plain: 'Filings',
-      open: 'Filings for this row',
+      open: '{{label}}, for this row',
     },
     detail: {
       asFiled: 'Name as filed: {{name}}',

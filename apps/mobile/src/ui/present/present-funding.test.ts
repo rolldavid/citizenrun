@@ -206,7 +206,7 @@ describe('presentMoneyRow', () => {
         ],
         receipt: {
           label: 'Filings · reports through Wednesday, September 30, 2026',
-          accessibilityLabel: 'Filings for this row',
+          accessibilityLabel: 'Filings · reports through Wednesday, September 30, 2026, for this row',
           onPress: onOpenReceipt,
         },
         underReview: false,

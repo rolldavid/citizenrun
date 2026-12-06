@@ -179,7 +179,9 @@ describe('MoneyRow', () => {
       const said = [fixture.line, ...under(fixture)].join(' ');
       expect(screen.getByRole('group', { name: said }), state).toBe(row);
       // Its one target is the receipt row, a button named in words.
-      const receipt = screen.getByRole('button', { name: 'Filings for this row' });
+      const receipt = screen.getByRole('button', {
+        name: 'Filings · reports through Wednesday, September 30, 2026, for this row',
+      });
       expect(row.contains(receipt), state).toBe(true);
       expect(document.querySelectorAll(PRESSABLE), state).toHaveLength(1);
       // The chevron is hidden: the name says what the row opens.
@@ -195,7 +197,11 @@ describe('MoneyRow', () => {
       expect(row.getAttribute('data-testid'), state).toBe(fixture.testID);
       if (fixture.receipt !== null) {
         expect(
-          screen.getByRole('button', { name: 'Filings for this row' }).getAttribute('data-testid'),
+          screen
+            .getByRole('button', {
+              name: 'Filings · reports through Wednesday, September 30, 2026, for this row',
+            })
+            .getAttribute('data-testid'),
           state,
         ).toBe(`${fixture.testID}-receipt`);
       }
