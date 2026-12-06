@@ -1,0 +1,8 @@
+# Legistar Web API clients, found by probing client names derived from the Census Government
+# Units Listing (`pnpm pipeline legistar-discover`, merged with `--merge`). Client names, Census
+# codes, answers, counts and dates only.
+progress:
+  pass: A
+  done: false
+  checked_through: '2026-12-06'
+clients: []

@@ -187,6 +187,7 @@ describe('the command line', () => {
         'crawl-daily',
         'templates-reground',
         'second-pass',
+        'legistar-discover',
       ].sort(),
     );
   });
@@ -805,5 +806,89 @@ describe('coverage and second-pass', () => {
       expect.stringContaining('no_model'),
     ]);
     expect(printed).not.toContain('skipped: no endpoint');
+  });
+});
+
+describe('legistar-discover', () => {
+  // The data files are checked by their own tests; skipping the check keeps each call quick.
+  const quick = { validateDataFiles: () => Promise.resolve() };
+
+  it('is registered with its options', async () => {
+    const { deps } = fixtureDeps(quick);
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  legistar-discover --out <dir> [--resume] [--budget <1-1200>] | legistar-discover --merge --out <dir>',
+    );
+  });
+
+  it('a usage error exits 2 before the environment is read', async () => {
+    const { deps } = fixtureDeps({
+      ...quick,
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+      makeFetcher: () => Promise.reject(new Error('a usage error makes no fetcher')),
+    });
+    const out = join(dir, 'pass');
+    for (const argv of [
+      ['legistar-discover'],
+      ['legistar-discover', '--out', ''],
+      ['legistar-discover', '--out', out, '--budget', '0'],
+      ['legistar-discover', '--out', out, '--budget', '1201'],
+      ['legistar-discover', '--out', out, '--budget', 'many'],
+      ['legistar-discover', '--out', out, '--state', 'WA'],
+      ['legistar-discover', '--out', out, '--dry-run'],
+      ['legistar-discover', '--out', out, '--resume=yes'],
+      ['legistar-discover', '--out', out, '--resume', '--resume'],
+      ['legistar-discover', '--out', out, '--kind', 'full'],
+      ['legistar-discover', '--merge', '--out', out, '--resume'],
+      ['legistar-discover', '--merge', '--out', out, '--budget', '10'],
+      ['legistar-discover', '--merge'],
+    ]) {
+      expect(await main(argv, deps)).toBe(2);
+    }
+    expect(existsSync(out)).toBe(false);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('--merge of a folder with no progress exits 1 and leaves the client list unchanged', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    const { deps } = fixtureDeps({
+      ...quick,
+      loadEnv: () => {
+        throw new Error('the merge reads no environment');
+      },
+    });
+    const list = join(dataDir(), 'legistar-discovery.yaml');
+    const before = await readFile(list, 'utf8');
+    expect(await main(['legistar-discover', '--merge', '--out', dir], deps)).toBe(1);
+    expect(errors).toEqual(['legistar-discover --merge: no_progress']);
+    expect(await readFile(list, 'utf8')).toBe(before);
+  });
+
+  it('with no Census listing in the home it exits 1 and makes no request', async () => {
+    bucketCalls.memory = true;
+    const recording = recordingFetcher();
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    const { deps, lines } = fixtureDeps({
+      ...quick,
+      makeFetcher: () => Promise.resolve(recording.fetcher),
+    });
+    const out = join(dir, 'pass');
+    expect(await main(['legistar-discover', '--out', out, '--budget', '5'], deps)).toBe(1);
+    expect(recording.requests).toEqual([]);
+    expect(errors).toEqual([
+      'legistar-discover: stopped=census_gus_missing pass=none next=0/0 probed=0 clients=0 requests=0',
+    ]);
+    expect(existsSync(join(out, 'progress.json'))).toBe(false);
+    expect(events(lines, 'cli.done')).toEqual([expect.objectContaining({ exitCode: 1 })]);
+    // A folder that holds no run has nothing to resume.
+    expect(await main(['legistar-discover', '--out', out, '--resume'], deps)).toBe(2);
   });
 });
