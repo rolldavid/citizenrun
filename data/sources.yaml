@@ -5110,3 +5110,1285 @@
   notes: 'Linked from the app; never fetched (D-331 rule 6).'
   hosts: [followthemoney.org, www.followthemoney.org]
   link_only: true
+
+- id: ak-registration-stats
+  kind: adapter
+  name: 'Voter registration and turnout statistics'
+  publisher: 'Alaska Division of Elections'
+  url: 'https://www.elections.alaska.gov/research/statistics/'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: AK
+  robots_decisions:
+    - {
+        url: 'https://www.elections.alaska.gov/research/statistics/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The Division of Elections statistics page offers its voter registration reports (registration by age, registration by party and precinct) only through a search form that opens one HTM or PDF report at a time; no CSV, XLSX or ZIP file of counts is linked. Checked 2026-12-06: https://www.elections.alaska.gov/statistics/ redirects here and answered 200 through the fetcher.'
+
+- id: al-registration-stats
+  kind: adapter
+  name: 'Alabama voter registration statistics workbook'
+  publisher: 'Alabama Secretary of State'
+  url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2026-11/ALVR-2026.xlsx'
+  terms_url: 'https://www.sos.alabama.gov/alabama-votes/voter/election-data'
+  terms_read_on: 2026-12-06
+  basis: 'Public records; the Secretary of State publishes no terms of use, and the state statements page the site links (isd.alabama.gov/isd/statements.aspx) did not answer the fetcher on 2026-12-06.'
+  licence_spdx: null
+  attribution: 'Alabama Secretary of State'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: AL
+  list_format: xlsx_file
+  robots_decisions:
+    - {
+        url: 'https://www.sos.alabama.gov/alabama-votes/voter/election-data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2026-11/ALVR-2026.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-06 }
+  fetch_class: adapter
+  cadence: monthly
+  schedule:
+    {
+      none: 'not configured: the county and total columns have no header, the sheet name changes monthly and the upload folder changes per file.',
+    }
+  notes: 'The Election Data page (https://www.sos.alabama.gov/alabama-votes/voter/election-data) links one workbook per year, ALVR-<yyyy>.xlsx, under a dated upload folder (the 2026 workbook in /2026-11/, 105,192 bytes, read 2026-12-06). It has one sheet per month (JANUARY to SEPTEMBER, then October), each with two header rows (row 1 Active and Inactive, row 2 the race columns, Total Active and Total Inactive), a TOTAL row, then one row per county: the county name in column A and the total of active and inactive registrations in column B, neither with a header. Counties only. Not in data/registration/state-statistics.yaml: the configuration names columns by header and one sheet and reads a fixed URL, and none of the three holds here. Validators: ETag and Last-Modified.'
+
+- id: ar-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics reports'
+  publisher: 'Arkansas Secretary of State'
+  url: 'https://www.sos.arkansas.gov/elections'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: AR
+  robots_decisions:
+    - {
+        url: 'https://www.sos.arkansas.gov/elections',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://www.sos.arkansas.gov/uploads/elections/VR_Statistics_Report_June_1_2022.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The elections page links no registration statistics, and the statistics page of the old address (/elections/voter-information/voter-registration-statistics) answered 404 on 2026-12-06. The Secretary of State publishes its county registration reports as PDF files under /uploads/elections/ (VR_Statistics_Report_June_1_2022.pdf answered 200 to a HEAD on 2026-12-06); no CSV, XLSX or ZIP file of counts was found.'
+
+- id: az-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'Arizona Secretary of State'
+  url: 'https://azsos.gov/elections/results-data/voter-registration-statistics'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: AZ
+  notes: 'On 2026-12-06 azsos.gov answered the fetcher with a challenge (403) on robots.txt, so no page was seen and no further request went to the host. The URL is queued for a hand download (OI-local-fetches).'
+
+- id: ca-registration-stats
+  kind: adapter
+  name: 'Report of Registration'
+  publisher: 'California Secretary of State'
+  url: 'https://www.sos.ca.gov/elections/report-registration'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the data files refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://www.sos.ca.gov/elections/report-registration',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://www.sos.ca.gov/elections/report-registration/15day-general-2026',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The Report of Registration index lists one page per report (60-day and 15-day reports before each election, an odd-year report on February 10; newest: 15-day general 2026, October 19, 2026). Each report page links PDF and XLSX files on elections.cdn.sos.ca.gov, among them county.xlsx, congressional.xlsx, senate.xlsx and assembly.xlsx (https://elections.cdn.sos.ca.gov/ror/15day-gen-2026/<file>). On 2026-12-06 the CDN answered the fetcher with a challenge (403) on every file, so no file was read and its columns are not known yet; the four file URLs are queued for a hand download (OI-local-fetches). The www.sos.ca.gov pages answered 200 and robots.txt allows them.'
+
+- id: co-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'Colorado Secretary of State'
+  url: 'https://www.coloradosos.gov/pubs/elections/VoterRegNumbers/VoterRegNumbers.html'
+  adapter: none
+  reason: terms
+  terms_url: 'https://www.coloradosos.gov/pubs/info_center/terms.html'
+  terms_read_on: 2026-12-06
+  basis: 'Terms forbid reproduction without permission: "Some of the publications made available on this website are the intellectual property of the Colorado Secretary of State, and are protected by applicable law and may not be reproduced, in whole or in part, without the prior written permission of the Colorado Secretary of State."'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: CO
+  robots_decisions:
+    - {
+        url: 'https://www.coloradosos.gov/pubs/elections/VoterRegNumbers/VoterRegNumbers.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://www.coloradosos.gov/pubs/elections/VoterRegNumbers/2026/NovemberStatistics2026.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page links one workbook per month, <Month>Statistics<yyyy>.xlsx under /pubs/elections/VoterRegNumbers/<yyyy>/. The November 2026 workbook (read once on 2026-12-06 to classify it) has a Status sheet (County, Active, Inactive, Prereg, Total, titled with the as-of time, "as of 08:32 on 12/01/2026") and Congressional, State Senate and State House sheets with one row per district and county part. Not read: the terms page, as recorded for the co-sos rows, forbids reproduction without the Secretary of State''s written permission.'
+
+- id: ct-registration-stats
+  kind: adapter
+  name: 'Registration and enrollment statistics'
+  publisher: 'Connecticut Secretary of the State'
+  url: 'https://portal.ct.gov/sots/election-services/statistics-and-data/statistics-and-data'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: CT
+  robots_decisions:
+    - {
+        url: 'https://portal.ct.gov/sots/election-services/statistics-and-data/statistics-and-data',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-06,
+      }
+  notes: 'The statistics page lists one Registration and Enrollment Statistics report per year (newest: October 19, 2026), each a PDF file (for example nov26re.pdf); no CSV, XLSX or ZIP file of current counts is linked. Checked 2026-12-06.'
+
+- id: dc-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'District of Columbia Board of Elections'
+  url: 'https://www.dcboe.org/data,-maps,-forms/voter-registration-statistics'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: DC
+  robots_decisions:
+    - {
+        url: 'https://www.dcboe.org/data,-maps,-forms/voter-registration-statistics',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page lists one monthly report per month (newest: the period ending October 2026, Data-Statistics-Report-10_2026.pdf), each a PDF file; no CSV, XLSX or ZIP file of counts is linked. Checked 2026-12-06.'
+
+- id: de-registration-stats
+  kind: adapter
+  name: 'Voter registration totals'
+  publisher: 'Delaware Department of Elections'
+  url: 'https://elections.delaware.gov/candidates/regtotals.html'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: DE
+  robots_decisions:
+    - {
+        url: 'https://elections.delaware.gov/candidates/regtotals.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://elections.delaware.gov/voter/registrationtotals/pdfs/vrt_RD20261201.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page links monthly CSV, PDF and HTML files dated the first of the month: vrt_PP<yyyymmdd>.csv (party by county), vrt_RD<yyyymmdd>.csv (columns State, County, RepresentativeDistrict, ElectionDistrict, DEMOCRATIC, OTHERS, REPUBLICAN) and vrt_SD<yyyymmdd>.csv (State, County, SenateDistrict, RepresentativeDistrict, ElectionDistrict and the same three parties), read 2026-12-06 for 20261201. Every file counts registrations by party only and states no total, and the district files are by election district; a total would have to be summed from party columns, which is never done, so no list of totals exists. robots.txt allows the paths.'
+
+- id: fl-registration-stats
+  kind: adapter
+  name: 'Voter registration reports'
+  publisher: 'Florida Division of Elections'
+  url: 'https://dos.fl.gov/elections/data-statistics/voter-registration-statistics/voter-registration-reports/'
+  adapter: none
+  reason: terms
+  terms_url: 'https://dos.fl.gov/copyright/'
+  terms_read_on: 2026-12-06
+  basis: 'Terms forbid reuse: "No material from this site ... may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only".'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: FL
+  robots_decisions:
+    - {
+        url: 'https://dos.fl.gov/elections/data-statistics/voter-registration-statistics/voter-registration-reports/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: "The reports page links a yearly workbook of active registered voters by party and county (party-affiliation-by-county-2026-post.xlsx, on files.floridados.gov, one sheet per month, header on row 4: County, the parties, Totals; active voters only), and book-closing reports per election. Read once on 2026-12-06 to classify; not read again: the Department's Copyright | Terms of Use page forbids copying or republishing its material beyond personal, non-commercial use."
+
+- id: ga-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'Georgia Secretary of State'
+  url: 'https://sos.ga.gov/page/voter-registration-statistics'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: GA
+  notes: 'On 2026-12-06 sos.ga.gov answered the fetcher with a challenge (403) on robots.txt, so no page was seen and no further request went to the host. The URL is queued for a hand download (OI-local-fetches).'
+
+- id: hi-registration-stats
+  kind: adapter
+  name: 'Registration and turnout statistics'
+  publisher: 'Hawaii Office of Elections'
+  url: 'https://elections.hawaii.gov/resources/registration-voter-turnout-statistics/'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: HI
+  robots_decisions:
+    - {
+        url: 'https://elections.hawaii.gov/resources/registration-voter-turnout-statistics/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page shows statewide registered voters and turnout per general election (1959 to 2024) in an HTML table; no county or district counts and no CSV, XLSX or ZIP file are linked. Checked 2026-12-06.'
+
+- id: ia-registration-stats
+  kind: adapter
+  name: 'Voter registration totals by county'
+  publisher: 'Iowa Secretary of State'
+  url: 'https://sos.iowa.gov/elections/voterreg/county.html'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the data files refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: IA
+  robots_decisions:
+    - {
+        url: 'https://sos.iowa.gov/elections/voterreg/county.html',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-06,
+      }
+  notes: 'On 2026-12-06 sos.iowa.gov answered robots.txt with 200 and the page with a challenge (403), so no page was seen and no further request went to the host. The URL is queued for a hand download (OI-local-fetches).'
+
+- id: id-registration-stats
+  kind: adapter
+  name: 'Voter registration totals'
+  publisher: 'Idaho Secretary of State'
+  url: 'https://voteidaho.gov/data-and-dashboards/voter-registration-totals/'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: ID
+  robots_decisions:
+    - {
+        url: 'https://voteidaho.gov/data-and-dashboards/voter-registration-totals/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The Data & Dashboards page "Voter Registration Totals" fills an HTML table from a script after the visitor picks a year and month; no CSV, XLSX or ZIP file of counts is linked. Checked 2026-12-06.'
+
+- id: il-registration-stats
+  kind: adapter
+  name: 'State Board of Elections site'
+  publisher: 'Illinois State Board of Elections'
+  url: 'https://www.elections.il.gov/'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: IL
+  robots_decisions:
+    - {
+        url: 'https://www.elections.il.gov/',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://www.elections.il.gov/ElectionOperations/RegisteredVotersByCounty.aspx',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-06,
+      }
+  notes: "No current registration statistics publication was found on the Board's site: the home page links none, and the two statistics addresses tried (ElectionOperations/RegisteredVotersByCounty.aspx and VoterRegistrationStatistics.aspx) answered the Board's error page on 2026-12-06. robots.txt disallows every path for every agent (User-agent * with Disallow: /); it is recorded and, by D-982, does not limit collection."
+
+- id: in-registration-stats
+  kind: adapter
+  name: 'Voter registration and turnout statistics'
+  publisher: 'Indiana Secretary of State'
+  url: 'https://www.in.gov/sos/elections/voter-information/register-to-vote/voter-registration-and-turnout-statistics/'
+  adapter: none
+  reason: terms
+  terms_url: 'https://www.in.gov/core/terms_of_use.html'
+  terms_read_on: 2026-12-06
+  basis: 'Terms forbid automated collection or reuse, as recorded for the other in.gov rows; the policies page reads "Copyright © 2026 State of Indiana - All rights reserved".'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: IN
+  robots_decisions:
+    - {
+        url: 'https://www.in.gov/sos/elections/voter-information/register-to-vote/voter-registration-and-turnout-statistics/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page links one file per election: 2026-Primary-Registration-and-Turnout-Data.xlsx (read once on 2026-12-06 to classify: one sheet, a title row, then County, Registered Voters, Total Voters, Turnout, Election Day, Absentee, Absentee %) and PDF reports for earlier elections. The file states its election, not a date. Not read again: the in.gov terms of use, as recorded for the in-sos rows, forbid automated collection or reuse.'
+
+- id: ks-registration-stats
+  kind: adapter
+  name: 'Voter registration numbers by county and district'
+  publisher: 'Kansas Secretary of State'
+  url: 'https://sos.ks.gov/elections/vr-statistics/2026/10-2026-Voter-Registration-Numbers-by-County.xlsx'
+  terms_url: 'https://sos.ks.gov/general-services/kora-policy-statement.html'
+  terms_read_on: 2026-12-06
+  basis: 'Public records under the Kansas Open Records Act: "you may obtain copies of or inspect public records kept by the Secretary of State, unless a specific statutory provision exempts them"; no terms of use restrict reuse.'
+  licence_spdx: null
+  attribution: 'Kansas Secretary of State'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: KS
+  list_format: xlsx_file
+  robots_decisions:
+    - {
+        url: 'https://sos.ks.gov/elections/voter-registration-statistics.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://sos.ks.gov/elections/vr-statistics/2026/10-2026-Voter-Registration-Numbers-by-County.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-06 }
+  fetch_class: adapter
+  fields:
+    [
+      'Date',
+      'County',
+      'Column1',
+      'Democratic',
+      'Libertarian',
+      'No Labels Kansas',
+      'Republican',
+      'United Kansas',
+      'Unaffiliated',
+      'Total',
+    ]
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: registration, cron: '13 4 1 * *' }
+  notes: 'The Voter Registration Statistics page (https://sos.ks.gov/elections/voter-registration-statistics.html) links one workbook per month, vr-statistics/<yyyy>/<mm>-<yyyy>-Voter-Registration-Numbers-by-County.xlsx (newest on 2026-12-06: October 2026, 46,886 bytes). It has four sheets, each with its header on row 1 and a Date column (an Excel date serial, 46296 in the October file) and a Total column: By County (fields lists its header; County holds the county name without "County"), By Congressional District (label column U.S. Congressional District, values "U.S. Representative 1" to 4), By KS House (Kansas State House of Representatives, "Kansas Representative 1" to 125) and By KS Senate (Kansas Senate District, "Kansas Senate 1" to 40). Total is the sum the file states over the parties. No active count. The month in the file name is not a url_template placeholder, so url is the newest file at the survey and moves monthly. Validators: ETag and Last-Modified.'
+
+- id: ky-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'Kentucky State Board of Elections'
+  url: 'https://elect.ky.gov/Resources/Documents/voterstats-November%20General%202026.xls'
+  terms_url: 'https://elect.ky.gov/Resources/Pages/Registration-Statistics.aspx'
+  terms_read_on: 2026-12-06
+  basis: 'Public records; the Board publishes no terms of use on its statistics page.'
+  licence_spdx: null
+  attribution: 'Kentucky State Board of Elections'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: KY
+  robots_decisions:
+    - {
+        url: 'https://elect.ky.gov/Resources/Pages/Registration-Statistics.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://elect.ky.gov/Resources/Documents/voterstats-November%20General%202026.xls',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-06 }
+  fetch_class: adapter
+  cadence: monthly
+  schedule:
+    {
+      none: "not configured: the statistics are published only as legacy .xls workbooks, which the pipeline's workbook reader does not open.",
+    }
+  notes: 'The Registration Statistics page links one workbook per month and per election (newest: voterstats-November General 2026.xls, 796,672 bytes, read 2026-12-06), each in the legacy Excel binary format (an OLE2 file, not a zip), with older months also as PDF by county, by precinct and by congressional, senate, house and supreme court district. No CSV, XLSX or ZIP file of current counts is linked. Not in data/registration/state-statistics.yaml: its list formats are csv_file, xlsx_file and zip_csv, and the .xls file is none of them, so its sheets and columns are not recorded. Validators: ETag and Last-Modified.'
+
+- id: la-registration-stats
+  kind: adapter
+  name: 'Registration statistics'
+  publisher: 'Louisiana Secretary of State'
+  url: 'https://electionstatistics.sos.la.gov/Data/Registration_Statistics/statewide/2025_0601_sta_comb.pdf'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: LA
+  robots_decisions:
+    - {
+        url: 'https://electionstatistics.sos.la.gov/Data/Registration_Statistics/statewide/2025_0601_sta_comb.pdf',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-06,
+      }
+  notes: 'The Secretary of State publishes its registration statistics (statewide, by parish and by precinct, with party, race and sex) as dated PDF files under https://electionstatistics.sos.la.gov/Data/Registration_Statistics/ (the statewide file of June 1, 2025 answered 200 to a HEAD on 2026-12-06); the old www.sos.la.gov statistics pages answered 404. robots.txt of electionstatistics.sos.la.gov disallows every path (User-agent * with Disallow: /), recorded and, by D-982, not a limit.'
+
+- id: ma-registration-stats
+  kind: adapter
+  name: 'Enrollment statistics'
+  publisher: 'Secretary of the Commonwealth of Massachusetts'
+  url: 'https://www.sec.state.ma.us/divisions/elections/research-and-statistics/enrollment-statistics.htm'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the data files refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: MA
+  robots_decisions:
+    - {
+        url: 'https://www.sec.state.ma.us/divisions/elections/research-and-statistics/enrollment-statistics.htm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'On 2026-12-06 the page answered the fetcher with 200 and a 212-byte bot-protection script page (an Incapsula resource) instead of the page, so no content was seen and no further request went to the host. The URL is queued for a hand download (OI-local-fetches).'
+
+- id: md-registration-stats
+  kind: adapter
+  name: 'Voter registration by party and county'
+  publisher: 'Maryland State Board of Elections'
+  url: 'https://elections.maryland.gov/press_room/2026_stats/PMIBs/Report_Per_Abs_Monthly.xlsx?v=1'
+  terms_url: 'https://elections.maryland.gov/laws_and_regs/sbe_policy.html'
+  terms_read_on: 2026-12-06
+  basis: 'Public records; the Board''s policies page states no reuse terms (its footer reads "Copyright ©2025 Maryland State Board of Elections").'
+  licence_spdx: null
+  attribution: 'Maryland State Board of Elections'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: MD
+  list_format: xlsx_file
+  robots_decisions:
+    - {
+        url: 'https://elections.maryland.gov/press_room/index.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://elections.maryland.gov/press_room/2026_stats/PMIBs/Report_Per_Abs_Monthly.xlsx?v=1',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-06 }
+  fetch_class: adapter
+  cadence: monthly
+  schedule: { none: "not configured: the pipeline's workbook reader cannot open the file." }
+  notes: 'The Press Releases & Statistics page links "By Party and County (XLS)", 2026_stats/PMIBs/Report_Per_Abs_Monthly.xlsx (12,615 bytes, read 2026-12-06). The file is a zip of 11 parts, but the pipeline''s streaming workbook reader stops on it with "invalid local file header signature: 0x0", so its sheets and columns are not recorded. Not in data/registration/state-statistics.yaml until a reader opens it. The Board''s monthly district reports are PDF files. Validators: ETag and Last-Modified.'
+
+- id: me-registration-stats
+  kind: adapter
+  name: 'Election data and statistics'
+  publisher: 'Maine Secretary of State'
+  url: 'https://www.maine.gov/sos/cec/elec/data/index.html'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: ME
+  notes: "On 2026-12-06 www.maine.gov answered the fetcher's first request (robots.txt) with 403, so the host was stopped for the run and no page was seen. The URL is queued for a hand download (OI-local-fetches)."
+
+- id: mi-registration-stats
+  kind: adapter
+  name: 'Election results and data'
+  publisher: 'Michigan Department of State'
+  url: 'https://www.michigan.gov/sos/elections/election-results-and-data'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: "On 2026-12-06 www.michigan.gov answered the fetcher's first request (robots.txt) with 403, so the host was stopped for the run and no page was seen. The URL is queued for a hand download (OI-local-fetches)."
+
+- id: mn-registration-stats
+  kind: adapter
+  name: 'Voter registration counts'
+  publisher: 'Minnesota Secretary of State'
+  url: 'https://www.sos.mn.gov/election-administration-campaigns/data-maps/voter-registration-counts/'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MN
+  notes: 'On 2026-12-06 www.sos.mn.gov redirected the page to a bot-validation service (validate.perfdrive.com), and www.sos.state.mn.us answered the page and its robots.txt with 502 three times, so no page was seen. The URL is queued for a hand download (OI-local-fetches).'
+
+- id: mo-registration-stats
+  kind: adapter
+  name: 'Elections results and statistics'
+  publisher: 'Missouri Secretary of State'
+  url: 'https://www.sos.mo.gov/elections/results'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: MO
+  robots_decisions:
+    - {
+        url: 'https://www.sos.mo.gov/elections/results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'No current registration statistics publication was found: the Elections Results & Statistics page links election results only (PDF), and the old statistics address /elections/goVoteMissouri/registrationstats answered 404 on 2026-12-06.'
+
+- id: ms-registration-stats
+  kind: adapter
+  name: 'Active voter count reports'
+  publisher: 'Mississippi Secretary of State'
+  url: 'https://www.sos.ms.gov/elections-voting/active-voter-count-reports'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: MS
+  robots_decisions:
+    - {
+        url: 'https://www.sos.ms.gov/elections-voting/active-voter-count-reports',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page lists one Voter Count report per month (newest: October 2026), each a PDF file; no CSV, XLSX or ZIP file is linked. Checked 2026-12-06.'
+
+- id: mt-registration-stats
+  kind: adapter
+  name: 'Elections'
+  publisher: 'Montana Secretary of State'
+  url: 'https://sosmt.gov/elections/'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MT
+  notes: "On 2026-12-06 sosmt.gov answered the fetcher's first request (robots.txt) with 403, so the host was stopped for the run and no page was seen. The URL is queued for a hand download (OI-local-fetches)."
+
+- id: nc-registration-stats
+  kind: adapter
+  name: 'Registered voter statistics'
+  publisher: 'North Carolina State Board of Elections'
+  url: 'https://www.ncsbe.gov/results-data/voter-registration-data'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the data files refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: NC
+  robots_decisions:
+    - {
+        url: 'https://www.ncsbe.gov/results-data/voter-registration-data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page links, per election, "Registered Voter Stats" zips at https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/<yyyy_mm_dd>/voter_stats_<yyyymmdd>.zip (newest: 2026 Nov 03). On 2026-12-06 s3.amazonaws.com answered the November 3, 2026 file with a challenge (403), so it was not read and its columns are not known yet; the URL is queued for a hand download (OI-local-fetches). The same page links the ncvoter files, which are individual voter records: they are a voter file and are never read (D-084).'
+
+- id: nd-registration-stats
+  kind: adapter
+  name: 'Elections'
+  publisher: 'North Dakota Secretary of State'
+  url: 'https://www.sos.nd.gov/elections'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: ND
+  robots_decisions:
+    - {
+        url: 'https://www.sos.nd.gov/elections',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: "The Secretary of State's elections page links no voter registration statistics, and none were found on the site on 2026-12-06."
+
+- id: ne-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'Nebraska Secretary of State'
+  url: 'https://sos.nebraska.gov/elections/voter-registration-statistics'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: NE
+  robots_decisions:
+    - {
+        url: 'https://sos.nebraska.gov/elections/voter-registration-statistics',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page lists monthly statewide, congressional district and legislative district reports (for example 2026VR/Congressional-District-July-2026.pdf), each a PDF file; no CSV, XLSX or ZIP file is linked. Checked 2026-12-06.'
+
+- id: nh-registration-stats
+  kind: adapter
+  name: 'Names on checklist history'
+  publisher: 'New Hampshire Secretary of State'
+  url: 'https://www.sos.nh.gov/elections/voters/register-vote/names-on-checklist-history'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: "On 2026-12-06 www.sos.nh.gov answered the fetcher's first request (robots.txt) with 403, so the host was stopped for the run and no page was seen. The URL is queued for a hand download (OI-local-fetches)."
+
+- id: nj-registration-stats
+  kind: adapter
+  name: 'Statewide voter registration statistics'
+  publisher: 'New Jersey Division of Elections'
+  url: 'https://www.nj.gov/state/elections/election-information-svrs.shtml'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: NJ
+  robots_decisions:
+    - {
+        url: 'https://www.nj.gov/state/elections/election-information-svrs.shtml',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page lists, per year, monthly and election-day reports by county, congressional district and legislative district (for example svrs-reports/2026/2026-1103-voter-registration-by-county.pdf), each a PDF file; no CSV, XLSX or ZIP file is linked. Checked 2026-12-06.'
+
+- id: nm-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'New Mexico Secretary of State'
+  url: 'https://www.sos.nm.gov/voting-and-elections/data-and-maps/voter-registration-statistics/2026-voter-registration-data/'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: NM
+  robots_decisions:
+    - {
+        url: 'https://www.sos.nm.gov/voting-and-elections/data-and-maps/voter-registration-statistics/2026-voter-registration-data/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The 2026 Voter Registration Data page answered 200 on 2026-12-06, but its HTML links no file of counts (no CSV, XLSX, ZIP or PDF link); whatever it shows is loaded by script.'
+
+- id: nv-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'Nevada Secretary of State'
+  url: 'https://www.nvsos.gov/sos/elections/voters/voter-registration-statistics'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: NV
+  notes: 'On 2026-12-06 www.nvsos.gov answered the fetcher with a challenge (403) on robots.txt, so no page was seen and no further request went to the host. The URL is queued for a hand download (OI-local-fetches).'
+
+- id: ny-registration-stats
+  kind: adapter
+  name: 'Enrollment by county'
+  publisher: 'New York State Board of Elections'
+  url: 'https://elections.ny.gov/enrollment-county'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: NY
+  notes: 'On 2026-12-06 elections.ny.gov answered the fetcher with a challenge (403) on robots.txt, so no page was seen and no further request went to the host. The URL is queued for a hand download (OI-local-fetches).'
+
+- id: oh-registration-stats
+  kind: adapter
+  name: 'Election results and data'
+  publisher: 'Ohio Secretary of State'
+  url: 'https://www.ohiosos.gov/elections/election-results-and-data/'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: OH
+  notes: "On 2026-12-06 www.ohiosos.gov answered the fetcher's first request (robots.txt) with 403, so the host was stopped for the run and no page was seen. The URL is queued for a hand download (OI-local-fetches)."
+
+- id: ok-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'Oklahoma State Election Board'
+  url: 'https://oklahoma.gov/elections/voter-registration/voter-registration-statistics.html'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: OK
+  robots_decisions:
+    - {
+        url: 'https://oklahoma.gov/elections/voter-registration/voter-registration-statistics.html',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page lists reports by county and by district per date (newest: November 1, 2026, 2026-11-01-vrstats-county.pdf and 2026-11-01-vrstats-district.pdf), each a PDF file; no CSV, XLSX or ZIP file is linked. Checked 2026-12-06.'
+
+- id: or-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'Oregon Secretary of State'
+  url: 'https://sos.oregon.gov/elections/pages/historical-data.aspx'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: OR
+  robots_decisions:
+    - {
+        url: 'https://sos.oregon.gov/elections/pages/historical-data.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The statistics address (/elections/Pages/electionsstatistics.aspx) redirects to the historical data page, which lists one registration report per month (newest: Documents/Registration/2026-December.pdf), each a PDF file; no CSV, XLSX or ZIP file is linked. Checked 2026-12-06.'
+
+- id: pa-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics by county'
+  publisher: 'Pennsylvania Department of State'
+  url: 'https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/voting-and-election-statistics/currentvotestats.xlsx'
+  terms_url: 'https://www.pa.gov/privacy-policy'
+  terms_read_on: 2026-12-06
+  basis: "Public records; the Commonwealth's Privacy & Disclaimers page names the Right-to-Know Law and states no terms that restrict automated access or reuse, as recorded for the pa-dos row."
+  licence_spdx: null
+  attribution: 'Pennsylvania Department of State'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: PA
+  list_format: xlsx_file
+  robots_decisions:
+    - {
+        url: 'https://www.pa.gov/agencies/dos/resources/voting-and-elections-resources/voting-and-election-statistics',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/voting-and-election-statistics/currentvotestats.xlsx',
+        decision: disallowed,
+        rule: 'Disallow: /content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/voting-and-election-statistics/',
+        checked_on: 2026-12-06,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-06 }
+  fetch_class: adapter
+  fields: ['CountyName', 'CountyID', 'Dem', 'Rep', 'No Aff', 'Other', 'Total Count of All Voters']
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: registration, cron: '13 4 1 * *' }
+  notes: 'The Voting and Election Statistics page (https://www.pa.gov/agencies/dos/resources/voting-and-elections-resources/voting-and-election-statistics) links weekly "Voter registration statistics by county" at this fixed URL (134,990 bytes, read 2026-12-06), and by congressional, senate and house district at current%20voterregstatsby<congressional|senatorial|legislative>districts.xlsx. The county workbook''s sheet Reg Voter has the as-of date in cell A1 ("Information as of 11/30/2026"), its header on row 2 (fields lists its non-empty cells; an empty cell follows each party column) and one row per county in capitals; Total Count of All Voters is the total the file states. Active and inactive counts are on another sheet (Active-Inactive) by party only, with no total, so no active column is configured. The district workbooks list one row per district and county part with the district number on the part rows only and an unlabelled Sub Total row after each district, so they are not configured. robots.txt of www.pa.gov disallows the file path; recorded and, by D-982, not a limit. Validators: ETag and Last-Modified.'
+
+- id: ri-registration-stats
+  kind: adapter
+  name: 'Voter information'
+  publisher: 'Rhode Island Department of State'
+  url: 'https://vote.sos.ri.gov/'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: 'On 2026-12-06 vote.sos.ri.gov answered robots.txt with 404 and the home page with a challenge (403), so no page was seen and no further request went to the host. The URL is queued for a hand download (OI-local-fetches).'
+
+- id: sc-registration-stats
+  kind: adapter
+  name: 'Voter registration and participation statistics'
+  publisher: 'South Carolina Election Commission'
+  url: 'https://scvotes.gov/elections-statistics/voter-participation/'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: SC
+  robots_decisions:
+    - {
+        url: 'https://scvotes.gov/elections-statistics/voter-participation/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: "The statistics page links no file of registration counts; the Commission's registration demographics are HTML pages generated per county (www.scvotes.gov/cgi-bin/scsec/96vr) and its annual reports are PDF files. No CSV, XLSX or ZIP file of counts was found on 2026-12-06."
+
+- id: sd-registration-stats
+  kind: adapter
+  name: 'Voter registration totals'
+  publisher: 'South Dakota Secretary of State'
+  url: 'https://sdsos.gov/elections-voting/upcoming-elections/voter-registration-totals/default.aspx'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: SD
+  robots_decisions:
+    - {
+        url: 'https://sdsos.gov/elections-voting/upcoming-elections/voter-registration-totals/default.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The Voter Registration Totals page links no file of counts; the Secretary of State publishes its county totals as HTML pages (the election history pages). No CSV, XLSX or ZIP file of counts was found on 2026-12-06.'
+
+- id: tn-registration-stats
+  kind: adapter
+  name: 'Elections'
+  publisher: 'Tennessee Secretary of State'
+  url: 'https://sos.tn.gov/elections'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Terms not read: the host refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: TN
+  notes: "On 2026-12-06 sos.tn.gov answered the fetcher's first request (robots.txt) with 403, so the host was stopped for the run and no page was seen. The URL is queued for a hand download (OI-local-fetches)."
+
+- id: tx-registration-stats
+  kind: adapter
+  name: 'Voter registration figures'
+  publisher: 'Texas Secretary of State'
+  url: 'https://www.sos.texas.gov/elections/historical/nov2026.shtml'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: TX
+  robots_decisions:
+    - {
+        url: 'https://www.sos.texas.gov/elections/historical/nov2026.shtml',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://www.sos.state.tx.us/elections/historical/nov2026.shtml',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: "The Secretary of State publishes its county voter registration figures as HTML pages per snapshot (elections/historical/<mon><yyyy>.shtml, as the search index lists them), with no CSV, XLSX or ZIP file. On 2026-12-06 https://www.sos.texas.gov/elections/historical/nov2026.shtml answered 404 and the www.sos.state.tx.us address redirected to the site's generic /redirect page, so no table was seen."
+
+- id: ut-registration-stats
+  kind: adapter
+  name: 'Current voter registration statistics'
+  publisher: 'Utah Lieutenant Governor, Elections Office'
+  url: 'https://vote.utah.gov/current-voter-registration-statistics/'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: UT
+  robots_decisions:
+    - {
+        url: 'https://vote.utah.gov/current-voter-registration-statistics/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://vote.utah.gov/wp-content/uploads/2026/01/2026-Utah-Political-Party-Registration-Data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page links active voters by county and party as a PDF file (11.30.2026-Active-Voters-by-County-and-Party.pdf) and a yearly workbook of statewide party registration (2026-Utah-Political-Party-Registration-Data.xlsx, read 2026-12-06: one sheet of statewide counts by party and week, with no county or district rows). Counts by county are in the PDF only.'
+
+- id: va-registration-stats
+  kind: adapter
+  name: 'Registrant counts by locality and district'
+  publisher: 'Virginia Department of Elections'
+  url: 'https://www.elections.virginia.gov/resultsreports/registration-statistics/2026-registration-statistics/'
+  terms_url: 'https://www.elections.virginia.gov/about-us/policies-and-guidelines/'
+  terms_read_on: 2026-12-06
+  basis: 'Records published by the Department of Elections; the policies page states no reuse terms, and the site footer reads "Copyright ©2026 Virginia Department of Elections. All rights reserved".'
+  licence_spdx: null
+  attribution: 'Virginia Department of Elections'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: VA
+  list_format: csv_file
+  robots_decisions:
+    - {
+        url: 'https://www.elections.virginia.gov/resultsreports/registration-statistics/2026-registration-statistics/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://www.elections.virginia.gov/media/registration-statistics/2026/11/csv/Daily_Registrant_Count_By_Locality_2026_12_01_054510.csv',
+        decision: disallowed,
+        rule: 'Disallow: *.csv',
+        checked_on: 2026-12-06,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-06 }
+  fetch_class: adapter
+  fields:
+    [
+      'Locality',
+      'PrecinctCode',
+      'PrecinctName',
+      'ActiveVoters',
+      'InactiveVoters',
+      'AllVoters',
+      'MilitaryVoters',
+      'OverseasVoters',
+      'TempVoters',
+      'TotalPrecinctsInLocality',
+      'TotalActiveVotersPrecinctLocality',
+      'TotalInActiveVotersPrecinctLocality',
+      'TotalAllVotersPrecinctLocality',
+      'TotalMilitaryVotersPrecinctLocality',
+      'TotalOverseasVotersPrecinctLocality',
+    ]
+  cadence: monthly
+  schedule:
+    {
+      none: 'not configured: one row per precinct with the locality totals repeated, district rows by precinct, and file names that carry the publication time.',
+    }
+  notes: 'The year page lists, per month, CSV and PDF files under media/registration-statistics/<yyyy>/<mm>/csv/, among them Daily_Registrant_Count_By_Locality_<yyyy_mm_dd_hhmmss>.csv and ..._By_Congressional_, _By_Senate_ and _By_House_ (newest on 2026-12-06: the November files dated 2026_12_01, read that day). The locality file has one row per precinct (fields lists the first 15 header names; rows carry more cells than the header), with the locality (Locality: 001 ACCOMACK COUNTY) and its totals repeated on every row and counts written with thousands separators; the district files have one row per precinct and district part (District, Locality, PrecinctCode, PrecinctName, ACTIVE_VOTERS_1, INACTIVE_VOTERS_1, ALL_VOTERS, ...). Not in data/registration/state-statistics.yaml: a row is not one district, and the file names carry the time of publication, which no url_template placeholder expresses. robots.txt of www.elections.virginia.gov disallows *.csv for every agent; recorded and, by D-982, not a limit. Validators: Last-Modified, no ETag.'
+
+- id: vt-registration-stats
+  kind: adapter
+  name: 'Vermont voter registration data'
+  publisher: 'Vermont Secretary of State'
+  url: 'https://sos.vermont.gov/elections/voters/registration/vermont-voter-registration-data'
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: no file of counts by county or district is published.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: VT
+  robots_decisions:
+    - {
+        url: 'https://sos.vermont.gov/elections/voters/registration/vermont-voter-registration-data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page shows statewide registration counts by month as HTML (the 2008-present page likewise); no town, county or district counts and no CSV, XLSX or ZIP file are linked. Checked 2026-12-06.'
+
+- id: wa-registration-stats
+  kind: adapter
+  name: 'Reports, data and statistics'
+  publisher: 'Washington Secretary of State'
+  url: 'https://www.sos.wa.gov/elections/data-research/election-data-and-maps/reports-data-and-statistics'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: WA
+  robots_decisions:
+    - {
+        url: 'https://www.sos.wa.gov/elections/data-research/election-data-and-maps/reports-data-and-statistics',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The page links the annual Report of Elections (PDF); registered voters by legislative and congressional district and county part appear in the election results reports, also PDF files. The voter registration database (VRDB) the elections page links is a file of individual voters and is never read (D-084). No CSV, XLSX or ZIP file of counts was found on 2026-12-06.'
+
+- id: wi-registration-stats
+  kind: adapter
+  name: 'Voter registration statistics'
+  publisher: 'Wisconsin Elections Commission'
+  url: 'https://elections.wi.gov/statistics-data/voter-registration-statistics'
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the data files refused automated requests.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: WI
+  robots_decisions:
+    - {
+        url: 'https://elections.wi.gov/statistics-data/voter-registration-statistics',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'On 2026-12-06 elections.wi.gov answered robots.txt with 200 and the page with a challenge (403), so no page was seen and no further request went to the host. The URL is queued for a hand download (OI-local-fetches).'
+
+- id: wv-registration-stats
+  kind: adapter
+  name: 'Voter registration totals'
+  publisher: 'West Virginia Secretary of State'
+  url: 'https://sos.wv.gov/elections/election-data/west-virginia-voter-registration-totals'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: WV
+  robots_decisions:
+    - {
+        url: 'https://sos.wv.gov/elections/election-data/west-virginia-voter-registration-totals',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://sos.wv.gov/media/804/download?inline=',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The Secretary of State publishes registration totals by county and party as PDF files (media/804/download, "2026 General Election Voters Registered by Deadline, October 13, 2026", answered 200 with a PDF on 2026-12-06); no CSV, XLSX or ZIP file of counts is linked.'
+
+- id: wy-registration-stats
+  kind: adapter
+  name: 'Voter registration and voting statistics'
+  publisher: 'Wyoming Secretary of State'
+  url: 'https://sos.wyo.gov/Elections/Statistics.aspx'
+  adapter: none
+  reason: pdf_only
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the counts are published as PDF files only.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: WY
+  robots_decisions:
+    - {
+        url: 'https://sos.wyo.gov/Elections/Statistics.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  notes: 'The statistics page links its voter profile and turnout statistics as PDF files (Docs/VoterProfile.pdf); no CSV, XLSX or ZIP file of counts is linked. Checked 2026-12-06.'
