@@ -1,24 +1,14 @@
 {
   "url": "https://voter.votewa.gov/CandidateList.aspx",
-  "parts": [
-    {
-      "url": "https://voter.votewa.gov/CandidateList.aspx?e=898",
-      "label": "PRIMARY 2026 (08/04/2026) (Primary)",
-      "fetchedAt": "2026-12-06T18:02:01.000Z",
-      "originalSha256": "beb5462664d40f78a1b81133c4d06464db6753b1333c40a5551621dae8364819"
-    },
-    {
-      "url": "https://voter.votewa.gov/CandidateList.aspx?e=899",
-      "label": "GENERAL 2026 (11/03/2026) (General)",
-      "fetchedAt": "2026-12-06T18:01:16.000Z",
-      "originalSha256": "94e3b8805ccdabb8d34ab74c0e88da3a3dd4a984ab696811799c1d58723de0e9"
-    }
-  ],
+  "fetchedAt": "2026-12-06T18:02:01.000Z",
   "sha256": "6be358dd3a4aa44cd55299d78f9f311949d0a1245eb091c83aae70112d4ec321",
   "contentType": "text/csv",
+  "originalSha256": "bfe7db4168fb98e9f67f198e2fd172554ec73610d83fc692724c8d7d631c7ed4",
   "transformations": [
-    "the two exports combined as combineWaParts combines them (ElectionId and ElectionLabel first, every field quoted)",
-    "kept the header line and combined data rows 1, 2, 10, 72, 114, 368, 391, 730, 850, 873, 921, 970, 1020, 1056, 1109, 1129, 1355, 1784, 1882, 1922 of 1995, in file order",
+    "the original is the combined body of two exports, ElectionId and ElectionLabel first, every field quoted, as combineWaParts writes it",
+    "export 1: CandidateList.aspx?e=898, label PRIMARY 2026 (08/04/2026) (Primary), fetched 2026-12-06T18:02:01Z, sha256 beb5462664d40f78",
+    "export 2: CandidateList.aspx?e=899, label GENERAL 2026 (11/03/2026) (General), fetched 2026-12-06T18:01:16Z, sha256 94e3b8805ccdabb8",
+    "kept the header line and data rows 1, 2, 10, 72, 114, 368, 391, 730, 850, 873, 921, 970, 1020, 1056, 1109, 1129, 1355, 1784, 1882, 1922 of 1995, in file order",
     "column Mailing Address overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
     "column Email overwritten with fixture@example.test in every kept row",
     "column Phone overwritten with 555-0100 in every kept row",
