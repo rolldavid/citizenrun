@@ -1,6 +1,10 @@
 export { PersonFundingScreen, PersonFundingScreenView } from './screens/person-funding-screen';
 export { CommitteeScreen, CommitteeScreenView } from './screens/committee-screen';
-export { FundingSectionBlock, FundingSectionScreenView } from './screens/funding-section-screen';
+export {
+  FundingSectionBlock,
+  FundingSectionForPerson,
+  FundingSectionScreenView,
+} from './screens/funding-section-screen';
 export { useFundingSection } from './view-models/use-funding-section';
 export type {
   FundingSectionData,
@@ -17,4 +21,5 @@ export type { ShareMenuItemId, ShareMenuViewModel } from './view-models/share-me
 export * as fundingSectionFixtures from './view-models/funding-section.fixtures';
 export * as personFundingFixtures from './view-models/person-funding.fixtures';
 export * as committeeFixtures from './view-models/committee.fixtures';
+export * as personSectionFixtures from './view-models/person-sections.fixtures';
 export { committeeFocus, cycleParam, personFundingFocus } from './view-models/route-params';

@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import * as sections from '@/features/profile/view-models/person-sections.fixtures';
+import { personSectionFixtures as sections } from '@/features/funding';
+import { loadPersonFunding } from '@/features/profile/components/funding-parts';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -266,6 +267,11 @@ describe('PersonScreenView', () => {
 });
 
 describe('Funding on the person page', () => {
+  // The block's code and words load on demand; loaded first, the page draws it on its first render.
+  beforeAll(async () => {
+    await loadPersonFunding();
+  });
+
   const SECTION_FIXTURES: Readonly<Record<string, PersonViewModel>> = sections;
   const ENTRY_TITLE = 'Funding';
   const ENTRY_SUBTITLE = 'Committee money as filed, each row with its filing.';

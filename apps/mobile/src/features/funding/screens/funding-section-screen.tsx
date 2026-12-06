@@ -27,6 +27,7 @@ import { ReportSheetHost } from '../components/report-sheet-host';
 import { FUNDING_GROUPS } from '../view-models/constants';
 import { allKey } from '../view-models/funding-section.build';
 import type { FundingSectionData, FundingSectionModel } from '../view-models/funding-section.types';
+import { useFundingSection } from '../view-models/use-funding-section';
 
 /** The groups of rows the section shows while it loads. */
 const LOADING_GROUPS = 3;
@@ -309,4 +310,13 @@ export function FundingSectionScreenView({ vm }: { vm: FundingSectionModel }): J
       </View>
     </Screen>
   );
+}
+
+/**
+ * A person's own Funding section inside their page: it reads the section and draws it. The person's
+ * page loads it, with the funding catalog, on demand, so the page's first load carries none of it.
+ */
+export function FundingSectionForPerson({ personId }: { personId: string }): JSX.Element | null {
+  const model = useFundingSection({ personId, shown: true, focus: null, cycle: null });
+  return <FundingSectionBlock model={model} />;
 }

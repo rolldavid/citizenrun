@@ -12,6 +12,7 @@ import {
   committeeFixtures,
   fundingSectionFixtures,
   personFundingFixtures,
+  personSectionFixtures,
 } from '@/features/funding';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method';
 import { officeFixtures } from '@/features/office';
@@ -316,7 +317,7 @@ describe('the registry', () => {
       'settings-calendar': Object.keys(settingsCalendarFixtures).sort(),
       'office-slug': Object.keys(officeFixtures).sort(),
       'office-slug-run': Object.keys(runPlanFixtures).sort(),
-      'c-slug': Object.keys(personFixtures).sort(),
+      'c-slug': Object.keys({ ...personFixtures, ...personSectionFixtures }).sort(),
       'how-we-count': Object.keys(howWeCountFixtures).sort(),
       corrections: Object.keys(correctionsFixtures).sort(),
       'c-slug-funding': Object.keys(personFundingFixtures).sort(),

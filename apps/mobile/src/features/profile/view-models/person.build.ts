@@ -1,7 +1,5 @@
 import type { PersonDetail } from '@citizenrun/shared';
 
-import type { FundingSectionModel } from '@/features/funding';
-
 import type { PersonReadyData } from './person.types';
 import { showsSolicitingControl } from './soliciting';
 
@@ -11,8 +9,6 @@ export type BuildPersonInput = {
   seatPartisan: boolean | null;
   openExternal: (url: string) => void;
   onRefresh: () => void;
-  /** The Funding section as useFundingSection answers it; null when it is not drawn inline. */
-  fundingSection: FundingSectionModel;
   /** The "I'll help" control; it joins with the candidate tools, and is null until then. */
   help?: object | null;
 };
@@ -51,7 +47,6 @@ export function buildPerson({
   seatPartisan,
   openExternal,
   onRefresh,
-  fundingSection,
   help = null,
 }: BuildPersonInput): PersonReadyData {
   const links = {
@@ -68,7 +63,7 @@ export function buildPerson({
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
     soliciting,
     funding: personHasFunding(person)
-      ? { href: `/c/${person.slug}/funding`, section: soliciting ? null : fundingSection }
+      ? { href: `/c/${person.slug}/funding`, section: soliciting ? null : { personId: person.id } }
       : null,
     onRefresh,
   };

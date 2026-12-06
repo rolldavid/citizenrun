@@ -3,6 +3,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_FIXTURES } from '@/features/dev';
 import { loadExploreMapParts } from '@/features/explore';
+import { loadOfficeFundingPointer } from '@/features/office';
+import { loadPersonFunding } from '@/features/profile';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import type { MapSheetProps } from '@/ui/components/map-sheet';
@@ -180,6 +182,9 @@ beforeAll(async () => {
   // first screen asks for them, so no load is still running when the file ends.
   await loadGestureParts();
   await loadExploreMapParts();
+  // The person page's Funding block and the office page's funding lines load on demand too.
+  await loadPersonFunding();
+  await loadOfficeFundingPointer();
 });
 
 afterEach(() => {

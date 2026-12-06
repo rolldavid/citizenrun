@@ -2,7 +2,8 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_FIXTURES } from '@/features/dev';
-import { personFixtures } from '@/features/profile';
+import { personSectionFixtures } from '@/features/funding';
+import { loadPersonFunding, personFixtures } from '@/features/profile';
 import type { PersonViewModel } from '@/features/profile';
 import { renderWithProviders, setViewport } from '@/test/render';
 import * as buttonModule from '@/ui/components/button';
@@ -55,7 +56,11 @@ const COMPACT = [390, 844] as const;
 /** One screen drawn from its fixture, on a runner much slower than a laptop. */
 const DRAW_TIMEOUT_MS = 20_000;
 
-const PERSON_VMS: Readonly<Record<string, PersonViewModel>> = personFixtures;
+// The page's own states, then its Funding block's, which the funding feature holds.
+const PERSON_VMS: Readonly<Record<string, PersonViewModel>> = {
+  ...personFixtures,
+  ...personSectionFixtures,
+};
 
 /** The fixtures the registry holds for a screen; a screen missing from it fails here. */
 function fixturesOf(screen: string): readonly string[] {
@@ -132,6 +137,8 @@ beforeAll(async () => {
   // The sheets drawn with the gesture library are a chunk of their own: loaded before the first
   // screen asks for them, so no load is still running when the file ends.
   await loadGestureParts();
+  // The person page's Funding block loads on demand; loaded here, it is drawn on the first render.
+  await loadPersonFunding();
 });
 
 afterEach(() => {

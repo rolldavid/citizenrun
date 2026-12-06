@@ -1,8 +1,9 @@
 import { createI18n, typeRoles } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { loadOfficeFundingPointer } from '@/features/office/components/funding-pointer-loader';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type {
   OfficeFieldReport,
@@ -1207,6 +1208,11 @@ describe('OfficeScreenView', () => {
 });
 
 describe('funding pointer lines on the office page', () => {
+  // The lines' code and words load on demand; loaded first, the page draws them on its first render.
+  beforeAll(async () => {
+    await loadOfficeFundingPointer();
+  });
+
   const POINTER = 'Funding on record for 2025-26. See funding.';
 
   it('one identical line under each person who has one', () => {

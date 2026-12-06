@@ -18,7 +18,6 @@ function build(over: Partial<PersonDetail>, seatPartisan: boolean | null) {
   return buildPerson({
     person: { ...CAROL, ...over },
     seatPartisan,
-    fundingSection: null,
     openExternal: noop,
     onRefresh: noop,
   });
@@ -38,7 +37,6 @@ describe('buildPerson', () => {
     const built = buildPerson({
       person: { ...CAROL, website: 'https://carolwynn.example', donateUrl: null },
       seatPartisan: true,
-      fundingSection: null,
       openExternal,
       onRefresh: noop,
     });
@@ -60,7 +58,6 @@ describe('buildPerson', () => {
         volunteerUrl: 'https://carolwynn.example/help',
       },
       seatPartisan: true,
-      fundingSection: null,
       openExternal,
       onRefresh: noop,
     });
@@ -102,7 +99,6 @@ describe('buildPerson', () => {
     const built = buildPerson({
       person: CAROL,
       seatPartisan: null,
-      fundingSection: null,
       openExternal: noop,
       onRefresh,
     });

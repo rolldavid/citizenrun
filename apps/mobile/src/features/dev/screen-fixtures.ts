@@ -19,6 +19,7 @@ import {
   committeeFixtures,
   fundingSectionFixtures,
   personFundingFixtures,
+  personSectionFixtures,
 } from '@/features/funding';
 import {
   CorrectionsScreenView,
@@ -208,8 +209,13 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
-  // A pushed page too: the officeholder page keeps no navigation item lit on a direct load.
-  'c-slug': defineScreen(PersonScreenView, personFixtures, { mode: 'app', active: null }),
+  // A pushed page too: the officeholder page keeps no navigation item lit on a direct load. Its
+  // own states, then its Funding block's, which the funding feature holds.
+  'c-slug': defineScreen(
+    PersonScreenView,
+    { ...personFixtures, ...personSectionFixtures },
+    { mode: 'app', active: null },
+  ),
   welcome: defineScreen(WelcomeScreenView, welcomeFixtures, { mode: 'bare' }),
   'sign-in': defineScreen(SignInScreenView, signInFixtures, { mode: 'bare' }),
   // The re-authentication sheet is a view of its own, drawn over the route's ground.

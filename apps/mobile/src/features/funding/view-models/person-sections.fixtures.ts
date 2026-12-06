@@ -1,13 +1,16 @@
 import type { PersonDetail } from '@citizenrun/shared';
 
-import { fundingSectionFixtures } from '@/features/funding';
-import type { FundingSectionModel } from '@/features/funding';
+import { personFixtures } from '@/features/profile';
+import type { PersonReadyData, PersonViewModel } from '@/features/profile';
 
-import { personOfficeholder } from './person.fixtures';
-import type { PersonReadyData, PersonViewModel } from './person.types';
+import * as fundingSectionFixtures from './funding-section.fixtures';
+import type { FundingSectionModel } from './funding-section.types';
 
-// SCR-c-slug's Funding states (block 5b). They are kept apart from person.fixtures.ts because they
-// hold the funding feature's section fixtures; the profile index lists both files as one set.
+// SCR-c-slug's Funding states (block 5b). They live with the funding feature, whose section
+// fixtures they hold, so the person's page, which loads that feature on demand, carries none of
+// them on its first load; the screen registry lists them with the page's own states.
+
+const { personOfficeholder } = personFixtures;
 
 const noop = (): void => undefined;
 
@@ -29,7 +32,7 @@ const CAMPAIGN_LINKS: Pick<PersonDetail, 'donateUrl' | 'volunteerUrl'> = {
 /** The page of a person whose Funding shows, its section as given (null for the entry row). */
 function withFunding(input: {
   person: Partial<PersonDetail>;
-  section: FundingSectionModel;
+  section: FundingSectionModel | null;
   soliciting: boolean;
   cycle?: number | null;
 }): PersonViewModel {
@@ -49,7 +52,10 @@ function withFunding(input: {
         volunteer: person.volunteerUrl === null ? null : noop,
       },
       soliciting: input.soliciting,
-      funding: { href: `/c/${person.slug}/funding`, section: input.section },
+      funding: {
+        href: `/c/${person.slug}/funding`,
+        section: input.section === null ? null : { model: input.section },
+      },
     },
     refreshing: false,
     stale: false,

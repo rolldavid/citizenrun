@@ -216,28 +216,20 @@ describe('usePersonViewModel', () => {
     expect(stub.requests.some((request) => request.path.endsWith('/money'))).toBe(false);
   });
 
-  it('the Funding section is read and drawn inline when the person has Funding', async () => {
+  it("the Funding section is drawn inline as the person's own when the person has Funding", async () => {
     const withFunding: PersonDetail = { ...CAROL, funding: { cycle: 2026 } };
     stub.use([
       personRoute(SLUG, json(200, withFunding)),
       officeRoute(json(200, { partisan: true })),
-      {
-        method: 'GET',
-        path: `/v1/people/${CAROL.id}/money`,
-        reply: apiError(404, 'not_found'),
-      },
     ]);
     const hook = await loaded();
-    expect(readyOf(hook.result.current).funding?.href).toBe('/c/carol-wynn/funding');
-    await waitFor(() => {
-      expect(requests(`/v1/people/${CAROL.id}/money`)).toHaveLength(1);
+    // The section is the person's own: the funding feature, which the page loads on demand, reads
+    // it (E-FND-01) where it draws it, and draws nothing after a 404 (use-funding-section.test.tsx).
+    expect(readyOf(hook.result.current).funding).toEqual({
+      href: '/c/carol-wynn/funding',
+      section: { personId: CAROL.id },
     });
-    // The switch turned off between the two answers: the section is null, the entry stays.
-    await waitFor(() => {
-      expect(readyOf(hook.result.current).funding).toEqual({
-        href: '/c/carol-wynn/funding',
-        section: null,
-      });
-    });
+    expect(readyOf(hook.result.current).soliciting).toBe(false);
+    expect(stub.requests.some((request) => request.path.endsWith('/money'))).toBe(false);
   });
 });

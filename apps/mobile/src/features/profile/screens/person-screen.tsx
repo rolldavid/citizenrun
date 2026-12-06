@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { FundingSectionBlock } from '@/features/funding';
+import { useFundingParts } from '@/features/profile/components/funding-parts';
 import {
   PERSON_TEST_IDS,
   errorSentence,
@@ -112,12 +112,14 @@ function PersonLoading(): JSX.Element {
  * Funding on the person's page, after the offices held. Where the page asks for help for the
  * person, the section stands on its own screen and one row leads there; the row reads the same for
  * every person. Everywhere else the section stands here in full. Nothing is drawn, and no room is
- * kept, for a person with no Funding to show.
+ * kept, for a person with no Funding to show. The block's code and words load on demand: it is
+ * drawn once they have.
  */
 function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null {
   const t = usePageT();
   const { funding, soliciting } = data;
-  if (funding === null) {
+  const parts = useFundingParts(funding !== null);
+  if (funding === null || parts === null) {
     return null;
   }
   if (soliciting) {
@@ -134,12 +136,17 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
       </View>
     );
   }
-  if (funding.section === null) {
+  const { section } = funding;
+  if (section === null) {
     return null;
   }
   return (
     <View style={SECTION}>
-      <FundingSectionBlock model={funding.section} />
+      {'model' in section ? (
+        <parts.FundingSectionBlock model={section.model} />
+      ) : (
+        <parts.FundingSectionForPerson personId={section.personId} />
+      )}
     </View>
   );
 }
