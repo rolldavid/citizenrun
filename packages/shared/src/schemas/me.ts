@@ -187,6 +187,40 @@ export const MeSchema = z
 
 export type Me = z.infer<typeof MeSchema>;
 
+/** Who may tag the user in a post (R-132). */
+export const TagPolicySchema = z.enum(['everyone', 'following', 'none']).meta({ id: 'TagPolicy' });
+
+export type TagPolicy = z.infer<typeof TagPolicySchema>;
+
+/** One kill switch as the client sees it: on or off, with the message to show while off (R-135). */
+export const FlagStateSchema = z
+  .object({ enabled: z.boolean(), message: z.string().nullable() })
+  .meta({ id: 'FlagState' });
+
+export type FlagState = z.infer<typeof FlagStateSchema>;
+
+/** The five user-facing kill switches (R-135); the screening and logging switches are never sent. */
+export const KillSwitchesSchema = z
+  .object({
+    signupsOpen: FlagStateSchema,
+    postingOpen: FlagStateSchema,
+    uploadsOpen: FlagStateSchema,
+    webVideoOpen: FlagStateSchema,
+    dmsOpen: FlagStateSchema,
+  })
+  .meta({ id: 'KillSwitches' });
+
+export type KillSwitches = z.infer<typeof KillSwitchesSchema>;
+
+/** The keys of `Me` for the social layer, spread into `MeSchema` once its producer fills them. */
+export const MeSocialFieldsSchema = z.object({
+  tagPolicy: TagPolicySchema,
+  bioHeld: z.boolean(),
+  flags: KillSwitchesSchema,
+});
+
+export type MeSocialFields = z.infer<typeof MeSocialFieldsSchema>;
+
 /** One district the user's location resolved to, with its outline for the district reveal (D-210). */
 export const ViewerDistrictSchema = z
   .object({
@@ -401,6 +435,56 @@ export const ExportFileSchema = z
   .meta({ id: 'ExportFile' });
 
 export type ExportFile = z.infer<typeof ExportFileSchema>;
+
+/**
+ * The export file's sections for the social layer, spread into `ExportFileSchema` once the export job
+ * writes them. Every section is present and `[]` when it has no rows.
+ */
+export const ExportFileSocialSectionsSchema = z.object({
+  posts: z.array(
+    z.object({
+      id: z.uuid(),
+      kind: z.string(),
+      caption: z.string().nullable(),
+      status: z.string(),
+      createdAt: InstantSchema,
+      repostOf: z.uuid().nullable(),
+      sharedOfficeId: z.uuid().nullable(),
+      tags: z.array(z.object({ targetType: z.string(), targetId: z.uuid() })),
+      mediaUrls: z.array(z.string()),
+    }),
+  ),
+  comments: z.array(
+    z.object({
+      id: z.uuid(),
+      postId: z.uuid(),
+      body: z.string(),
+      status: z.string(),
+      createdAt: InstantSchema,
+    }),
+  ),
+  likes: z.array(z.object({ postId: z.uuid(), createdAt: InstantSchema })),
+  blocks: z.array(z.object({ handle: z.string().nullable(), createdAt: InstantSchema })),
+  reportsFiled: z.array(
+    z.object({
+      targetType: z.string(),
+      targetId: z.uuid(),
+      reason: z.string(),
+      note: z.string().nullable(),
+      status: z.string(),
+      createdAt: InstantSchema,
+    }),
+  ),
+  copyrightStrikes: z.array(
+    z.object({
+      noticeRef: z.string(),
+      upheldAt: InstantSchema,
+      withdrawnAt: InstantSchema.nullable(),
+    }),
+  ),
+});
+
+export type ExportFileSocialSections = z.infer<typeof ExportFileSocialSectionsSchema>;
 
 /**
  * The body of `PATCH /v1/me` (E-ME-02): an omitted key leaves the value, `null` clears it. Lengths are as
