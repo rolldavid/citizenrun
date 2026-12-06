@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { codePointCount } from '../policy/code-points.ts';
 
-// User text in request bodies (R-138): NFC-normalised and trimmed, then measured in code points. The
+// User text in request bodies: NFC-normalised and trimmed, then measured in code points. The
 // raw bound of four units per allowed code point limits the work done before normalising.
 
 function normalisedText(max: number) {

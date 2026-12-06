@@ -187,19 +187,19 @@ export const MeSchema = z
 
 export type Me = z.infer<typeof MeSchema>;
 
-/** Who may tag the user in a post (R-132). */
+/** Who may tag the user in a post. */
 export const TagPolicySchema = z.enum(['everyone', 'following', 'none']).meta({ id: 'TagPolicy' });
 
 export type TagPolicy = z.infer<typeof TagPolicySchema>;
 
-/** One kill switch as the client sees it: on or off, with the message to show while off (R-135). */
+/** One kill switch as the client sees it: on or off, with the message to show while off. */
 export const FlagStateSchema = z
   .object({ enabled: z.boolean(), message: z.string().nullable() })
   .meta({ id: 'FlagState' });
 
 export type FlagState = z.infer<typeof FlagStateSchema>;
 
-/** The five user-facing kill switches (R-135); the screening and logging switches are never sent. */
+/** The five user-facing kill switches; the screening and logging switches are never sent. */
 export const KillSwitchesSchema = z
   .object({
     signupsOpen: FlagStateSchema,
