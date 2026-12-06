@@ -170,7 +170,13 @@ export function withRequestBudget(
 
 /** Why the process stops reading clients: its budget, the day's count, or a host the fetcher refuses. */
 type Stop =
-  'budget' | 'daily_cap' | 'blocked_host' | 'election_night' | 'not_https' | 'retry_later';
+  | 'budget'
+  | 'daily_cap'
+  | 'blocked_host'
+  | 'election_night'
+  | 'election_night_pace'
+  | 'not_https'
+  | 'retry_later';
 
 function stopFor(error: unknown): Stop | null {
   if (error instanceof LocalBudgetSpent) {
@@ -181,6 +187,7 @@ function stopFor(error: unknown): Stop | null {
       case 'daily_cap':
       case 'blocked_host':
       case 'election_night':
+      case 'election_night_pace':
       case 'not_https':
       case 'retry_later':
         return error.reason;

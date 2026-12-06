@@ -416,7 +416,7 @@ function budgetedFetcher(inner: Fetcher, budget: number): { fetcher: Fetcher; us
 /** A fetcher refusal that ends the run with `next` kept: the host is not asked again today. */
 type HostStop = Extract<
   LegistarErrorReason,
-  'blocked_host' | 'election_night' | 'not_https' | 'retry_later'
+  'blocked_host' | 'election_night' | 'election_night_pace' | 'not_https' | 'retry_later'
 >;
 export type DiscoveryStop = 'done' | 'budget' | HostStop;
 
@@ -439,6 +439,7 @@ function stopFor(error: unknown): One | null {
         return { kind: 'stop', reason: 'budget' };
       case 'blocked_host':
       case 'election_night':
+      case 'election_night_pace':
       case 'not_https':
       case 'retry_later':
         return { kind: 'stop', reason: error.reason };
