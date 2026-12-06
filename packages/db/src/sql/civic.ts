@@ -3,6 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import type { BuildAliasTable } from 'drizzle-orm/pg-core';
 import {
   assertNever,
+  daysUntil,
   ELECTORAL_OFFICE_TYPES,
   IMPACT_WEIGHT_OTHER,
   IMPACT_WEIGHT_STARRED,
@@ -235,8 +236,9 @@ const NO_TURNOUT: TurnoutDenominator = {
   lastResultTurnoutConflict: null,
 };
 
+/** Whole days from `earlier` to `later`, both `YYYY-MM-DD`, through the one day count. */
 function daysBetween(later: string, earlier: string): number {
-  return (Date.parse(`${later}T00:00:00Z`) - Date.parse(`${earlier}T00:00:00Z`)) / 86_400_000;
+  return daysUntil(later, 'UTC', new Date(`${earlier}T12:00:00.000Z`));
 }
 
 /**
