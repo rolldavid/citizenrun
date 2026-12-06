@@ -50,6 +50,11 @@ export type FetchResult =
         | 'http_status'
         | 'too_many_redirects'
         | 'redirect_refused'; // the request's `followRedirect` refused the target
+      /**
+       * An `api` request's `http_status` answer only (D-984): the first 4 KB of the body as text,
+       * null when it could not be read. Never logged.
+       */
+      readonly bodyHead?: string | null;
     };
 
 /** What `stream()` came to: the body was handed to the consumer, or any result but `ok`. */

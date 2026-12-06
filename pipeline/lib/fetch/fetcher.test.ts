@@ -1065,6 +1065,69 @@ describe('blocked hosts are marked, not evaded', () => {
     expect(await later.bucket.head(bucketKeys.hosts())).toBeNull();
   });
 
+  it('an api 403 that asks for a token is an answer with its body head, not a block (D-984)', async () => {
+    const tokenBody = '{"Code":"","Message":"Token is required"}';
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: site(() => ({ status: 403, body: tokenBody })),
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'api' })).toEqual({
+      kind: 'error',
+      status: 403,
+      reason: 'http_status',
+      bodyHead: tokenBody,
+    });
+    expect(await bucket.head(bucketKeys.hosts())).toBeNull();
+    expect(fetcher.stoppedHosts()).toEqual([]);
+
+    // Any other 403 on an api host's first request still blocks it.
+    const other = await makeFetcher({
+      isCi: true,
+      handler: site(() => ({ status: 403, body: 'Forbidden' })),
+    });
+    expect(await other.fetcher.fetch({ url: PAGE, class: 'api' })).toEqual({
+      kind: 'challenge',
+      status: 403,
+    });
+  });
+
+  it('an api error keeps the first 4 KB of its body, other classes keep none (D-984)', async () => {
+    const message = 'Agency not found';
+    const long = `${message}${'x'.repeat(10_000)}`;
+    const { log, lines } = captureLogger();
+    const { fetcher } = await makeFetcher({
+      log,
+      handler: site((url) =>
+        url.pathname === '/long'
+          ? { status: 500, body: long }
+          : url.pathname === '/empty'
+            ? { status: 400 }
+            : { status: 500, body: message },
+      ),
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'api' })).toEqual({
+      kind: 'error',
+      status: 500,
+      reason: 'http_status',
+      bodyHead: message,
+    });
+    const longResult = await fetcher.fetch({ url: `https://${HOST}/long`, class: 'api' });
+    expect(longResult.kind === 'error' ? longResult.bodyHead : undefined).toBe(long.slice(0, 4096));
+    expect(await fetcher.fetch({ url: `https://${HOST}/empty`, class: 'api' })).toEqual({
+      kind: 'error',
+      status: 400,
+      reason: 'http_status',
+      bodyHead: '',
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'dataset' })).toEqual({
+      kind: 'error',
+      status: 500,
+      reason: 'http_status',
+    });
+    // The body is never logged.
+    expect(JSON.stringify(lines)).not.toContain(message);
+  });
+
   it('reportChallenge marks the host in CI and stops it locally', async () => {
     const entry = { url: PAGE, class: 'adapter' as const, state: 'WA', purpose: 'snapshot:wa-sos' };
     const ci = await makeFetcher({ isCi: true, handler: site(() => ok()) });

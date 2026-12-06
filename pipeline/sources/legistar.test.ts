@@ -371,8 +371,23 @@ describe('the Legistar readers', () => {
     });
     expect(classifyLegistarAnswer(200, '[]')).toEqual({ kind: 'ok' });
 
-    // Through the fetcher, a 502 is an error with its status, and so is a 500: the fetcher keeps
-    // no body outside 2xx, so the reader never guesses not_client from a status.
+    // Through the fetcher, the body head of an api error is classified like a body (D-984).
+    for (const [name, kind] of [
+      ['not_client', 'not_client'],
+      ['token_required', 'token_required'],
+      ['events_not_public', 'events_not_public'],
+    ] as const) {
+      const entry = errors[name];
+      const { ctx } = harness(() => ({
+        kind: 'error',
+        status: entry?.status ?? null,
+        reason: 'http_status',
+        bodyHead: entry?.body ?? null,
+      }));
+      expect(await legistarProbe(ctx, 'fixtureclient')).toEqual({ kind });
+    }
+    // Without a body head, a 502 is an error with its status, and so is a 500: the reader never
+    // guesses not_client from a status.
     for (const status of [502, 500]) {
       const { ctx } = harness(() => ({ kind: 'error', status, reason: 'http_status' }));
       expect(await legistarProbe(ctx, 'fixtureclient')).toEqual({ kind: 'error', status });

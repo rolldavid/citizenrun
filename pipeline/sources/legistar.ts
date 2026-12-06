@@ -183,7 +183,7 @@ async function get(ctx: RunContext, url: string): Promise<Got> {
       return {
         answer:
           result.reason === 'http_status' && result.status !== null
-            ? nonOk(classifyLegistarAnswer(result.status, ''), result.status)
+            ? nonOk(classifyLegistarAnswer(result.status, result.bodyHead ?? ''), result.status)
             : { kind: 'error', status: result.status },
         reason: 'answer',
       };

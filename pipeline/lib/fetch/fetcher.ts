@@ -59,6 +59,10 @@ export const RETRY_AFTER_CAP_MS = 3_600_000;
 export const CRAWL_DEFER_AFTER_MS = 60_000;
 /** The bytes of a 403, 429 or 503 body read for the challenge scan. */
 export const CHALLENGE_SCAN_BYTES = 65_536;
+/** The bytes of a non-2xx body an `api` request keeps as `bodyHead` (D-984). */
+export const BODY_HEAD_BYTES = 4096;
+/** The body of the Legistar API's 403 to a client that needs a token: an answer, not a block (D-984). */
+const TOKEN_REQUIRED_TEXT = 'Token is required';
 /** The header an API key travels in when no keyed_api entry names another (D-981). */
 export const DEFAULT_KEY_HEADER = 'x-api-key';
 /** The only hosts an Authorization header may go to: those of the api.data.gov key (PIPE-fetch). */
@@ -240,6 +244,11 @@ async function readLimited(
     total += chunk.byteLength;
   }
   return { bytes: new Uint8Array(Buffer.concat(chunks)), over };
+}
+
+/** The first `BODY_HEAD_BYTES` of a body as text (D-984). */
+function bodyHeadOf(bytes: Uint8Array): string {
+  return Buffer.from(bytes.subarray(0, BODY_HEAD_BYTES)).toString('utf8');
 }
 
 /** fetch() and download() never take the stream path. */
@@ -482,6 +491,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     mode: Mode,
     firstRequest: boolean,
     trace: Trace,
+    fetchClass: FetchClass,
   ): Promise<Attempt> => {
     // The status of an earlier hop or attempt is not this request's answer.
     trace.status = null;
@@ -536,13 +546,25 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         } catch {
           scan = new Uint8Array(0);
         }
-        if (isChallenge(status, Buffer.from(scan).toString('utf8'))) {
+        const scanned = Buffer.from(scan).toString('utf8');
+        if (isChallenge(status, scanned)) {
           return { kind: 'block', status, reason: 'challenge' };
         }
         if (status === 403) {
-          return firstRequest
+          const head = fetchClass === 'api' ? bodyHeadOf(scan) : undefined;
+          // An API that answers "Token is required" has answered; the host is not refusing us.
+          const answered = fetchClass === 'api' && scanned.includes(TOKEN_REQUIRED_TEXT);
+          return firstRequest && !answered
             ? { kind: 'block', status, reason: 'first_request_403' }
-            : { kind: 'final', result: { kind: 'error', status, reason: 'http_status' } };
+            : {
+                kind: 'final',
+                result: {
+                  kind: 'error',
+                  status,
+                  reason: 'http_status',
+                  ...(head === undefined ? {} : { bodyHead: head }),
+                },
+              };
         }
         return {
           kind: 'retry',
@@ -552,7 +574,19 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         };
       }
       if (status < 200 || status >= 300) {
-        return { kind: 'final', result: { kind: 'error', status, reason: 'http_status' } };
+        if (fetchClass !== 'api') {
+          return { kind: 'final', result: { kind: 'error', status, reason: 'http_status' } };
+        }
+        let head: string | null;
+        try {
+          head = bodyHeadOf((await readLimited(response.body, BODY_HEAD_BYTES)).bytes);
+        } catch {
+          head = null;
+        }
+        return {
+          kind: 'final',
+          result: { kind: 'error', status, reason: 'http_status', bodyHead: head },
+        };
       }
       if (mode.kind === 'fetch') {
         let read: { bytes: Uint8Array; over: boolean };
@@ -888,7 +922,16 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           throw error;
         }
         try {
-          outcome = await sendOnce(target, method, headers, body, mode, firstRequest, trace);
+          outcome = await sendOnce(
+            target,
+            method,
+            headers,
+            body,
+            mode,
+            firstRequest,
+            trace,
+            req.class,
+          );
         } finally {
           release();
         }
