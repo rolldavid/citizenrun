@@ -95,6 +95,10 @@ export class FreshnessUsageError extends Error {
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
+/** The register ids the local bodies stage reads its holders' photos through (D-942). */
+const WIKIDATA_SOURCE = 'wikidata';
+const COMMONS_SOURCE = 'wikimedia-commons';
+
 /** The stages whose `_meta.json` can name a dataset's download (evidence a). */
 const META_STAGES = [
   's01-base',
@@ -224,6 +228,8 @@ export type FetchEvidence = {
   readonly snapshots: ReadonlyMap<string, string>;
   readonly hosts: ReadonlyMap<string, string>;
   readonly people: string | null;
+  /** The newest local bodies run whose Wikidata step ran, so its holders' photos were checked. */
+  readonly localPhotos: string | null;
   /** The newest `checked_at` of the daily crawl's page index: the last fetch of `crawl-daily`. */
   readonly crawl: string | null;
 };
@@ -282,6 +288,7 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
   const snapshots = new Map<string, string>();
   const hosts = new Map<string, string>();
   let people: string | null = null;
+  let localPhotos: string | null = null;
   for (const stage of META_STAGES) {
     for (const state of await listStageStates(ctx, stage)) {
       const meta = await readStageMeta(ctx.bucket, stage, state);
@@ -295,6 +302,13 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       }
       if (stage === 's09-people' && (people === null || meta.finished_at > people)) {
         people = meta.finished_at;
+      }
+      if (
+        stage === 's09-local' &&
+        meta.datasets[WIKIDATA_SOURCE] !== undefined &&
+        (localPhotos === null || meta.finished_at > localPhotos)
+      ) {
+        localPhotos = meta.finished_at;
       }
     }
   }
@@ -340,7 +354,7 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       crawl = page.checked_at;
     }
   }
-  return { datasets, snapshots, hosts, people, crawl };
+  return { datasets, snapshots, hosts, people, localPhotos, crawl };
 }
 
 /** The register id of the daily crawl, whose fetch evidence is its page index. */
@@ -364,6 +378,7 @@ export async function lastFetch(
     for (const host of sourceHosts(entry)) add(seen.hosts.get(host));
   }
   if (entry.kind === 'photo_source') add(seen.people);
+  if (entry.id === COMMONS_SOURCE) add(seen.localPhotos);
   if (entry.id === CRAWL_DAILY_SOURCE) add(seen.crawl);
   if (candidates.length === 0) return null;
   return candidates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));

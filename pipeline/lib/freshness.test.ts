@@ -360,6 +360,39 @@ describe('field families', () => {
     expect(await statusOf()).toEqual([['legistar', '2027-03-10T00:00:00.000Z', 'fresh']]);
   });
 
+  it('a local bodies run that read Wikidata counts as the last fetch of wikimedia-commons', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: ['wikimedia-commons'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    // A run whose Wikidata step did not run checked no photo.
+    await writeOutput(bucket, 's09-local', 'ZZ', {});
+    expect(await statusOf()).toEqual([['wikimedia-commons', null, 'never_fetched']]);
+    await writeOutput(
+      bucket,
+      's09-local',
+      'ZZ',
+      {},
+      {
+        datasets: {
+          wikidata: {
+            edition: '2027-03-10',
+            downloaded_on: '2027-03-10',
+            source_url: 'https://query.wikidata.org/sparql',
+          },
+        },
+      },
+    );
+    expect(await statusOf()).toEqual([['wikimedia-commons', '2027-03-10T05:30:00.000Z', 'fresh']]);
+  });
+
   it("the daily crawl's page index is the last fetch of crawl-daily", async () => {
     const bucket = createMemoryBucket();
     const ctx = filingsRunContext({ bucket, now: NOW });
