@@ -58,3 +58,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/
 - Wikimedia Foundation: https://commons.wikimedia.org/
+- Florida Legislature, Office of Economic and Demographic Research: https://edr.state.fl.us/
+- City of Cambridge: https://data.cambridgema.gov/
+- Macoupin County: https://data.macoupincountyil.gov/

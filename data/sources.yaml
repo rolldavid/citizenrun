@@ -5430,3 +5430,268 @@
   notes: 'Linked from the app; never fetched (D-331 rule 6).'
   hosts: [followthemoney.org, www.followthemoney.org]
   link_only: true
+
+- id: ca-gcc
+  kind: adapter
+  name: 'Government Compensation in California, raw exports'
+  publisher: "California State Controller's Office"
+  url: https://publicpay.ca.gov/Reports/RawExport.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: "California State Controller's Office"
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Host challenged the check on 2026-12-06. The raw export page https://publicpay.ca.gov/Reports/RawExport.aspx answered 301 to https://gcc.sco.ca.gov/Reports/RawExport.aspx, and the home page of gcc.sco.ca.gov answered a Cloudflare challenge (403, cf-mitigated: challenge), so no further request went to that host; www.sco.ca.gov, where the Controller's own terms would be, answered the same challenge (403) to its first request. Robots, publicpay.ca.gov and gcc.sco.ca.gov (200): the User-agent * group reads 'Content-Signal: search=yes,ai-train=no,use=reference' and 'Allow: /'; the groups that disallow everything name other crawlers. The export files (one per year and employer type), their header rows, and whether they state a salary range and employer health and retirement contributions are not known yet: the files wait for a copy saved by hand (OI-local-fetches) and pnpm pipeline datasets seed. The Controller's Socrata portal bythenumbers.sco.ca.gov holds no compensation dataset (one catalog search on 2026-12-06)."
+  state: CA
+  hosts: [publicpay.ca.gov, gcc.sco.ca.gov]
+  robots_decisions:
+    - url: 'https://publicpay.ca.gov/Reports/RawExport.aspx'
+      decision: allowed
+      rule: 'Allow: /'
+      checked_on: 2026-12-06
+    - url: 'https://gcc.sco.ca.gov/Reports/RawExport.aspx'
+      decision: allowed
+      rule: 'Allow: /'
+      checked_on: 2026-12-06
+  cadence: on_publication
+  publication:
+    { name: 'Government Compensation in California calendar-year raw exports', every_days: 400 }
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: in-gateway
+  kind: adapter
+  name: 'Indiana Gateway for Government Units, employee compensation by unit (Form 100R)'
+  publisher: 'Indiana Gateway for Government Units (Indiana Department of Local Government Finance, State Board of Accounts and Indiana Business Research Center)'
+  url: https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a
+  adapter: none
+  reason: terms
+  terms_url: https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a
+  terms_read_on: 2026-12-06
+  basis: 'The compensation report page conditions its use: "I agree, pursuant to Indiana Code 5-14-3-3(f), that any information, including the names and addresses of government employees, that I obtain by viewing, printing and/or downloading will not be used for commercial or political purposes."'
+  licence_spdx: null
+  attribution: 'Indiana Gateway for Government Units'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Not read. Opened 2026-12-06 through the pipeline's user agent: the Download Data page (https://gateway.ifionline.org/public/download.aspx) offers finance, budget and property files only, with no compensation file; the compensation reports are reached only through the report builder's ASP.NET postbacks (unit type, unit and year chosen in a form), under the use condition quoted in basis, which covers the political purposes this project serves. No bulk file or per-unit download may be read automatically, so no reader is built. robots.txt answered 404, so every path is allowed."
+  state: IN
+  robots_decisions:
+    - url: 'https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a'
+      decision: absent
+      rule: null
+      checked_on: 2026-12-06
+  cadence: on_publication
+  publication: { name: 'Form 100R employee compensation reports', every_days: 400 }
+  schedule:
+    none: 'Not read: the use condition of the report page and the postback-only reports leave nothing to fetch.'
+
+- id: fl-edr-county-salaries
+  kind: dataset
+  name: 'Salaries of Elected County Constitutional Officers and School District Officials'
+  publisher: "The Florida Legislature's Office of Economic and Demographic Research"
+  url: https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf
+  url_template: https://edr.state.fl.us/Content/local-government/reports/finsal{yy}.pdf
+  terms_url: https://edr.state.fl.us/Content/privacy.cfm
+  terms_read_on: 2026-12-06
+  basis: 'A report of the Florida Legislature, a public record of the State of Florida; the office publishes no terms of use, and its privacy statement sets no condition on reading or reusing its reports.'
+  licence_spdx: null
+  attribution: 'Florida Legislature, Office of Economic and Demographic Research'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "The annual reports page https://edr.state.fl.us/Content/local-government/reports/index.cfm (section 'Salaries of Elected County Constitutional Officers and School District Officials') links one PDF per fiscal year, finsal<yy>.pdf for the fiscal year starting in 20<yy>; the newest, Fiscal Year 2026-27 (September 2026), was downloaded through the pipeline's user agent on 2026-12-06 over https: 200, application/pdf, 500,271 bytes, 23 pages, with an ETag and Last-Modified (30 Sep 2026). Table 3 (pages 12 and 13, 'Salaries of Elected County Constitutional Officers and School District Officials for Fiscal Year 2026-27, Pursuant to the Salary Formula in Chapter 145, Florida Statutes') has one row per county with the columns of fields, each amount written '<amount>$', and letter marks after the county name explained in the table notes ('c' charter county). Table 1 lists the county populations and Table 2 the base salaries and group rates. The report says the office computes salaries only after the Department of Management Services certifies the annual factors, in recent years in August or September; it holds no names. robots.txt answered 404, so every path is allowed."
+  state: FL
+  robots_decisions:
+    - url: 'https://edr.state.fl.us/Content/local-government/reports/index.cfm'
+      decision: absent
+      rule: null
+      checked_on: 2026-12-06
+    - url: 'https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf'
+      decision: absent
+      rule: null
+      checked_on: 2026-12-06
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-06 }
+  cadence: on_publication
+  publication:
+    {
+      name: 'Salaries of Elected County Constitutional Officers and School District Officials (yearly, September or October)',
+      every_days: 400,
+    }
+  fetch_class: dataset
+  fields:
+    - County
+    - Clerk of Circuit Court
+    - Property Appraiser
+    - Supervisor of Elections
+    - Tax Collector
+    - Sheriff
+    - County Commissioners
+    - School Superintendent
+    - School Board Members
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: fl-statutes
+  kind: crawl_host
+  name: 'The Florida Statutes (Online Sunshine and the Florida Senate)'
+  publisher: 'The Florida Legislature'
+  url: https://www.leg.state.fl.us/statutes/
+  terms_url: https://www.leg.state.fl.us/cgi-bin/View_Page.pl?File=privacy.html&Directory=welcome/&Location=app&Tab=info_center&Submenu=4
+  terms_read_on: 2026-12-06
+  basis: 'Public government records: statutes quoted with a link to the page. Online Sunshine publishes a privacy statement and no terms of use.'
+  licence_spdx: null
+  attribution: 'The Florida Legislature'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Serves the Florida Statutes (chapter 145 on county officers' salaries, section 1001.395 on school board members, chapter 121 on the Florida Retirement System) that the Florida statute pay file and county pay formula cite. Opened 2026-12-06: chapter 145 on www.leg.state.fl.us (index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/0145.html) and section 145.031 on www.flsenate.gov (/Laws/Statutes/2025/145.031) both answered 200 with no challenge. Robots: www.leg.state.fl.us disallows /employees/ for every agent and nothing else; www.flsenate.gov allows /Laws/ and asks for a crawl delay of 10 seconds."
+  state: FL
+  hosts: [www.leg.state.fl.us, www.flsenate.gov]
+  robots_decisions:
+    - url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/0145.html'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-06
+    - url: 'https://www.flsenate.gov/Laws/Statutes/2025/145.031'
+      decision: allowed
+      rule: 'Allow: /Laws/'
+      checked_on: 2026-12-06
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ca-leginfo
+  kind: crawl_host
+  name: 'California Law (California Legislative Information)'
+  publisher: 'California Legislature, Legislative Counsel'
+  url: https://leginfo.legislature.ca.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes quoted with a link to the page. Terms not read: the host challenged automated requests.'
+  licence_spdx: null
+  attribution: 'California Legislative Information'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Serves the California codes (the Education Code's governing board compensation, the Government Code's county and special district provisions) that the California statute pay file cites. On 2026-12-06 its robots.txt answered a Cloudflare challenge (403, cf-mitigated: challenge), so no further request went to the host: every page the California statute pay file needs waits for a copy saved by hand (OI-local-fetches)."
+  state: CA
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: oh-codes
+  kind: crawl_host
+  name: 'Ohio Revised Code (Ohio Laws)'
+  publisher: 'Ohio Legislative Service Commission'
+  url: https://codes.ohio.gov/
+  terms_url: https://codes.ohio.gov/legal/disclaimer
+  terms_read_on: 2026-12-06
+  basis: 'Public government records: statutes quoted with a link to the page. The disclaimer asks users to hold the General Assembly harmless for the service and sets no other condition.'
+  licence_spdx: null
+  attribution: 'Ohio Legislative Service Commission'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Serves the Ohio Revised Code sections (board of education compensation under 3313.12, county officers and public retirement) that the Ohio statute pay file cites. Opened 2026-12-06: section 3313.12 (https://codes.ohio.gov/ohio-revised-code/section-3313.12) answered 200 with no challenge, its text in the page and an 'Authenticated PDF' link beside it. Robots (200): the file is the one line 'User-agent: * Disallow: /'; robots.txt is recorded and no longer limits the request (D-982)."
+  state: OH
+  robots_decisions:
+    - url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+      decision: disallowed
+      rule: 'User-agent: * Disallow: /'
+      checked_on: 2026-12-06
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: co-leg
+  kind: crawl_host
+  name: 'Colorado General Assembly'
+  publisher: 'Colorado General Assembly'
+  url: https://leg.colorado.gov/
+  terms_url: https://content.leg.colorado.gov/privacy-policy
+  terms_read_on: 2026-12-06
+  basis: 'Public government records quoted with a link to the page. The privacy policy and its disclaimer (documents are an informational service and not an official record) set no condition on reading or quoting.'
+  licence_spdx: null
+  attribution: 'Colorado General Assembly'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Serves the General Assembly's own pages the Colorado statute pay file may cite, among them Legislative Council Staff's 'Salaries for Legislators, Statewide Elected Officials, and County Officers' (https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county), which links the memo 'Salaries for Elected County Offices for terms beginning in 2026 and 2027' as a PDF. The Colorado Revised Statutes themselves are not on this host: https://leg.colorado.gov/laws/colorado-revised-statutes links only the statutes hosted by LexisNexis, whose page (advance.lexis.com, opened once on 2026-12-06) sets a browser fingerprint cookie by script before it shows anything, so it was not read further and the statute pages wait for copies saved by hand (OI-local-fetches). Robots: leg.colorado.gov (200) disallows administrative paths and file downloads such as /bill_files/*/download, and allows the rest; content.leg.colorado.gov (200) is a Drupal file whose disallowed paths are administrative."
+  state: CO
+  hosts: [leg.colorado.gov, content.leg.colorado.gov]
+  robots_decisions:
+    - url: 'https://leg.colorado.gov/laws/colorado-revised-statutes'
+      decision: allowed
+      rule: 'Allow: /'
+      checked_on: 2026-12-06
+    - url: 'https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-06
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: in-iga
+  kind: crawl_host
+  name: 'Indiana Code (Indiana General Assembly)'
+  publisher: 'Indiana General Assembly, Legislative Services Agency'
+  url: https://iga.in.gov/
+  terms_url: null
+  terms_read_on: 2026-12-06
+  basis: 'Public government records: statutes quoted with a link to the page. No terms page was found: the site is a script application whose pages show no text without JavaScript.'
+  licence_spdx: null
+  attribution: 'Indiana General Assembly'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Serves the Indiana Code titles (36, local government; 5-10.3, the public employees' retirement fund; 20-26, school corporations) that the Indiana statute pay file cites. Opened 2026-12-06: robots.txt and https://iga.in.gov/laws/2025/ic/titles/36 both answered 200 with the same 691-byte HTML shell of the script application, so robots.txt holds no rules (every path is allowed) and the code's text is drawn by JavaScript; a browser session renders it."
+  state: IN
+  robots_decisions:
+    - url: 'https://iga.in.gov/laws/2025/ic/titles/36'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-06
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datacambridgemagov-ixg8-tyau
+  kind: dataset
+  name: 'City of Cambridge, Budget - Salaries (budgeted salary by position)'
+  publisher: 'City of Cambridge, Massachusetts'
+  url: https://data.cambridgema.gov/resource/ixg8-tyau.json
+  terms_url: https://data.cambridgema.gov/download/tif9-pmiw/application/pdf
+  terms_read_on: 2026-12-06
+  basis: "Published by the City of Cambridge on its own open data portal under the Open Data Commons Public Domain Dedication and License; the portal's Disclaimer and Release disclaims warranties and sets no condition on reuse."
+  licence_spdx: PDDL-1.0
+  attribution: 'City of Cambridge'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Found by pnpm run pipeline pay-discover on 2026-12-06 and checked by hand: the dataset's metadata (https://data.cambridgema.gov/api/views/ixg8-tyau.json) describes 'Budgeted salary amounts by position for City of Cambridge departments and Cambridge Public Schools', one row per budgeted position and fiscal year (FY2017 to FY2027, July to June), 'total salary' being base wages only; it has no name column. Read: job_title, total_salary and fiscal_year (a text column), filtered to the mapped titles and the newest fiscal year. The mayor, whom the council elects from its members, is not mapped. Robots (200): the Socrata file disallows browse and OData paths only, so /resource/ is allowed."
+  state: MA
+  robots_decisions:
+    - url: 'https://data.cambridgema.gov/resource/ixg8-tyau.json'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-06
+  cadence: on_publication
+  publication: { name: 'City of Cambridge annual budget, salaries by position', every_days: 400 }
+  fetch_class: api
+  fields: [job_title, total_salary, fiscal_year]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datamacoupincountyilgov-mvgg-3mfu
+  kind: dataset
+  name: 'Macoupin County, Illinois, Payroll'
+  publisher: 'Macoupin County, Illinois'
+  url: https://data.macoupincountyil.gov/resource/mvgg-3mfu.json
+  terms_url: https://macoupincountyil.gov/transparency/
+  terms_read_on: 2026-12-06
+  basis: "Published by Macoupin County on its own data portal with no licence, the county being the publisher; neither the portal nor the county's transparency page, which links it as the county's salary information, publishes terms of use."
+  licence_spdx: null
+  attribution: 'Macoupin County'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Found by pnpm run pipeline pay-discover on 2026-12-06 and checked by hand: the dataset's metadata (https://data.macoupincountyil.gov/api/views/mvgg-3mfu.json) says it powers the county's online payroll site; it has one row per employee and year (years to 2026) with name and employee id columns, which are never requested. Read: position_title, salary and year, filtered to the mapped titles and one year. Robots (200): the Socrata file disallows browse and OData paths only, so /resource/ is allowed."
+  state: IL
+  robots_decisions:
+    - url: 'https://data.macoupincountyil.gov/resource/mvgg-3mfu.json'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-06
+  cadence: on_publication
+  publication: { name: 'Macoupin County payroll, yearly', every_days: 400 }
+  fetch_class: api
+  fields: [position_title, salary, year]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }

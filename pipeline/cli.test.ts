@@ -185,6 +185,7 @@ describe('the command line', () => {
         'crawl-inventory',
         'crawl-registry',
         'crawl-daily',
+        'pay-discover',
         'templates-reground',
         'second-pass',
       ].sort(),

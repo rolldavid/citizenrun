@@ -121,6 +121,7 @@ import {
   moneyRawCommand,
 } from './money/commands.ts';
 import { federalCycles } from './money/links.ts';
+import { discover, discoveryDeps } from './pay/discover.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir } from './templates/load.ts';
 import { emptyRegroundCounts, regroundStates } from './templates/reground.ts';
@@ -1174,6 +1175,63 @@ const crawlRegistryCommand: Command = {
   },
 };
 
+const PAY_DISCOVER_USAGE = 'pay-discover';
+
+/**
+ * `pay-discover` (PIPE-pay): searches the Socrata catalog for payroll datasets and prints each
+ * candidate (`candidate <JSON>`), each refusal with its rule, and the totals. A person checks every
+ * candidate against the portal's terms before it is registered. It writes nothing in the bucket
+ * but the fetcher's own robots.txt cache.
+ */
+const payDiscoverCommand: Command = {
+  name: 'pay-discover',
+  usage: PAY_DISCOVER_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    if (args.flags.size > 0 || args.states !== null || args.dryRun) {
+      console.error(`usage: pnpm run pipeline ${PAY_DISCOVER_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx) {
+    const report = await discover(discoveryDeps(ctx));
+    for (const candidate of report.kept) {
+      const line = {
+        domain: candidate.domain,
+        datasetId: candidate.datasetId,
+        name: candidate.name,
+        unit: { key: candidate.unit.key, name: candidate.unit.name, kind: candidate.unit.kind },
+        unitBy: candidate.unitBy,
+        attribution: candidate.attribution,
+        licence: candidate.licence,
+        titleColumn: candidate.titleColumn.field,
+        amountColumn: candidate.amountColumn.field,
+        rateKind: candidate.rateKind,
+        columns: candidate.columns,
+        electedTitles: candidate.electedTitles,
+      };
+      console.log(`candidate ${JSON.stringify(line)}`);
+    }
+    for (const refused of report.refused) {
+      const name = JSON.stringify(refused.name);
+      console.log(
+        `refused ${refused.rule} ${refused.domain} ${refused.datasetId} ${name} ${refused.detail}`,
+      );
+    }
+    for (const failed of report.failedSearches) {
+      console.log(`search_failed ${JSON.stringify(failed.q)} ${failed.reason}`);
+    }
+    const units = `units=${String(report.units)} with_website=${String(report.unitsWithWebsite)}`;
+    const seen = String(report.seen);
+    const kept = String(report.kept.length);
+    console.log(
+      `${units} seen=${seen} candidates=${kept} refused=${String(report.refused.length)}`,
+    );
+    return report.failedSearches.length === 0 ? 0 : 1;
+  },
+};
+
 const CRAWL_DAILY_USAGE =
   'crawl-daily --plan-out <path> [--states <ST,ST|all>] | --shard <key> [--budget-minutes <n>] [--dry-run]';
 const PLAN_OUT_FLAG = 'plan-out';
@@ -1713,6 +1771,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     crawlInventoryCommand,
     crawlRegistryCommand,
     crawlDailyCommand,
+    payDiscoverCommand,
     templatesRegroundCommand,
     secondPassCommand,
   ];
