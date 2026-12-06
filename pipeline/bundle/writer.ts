@@ -5,6 +5,7 @@ import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import {
   BDistrictFallbackSchema,
+  BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
   BElectorContestSchema,
@@ -56,6 +57,7 @@ import { s03Templates } from '../stages/s03-templates.ts';
 import { s04Expand } from '../stages/s04-expand.ts';
 import { s05Deadlines } from '../stages/s05-deadlines.ts';
 import { s07Money } from '../stages/s07-money.ts';
+import { s07Registration } from '../stages/s07-registration.ts';
 import { s07Results } from '../stages/s07-results.ts';
 import { s09People } from '../stages/s09-people.ts';
 import { s11Lean } from '../stages/s11-lean.ts';
@@ -411,6 +413,7 @@ function stageMetas(inputs: BundleInputs): (StageMeta | null)[] {
       s.results?.meta ?? null,
       s.money?.meta ?? null,
       s.lean?.meta ?? null,
+      s.registration?.meta ?? null,
     ]),
     inputs.zipMeta,
     inputs.givenNameMeta,
@@ -554,6 +557,9 @@ export async function runBundle(
   // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
   // and plausibility, per state.
   const assembled = assemble(inputs);
+  // From revision 10 a full bundle carries the registered voters; below it they are left out.
+  const withRegistrations =
+    opts.kind === 'full' && FILE_FIRST_REVISION.district_registrations <= deps.writerRevision;
   const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
   const withoutOffice = new Map<string, number>();
   const states = assembled.states.map((state) => {
@@ -584,7 +590,12 @@ export async function runBundle(
       counts[name] = (counts[name] ?? 0) + value;
     }
     counts.confidence_conflict = merged.conflicts;
-    return { state: state.state, rows: { ...plausible.rows, results: kept.results }, counts };
+    const rows = {
+      ...plausible.rows,
+      results: kept.results,
+      ...(withRegistrations ? {} : { district_registrations: [] }),
+    };
+    return { state: state.state, rows, counts };
   });
   // The nation's elector contests, kept against its offices and elections after step 4.
   const nationState = states.find((state) => state.state === inputs.nation?.state);
@@ -828,6 +839,25 @@ export async function runBundle(
       });
       fileRows['elector_contests'] = encoded.rows;
     }
+    // From revision 10, the registered voters of the districts (B-district_registrations).
+    if (withRegistrations) {
+      const encoded = encodeFile(
+        rows.district_registrations ?? [],
+        BDistrictRegistrationSchema,
+        'district_registrations',
+      );
+      const path = 'district_registrations.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name: 'district_registrations',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['district_registrations'] = encoded.rows;
+    }
     const rules = new Map<
       string,
       { fixtures: number; passing: boolean; newest_source: string | null } | null
@@ -863,6 +893,7 @@ export async function runBundle(
         's07-results': s07Results.blockingChecks,
         's07-money': s07Money.blockingChecks,
         's11-lean': s11Lean.blockingChecks,
+        's07-registration': s07Registration.blockingChecks,
       },
       ...(withFilings
         ? {

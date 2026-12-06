@@ -103,6 +103,7 @@ import { spikeLabelsCommand } from './spike/22/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import { s07Money } from './stages/s07-money.ts';
+import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
 import { runResults, s07Results } from './stages/s07-results.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
@@ -167,6 +168,8 @@ export type CliDeps = {
   ) => Promise<PipelineFetcher | null>;
   /** `filings`: the registered filing adapters. */
   readonly filingAdapters: readonly FilingAdapter[];
+  /** `registration`: the stage with the command's `--fetch`; makeS07Registration unless a test gives another. */
+  readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
 };
 
 export type Command = {
@@ -361,6 +364,71 @@ function stageCommand(opts: {
         for (const summary of summaries) {
           const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
           console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+        }
+      }
+      return exitCode;
+    },
+  };
+}
+
+/** `registration --fetch`: conditional requests of every file the states' sources name. */
+const FETCH_SWITCH = 'fetch';
+const REGISTRATION_USAGE =
+  'registration [--state <ST,ST|all>] [--fetch] [--dry-run] [--plan-out <path>]';
+
+/**
+ * `registration` (PIPE-registration): the stage over `--state`, reading the stored files, or with
+ * `--fetch` after a conditional request of each; with `--plan-out` only the states it would run. A
+ * dry run prints each state's files and its counters.
+ */
+function registrationCommand(deps: CliDeps): Command {
+  return {
+    name: 'registration',
+    usage: REGISTRATION_USAGE,
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    async run(ctx, args) {
+      const fetchFlag = args.flags.get(FETCH_SWITCH);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== FETCH_SWITCH) ||
+        (fetchFlag !== undefined && fetchFlag !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${REGISTRATION_USAGE}`);
+        return 2;
+      }
+      const make = deps.registration ?? makeS07Registration;
+      const module = make({ fetch: fetchFlag === SWITCH_ON });
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        const all = await module.states(ctx);
+        const wanted = args.states;
+        const states =
+          wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        return 0;
+      }
+      // Each state's counters, from its `registration:<ST>` check, for the dry run's lines.
+      const counters = new Map<string, string>();
+      const watched: StageModule = {
+        ...module,
+        async run(c, state, opts) {
+          const result = await module.run(c, state, opts);
+          const check = result.checks.find(
+            (item) => item.name === `${REGISTRATION_COUNTS_CHECK}:${state}`,
+          );
+          if (check !== undefined) counters.set(state, check.detail);
+          return result;
+        },
+      };
+      const { exitCode, summaries } = await runStage(watched, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      if (args.dryRun) {
+        for (const summary of summaries) {
+          const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+          const counts = counters.get(summary.state);
+          console.log(
+            `dry run ${summary.state}: ${summary.status}; ${files}${counts === undefined ? '' : `; ${counts}`}`,
+          );
         }
       }
       return exitCode;
@@ -1526,6 +1594,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.lean,
     }),
+    registrationCommand(deps),
     crawlCommand(),
     formsCommand(stages.forms),
     formsSeedCommand,
@@ -2260,7 +2329,8 @@ export async function main(
   const publish = archive === null ? null : takeSwitch(archive.argv, PUBLISH);
   const backfill = publish === null ? null : takeSwitch(publish.argv, BACKFILL);
   const spendingOnly = backfill === null ? null : takeSwitch(backfill.argv, SPENDING_ONLY);
-  const replayState = spendingOnly === null ? null : takeReplayState(spendingOnly.argv);
+  const fetchSwitch = spendingOnly === null ? null : takeSwitch(spendingOnly.argv, FETCH_SWITCH);
+  const replayState = fetchSwitch === null ? null : takeReplayState(fetchSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -2273,6 +2343,7 @@ export async function main(
     publish === null ||
     backfill === null ||
     spendingOnly === null ||
+    fetchSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -2310,6 +2381,7 @@ export async function main(
       [publish.on, PUBLISH],
       [backfill.on, BACKFILL],
       [spendingOnly.on, SPENDING_ONLY],
+      [fetchSwitch.on, FETCH_SWITCH],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

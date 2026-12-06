@@ -152,6 +152,7 @@ describe('the command line', () => {
         'results',
         'money',
         'lean',
+        'registration',
         'forms',
         'forms seed',
         'forms fields',
@@ -352,6 +353,61 @@ describe('the command line', () => {
     const stub = stubStage(['NC']);
     const { deps } = fixtureDeps({ stages: { ...defaultCliDeps().stages, expand: stub.module } });
     expect(await main(['expand', '--kind', 'full'], deps)).toBe(2);
+    expect(stub.runs()).toBe(0);
+  });
+
+  it('registration is listed with its --fetch option', async () => {
+    expect(commandNames()).toContain('registration');
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  registration [--state <ST,ST|all>] [--fetch] [--dry-run] [--plan-out <path>]',
+    );
+  });
+
+  it('registration --fetch hands the fetch to the stage, and a dry run prints its counters', async () => {
+    bucketCalls.memory = true;
+    const made: boolean[] = [];
+    const ran: string[] = [];
+    const registration = (opts: { readonly fetch: boolean }): StageModule => {
+      made.push(opts.fetch);
+      return {
+        id: 's07-registration',
+        milestone: 4,
+        blockingChecks: [],
+        states: () => Promise.resolve(['MI']),
+        async run(_ctx, state, stageOpts) {
+          ran.push(state);
+          const file = await stageOpts.out.writeRows('district_registrations', []);
+          return {
+            files: [file],
+            checks: [{ name: `registration:${state}`, passed: true, detail: 'eavs_rows=83' }],
+            datasets: {},
+          };
+        },
+      };
+    };
+    const { deps } = fixtureDeps({ registration });
+    expect(await main(['registration', '--state', 'MI', '--fetch', '--dry-run'], deps)).toBe(0);
+    expect(await main(['registration', '--state', 'MI', '--dry-run'], deps)).toBe(0);
+    expect(made).toEqual([true, false]);
+    expect(ran).toEqual(['MI', 'MI']);
+    expect(printed).toContain('dry run MI: done; district_registrations 0; eavs_rows=83');
+  });
+
+  it('registration --plan-out writes the states and runs nothing, and an unknown flag is refused', async () => {
+    const stub = stubStage(['MI', 'NC', 'WA']);
+    const { deps } = fixtureDeps({
+      registration: () => stub.module,
+      makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
+    });
+    const out = join(dir, 'plan.json');
+    expect(await main(['registration', '--state', 'WA,MI', '--plan-out', out], deps)).toBe(0);
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['MI', 'WA'] });
+    const plain = fixtureDeps({ registration: () => stub.module }).deps;
+    expect(await main(['registration', '--state', 'MI', '--refresh', 'budgets'], plain)).toBe(2);
+    expect(await main(['registration', '--state', 'MI', '--fetch', '--fetch'], plain)).toBe(2);
+    expect(await main(['known', '--state', 'NC', '--fetch'], plain)).toBe(2);
     expect(stub.runs()).toBe(0);
   });
 });

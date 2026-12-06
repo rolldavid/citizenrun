@@ -707,3 +707,85 @@ describe('parties', () => {
     ]);
   });
 });
+
+describe('district registrations', () => {
+  function registration(district: string, asOf: string) {
+    return {
+      source_key: `${district}|${asOf}|eavs`,
+      district_key: district,
+      as_of: asOf,
+      registered: 100,
+      active: null,
+      basis: 'eavs' as const,
+      source_url: 'https://example.test/zz/registration',
+      quote: null,
+      checked_at: '2026-11-01T00:00:00.000Z',
+    };
+  }
+
+  function withRegistrations(
+    districts: readonly string[],
+    rows: readonly ReturnType<typeof registration>[],
+  ): StateInputs {
+    return {
+      ...stateInputs({
+        base: {
+          jurisdictions: [jurisdiction('state:ZZ', { kind: 'state' })],
+          districts: districts.map((key) => district(key)),
+          geometry: districts.map((key) => geometry(key)),
+        },
+      }),
+      registration: {
+        meta: stageMeta('s07-registration'),
+        district_registrations: rows,
+        coverage: [],
+      },
+    };
+  }
+
+  it("the stage's rows are assembled, sorted by key", () => {
+    const out = assemble(
+      inputs(
+        withRegistrations(
+          ['tiger:state:99', 'tiger:county:99001'],
+          [
+            registration('tiger:county:99001', '2024-11-05'),
+            registration('tiger:county:99001', '2022-11-08'),
+          ],
+        ),
+      ),
+    );
+    expect(out.states[0]?.rows.district_registrations?.map((row) => row.source_key)).toEqual([
+      'tiger:county:99001|2022-11-08|eavs',
+      'tiger:county:99001|2024-11-05|eavs',
+    ]);
+    const rows = combineRows(out.states);
+    expect(rows.district_registrations).toHaveLength(2);
+    expect(
+      integrityCheck(
+        rows,
+        new Map(rows.districts.map((d) => [d.source_key, geometry(d.source_key)])),
+      ).passed,
+    ).toBe(true);
+  });
+
+  it('a registration row whose district is absent fails integrity', () => {
+    const out = assemble(
+      inputs(
+        withRegistrations(['tiger:state:99'], [registration('tiger:county:99001', '2024-11-05')]),
+      ),
+    );
+    const rows = combineRows(out.states);
+    const check = integrityCheck(
+      rows,
+      new Map(rows.districts.map((d) => [d.source_key, geometry(d.source_key)])),
+    );
+    expect(check.passed).toBe(false);
+    expect(check.detail).toContain('district_registrations.district_key=1');
+  });
+
+  it('a state with no registration output has none', () => {
+    const out = assemble(inputs(stateInputs()));
+    expect(out.states[0]?.rows.district_registrations).toEqual([]);
+  });
+});
