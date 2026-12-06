@@ -5558,45 +5558,6 @@
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
-- id: ca-leginfo
-  kind: crawl_host
-  name: 'California Law (California Legislative Information)'
-  publisher: 'California Legislature, Legislative Counsel'
-  url: https://leginfo.legislature.ca.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: statutes quoted with a link to the page. Terms not read: the host challenged automated requests.'
-  licence_spdx: null
-  attribution: 'California Legislative Information'
-  robots_checked_on: 2026-12-06
-  ci_status: unknown
-  notes: "Serves the California codes (the Education Code's governing board compensation, the Government Code's county and special district provisions) that the California statute pay file cites. On 2026-12-06 its robots.txt answered a Cloudflare challenge (403, cf-mitigated: challenge), so no further request went to the host: every page the California statute pay file needs waits for a copy saved by hand (OI-local-fetches)."
-  state: CA
-  cadence: daily
-  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
-
-- id: oh-codes
-  kind: crawl_host
-  name: 'Ohio Revised Code (Ohio Laws)'
-  publisher: 'Ohio Legislative Service Commission'
-  url: https://codes.ohio.gov/
-  terms_url: https://codes.ohio.gov/legal/disclaimer
-  terms_read_on: 2026-12-06
-  basis: 'Public government records: statutes quoted with a link to the page. The disclaimer asks users to hold the General Assembly harmless for the service and sets no other condition.'
-  licence_spdx: null
-  attribution: 'Ohio Legislative Service Commission'
-  robots_checked_on: 2026-12-06
-  ci_status: unknown
-  notes: "Serves the Ohio Revised Code sections (board of education compensation under 3313.12, county officers and public retirement) that the Ohio statute pay file cites. Opened 2026-12-06: section 3313.12 (https://codes.ohio.gov/ohio-revised-code/section-3313.12) answered 200 with no challenge, its text in the page and an 'Authenticated PDF' link beside it. Robots (200): the file is the one line 'User-agent: * Disallow: /'; robots.txt is recorded and no longer limits the request (D-982)."
-  state: OH
-  robots_decisions:
-    - url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
-      decision: disallowed
-      rule: 'User-agent: * Disallow: /'
-      checked_on: 2026-12-06
-  cadence: daily
-  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
-
 - id: co-leg
   kind: crawl_host
   name: 'Colorado General Assembly'
