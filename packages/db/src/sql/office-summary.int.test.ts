@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import { asc, eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import { offices } from '../schema/civic.ts';
-import { districts } from '../schema/geo.ts';
+import { districtRegistrations, districts } from '../schema/geo.ts';
 import { issues, officeTypes } from '../schema/reference.ts';
 import {
   getTestDb,
@@ -792,5 +793,272 @@ describe('officeSummaryRows', () => {
       todayPagoPago: TODAY,
     });
     expect(sent).toBe(1);
+  });
+});
+
+// Step 8b's turnout: the newest registration count of the 92 days before the election, else adults.
+const ELECTION = '2024-11-05';
+const ADULTS_PROOF = {
+  source_url: 'https://example.test/fixture-population',
+  quote: 'Fixture population quote.',
+  confidence: 'high',
+  checked_at: '2025-01-10T08:00:00.000Z',
+  population_year: 2023,
+} as const;
+
+async function officeWithResult(
+  db: Db,
+  district: { population18?: number | null; fieldMeta?: Record<string, unknown> } = {},
+): Promise<{ officeId: string; districtId: string }> {
+  const row = await insertDistrict(db, { population18: null, ...district });
+  const office = await insertOffice(db, { districtId: row.id });
+  await insertResult(db, {
+    officeId: office.id,
+    electionDate: ELECTION,
+    certified: true,
+    totalVotes: 12400,
+  });
+  return { officeId: office.id, districtId: row.id };
+}
+
+async function insertRegistration(
+  db: Db,
+  districtId: string,
+  values: {
+    asOf: string;
+    registered: number;
+    basis?: 'state_statistics' | 'eavs';
+    retiredAt?: Date | null;
+  },
+): Promise<void> {
+  const basis = values.basis ?? 'state_statistics';
+  await db.insert(districtRegistrations).values({
+    id: randomUUID(),
+    sourceKey: `fixture-district-${districtId}|${values.asOf}|${basis}`,
+    districtId,
+    asOf: values.asOf,
+    registered: values.registered,
+    basis,
+    sourceUrl: `https://example.test/fixture-registration-${basis}`,
+    checkedAt: new Date('2025-01-10T08:00:00.000Z'),
+    retiredAt: values.retiredAt ?? null,
+  });
+}
+
+const NO_TURNOUT = {
+  lastResultTurnoutBasis: null,
+  lastResultTurnoutDenominator: null,
+  lastResultTurnoutAsOf: null,
+  lastResultTurnoutPopulationYear: null,
+  lastResultTurnoutSourceUrl: null,
+  lastResultTurnoutConflict: null,
+};
+
+const ADULTS = {
+  lastResultTurnoutBasis: 'adults',
+  lastResultTurnoutDenominator: 50000,
+  lastResultTurnoutAsOf: null,
+  lastResultTurnoutPopulationYear: 2023,
+  lastResultTurnoutSourceUrl: 'https://example.test/fixture-population',
+  lastResultTurnoutConflict: null,
+};
+
+describe('officeSummaryRows turnout', () => {
+  it('a registration row 30 days before the election is used before adults', async () => {
+    const db = getTestDb();
+    const { officeId, districtId } = await officeWithResult(db, {
+      population18: 50000,
+      fieldMeta: { population_18: ADULTS_PROOF },
+    });
+    await insertRegistration(db, districtId, { asOf: plus(ELECTION, -30), registered: 31000 });
+    expect(await rowFor(db, officeId)).toMatchObject({
+      lastResultTurnoutBasis: 'registered',
+      lastResultTurnoutDenominator: 31000,
+      lastResultTurnoutAsOf: '2024-10-06',
+      lastResultTurnoutPopulationYear: null,
+      lastResultTurnoutSourceUrl: 'https://example.test/fixture-registration-state_statistics',
+      lastResultTurnoutConflict: null,
+    });
+  });
+
+  it('a row 100 days before is not used and adults are', async () => {
+    const db = getTestDb();
+    const { officeId, districtId } = await officeWithResult(db, {
+      population18: 50000,
+      fieldMeta: { population_18: ADULTS_PROOF },
+    });
+    await insertRegistration(db, districtId, { asOf: plus(ELECTION, -100), registered: 31000 });
+    expect(await rowFor(db, officeId)).toMatchObject(ADULTS);
+  });
+
+  it('the window is 92 days before the election, counted inclusively', async () => {
+    const db = getTestDb();
+    const edge = await officeWithResult(db);
+    await insertRegistration(db, edge.districtId, { asOf: plus(ELECTION, -92), registered: 30500 });
+    expect(await rowFor(db, edge.officeId)).toMatchObject({
+      lastResultTurnoutBasis: 'registered',
+      lastResultTurnoutDenominator: 30500,
+      lastResultTurnoutAsOf: '2024-08-05',
+    });
+    const outside = await officeWithResult(db);
+    await insertRegistration(db, outside.districtId, {
+      asOf: plus(ELECTION, -93),
+      registered: 30500,
+    });
+    expect(await rowFor(db, outside.officeId)).toMatchObject(NO_TURNOUT);
+  });
+
+  it('a row after the election is not used', async () => {
+    const db = getTestDb();
+    const { officeId, districtId } = await officeWithResult(db, {
+      population18: 50000,
+      fieldMeta: { population_18: ADULTS_PROOF },
+    });
+    await insertRegistration(db, districtId, { asOf: plus(ELECTION, 1), registered: 31000 });
+    expect(await rowFor(db, officeId)).toMatchObject(ADULTS);
+    // The election day itself is inside the window.
+    const onTheDay = await officeWithResult(db);
+    await insertRegistration(db, onTheDay.districtId, { asOf: ELECTION, registered: 29000 });
+    expect(await rowFor(db, onTheDay.officeId)).toMatchObject({
+      lastResultTurnoutDenominator: 29000,
+      lastResultTurnoutAsOf: ELECTION,
+    });
+  });
+
+  it('the newest count wins, and a state count before an EAVS count of the same date', async () => {
+    const db = getTestDb();
+    const newest = await officeWithResult(db);
+    await insertRegistration(db, newest.districtId, {
+      asOf: plus(ELECTION, -60),
+      registered: 30000,
+    });
+    await insertRegistration(db, newest.districtId, {
+      asOf: plus(ELECTION, -20),
+      registered: 31000,
+    });
+    expect(await rowFor(db, newest.officeId)).toMatchObject({
+      lastResultTurnoutDenominator: 31000,
+      lastResultTurnoutAsOf: plus(ELECTION, -20),
+    });
+    const sameDay = await officeWithResult(db);
+    await insertRegistration(db, sameDay.districtId, {
+      asOf: plus(ELECTION, -10),
+      registered: 31000,
+      basis: 'eavs',
+    });
+    await insertRegistration(db, sameDay.districtId, {
+      asOf: plus(ELECTION, -10),
+      registered: 31100,
+      basis: 'state_statistics',
+    });
+    expect(await rowFor(db, sameDay.officeId)).toMatchObject({
+      lastResultTurnoutDenominator: 31100,
+      lastResultTurnoutSourceUrl: 'https://example.test/fixture-registration-state_statistics',
+      // 100 of 31,100 is under 2%.
+      lastResultTurnoutConflict: null,
+    });
+  });
+
+  it('two rows of different bases 3 days apart and 3% different give a conflict', async () => {
+    const db = getTestDb();
+    const { officeId, districtId } = await officeWithResult(db);
+    await insertRegistration(db, districtId, {
+      asOf: plus(ELECTION, -10),
+      registered: 30000,
+      basis: 'state_statistics',
+    });
+    await insertRegistration(db, districtId, {
+      asOf: plus(ELECTION, -13),
+      registered: 30900,
+      basis: 'eavs',
+    });
+    expect(await rowFor(db, officeId)).toMatchObject({
+      lastResultTurnoutBasis: 'registered',
+      lastResultTurnoutDenominator: 30000,
+      lastResultTurnoutAsOf: plus(ELECTION, -10),
+      lastResultTurnoutConflict: {
+        registered: 30900,
+        basis: 'eavs',
+        asOf: plus(ELECTION, -13),
+        sourceUrl: 'https://example.test/fixture-registration-eavs',
+      },
+    });
+  });
+
+  it('no conflict at exactly 2%, more than 7 days apart, or of the same basis', async () => {
+    const db = getTestDb();
+    const twoPercent = await officeWithResult(db);
+    await insertRegistration(db, twoPercent.districtId, {
+      asOf: plus(ELECTION, -10),
+      registered: 30000,
+    });
+    await insertRegistration(db, twoPercent.districtId, {
+      asOf: plus(ELECTION, -13),
+      registered: 30600,
+      basis: 'eavs',
+    });
+    expect((await rowFor(db, twoPercent.officeId)).lastResultTurnoutConflict).toBeNull();
+
+    const apart = await officeWithResult(db);
+    await insertRegistration(db, apart.districtId, {
+      asOf: plus(ELECTION, -10),
+      registered: 30000,
+    });
+    await insertRegistration(db, apart.districtId, {
+      asOf: plus(ELECTION, -18),
+      registered: 33000,
+      basis: 'eavs',
+    });
+    expect((await rowFor(db, apart.officeId)).lastResultTurnoutConflict).toBeNull();
+
+    const sameBasis = await officeWithResult(db);
+    await insertRegistration(db, sameBasis.districtId, {
+      asOf: plus(ELECTION, -10),
+      registered: 30000,
+    });
+    await insertRegistration(db, sameBasis.districtId, {
+      asOf: plus(ELECTION, -12),
+      registered: 33000,
+    });
+    expect((await rowFor(db, sameBasis.officeId)).lastResultTurnoutConflict).toBeNull();
+  });
+
+  it('with no row and population_18 null the denominator is null', async () => {
+    const db = getTestDb();
+    const { officeId } = await officeWithResult(db, {
+      population18: null,
+      fieldMeta: { population_18: ADULTS_PROOF },
+    });
+    expect(await rowFor(db, officeId)).toMatchObject(NO_TURNOUT);
+    // A population of 0 is no denominator either.
+    const empty = await officeWithResult(db, { population18: 0 });
+    expect(await rowFor(db, empty.officeId)).toMatchObject(NO_TURNOUT);
+    // Adults without a stored proof keep the count and leave its year and source null.
+    const unproven = await officeWithResult(db, { population18: 50000 });
+    expect(await rowFor(db, unproven.officeId)).toMatchObject({
+      ...ADULTS,
+      lastResultTurnoutPopulationYear: null,
+      lastResultTurnoutSourceUrl: null,
+    });
+  });
+
+  it("a retired row, another district's row and an office with no result give no registered count", async () => {
+    const db = getTestDb();
+    const retired = await officeWithResult(db);
+    await insertRegistration(db, retired.districtId, {
+      asOf: plus(ELECTION, -10),
+      registered: 31000,
+      retiredAt: RETIRED,
+    });
+    const other = await officeWithResult(db);
+    await insertRegistration(db, other.districtId, {
+      asOf: plus(ELECTION, -10),
+      registered: 31000,
+    });
+    expect(await rowFor(db, retired.officeId)).toMatchObject(NO_TURNOUT);
+    // An office without a result has no turnout, whatever its district holds.
+    const noResult = await insertOffice(db, { districtId: other.districtId });
+    expect(await rowFor(db, noResult.id)).toMatchObject({ lastResultId: null, ...NO_TURNOUT });
+    expect(await rowFor(db, other.officeId)).toMatchObject({ lastResultTurnoutDenominator: 31000 });
   });
 });

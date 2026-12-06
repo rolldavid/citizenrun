@@ -180,6 +180,18 @@ export type OfficeSummaryRow = {
   lastResultCertified: boolean | null;
   lastResultSourceUrl: string | null;
   lastResultCheckedAt: string | null;
+  /** The denominator's basis (step 8b, D-942): a registration row, the district's adults, or null when neither is known or there is no last result. */
+  lastResultTurnoutBasis: 'registered' | 'adults' | null;
+  /** The registration row's count, or districts.population_18 above 0; null with the basis. */
+  lastResultTurnoutDenominator: number | null;
+  /** The registration row's as_of; null for adults. */
+  lastResultTurnoutAsOf: string | null;
+  /** field_meta.population_18.population_year for adults; null for registered. */
+  lastResultTurnoutPopulationYear: number | null;
+  /** The registration row's source_url, or field_meta.population_18.source_url for adults. */
+  lastResultTurnoutSourceUrl: string | null;
+  /** The second registration row when its basis differs, it is dated within 7 days and its count is more than 2% apart (D-944). */
+  lastResultTurnoutConflict: TurnoutRegistration | null;
   /** The President and the Vice President only (D-943); null on every other office. The date of offices.next_election_id. */
   electoralElectionDate: string | null;
   /** The sum of electoral_votes of the contests of offices.next_election_id; null when it has none. */
@@ -190,7 +202,120 @@ export type OfficeSummaryRow = {
   electoralLastContests: unknown;
 };
 
+/** One district_registrations row as step 8b reads it. */
+export type TurnoutRegistration = {
+  registered: number;
+  basis: 'state_statistics' | 'eavs';
+  asOf: string;
+  sourceUrl: string;
+};
+
+/** The turnout columns of a row (step 8b). */
+export type TurnoutDenominator = Pick<
+  OfficeSummaryRow,
+  | 'lastResultTurnoutBasis'
+  | 'lastResultTurnoutDenominator'
+  | 'lastResultTurnoutAsOf'
+  | 'lastResultTurnoutPopulationYear'
+  | 'lastResultTurnoutSourceUrl'
+  | 'lastResultTurnoutConflict'
+>;
+
+/** Registration counts dated this many days or fewer before the election are its count (D-942). */
+export const TURNOUT_REGISTRATION_WINDOW_DAYS = 92;
+/** Two counts of other bases dated this many days apart or fewer are compared (D-944). */
+export const TURNOUT_CONFLICT_DAYS = 7;
+
+const NO_TURNOUT: TurnoutDenominator = {
+  lastResultTurnoutBasis: null,
+  lastResultTurnoutDenominator: null,
+  lastResultTurnoutAsOf: null,
+  lastResultTurnoutPopulationYear: null,
+  lastResultTurnoutSourceUrl: null,
+  lastResultTurnoutConflict: null,
+};
+
+function daysBetween(later: string, earlier: string): number {
+  return (Date.parse(`${later}T00:00:00Z`) - Date.parse(`${earlier}T00:00:00Z`)) / 86_400_000;
+}
+
+/**
+ * The turnout denominator of a last result (L-office-summary step 8b, D-942, D-944). `registrations`
+ * are the at most two rows of the window, newest first and a state count before an EAVS count of one
+ * date. The first is the denominator; the second is the conflict when its basis differs, it is dated
+ * within 7 days of the first and the counts differ by more than 2% of the first. With no row, the
+ * district's adults above 0; else nothing is known.
+ */
+export function turnoutDenominatorOf(input: {
+  hasLastResult: boolean;
+  registrations: readonly TurnoutRegistration[];
+  population18: number | null;
+  population18SourceUrl: string | null;
+  population18Year: number | null;
+}): TurnoutDenominator {
+  if (!input.hasLastResult) {
+    return NO_TURNOUT;
+  }
+  const [first, second] = input.registrations;
+  if (first !== undefined) {
+    const conflict =
+      second !== undefined &&
+      second.basis !== first.basis &&
+      Math.abs(daysBetween(first.asOf, second.asOf)) <= TURNOUT_CONFLICT_DAYS &&
+      // More than 2% apart, in integers: 50 x |difference| above the first count.
+      50 * Math.abs(first.registered - second.registered) > first.registered
+        ? second
+        : null;
+    return {
+      lastResultTurnoutBasis: 'registered',
+      lastResultTurnoutDenominator: first.registered,
+      lastResultTurnoutAsOf: first.asOf,
+      lastResultTurnoutPopulationYear: null,
+      lastResultTurnoutSourceUrl: first.sourceUrl,
+      lastResultTurnoutConflict: conflict,
+    };
+  }
+  if (input.population18 !== null && input.population18 > 0) {
+    return {
+      lastResultTurnoutBasis: 'adults',
+      lastResultTurnoutDenominator: input.population18,
+      lastResultTurnoutAsOf: null,
+      lastResultTurnoutPopulationYear: input.population18Year,
+      lastResultTurnoutSourceUrl: input.population18SourceUrl,
+      lastResultTurnoutConflict: null,
+    };
+  }
+  return NO_TURNOUT;
+}
+
 type NumericText = string | number;
+
+/** The step 8b registration rows as the statement returns them (jsonb). */
+type StoredTurnoutRegistration = {
+  registered: number;
+  basis: string;
+  as_of: string;
+  source_url: string;
+};
+
+function toTurnoutRegistrations(value: StoredTurnoutRegistration[] | null): TurnoutRegistration[] {
+  return (value ?? []).map((item) => {
+    if (
+      !Number.isSafeInteger(item.registered) ||
+      (item.basis !== 'state_statistics' && item.basis !== 'eavs') ||
+      typeof item.as_of !== 'string' ||
+      typeof item.source_url !== 'string'
+    ) {
+      throw new RangeError('A registration row is not in the stored shape.');
+    }
+    return {
+      registered: item.registered,
+      basis: item.basis,
+      asOf: item.as_of,
+      sourceUrl: item.source_url,
+    };
+  });
+}
 
 // The columns node-pg returns as text (bigint, numeric, jsonb ->>), converted once here.
 type OfficeSummaryDbRow = Omit<
@@ -207,6 +332,7 @@ type OfficeSummaryDbRow = Omit<
   | 'opportunity'
   | 'districtTileId'
   | 'districtOutlineBbox'
+  | keyof TurnoutDenominator
 > & {
   payAnnualCents: NumericText | null;
   payAmountCents: NumericText | null;
@@ -218,6 +344,11 @@ type OfficeSummaryDbRow = Omit<
   opportunityExact: NumericText | null;
   districtTileId: NumericText;
   districtOutlineBbox: NumericText[] | null;
+  turnoutRegistrations: StoredTurnoutRegistration[] | null;
+  districtPopulation18: number | null;
+  districtPopulation18SourceUrl: string | null;
+  /** The stored population_year (jsonb), checked to be a whole number before it is used. */
+  districtPopulation18Year: unknown;
 };
 
 function toNumber(value: NumericText): number {
@@ -288,6 +419,7 @@ export async function officeSummaryRows(
   // index: follows_pkey, bookmarks_pkey, declarations_one_open, office_issues_pkey, user_issues_pkey
   // index: officeholders_office, people_pkey
   // index: results_contest_key (office prefix), L-office-summary step 8b
+  // index: district_registrations_district, L-office-summary step 8b (turnout)
   // index: elections_pkey, elector_contests_election, elector_contests_contest_key (office prefix)
   // The electoral figures are read only for the President's and the Vice President's offices (D-943).
   const electoral = sql`o.office_type_id = any(${sql.param([...ELECTORAL_OFFICE_TYPES])}::text[])`;
@@ -374,6 +506,10 @@ export async function officeSummaryRows(
           lr.certified as "lastResultCertified",
           lr.source_url as "lastResultSourceUrl",
           ${isoInstant(sql`lr.checked_at`)} as "lastResultCheckedAt",
+          tr.registrations as "turnoutRegistrations",
+          d.population_18 as "districtPopulation18",
+          d.field_meta -> 'population_18' ->> 'source_url' as "districtPopulation18SourceUrl",
+          d.field_meta -> 'population_18' -> 'population_year' as "districtPopulation18Year",
           el.election_date::text as "electoralElectionDate",
           el.total_electors as "electoralTotalElectors",
           ll.election_date::text as "electoralLastElectionDate",
@@ -499,6 +635,23 @@ export async function officeSummaryRows(
           limit 1
         ) lr on true
         left join lateral (
+          select jsonb_agg(jsonb_build_object(
+                   'registered', x.registered,
+                   'basis', x.basis,
+                   'as_of', x.as_of,
+                   'source_url', x.source_url)
+                 order by x.as_of desc, (x.basis = 'state_statistics') desc) as registrations
+          from (
+            select dr.registered, dr.basis, dr.as_of, dr.source_url
+            from district_registrations dr
+            where dr.district_id = o.district_id and dr.retired_at is null
+              and dr.as_of between lr.election_date - ${TURNOUT_REGISTRATION_WINDOW_DAYS}::int
+                               and lr.election_date
+            order by dr.as_of desc, (dr.basis = 'state_statistics') desc
+            limit 2
+          ) x
+        ) tr on true
+        left join lateral (
           select (select e4.election_date from elections e4 where e4.id = o.next_election_id)
                    as election_date,
                  (select sum(ec.electoral_votes)::int from elector_contests ec
@@ -530,11 +683,29 @@ export async function officeSummaryRows(
         where o.id = any(${sql.param(officeIds)}::uuid[])`,
     'objects',
   );
-  return rows.map((row) => {
+  return rows.map((stored) => {
+    const {
+      turnoutRegistrations,
+      districtPopulation18,
+      districtPopulation18SourceUrl,
+      districtPopulation18Year,
+      ...row
+    } = stored;
     const impactExact = nullable(row.impactExact, toNumber);
     const opportunityExact = nullable(row.opportunityExact, toNumber);
     return {
       ...row,
+      ...turnoutDenominatorOf({
+        hasLastResult: row.lastResultId !== null,
+        registrations: toTurnoutRegistrations(turnoutRegistrations),
+        population18: districtPopulation18,
+        population18SourceUrl: districtPopulation18SourceUrl,
+        population18Year:
+          typeof districtPopulation18Year === 'number' &&
+          Number.isSafeInteger(districtPopulation18Year)
+            ? districtPopulation18Year
+            : null,
+      }),
       payAnnualCents: nullable(row.payAnnualCents, toSafeInteger),
       payAmountCents: nullable(row.payAmountCents, toSafeInteger),
       hoursPerWeek: nullable(row.hoursPerWeek, toNumber),

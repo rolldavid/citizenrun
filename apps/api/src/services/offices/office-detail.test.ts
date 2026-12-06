@@ -224,6 +224,49 @@ describe('buildOfficeDetail', () => {
     expect(OfficeDetailSchema.safeParse(buildOfficeDetail(input())).success).toBe(true);
   });
 
+  it("the last result's turnout keys reach the page unchanged", () => {
+    const lastResult: NonNullable<OfficeSummary['lastResult']> = {
+      resultId: '00000000-0000-7000-8000-000000000009',
+      electionDate: '2024-11-05',
+      totalVotes: 12400,
+      winnerVotes: 7000,
+      marginVotes: 1600,
+      marginPoints: 12.9,
+      contested: true,
+      certified: true,
+      sourceUrl: 'https://example.test/fixture-results',
+      checkedAt: '2027-01-15T10:00:00.000Z',
+      turnoutRate: 40,
+      turnoutBasis: 'registered',
+      turnoutDenominator: 31000,
+      turnoutAsOf: '2024-10-15',
+      turnoutPopulationYear: null,
+      turnoutSourceUrl: 'https://example.test/fixture-registration',
+      turnoutConflict: {
+        registered: 32000,
+        basis: 'eavs',
+        asOf: '2024-10-12',
+        sourceUrl: 'https://example.test/fixture-eavs',
+      },
+    };
+    const detail = buildOfficeDetail(input({ summary: summary({ lastResult }) }));
+    expect(detail.lastResult).toEqual(lastResult);
+    expect(OfficeDetailSchema.parse(detail).lastResult).toEqual(lastResult);
+    const adults = {
+      ...lastResult,
+      turnoutRate: 24.8,
+      turnoutBasis: 'adults' as const,
+      turnoutDenominator: 50000,
+      turnoutAsOf: null,
+      turnoutPopulationYear: 2023,
+      turnoutSourceUrl: 'https://example.test/fixture-population',
+      turnoutConflict: null,
+    };
+    expect(
+      buildOfficeDetail(input({ summary: summary({ lastResult: adults }) })).lastResult,
+    ).toEqual(adults);
+  });
+
   it('board control orders the party split by count, then party, the unknown party last', () => {
     const detail = buildOfficeDetail(
       input({
