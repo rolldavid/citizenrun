@@ -1704,9 +1704,11 @@
         checked_on: 2026-12-04,
       }
   notes: "Robots, s3.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge page), so every path is allowed (RFC 9309, 4xx). The listing (one request on 2026-12-04, not truncated) holds 87 date folders ENRS/<YYYY_MM_DD>/ from ENRS/1990_11_06/ to ENRS/2026_11_03/, the first from 2010 being ENRS/2010_05_04/, plus the folders ENRS/Request/, ENRS/recount/ and ENRS/sample_audit/. A date folder is listed with ?prefix=ENRS/<YYYY_MM_DD>/; the newest, ENRS/2026_11_03/, holds results_pct_20261103.zip beside absentee, polling place, provisional and history files. Each date's precinct zip (date folders saved on 2026-12-04) holds results_pct_<YYYYMMDD>.txt, whose header has these layouts: 2010 to 2013 (quoted, comma-delimited), 2014 to 2016, November 2016, 2018 to 2023 with and without a trailing tab, 2024 and March 2026 with it, and 2025 to November 2026 without it."
-  cadence: daily
+  cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
 - id: wa-results
   kind: dataset
@@ -1748,8 +1750,10 @@
   fetch_class: adapter
   fields: [County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName]
   notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName."
-  cadence: daily
+  cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
 - id: la-results
   kind: dataset
@@ -1788,9 +1792,11 @@
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
   notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia"). Each sheet opens with the rows "Louisiana Secretary of State", "Election Results" and "Election Date: <date>" (the workbook of 2026-06-27, saved on 2026-12-04).'
-  cadence: daily
+  cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
 - id: va-results
   kind: dataset
@@ -1845,8 +1851,279 @@
     - candidate_party_name
     - votes
   notes: 'Linked from https://www.elections.virginia.gov/resultsreports/election-results/ as "1924 to Current". Robots, historical.elections.virginia.gov (200): a group naming GPTBot, ClaudeBot and other AI crawlers disallows /; the User-agent * group has an empty Disallow, so every path is allowed for the product token. On 2026-12-04 the database was a rendered application whose home page offers a search box and links only to /about; the older route forms (/elections/search/year_from:2025/year_to:2025/office_id:5 and /elections/view/168046/) answered 404, and no election page or per-election download link was reached without typing a search, so the search page, an election page, its download link, the list format and the headers are not known yet. The same results page links bulk CSV files on apps.elections.virginia.gov (SBE_CSV/ELECTIONS/ELECTIONRESULTS/), whose robots.txt and directory answered an Access Denied page with a reference number (403) to the pipeline, so that host was not requested again. Later on 2026-12-04 the search''s download was read: https://va2.elstats.civera.com/api/download_search.csv?search=<the search as JSON>, a CSV with the 26 columns of fields (saved for the 2025-11-04 election), requested through the fetch layer; its host is in hosts, so it is a results host.'
-  cadence: daily
+  cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: mn-sos-results
+  kind: adapter
+  name: Minnesota election results data files
+  publisher: Minnesota Secretary of State
+  url: https://electionresults.sos.mn.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  hosts: [electionresults.sos.mn.gov]
+  results_host: true
+  state: MN
+  robots_decisions:
+    - {
+        url: 'https://electionresults.sos.mn.gov/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+    - {
+        url: 'https://electionresults.sos.mn.gov/Select/MediaFiles/Index?ersElectionId=201',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  notes: 'Host challenged the check on 2026-12-05. Robots, electionresults.sos.mn.gov: /robots.txt answered 404, so every path is allowed. The home page answered 200 and lists the State General Election of Tuesday, November 3, 2026 (ersElectionId=201): statewide, congressional, legislative and judicial races, county races by county, municipal races by Census place code (for example "00136 - Acoma Township"), school district races by district number, a recount link, and a Media Files link, /Select/MediaFiles/Index?ersElectionId=201, where the data files are offered. The next two requests (the Media Files and About these Results pages) were redirected to a bot-validation page on validate.perfdrive.com, a challenge, so the host was stopped and nothing more was requested; the files, their layout, years and certified label are not known yet. The Secretary of State''s site, www.sos.mn.gov, whose footer links its Web Site Terms and Conditions of Use (https://www.sos.mn.gov/about-the-office/about-the-office/web-site-terms-and-conditions-of-use), answered 502 to robots.txt and to that page, so the terms were not read. The Media Files page waits for a hand download (OI-local-fetches). Election-night reading: no terms were read, so none is allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand download.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ne-sos-results
+  kind: adapter
+  name: Nebraska election results exports
+  publisher: Nebraska Secretary of State
+  url: https://electionresults.nebraska.gov/ResultsMedia.aspx
+  terms_url: https://www.nebraska.gov/policies/index.html
+  terms_read_on: 2026-12-05
+  basis: "terms forbid automated collection or reuse: the Nebraska Use Policy, which the Secretary of State's site links, forbids robots that copy the data or content found on or accessed through the site without prior written permission"
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  hosts: [electionresults.nebraska.gov]
+  results_host: true
+  state: NE
+  certified_label: Official Results
+  robots_decisions:
+    - {
+        url: 'https://electionresults.nebraska.gov/ResultsMedia.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  notes: 'Robots, electionresults.nebraska.gov: /robots.txt answered 404, so every path is allowed. The results site links no terms of its own; its "SOS Home" link is https://sos.nebraska.gov/elections, whose pages link the Nebraska Use Policy (ne-sos), read again on 2026-12-05 at the terms URL: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device, or program, algorithm or methodology having similar processes or functionality, or any manual process, to monitor or copy any of the Web pages, data or content found on this Site or accessed through this Site." The same reading as ne-sos is applied, so the exports are not read by the pipeline and wait for written permission or a hand download (OI-local-fetches). The Media page (ResultsMedia.aspx) links one CSV export per contest group, /resultsCSV.aspx?text=All&type=<group>&map=<CTY or DIST>: All Contests, Statewide, U.S. Congressional District, Legislature, Public Service Commission, State Board of Education, Board of Regents, Judicial Retention, Community College, Learning Community, Natural Resources District, Metropolitan Utilities District, Public Power District, Reclamation District, Educational Service Unit and Statewide Ballot Measures; the home page also offers county and local results. Their layout and years were not read. On 2026-12-05 the home page header read "Official Results General Election November 3, 2026"; the FAQ page says "The results displayed on Election Night are unofficial. Once the 93 County Canvass Boards and the Nebraska Board of State Canvassers canvass and certify the election results, the official results will be available on our website.", so the certified label is "Official Results", matched with its case so that "Unofficial Results" does not match. The FAQ gives no allowance for automated reading of live returns.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    {
+      none: 'Not fetched: the terms forbid automated copying; the exports wait for permission or a hand download.',
+    }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: co-sos-results
+  kind: adapter
+  name: Colorado statewide election results (Clarity election-night reporting)
+  publisher: Colorado Secretary of State
+  url: https://results.enr.clarityelections.com/CO/
+  terms_url: https://results.enr.clarityelections.com/CO/
+  terms_read_on: 2026-12-05
+  basis: Official results of the Secretary of State published on the Clarity election-night reporting site; the site states no terms of use and no licence, only a copyright line naming SOE Software.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  hosts: [results.enr.clarityelections.com]
+  results_host: true
+  state: CO
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/CO/elections.json',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+    - {
+        url: 'https://results.enr.clarityelections.com/CO/127407/387525/reports/detailxml.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed. The landing page /CO/ and the election pages state no terms, privacy or disclaimer link; the landing page prints only "Copyright <year> - SOE Software". The Secretary of State''s own site, www.coloradosos.gov, whose terms forbid robots and data mining of the information presented there (co-sos), answered its results page with a challenge (403) on 2026-12-05 and was not requested again; the Clarity host is a separate site. /CO/elections.json (200, ETag and Last-Modified) lists 25 statewide elections as { State, StateId, County, CountyId, EID, ElectionName, Date }, from "2026 General" (EID 127407, 11/3/2026) back through the 2020 General and earlier; /CO/<EID>/current_ver.txt gives the published version (387525 for 127407); /CO/<EID>/<version>/json/en/electionsettings.json lists the participating counties as "<County>|<county EID>|<version>|<updated>|<status>"; /CO/<EID>/<version>/reports/detailxml.zip (62,089 bytes for 127407, saved on 2026-12-05) holds detail.xml: an ElectionResult with Timestamp, ElectionName, ElectionDate, Region, ElectionVoterTurnout by county and 302 Contest elements (text, voteFor, isQuestion, counties and precincts reporting) with their choices by county. The contests are federal, statewide and legislative offices, Regional Transportation District directors, University of Colorado regents, State Board of Education members, judicial retention, and ballot issues of cities, school, fire and water districts; county offices are on the county pages (clarity-enr). No text marking the certified canvass was found in the settings or the detail XML, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    {
+      none: 'The results workflow reads it once its hourly plan (37 * * * *) and the source module exist.',
+    }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: fl-dos-results
+  kind: adapter
+  name: Florida election results
+  publisher: Florida Department of State, Division of Elections
+  url: https://results.elections.myflorida.com/
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: 2026-12-05
+  basis: "terms forbid automated collection or reuse: the Department of State's Terms of Use forbid copying, republishing or distributing material from any Web site the Department operates, except downloading for personal, non-commercial use"
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  hosts: [results.elections.myflorida.com]
+  results_host: true
+  state: FL
+  robots_decisions:
+    - {
+        url: 'https://results.elections.myflorida.com/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+    - {
+        url: 'https://dos.fl.gov/elections/data-statistics/elections-data/precinct-level-election-results/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  notes: 'Robots: /robots.txt of results.elections.myflorida.com and of dos.fl.gov answered 404, so every path is allowed. Terms: the footer of dos.fl.gov links "Copyright" (https://dos.fl.gov/copyright/, titled "Copyright | Terms of Use"), which says: "No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only" and "the use of any such material on any other Web site or networked computer environment is prohibited." The results are therefore not read by the pipeline and wait for permission or a hand download (OI-local-fetches). The results site (a frameset, "Election Reporting System", ElectionRaces.asp) lists elections from 1978 to the 2026 Primary Election and special elections (Specials.asp); the Election Results Archive page says "For information on local and municipal election results, please contact the respective County Supervisor of Elections Office", so the files carry no local contest. Precinct-level zip files per election back to 2012 are linked from https://dos.fl.gov/elections/data-statistics/elections-data/precinct-level-election-results/ ("2024 General Election", /media/708761/2024-gen-outputofficial1.zip), with a field-code PDF; the official files carry "outputofficial" in their names. Their layout was not read. Election-night reading: not allowed by the terms.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    {
+      none: 'Not fetched: the terms forbid reuse; the files wait for permission or a hand download.',
+    }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: wi-wec-results
+  kind: adapter
+  name: Wisconsin Elections Commission canvass results
+  publisher: Wisconsin Elections Commission
+  url: https://elections.wi.gov/elections/election-results
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  hosts: [elections.wi.gov]
+  results_host: true
+  state: WI
+  robots_decisions:
+    - {
+        url: 'https://elections.wi.gov/elections/election-results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  notes: 'Host challenged the check on 2026-12-05. Robots, elections.wi.gov: /robots.txt answered 200 (a Drupal file whose User-agent * group disallows /core/, /profiles/, /admin/, /search/, /user/ paths and similar), and no line matches the results page. The results page answered a challenge page (403), so the host was stopped and nothing more was requested; the canvass files, their format, years and certified label are not known yet, and the terms were not read (wi-elections recorded the same challenge on 2026-11-29). The results page waits for a hand download of its canvass files (OI-local-fetches). Election-night reading: no terms were read, so none is allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand download.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: oh-sos-results
+  kind: adapter
+  name: Ohio official election results
+  publisher: Ohio Secretary of State
+  url: https://www.ohiosos.gov/elections/election-results-and-data/
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  hosts: [www.ohiosos.gov]
+  results_host: true
+  state: OH
+  notes: 'Host challenged the check on 2026-12-05. Robots, www.ohiosos.gov: the first request, for /robots.txt, answered 403, a refusal of the first request to the host, so the host was stopped and the results page was not requested (oh-sos recorded a challenge to robots.txt on 2026-11-29). The official results spreadsheets, their format, years and certified label are not known yet, and the terms were not read. The results page waits for a hand download of its spreadsheets (OI-local-fetches). Election-night reading: no terms were read, so none is allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand download.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: pa-dos-results
+  kind: adapter
+  name: Pennsylvania election returns
+  publisher: Pennsylvania Department of State
+  url: https://www.electionreturns.pa.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  hosts: [www.electionreturns.pa.gov]
+  results_host: true
+  state: PA
+  robots_decisions:
+    - {
+        url: 'https://www.electionreturns.pa.gov/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  notes: 'Host challenged the check on 2026-12-05. Robots, www.electionreturns.pa.gov: /robots.txt answered 404, so every path is allowed. The home page answered 200 with an Incapsula bot-detection page ("Request unsuccessful. Incapsula incident ID ...") in place of the site, a challenge, so the host was stopped and nothing more was requested; the export, its format, years and certified label are not known yet, and the terms were not read. The returns site waits for a hand download of its export (OI-local-fetches). Election-night reading: no terms were read, so none is allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    {
+      none: 'Not fetched: the host challenged the check, and its export waits for a hand download.',
+    }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: clarity-enr
+  kind: adapter
+  name: County election results on Clarity election-night reporting
+  publisher: County election offices (Clarity election-night reporting)
+  url: https://results.enr.clarityelections.com/CO/Adams/elections.json
+  terms_url: https://results.enr.clarityelections.com/CO/
+  terms_read_on: 2026-12-05
+  basis: Official results of county election offices published on the Clarity election-night reporting site; the site states no terms of use and no licence, only a copyright line naming SOE Software.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  hosts: [results.enr.clarityelections.com]
+  results_host: true
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/CO/Adams/elections.json',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+    - {
+        url: 'https://results.enr.clarityelections.com/CO/Adams/127410/387464/reports/detailxml.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed; the site states no terms (co-sos-results). Each county has its own election list, /<ST>/<County>/elections.json (200 for /CO/Adams/, from "2026 Primary", EID 126595, back), and a statewide election''s electionsettings.json lists each participating county''s election id and version (Adams: 127410, version 387464, for the 2026 General). The election application builds its report links as /<ST>/<County>/<EID>/<version>/reports/<file>, with the file detailxml.zip, but that path answered 404 for Adams County''s 2026 General (127410, version 387464) and 2024 General (122601, version 355842, from its current_ver.txt), so where a county''s detail XML is served is not known yet. The application''s reporting statuses include "Certified" for a county, but no printed label marking the certified canvass was seen, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    {
+      none: 'The results workflow reads it once its hourly plan (37 * * * *) and the source module exist.',
+    }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
 - id: fec-cfsded
   kind: dataset
