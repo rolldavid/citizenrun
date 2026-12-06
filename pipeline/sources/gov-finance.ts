@@ -1,7 +1,8 @@
 // The Census Bureau's government finance files read for budgets (PIPE-budgets, D-942 O-H): the
-// Individual Unit Files of the 2022 census and of the annual surveys after it, the 2022 table of
-// state and local finances by level of government and by state (the aggregate check), and the
-// fiscal year 2022 school system finance unit file (the method check).
+// Individual Unit Files of the 2022 census and of the annual surveys after it (the 2022 zip's
+// state by level file is the aggregate check's reference), the 2022 table of state and local
+// finances by level of government and by state (recorded beside it), and the fiscal year 2022
+// school system finance unit file (the method check).
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -294,7 +295,91 @@ export async function sumUnitFileZip(path: string): Promise<UnitFileSums> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The 2022 summary table (the aggregate check)
+// The state by level file of the 2022 unit file zip (the aggregate check)
+
+/**
+ * `22statetypepu.txt` in the 2022 zip: the Census Bureau's estimates by state and level of
+ * government, as zero-based [start, end) character ranges of its 35-character lines (FIPS state,
+ * level of estimate, item code, amount in thousands of dollars, coefficient of variation, survey
+ * year). Level 3 is all local governments.
+ */
+export const STATE_LEVEL_LAYOUT = Object.freeze({
+  recordLength: 35,
+  fips: [0, 2],
+  level: [2, 3],
+  item: [4, 7],
+  amount: [7, 20],
+  year: [33, 35],
+  localLevel: '3',
+  units: 'thousands',
+} as const);
+
+const STATE_LEVEL_ENTRY = /^[^/]+\/\d{2}statetypepu\.txt$/;
+const FIPS = /^\d{2}$/;
+const LEVEL = /^\d$/;
+const SHORT_YEAR = /^\d{2}$/;
+
+/**
+ * Each state's local direct expenditure by the state by level file, in thousands of dollars, by
+ * postal code: the sum of the level 3 amounts whose code GOV_FINANCE_ITEMS places in direct
+ * expenditure, so the same codes the unit file's sums take. A code the table lacks (the local
+ * retirement systems' X codes, which the unit file does not carry) is not summed. A non-blank line
+ * not of the layout throws GovFinanceLayoutError with its line number.
+ */
+export async function readStateLevelLocalDirect(
+  body: Readable,
+): Promise<ReadonlyMap<string, number>> {
+  const L = STATE_LEVEL_LAYOUT;
+  const byFips = new Map(PIPELINE_STATES.map((state) => [state.fips, state.code]));
+  const out = new Map<string, number>();
+  let lineNumber = 0;
+  for await (const line of lines(body)) {
+    lineNumber += 1;
+    if (line.trim() === '') continue;
+    const fips = slice(line, L.fips);
+    const level = slice(line, L.level);
+    const item = slice(line, L.item);
+    const amount = slice(line, L.amount);
+    if (
+      line.length !== L.recordLength ||
+      !FIPS.test(fips) ||
+      !LEVEL.test(level) ||
+      !ITEM.test(item) ||
+      !AMOUNT.test(amount) ||
+      !SHORT_YEAR.test(slice(line, L.year))
+    ) {
+      throw new GovFinanceLayoutError(
+        `state by level file line ${String(lineNumber)} is not of the layout`,
+      );
+    }
+    const code = byFips.get(fips);
+    if (level !== L.localLevel || code === undefined) continue;
+    const entry = Object.hasOwn(GOV_FINANCE_ITEMS, item) ? GOV_FINANCE_ITEMS[item] : undefined;
+    if (entry?.group !== 'direct_expenditure') continue;
+    const sum = (out.get(code) ?? 0) + Number(amount.trim());
+    if (!Number.isSafeInteger(sum)) {
+      throw new GovFinanceLayoutError(
+        `state by level file line ${String(lineNumber)}: out of range`,
+      );
+    }
+    out.set(code, sum);
+  }
+  return out;
+}
+
+/** The state by level file of a stored unit file zip, read; null when the zip holds none. */
+export async function readStateLevelZip(path: string): Promise<ReadonlyMap<string, number> | null> {
+  const found = (await listZip(path)).filter((entry) => STATE_LEVEL_ENTRY.test(entry.name));
+  const [entry] = found;
+  if (entry === undefined) return null;
+  if (found.length > 1) {
+    throw new GovFinanceLayoutError('the zip holds more than one state by level file');
+  }
+  return readStateLevelLocalDirect(await openZipEntry(path, entry.name));
+}
+
+// ---------------------------------------------------------------------------------------------
+// The 2022 summary table (read and recorded beside the aggregate check)
 
 export const SUMMARY_2022 = Object.freeze({
   dataset: 'gov-finance-summary-2022',
@@ -456,6 +541,15 @@ export type GovFinanceInputs = {
   readonly unitFiles: readonly ReadUnitFile[];
   /** Every item code a read unit file holds that GOV_FINANCE_ITEMS lacks. */
   readonly unknownCodes: readonly string[];
+  /**
+   * The aggregate check's reference: each state's local direct expenditure by the census year's
+   * state by level file (level 3), from the same zip and revision as the unit file.
+   */
+  readonly aggregate: {
+    readonly localDirect: ReadonlyMap<string, number>;
+    readonly checkedAt: string;
+  } | null;
+  /** The summary table's line 56, which adds local retirement systems; recorded in the check. */
   readonly summary: {
     readonly localDirect: ReadonlyMap<string, number>;
     readonly checkedAt: string;
@@ -501,6 +595,7 @@ async function loadGovFinance(ctx: RunContext): Promise<GovFinanceInputs> {
   const used: [string, string][] = [];
   const unitFiles: ReadUnitFile[] = [];
   const unknown = new Set<string>();
+  let aggregate: GovFinanceInputs['aggregate'] = null;
   for (const spec of UNIT_FILES) {
     const key = await obtain(ctx, {
       dataset: spec.dataset,
@@ -512,8 +607,10 @@ async function loadGovFinance(ctx: RunContext): Promise<GovFinanceInputs> {
     if (key === null) continue;
     const temp = await datasetTempFile(ctx, key, '.zip');
     let sums: UnitFileSums;
+    let stateLevel: ReadonlyMap<string, number> | null = null;
     try {
       sums = await sumUnitFileZip(temp.path);
+      if (spec.year === CENSUS_YEAR) stateLevel = await readStateLevelZip(temp.path);
     } finally {
       await temp.remove();
     }
@@ -524,7 +621,9 @@ async function loadGovFinance(ctx: RunContext): Promise<GovFinanceInputs> {
       unlisted: sums.unlisted,
       unknownCodes: sums.unknownCodes.length,
     });
-    unitFiles.push({ spec, sums, checkedAt: await checkedAtOf(ctx, spec.dataset, spec.edition) });
+    const checkedAt = await checkedAtOf(ctx, spec.dataset, spec.edition);
+    if (stateLevel !== null) aggregate = { localDirect: stateLevel, checkedAt };
+    unitFiles.push({ spec, sums, checkedAt });
     used.push([spec.dataset, spec.edition]);
   }
 
@@ -561,7 +660,7 @@ async function loadGovFinance(ctx: RunContext): Promise<GovFinanceInputs> {
     };
     used.push([SCHOOL_FINANCE_2022.dataset, SCHOOL_FINANCE_2022.edition]);
   }
-  return { unitFiles, unknownCodes: [...unknown].sort(), summary, school2022, used };
+  return { unitFiles, unknownCodes: [...unknown].sort(), aggregate, summary, school2022, used };
 }
 
 const runInputs = new WeakMap<RunContext, Promise<GovFinanceInputs>>();

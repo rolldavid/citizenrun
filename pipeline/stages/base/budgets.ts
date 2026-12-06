@@ -49,10 +49,15 @@ export type StateTotalCheck = {
   readonly detail: string;
 };
 
-/** The aggregate check of one state (PIPE-budgets step 4): within 0.5% of the published figure. */
+/**
+ * The aggregate check of one state (PIPE-budgets step 4): within 0.5% of the published figure, the
+ * state by level file's local total. The summary table's line 56, when read, is named in the
+ * detail only: it adds local retirement systems the unit file does not carry.
+ */
 export function stateTotalCheck(
   computedThousands: number | null,
   publishedThousands: number | null,
+  tableThousands: number | null = null,
 ): StateTotalCheck {
   if (computedThousands === null) {
     return {
@@ -81,7 +86,7 @@ export function stateTotalCheck(
     computedThousands,
     publishedThousands,
     diffPermille,
-    detail: `local direct expenditure computed ${String(computedThousands)}, published ${String(publishedThousands)} thousand dollars: ${String(diffPermille)} per mille`,
+    detail: `local direct expenditure computed ${String(computedThousands)}, published ${String(publishedThousands)} thousand dollars: ${String(diffPermille)} per mille${tableThousands === null ? '' : `; summary table line 56, with local retirement systems: ${String(tableThousands)}`}`,
   };
 }
 
@@ -154,6 +159,7 @@ export function stateBudgets(input: StateBudgetInput): StateBudgets {
   const censusUnits = census?.sums.units.get(fips);
   const stateTotal = stateTotalCheck(
     census === null ? null : localDirectThousands(censusUnits),
+    finance.aggregate?.localDirect.get(state) ?? null,
     finance.summary?.localDirect.get(state) ?? null,
   );
   counters.set('finance_state_failed', stateTotal.passed ? 0 : 1);

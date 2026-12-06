@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
+import { buffer } from 'node:stream/consumers';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { BJurisdictionSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
@@ -12,6 +13,7 @@ import { timezoneRegister } from '../lib/timezones.ts';
 import { readXlsxSheets, writeXlsx } from '../lib/xlsx.ts';
 import type { XlsxValue } from '../lib/xlsx.ts';
 import { storedZip } from '../lib/zip.fixtures.ts';
+import { listZip, openZipEntry, toTempFile } from '../lib/zip.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { readB01001 } from '../sources/acs.ts';
 import { LISTING_FILE, LISTING_URL, readListing } from '../sources/census-gus.ts';
@@ -511,6 +513,7 @@ describe('stage 1: the module and the state run', () => {
     const noFinance: GovFinanceInputs = {
       unitFiles: [],
       unknownCodes: [],
+      aggregate: null,
       summary: null,
       school2022: null,
       used: [],
@@ -577,6 +580,29 @@ const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const REFRESH_NOW = new Date('2026-12-06T12:00:00.000Z');
 
 type Cell = string | number | null;
+
+/**
+ * The saved Delaware cut of the 2022 zip with a state by level file written for the test: one
+ * Delaware level 3 line (E89) holding `localThousands`.
+ */
+async function censusZipWithStateLevel(localThousands: number): Promise<Uint8Array> {
+  const saved = (await readSavedSample(GOV_FINANCE_FIXTURE)).bytes;
+  const temp = await toTempFile(Readable.from([Buffer.from(saved)]), '.zip');
+  try {
+    const entries = [];
+    for (const entry of await listZip(temp.path)) {
+      entries.push({
+        name: entry.name,
+        data: await buffer(await openZipEntry(temp.path, entry.name)),
+      });
+    }
+    const line = `103 E89${String(localThousands).padStart(13)}${'0.00'.padStart(12)} 22\r\n`;
+    entries.push({ name: '2022_Individual_Unit_files/22statetypepu.txt', data: Buffer.from(line) });
+    return storedZip(entries);
+  } finally {
+    await temp.remove();
+  }
+}
 
 /** A summary sheet in the 2022 table's layout, with each state's local direct expenditure. */
 function summaryWorkbook(local: Readonly<Record<string, number>>): Promise<Uint8Array> {
@@ -749,14 +775,10 @@ describe('stage 1: base --refresh budgets', () => {
     const { bucket, ctx } = scriptedRun(() => undefined, REFRESH_NOW);
     const census = UNIT_FILES.find((file) => file.year === 2022);
     if (census === undefined) throw new Error('the census year has a unit file');
-    await storeDataset(
-      bucket,
-      census,
-      (await readSavedSample(GOV_FINANCE_FIXTURE)).bytes,
-      'application/zip',
-    );
-    // The saved cut's local direct expenditure: 91,020 + 145,388 + 2 thousand dollars.
-    await storeDataset(bucket, SUMMARY_2022, await summaryWorkbook({ DE: 236_410 }), XLSX);
+    // The saved cut's local direct expenditure: 91,020 + 145,388 + 2 thousand dollars. The summary
+    // table's line 56 is far off: only the state by level file is the check's reference.
+    await storeDataset(bucket, census, await censusZipWithStateLevel(236_410), 'application/zip');
+    await storeDataset(bucket, SUMMARY_2022, await summaryWorkbook({ DE: 300_000 }), XLSX);
     await storeDataset(bucket, SCHOOL_FINANCE_2022, await schoolWorkbook(149_627), XLSX);
     await previousOutput(ctx);
     const before = await readStageMeta(bucket, 's01-base', 'DE');

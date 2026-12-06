@@ -69,7 +69,8 @@ function unitFile(year: number, units: readonly UnitTotals[]): ReadUnitFile {
 /**
  * The 2022 local units sum to `100_000 + offset` thousand dollars of direct expenditure: the
  * county 55,005 + offset, the cities 39,000 and -5, the three school districts 1,000, 2,000 and
- * 3,000. The state government's own line does not count. The published local total is 100,000.
+ * 3,000. The state government's own line does not count. The published local total of the state by
+ * level file is 100,000; the summary table's line 56 is 140,000.
  */
 function finance(offset: number, change?: (inputs: GovFinanceInputs) => GovFinanceInputs) {
   const inputs: GovFinanceInputs = {
@@ -87,7 +88,9 @@ function finance(offset: number, change?: (inputs: GovFinanceInputs) => GovFinan
       ]),
     ],
     unknownCodes: [],
-    summary: { localDirect: new Map([['DE', 100_000]]), checkedAt: FILE_DAY },
+    aggregate: { localDirect: new Map([['DE', 100_000]]), checkedAt: FILE_DAY },
+    // The summary table's line 56 adds local retirement systems: never the check's reference.
+    summary: { localDirect: new Map([['DE', 140_000]]), checkedAt: FILE_DAY },
     school2022: {
       // 990101 within 1% of its computed 1,005; 990102 5% above its computed 2,000.
       totals: new Map([
@@ -171,6 +174,9 @@ describe('budgets: the aggregate check', () => {
       passed: false,
       detail: expect.stringContaining('computed 100600, published 100000') as unknown,
     });
+    expect(
+      result.checks.find((check) => check.name === 'finance_state_total:DE')?.detail,
+    ).toContain('summary table line 56, with local retirement systems: 140000');
     expect(result.counters.get('finance_state_failed')).toBe(1);
     expect(result.counters.get('finance_state_diff_permille')).toBe(6);
     expect([...result.budgets.keys()]).toEqual(['990103']);
@@ -184,10 +190,14 @@ describe('budgets: the aggregate check', () => {
     expect(stateTotalCheck(99_500, 100_000).passed).toBe(true);
     expect(stateTotalCheck(100_000, null)).toMatchObject({ passed: false, diffPermille: null });
     expect(stateTotalCheck(null, 100_000)).toMatchObject({ passed: false, diffPermille: null });
+    const noAggregate = run(0, (inputs) => ({ ...inputs, aggregate: null }));
+    expect(noAggregate.counters.get('finance_state_failed')).toBe(1);
+    expect(noAggregate.counters.has('finance_state_diff_permille')).toBe(false);
+    expect([...noAggregate.budgets.keys()]).toEqual(['990103']);
+    // Without the summary table the check stands on the state by level file alone.
     const noSummary = run(0, (inputs) => ({ ...inputs, summary: null }));
-    expect(noSummary.counters.get('finance_state_failed')).toBe(1);
-    expect(noSummary.counters.has('finance_state_diff_permille')).toBe(false);
-    expect([...noSummary.budgets.keys()]).toEqual(['990103']);
+    expect(noSummary.stateTotal).toMatchObject({ passed: true, diffPermille: 0 });
+    expect(noSummary.stateTotal.detail).not.toContain('line 56');
     expect(differsBeyond(101, 100, 0.01)).toBe(false);
     expect(differsBeyond(102, 100, 0.01)).toBe(true);
   });

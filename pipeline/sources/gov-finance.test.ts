@@ -3,6 +3,7 @@ import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { writeXlsx } from '../lib/xlsx.ts';
+import { storedZip } from '../lib/zip.fixtures.ts';
 import { toTempFile } from '../lib/zip.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
@@ -16,6 +17,8 @@ import {
   readGovFinance,
   readItemLines,
   readSchoolTotals2022,
+  readStateLevelLocalDirect,
+  readStateLevelZip,
   readSummaryLocalDirect,
   readUnitList,
   schoolKey,
@@ -31,7 +34,29 @@ const FIXTURE = join(
   'gov-finance',
   '2022-individual-unit-file-de.zip',
 );
+const STATE_LEVEL_FIXTURE = join(
+  import.meta.dirname,
+  '__fixtures__',
+  'gov-finance',
+  '22statetypepu-de.txt',
+);
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+/** A state by level line: FIPS, level, item code, the amount right-aligned in 13, CV and year. */
+const levelLine = (fips: string, level: number, item: string, amount: number) =>
+  `${fips}${String(level)} ${item}${String(amount).padStart(13)}${'0.00'.padStart(12)} 22`;
+
+/** A 2022 zip with one data line of Kent County and, when given, a state by level file. */
+const censusZip = (stateLevel: string | null) =>
+  storedZip([
+    {
+      name: '2022_Individual_Unit_files/2022FinEstDAT_07152026modp.txt',
+      data: Buffer.from(`${record('101001124143', 'E89', 1000)}\r\n`),
+    },
+    ...(stateLevel === null
+      ? []
+      : [{ name: '2022_Individual_Unit_files/22statetypepu.txt', data: Buffer.from(stateLevel) }]),
+  ]);
 
 async function fixtureBytes(): Promise<Uint8Array> {
   return (await readSavedSample(FIXTURE)).bytes;
@@ -196,6 +221,64 @@ describe('gov-finance: the unit file', () => {
   });
 });
 
+describe('gov-finance: the state by level file', () => {
+  it('the saved Delaware cut sums its level 3 direct expenditure codes', async () => {
+    const read = await readStateLevelLocalDirect(
+      Readable.from([Buffer.from((await readSavedSample(STATE_LEVEL_FIXTURE)).bytes)]),
+    );
+    // E 3,761,678 + F 482,016 + I 80,454 thousand dollars at level 3. The X codes (35,078, local
+    // retirement systems the unit file does not carry), revenue and debt codes, the level 1 lines
+    // and the United States line are not summed.
+    expect([...read]).toEqual([['DE', 4_324_148]]);
+  });
+
+  it('only level 3 and only direct expenditure codes count, by FIPS state', async () => {
+    const text = [
+      levelLine('10', 3, 'E89', 700),
+      levelLine('10', 3, 'F12', -50),
+      levelLine('10', 3, 'M21', 9000),
+      levelLine('10', 3, 'X01', 9000),
+      levelLine('10', 1, 'E89', 9000),
+      levelLine('51', 3, 'I89', 25),
+      levelLine('00', 3, 'E89', 9000),
+      '',
+    ].join('\r\n');
+    const read = await readStateLevelLocalDirect(body(text));
+    expect([...read]).toEqual([
+      ['DE', 650],
+      ['VA', 25],
+    ]);
+  });
+
+  it('a line not of the layout is refused with its number', async () => {
+    const good = levelLine('10', 3, 'E89', 1);
+    await expect(readStateLevelLocalDirect(body(`${good}\n${good.slice(0, 34)}`))).rejects.toThrow(
+      /line 2/,
+    );
+    await expect(
+      readStateLevelLocalDirect(body(levelLine('1A', 3, 'E89', 1))),
+    ).rejects.toBeInstanceOf(GovFinanceLayoutError);
+    await expect(
+      readStateLevelLocalDirect(body(levelLine('10', 3, 'E89', 1).replace('    1', '  1.5'))),
+    ).rejects.toBeInstanceOf(GovFinanceLayoutError);
+  });
+
+  it('a zip without the file reads as none; a zip with it is read', async () => {
+    const without = await toTempFile(Readable.from([censusZip(null)]), '.zip');
+    const withFile = await toTempFile(
+      Readable.from([censusZip(levelLine('10', 3, 'E89', 1000))]),
+      '.zip',
+    );
+    try {
+      expect(await readStateLevelZip(without.path)).toBeNull();
+      expect([...((await readStateLevelZip(withFile.path)) ?? [])]).toEqual([['DE', 1000]]);
+    } finally {
+      await without.remove();
+      await withFile.remove();
+    }
+  });
+});
+
 describe('gov-finance: the summary table', () => {
   it('reads each state local direct expenditure from line 56 by the area names', async () => {
     const read = await readSummaryLocalDirect(
@@ -296,6 +379,8 @@ describe('gov-finance: the run inputs', () => {
     expect(inputs.unitFiles.map((file) => file.spec.dataset)).toEqual(['gov-finance']);
     expect(inputs.unitFiles[0]?.checkedAt).toBe('2026-11-26T00:00:00.000Z');
     expect(inputs.unknownCodes).toEqual([]);
+    // The saved cut holds no state by level file: the check has no reference.
+    expect(inputs.aggregate).toBeNull();
     expect(inputs.summary?.localDirect.get('DE')).toBe(1007);
     expect(inputs.school2022?.totals.get('10101855')?.thousands).toBe(149_627);
     expect(inputs.used).toEqual([
@@ -315,9 +400,25 @@ describe('gov-finance: the run inputs', () => {
     expect(inputs).toEqual({
       unitFiles: [],
       unknownCodes: [],
+      aggregate: null,
       summary: null,
       school2022: null,
       used: [],
     });
+  });
+
+  it("the census year's zip gives the aggregate reference, dated as the zip", async () => {
+    const zip = censusZip(levelLine('10', 3, 'E89', 1000));
+    const census = UNIT_FILES.find((file) => file.year === 2022);
+    const { ctx } = scriptedRun((url) =>
+      url === census?.url ? { kind: 'body', contentType: 'application/zip', body: zip } : undefined,
+    );
+    const inputs = await readGovFinance(ctx);
+    expect(inputs.unitFiles.map((file) => file.spec.dataset)).toEqual(['gov-finance']);
+    expect(inputs.aggregate).toEqual({
+      localDirect: new Map([['DE', 1000]]),
+      checkedAt: inputs.unitFiles[0]?.checkedAt,
+    });
+    expect(inputs.summary).toBeNull();
   });
 });
