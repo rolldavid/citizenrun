@@ -329,6 +329,37 @@ describe('field families', () => {
     expect(await statusOf()).toEqual([['openstates-people', '2027-03-10T00:00:00.000Z', 'fresh']]);
   });
 
+  it("the local bodies stage's datasets count as the last fetch of legistar", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: ['legistar'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    expect(await statusOf()).toEqual([['legistar', null, 'never_fetched']]);
+    await writeOutput(
+      bucket,
+      's09-local',
+      'ZZ',
+      {},
+      {
+        datasets: {
+          legistar: {
+            edition: '2027-03-10',
+            downloaded_on: '2027-03-10',
+            source_url: 'https://webapi.legistar.com/',
+          },
+        },
+      },
+    );
+    expect(await statusOf()).toEqual([['legistar', '2027-03-10T00:00:00.000Z', 'fresh']]);
+  });
+
   it("the daily crawl's page index is the last fetch of crawl-daily", async () => {
     const bucket = createMemoryBucket();
     const ctx = filingsRunContext({ bucket, now: NOW });

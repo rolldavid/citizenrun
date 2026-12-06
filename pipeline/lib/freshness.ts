@@ -109,6 +109,7 @@ const META_STAGES = [
   's07-money',
   's08-filings',
   's09-people',
+  's09-local',
   's11-lean',
   's12-forms',
   's10-bundle',
