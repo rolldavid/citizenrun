@@ -60,8 +60,33 @@ export function cityRef(slug: string, officeType: string, seats = 1): OfficeRefR
   });
 }
 
-/** Stage 4's output for WA (two offices, the listing edition) and the parsed listing row of the unit. */
+/**
+ * Stage 1's meta for WA (the listing edition, as stage 1 records it), stage 4's output (two
+ * offices) and the parsed listing row of the unit.
+ */
 export async function seedLocalInputs(ctx: RunContext): Promise<void> {
+  const base: StageModule = {
+    id: 's01-base',
+    milestone: 2,
+    blockingChecks: [],
+    states: () => Promise.resolve([STATE]),
+    run() {
+      return Promise.resolve({
+        files: [],
+        checks: [],
+        datasets: {
+          [LISTING_DATASET]: {
+            edition: EDITION,
+            downloaded_on: '2026-11-01',
+            source_url: 'https://www.census.gov/',
+          },
+        },
+      });
+    },
+  };
+  if ((await runStage(base, ctx, [STATE], { dryRun: false })).exitCode !== 0) {
+    throw new Error('the stage 1 fixture did not write');
+  }
   const writer: StageModule = {
     id: 's04-expand',
     milestone: 2,
@@ -72,17 +97,8 @@ export async function seedLocalInputs(ctx: RunContext): Promise<void> {
         cityRef(COUNCIL, 'city-council', 9),
         cityRef(MAYOR, 'mayor'),
       ]);
-      return {
-        files: [file],
-        checks: [],
-        datasets: {
-          [LISTING_DATASET]: {
-            edition: EDITION,
-            downloaded_on: '2026-11-01',
-            source_url: 'https://www.census.gov/',
-          },
-        },
-      };
+      // Stage 4 records no listing edition of its own.
+      return { files: [file], checks: [], datasets: {} };
     },
   };
   const result = await runStage(writer, ctx, [STATE], { dryRun: false });

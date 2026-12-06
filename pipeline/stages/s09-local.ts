@@ -725,9 +725,9 @@ async function runState(
   );
   const wikidataAt = ctx.now.toISOString();
   if (wanted) {
-    const edition = (await readStageMeta(ctx.bucket, 's04-expand', state))?.datasets[
-      LISTING_DATASET
-    ]?.edition;
+    // Stage 1 downloads the listing and records its edition; stage 4 reads it from there too.
+    const edition = (await readStageMeta(ctx.bucket, 's01-base', state))?.datasets[LISTING_DATASET]
+      ?.edition;
     let fips: ReadonlyMap<string, UnitFips> | null = null;
     if (edition !== undefined) {
       try {
