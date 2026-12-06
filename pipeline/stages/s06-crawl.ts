@@ -109,7 +109,6 @@ type Counts = {
   no_offices: number;
   over_budget: number;
   blocked: number;
-  robots: number;
   deferred: number;
   unreachable: number;
   scanned_too_long: number;
@@ -168,7 +167,6 @@ class CrawlRun {
       no_offices: 0,
       over_budget: 0,
       blocked: 0,
-      robots: 0,
       deferred: 0,
       unreachable: 0,
       scanned_too_long: 0,

@@ -112,7 +112,7 @@ describe('probeReachability', () => {
     );
   });
 
-  it('a disallowed list path is not fetched', async () => {
+  it('a disallowed list path is fetched and its robots decision recorded (D-982)', async () => {
     const bucket = createMemoryBucket();
     const { fetcher, transport } = await makeFetcher({
       bucket,
@@ -122,11 +122,15 @@ describe('probeReachability', () => {
     });
     const report = await probeReachability(fetcher, bucket, [getTarget, discoverTarget], NOW);
     expect(report.results.map((row) => [row.robots, row.result, row.discovered])).toEqual([
-      ['disallowed', 'disallowed', null],
-      ['allowed', 'disallowed', 'https://lists.example.test/files/Candidate_Listing_2026.csv'],
+      ['disallowed', 'ok', null],
+      ['allowed', 'ok', 'https://lists.example.test/files/Candidate_Listing_2026.csv'],
     ]);
-    expect(transport.pages().map((req) => req.path)).toEqual(['/candidate-lists']);
-    expect(bucket.keys().filter((key) => key.startsWith('raw/'))).toEqual([]);
+    expect(transport.pages().map((req) => req.path)).toEqual([
+      '/files/list.csv',
+      '/candidate-lists',
+      '/files/Candidate_Listing_2026.csv',
+    ]);
+    expect(bucket.keys().filter((key) => key.startsWith('raw/'))).toHaveLength(4);
   });
 
   it('a list never reaches cache/raw', async () => {

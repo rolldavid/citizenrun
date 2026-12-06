@@ -11,7 +11,7 @@ import { readNdjsonGz } from '../lib/ndjson.ts';
 import { StageFailedSchema, createRunContext, readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageMeta } from '../lib/runner.ts';
 import { RSS_ALL_URL } from '../sources/fec/rss.ts';
-import { FEC_STATUS_FEED_URL } from '../sources/fec/statuspage.ts';
+import { FEC_STATUS_FEED_URL, FEC_STATUS_SUMMARY_URL } from '../sources/fec/statuspage.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { fixtureText } from './bulk-test-support.ts';
@@ -81,6 +81,8 @@ type Served = { body: Uint8Array | string; version: number; lastModified: string
 class FakeFec {
   readonly files = new Map<string, Served>();
   status = '';
+  /** The status summary's body; null answers 404, so the run reads the feed. */
+  summary: string | null = null;
   feed = '';
 
   set(path: string, body: Uint8Array | string, lastModified = FIRST_MODIFIED): void {
@@ -91,6 +93,11 @@ class FakeFec {
   answer(headers: Readonly<Record<string, string>>, url: URL): Scripted {
     if (url.pathname === '/robots.txt') {
       return { status: 404, body: 'not found' };
+    }
+    if (url.href === FEC_STATUS_SUMMARY_URL) {
+      return this.summary === null
+        ? { status: 404, body: 'not found' }
+        : { status: 200, headers: { 'content-type': 'application/json' }, body: this.summary };
     }
     if (url.href === FEC_STATUS_FEED_URL) {
       return { status: 200, headers: { 'content-type': 'application/rss+xml' }, body: this.status };
@@ -281,7 +288,8 @@ describe('money-bulk', () => {
     const run = await context(bucket, fec, 'run-2', '2026-12-11T12:00:00.000Z');
     const result = await runMoneyBulk(run.ctx, ALL_2026);
     expect(moneyBulkExitCode(result)).toBe(1);
-    expect(run.pages()).toEqual([FEC_STATUS_FEED_URL]);
+    // The summary answered 404, so the feed was read.
+    expect(run.pages()).toEqual([FEC_STATUS_SUMMARY_URL, FEC_STATUS_FEED_URL]);
     expect(await meta(bucket)).toEqual(before);
     const outage = result.checks.find((check) => check.name === 'fec_outage');
     expect(outage?.passed).toBe(false);
@@ -298,6 +306,20 @@ describe('money-bulk', () => {
     expect(run.events()).toContainEqual(
       expect.objectContaining({ event: 'money.fec_outage', level: 'warn' }),
     );
+  });
+
+  it('an outage the status summary names stops the run without reading the feed (D-982)', async () => {
+    const { bucket } = await getTestBucket('data');
+    const fec = await standardFec();
+    fec.summary = await fixtureText('zz-statuspage-summary-open.json');
+    const run = await context(bucket, fec, 'run-1');
+    const result = await runMoneyBulk(run.ctx, ALL_2026);
+    expect(moneyBulkExitCode(result)).toBe(1);
+    expect(run.pages()).toEqual([FEC_STATUS_SUMMARY_URL]);
+    const outage = result.checks.find((check) => check.name === 'fec_outage');
+    expect(JSON.parse(outage?.detail ?? '{}')).toMatchObject({
+      components: ['Campaign finance data: Data refresh', 'Filing search slow'],
+    });
   });
 
   it('a status feed that cannot be read is logged as unknown and the run proceeds', async () => {

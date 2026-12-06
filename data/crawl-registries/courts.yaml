@@ -89,7 +89,7 @@
   listed_by: { source: doj-law-library-states, page: 'https://www.justice.gov/jmd/ls/florida.htm' }
   read_on: '2026-12-05'
   terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
-  notes: 'Fla. Const. art. V, sec. 10 (https://www.flsenate.gov/Laws/Constitution, read 2026-12-05): justices and district court of appeal judges stand for retention by the electors; circuit judges are elected. robots.txt of flcourts.gov and supremecourt.flcourts.gov disallowed the crawler on 2026-12-05.'
+  notes: 'Fla. Const. art. V, sec. 10 (https://www.flsenate.gov/Laws/Constitution, read 2026-12-05): justices and district court of appeal judges stand for retention by the electors; circuit judges are elected. robots.txt of flcourts.gov and supremecourt.flcourts.gov disallows the crawler; it no longer limits a request (D-982), and the home page answered on 2026-12-05. Its Legal Notice renders its text in the browser only, so the terms were not read and no page is watched.'
 - key: judiciary-ga
   state: GA
   name: 'Judicial Council of Georgia'
@@ -425,15 +425,16 @@
   state: SC
   name: 'South Carolina Judicial Branch'
   site: 'https://www.sccourts.org/'
-  pages: []
+  pages:
+    - { url: 'https://www.sccourts.org/', page_kind: site }
   listed_by:
     {
       source: usagov-states,
       page: 'https://sc.gov/government/getting-know-your-government/state-government',
     }
   read_on: '2026-12-05'
-  terms: { url: null, read_on: '2026-12-05', decision: no_terms_found }
-  notes: 'S.C. Const. art. V (https://www.scstatehouse.gov/scconstitution/A05.pdf, read 2026-12-05): Supreme Court and Court of Appeals members are elected by a joint public vote of the General Assembly. S.C. Code sec. 14-23-1020 (https://www.scstatehouse.gov/code/t14c023.php, read 2026-12-05): probate judges are elected by the qualified electors of each county. robots.txt of www.sccourts.org disallowed the crawler.'
+  terms: { url: 'https://www.sccourts.org/privacy-policy/', read_on: '2026-12-05', decision: allow }
+  notes: 'S.C. Const. art. V (https://www.scstatehouse.gov/scconstitution/A05.pdf, read 2026-12-05): Supreme Court and Court of Appeals members are elected by a joint public vote of the General Assembly. S.C. Code sec. 14-23-1020 (https://www.scstatehouse.gov/code/t14c023.php, read 2026-12-05): probate judges are elected by the qualified electors of each county. robots.txt of www.sccourts.org disallows the crawler; it is recorded and no longer limits a request (D-982). The privacy policy places no limit on automated reading.'
 - key: judiciary-sd
   state: SD
   name: 'South Dakota Unified Judicial System'

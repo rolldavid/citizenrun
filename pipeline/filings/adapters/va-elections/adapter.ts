@@ -2,7 +2,7 @@
 // the index, every office from the U.S. Senate down to town councils, status `qualified`. The pages
 // carry each candidate's campaign email, phone and address (D-084): `combineParts` copies the table
 // cells into the snapshot body only, and `parse` reads each row by the indexes of its allow-listed
-// columns, so no contact column is ever read into a variable. Never a spreadsheet link (D-325).
+// columns, so no contact column is ever read into a variable. Never a spreadsheet link (pages.ts).
 import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';

@@ -62,8 +62,6 @@ export function fecFile(urlTemplate: string, cycle: number): { url: string; file
 const LOADED_STATES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((state) => state.code));
 
 const DISALLOWED: ReadonlySet<string> = new Set([
-  'robots',
-  'robots_unavailable',
   'blocked_host',
   'daily_cap',
   'election_night',

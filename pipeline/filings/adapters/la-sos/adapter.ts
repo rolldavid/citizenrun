@@ -6,9 +6,8 @@
 import { parse as parseCsv } from 'csv-parse/sync';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import { openBrowserSession } from '../../../lib/fetch/browser.ts';
-import type { FormBrowserSession, RefusePath } from '../../../lib/fetch/browser.ts';
+import type { FormBrowserSession } from '../../../lib/fetch/browser.ts';
 import type { PipelineFetcher } from '../../../lib/fetch/fetcher.ts';
-import type { RobotsRules } from '../../../lib/fetch/robots.ts';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
@@ -34,7 +33,6 @@ import {
   asLaFetchError,
   combineLaParts,
   fetchLaLists,
-  laRefusePath,
 } from './export.ts';
 import type { LaSosExportDeps } from './export.ts';
 import { LA_SOS_PRESENCE_STATUS, LA_SOS_STATUS, laParty } from './status-map.ts';
@@ -244,12 +242,12 @@ function parseLaLists(raw: Uint8Array, parse: ParseContext): ParseResult {
 /** A browser session for one fetch: the export steps and its close. */
 export type LaSosSession = LaSosExportDeps & Pick<FormBrowserSession, 'close'>;
 
-/** What the adapter's fetch needs from outside: the host's robots.txt rules and a browser session. */
+/**
+ * What the adapter's fetch needs from outside: a browser session. Its route decision reads the
+ * host's robots.txt for the record and refuses nothing for it (D-982); a challenge stops the host.
+ */
 export type LaSosDeps = {
-  /** The host's robots.txt rules; null when they cannot be read (the fetch is then refused). */
-  readonly robots: (ctx: AdapterContext) => Promise<RobotsRules | null>;
-  /** Opens a browser session whose requests also pass `refusePath`. */
-  readonly openSession: (ctx: AdapterContext, refusePath: RefusePath) => Promise<LaSosSession>;
+  readonly openSession: (ctx: AdapterContext) => Promise<LaSosSession>;
 };
 
 /** The run's fetcher when it is the pipeline's (it is for every command that fetches), else null. */
@@ -264,40 +262,20 @@ function pipelineFetcher(fetcher: Fetcher): PipelineFetcher | null {
 
 /** The run's fetcher and a Playwright session of the fetch layer, only the portal's host reached. */
 export const LA_SOS_LIVE_DEPS: LaSosDeps = {
-  async robots(ctx) {
+  async openSession(ctx) {
     const fetcher = pipelineFetcher(ctx.run.fetcher);
     if (fetcher === null) {
       throw new FilingFetchError('fetch_failed', 'the run has no pipeline fetcher');
     }
-    const { verdict, decision } = await fetcher.robotsFor(LA_LIST_URL);
-    if (decision === 'disallowed') {
-      throw new FilingFetchError(verdict.kind === 'challenge' ? 'challenge' : 'disallowed');
-    }
-    return verdict.kind === 'rules' ? verdict.rules : { groups: [] };
-  },
-  async openSession(ctx, refusePath) {
-    const fetcher = pipelineFetcher(ctx.run.fetcher);
-    if (fetcher === null) {
-      throw new FilingFetchError('fetch_failed', 'the run has no pipeline fetcher');
-    }
-    return openBrowserSession(fetcher, ctx.run.log, { refusePath, hosts: [LA_HOST] });
+    return openBrowserSession(fetcher, ctx.run.log, { hosts: [LA_HOST] });
   },
 };
 
-/** The adapter's fetch: the host's rules, one session for every export, closed at the end. */
+/** The adapter's fetch: one session for every export, closed at the end. */
 async function fetchWith(ctx: AdapterContext, deps: LaSosDeps): Promise<RawSnapshot> {
-  let rules: RobotsRules | null;
-  try {
-    rules = await deps.robots(ctx);
-  } catch (error) {
-    throw asLaFetchError(error);
-  }
-  if (rules === null) {
-    throw new FilingFetchError('disallowed', 'robots.txt could not be read');
-  }
   let session: LaSosSession;
   try {
-    session = await deps.openSession(ctx, laRefusePath(rules));
+    session = await deps.openSession(ctx);
   } catch (error) {
     throw asLaFetchError(error);
   }
@@ -308,7 +286,7 @@ async function fetchWith(ctx: AdapterContext, deps: LaSosDeps): Promise<RawSnaps
   }
 }
 
-/** The adapter with its own robots and session dependencies. */
+/** The adapter with its own session dependency. */
 export function createLaSos(deps: LaSosDeps): FilingAdapter & MultiPartSource {
   return {
     id: LA_SOURCE_ID,

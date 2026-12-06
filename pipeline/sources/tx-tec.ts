@@ -5,10 +5,10 @@
 // and cover-sheet files are opened, address, phone, email and treasurer columns are never read, and no
 // name, address or amount is logged (D-084).
 //
-// The zip's host disallows the pipeline in its robots.txt, so the zip arrives as an edition the owner
-// seeds with `datasets seed` (OI-local-fetches). Until its files and columns are read from that copy
-// the layout below is not known: TX_TEC_LAYOUT is null, the office code table is empty, and both
-// readers return nothing.
+// The zip is downloaded on the filings schedule (its host's robots.txt is recorded and no longer
+// limits the request, D-982); an edition seeded with `datasets seed` is read the same way. Until its
+// files and columns are read from a copy the layout below is not known: TX_TEC_LAYOUT is null, the
+// office code table is empty, and both readers return nothing.
 import { Readable } from 'node:stream';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { addDays } from '@citizenrun/rules';
@@ -120,7 +120,7 @@ export type TxTecLayout = {
 // Typed through a cast so the value is not narrowed to null where it is read.
 const LAYOUT_NOT_KNOWN = null as TxTecLayout | null;
 
-/** The zip's layout: not known yet, because the zip has not been read (OI-local-fetches). */
+/** The zip's layout: not known yet, because the zip's files and columns have not been read. */
 export const TX_TEC_LAYOUT: TxTecLayout | null = LAYOUT_NOT_KNOWN;
 
 /** The filer file's header, checked at read time; null until the layout is known. */

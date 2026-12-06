@@ -71,7 +71,7 @@ function answering(
   };
 }
 
-const REFUSED = answering({ kind: 'disallowed', reason: 'robots' });
+const REFUSED = answering({ kind: 'disallowed', reason: 'blocked_host' });
 
 function runOf(
   bucket: DataBucket,
@@ -241,7 +241,7 @@ describe('s07-money with a finance state', () => {
     const stored: string[] = [];
     for await (const info of bucket.list('datasets/tx-tec/')) stored.push(info.key);
     await bucket.delete(stored);
-    const fetcher = answering({ kind: 'disallowed', reason: 'robots' });
+    const fetcher = answering({ kind: 'disallowed', reason: 'blocked_host' });
     const second = runOf(bucket, fetcher, 'money-none');
     const run = await runStage(await stage(), second.ctx, 'all', { dryRun: false });
     expect(run.exitCode).toBe(1);

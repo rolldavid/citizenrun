@@ -456,7 +456,7 @@ describe('stage 2 known bodies', () => {
     const ctx = context(
       bucket,
       datasetFetcher(bucket, await constitutionPages(), {
-        [OPENSTATES_URL]: { kind: 'disallowed', reason: 'robots' },
+        [OPENSTATES_URL]: { kind: 'disallowed', reason: 'blocked_host' },
         [LEGISLATORS_URL]: LEGISLATORS_CSV,
       }),
     );

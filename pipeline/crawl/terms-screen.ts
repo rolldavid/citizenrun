@@ -42,7 +42,7 @@ function pathOf(url: string): string {
 /**
  * The URL of the site's terms page among the page's same-domain links: a link whose anchor or path
  * names terms, else legal, else a disclaimer, else policies, else privacy; the first such link in
- * the page. Null when the page has none, which is not a refusal (robots.txt then governs).
+ * the page. Null when the page has none, which is not a refusal.
  */
 export function findTermsLink(html: string, pageUrl: string): string | null {
   const links = extractLinks(html, pageUrl).filter((link) => link.url !== pageUrl);

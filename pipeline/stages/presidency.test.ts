@@ -133,7 +133,7 @@ describe('groundPresidency', () => {
     const fetcher = scriptFetcher(bucket, (req) => {
       const html = pages.get(req.url);
       return html === undefined
-        ? { kind: 'disallowed', reason: 'robots' }
+        ? { kind: 'disallowed', reason: 'blocked_host' }
         : { body: html, contentType: 'text/html; charset=utf-8' };
     });
     const ctx = s09Context(bucket, fetcher);

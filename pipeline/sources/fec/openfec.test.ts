@@ -85,16 +85,17 @@ describe('the OpenFEC filing list', () => {
     expect(transport.pages('api.open.fec.gov')).toHaveLength(sent);
   });
 
-  it('a refusal by robots.txt is a skipped lookup, not a rate limit', async () => {
+  it('a refusal by the crawl policy is a skipped lookup, not a rate limit', async () => {
     const { fetcher, transport, bucket } = await makeFetcher({
       handler: (_req, url) =>
-        url.pathname === '/robots.txt'
-          ? {
-              status: 200,
-              headers: { 'content-type': 'text/plain' },
-              body: 'User-agent: *\nDisallow: /v1/*\n',
-            }
-          : { status: 200, body: '{}' },
+        url.pathname === '/robots.txt' ? robotsAnswer(url) : { status: 200, body: '{}' },
+    });
+    // A host stopped for the run, as after a challenge.
+    await fetcher.reportChallenge('api.open.fec.gov', 403, {
+      url: 'https://api.open.fec.gov/v1/',
+      class: 'api',
+      state: null,
+      purpose: 'cache',
     });
     const ctx = fixtureContext({ bucket, fetcher, now: NOW });
     const state = { rateLimited: false };
@@ -103,7 +104,26 @@ describe('the OpenFEC filing list', () => {
     expect(transport.pages('api.open.fec.gov')).toEqual([]);
   });
 
-  it('with the register marking OpenFEC a keyed API, the keyed lookup passes the robots disallow (D-981)', async () => {
+  it('a robots.txt disallow does not skip the lookup (D-982)', async () => {
+    const { fetcher, transport, bucket } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? {
+              status: 200,
+              headers: { 'content-type': 'text/plain' },
+              body: 'User-agent: *\nDisallow: /v1/*\n',
+            }
+          : { status: 200, headers: { 'content-type': 'application/json' }, body: '{}' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    const state = { rateLimited: false };
+    await listF3xFilings(ctx, KEY, 'C00797670', 2026, state);
+    expect(state.rateLimited).toBe(false);
+    expect(transport.robots('api.open.fec.gov')).toHaveLength(1);
+    expect(transport.pages('api.open.fec.gov').length).toBeGreaterThan(0);
+  });
+
+  it('with the register marking OpenFEC a keyed API, the keyed lookup reads past the robots disallow', async () => {
     const pages = [await page(1), await page(2)];
     const { log, lines } = captureLogger();
     const { fetcher, transport, bucket } = await makeFetcher({
@@ -127,8 +147,10 @@ describe('the OpenFEC filing list', () => {
     const state = { rateLimited: false };
     const filings = await listF3xFilings(ctx, KEY, 'C00797670', 2026, state);
     expect(filings).toHaveLength(3);
-    expect(transport.robots('api.open.fec.gov')).toEqual([]);
+    expect(transport.robots('api.open.fec.gov')).toHaveLength(1);
     expect(transport.pages('api.open.fec.gov')).toHaveLength(2);
+    const done = lines.filter((line) => line.parsed.event === 'fetch.done');
+    expect(done.map((line) => line.parsed.robots)).toEqual(['disallowed_read', 'disallowed_read']);
     expect(lines.some((line) => line.parsed.event === 'openfec.skipped')).toBe(false);
     expect(lines.map((line) => line.raw).join('\n')).not.toContain(KEY);
   });

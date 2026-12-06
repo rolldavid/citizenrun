@@ -6,8 +6,11 @@ import type { DataBucket } from '../bucket.ts';
 import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import type { FetchClass } from './types.ts';
 
-/** Never requested, whatever the registers say (D-325: robots.txt disallows everything). */
-export const NEVER_FETCHED_HOSTS = ['elections.il.gov'] as const;
+/**
+ * Never requested, whatever the registers say. Empty: elections.il.gov was listed only because its
+ * robots.txt disallows everything (D-325), which no longer limits a request (D-982).
+ */
+export const NEVER_FETCHED_HOSTS: readonly string[] = [];
 
 /**
  * The fetch class of each host of the records and funding sources (PIPE-host-registry). A
@@ -93,6 +96,26 @@ export function keyedApiGapMs(limitPerHour: number, floorMs: number): number {
 export function keyedApiFor(host: string, rules: SourceHostRules): KeyedApiHost | null {
   const lower = host.toLowerCase();
   return rules.keyedApis.find((entry) => entry.host === lower) ?? null;
+}
+
+/**
+ * The hosts beyond its keyed_api entry that a key is sent to on purpose: the api.data.gov key that
+ * OpenFEC takes is also the key of api.congress.gov, which congress-photos reads (D-981).
+ */
+export const KEY_ALSO_REGISTERED_HOSTS: Readonly<Record<ApiKeyVariable, readonly string[]>> = {
+  FEC_API_KEY: ['api.congress.gov'],
+};
+
+/** Every host the key in `variable` is registered for: its keyed_api hosts and the pairs above. */
+export function keyRegisteredHosts(
+  variable: ApiKeyVariable,
+  rules: SourceHostRules,
+): readonly string[] {
+  const listed = new Map<ApiKeyVariable, readonly string[]>();
+  for (const entry of rules.keyedApis) {
+    listed.set(entry.keyVariable, [...(listed.get(entry.keyVariable) ?? []), entry.host]);
+  }
+  return [...(listed.get(variable) ?? []), ...KEY_ALSO_REGISTERED_HOSTS[variable]];
 }
 
 /** True when `host` is `listed` or a subdomain of it. */

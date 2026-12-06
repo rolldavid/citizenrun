@@ -1302,7 +1302,7 @@ async function nationContext(bucket: DataBucket, executive: string | null = EXEC
     }
     const html = pages.get(req.url);
     return html === undefined
-      ? { kind: 'disallowed', reason: 'robots' }
+      ? { kind: 'disallowed', reason: 'blocked_host' }
       : { body: html, contentType: 'text/html; charset=utf-8' };
   });
   nationRun += 1;

@@ -20,8 +20,8 @@ export const WA_EXPORT_BUTTON_TEXT = 'Export to CSV';
 
 /**
  * The browser-session functions `exportLists` calls (pipeline/lib/fetch/browser.ts), so a test
- * injects a fake. Both load their page through the session's route decision: robots.txt, the
- * host's pace and daily count, images and fonts blocked, and a challenge stops the host.
+ * injects a fake. Both load their page through the session's route decision: robots.txt read and
+ * recorded (D-982), the host's pace and daily count, images and fonts blocked, and a challenge stops the host.
  */
 export type WaExportDeps = {
   /** The rendered HTML of a page loaded in the session; throws BrowserExportError when refused. */
@@ -30,7 +30,7 @@ export type WaExportDeps = {
   readonly exportDownload: BrowserSession['exportDownload'];
 };
 
-/** The fetch layer's refusal as the adapter's: robots `disallowed`, a challenge `challenge`, anything else `fetch_failed`. */
+/** The fetch layer's refusal as the adapter's: a refusal `disallowed`, a challenge `challenge`, anything else `fetch_failed`. */
 function asFetchError(error: unknown): FilingFetchError {
   if (error instanceof BrowserExportError) {
     switch (error.result) {
