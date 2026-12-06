@@ -30,6 +30,8 @@ const TERMS_REFUSED_HOSTS: readonly string[] = [
   'www.colesco.illinois.gov',
   'www.cookcountyclerkil.gov',
   'marshallcountyillinois.gov',
+  'jeffparishclerk.gov',
+  'jpclerkofcourt.us',
 ];
 
 /** The official list each state's county and local offices were read on. */
@@ -38,6 +40,11 @@ const LOCAL_LISTS: Readonly<Record<string, { source: string; page: string; count
     source: 'il-county-election-offices',
     page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx',
     count: 78,
+  },
+  LA: {
+    source: 'la-parish-election-offices',
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf',
+    count: 33,
   },
 };
 
@@ -102,7 +109,7 @@ describe('the election-authority registry', () => {
     }
   });
 
-  it('cites the state list for every Illinois local office', async () => {
+  it('cites the state list for every Illinois and Louisiana local office', async () => {
     const local = (await entries()).filter((entry) => !STATE_OFFICE_KEY.test(entry.key));
     for (const [state, list] of Object.entries(LOCAL_LISTS)) {
       const offices = local.filter((entry) => entry.state === state);

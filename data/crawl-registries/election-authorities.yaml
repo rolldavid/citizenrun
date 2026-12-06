@@ -3002,6 +3002,468 @@
     read_on: '2026-12-05'
     decision: allow
   notes: "robots.txt of www.sos.la.gov disallows every path; it is recorded and no longer limits a request (D-982). The office page moved to https://www.sos.la.gov/elections-voting (the old address answered 404 on 2026-12-05). The Secretary of State's disclaimer places no limit on automated reading."
+- key: la-acadia-parish-clerk-of-court
+  state: LA
+  name: 'Acadia Parish Clerk of Court'
+  site: 'https://acadiaparishclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://acadiaparishclerk.com/privacy-policy/'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-allen-parish-clerk-of-court
+  state: LA
+  name: 'Allen Parish Clerk of Court'
+  site: 'https://allenparishclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-ascension-parish-clerk-of-court
+  state: LA
+  name: 'Ascension Parish Clerk of Court'
+  site: 'https://www.ascensionclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-assumption-parish-clerk-of-court
+  state: LA
+  name: 'Assumption Parish Clerk of Court'
+  site: 'https://assumptionclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-bossier-parish-clerk-of-court
+  state: LA
+  name: 'Bossier Parish Clerk of Court'
+  site: 'https://www.bossierclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.bossierclerk.com/privacy-policy'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-caddo-parish-clerk-of-court
+  state: LA
+  name: 'Caddo Parish Clerk of Court'
+  site: 'https://www.caddoclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-calcasieu-parish-clerk-of-court
+  state: LA
+  name: 'Calcasieu Parish Clerk of Court'
+  site: 'https://www.calcasieuclerk.gov/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-caldwell-parish-clerk-of-court
+  state: LA
+  name: 'Caldwell Parish Clerk of Court'
+  site: 'https://caldwellclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://caldwellclerk.org/termsofuse/'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-de-soto-parish-clerk-of-court
+  state: LA
+  name: 'De Soto Parish Clerk of Court'
+  site: 'https://desotoparishclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-east-baton-rouge-parish-clerk-of-court
+  state: LA
+  name: 'East Baton Rouge Parish Clerk of Court'
+  site: 'https://www.ebrclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.ebrclerk.com/terms'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge. The domain ebrclerkofcourt.org redirects to this site."
+- key: la-east-feliciana-parish-clerk-of-court
+  state: LA
+  name: 'East Feliciana Parish Clerk of Court'
+  site: 'https://eastfelicianaclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://eastfelicianaclerk.org/privacy-statement.html'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-iberia-parish-clerk-of-court
+  state: LA
+  name: 'Iberia Parish Clerk of Court'
+  site: 'https://www.iberiaclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-iberville-parish-clerk-of-court
+  state: LA
+  name: 'Iberville Parish Clerk of Court'
+  site: 'https://ibervilleclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-jackson-parish-clerk-of-court
+  state: LA
+  name: 'Jackson Parish Clerk of Court'
+  site: 'https://jacksonparishclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-jefferson-davis-parish-clerk-of-court
+  state: LA
+  name: 'Jefferson Davis Parish Clerk of Court'
+  site: 'https://www.jeffdavisclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge. The domain jeffdavisclerk.com redirects to this site."
+- key: la-lafayette-parish-clerk-of-court
+  state: LA
+  name: 'Lafayette Parish Clerk of Court'
+  site: 'https://www.lpclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-lafourche-parish-clerk-of-court
+  state: LA
+  name: 'Lafourche Parish Clerk of Court'
+  site: 'https://lafourcheclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://lafourcheclerk.com/privacy-policy/'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-livingston-parish-clerk-of-court
+  state: LA
+  name: 'Livingston Parish Clerk of Court'
+  site: 'https://www.livclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-orleans-parish-civil-clerk-of-court
+  state: LA
+  name: 'Orleans Parish Civil Clerk of Court'
+  site: 'https://orleanscivilclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-plaquemines-parish-clerk-of-court
+  state: LA
+  name: 'Plaquemines Parish Clerk of Court'
+  site: 'https://clerk25th.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-pointe-coupee-parish-clerk-of-court
+  state: LA
+  name: 'Pointe Coupee Parish Clerk of Court'
+  site: 'https://pcclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://pcclerk.org/wp-content/uploads/2025/12/Pointe-Coupee-Parish-Clerk-Terms-of-Use.pdf'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-rapides-parish-clerk-of-court
+  state: LA
+  name: 'Rapides Parish Clerk of Court'
+  site: 'https://rapidesclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://rapidesclerk.org/privacy-policy/'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-red-river-parish-clerk-of-court
+  state: LA
+  name: 'Red River Parish Clerk of Court'
+  site: 'https://redriverclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-richland-parish-clerk-of-court
+  state: LA
+  name: 'Richland Parish Clerk of Court'
+  site: 'https://richlandparishclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-st-helena-parish-clerk-of-court
+  state: LA
+  name: 'St. Helena Parish Clerk of Court'
+  site: 'https://www.sthelenaclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge. robots.txt disallows this page; it is recorded and no longer limits a request (D-982)."
+- key: la-st-john-the-baptist-parish-clerk-of-court
+  state: LA
+  name: 'St. John the Baptist Parish Clerk of Court'
+  site: 'https://www.sjbparishclerk.gov/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.sjbparishclerk.gov/_files/ugd/db0428_b0ff2ab882784c478cdf2d75a23506e2.pdf'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-st-tammany-parish-clerk-of-court
+  state: LA
+  name: 'St. Tammany Parish Clerk of Court'
+  site: 'https://www.sttammanyclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.sttammanyclerk.org/terms'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-tangipahoa-parish-clerk-of-court
+  state: LA
+  name: 'Tangipahoa Parish Clerk of Court'
+  site: 'https://www.tangiclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.tangiclerk.org/Privacy-Policy'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-tensas-parish-clerk-of-court
+  state: LA
+  name: 'Tensas Parish Clerk of Court'
+  site: 'https://tensasclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-union-parish-clerk-of-court
+  state: LA
+  name: 'Union Parish Clerk of Court'
+  site: 'https://www.upclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-vernon-parish-clerk-of-court
+  state: LA
+  name: 'Vernon Parish Clerk of Court'
+  site: 'https://vernonparishcoc.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-west-baton-rouge-parish-clerk-of-court
+  state: LA
+  name: 'West Baton Rouge Parish Clerk of Court'
+  site: 'https://www.wbrclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-west-carroll-parish-clerk-of-court
+  state: LA
+  name: 'West Carroll Parish Clerk of Court'
+  site: 'https://westcarrollclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
 - key: ma-state-election-office
   state: MA
   name: 'Massachusetts state election office'
