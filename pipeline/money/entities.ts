@@ -10,6 +10,7 @@ import {
   BEntityLinkSchema,
 } from '@citizenrun/shared/kinds';
 import { entityKey, entityLinkKey, entitySpellingKey, filerKey } from '@citizenrun/shared/funding';
+import { decodeHtml } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -1056,7 +1057,7 @@ export async function gatherEntityEvidence(
       'application/json',
     );
     const text = /html/i.test(contentType)
-      ? extractHtmlText(Buffer.from(page.bytes).toString('utf8'))
+      ? extractHtmlText(decodeHtml(page.bytes, page.contentType))
       : '';
     const ok = text !== '' && isQuoteGrounded(quote.quote, textKeys(text));
     grounded += ok ? 1 : 0;

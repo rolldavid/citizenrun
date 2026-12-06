@@ -10,6 +10,7 @@ import type { UnitRow } from '../extract/stage6-files.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { rawBodyKey } from './discover.ts';
+import { decodeHtml } from './text-decode.ts';
 import { extractHtmlText } from './text-html.ts';
 import { PdfUnreadable, extractPdfText } from './text-pdf.ts';
 import { storeText } from './text-store.ts';
@@ -53,7 +54,9 @@ export async function pageText(bucket: DataBucket, page: KeptPage): Promise<Page
     return { kind: 'skip', reason: 'body_missing' };
   }
   if (page.kind === 'html') {
-    const text = extractHtmlText(new TextDecoder('utf-8').decode(bytes));
+    // The cached body keeps the response's Content-Type, whose charset names the encoding.
+    const contentType = key === null ? null : ((await bucket.head(key))?.contentType ?? null);
+    const text = extractHtmlText(decodeHtml(bytes, contentType));
     return { kind: 'text', text, textSha256: await storeText(bucket, text) };
   }
   let pdf;
