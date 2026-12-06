@@ -3921,6 +3921,40 @@
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
 
+- id: il-county-election-offices
+  kind: crawl_host
+  name: Illinois election authorities
+  publisher: Illinois State Board of Elections
+  url: https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-05
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Illinois State Board of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of the 108 election authorities (101 county clerks, one county election commission and six municipal election commissions), shown when a visitor chooses All Election Authorities on the page's public search form; read on 2026-12-05 through the fetcher. robots.txt disallows the host; it is recorded and no longer limits a request (D-982). An office enters the crawl registry only with a website the list gives."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: la-parish-election-offices
+  kind: crawl_host
+  name: Louisiana parish election officials
+  publisher: Louisiana Secretary of State
+  url: https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf
+  terms_url: https://www.sos.la.gov/disclaimer
+  terms_read_on: 2026-12-05
+  basis: A public list of the state election office, read through the fetcher; only parish names and the office email domains of the clerks of court are taken, to find each clerk's own website.
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The Secretary of State's Louisiana Parish Election Officials list (clerks of court and registrars of voters, as of 2026-11-05), linked from the qualifying page and read on 2026-12-05 through the fetcher. It gives no website addresses: a clerk of court enters the crawl registry only when the list gives an email domain of the office's own and the site at that domain names the office. Registrars of voters use sos.la.gov addresses and are covered by the state office's entry. robots.txt disallows the host; it is recorded and no longer limits a request (D-982)."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
 - id: md-county-election-offices
   kind: crawl_host
   name: Maryland county election offices
