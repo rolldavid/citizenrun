@@ -1984,7 +1984,25 @@
                   "already_withdrawn",
                   "value_invalid",
                   "action_not_allowed",
-                  "use_report_decision"
+                  "use_report_decision",
+                  "signups_closed",
+                  "posting_paused",
+                  "uploads_paused",
+                  "web_video_paused",
+                  "dms_paused",
+                  "id_conflict",
+                  "account_banned",
+                  "text_not_allowed",
+                  "link_not_allowed_yet",
+                  "id_out_of_window",
+                  "media_invalid",
+                  "links_not_allowed",
+                  "tag_not_allowed",
+                  "tag_target_not_found",
+                  "cannot_follow_self",
+                  "cannot_block_self",
+                  "invalid_parent",
+                  "cannot_report_self"
                 ]
               },
               "message": {
