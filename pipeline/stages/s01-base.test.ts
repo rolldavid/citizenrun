@@ -1,6 +1,13 @@
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
+import type { BJurisdiction } from '@citizenrun/shared';
+import { BJurisdictionSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import type { StageOutput } from '../lib/runner.ts';
+import { ConflictRowSchema } from '../lib/conflicts.ts';
+import { readNdjsonGz } from '../lib/ndjson.ts';
+import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
+import type { StageModule, StageOutput } from '../lib/runner.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import { timezoneRegister } from '../lib/timezones.ts';
 import { readXlsxSheets, writeXlsx } from '../lib/xlsx.ts';
 import type { XlsxValue } from '../lib/xlsx.ts';
@@ -11,14 +18,20 @@ import { LISTING_FILE, LISTING_URL, readListing } from '../sources/census-gus.ts
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
 import { s01Sample, scriptedRun } from '../sources/dataset.fixtures.ts';
+import { SCHOOL_FINANCE_2022, SUMMARY_2022, UNIT_FILES } from '../sources/gov-finance.ts';
+import type { GovFinanceInputs } from '../sources/gov-finance.ts';
 import {
   SCHOOL_FINANCE_DATASET,
   SCHOOL_FINANCE_EDITION,
   SCHOOL_FINANCE_FILE,
+  SCHOOL_FINANCE_HEADER,
   SCHOOL_FINANCE_URL,
   readSchoolBudgets,
 } from '../sources/school-finance.ts';
-import { budgetFields } from './base/budgets.ts';
+import { readSavedSample } from '../testing/saved-sample.ts';
+import { stateBudgets } from './base/budgets.ts';
+import { CoverageRowSchema } from './base/coverage.ts';
+import { TOTAL_EXPENDITURE_CITATION } from './base/finance-items.ts';
 import {
   approxDistrictRow,
   approxGeometryRow,
@@ -41,7 +54,7 @@ import {
 } from './base/listing.ts';
 import type { UnitCounts } from './base/listing.ts';
 import { acsIndex, acsPopulation } from './base/population.ts';
-import { runState, s01Base } from './s01-base.ts';
+import { BudgetRefreshError, runState, s01Base, withBudget } from './s01-base.ts';
 
 const LISTING_SAMPLE = 'census-gus/govt-units-2026-first50.xlsx';
 const SCHOOL_SAMPLE = 'school-finance/elsec24t-first50.xlsx';
@@ -431,6 +444,7 @@ describe('stage 1: the module and the state run', () => {
       'unit_counts',
       'join_rate',
       'geometry_valid',
+      'finance_item_codes',
     ]);
     const { ctx } = scriptedRun(() => undefined);
     const states = await s01Base.states(ctx);
@@ -493,9 +507,24 @@ describe('stage 1: the module and the state run', () => {
     const units = (await rowsOf(await s01Sample(LISTING_SAMPLE))).filter(
       (row) => row.fips_state === '01',
     );
+    // No government finance file was read: only the school file gives budgets.
+    const noFinance: GovFinanceInputs = {
+      unitFiles: [],
+      unknownCodes: [],
+      summary: null,
+      school2022: null,
+      used: [],
+    };
+    const budgeted = stateBudgets({
+      state: 'AL',
+      fips: '01',
+      units: units.map((listed) => ({ pid6: listed.pid6, kind: unitKind(listed) })),
+      finance: noFinance,
+      schoolBudgets,
+      now: new Date(CHECKED_AT),
+    });
     const rows = units.map((listed) => {
       const kind = unitKind(listed);
-      const found = budgetFields(new Map(), schoolBudgets, { pid6: listed.pid6, kind });
       return unitJurisdictionRow({
         state: 'AL',
         kind,
@@ -504,10 +533,7 @@ describe('stage 1: the module and the state run', () => {
         parentKey: null,
         website: null,
         register: timezoneRegister([]),
-        budget:
-          found.budget_cents === null || found.budget_year === null || found.meta === null
-            ? null
-            : { cents: found.budget_cents, year: found.budget_year, meta: found.meta },
+        budget: budgeted.budgets.get(listed.pid6) ?? null,
         label: null,
         checkedAt: CHECKED_AT,
       });
@@ -533,5 +559,322 @@ describe('stage 1: the module and the state run', () => {
     const withBudget = rows.filter((row) => row.budget_cents !== null);
     expect(withBudget.every((row) => row.kind === 'school_district')).toBe(true);
     expect(withBudget).toHaveLength(24);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// base --refresh budgets
+
+const GOV_FINANCE_FIXTURE = join(
+  import.meta.dirname,
+  '..',
+  'sources',
+  '__fixtures__',
+  'gov-finance',
+  '2022-individual-unit-file-de.zip',
+);
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const REFRESH_NOW = new Date('2026-12-06T12:00:00.000Z');
+
+type Cell = string | number | null;
+
+/** A summary sheet in the 2022 table's layout, with each state's local direct expenditure. */
+function summaryWorkbook(local: Readonly<Record<string, number>>): Promise<Uint8Array> {
+  const states = [...PIPELINE_STATES].sort((a, b) => (a.name < b.name ? -1 : 1));
+  const names: Cell[] = [null, 'Description', 'United States Total', null, null, null, null];
+  const levels: Cell[] = [
+    null,
+    null,
+    'State & local',
+    'State & local',
+    ' State',
+    ' Local',
+    ' Local',
+  ];
+  const kinds: Cell[] = [null, null, 'amount1', 'CV', 'amount', 'amount1', 'CV'];
+  const line: Cell[] = [56, 'Direct expenditure', 1, 0, 1, 1, 0];
+  for (const state of states) {
+    names.push(state.name, null, null, null, null);
+    levels.push('State & local', 'State & local', ' State', ' Local', ' Local');
+    kinds.push('amount1', 'CV', 'amount', 'amount1', 'CV');
+    line.push(1, 0, 1, local[state.code] ?? 1, 0);
+  }
+  return writeXlsx([{ name: SUMMARY_2022.sheet, rows: [names, levels, kinds, line] }]);
+}
+
+/** The 2022 school file with one row: Caesar Rodney School District, Delaware. */
+function schoolWorkbook(totalExp: number): Promise<Uint8Array> {
+  const row = SCHOOL_FINANCE_HEADER.map((name): Cell => {
+    if (name === 'PID6') return '101855';
+    if (name === 'FIPST') return '10';
+    if (name === 'TOTALEXP') return totalExp;
+    return null;
+  });
+  return writeXlsx([{ name: SCHOOL_FINANCE_2022.sheet, rows: [[...SCHOOL_FINANCE_HEADER], row] }]);
+}
+
+async function storeDataset(
+  bucket: ReturnType<typeof scriptedRun>['bucket'],
+  where: { dataset: string; edition: string; file: string; url: string },
+  bytes: Uint8Array,
+  contentType: string,
+): Promise<void> {
+  await bucket.putBytes(
+    bucketKeys.dataset(where.dataset, where.edition, where.file),
+    bytes,
+    contentType,
+  );
+  await bucket.putJson(
+    bucketKeys.dataset(where.dataset, where.edition, EDITION_RECORD_FILE),
+    {
+      dataset: where.dataset,
+      edition: where.edition,
+      downloaded_on: '2026-11-26',
+      source_url: where.url,
+      seeded: false,
+      files: [
+        {
+          name: where.file,
+          url: where.url,
+          sha256: 'c'.repeat(64),
+          bytes: bytes.byteLength,
+          etag: null,
+          last_modified: null,
+        },
+      ],
+    },
+    EditionRecordSchema,
+  );
+}
+
+const OLD_META = {
+  source_url: 'https://www2.census.gov/programs-surveys/gov-finances/tables/2022/old.csv',
+  quote: 'an earlier figure',
+  confidence: 'medium',
+  checked_at: '2026-01-01T00:00:00.000Z',
+} as const;
+const POPULATION_META = {
+  source_url: LISTING_URL,
+  quote: 'POPULATION 1',
+  confidence: 'medium',
+  checked_at: '2026-01-01T00:00:00.000Z',
+} as const;
+
+function jurisdiction(
+  pid6: string | null,
+  kind: BJurisdiction['kind'],
+  budget: { cents: number; year: number } | null,
+): BJurisdiction {
+  return BJurisdictionSchema.parse({
+    source_key: pid6 === null ? 'state:DE' : `census:${pid6}`,
+    kind,
+    name: `Unit ${pid6 ?? 'DE'}`,
+    state: 'DE',
+    census_id: pid6,
+    parent_key: null,
+    population: 1,
+    website: null,
+    timezone: 'America/New_York',
+    budget_cents: budget?.cents ?? null,
+    budget_year: budget?.year ?? null,
+    census_active: pid6 === null ? null : true,
+    label_lng: null,
+    label_lat: null,
+    field_meta:
+      budget === null
+        ? { population: POPULATION_META }
+        : { budget_cents: OLD_META, population: POPULATION_META },
+  });
+}
+
+/** A complete stage 1 output for Delaware, written through the runner as a base run leaves it. */
+async function previousOutput(ctx: ReturnType<typeof scriptedRun>['ctx']): Promise<void> {
+  const module: StageModule = {
+    id: 's01-base',
+    milestone: 2,
+    blockingChecks: [],
+    states: () => Promise.resolve(['DE']),
+    async run(_ctx, _state, opts) {
+      const files = [
+        await opts.out.writeRows('jurisdictions', [
+          jurisdiction('101812', 'city', null),
+          jurisdiction('101829', 'special_district', { cents: 1, year: 2022 }),
+          jurisdiction('101855', 'school_district', null),
+          jurisdiction('124143', 'county', { cents: 5, year: 2017 }),
+          jurisdiction(null, 'state', null),
+        ]),
+        await opts.out.writeRows('districts', [
+          { source_key: 'tiger:county:10001', name: 'Kent', population: 1.5 },
+          { source_key: 'tiger:county:10003', name: 'New Castle', population: null },
+        ]),
+        await opts.out.writeRows('coverage', [
+          { name: 'budgets:units', value: 99 },
+          { name: 'finance_state_failed', value: 1 },
+          { name: 'units:county', value: 1 },
+        ]),
+      ];
+      return {
+        files,
+        checks: [
+          { name: 'listing_header', passed: true, detail: 'four tabs' },
+          { name: 'finance_state_total:DE', passed: false, detail: 'an earlier run' },
+        ],
+        datasets: {
+          'census-gus': {
+            edition: '2026',
+            downloaded_on: '2026-11-26',
+            source_url:
+              'https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip',
+          },
+        },
+      };
+    },
+  };
+  const result = await runStage(module, ctx, ['DE'], { dryRun: false });
+  expect(result.exitCode).toBe(0);
+}
+
+async function rowsOfStage<T>(
+  bucket: ReturnType<typeof scriptedRun>['bucket'],
+  name: string,
+  schema: Parameters<typeof readStageRows<T>>[4],
+): Promise<T[]> {
+  const rows: T[] = [];
+  for await (const row of readStageRows(bucket, 's01-base', 'DE', name, schema)) rows.push(row);
+  return rows;
+}
+
+describe('stage 1: base --refresh budgets', () => {
+  it('changes only the budget fields and the budget counters', async () => {
+    const { bucket, ctx } = scriptedRun(() => undefined, REFRESH_NOW);
+    const census = UNIT_FILES.find((file) => file.year === 2022);
+    if (census === undefined) throw new Error('the census year has a unit file');
+    await storeDataset(
+      bucket,
+      census,
+      (await readSavedSample(GOV_FINANCE_FIXTURE)).bytes,
+      'application/zip',
+    );
+    // The saved cut's local direct expenditure: 91,020 + 145,388 + 2 thousand dollars.
+    await storeDataset(bucket, SUMMARY_2022, await summaryWorkbook({ DE: 236_410 }), XLSX);
+    await storeDataset(bucket, SCHOOL_FINANCE_2022, await schoolWorkbook(149_627), XLSX);
+    await previousOutput(ctx);
+    const before = await readStageMeta(bucket, 's01-base', 'DE');
+    const beforeRows = await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema);
+
+    const run = await runStage(s01Base, ctx, ['DE'], { dryRun: false, refresh: 'budgets' });
+    expect(run.exitCode).toBe(0);
+    const after = await readStageMeta(bucket, 's01-base', 'DE');
+    // The same files in the same order; only the coverage gains the budget counters.
+    expect(after?.files.map((file) => [file.name, file.rows])).toEqual([
+      ['jurisdictions', 5],
+      ['districts', 2],
+      ['coverage', 13],
+    ]);
+    expect(before?.files.map((file) => file.name)).toEqual([
+      'jurisdictions',
+      'districts',
+      'coverage',
+    ]);
+    // The districts are copied unchanged, to the byte.
+    expect(after?.files.find((file) => file.name === 'districts')?.sha256).toBe(
+      before?.files.find((file) => file.name === 'districts')?.sha256,
+    );
+
+    const rows = await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema);
+    const strip = (row: BJurisdiction) => {
+      const rest: Partial<BJurisdiction> = { ...row };
+      delete rest.budget_cents;
+      delete rest.budget_year;
+      const fieldMeta = { ...row.field_meta };
+      delete fieldMeta['budget_cents'];
+      return { ...rest, field_meta: fieldMeta };
+    };
+    expect(rows.map(strip)).toEqual(beforeRows.map(strip));
+    const byKey = new Map(rows.map((row) => [row.source_key, row]));
+    const computed = (pid6: string, thousands: number) => ({
+      budget_cents: thousands * 100_000,
+      budget_year: 2022,
+      field_meta: {
+        budget_cents: {
+          source_url: census.url,
+          quote: `PID6 ${pid6}: total expenditure ${String(thousands)} (2022)`,
+          confidence: 'medium',
+          checked_at: '2026-11-26T00:00:00.000Z',
+          rule_citation: TOTAL_EXPENDITURE_CITATION,
+        },
+        population: POPULATION_META,
+      },
+    });
+    expect(byKey.get('census:124143')).toMatchObject(computed('124143', 91_020));
+    // The budget entry keeps its place in field_meta.
+    expect(Object.keys(byKey.get('census:124143')?.field_meta ?? {})).toEqual([
+      'budget_cents',
+      'population',
+    ]);
+    expect(byKey.get('census:101855')).toMatchObject(computed('101855', 149_627));
+    expect(byKey.get('census:101812')).toMatchObject({ budget_cents: 200_000, budget_year: 2022 });
+    // Hartly Tax Ditch states no expenditure: its earlier budget is gone, with its proof.
+    expect(byKey.get('census:101829')).toMatchObject({
+      budget_cents: null,
+      budget_year: null,
+      field_meta: { population: POPULATION_META },
+    });
+    expect(byKey.get('census:101829')?.field_meta).not.toHaveProperty('budget_cents');
+    expect(byKey.get('state:DE')).toEqual(beforeRows.find((row) => row.source_key === 'state:DE'));
+
+    const coverage = await rowsOfStage(bucket, 'coverage', CoverageRowSchema);
+    const counters = new Map(coverage.map((row) => [row.name, row.value]));
+    expect(counters.get('units:county')).toBe(1);
+    expect(counters.get('budgets:units')).toBe(4);
+    expect(counters.get('budgets:with_budget')).toBe(3);
+    expect(counters.get('finance_state_failed')).toBe(0);
+    expect(counters.get('finance_state_diff_permille')).toBe(0);
+    expect(counters.get('finance_no_expenditure_items')).toBe(1);
+
+    expect(after?.checks.map((check) => [check.name, check.passed])).toEqual([
+      ['listing_header', true],
+      ['finance_item_codes', true],
+      ['finance_state_total:DE', true],
+      ['finance_school_check:DE', true],
+    ]);
+    expect(Object.keys(after?.datasets ?? {}).sort()).toEqual([
+      'census-gus',
+      'gov-finance',
+      'gov-finance-summary-2022',
+      'school-finance-2022',
+    ]);
+    // No school district differed: the conflicts file is written empty.
+    const conflicts = await bucket.getStream(bucketKeys.conflictsReport('s01-base', 'DE'));
+    if (conflicts === null) throw new Error('the conflicts file is written');
+    const conflictRows = [];
+    for await (const row of readNdjsonGz(conflicts.body, ConflictRowSchema)) conflictRows.push(row);
+    expect(conflictRows).toEqual([]);
+  });
+
+  it('a state with no stage 1 output, and the nation, fail without writing', async () => {
+    const { bucket, ctx } = scriptedRun(() => undefined, REFRESH_NOW);
+    const out: StageOutput = {
+      writeRows() {
+        throw new Error('a refresh with nothing to refresh writes nothing');
+      },
+    };
+    await expect(
+      s01Base.run(ctx, 'DE', { dryRun: false, out, refresh: 'budgets' }),
+    ).rejects.toBeInstanceOf(BudgetRefreshError);
+    await expect(
+      s01Base.run(ctx, 'US', { dryRun: false, out, refresh: 'budgets' }),
+    ).rejects.toBeInstanceOf(BudgetRefreshError);
+    expect(await readStageMeta(bucket, 's01-base', 'DE')).toBeNull();
+  });
+
+  it('withBudget clears a budget and its proof, or sets them', () => {
+    const row = jurisdiction('124143', 'county', { cents: 5, year: 2017 });
+    expect(withBudget(row, null)).toMatchObject({ budget_cents: null, budget_year: null });
+    expect(withBudget(row, null).field_meta).toEqual({ population: POPULATION_META });
+    const unbudgeted = jurisdiction('101812', 'city', null);
+    const set = withBudget(unbudgeted, { cents: 7, year: 2024, meta: OLD_META });
+    expect(set).toMatchObject({ budget_cents: 7, budget_year: 2024 });
+    expect(Object.keys(set.field_meta)).toEqual(['population', 'budget_cents']);
   });
 });
