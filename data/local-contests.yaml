@@ -541,7 +541,7 @@
 # --- WA (MEDSL: the place column holds the county; county commissioner strings take many forms) ---
 - state: WA
   source: medsl
-  office_pattern: '^(?!.*\b(?:PUD|PUBLIC|PORT|HOSPITAL|FIRE)\b)(?:[A-Z]+ ){0,2}(?:COUNTY )?COMMISSIONER(?: COMMISSIONER)?$'
+  office_pattern: '^(?!.*\b(?:PUD|PUBLIC|PORT|HOSPITAL|FIRE|INSURANCE)\b)(?:[A-Z]+ ){0,2}(?:COUNTY )?COMMISSIONER(?: COMMISSIONER)?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: county
