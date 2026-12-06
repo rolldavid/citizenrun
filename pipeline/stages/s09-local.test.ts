@@ -102,7 +102,7 @@ describe('s09-local', () => {
         'holder_conflict=1 seat_unknown=0 no_office=0 vacancy_statements=1 meeting_times=2 ' +
         'photos=0 requests_legistar=8 past_holders=1 non_member=0 clients_failed=0 ' +
         `main_body_unknown=0 wikidata_no_office=${String(placedElsewhere)} wikidata_ambiguous=0 ` +
-        'holder_conflict_refused=1 stopped=no',
+        'holder_conflict_refused=0 stopped=no',
     );
     expect(meta?.datasets).toMatchObject({
       legistar: { edition: '2026-11-26', source_url: 'https://webapi.legistar.com/' },
@@ -168,7 +168,7 @@ describe('s09-local', () => {
     });
     expect(await rows(bucket, 'assets', z.unknown())).toEqual([]);
 
-    // The client's state, the review list and the (empty) conflicts file.
+    // The client's state, the review list and the conflicts file.
     const state = await readClientState(ctx, 'seattle');
     expect(state).toMatchObject({
       main_body_id: '138',

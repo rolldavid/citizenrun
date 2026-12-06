@@ -141,7 +141,21 @@ describe('s09-local on the storage harness', () => {
     for await (const row of readNdjsonGz(found?.body ?? never(), ConflictRowSchema)) {
       conflictRows.push(row);
     }
-    expect(conflictRows).toEqual([]);
+    // One row, naming the two people by source key only.
+    expect(conflictRows).toEqual([
+      expect.objectContaining({
+        table: 'officeholders',
+        field: 'person',
+        chosen: expect.objectContaining({ value: 'legistar:seattle:889' }) as unknown,
+        others: [
+          expect.objectContaining({
+            value: 'wikidata:Q135927619',
+            source_url: 'https://www.wikidata.org/wiki/Q135927619',
+          }),
+        ],
+      }),
+    ]);
+    expect(JSON.stringify(conflictRows)).not.toContain('Katie Wilson');
   });
 });
 

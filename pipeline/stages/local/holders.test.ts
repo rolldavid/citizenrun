@@ -209,8 +209,8 @@ describe('localHolders', () => {
         ],
       },
     ]);
-    // The row names person keys only; until conflicts.ts accepts them, the stage counts it refused.
-    expect(ConflictRowSchema.safeParse(out.conflicts[0]).success).toBe(false);
+    // The row names person keys only, which the conflicts file accepts.
+    expect(ConflictRowSchema.safeParse(out.conflicts[0]).success).toBe(true);
     expect(out.review).toEqual([
       expect.objectContaining({
         legistar_name: 'Fixture Member 3',

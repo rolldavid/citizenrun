@@ -27,13 +27,19 @@ export const CONFLICT_TABLES = [
   'elector_contests',
 ] as const;
 
-/** A holder date or a party key only: never a person's name or free text. */
+/** A person's source key (a local holder, D-944): never a name. */
+const PERSON_SOURCE_KEY = /^(legistar:[a-z0-9][a-z0-9-]{0,62}:[0-9]{1,15}|wikidata:Q[0-9]{1,12})$/;
+
+/** A holder date, a party key or a person source key only: never a person's name or free text. */
 const ConflictValueSchema = z
   .string()
   .max(500)
   .refine(
-    (value) => IsoDateSchema.safeParse(value).success || PartySchema.safeParse(value).success,
-    'a conflict value is a date or a party key',
+    (value) =>
+      IsoDateSchema.safeParse(value).success ||
+      PartySchema.safeParse(value).success ||
+      PERSON_SOURCE_KEY.test(value),
+    'a conflict value is a date, a party key or a person source key',
   );
 
 export const ConflictRowSchema = z.strictObject({
@@ -72,6 +78,7 @@ const CONFLICT_STAGES = [
   's07-money',
   's08-filings',
   's09-people',
+  's09-local',
   's11-lean',
 ] as const satisfies readonly StageId[];
 
