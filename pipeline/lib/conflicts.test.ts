@@ -87,4 +87,35 @@ describe('the conflicts file', () => {
     expect(ConflictRowSchema.safeParse(named).success).toBe(false);
     expect(ConflictRowSchema.safeParse(conflict('fixture-office', 'since')).success).toBe(true);
   });
+
+  it('a count is a conflict value; a signed, decimal or zero-led number is not', () => {
+    const counted = (value: string) =>
+      conflict('tiger:county:99001', 'registered', {
+        table: 'districts',
+        chosen: { value, source_url: null, checked_at: CHECKED },
+        others: [{ value: '0', source_url: null, quote: null, checked_at: CHECKED }],
+      });
+    for (const value of ['0', '41250', '123456789012345']) {
+      expect(ConflictRowSchema.safeParse(counted(value)).success).toBe(true);
+    }
+    for (const value of ['-1', '012', '12.5', '1,000', '1234567890123456', '1e5']) {
+      expect(ConflictRowSchema.safeParse(counted(value)).success).toBe(false);
+    }
+  });
+
+  it("the registration stage's conflicts read back after the money stage's", async () => {
+    const bucket = createMemoryBucket();
+    const registered = conflict('tiger:county:99001', 'registered', {
+      table: 'districts',
+      chosen: { value: '41250', source_url: null, checked_at: CHECKED },
+      others: [{ value: '40100', source_url: null, quote: null, checked_at: CHECKED }],
+    });
+    await writeConflicts({ bucket }, 's07-registration', 'ZZ', [registered]);
+    await writeConflicts({ bucket }, 's07-money', 'ZZ', [conflict('fixture-office', 'since')]);
+    const rows = await readConflicts({ bucket }, 'ZZ');
+    expect(rows.map((row) => [row.stage, row.field])).toEqual([
+      ['s07-money', 'since'],
+      ['s07-registration', 'registered'],
+    ]);
+  });
 });

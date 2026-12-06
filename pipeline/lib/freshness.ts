@@ -107,6 +107,7 @@ const META_STAGES = [
   's06-extract',
   's07-results',
   's07-money',
+  's07-registration',
   's08-filings',
   's09-people',
   's11-lean',

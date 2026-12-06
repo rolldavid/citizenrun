@@ -329,6 +329,35 @@ describe('field families', () => {
     expect(await statusOf()).toEqual([['openstates-people', '2027-03-10T00:00:00.000Z', 'fresh']]);
   });
 
+  it("the registration stage's datasets count as the last fetch of their source", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    await writeOutput(
+      bucket,
+      's07-registration',
+      'ZZ',
+      {},
+      {
+        datasets: {
+          'eavs-2024': {
+            edition: 'e'.repeat(40),
+            downloaded_on: '2027-03-01',
+            source_url: 'https://example.test/fixture-eavs.zip',
+          },
+        },
+      },
+    );
+    const result = await runFreshness(ctx, {
+      check: false,
+      sources: ['eavs-2024'],
+      states: 'all',
+      out: null,
+    });
+    expect(result.report.sources.map((row) => [row.id, row.last_fetch])).toEqual([
+      ['eavs-2024', '2027-03-01T00:00:00.000Z'],
+    ]);
+  });
+
   it("the daily crawl's page index is the last fetch of crawl-daily", async () => {
     const bucket = createMemoryBucket();
     const ctx = filingsRunContext({ bucket, now: NOW });
