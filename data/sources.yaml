@@ -778,6 +778,53 @@
   validators: { etag: false, last_modified: true, checked_on: 2026-12-05 }
   fields: ['FIPSCode', 'Jurisdiction_Name', 'State_Full', 'State_Abbr', 'A1a', 'A1b', 'A1c']
 
+- id: census-ct-cousub-crosswalk
+  kind: dataset
+  name: Connecticut county to county subdivision crosswalk, 2022 (ct_cou_to_cousub_crosswalk.txt)
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-06
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "The Census Bureau's crosswalk for Connecticut's change from its eight counties to nine planning regions as county equivalents (2022): one pipe-delimited row per county subdivision with STATEFP, OLD_COUNTYFP, the former county's name, NEW_COUNTYFP, the planning region's name, COUSUBFP, OLD_COUSUB_GEOID, NEW_COUSUB_GEOID, the name, COUSUBNS, LSAD, FUNCSTAT and CLASSFP. Four header cells span two lines (the name, then the standard in parentheses); the file starts with a byte order mark and ends with a glossary. The county subdivision code is unchanged; only the county part of the GEOID moves. 174 rows: 169 towns and 5 rows of undefined county subdivisions (COUSUBFP 00000), one per former county and planning region pair that has one. The registration stage reads EAVS's Connecticut town codes, which use the former counties, through OLD_COUSUB_GEOID to NEW_COUSUB_GEOID, the codes stage 1's county subdivisions carry. Listed in https://www2.census.gov/geo/docs/reference/ct_change/ with an .xlsx of the same table. Downloaded through the fetcher on 2026-12-06: 22,091 bytes, Last-Modified Mon, 11 Sep 2023 13:42:52 GMT, no ETag. robots.txt of www2.census.gov allows the path."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: registration, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'Census Bureau geographic change crosswalks, issued when a state changes its county equivalents',
+      every_days: 3650,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-06 }
+  fields:
+    [
+      'STATEFP',
+      'OLD_COUNTYFP',
+      'OLD_COUNTY_NAMELSAD',
+      'NEW_COUNTYFP',
+      'NEW_COUNTY_NAMELSAD',
+      'COUSUBFP',
+      'OLD_COUSUB_GEOID',
+      'NEW_COUSUB_GEOID',
+      'COUSUB_NAMELSAD',
+      'COUSUBNS',
+      'COUSUB_LSAD',
+      'COUSUB_FUNCSTAT',
+      'COUSUB_CLASSFP',
+    ]
+
 - id: openstates
   kind: dataset
   name: Open States legislator CSV files

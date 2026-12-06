@@ -5,7 +5,14 @@ import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema } from '../lib/conflicts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
-import { NO_FETCHER, StageFailedSchema, readStageRows, runStage } from '../lib/runner.ts';
+import {
+  NO_FETCHER,
+  StageFailedSchema,
+  readStageMeta,
+  readStageRows,
+  runStage,
+} from '../lib/runner.ts';
+import { CT_CROSSWALK } from '../sources/ct-cousub-crosswalk.ts';
 import { EAVS_EDITIONS } from '../sources/eavs.ts';
 import type { EavsEditionRows, EavsRow } from '../sources/eavs.ts';
 import type { StateStatisticsReader } from '../sources/registration/index.ts';
@@ -345,6 +352,79 @@ describe('the registration stage', () => {
     expect(failed?.checks).toEqual([
       { name: 'base_districts', passed: false, detail: 'no stage 1 output' },
     ]);
+  });
+
+  it("Connecticut's towns are read through the crosswalk, which the stage records", async () => {
+    const bucket = createMemoryBucket();
+    const town = 'tiger:cousub:0912008070';
+    await writeStageOutput(bucket, 's01-base', 'CT', {
+      districts: [{ source_key: 'tiger:state:09' }, { source_key: town }],
+    });
+    const crosswalkUse = {
+      edition: '2022',
+      downloaded_on: '2026-12-06',
+      source_url: CT_CROSSWALK.url,
+    };
+    const fetched: boolean[] = [];
+    const ctEdition = edition([]);
+    const module = makeS07Registration({
+      fetch: true,
+      loadCtCrosswalk: (_ctx, fetch) => {
+        fetched.push(fetch);
+        return Promise.resolve({
+          codes: new Map([['0900108070', '0912008070']]),
+          dataset: crosswalkUse,
+        });
+      },
+      loadEavs: () =>
+        Promise.resolve([
+          {
+            ...ctEdition,
+            byState: new Map([
+              [
+                'CT',
+                [
+                  { ...eavsRow('0900108070', 80_000), state: 'CT' },
+                  { ...eavsRow('0900123890', 5_000), state: 'CT' },
+                ],
+              ],
+            ]),
+          },
+        ]),
+      loadStateStatistics: () => Promise.resolve(NO_REGISTER),
+    });
+    const ctx = fixtureContext({ bucket, fetcher: NO_FETCHER, now: NOW });
+    expect((await runStage(module, ctx, ['CT'], { dryRun: false })).exitCode).toBe(0);
+    expect(fetched).toEqual([true]);
+    const out: string[] = [];
+    for await (const r of readStageRows(
+      bucket,
+      's07-registration',
+      'CT',
+      S07_REGISTRATION_FILES.registrations,
+      BDistrictRegistrationSchema,
+    )) {
+      out.push(`${r.source_key} ${String(r.registered)}`);
+    }
+    // Easton's code is not in this crosswalk: it stays unmapped, counted.
+    expect(out).toEqual([`${town}|2024-11-05|eavs 80000`]);
+    const meta = await readStageMeta(bucket, 's07-registration', 'CT');
+    expect(meta?.datasets[CT_CROSSWALK.dataset]).toEqual(crosswalkUse);
+  });
+
+  it('another state never reads the crosswalk', async () => {
+    const bucket = createMemoryBucket();
+    await stageOne(bucket);
+    const module = makeS07Registration({
+      fetch: false,
+      loadCtCrosswalk: () => Promise.reject(new Error('read for ZZ')),
+      loadEavs: () => Promise.resolve([edition([eavsRow('9900100000', 10)])]),
+      loadStateStatistics: () => Promise.resolve(NO_REGISTER),
+    });
+    const ctx = fixtureContext({ bucket, fetcher: NO_FETCHER, now: NOW });
+    expect((await runStage(module, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's07-registration', 'ZZ');
+    expect(Object.keys(meta?.datasets ?? {})).toEqual(['eavs-2024']);
   });
 
   it('runs every state of stage 1 but the nation', async () => {

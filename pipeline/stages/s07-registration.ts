@@ -9,6 +9,8 @@ import { z } from 'zod';
 import { writeConflicts } from '../lib/conflicts.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { CT_CROSSWALK, loadCtCrosswalk } from '../sources/ct-cousub-crosswalk.ts';
+import type { CtCrosswalk } from '../sources/ct-cousub-crosswalk.ts';
 import { eavsAsOf, eavsDistrictKey, loadEavs } from '../sources/eavs.ts';
 import type { EavsEditionRows, EavsUnavailable } from '../sources/eavs.ts';
 import { STATE_STATISTICS_READERS } from '../sources/registration/index.ts';
@@ -145,13 +147,15 @@ export function eavsRegistrations(input: {
   stateFips: string;
   districts: ReadonlySet<string>;
   counts: Counts;
+  /** Connecticut's former-county codes to its planning-region codes (CT only). */
+  crosswalk?: ReadonlyMap<string, string> | undefined;
 }): BDistrictRegistration[] {
   const { edition, counts } = input;
   const asOf = eavsAsOf(edition.edition);
   const checkedAt = `${edition.dataset.confirmed_on ?? edition.dataset.downloaded_on}T00:00:00.000Z`;
   const out = new Map<string, BDistrictRegistration>();
   for (const row of edition.byState.get(input.state) ?? []) {
-    const key = eavsDistrictKey(row.code, input.stateFips);
+    const key = eavsDistrictKey(row.code, input.stateFips, input.crosswalk);
     if (key === null || !input.districts.has(key)) {
       counts['eavs_unmapped'] = (counts['eavs_unmapped'] ?? 0) + 1;
       continue;
@@ -224,6 +228,10 @@ export type S07RegistrationDeps = {
     ctx: RunContext,
     fetch: boolean,
   ) => Promise<readonly (EavsEditionRows | EavsUnavailable)[]>;
+  readonly loadCtCrosswalk?: (
+    ctx: RunContext,
+    fetch: boolean,
+  ) => Promise<CtCrosswalk | { reason: string }>;
   readonly loadStateStatistics?: () => Promise<StateStatisticsFile>;
   /** The registered readers; STATE_STATISTICS_READERS unless a test gives others. */
   readonly readers?: Readonly<Record<string, StateStatisticsReader>>;
@@ -263,7 +271,16 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
       const datasets: Record<string, StageResult['datasets'][string]> = {};
       const rows: BDistrictRegistration[] = [];
 
-      // EAVS (A2 step 2).
+      // EAVS (A2 step 2). Connecticut's towns are coded by the former counties: the Census
+      // Bureau's crosswalk gives their planning-region codes; without it they stay unmapped.
+      let crosswalk: ReadonlyMap<string, string> | undefined;
+      if (state === CT_CROSSWALK.state) {
+        const read = await (deps.loadCtCrosswalk ?? loadCtCrosswalk)(ctx, deps.fetch);
+        if ('codes' in read) {
+          crosswalk = read.codes;
+          datasets[CT_CROSSWALK.dataset] = read.dataset;
+        }
+      }
       for (const edition of await (deps.loadEavs ?? loadEavs)(ctx, deps.fetch)) {
         const name = `${EAVS_FILE_CHECK}:${edition.edition.dataset}`;
         if ('reason' in edition) {
@@ -272,7 +289,9 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
         }
         checks.push({ name, passed: true, detail: `edition ${edition.dataset.edition}` });
         datasets[edition.edition.dataset] = edition.dataset;
-        rows.push(...eavsRegistrations({ edition, state, stateFips, districts, counts }));
+        rows.push(
+          ...eavsRegistrations({ edition, state, stateFips, districts, counts, crosswalk }),
+        );
       }
       if (checks.some((check) => !check.passed)) {
         // A blocking check failed: the state's last good output and conflicts stay as they are.

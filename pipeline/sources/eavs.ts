@@ -151,10 +151,17 @@ export async function* readEavsRows(csv: Readable): AsyncIterable<EavsRow> {
  * digits of state, county and `00000` is `tiger:county:<5 digits>`; ten digits whose last five are
  * a county subdivision is `tiger:cousub:<10 digits>`. A nine-digit code is a ten-digit code whose
  * leading zero the file dropped. Any other code (Wisconsin's five-digit municipal numbers, a
- * statewide row, another state's code, a county part of `000`) maps to nothing.
+ * statewide row, another state's code, a county part of `000`) maps to nothing. With `crosswalk`
+ * (Connecticut's former-county codes to its planning-region codes), a ten-digit code it holds is
+ * read as the code it gives.
  */
-export function eavsDistrictKey(code: string, stateFips: string): string | null {
-  const digits = /^\d{9}$/.test(code) ? `0${code}` : code;
+export function eavsDistrictKey(
+  code: string,
+  stateFips: string,
+  crosswalk?: ReadonlyMap<string, string>,
+): string | null {
+  const padded = /^\d{9}$/.test(code) ? `0${code}` : code;
+  const digits = crosswalk?.get(padded) ?? padded;
   if (!/^\d{10}$/.test(digits) || digits.slice(0, 2) !== stateFips) {
     return null;
   }
