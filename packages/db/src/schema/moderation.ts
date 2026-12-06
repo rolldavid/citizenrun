@@ -10,6 +10,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { users } from './accounts.ts';
@@ -159,6 +160,56 @@ export type ModerationFlagRow = typeof moderationFlags.$inferSelect;
 export type NewModerationFlagRow = typeof moderationFlags.$inferInsert;
 
 /**
+ * Material preserved under a legal duty (T-legal_holds). `user_id` and `created_by` are plain
+ * uuids with no foreign key, so deleting the account never touches the row; the row itself is
+ * permanent. `object_keys` are keys in the `legal` bucket.
+ */
+export const legalHolds = pgTable(
+  'legal_holds',
+  {
+    id: uuid('id').primaryKey(),
+    reason: text('reason').notNull(),
+    status: text('status').notNull().default('active'),
+    targetType: text('target_type').notNull(),
+    targetId: uuid('target_id').notNull(),
+    userId: uuid('user_id'),
+    userSnapshot: jsonb('user_snapshot').$type<Record<string, unknown>>(),
+    objectKeys: text('object_keys')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    reportRef: text('report_ref'),
+    reportedAt: timestamp('reported_at', { withTimezone: true, mode: 'date' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdBy: uuid('created_by'),
+    destroyedAt: timestamp('destroyed_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      'legal_holds_reason_check',
+      sql`${table.reason} in ('ncmec_report', 'preservation_request')`,
+    ),
+    check('legal_holds_status_check', sql`${table.status} in ('active', 'destroyed')`),
+    check(
+      'legal_holds_target_type_check',
+      sql`${table.targetType} in (
+    'post', 'post_media', 'comment', 'message', 'user')`,
+    ),
+    index('legal_holds_user')
+      .on(table.userId)
+      .where(sql`${table.status} = 'active'`),
+    index('legal_holds_target').on(table.targetType, table.targetId),
+    index('legal_holds_expires')
+      .on(table.expiresAt)
+      .where(sql`${table.status} = 'active'`),
+  ],
+);
+
+export type LegalHoldRow = typeof legalHolds.$inferSelect;
+export type NewLegalHoldRow = typeof legalHolds.$inferInsert;
+
+/**
  * Requests made through the public removal and correction forms, or entered by an admin from an
  * email (T-removal_requests). The requester's name and contact are needed until the decision.
  */
@@ -218,6 +269,51 @@ export type RemovalRequestRow = typeof removalRequests.$inferSelect;
 export type NewRemovalRequestRow = typeof removalRequests.$inferInsert;
 
 /**
+ * Content hashes of removed intimate images, so copies cannot be uploaded again
+ * (T-media_hash_blocklist). `dhash` is the 64-bit difference hash as a signed integer, read as a
+ * JavaScript bigint.
+ */
+export const mediaHashBlocklist = pgTable(
+  'media_hash_blocklist',
+  {
+    id: uuid('id').primaryKey(),
+    sha256: text('sha256'),
+    dhash: bigint('dhash', { mode: 'bigint' }),
+    reason: text('reason').notNull().default('intimate_image'),
+    requestId: uuid('request_id'),
+    addedBy: uuid('added_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'media_hash_blocklist_request_id_fkey',
+      columns: [table.requestId],
+      foreignColumns: [removalRequests.id],
+    }).onDelete('set null'),
+    foreignKey({
+      name: 'media_hash_blocklist_added_by_fkey',
+      columns: [table.addedBy],
+      foreignColumns: [users.id],
+    }).onDelete('set null'),
+    check(
+      'media_hash_blocklist_hash_check',
+      sql`${table.sha256} is not null or ${table.dhash} is not null`,
+    ),
+    check('media_hash_blocklist_sha256_check', sql`${table.sha256} ~ '^[0-9a-f]{64}$'`),
+    check('media_hash_blocklist_reason_check', sql`${table.reason} in ('intimate_image')`),
+    uniqueIndex('media_hash_blocklist_one_sha256')
+      .on(table.sha256)
+      .where(sql`${table.sha256} is not null`),
+    index('media_hash_blocklist_dhash')
+      .on(table.dhash)
+      .where(sql`${table.dhash} is not null`),
+  ],
+);
+
+export type MediaHashBlockRow = typeof mediaHashBlocklist.$inferSelect;
+export type NewMediaHashBlockRow = typeof mediaHashBlocklist.$inferInsert;
+
+/**
  * The suppression list every bundle load respects, keyed by the row's natural key so it also
  * holds for a row that does not exist yet (T-suppressions). `field = '*'` suppresses the row.
  */
@@ -260,3 +356,62 @@ export const suppressions = pgTable(
 
 export type SuppressionRow = typeof suppressions.$inferSelect;
 export type NewSuppressionRow = typeof suppressions.$inferInsert;
+
+/**
+ * Upheld copyright notices against an account, the repeat-infringer counter
+ * (T-copyright_strikes). `post_id` has no foreign key: the post is removed.
+ */
+export const copyrightStrikes = pgTable(
+  'copyright_strikes',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull(),
+    postId: uuid('post_id'),
+    noticeRef: text('notice_ref').notNull(),
+    upheldAt: timestamp('upheld_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    withdrawnAt: timestamp('withdrawn_at', { withTimezone: true, mode: 'date' }),
+    decidedBy: uuid('decided_by'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'copyright_strikes_user_id_fkey',
+      columns: [table.userId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'copyright_strikes_decided_by_fkey',
+      columns: [table.decidedBy],
+      foreignColumns: [users.id],
+    }).onDelete('set null'),
+    index('copyright_strikes_user').on(table.userId, table.upheldAt),
+  ],
+);
+
+export type CopyrightStrikeRow = typeof copyrightStrikes.$inferSelect;
+export type NewCopyrightStrikeRow = typeof copyrightStrikes.$inferInsert;
+
+/**
+ * Keyed hashes of the sign-in identities and email of suspended accounts that were deleted, so
+ * they cannot sign up again (T-banned_identities).
+ */
+export const bannedIdentities = pgTable(
+  'banned_identities',
+  {
+    identityHash: text('identity_hash').primaryKey(),
+    kind: text('kind').notNull(),
+    reason: text('reason').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('banned_identities_kind_check', sql`${table.kind} in ('subject', 'email')`),
+    check(
+      'banned_identities_reason_check',
+      sql`${table.reason} in (
+    'content_policy', 'spam', 'impersonation', 'copyright', 'under_18', 'legal', 'other')`,
+    ),
+  ],
+);
+
+export type BannedIdentityRow = typeof bannedIdentities.$inferSelect;
+export type NewBannedIdentityRow = typeof bannedIdentities.$inferInsert;
