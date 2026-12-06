@@ -23,7 +23,7 @@ import {
   utLtgov,
 } from './adapter.ts';
 import { UT_LTGOV_STAGE, UT_LTGOV_STATUS } from './status-map.ts';
-import { readFirstSheet } from './workbook.ts';
+import { readFirstSheetSync } from '../../../lib/xlsx-sync.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__');
 const LIST = readFileSync(join(FIXTURES, 'ut-ltgov-2026-11-29.xlsx'));
@@ -180,7 +180,7 @@ describe('the Utah adapter', () => {
         suffix: row.suffix,
       }).toEqual({ first: e.first, middle: e.middle, last: e.last, suffix: e.suffix });
     }
-    const names = readFirstSheet(LIST)
+    const names = readFirstSheetSync(LIST)
       .filter((cells) => cells.length === 4 && cells[0] !== 'Candidate')
       .map((cells) => cells[0] ?? '');
     expect(nameFormatOf(names)).toBe(UT_LTGOV_NAME_FORMAT);
@@ -348,7 +348,7 @@ describe('the workbook reader', () => {
       { name: 'First', rows: [['a', null, 3], [null], ['b']] },
       { name: 'Second', rows: [['not read']] },
     ]);
-    expect(readFirstSheet(bytes)).toEqual([['a', null, '3'], ['b']]);
+    expect(readFirstSheetSync(bytes)).toEqual([['a', null, '3'], ['b']]);
   });
 });
 

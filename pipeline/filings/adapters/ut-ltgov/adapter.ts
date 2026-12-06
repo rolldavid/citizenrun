@@ -33,7 +33,7 @@ import type {
 import { resolveOffice, utDistrictText } from './contest-map.ts';
 import { UT_LTGOV_STAGE, UT_LTGOV_STATUS, utParty } from './status-map.ts';
 import type { UtStage } from './status-map.ts';
-import { readFirstSheet } from './workbook.ts';
+import { readFirstSheetSync } from '../../../lib/xlsx-sync.ts';
 
 export const UT_LTGOV_SOURCE_ID = 'ut-ltgov';
 export const UT_STATE = 'UT';
@@ -188,7 +188,7 @@ function readRecord(record: readonly (string | null)[], section: Section): Read 
 function parseUtList(raw: Uint8Array, parse: ParseContext): ParseResult {
   let records: (string | null)[][];
   try {
-    records = readFirstSheet(raw);
+    records = readFirstSheetSync(raw);
   } catch (error) {
     if (error instanceof XlsxFormatError) {
       throw new FilingFormatError('the body is not the candidate spreadsheet');
