@@ -29,7 +29,7 @@ import {
 const NOW = new Date('2026-12-06T07:29:00.000Z');
 const PAGE = 'https://example.test/ca/Reports/RawExport.aspx';
 const FIXTURE_CSV = readFileSync(
-  join(import.meta.dirname, '__fixtures__', 'ca-gcc', 'export-fixture.csv'),
+  join(import.meta.dirname, '__fixtures__', 'ca-gcc', 'zz-export.csv'),
   'utf8',
 );
 const [HEADER_LINE = '', ...FIXTURE_LINES] = FIXTURE_CSV.trimEnd().split('\n');

@@ -208,7 +208,7 @@ describe('the records of an answer', () => {
   it('keeps only mapped titles, matched after normalising', () => {
     const records = parsePayrollAnswer(
       FIXTURE_DATASET,
-      JSON.parse(answer('fixture-council.json')),
+      JSON.parse(answer('zz-council.json')),
       2026,
     );
     expect(records.map((record) => [record.position, record.rate?.amount_cents])).toEqual([
@@ -221,13 +221,13 @@ describe('the records of an answer', () => {
   it('gives amounts paid as paid, never as a rate', () => {
     const records = parsePayrollAnswer(
       { ...FIXTURE_DATASET, rate_kind: 'paid' },
-      JSON.parse(answer('fixture-council.json')),
+      JSON.parse(answer('zz-council.json')),
       2026,
     );
     expect(records[0]).toMatchObject({ rate: null, paid_cents: 2_400_000 });
     const monthly = parsePayrollAnswer(
       { ...FIXTURE_DATASET, rate_kind: 'paid', period: 'month' },
-      JSON.parse(answer('fixture-council.json')),
+      JSON.parse(answer('zz-council.json')),
       2026,
     );
     expect(monthly[0]).toMatchObject({ rate: null, paid_cents: null });
@@ -235,11 +235,7 @@ describe('the records of an answer', () => {
 
   it('refuses an answer that holds an unexpected column, before any record is built', () => {
     const run = () =>
-      parsePayrollAnswer(
-        FIXTURE_DATASET,
-        JSON.parse(answer('fixture-unexpected-column.json')),
-        2026,
-      );
+      parsePayrollAnswer(FIXTURE_DATASET, JSON.parse(answer('zz-unexpected-column.json')), 2026);
     expect(run).toThrow(SocrataPayrollError);
     expect(run).toThrow(/unexpected_column/);
   });
@@ -264,7 +260,7 @@ describe('fetching and reading a dataset', () => {
   it('stores the answer as the dataset edition and requests it again with its validator', async () => {
     const bucket = createMemoryBucket();
     const fetcher = downloadFetcher(bucket, [
-      { body: answer('fixture-council.json'), etag: '"e1"' },
+      { body: answer('zz-council.json'), etag: '"e1"' },
       { kind: 'not_modified', finalUrl: payrollUrl(FIXTURE_DATASET) },
     ]);
     const register = datasetRegister(FIXTURE_DATASET);
@@ -292,7 +288,7 @@ describe('fetching and reading a dataset', () => {
   it('keeps the stored answer when a later request fails', async () => {
     const bucket = createMemoryBucket();
     const fetcher = downloadFetcher(bucket, [
-      { body: answer('fixture-council.json'), etag: '"e1"' },
+      { body: answer('zz-council.json'), etag: '"e1"' },
       { kind: 'challenge', status: 403 },
     ]);
     const register = datasetRegister(FIXTURE_DATASET);
@@ -304,9 +300,7 @@ describe('fetching and reading a dataset', () => {
 
   it('reads nothing for a state that does not hold the dataset unit, or with no stored answer', async () => {
     const bucket = createMemoryBucket();
-    const fetcher = downloadFetcher(bucket, [
-      { body: answer('fixture-council.json'), etag: '"e1"' },
-    ]);
+    const fetcher = downloadFetcher(bucket, [{ body: answer('zz-council.json'), etag: '"e1"' }]);
     const ctx = context(bucket, fetcher);
     expect(await datasetRecords(ctx, FIXTURE_DATASET, zzUnits())).toEqual([]);
     await datasetRegister(FIXTURE_DATASET).fetch(ctx);
@@ -323,9 +317,7 @@ describe('fetching and reading a dataset', () => {
         stringify({ datasets: [FIXTURE_DATASET] }),
       );
       const bucket = createMemoryBucket();
-      const fetcher = downloadFetcher(bucket, [
-        { body: answer('fixture-council.json'), etag: '"e1"' },
-      ]);
+      const fetcher = downloadFetcher(bucket, [{ body: answer('zz-council.json'), etag: '"e1"' }]);
       const register = makeSocrataPayrollRegister(dir);
       const ctx = context(bucket, fetcher);
       expect(await register.fetch(ctx)).toMatchObject({ edition: '2026' });
@@ -420,7 +412,7 @@ describe('a dataset in the pay stage', () => {
   }
 
   it('gives one pay row per mapped office under the dataset id', async () => {
-    const { counts, rows } = await runPay(answer('fixture-council.json'));
+    const { counts, rows } = await runPay(answer('zz-council.json'));
     expect(counts).toMatchObject({
       [`register_rows:${FIXTURE_DATASET.id}`]: 2,
       [`register_failed:${FIXTURE_DATASET.id}`]: 0,
@@ -435,7 +427,7 @@ describe('a dataset in the pay stage', () => {
   });
 
   it('refuses a dataset whose answer holds an unexpected column and counts it failed', async () => {
-    const { counts, rows, texts } = await runPay(answer('fixture-unexpected-column.json'));
+    const { counts, rows, texts } = await runPay(answer('zz-unexpected-column.json'));
     expect(counts).toMatchObject({ [`register_failed:${FIXTURE_DATASET.id}`]: 1 });
     expect(rows).toEqual([]);
     expect(texts.length).toBeGreaterThan(0);

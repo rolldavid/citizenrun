@@ -15,7 +15,7 @@ import {
 } from './socrata-catalog.ts';
 
 const PAGE = readFileSync(
-  join(import.meta.dirname, '__fixtures__', 'socrata-catalog', 'payroll-page.json'),
+  join(import.meta.dirname, '__fixtures__', 'socrata-catalog', 'zz-payroll-page.json'),
 );
 
 /** A fetcher whose `stream` answers every request with `body` and `status`, recording the requests. */
