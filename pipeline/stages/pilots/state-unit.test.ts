@@ -1,5 +1,5 @@
-// The five pilot state units and Illinois, California and Ohio (PIPE-state-unit items 1, 2, 3, 6
-// and 7): each state's template,
+// The five pilot state units, Illinois, California and Ohio, and Nebraska, Minnesota, Maine, South
+// Dakota, Mississippi, Utah and Tennessee (PIPE-state-unit items 1, 2, 3, 6 and 7): each state's template,
 // registered rules module, fixtures, time-zone entry and legislator mapping, read from the
 // committed files and the rules package's public entry. PILOT_EXPECT is written by hand from the
 // states' unit records, never computed by the code under test.
@@ -23,7 +23,12 @@ import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { rulesFixtureInfo } from '../shared/rules-fixtures.ts';
 
-type Chamber = { readonly officeType: 'state-senate' | 'state-house'; readonly highest: number };
+type Chamber = {
+  readonly officeType: 'state-senate' | 'state-house';
+  readonly highest: number;
+  /** For a chamber whose labels are lettered (D-313): labels and the GEOIDs they map to. */
+  readonly labels?: readonly (readonly [string, string])[];
+};
 
 type PilotExpect = {
   readonly name: string;
@@ -52,7 +57,24 @@ const HOSPITAL = '40 - HOSPITALS';
 const SOIL = '88 - SOIL AND WATER CONSERVATION';
 
 const PILOT_EXPECT: Readonly<
-  Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA' | 'IL' | 'CA' | 'OH', PilotExpect>
+  Record<
+    | 'NC'
+    | 'WA'
+    | 'TX'
+    | 'LA'
+    | 'VA'
+    | 'IL'
+    | 'CA'
+    | 'OH'
+    | 'NE'
+    | 'MN'
+    | 'ME'
+    | 'SD'
+    | 'MS'
+    | 'UT'
+    | 'TN',
+    PilotExpect
+  >
 > = {
   NC: {
     name: 'North Carolina',
@@ -248,6 +270,189 @@ const PILOT_EXPECT: Readonly<
       { officeType: 'state-house', highest: 99 },
     ],
     pensionBoard: true,
+  },
+  NE: {
+    name: 'Nebraska',
+    fips: '31',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'university-regent',
+      'utility-commission',
+    ],
+    // One chamber: the unicameral Legislature's members are state senators.
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [{ officeType: 'state-senate', highest: 49 }],
+    pensionBoard: false,
+  },
+  MN: {
+    name: 'Minnesota',
+    fips: '27',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL],
+    partySelection: 'caucus',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 67 },
+      {
+        officeType: 'state-house',
+        highest: 67,
+        labels: [
+          ['1A', '2701A'],
+          ['1B', '2701B'],
+          ['67B', '2767B'],
+        ],
+      },
+    ],
+    pensionBoard: true,
+  },
+  ME: {
+    name: 'Maine',
+    fips: '23',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: ['governor'],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'caucus',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 35 },
+      { officeType: 'state-house', highest: 151 },
+    ],
+    pensionBoard: false,
+  },
+  SD: {
+    name: 'South Dakota',
+    fips: '46',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'oil-gas-land-commission',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [WATER, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 35 },
+      {
+        officeType: 'state-house',
+        highest: 35,
+        labels: [
+          ['1', '46001'],
+          ['26A', '4626A'],
+          ['26B', '4626B'],
+          ['28A', '4628A'],
+          ['28B', '4628B'],
+          ['35', '46035'],
+        ],
+      },
+    ],
+    pensionBoard: true,
+  },
+  MS: {
+    name: 'Mississippi',
+    fips: '28',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'insurance-commissioner',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [FIRE, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 52 },
+      { officeType: 'state-house', highest: 122 },
+    ],
+    pensionBoard: true,
+  },
+  UT: {
+    name: 'Utah',
+    fips: '49',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 29 },
+      { officeType: 'state-house', highest: 75 },
+    ],
+    pensionBoard: false,
+  },
+  TN: {
+    name: 'Tennessee',
+    fips: '47',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'county-row-other',
+      'district-attorney',
+      'governor',
+      'state-appellate-judge',
+    ],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 33 },
+      { officeType: 'state-house', highest: 99 },
+    ],
+    pensionBoard: false,
   },
 };
 
@@ -598,6 +803,12 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
       const mapper = mapperFor(state, expected.fips);
       for (const chamber of expected.chambers) {
         const side = chamber.officeType === 'state-senate' ? 'upper' : 'lower';
+        if (chamber.labels !== undefined) {
+          for (const [label, geoid] of chamber.labels) {
+            expect(mapper(side, label), label).toBe(geoid);
+          }
+          continue;
+        }
         const highest = String(chamber.highest);
         expect(mapper(side, '1')).toBe(`${expected.fips}001`);
         expect(mapper(side, highest)).toBe(`${expected.fips}${highest.padStart(3, '0')}`);
