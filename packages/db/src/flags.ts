@@ -76,7 +76,7 @@ export type FlagReader = {
   isOn(key: KillSwitchKey): Promise<boolean>;
   /** The five user-facing switches, keyed by their app_flags key. */
   clientFlags(): Promise<Readonly<Record<ClientFlagKey, AppFlagState>>>;
-  /** True once the first outside upload was recorded (D-556). */
+  /** True once the first outside upload was recorded (D-556); read only before the one-time update. */
   outsideMediaSeen(): Promise<boolean>;
   /** Forgets both caches, so the next read loads its table again. */
   invalidate(): void;

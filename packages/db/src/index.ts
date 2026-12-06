@@ -12,8 +12,24 @@ export {
   withEmailCounters,
 } from './usage-counters.ts';
 export type { UsageCounterName } from './usage-counters.ts';
-export { FLAG_CACHE_MS, createFlagReader } from './flags.ts';
-export type { FlagReader, StateAgeMethod, StateRule, StateSignup } from './flags.ts';
+export {
+  APP_FLAG_KEYS,
+  AppFlagMissingError,
+  CLIENT_FLAG_KEYS,
+  FLAG_CACHE_MS,
+  KILL_SWITCH_KEYS,
+  createFlagReader,
+} from './flags.ts';
+export type {
+  AppFlagKey,
+  AppFlagState,
+  ClientFlagKey,
+  FlagReader,
+  KillSwitchKey,
+  StateAgeMethod,
+  StateRule,
+  StateSignup,
+} from './flags.ts';
 export {
   AUTOMATIC_ADMIN_ID,
   insertAdminAction,
