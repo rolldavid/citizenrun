@@ -508,3 +508,33 @@ export const comments = pgTable(
 export type CommentRow = typeof comments.$inferSelect;
 export type NewCommentRow = typeof comments.$inferInsert;
 
+/**
+ * Who blocked whom (T-blocks). Both directions disappear for each other through the shared
+ * visibility rule.
+ */
+export const blocks = pgTable(
+  'blocks',
+  {
+    blockerId: uuid('blocker_id').notNull(),
+    blockedId: uuid('blocked_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'blocks_pkey', columns: [table.blockerId, table.blockedId] }),
+    foreignKey({
+      name: 'blocks_blocker_id_fkey',
+      columns: [table.blockerId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'blocks_blocked_id_fkey',
+      columns: [table.blockedId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    check('blocks_not_self_check', sql`${table.blockerId} <> ${table.blockedId}`),
+    index('blocks_blocked').on(table.blockedId, table.blockerId),
+  ],
+);
+
+export type BlockRow = typeof blocks.$inferSelect;
+export type NewBlockRow = typeof blocks.$inferInsert;
