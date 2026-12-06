@@ -3,7 +3,7 @@
 // The server-only modules stay off it so the app's chunks do not carry them (D-960).
 export * from './ids.ts';
 export * from './errors.ts';
-export * from './i18n/index.ts';
+export * from './i18n/index.app.ts';
 export * from './brand.ts';
 export {
   HANDLE_CHANGE_DAYS,

@@ -10,6 +10,7 @@ import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-tra
 import type { SettingsT } from '@/features/settings/components/settings-translation';
 import type { SettingsAboutViewModel } from '@/features/settings/view-models/settings-about.types';
 import { useSettingsAboutViewModel } from '@/features/settings/view-models/use-settings-about-view-model';
+import { useRecordCatalogs } from '@/lib/record-catalogs';
 import { head } from '@/platform/head';
 import { Link } from '@/ui/components/link';
 import { ListRow } from '@/ui/components/list-row';
@@ -36,8 +37,14 @@ type AboutRow = {
   internal: boolean;
 };
 
-/** A link's row; null for a link that has no row yet. */
-function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT }): AboutRow | null {
+/** The ids of the two rows that lead to the method pages, whose titles load on demand. */
+const METHOD_LINKS: ReadonlySet<AboutLink['id']> = new Set(['howWeCount', 'corrections']);
+
+/**
+ * A link's row; null for a link that has no row yet, and for a method page's row while its catalog
+ * (`method`, null) is still loading.
+ */
+function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT } | null): AboutRow | null {
   const outside = (title: string, testID: string): AboutRow => ({
     title,
     testID,
@@ -58,9 +65,13 @@ function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT }): AboutRo
     case 'contentPolicy':
       return outside(t('settings:row.contentPolicy'), 'settings.about-content-policy');
     case 'howWeCount':
-      return inside(method.t('method:title'), 'settings.about-how-we-count');
+      return method === null
+        ? null
+        : inside(method.t('method:title'), 'settings.about-how-we-count');
     case 'corrections':
-      return inside(method.t('method:corrections.title'), 'settings.about-corrections');
+      return method === null
+        ? null
+        : inside(method.t('method:corrections.title'), 'settings.about-corrections');
     case 'childSafety':
     case 'dmca':
     case 'credits':
@@ -80,6 +91,7 @@ function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT }): AboutRo
 export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
   const method = useTranslation(METHOD_NAMESPACES);
+  const methodLoaded = useRecordCatalogs(vm.links.some((link) => METHOD_LINKS.has(link.id)));
   return (
     <SettingsFrame
       state={{ status: 'ready', data: vm, refreshing: false, stale: false }}
@@ -90,7 +102,9 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
       testID="settings.about"
     >
       {(data) => {
-        const rows = data.links.flatMap((link) => linkRow(link, t, method) ?? []);
+        const rows = data.links.flatMap(
+          (link) => linkRow(link, t, methodLoaded ? method : null) ?? [],
+        );
         // Where the data comes from: the sources as they are given, then the caution.
         const sources: readonly ProseBlock[] =
           data.sources.length === 0

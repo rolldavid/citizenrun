@@ -15,6 +15,7 @@ import {
   systemUpdateFixtures,
 } from '@/features/system';
 import type { RootViewModel } from '@/features/system';
+import { useRecordCatalogs } from '@/lib/record-catalogs';
 import { ToastOutlet } from '@/ui/components/toast';
 import { AppShell } from '@/ui/shells/app-shell';
 import { ThemeProvider, useTheme } from '@/ui/theme';
@@ -130,7 +131,12 @@ export function FixtureScreen({
   textScale: rawTextScale,
 }: FixtureScreenProps): JSX.Element {
   const theme = useTheme();
+  // Every fixture waits for the catalogs that load on demand, so a money screen never shows a key.
+  const catalogs = useRecordCatalogs();
   const scale = scaleOf(rawTextScale);
+  if (!catalogs) {
+    return <></>;
+  }
   const view = <FixtureView screen={screen} fixture={fixture} registry={registry} />;
   if (scale === 1) {
     return view;

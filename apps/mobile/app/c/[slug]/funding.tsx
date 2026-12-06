@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { PersonFundingScreen, cycleParam, personFundingFocus } from '@/features/funding';
+import { RecordCatalogs } from '@/lib/record-catalogs';
 
 export default function PersonFundingRoute() {
   const params = useLocalSearchParams<{
@@ -11,10 +12,12 @@ export default function PersonFundingRoute() {
     none?: string;
   }>();
   return (
-    <PersonFundingScreen
-      slug={params.slug}
-      focus={personFundingFocus(params)}
-      cycle={cycleParam(params.cycle)}
-    />
+    <RecordCatalogs>
+      <PersonFundingScreen
+        slug={params.slug}
+        focus={personFundingFocus(params)}
+        cycle={cycleParam(params.cycle)}
+      />
+    </RecordCatalogs>
   );
 }

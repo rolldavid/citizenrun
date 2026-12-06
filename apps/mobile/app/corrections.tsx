@@ -1,5 +1,10 @@
 import { CorrectionsScreen } from '@/features/method';
+import { RecordCatalogs } from '@/lib/record-catalogs';
 
 export default function CorrectionsRoute() {
-  return <CorrectionsScreen />;
+  return (
+    <RecordCatalogs>
+      <CorrectionsScreen />
+    </RecordCatalogs>
+  );
 }

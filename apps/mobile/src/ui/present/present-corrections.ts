@@ -21,7 +21,7 @@ export function presentCorrection(
     return null;
   }
   return {
-    date: t('common:date', { date: item.date }),
+    date: t('date', { date: item.date }),
     subject: { label: item.subject.name, href: item.subject.href },
     line,
   };
