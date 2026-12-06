@@ -1,11 +1,19 @@
 // The one place a state's Open States district labels are turned into TIGER GEOIDs (D-313). A
-// state with named districts gets its own label table beside this file; until then every state
-// uses the numbered mapper. The caller accepts a GEOID only when stage 1 has that district.
+// state with named or lettered districts has its own label table beside this file; every other
+// state uses the numbered mapper. The caller accepts a GEOID only when stage 1 has that district.
+import { toGeoid as mnToGeoid } from './mn.ts';
 import { numberedGeoid } from './numbered.ts';
+import { toGeoid as sdToGeoid } from './sd.ts';
 
 export type DistrictMapper = (chamber: 'upper' | 'lower', label: string) => string | null;
 
+/** The states with a label table of their own, by postal code. */
+const STATE_MAPPERS: Readonly<Record<string, DistrictMapper>> = Object.freeze({
+  MN: mnToGeoid,
+  SD: sdToGeoid,
+});
+
 /** The mapper of a state's labels. */
-export function mapperFor(_state: string, stateFips: string): DistrictMapper {
-  return (_chamber, label) => numberedGeoid(stateFips, label);
+export function mapperFor(state: string, stateFips: string): DistrictMapper {
+  return STATE_MAPPERS[state] ?? ((_chamber, label) => numberedGeoid(stateFips, label));
 }
