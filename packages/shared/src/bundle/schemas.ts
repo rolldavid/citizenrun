@@ -472,8 +472,8 @@ export const BPersonAliasSchema = z.strictObject({
 });
 export type BPersonAlias = z.infer<typeof BPersonAliasSchema>;
 
-/** The officeholder columns whose proof `field_meta` holds. */
-const OFFICEHOLDER_META_KEYS: ReadonlySet<string> = new Set(['since', 'term_end']);
+/** The officeholder proofs `field_meta` holds: who holds the seat, `since` and `term_end`. */
+const OFFICEHOLDER_META_KEYS: ReadonlySet<string> = new Set(['person', 'since', 'term_end']);
 
 export const BOfficeholderSchema = z.strictObject({
   source_key: SourceKeySchema,
@@ -490,10 +490,10 @@ export const BOfficeholderSchema = z.strictObject({
   cash_on_hand_cents: z.int().min(0).nullable(),
   cash_as_of: IsoDateSchema.nullable(),
   cash_source_url: SafeUrlSchema.nullable(),
-  // The proof of since and term_end only (D-944); defaulted like term_end.
+  // The proof of the holder, since and term_end only (D-944, D-945); defaulted like term_end.
   field_meta: FieldMetaMapSchema.refine(
     (m) => Object.keys(m).every((key) => OFFICEHOLDER_META_KEYS.has(key)),
-    'officeholder field_meta holds since and term_end only',
+    'officeholder field_meta holds person, since and term_end only',
   ).default({}),
 });
 export type BOfficeholder = z.infer<typeof BOfficeholderSchema>;

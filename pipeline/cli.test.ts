@@ -149,6 +149,7 @@ describe('the command line', () => {
         'expand',
         'deadlines',
         'people',
+        'local-bodies',
         'results',
         'money',
         'lean',
@@ -890,5 +891,59 @@ describe('legistar-discover', () => {
     expect(events(lines, 'cli.done')).toEqual([expect.objectContaining({ exitCode: 1 })]);
     // A folder that holds no run has nothing to resume.
     expect(await main(['legistar-discover', '--out', out, '--resume'], deps)).toBe(2);
+  });
+});
+
+describe('local-bodies', () => {
+  const quick = { validateDataFiles: () => Promise.resolve() };
+
+  it('is registered with its options', async () => {
+    const { deps } = fixtureDeps(quick);
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain('  local-bodies --state <ST[,ST...]|all> [--dry-run]');
+    expect(defaultCliDeps().stages['local-bodies'].id).toBe('s09-local');
+  });
+
+  it('a usage error exits 2 before the environment is read', async () => {
+    const { deps } = fixtureDeps({
+      ...quick,
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+      makeFetcher: () => Promise.reject(new Error('a usage error makes no fetcher')),
+    });
+    for (const argv of [
+      ['local-bodies'],
+      ['local-bodies', '--dry-run'],
+      ['local-bodies', '--state', 'US'],
+      ['local-bodies', '--state', 'WA,US'],
+      ['local-bodies', '--state', 'WA', '--plan-out', join(dir, 'plan.json')],
+      ['local-bodies', '--state', 'WA', '--budget', '10'],
+    ]) {
+      expect(await main(argv, deps)).toBe(2);
+    }
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('a dry run of one state prints the counts and keeps no state', async () => {
+    bucketCalls.memory = true;
+    const recording = recordingFetcher();
+    const { deps } = fixtureDeps({
+      ...quick,
+      makeFetcher: () => Promise.resolve(recording.fetcher),
+    });
+    expect(await main(['local-bodies', '--state', 'WA', '--dry-run'], deps)).toBe(0);
+    expect(printed).toContain(
+      'dry run WA: done; people 0, person_aliases 0, officeholders 0, facts 0, vacancies 0, assets 0',
+    );
+    expect(printed).toContain(
+      'local-bodies: clients=0 clients_read=0 holders_legistar=0 holders_wikidata=0 holders_both=0 holder_conflict=0 seat_unknown=0 no_office=0 vacancy_statements=0 meeting_times=0 photos=0 requests_legistar=0',
+    );
+    // With no stage 4 output for the state there is no office to ask about.
+    expect(recording.requests).toEqual([]);
+    // Only the runner's output parts are streamed; no state, meta or report is written.
+    expect(bucketCalls.calls.filter((call) => call.startsWith('put'))).toEqual(
+      Array.from({ length: 6 }, () => 'putStream'),
+    );
   });
 });

@@ -112,6 +112,7 @@ import { s07Money } from './stages/s07-money.ts';
 import { runResults, s07Results } from './stages/s07-results.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
+import { LOCAL_COUNTS, localRunCounts, s09Local } from './stages/s09-local.ts';
 import { s11Lean } from './stages/s11-lean.ts';
 import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
 import { loadFundingFiles } from './lib/data-files-funding.ts';
@@ -141,6 +142,7 @@ export type StageCommandName =
   | 'expand'
   | 'deadlines'
   | 'people'
+  | 'local-bodies'
   | 'results'
   | 'money'
   | 'lean'
@@ -1547,6 +1549,47 @@ function legistarDiscoverCommand(): Command {
   };
 }
 
+const LOCAL_BODIES_USAGE = 'local-bodies --state <ST[,ST...]|all> [--dry-run]';
+
+/**
+ * `local-bodies` (PIPE-local-bodies, stage 9b): one process for every state asked, so the day's
+ * Legistar budget is shared by all of them (D-770); prints the counts of the process.
+ */
+function localBodiesCommand(module: StageModule): Command {
+  return {
+    name: 'local-bodies',
+    usage: LOCAL_BODIES_USAGE,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      if (
+        args.flags.size > 0 ||
+        args.states === null ||
+        (args.states !== 'all' && args.states.includes('US'))
+      ) {
+        console.error(`usage: pnpm run pipeline ${LOCAL_BODIES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      const { exitCode, summaries } = await runStage(module, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      if (args.dryRun) {
+        for (const summary of summaries) {
+          const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+          console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+        }
+      }
+      const counts = localRunCounts(ctx);
+      console.log(
+        `local-bodies: ${LOCAL_COUNTS.map((name) => `${name}=${String(counts[name])}`).join(' ')}`,
+      );
+      return exitCode;
+    },
+  };
+}
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -1577,6 +1620,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.people,
     }),
+    localBodiesCommand(stages['local-bodies']),
     resultsCommand(stages.results),
     stageCommand({
       name: 'money',
@@ -2166,6 +2210,7 @@ export function defaultCliDeps(): CliDeps {
       expand: s04Expand,
       deadlines: s05Deadlines,
       people: s09People,
+      'local-bodies': s09Local,
       results: s07Results,
       money: s07Money,
       lean: s11Lean,

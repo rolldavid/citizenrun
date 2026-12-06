@@ -87,6 +87,7 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's02-known':
     case 's02-coops':
     case 's09-people':
+    case 's09-local':
       return 'dataset';
     case 's04-expand':
       return meta !== undefined && meta.confidence !== 'low' ? 'statute' : 'template_default';

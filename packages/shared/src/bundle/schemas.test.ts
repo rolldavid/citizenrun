@@ -435,7 +435,27 @@ describe('bundle row schemas', () => {
     );
   });
 
-  it('an officeholder field_meta holds since and term_end only', () => {
+  it('an officeholder field_meta with person parses and one with party is refused', () => {
+    const person = {
+      source_url: 'https://webapi.legistar.com/v1/fixtureville/Bodies/1/OfficeRecords',
+      quote: 'Fixture Member 1, Councilmember, 2024-01-02 to 2027-12-31',
+      confidence: 'high',
+      checked_at: '2026-11-16T03:00:00.000Z',
+      second_source_url: 'https://www.wikidata.org/wiki/Q1',
+    };
+    const withPerson = { ...ROW_FIXTURES.officeholders.field_meta, person };
+    expect(passes('officeholders', rowWith('officeholders', ['field_meta'], withPerson))).toBe(
+      true,
+    );
+    const parsed = BOfficeholderSchema.parse(rowWith('officeholders', ['field_meta'], withPerson));
+    expect(parsed.field_meta.person?.second_source_url).toBe('https://www.wikidata.org/wiki/Q1');
+    const party = { ...person, confidence: 'medium', quote: 'Fixture party' };
+    expect(
+      passes('officeholders', rowWith('officeholders', ['field_meta'], { ...withPerson, party })),
+    ).toBe(false);
+  });
+
+  it('an officeholder field_meta holds person, since and term_end only', () => {
     const party = {
       source_url: 'https://example.test/fixture-party',
       quote: 'Fixture party',
