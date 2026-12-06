@@ -1,0 +1,323 @@
+import { join } from 'node:path';
+import { Readable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import { PIPELINE_STATES } from '../lib/states.ts';
+import { writeXlsx } from '../lib/xlsx.ts';
+import { toTempFile } from '../lib/zip.ts';
+import { readSavedSample } from '../testing/saved-sample.ts';
+import { scriptedRun } from './dataset.fixtures.ts';
+import {
+  GovFinanceLayoutError,
+  SCHOOL_FINANCE_2022,
+  SUMMARY_2022,
+  SummaryLayoutError,
+  UNIT_FILES,
+  localDirectThousands,
+  readGovFinance,
+  readItemLines,
+  readSchoolTotals2022,
+  readSummaryLocalDirect,
+  readUnitList,
+  schoolKey,
+  sumUnitFile,
+  sumUnitFileZip,
+  totalThousands,
+} from './gov-finance.ts';
+import { SCHOOL_FINANCE_HEADER } from './school-finance.ts';
+
+const FIXTURE = join(
+  import.meta.dirname,
+  '__fixtures__',
+  'gov-finance',
+  '2022-individual-unit-file-de.zip',
+);
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+async function fixtureBytes(): Promise<Uint8Array> {
+  return (await readSavedSample(FIXTURE)).bytes;
+}
+
+const body = (text: string) => Readable.from([Buffer.from(text)]);
+
+/** A one-line data record: ID, item code, the amount right-aligned in 12, the year and a flag. */
+const record = (id: string, item: string, amount: number, year = 2022) =>
+  `${id}${item}${String(amount).padStart(12)}${String(year)}R`;
+
+type Cell = string | number | null;
+
+/**
+ * A summary sheet in the layout of the 2022 table: the area names, the level, the amount kind,
+ * and line 56 with each state's local amount 1000 + its alphabetical index.
+ */
+function summaryRows(change?: (rows: Cell[][]) => void): Cell[][] {
+  const names = [...PIPELINE_STATES.map((state) => state.name)].sort();
+  const areas = ['United States Total', ...names];
+  const nameRow: Cell[] = [null, 'Description'];
+  const levelRow: Cell[] = [null, null];
+  const kindRow: Cell[] = [null, null];
+  const header: Cell[] = ['Line', 'Description'];
+  const line: Cell[] = [56, '     Direct expenditure'];
+  areas.forEach((area, k) => {
+    nameRow.push(area, null, null, null, null);
+    levelRow.push('State & local', 'State & local', ' State', ' Local', ' Local');
+    kindRow.push('amount1', 'CV', 'amount', 'amount1', 'CV');
+    header.push(...[1, 2, 3, 4, 5].map((n) => `C${String(5 * k + n)}`));
+    line.push(9_000_000, 0, 8_000_000, k === 0 ? 999_999 : 1000 + k - 1, 0);
+  });
+  const rows: Cell[][] = [
+    [
+      null,
+      'Table 1.  State and Local Government Finances by Level of Government and by State: 2022',
+    ],
+    nameRow,
+    levelRow,
+    kindRow,
+    header,
+    [54, '           Expenditure1', 1, 2, 3, 4, 5],
+    line,
+  ];
+  change?.(rows);
+  return rows;
+}
+
+const summaryWorkbook = (change?: (rows: Cell[][]) => void) =>
+  writeXlsx([{ name: SUMMARY_2022.sheet, rows: summaryRows(change) }]);
+
+function schoolRow(values: Partial<Record<(typeof SCHOOL_FINANCE_HEADER)[number], Cell>>): Cell[] {
+  return SCHOOL_FINANCE_HEADER.map((name) => values[name] ?? null);
+}
+
+const schoolWorkbook = (rows: Cell[][], header: Cell[] = [...SCHOOL_FINANCE_HEADER]) =>
+  writeXlsx([{ name: SCHOOL_FINANCE_2022.sheet, rows: [header, ...rows] }]);
+
+describe('gov-finance: the unit file', () => {
+  it('the saved Delaware cut of the 2022 file parses to the sums worked out by hand', async () => {
+    const temp = await toTempFile(Readable.from([Buffer.from(await fixtureBytes())]), '.zip');
+    let sums;
+    try {
+      sums = await sumUnitFileZip(temp.path);
+    } finally {
+      await temp.remove();
+    }
+    expect(sums.lines).toBe(55);
+    expect(sums.unlisted).toBe(0);
+    expect(sums.unknownCodes).toEqual([]);
+    const units = sums.units.get('10');
+    // Kent County: E23 2913, E29 4819, E31 214, E32 7437, E44 1128, E50 872, E52 1799, E59 276,
+    // E61 2570, E62 12401, E66 2408, E80 14671, E81 5210, E89 3628, F80 18186, F89 10632 and
+    // I89 1856 thousand dollars; its other 17 lines are debt and revenue.
+    const kent = units?.get('124143');
+    expect(kent).toMatchObject({
+      id: '101001124143',
+      type: 1,
+      year: 2022,
+      directThousands: 91_020,
+      intergovernmentalThousands: 0,
+      expenditureItems: 17,
+    });
+    // Caesar Rodney School District: E12 135903, F12 8769, I89 716 direct; Q12 4239
+    // intergovernmental.
+    const caesar = units?.get('101855');
+    expect(caesar).toMatchObject({
+      type: 5,
+      directThousands: 145_388,
+      intergovernmentalThousands: 4239,
+    });
+    expect(caesar === undefined ? null : totalThousands(caesar)).toBe(149_627);
+    // Farmington Town: E89 2; T99 7 is a tax.
+    expect(units?.get('101812')).toMatchObject({ directThousands: 2, expenditureItems: 1 });
+    // Hartly Tax Ditch has only its property tax line: no expenditure stated.
+    expect(units?.get('101829')).toMatchObject({ directThousands: 0, expenditureItems: 0 });
+    // The state government (E27 42682; M21 2309 and M27 60) is not a local unit.
+    expect(units?.get('227523')).toMatchObject({
+      type: 0,
+      directThousands: 42_682,
+      intergovernmentalThousands: 2369,
+    });
+    expect(localDirectThousands(units)).toBe(91_020 + 145_388 + 2);
+  });
+
+  it('amounts are signed thousands of dollars, and a blank line is passed over', async () => {
+    const lines = [
+      record('102003161529', 'E03', -17),
+      '',
+      record('102003161529', 'E89', 1027008),
+      `${record('102003161529', 'F89', 5)}R`,
+    ];
+    const read = [];
+    for await (const line of readItemLines(body(lines.join('\r\n')))) read.push(line);
+    expect(read.map((line) => [line.item, line.amountThousands, line.amountCents])).toEqual([
+      ['E03', -17, -1_700_000],
+      ['E89', 1_027_008, 102_700_800_000],
+      ['F89', 5, 500_000],
+    ]);
+    expect(read[0]).toMatchObject({ fips: '10', type: 2, pid6: '161529', year: 2022 });
+    const sums = await sumUnitFile(readItemLines(body(lines.join('\n'))), null);
+    expect(sums.units.get('10')?.get('161529')?.directThousands).toBe(1_027_008 - 17 + 5);
+  });
+
+  it('a line off the layout fails with its line number', async () => {
+    const read = async (text: string) => {
+      const lines = [];
+      for await (const line of readItemLines(body(text))) lines.push(line);
+      return lines;
+    };
+    await expect(read(`${record('102003161529', 'E03', 1)}\n1020031615E031`)).rejects.toThrow(
+      /line 2/,
+    );
+    await expect(read(record('10200316152X', 'E03', 1))).rejects.toBeInstanceOf(
+      GovFinanceLayoutError,
+    );
+    await expect(read('102003161529E03       1.5002022R')).rejects.toBeInstanceOf(
+      GovFinanceLayoutError,
+    );
+  });
+
+  it('a line whose ID the unit list lacks is counted and not summed', async () => {
+    const listed = await readUnitList(body('102003161529WILMINGTON CITY\r\n\r\n'));
+    expect([...listed]).toEqual(['102003161529']);
+    const sums = await sumUnitFile(
+      readItemLines(
+        body([record('102003161529', 'E03', 4), record('102003161530', 'E03', 9)].join('\n')),
+      ),
+      listed,
+    );
+    expect(sums.unlisted).toBe(1);
+    expect(sums.units.get('10')?.has('161530')).toBe(false);
+    await expect(readUnitList(body('ABC'))).rejects.toBeInstanceOf(GovFinanceLayoutError);
+  });
+
+  it('the unit files are the 2022 census and the annual surveys after it, newest first', () => {
+    expect(UNIT_FILES.map((file) => [file.dataset, file.year])).toEqual([
+      ['gov-finance-2024', 2024],
+      ['gov-finance-2023', 2023],
+      ['gov-finance', 2022],
+    ]);
+  });
+});
+
+describe('gov-finance: the summary table', () => {
+  it('reads each state local direct expenditure from line 56 by the area names', async () => {
+    const read = await readSummaryLocalDirect(
+      Readable.from([Buffer.from(await summaryWorkbook())]),
+    );
+    expect(read.size).toBe(51);
+    // Alabama is the first state, Delaware the eighth, the District of Columbia the ninth.
+    expect(read.get('AL')).toBe(1000);
+    expect(read.get('DE')).toBe(1007);
+    expect(read.get('DC')).toBe(1008);
+    expect(read.get('WY')).toBe(1050);
+  });
+
+  it('a moved column or a missing state is refused', async () => {
+    const moved = await summaryWorkbook((rows) => {
+      const names = rows[1];
+      if (names === undefined) throw new Error('the sheet has a names row');
+      names.splice(2, 0, null);
+    });
+    await expect(
+      readSummaryLocalDirect(Readable.from([Buffer.from(moved)])),
+    ).rejects.toBeInstanceOf(SummaryLayoutError);
+    const missing = await summaryWorkbook((rows) => {
+      const names = rows[1];
+      if (names === undefined) throw new Error('the sheet has a names row');
+      names[names.indexOf('Wyoming')] = 'Wyoming Territory';
+    });
+    await expect(readSummaryLocalDirect(Readable.from([Buffer.from(missing)]))).rejects.toThrow(
+      /50 of 51/,
+    );
+    const noLine = await summaryWorkbook((rows) => {
+      rows.pop();
+    });
+    await expect(
+      readSummaryLocalDirect(Readable.from([Buffer.from(noLine)])),
+    ).rejects.toBeInstanceOf(SummaryLayoutError);
+  });
+});
+
+describe('gov-finance: the 2022 school finance file', () => {
+  it('reads TOTALEXP by FIPST and PID6, padding numeric codes', async () => {
+    const bytes = await schoolWorkbook([
+      schoolRow({
+        STATE: '08',
+        PID6: '101855',
+        UNIT_TYPE: '5',
+        FIPST: '10',
+        YRDATA: 22,
+        TOTALEXP: 149627,
+      }),
+      schoolRow({
+        STATE: '01',
+        PID6: 100191,
+        UNIT_TYPE: 5,
+        FIPST: 1,
+        YRDATA: 22,
+        TOTALEXP: 446541,
+      }),
+      schoolRow({ PID6: '100192', FIPST: '01', TOTALEXP: 'n/a' }),
+      schoolRow({}),
+    ]);
+    const read = await readSchoolTotals2022(Readable.from([Buffer.from(bytes)]));
+    expect(read.totals.get(schoolKey('10', '101855'))).toEqual({
+      thousands: 149_627,
+      printed: '149627',
+    });
+    expect(read.totals.get('01100191')?.thousands).toBe(446_541);
+    expect(read.totals.size).toBe(2);
+    expect(read.skipped).toBe(1);
+  });
+
+  it('a header other than the 2024 file first 32 columns is refused', async () => {
+    const header = [...SCHOOL_FINANCE_HEADER] as Cell[];
+    header[31] = 'TOTAL_EXP';
+    await expect(
+      readSchoolTotals2022(Readable.from([Buffer.from(await schoolWorkbook([], header))])),
+    ).rejects.toBeInstanceOf(GovFinanceLayoutError);
+  });
+});
+
+describe('gov-finance: the run inputs', () => {
+  it('reads each file once per run, and a file it cannot get is left out', async () => {
+    const zip = await fixtureBytes();
+    const summary = await summaryWorkbook();
+    const school = await schoolWorkbook([
+      schoolRow({ PID6: '101855', FIPST: '10', TOTALEXP: 149627 }),
+    ]);
+    const census = UNIT_FILES.find((file) => file.year === 2022);
+    const { ctx, fetcher } = scriptedRun((url) => {
+      if (url === census?.url) return { kind: 'body', contentType: 'application/zip', body: zip };
+      if (url === SUMMARY_2022.url) return { kind: 'body', contentType: XLSX, body: summary };
+      if (url === SCHOOL_FINANCE_2022.url) return { kind: 'body', contentType: XLSX, body: school };
+      return undefined;
+    });
+    const first = readGovFinance(ctx);
+    expect(readGovFinance(ctx)).toBe(first);
+    const inputs = await first;
+    expect(inputs.unitFiles.map((file) => file.spec.dataset)).toEqual(['gov-finance']);
+    expect(inputs.unitFiles[0]?.checkedAt).toBe('2026-11-26T00:00:00.000Z');
+    expect(inputs.unknownCodes).toEqual([]);
+    expect(inputs.summary?.localDirect.get('DE')).toBe(1007);
+    expect(inputs.school2022?.totals.get('10101855')?.thousands).toBe(149_627);
+    expect(inputs.used).toEqual([
+      ['gov-finance', '2022'],
+      ['gov-finance-summary-2022', '2022'],
+      ['school-finance-2022', '2022'],
+    ]);
+    // Each of the five files was asked for once.
+    expect(fetcher.requests.map((request) => request.url).sort()).toEqual(
+      [...UNIT_FILES.map((file) => file.url), SUMMARY_2022.url, SCHOOL_FINANCE_2022.url].sort(),
+    );
+  });
+
+  it('with no file at all, every part is absent', async () => {
+    const { ctx } = scriptedRun(() => undefined);
+    const inputs = await readGovFinance(ctx);
+    expect(inputs).toEqual({
+      unitFiles: [],
+      unknownCodes: [],
+      summary: null,
+      school2022: null,
+      used: [],
+    });
+  });
+});
