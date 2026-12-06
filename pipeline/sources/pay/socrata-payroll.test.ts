@@ -1,0 +1,444 @@
+// The Socrata payroll reader (PIPE-pay): its one SoQL request per dataset, the records of an answer,
+// and its run in the pay stage. Two answers are saved from the real datasets (they hold no name
+// column); the files named `fixture-*` are fixture text.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { afterEach, describe, expect, it } from 'vitest';
+import { stringify } from 'yaml';
+import { zzStage1 } from '../../__fixtures__/s04/zz-units.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
+import type { DataBucket } from '../../lib/bucket.ts';
+import type { FetchRequest, FetchResult, Fetcher } from '../../lib/fetch/types.ts';
+import { runStage } from '../../lib/runner.ts';
+import type { RunContext, StageModule, StageResult } from '../../lib/runner.ts';
+import { loadSocrataPayroll } from '../../pay/data-files.ts';
+import type { SocrataPayrollDataset } from '../../pay/data-files.ts';
+import { PAY_FILES, PayRegisterRowSchema } from '../../pay/schema.ts';
+import { buildUnitIndex } from '../../pay/units.ts';
+import { makeS03Pay } from '../../stages/s03-pay.ts';
+import { repoRoot } from '../../stages/shared/repo.ts';
+import { loadStageRows } from '../../stages/shared/stage-io.ts';
+import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { writeDatasetRows } from '../dataset.ts';
+import {
+  ANSWER_FILE,
+  PAYROLL_LIMIT,
+  SOURCE_IDS,
+  SocrataPayrollError,
+  amountCents,
+  datasetRecords,
+  datasetRegister,
+  makeSocrataPayrollRegister,
+  parsePayrollAnswer,
+  payrollUrl,
+  selectedColumns,
+  soqlText,
+  titleMapOf,
+} from './socrata-payroll.ts';
+
+const FIXTURES = join(import.meta.dirname, '__fixtures__', 'socrata-payroll');
+const answer = (name: string): string => readFileSync(join(FIXTURES, name), 'utf8');
+const NOW = new Date('2026-12-06T07:29:00.000Z');
+
+/** A fixture dataset of the fixture city `census:990002` (state ZZ). */
+const FIXTURE_DATASET: SocrataPayrollDataset = {
+  id: 'socrata-pay-dataexampletest-zzzz-0001',
+  domain: 'data.example.test',
+  dataset_id: 'zzzz-0001',
+  jurisdiction_key: 'census:990002',
+  title_column: 'job_title',
+  amount_column: 'annual_rate',
+  rate_kind: 'rate',
+  period: 'year',
+  year_column: 'year',
+  year_value: 2026,
+  positions: [
+    { position: 'Council Member', office_type_id: 'city-council', title_contains: null },
+    { position: 'Mayor', office_type_id: 'mayor', title_contains: null },
+    { position: "Clerk's Office Head", office_type_id: 'city-officer', title_contains: 'clerk' },
+  ],
+};
+
+async function realDataset(id: string): Promise<SocrataPayrollDataset> {
+  const found = (await loadSocrataPayroll()).datasets.find((dataset) => dataset.id === id);
+  if (found === undefined) throw new Error(`no dataset ${id}`);
+  return found;
+}
+
+/** A fetcher whose `download` answers with the next body (or result), recording each request. */
+function downloadFetcher(
+  bucket: DataBucket,
+  answers: (FetchResult | { body: string; etag: string })[],
+): Fetcher & { requests: FetchRequest[] } {
+  const requests: FetchRequest[] = [];
+  const fail = (): never => {
+    throw new Error('only download is used');
+  };
+  return {
+    requests,
+    fetch: fail,
+    stream: fail,
+    async download(req, key) {
+      requests.push(req);
+      const next = answers.shift() ?? { kind: 'error', status: null, reason: 'network' };
+      if ('kind' in next) return next;
+      const bytes = new TextEncoder().encode(next.body);
+      await bucket.putBytes(key, bytes, 'application/json');
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'application/json;charset=utf-8',
+        etag: next.etag,
+        lastModified: null,
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+        bytes: bytes.byteLength,
+        cacheKey: key,
+      };
+    },
+  };
+}
+
+function context(bucket: DataBucket, fetcher: Fetcher): RunContext {
+  return fixtureContext({ bucket, fetcher, now: NOW });
+}
+
+/** The ZZ unit index, with the fixture city `census:990002`. */
+function zzUnits() {
+  return buildUnitIndex(zzStage1().listing, 'ZZ');
+}
+
+describe('the payroll request', () => {
+  it('lists every dataset of data/pay/socrata-payroll.yaml as a source id', async () => {
+    const file = await loadSocrataPayroll();
+    expect([...SOURCE_IDS].sort()).toEqual(file.datasets.map((dataset) => dataset.id).sort());
+  });
+
+  it('selects exactly the configured columns and filters to the mapped titles and the year', () => {
+    const url = new URL(payrollUrl(FIXTURE_DATASET));
+    expect(`${url.origin}${url.pathname}`).toBe(
+      'https://data.example.test/resource/zzzz-0001.json',
+    );
+    expect([...url.searchParams.keys()]).toEqual(['$select', '$where', '$limit']);
+    expect(url.searchParams.get('$select')).toBe('job_title,annual_rate,year');
+    expect(url.searchParams.get('$where')).toBe(
+      "job_title in('Clerk''s Office Head', 'Council Member', 'Mayor') and year::text = '2026'",
+    );
+    expect(url.searchParams.get('$limit')).toBe(String(PAYROLL_LIMIT));
+  });
+
+  it('escapes a quote in a real mapped title', async () => {
+    const dataset = await realDataset('socrata-pay-datamacoupincountyilgov-mvgg-3mfu');
+    const where = new URL(payrollUrl(dataset)).searchParams.get('$where') ?? '';
+    expect(where).toContain("'State''s Attorney'");
+    expect(where.endsWith("and year::text = '2026'")).toBe(true);
+    expect(new URL(payrollUrl(dataset)).searchParams.get('$select')).toBe(
+      'position_title,salary,year',
+    );
+  });
+
+  it('asks for no year without a year column', () => {
+    const dataset = { ...FIXTURE_DATASET, year_column: null, year_value: null };
+    const url = new URL(payrollUrl(dataset));
+    expect(url.searchParams.get('$select')).toBe('job_title,annual_rate');
+    expect(url.searchParams.get('$where')).toBe(
+      "job_title in('Clerk''s Office Head', 'Council Member', 'Mayor')",
+    );
+  });
+
+  it('refuses a column name that is not a plain field name', () => {
+    expect(() => selectedColumns({ ...FIXTURE_DATASET, title_column: 'job_title,name' })).toThrow(
+      SocrataPayrollError,
+    );
+    expect(() => payrollUrl({ ...FIXTURE_DATASET, year_value: null })).toThrow(SocrataPayrollError);
+  });
+
+  it('writes a text literal with its quotes doubled', () => {
+    expect(soqlText("O'Brien's")).toBe("'O''Brien''s'");
+  });
+});
+
+describe('the records of an answer', () => {
+  it('gives the Cambridge council rate from the saved answer', async () => {
+    const dataset = await realDataset('socrata-pay-datacambridgemagov-ixg8-tyau');
+    const records = parsePayrollAnswer(
+      dataset,
+      JSON.parse(answer('cambridge-ixg8-tyau-2027.json')),
+      2027,
+    );
+    expect(records).toHaveLength(8);
+    for (const record of records) {
+      expect(record).toEqual({
+        year: 2027,
+        unit: { pid6: '166448' },
+        position: 'City Councillor',
+        rate: { kind: 'salary', amount_cents: 10_273_700, period: 'year' },
+        paid_cents: null,
+        health_cents: null,
+        retirement_cents: null,
+        source_url: 'https://data.cambridgema.gov/resource/ixg8-tyau.json',
+      });
+    }
+  });
+
+  it('reads a zero amount as no stated pay', async () => {
+    const dataset = await realDataset('socrata-pay-datamacoupincountyilgov-mvgg-3mfu');
+    const records = parsePayrollAnswer(
+      dataset,
+      JSON.parse(answer('macoupin-mvgg-3mfu-2026.json')),
+      2026,
+    );
+    expect(records.map((record) => record.position)).toEqual([
+      'Circuit Clerk',
+      'Coroner',
+      'County Clerk',
+      'Sheriff',
+      "State's Attorney",
+    ]);
+    expect(records.every((record) => record.rate === null && record.paid_cents === null)).toBe(
+      true,
+    );
+  });
+
+  it('keeps only mapped titles, matched after normalising', () => {
+    const records = parsePayrollAnswer(
+      FIXTURE_DATASET,
+      JSON.parse(answer('fixture-council.json')),
+      2026,
+    );
+    expect(records.map((record) => [record.position, record.rate?.amount_cents])).toEqual([
+      ['Council Member', 2_400_000],
+      ['COUNCIL MEMBER ', 2_400_000],
+      ['Mayor', 3_600_050],
+    ]);
+  });
+
+  it('gives amounts paid as paid, never as a rate', () => {
+    const records = parsePayrollAnswer(
+      { ...FIXTURE_DATASET, rate_kind: 'paid' },
+      JSON.parse(answer('fixture-council.json')),
+      2026,
+    );
+    expect(records[0]).toMatchObject({ rate: null, paid_cents: 2_400_000 });
+    const monthly = parsePayrollAnswer(
+      { ...FIXTURE_DATASET, rate_kind: 'paid', period: 'month' },
+      JSON.parse(answer('fixture-council.json')),
+      2026,
+    );
+    expect(monthly[0]).toMatchObject({ rate: null, paid_cents: null });
+  });
+
+  it('refuses an answer that holds an unexpected column, before any record is built', () => {
+    const run = () =>
+      parsePayrollAnswer(
+        FIXTURE_DATASET,
+        JSON.parse(answer('fixture-unexpected-column.json')),
+        2026,
+      );
+    expect(run).toThrow(SocrataPayrollError);
+    expect(run).toThrow(/unexpected_column/);
+  });
+
+  it('refuses a row of another year and an answer that is not a list of rows', () => {
+    const other = [{ job_title: 'Mayor', annual_rate: '1', year: '2025' }];
+    expect(() => parsePayrollAnswer(FIXTURE_DATASET, other, 2026)).toThrow(/unexpected_year/);
+    expect(() => parsePayrollAnswer(FIXTURE_DATASET, { rows: [] }, 2026)).toThrow(/not_an_array/);
+    expect(() => parsePayrollAnswer(FIXTURE_DATASET, [['Mayor']], 2026)).toThrow(/not_an_object/);
+  });
+
+  it('reads amounts as SODA writes them', () => {
+    expect(amountCents('102737.0')).toBe(10_273_700);
+    expect(amountCents(1500.25)).toBe(150_025);
+    expect(amountCents('-5')).toBeNull();
+    expect(amountCents('n/a')).toBeNull();
+    expect(amountCents(undefined)).toBeNull();
+  });
+});
+
+describe('fetching and reading a dataset', () => {
+  it('stores the answer as the dataset edition and requests it again with its validator', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = downloadFetcher(bucket, [
+      { body: answer('fixture-council.json'), etag: '"e1"' },
+      { kind: 'not_modified', finalUrl: payrollUrl(FIXTURE_DATASET) },
+    ]);
+    const register = datasetRegister(FIXTURE_DATASET);
+    const ctx = context(bucket, fetcher);
+    const edition = await register.fetch(ctx);
+    expect(edition).toEqual({
+      edition: '2026',
+      downloaded_on: '2026-12-06',
+      source_url: 'https://data.example.test/resource/zzzz-0001.json',
+    });
+    expect(fetcher.requests[0]).toMatchObject({ url: payrollUrl(FIXTURE_DATASET), class: 'api' });
+    expect(
+      await bucket.getBytes(bucketKeys.dataset(FIXTURE_DATASET.id, '2026', ANSWER_FILE)),
+    ).not.toBeNull();
+
+    const again = context(bucket, fetcher);
+    expect(await register.fetch(again)).not.toBeNull();
+    expect(fetcher.requests[1]?.conditional).toEqual({ etag: '"e1"', lastModified: null });
+
+    const records = [];
+    for await (const record of register.rows(again, 'ZZ', zzUnits())) records.push(record);
+    expect(records).toHaveLength(3);
+  });
+
+  it('keeps the stored answer when a later request fails', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = downloadFetcher(bucket, [
+      { body: answer('fixture-council.json'), etag: '"e1"' },
+      { kind: 'challenge', status: 403 },
+    ]);
+    const register = datasetRegister(FIXTURE_DATASET);
+    expect(await register.fetch(context(bucket, fetcher))).not.toBeNull();
+    const ctx = context(bucket, fetcher);
+    expect(await register.fetch(ctx)).toBeNull();
+    expect(await datasetRecords(ctx, FIXTURE_DATASET, zzUnits())).toHaveLength(3);
+  });
+
+  it('reads nothing for a state that does not hold the dataset unit, or with no stored answer', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = downloadFetcher(bucket, [
+      { body: answer('fixture-council.json'), etag: '"e1"' },
+    ]);
+    const ctx = context(bucket, fetcher);
+    expect(await datasetRecords(ctx, FIXTURE_DATASET, zzUnits())).toEqual([]);
+    await datasetRegister(FIXTURE_DATASET).fetch(ctx);
+    expect(await datasetRecords(ctx, FIXTURE_DATASET, buildUnitIndex([], 'WA'))).toEqual([]);
+  });
+
+  it('serves every dataset of the file through the one register', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'socrata-payroll-'));
+    try {
+      await mkdir(join(dir, 'pay'), { recursive: true });
+      await copyFile(join(repoRoot(), 'data', 'office-types.yaml'), join(dir, 'office-types.yaml'));
+      await writeFile(
+        join(dir, 'pay', 'socrata-payroll.yaml'),
+        stringify({ datasets: [FIXTURE_DATASET] }),
+      );
+      const bucket = createMemoryBucket();
+      const fetcher = downloadFetcher(bucket, [
+        { body: answer('fixture-council.json'), etag: '"e1"' },
+      ]);
+      const register = makeSocrataPayrollRegister(dir);
+      const ctx = context(bucket, fetcher);
+      expect(await register.fetch(ctx)).toMatchObject({ edition: '2026' });
+      const records = [];
+      for await (const record of register.rows(ctx, 'ZZ', zzUnits())) records.push(record);
+      expect(records).toHaveLength(3);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('a dataset in the pay stage', () => {
+  let temp: string | null = null;
+  afterEach(async () => {
+    if (temp !== null) await rm(temp, { recursive: true, force: true });
+    temp = null;
+  });
+
+  /** A data folder with the office types and the dataset's positions as its title map. */
+  async function dataFolder(dataset: SocrataPayrollDataset): Promise<string> {
+    temp = await mkdtemp(join(tmpdir(), 'socrata-pay-stage-'));
+    await mkdir(join(temp, 'pay', 'title-maps'), { recursive: true });
+    await copyFile(join(repoRoot(), 'data', 'office-types.yaml'), join(temp, 'office-types.yaml'));
+    await writeFile(
+      join(temp, 'pay', 'title-maps', `${dataset.id}.yaml`),
+      stringify({ register: dataset.id, rows: titleMapOf(dataset) }),
+    );
+    return temp;
+  }
+
+  /** Stage 1's listing edition for ZZ and the parsed listing it names. */
+  async function seedListing(ctx: RunContext): Promise<void> {
+    const base: StageModule = {
+      id: 's01-base',
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve(['ZZ']),
+      run: (): Promise<StageResult> =>
+        Promise.resolve({
+          files: [],
+          checks: [],
+          datasets: {
+            'census-gus': {
+              edition: '2026',
+              downloaded_on: '2026-11-01',
+              source_url: 'https://example.test/zz/listing.zip',
+            },
+          },
+        }),
+    };
+    expect((await runStage(base, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    await writeDatasetRows(
+      ctx,
+      { dataset: 'census-gus', edition: '2026', file: 'parsed.ndjson.gz' },
+      zzStage1().listing,
+    );
+  }
+
+  async function runPay(body: string) {
+    const bucket = createMemoryBucket();
+    const fetcher = downloadFetcher(bucket, [{ body, etag: '"e1"' }]);
+    const ctx = context(bucket, fetcher);
+    await seedListing(ctx);
+    const dir = await dataFolder(FIXTURE_DATASET);
+    const stage = makeS03Pay({
+      registers: [
+        { register: datasetRegister(FIXTURE_DATASET, ['ZZ']), sourceIds: [FIXTURE_DATASET.id] },
+      ],
+      statutesDir: join(dir, 'pay', 'statutes'),
+      dataDir: dir,
+      sources: () =>
+        Promise.resolve([
+          { id: FIXTURE_DATASET.id, forbidden: false, adapter: undefined, link_only: undefined },
+        ]),
+    });
+    await stage.fetchRegisters(ctx);
+    expect((await runStage(stage, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    const rows =
+      (await loadStageRows(ctx, 's03-pay', 'ZZ', PAY_FILES.register, PayRegisterRowSchema)) ?? [];
+    const texts: string[] = [];
+    for await (const info of bucket.list('stage-out/s03-pay/ZZ/')) {
+      const bytes = await bucket.getBytes(info.key);
+      if (bytes === null) continue;
+      texts.push(
+        info.key.endsWith('.gz')
+          ? gunzipSync(bytes).toString('utf8')
+          : Buffer.from(bytes).toString('utf8'),
+      );
+    }
+    return { counts: stage.countsOf('ZZ') ?? {}, rows, texts };
+  }
+
+  it('gives one pay row per mapped office under the dataset id', async () => {
+    const { counts, rows } = await runPay(answer('fixture-council.json'));
+    expect(counts).toMatchObject({
+      [`register_rows:${FIXTURE_DATASET.id}`]: 2,
+      [`register_failed:${FIXTURE_DATASET.id}`]: 0,
+      [`units_unmatched:${FIXTURE_DATASET.id}`]: 0,
+    });
+    expect(rows.map((row) => [row.office_type_id, row.rows_reported, row.pay])).toEqual([
+      ['city-council', 2, { kind: 'salary', amount_cents: 2_400_000, period: 'year' }],
+      ['mayor', 1, { kind: 'salary', amount_cents: 3_600_050, period: 'year' }],
+    ]);
+    expect(rows[0]?.jurisdiction_key).toBe('census:990002');
+    expect(rows[0]?.source_url).toBe('https://data.example.test/resource/zzzz-0001.json');
+  });
+
+  it('refuses a dataset whose answer holds an unexpected column and counts it failed', async () => {
+    const { counts, rows, texts } = await runPay(answer('fixture-unexpected-column.json'));
+    expect(counts).toMatchObject({ [`register_failed:${FIXTURE_DATASET.id}`]: 1 });
+    expect(rows).toEqual([]);
+    expect(texts.length).toBeGreaterThan(0);
+    expect(texts.some((text) => text.includes('Fixture Person Epsilon'))).toBe(false);
+  });
+});
