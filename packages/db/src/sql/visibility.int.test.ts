@@ -73,8 +73,8 @@ async function suspendedUser(): Promise<string> {
   return user({ status: 'suspended', suspendedAt: new Date(), suspendedReason: 'spam' });
 }
 
-async function post(authorId: string, status = 'live'): Promise<string> {
-  return (await insertPost(getTestDb(), { authorId, status })).id;
+async function post(authorId: string, state = 'live'): Promise<string> {
+  return (await insertPost(getTestDb(), { authorId, status: state })).id;
 }
 
 async function block(blockerId: string, blockedId: string): Promise<void> {
@@ -204,8 +204,8 @@ describe('L-visible-to', () => {
     const b = await user();
     const viewerC = await user();
     const onPost = await post(await user());
-    const comment = async (authorId: string, status = 'live'): Promise<string> =>
-      (await insertComment(db, { postId: onPost, authorId, status })).id;
+    const comment = async (authorId: string, state = 'live'): Promise<string> =>
+      (await insertComment(db, { postId: onPost, authorId, status: state })).id;
     const visibleFor = (viewer: string | null): Promise<string[]> =>
       commentIds(visibleComment(viewer, c, cu));
 
