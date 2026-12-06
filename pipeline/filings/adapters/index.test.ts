@@ -69,10 +69,8 @@ describe('the filing adapter registry', () => {
   it('no source recorded as not read is registered', async () => {
     const none = (await loadSources()).filter((entry) => entry.adapter === 'none');
     const noneIds = none.map((entry) => entry.id);
-    // Illinois's list is never read (robots) and Ohio's host refused automation.
-    expect(noneIds).toContain('il-sbe');
+    // Ohio's host refused automation; Illinois's Board is a crawl host with no filing adapter.
     expect(noneIds).toContain('oh-sos');
-    expect(none.find((entry) => entry.id === 'il-sbe')?.reason).toBe('robots');
     expect(none.find((entry) => entry.id === 'oh-sos')?.reason).toBe('blocked');
     for (const entry of none) {
       expect(ids, entry.id).not.toContain(entry.id);

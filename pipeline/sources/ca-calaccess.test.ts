@@ -530,7 +530,7 @@ describe('CAL-ACCESS editions and the adapter', () => {
   it('not modified, a refusal or an error page keeps the newest edition', async () => {
     const answers: Answer[] = [
       { kind: 'not_modified', finalUrl: CA_CALACCESS_ZIP_URL },
-      { kind: 'disallowed', reason: 'robots' },
+      { kind: 'disallowed', reason: 'blocked_host' },
       { kind: 'challenge', status: 403 },
       { kind: 'body', contentType: 'text/html', body: '<html>maintenance</html>' },
     ];
@@ -547,7 +547,7 @@ describe('CAL-ACCESS editions and the adapter', () => {
 
   it('with no edition and a refusal there is nothing to read', async () => {
     const { ctx } = scriptedRun(
-      () => ({ kind: 'disallowed', reason: 'robots' }),
+      () => ({ kind: 'disallowed', reason: 'blocked_host' }),
       new Date('2026-12-04T12:00:00Z'),
     );
     expect(await ensureCaCalaccessEdition(ctx)).toBeNull();
