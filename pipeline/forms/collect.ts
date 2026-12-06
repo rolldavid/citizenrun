@@ -12,6 +12,7 @@ import {
   text,
 } from '@citizenrun/shared';
 import { z } from 'zod';
+import { archiveCapture } from '../filings/seed.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -157,15 +158,26 @@ export function readFormsState(ctx: RunContext, state: string): Promise<FormsSta
   return ctx.bucket.readIndexFile(bucketKeys.formsState(state), FormsStateSchema);
 }
 
-/** `forms/manual/<ST>/<sha256>.json`, beside the seeded PDF: no local path and no file name. */
+/**
+ * `forms/manual/<ST>/<sha256>.json`, beside the seeded PDF: no local path and no file name. A copy
+ * taken from a web archive also records the capture: `archive_url`, and `fetched_at`, the instant
+ * the archive captured the publisher's file, which is the copy's as-of date in place of `seeded_at`.
+ */
 export const ManualSeedSchema = z.strictObject({
   state: StateCodeSchema,
   source_url: SafeUrlSchema,
   sha256: Hex64Schema,
   bytes: z.int().min(1).max(FORM_MAX_BYTES),
   seeded_at: IsoInstantSchema,
+  fetched_at: IsoInstantSchema.optional(),
+  archive_url: z.string().min(1).max(4096).optional(),
 });
 export type ManualSeed = z.infer<typeof ManualSeedSchema>;
+
+/** The instant a seeded copy is as of: the archive's capture when it has one, else when it was seeded. */
+export function seedAsOf(seed: ManualSeed): string {
+  return seed.fetched_at ?? seed.seeded_at;
+}
 
 function manualPrefix(state: string): string {
   const key = bucketKeys.formsManual(state, '0'.repeat(64), 'json');
@@ -180,7 +192,7 @@ async function newestSeed(ctx: RunContext, state: string, url: string): Promise<
       continue;
     }
     const seed = await ctx.bucket.readIndexFile(object.key, ManualSeedSchema);
-    if (seed?.source_url === url && (newest === null || seed.seeded_at > newest.seeded_at)) {
+    if (seed?.source_url === url && (newest === null || seedAsOf(seed) > seedAsOf(newest))) {
       newest = seed;
     }
   }
@@ -233,7 +245,7 @@ async function withoutNewFile(
   if (previous !== null && previous.sha256 !== null && previous.origin === 'fetched') {
     // ISO instants compare as strings.
     const seededLater =
-      seed !== null && (previous.checked_at === null || seed.seeded_at > previous.checked_at);
+      seed !== null && (previous.checked_at === null || seedAsOf(seed) > previous.checked_at);
     if (!seededLater) {
       const record = { ...previous, last_result: kind, last_attempt_at: now };
       return { record, bytes: await assetBytes(ctx, previous.sha256), result: kind };
@@ -247,7 +259,7 @@ async function withoutNewFile(
       etag: null,
       last_modified: null,
       validators: false,
-      checked_at: seed.seeded_at,
+      checked_at: seedAsOf(seed),
       origin: 'seeded',
       last_result: 'seeded',
       last_attempt_at: now,
@@ -358,7 +370,10 @@ export function statesForFormsRun(
 }
 
 export type FormsSeedCode =
-  'forms_seed.unknown_url' | 'forms_seed.not_pdf' | 'forms_seed.too_large';
+  | 'forms_seed.unknown_url'
+  | 'forms_seed.not_pdf'
+  | 'forms_seed.too_large'
+  | 'forms_seed.archive_mismatch';
 
 /** A seed the command refuses before anything is written. */
 export class FormsSeedError extends Error {
@@ -377,13 +392,19 @@ export class FormsSeedError extends Error {
  */
 export async function seedForm(
   ctx: RunContext,
-  input: { file: string; sourceUrl: string; state: string },
+  input: { file: string; sourceUrl: string; state: string; archiveUrl?: string },
   load: () => Promise<FormsLibrary>,
 ): Promise<{ sha256: string }> {
   const library = await load();
   const entry = library.entries.find((candidate) => candidate.source_url === input.sourceUrl);
   if (entry === undefined) {
     throw new FormsSeedError('forms_seed.unknown_url');
+  }
+  // An archive copy must be a capture of the entry's own URL; its capture instant is its as-of date.
+  const fetchedAt =
+    input.archiveUrl === undefined ? null : archiveCapture(input.archiveUrl, entry.source_url);
+  if (input.archiveUrl !== undefined && (fetchedAt === null || fetchedAt > ctx.now.toISOString())) {
+    throw new FormsSeedError('forms_seed.archive_mismatch');
   }
   if ((await stat(input.file)).size > FORM_MAX_BYTES) {
     throw new FormsSeedError('forms_seed.too_large');
@@ -402,6 +423,9 @@ export async function seedForm(
     sha256,
     bytes: bytes.byteLength,
     seeded_at: ctx.now.toISOString(),
+    ...(fetchedAt === null || input.archiveUrl === undefined
+      ? {}
+      : { fetched_at: fetchedAt, archive_url: input.archiveUrl }),
   };
   await ctx.bucket.putBytes(bucketKeys.formsManual(input.state, sha256, 'pdf'), bytes, PDF_TYPE);
   await ctx.bucket.putJson(

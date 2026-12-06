@@ -548,8 +548,9 @@ function formsCommand(module: StageModule): Command {
   };
 }
 
-const FORMS_SEED_USAGE = 'forms seed --file <path> --source-url <url> --state <ST>';
-const FORMS_SEED_FLAGS: ReadonlySet<string> = new Set(['file', 'source-url']);
+const FORMS_SEED_USAGE =
+  'forms seed --file <path> --source-url <url> --state <ST> [--archive-url <web archive capture>]';
+const FORMS_SEED_FLAGS: ReadonlySet<string> = new Set(['file', 'source-url', 'archive-url']);
 
 /** The one state of `--state`, or null when it names none, several, all or US. */
 function oneState(args: ParsedArgs): string | null {
@@ -560,7 +561,10 @@ function oneState(args: ParsedArgs): string | null {
   return states[0] ?? null;
 }
 
-/** `forms seed`: a form the owner saved by hand (OI-local-fetches); a refused file exits 2 with its code. */
+/**
+ * `forms seed`: a form the owner saved by hand (OI-local-fetches); a refused file exits 2 with its
+ * code. `--archive-url` names the web archive capture the copy came from, of the same URL.
+ */
 const formsSeedCommand: Command = {
   name: 'forms seed',
   usage: FORMS_SEED_USAGE,
@@ -568,6 +572,7 @@ const formsSeedCommand: Command = {
   async run(ctx, args) {
     const file = args.flags.get('file');
     const sourceUrl = args.flags.get('source-url');
+    const archiveUrl = args.flags.get('archive-url');
     const state = oneState(args);
     if (
       [...args.flags.keys()].some((flag) => !FORMS_SEED_FLAGS.has(flag)) ||
@@ -582,7 +587,12 @@ const formsSeedCommand: Command = {
     try {
       const { sha256 } = await seedForm(
         ctx,
-        { file: isAbsolute(file) ? file : resolve(repoRoot(), file), sourceUrl, state },
+        {
+          file: isAbsolute(file) ? file : resolve(repoRoot(), file),
+          sourceUrl,
+          state,
+          ...(archiveUrl === undefined ? {} : { archiveUrl }),
+        },
         () => loadFormsLibrary(state),
       );
       console.log(`seeded ${state} form, sha256 ${sha256}`);
