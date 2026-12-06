@@ -1,0 +1,197 @@
+# Nebraska's official candidate forms (PIPE-forms, D-334): the Secretary of State's own files, as its
+# Information for Candidates page links them. The site's linked use policy forbids automated copying
+# without written permission, so every form is link only until it is seeded by hand. The forms for
+# one kind of district (natural resources, public power, reclamation, educational service units, the
+# learning community), the forms for a single term (Legislature District 41, Board of Regents
+# District 4), the withdrawal, declination and in forma pauperis forms have no entry.
+- id: ne-us-senate
+  kind: declaration
+  title: U.S. Senate Candidate Filing Form
+  office_types: [us-senate]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/US_Senate.pdf
+  field_map: null
+- id: ne-us-house
+  kind: declaration
+  title: U.S. House of Representatives Candidate Filing Form
+  office_types: [us-house]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/US_House_of_Representatives.pdf
+  field_map: null
+- id: ne-governor
+  kind: declaration
+  title: Governor Candidate Filing Form
+  office_types: [governor]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Governor.pdf
+  field_map: null
+- id: ne-secretary-of-state
+  kind: declaration
+  title: Secretary of State Candidate Filing Form
+  office_types: [secretary-of-state]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Secretary_of_State.pdf
+  field_map: null
+- id: ne-state-treasurer
+  kind: declaration
+  title: State Treasurer Candidate Filing Form
+  office_types: [state-treasurer]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/State_Treasurer.pdf
+  field_map: null
+- id: ne-attorney-general
+  kind: declaration
+  title: Attorney General Candidate Filing Form
+  office_types: [attorney-general]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Attorney_General.pdf
+  field_map: null
+- id: ne-auditor-of-public-accounts
+  kind: declaration
+  title: Auditor of Public Accounts Candidate Filing Form
+  office_types: [statewide-executive-other]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Auditor_of_Public_Accounts.pdf
+  field_map: null
+- id: ne-public-service-commission
+  kind: declaration
+  title: Public Service Commission Candidate Filing Form
+  office_types: [utility-commission]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Public_Service_Commission.pdf
+  field_map: null
+- id: ne-legislature
+  kind: declaration
+  title: Legislature Candidate Filing Form
+  office_types: [state-senate]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Legislature.pdf
+  field_map: null
+- id: ne-state-board-of-education
+  kind: declaration
+  title: State Board of Education Candidate Filing Form
+  office_types: [state-education-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/State_Board_of_Education.pdf
+  field_map: null
+- id: ne-board-of-regents
+  kind: declaration
+  title: Board of Regents of the University of Nebraska Candidate Filing Form
+  office_types: [university-regent]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Board_of_Regents.pdf
+  field_map: null
+- id: ne-community-college
+  kind: declaration
+  title: Community College Candidate Filing Form
+  office_types: [community-college-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Community_College.pdf
+  field_map: null
+- id: ne-metropolitan-utilities-district
+  kind: declaration
+  title: Metropolitan Utilities District of Omaha Candidate Filing Form
+  office_types: [water-district-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Metropolitan_Utilities_District.pdf
+  field_map: null
+- id: ne-partisan-primary
+  kind: declaration
+  title: Partisan (Primary Election) Candidate Filing Form
+  office_types:
+    - county-commission
+    - county-clerk
+    - county-treasurer
+    - sheriff
+    - district-attorney
+    - county-assessor
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Partisan_Primary.pdf
+  field_map: null
+- id: ne-nonpartisan-primary
+  kind: declaration
+  title: Nonpartisan (Primary Election) Candidate Filing Form
+  office_types: &local-nonpartisan
+    - mayor
+    - city-council
+    - township-board
+    - school-board
+    - fire-district-board
+    - hospital-district-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Nonpartisan_Primary.pdf
+  field_map: null
+- id: ne-nonpartisan-general
+  kind: declaration
+  title: Nonpartisan (General Election) Candidate Filing Form
+  office_types: *local-nonpartisan
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Nonpartisan_General.pdf
+  field_map: null
+- id: ne-judicial-retention
+  kind: declaration
+  title: Judicial Retention Application
+  office_types: [state-appellate-judge, trial-judge]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Judicial_Retention.pdf
+  field_map: null
+- id: ne-partisan-write-in-affidavit
+  kind: declaration
+  title: Partisan Write-In Affidavit Form
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - statewide-executive-other
+    - utility-commission
+    - county-commission
+    - county-clerk
+    - county-treasurer
+    - sheriff
+    - district-attorney
+    - county-assessor
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Partisan_Write-In_Affidavit.pdf
+  field_map: null
+- id: ne-nonpartisan-write-in-affidavit
+  kind: declaration
+  title: Nonpartisan Write-In Affidavit Form
+  office_types:
+    - state-senate
+    - state-education-board
+    - university-regent
+    - community-college-board
+    - water-district-board
+    - mayor
+    - city-council
+    - township-board
+    - school-board
+    - fire-district-board
+    - hospital-district-board
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Nonpartisan_Write-In_Affidavit.pdf
+  field_map: null
