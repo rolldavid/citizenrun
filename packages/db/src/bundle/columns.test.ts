@@ -142,6 +142,21 @@ describe('the loader columns', () => {
     );
   });
 
+  it('records the pay maximum beside the pay columns', () => {
+    const office = LOADER_COLUMNS.offices.map((column) => [column.name, column.type]);
+    expect(office).toEqual(
+      expect.arrayContaining([
+        ['pay_change_note', 'text'],
+        ['pay_max_cents', 'bigint'],
+        ['pay_max_period', 'text'],
+        ['pay_max_annual_cents', 'bigint'],
+      ]),
+    );
+    expect(columnType('offices', 'pay_max_cents')).toBe('bigint');
+    expect(columnType('offices', 'pay_max_period')).toBe('text');
+    expect(columnType('offices', 'pay_max_annual_cents')).toBe('bigint');
+  });
+
   it("records the proof of a person's party", () => {
     const person = LOADER_COLUMNS.people.map((column) => [column.name, column.type]);
     expect(person).toEqual(expect.arrayContaining([['field_meta', 'jsonb']]));
