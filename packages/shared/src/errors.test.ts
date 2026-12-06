@@ -125,7 +125,207 @@ const SOCIAL_CODE_STATUSES: Record<string, number> = {
   cannot_report_self: 422,
 };
 
+// The codes the moderation admin routes answer with: status, developer message and `errors:` text,
+// written out by hand. Five of them were registered earlier for the records routes (D-980).
+const ADMIN_MODERATION_CODES: Record<string, { status: number; message: string; text: string }> = {
+  already_decided: {
+    status: 409,
+    message: 'The item was already decided.',
+    text: 'This was already decided. Refresh to see the decision.',
+  },
+  outcome_not_allowed: {
+    status: 422,
+    message: 'The outcome is not allowed for this target.',
+    text: "That action isn't available for this report.",
+  },
+  target_gone: {
+    status: 422,
+    message: 'The reported item no longer exists.',
+    text: 'The reported item no longer exists. Dismiss the report instead.',
+  },
+  use_legal_hold: {
+    status: 422,
+    message: 'Preserve with a legal hold first.',
+    text: 'Make a legal hold for this report before anything is removed.',
+  },
+  use_report_decision: {
+    status: 409,
+    message: 'Decide this item with its report or request.',
+    text: 'Decide this item from its report or removal request.',
+  },
+  tag_not_found: {
+    status: 404,
+    message: 'The tag does not exist.',
+    text: "That tag isn't on the post anymore.",
+  },
+  cannot_target_self: {
+    status: 422,
+    message: 'Admins cannot act on their own account.',
+    text: "You can't do this to your own account.",
+  },
+  cannot_target_admin: {
+    status: 422,
+    message: 'Admin accounts cannot be changed here.',
+    text: "You can't do this to an admin account.",
+  },
+  already_removed: {
+    status: 409,
+    message: 'Already removed.',
+    text: 'This was already removed.',
+  },
+  post_failed: {
+    status: 409,
+    message: 'The post failed processing.',
+    text: 'This post failed to process, so there is nothing to remove.',
+  },
+  not_removed: {
+    status: 409,
+    message: 'Not removed.',
+    text: "This isn't removed, so it can't be restored.",
+  },
+  not_restorable: {
+    status: 422,
+    message: 'The restore window has passed.',
+    text: "This was removed more than 30 days ago and can't be restored.",
+  },
+  author_not_active: {
+    status: 422,
+    message: "The author's account is not active.",
+    text: "The author's account isn't active, so this can't go live.",
+  },
+  under_legal_hold: {
+    status: 422,
+    message: 'The item is under a legal hold.',
+    text: "This is under a legal hold and can't be changed.",
+  },
+  blocklisted: {
+    status: 422,
+    message: 'The media is on the block-list.',
+    text: "This media is on the block-list and can't be restored.",
+  },
+  original_not_live: {
+    status: 422,
+    message: 'The original post is not live.',
+    text: "The original post isn't live, so this repost can't be restored.",
+  },
+  post_not_live: {
+    status: 422,
+    message: 'The post is not live.',
+    text: "The post isn't live, so this comment can't be restored.",
+  },
+  already_suspended: {
+    status: 409,
+    message: 'Already suspended.',
+    text: 'This account is already suspended.',
+  },
+  user_deleting: {
+    status: 409,
+    message: 'The account is being deleted.',
+    text: 'This account is being deleted.',
+  },
+  not_suspended: {
+    status: 409,
+    message: 'Not suspended.',
+    text: "This account isn't suspended.",
+  },
+  already_hidden: {
+    status: 409,
+    message: 'Already hidden.',
+    text: 'This run is already hidden.',
+  },
+  not_hidden: {
+    status: 409,
+    message: 'Not hidden.',
+    text: "This run isn't hidden.",
+  },
+  source_required: {
+    status: 422,
+    message: 'A value needs its source link, quote and confidence.',
+    text: 'Add the source link, the quote and the confidence.',
+  },
+  confidence_not_allowed: {
+    status: 422,
+    message: 'High confidence needs two sources.',
+    text: 'High confidence needs two sources. Choose medium or low.',
+  },
+  value_invalid: {
+    status: 422,
+    message: 'The value does not fit this office.',
+    text: "That value doesn't fit this office. Check it and try again.",
+  },
+  removal_target_invalid: {
+    status: 422,
+    message: 'The removal target does not exist.',
+    text: "That item wasn't found. Check the link or the id.",
+  },
+  suppress_invalid: {
+    status: 422,
+    message: 'That suppression is not allowed.',
+    text: "That field can't be suppressed for this request.",
+  },
+  already_held: {
+    status: 409,
+    message: 'A legal hold exists for this item.',
+    text: 'This item already has a legal hold.',
+  },
+  hold_destroyed: {
+    status: 409,
+    message: "The hold's material was destroyed.",
+    text: "This hold's material was already destroyed.",
+  },
+  not_expired: {
+    status: 422,
+    message: 'The hold has not expired.',
+    text: "This hold hasn't expired yet.",
+  },
+  flag_not_editable: {
+    status: 422,
+    message: 'This switch can only be turned on here.',
+    text: 'This switch can only be turned on here.',
+  },
+  already_withdrawn: {
+    status: 409,
+    message: 'The strike was already withdrawn.',
+    text: 'This strike was already withdrawn.',
+  },
+};
+
 describe('error registry', () => {
+  it('admin moderation error codes', () => {
+    expect(Object.keys(ADMIN_MODERATION_CODES)).toHaveLength(32);
+    const registered = Object.fromEntries(
+      Object.keys(ADMIN_MODERATION_CODES).map((code) => [
+        code,
+        Object.hasOwn(ERROR_CODES, code)
+          ? ERROR_CODES[code as ErrorCode] // narrowed by the hasOwn check above
+          : null,
+      ]),
+    );
+    expect(registered).toEqual(
+      Object.fromEntries(
+        Object.entries(ADMIN_MODERATION_CODES).map(([code, { status, message }]) => [
+          code,
+          { status, message },
+        ]),
+      ),
+    );
+    // One code, one status: the admin's answer for an account being deleted is not sign-in's (D-472).
+    expect(ERROR_CODES.user_deleting.status).toBe(409);
+    expect(ERROR_CODES.account_deleting.status).toBe(403);
+    // The later admin codes are not registered yet.
+    for (const code of ['model_missing', 'no_active_version', 'person_unavailable']) {
+      expect(Object.hasOwn(ERROR_CODES, code), code).toBe(false);
+    }
+  });
+
+  it('the admin moderation codes have their catalog text', () => {
+    const catalog: Record<string, string> = errors;
+    for (const [code, { text }] of Object.entries(ADMIN_MODERATION_CODES)) {
+      expect(catalog[code], code).toBe(text);
+      expect(text, code).not.toContain('{{');
+    }
+  });
+
   it('social error codes', () => {
     expect(Object.keys(SOCIAL_CODE_STATUSES)).toHaveLength(18);
     const registered = Object.fromEntries(
@@ -187,17 +387,20 @@ describe('error registry', () => {
     expect(ERROR_CODES.internal).toEqual({ status: 500, message: 'Internal error.' });
   });
 
-  it('holds exactly the starting, account, bundle, civic, run, record and social codes', () => {
+  it('holds exactly the starting, account, bundle, civic, run, record, social and admin moderation codes', () => {
     expect(Object.keys(ERROR_CODES).sort()).toEqual(
       [
-        ...STARTING_CODES,
-        ...Object.keys(ACCOUNT_CODE_STATUSES),
-        ...Object.keys(BUNDLE_CODE_STATUSES),
-        ...Object.keys(CIVIC_CODE_STATUSES),
-        ...Object.keys(RUN_CODE_STATUSES),
-        ...Object.keys(RECORD_CODE_STATUSES),
-        ...Object.keys(RECORD_ADMIN_CODE_STATUSES),
-        ...Object.keys(SOCIAL_CODE_STATUSES),
+        ...new Set([
+          ...STARTING_CODES,
+          ...Object.keys(ACCOUNT_CODE_STATUSES),
+          ...Object.keys(BUNDLE_CODE_STATUSES),
+          ...Object.keys(CIVIC_CODE_STATUSES),
+          ...Object.keys(RUN_CODE_STATUSES),
+          ...Object.keys(RECORD_CODE_STATUSES),
+          ...Object.keys(RECORD_ADMIN_CODE_STATUSES),
+          ...Object.keys(SOCIAL_CODE_STATUSES),
+          ...Object.keys(ADMIN_MODERATION_CODES),
+        ]),
       ].sort(),
     );
   });
