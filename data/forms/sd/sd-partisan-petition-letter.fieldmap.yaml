@@ -1,0 +1,55 @@
+form_id: sd-partisan-petition-letter
+sha256: b4f45545e35d10cebf1e182593cb8de915c39841fdcec7e1d7cc203beea53cb9
+flatten: true
+rows_per_sheet: null
+# The form has no signature, oath or notary field: the candidate and the officer sign on paper.
+never_fill: []
+fields:
+  - {
+      pdf_name: Party Name,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: "The petition's heading, before the word PARTY.",
+    }
+  - {
+      pdf_name: Party Name 2,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: "The signers' party, in the nominating sentence.",
+    }
+  - {
+      pdf_name: Candidate Name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The candidate the signers nominate.',
+    }
+  - {
+      pdf_name: Office,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office sought; a legislative candidate writes State House of Representatives or State Senate.',
+    }
+  - {
+      pdf_name: Candidate Name 2,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The declaration of candidate, the name as it is to appear on the ballot.',
+    }
+  - {
+      pdf_name: Party Name 3,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The declaration, the party the candidate is registered with.',
+    }
