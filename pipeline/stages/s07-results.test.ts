@@ -3,6 +3,7 @@
 // files; the ZZ rows are hand-written.
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { readMedslLocalRows } from '../sources/medsl-local.ts';
 import { readMedslRows } from '../sources/medsl.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { adultsByOffice, overAdults, scanPrecincts } from './s07-results.ts';
@@ -179,6 +180,37 @@ describe('scanPrecincts', () => {
     );
     expect(votes).toEqual({ 'Fixture Alpha': 700 });
     expect(verdicts).toEqual({ count: 1, mode_breakdown: 2 });
+  });
+  it('scans a 2022 blank-dataverse local contest under LOCAL, as the LOCAL reader yields it', async () => {
+    const header =
+      'year,stage,special,state_po,office,district,candidate,party_simplified,writein,votes,magnitude,date,dataverse,mode,county_fips,county_name,jurisdiction_fips,jurisdiction_name,precinct';
+    const local = (candidate: string, votes: number, precinct: string, mode = 'TOTAL') =>
+      `2022,GEN,FALSE,ZZ,FIXTURE COUNTY COMMISSIONER,,${candidate},,FALSE,${String(votes)},1,2022-11-08,,${mode},99001,FIXTURE COUNTY,99001,FIXTURE COUNTY,${precinct}`;
+    const text = `${[
+      header,
+      local('Fixture Alpha', 300, 'P1'),
+      local('Fixture Alpha', 200, 'P2'),
+      // The county's sum beside its precincts, and a mode breakdown beside a total.
+      local('Fixture Alpha', 500, 'FIXTURE COUNTY TOTALS'),
+      local('Fixture Alpha', 120, 'P1', 'ELECTION DAY'),
+    ].join('\n')}\n`;
+    const scan = await scanPrecincts(linesOf(text), 'ZZ');
+    const verdicts: Record<string, PrecinctVerdict> = {};
+    let votes = 0;
+    for await (const item of readMedslLocalRows(linesOf(text), 'ZZ')) {
+      if ('skip' in item) continue;
+      expect(item.dataverse).toBe('LOCAL');
+      const verdict = scan.verdict(item);
+      verdicts[`${item.precinctKey ?? ''}|${item.mode ?? ''}`] = verdict;
+      if (verdict === 'count') votes += item.votes;
+    }
+    expect(verdicts).toEqual({
+      '99001|99001|P1|TOTAL': 'count',
+      '99001|99001|P2|TOTAL': 'count',
+      '99001|99001|FIXTURE COUNTY TOTALS|TOTAL': 'aggregate_precinct',
+      '99001|99001|P1|ELECTION DAY': 'mode_breakdown',
+    });
+    expect(votes).toBe(500);
   });
 });
 

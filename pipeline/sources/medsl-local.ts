@@ -1,6 +1,7 @@
 // MEDSL's `LOCAL` rows (D-942 O-B; PIPE-contest-inventory inputs): the same state-year files
-// loadMedslYear opens, read with the place columns a local contest needs. Rows of every other
-// dataverse are skipped silently; nothing here downloads a file.
+// loadMedslYear opens, read with the place columns a local contest needs. In a year whose files
+// write no LOCAL dataverse, a blank dataverse is read as LOCAL, its non-contest lines left out
+// (D-982). Rows of every other dataverse are skipped silently; nothing here downloads a file.
 import { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
 import type { CsvError } from 'csv-parse';
@@ -26,6 +27,44 @@ export const MEDSL_LOCAL_COLUMNS = [
 
 /** The dataverse this reader keeps. */
 export const MEDSL_LOCAL_DATAVERSE = 'LOCAL';
+
+/**
+ * The years whose files write no LOCAL dataverse at all: there a row with a blank dataverse is read
+ * as LOCAL (D-982). The blank value also holds statewide, judicial and prosecutor contests; the
+ * inventory's rules decide those, so they are not dropped here.
+ */
+export const MEDSL_BLANK_LOCAL_YEARS: ReadonlySet<number> = new Set([2022]);
+
+/**
+ * A line of the blank dataverse that counts ballots or voters rather than a contest's votes: ballots
+ * cast, registered voters, turnout, straight-party and over- and under-vote summary lines.
+ */
+export const MEDSL_NON_CONTEST_OFFICE =
+  /\b(?:BALLOTS CAST|REGISTERED VOTERS|VOTERS REGISTERED|TURNOUT)\b|^(?:TOTAL )?(?:STRAIGHT[- ]?(?:PARTY|TICKET)|(?:OVER|UNDER)[- ]?VOTES?)\b/;
+
+/**
+ * Whether a row of a MEDSL file is read as LOCAL: its dataverse is LOCAL, or it is blank in a year
+ * of MEDSL_BLANK_LOCAL_YEARS and the office is a contest. Values as the file writes them.
+ */
+export function readsAsLocal(row: {
+  readonly dataverse: string;
+  readonly year: string | number;
+  readonly office: string;
+}): boolean {
+  const dataverse = collapse(row.dataverse).toUpperCase();
+  if (dataverse === MEDSL_LOCAL_DATAVERSE) {
+    return true;
+  }
+  if (dataverse !== '') {
+    return false;
+  }
+  const year = typeof row.year === 'number' ? row.year : Number(row.year.trim());
+  if (!MEDSL_BLANK_LOCAL_YEARS.has(year)) {
+    return false;
+  }
+  const office = collapse(row.office).toUpperCase();
+  return office !== '' && !MEDSL_NON_CONTEST_OFFICE.test(office);
+}
 
 export type MedslLocalRow = MedslRow & {
   /** Five digits, zero-padded; null when blank or not a county code. */
@@ -150,8 +189,8 @@ function toLocalRow(
 /**
  * Streams the `LOCAL` rows of one state-year file, comma or tab separated (decided from the header
  * line). Throws MedslHeaderError naming every missing column of MEDSL_COLUMNS and
- * MEDSL_LOCAL_COLUMNS, and MedslFormatError on a line the parser cannot read. A row of another
- * dataverse is never yielded; a LOCAL row that fails a value rule is yielded as its MedslSkip.
+ * MEDSL_LOCAL_COLUMNS, and MedslFormatError on a line the parser cannot read. A row readsAsLocal
+ * refuses is never yielded; a LOCAL row that fails a value rule is yielded as its MedslSkip.
  */
 export async function* readMedslLocalRows(
   lines: AsyncIterable<string>,
@@ -197,7 +236,13 @@ export async function* readMedslLocalRows(
   source.pipe(parser);
   try {
     for await (const record of parser as AsyncIterable<Record<string, string>>) {
-      if (collapse(record['dataverse'] ?? '').toUpperCase() !== MEDSL_LOCAL_DATAVERSE) {
+      if (
+        !readsAsLocal({
+          dataverse: record['dataverse'] ?? '',
+          year: record['year'] ?? '',
+          office: record['office'] ?? '',
+        })
+      ) {
         continue;
       }
       yield toLocalRow(record, state, columns);

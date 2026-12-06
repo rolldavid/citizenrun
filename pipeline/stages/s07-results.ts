@@ -51,7 +51,7 @@ import { scratchServerUrl, withScratchDb } from '../lib/scratch-db.ts';
 import { readYamlFile } from '../lib/yaml.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { datasetEntry } from '../sources/dataset.ts';
-import { MEDSL_LOCAL_DATAVERSE, readMedslLocalRows } from '../sources/medsl-local.ts';
+import { MEDSL_LOCAL_DATAVERSE, readMedslLocalRows, readsAsLocal } from '../sources/medsl-local.ts';
 import type { MedslLocalRow } from '../sources/medsl-local.ts';
 import {
   MEDSL_READ_DATAVERSES,
@@ -507,7 +507,12 @@ export async function scanPrecincts(
 ): Promise<PrecinctScan> {
   // County and jurisdiction, then the contest, then the precinct, then the candidate.
   const places = new Map<string, Map<string, Map<string, Map<string, ModeSums>>>>();
-  for await (const item of readMedslRows(lines, state)) {
+  for await (const raw of readMedslRows(lines, state)) {
+    // A row the LOCAL reader yields is scanned under LOCAL, as that reader names it (D-982).
+    const item =
+      'skip' in raw || raw.dataverse === MEDSL_LOCAL_DATAVERSE || !readsAsLocal(raw)
+        ? raw
+        : { ...raw, dataverse: MEDSL_LOCAL_DATAVERSE };
     if ('skip' in item || !dataverses.has(item.dataverse) || item.precinctKey === null) {
       continue;
     }

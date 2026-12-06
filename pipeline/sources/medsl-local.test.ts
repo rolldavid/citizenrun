@@ -3,7 +3,13 @@ import { join } from 'node:path';
 import { parse as parseSync } from 'csv-parse/sync';
 import { describe, expect, it } from 'vitest';
 import { readSavedSample } from '../testing/saved-sample.ts';
-import { MEDSL_LOCAL_COLUMNS, SOURCE_IDS, readMedslLocalRows } from './medsl-local.ts';
+import {
+  MEDSL_BLANK_LOCAL_YEARS,
+  MEDSL_LOCAL_COLUMNS,
+  SOURCE_IDS,
+  readMedslLocalRows,
+  readsAsLocal,
+} from './medsl-local.ts';
 import type { MedslLocalRow } from './medsl-local.ts';
 import { MedslHeaderError, SOURCE_IDS as MEDSL_SOURCE_IDS } from './medsl.ts';
 import type { MedslSkip } from './medsl.ts';
@@ -181,5 +187,56 @@ describe('MEDSL LOCAL rows', () => {
       [null, '09001'],
       [null, null],
     ]);
+  });
+
+  it('a blank dataverse is read as LOCAL in a year that writes no LOCAL, its summary lines left out', async () => {
+    expect([...MEDSL_BLANK_LOCAL_YEARS]).toEqual([2022]);
+    const header =
+      'year,stage,special,state_po,office,district,candidate,party_simplified,writein,votes,magnitude,date,dataverse,county_fips,county_name,jurisdiction_fips,jurisdiction_name';
+    const line = (year: string, office: string, dataverse: string, candidate = 'Fixture Alpha') =>
+      `${year},GEN,FALSE,ZZ,${office},,${candidate},NONPARTISAN,FALSE,5,1,${year}-11-08,${dataverse},99001,FIXTURE COUNTY,99001,FIXTURE COUNTY`;
+    const text = [
+      header,
+      line('2022', 'FIXTURE COUNTY BOARD OF EDUCATION', ''),
+      line('2022', 'FIXTURE CITY COUNCIL', ' '),
+      // A judicial or prosecutor string is kept: the inventory's rules decide it.
+      line('2022', 'DISTRICT COURT JUDGE', ''),
+      line('2022', 'DISTRICT ATTORNEY', ''),
+      // Non-contest lines of the blank value.
+      line('2022', 'BALLOTS CAST', ''),
+      line('2022', 'BALLOTS CAST - TOTAL', ''),
+      line('2022', 'REGISTERED VOTERS', ''),
+      line('2022', 'REGISTERED VOTERS - TOTAL', ''),
+      line('2022', 'VOTER TURNOUT', ''),
+      line('2022', 'STRAIGHT PARTY', ''),
+      line('2022', 'UNDER VOTES', ''),
+      line('2022', 'OVERVOTES', ''),
+      line('2022', '', ''),
+      // Other dataverses of the year stay out.
+      line('2022', 'US HOUSE', 'HOUSE'),
+      line('2022', 'STATE SENATE', 'STATE'),
+      // A year that writes LOCAL reads only LOCAL: its blank rows stay out.
+      line('2024', 'FIXTURE COUNTY BOARD OF EDUCATION', ''),
+      line('2024', 'FIXTURE SOIL AND WATER SUPERVISOR', 'LOCAL'),
+    ].join('\n');
+    const rows = rowsOnly(await collect(text, 'ZZ'));
+    expect(rows.map((row) => `${String(row.year)}|${row.office}`)).toEqual([
+      '2022|FIXTURE COUNTY BOARD OF EDUCATION',
+      '2022|FIXTURE CITY COUNCIL',
+      '2022|DISTRICT COURT JUDGE',
+      '2022|DISTRICT ATTORNEY',
+      '2024|FIXTURE SOIL AND WATER SUPERVISOR',
+    ]);
+    for (const row of rows) {
+      expect(row.dataverse).toBe('LOCAL');
+    }
+  });
+
+  it('readsAsLocal takes the values as the file writes them', () => {
+    expect(readsAsLocal({ dataverse: 'local', year: '2024', office: 'X' })).toBe(true);
+    expect(readsAsLocal({ dataverse: '', year: ' 2022 ', office: ' fixture  board ' })).toBe(true);
+    expect(readsAsLocal({ dataverse: '', year: 2022, office: 'Registered Voters' })).toBe(false);
+    expect(readsAsLocal({ dataverse: '', year: 2024, office: 'FIXTURE BOARD' })).toBe(false);
+    expect(readsAsLocal({ dataverse: 'STATE', year: 2022, office: 'FIXTURE BOARD' })).toBe(false);
   });
 });
