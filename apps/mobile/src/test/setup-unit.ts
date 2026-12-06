@@ -2,6 +2,8 @@
 // imports, so Vitest registers them before any test file loads.
 import { beforeEach, vi } from 'vitest';
 
+import { resetHapticGap } from '@/ui/haptic';
+
 import { resetPlatformFakes } from './platform';
 
 vi.mock('@/platform/session', () => import('./platform/session'));
@@ -23,4 +25,6 @@ vi.mock('@/platform/head', () => import('./platform/head'));
 
 beforeEach(() => {
   resetPlatformFakes();
+  // A haptic of the previous test is not the last one, so the 100 ms gap drops nothing here.
+  resetHapticGap();
 });

@@ -1,0 +1,10 @@
+{
+  "url": "https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf",
+  "fetchedAt": "2026-12-06T18:18:09.067Z",
+  "sha256": "b5ee181a85d86f9e13d592c61458a834851cae3d4ef5d2329116d4a382e47984",
+  "contentType": "application/pdf",
+  "originalSha256": "8985c122916326f9cd4d40ad178f85bda630e1c1b173aa94837807a8ff8cfaf7",
+  "transformations": [
+    "kept pages 12 and 13 (Table 3) of the 23-page report unchanged, copied into a new PDF"
+  ]
+}

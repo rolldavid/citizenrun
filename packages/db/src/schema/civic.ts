@@ -57,6 +57,9 @@ export const offices = pgTable(
     payAmountCents: bigint('pay_amount_cents', { mode: 'number' }),
     payPeriod: text('pay_period'),
     payChangeNote: text('pay_change_note'),
+    payMaxCents: bigint('pay_max_cents', { mode: 'number' }), // D-942 O-C
+    payMaxPeriod: text('pay_max_period'), // D-942 O-C
+    payMaxAnnualCents: bigint('pay_max_annual_cents', { mode: 'number' }), // D-942 O-C
     benefits: text('benefits').array(),
     hoursPerWeek: numeric('hours_per_week'),
     fullTime: boolean('full_time'),
@@ -136,6 +139,14 @@ export const offices = pgTable(
       sql`${table.payKind} in ('salary', 'stipend', 'per_meeting', 'none')`,
     ),
     check('offices_pay_period_check', sql`${table.payPeriod} in ('year', 'month', 'meeting')`),
+    check(
+      'offices_pay_max_period_check',
+      sql`${table.payMaxPeriod} in ('meeting', 'day', 'month', 'year')`,
+    ),
+    check(
+      'offices_pay_max_cents_check',
+      sql`${table.payMaxCents} >= 0 and ${table.payMaxAnnualCents} >= 0`,
+    ),
     check(
       'offices_benefits_check',
       sql`${table.benefits} <@ array['health', 'retirement', 'other']::text[]`,

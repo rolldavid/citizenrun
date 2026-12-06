@@ -168,6 +168,10 @@ export const BOfficeSchema = z
     pay_amount_cents: z.int().min(0).nullable(),
     pay_period: z.enum(['year', 'month', 'meeting']).nullable(),
     pay_change_note: text(500).nullable(),
+    // D-942 O-C: a statutory maximum, never pay. Defaulted so a row of an earlier revision still parses.
+    pay_max_cents: z.int().min(0).nullable().default(null),
+    pay_max_period: z.enum(['meeting', 'day', 'month', 'year']).nullable().default(null),
+    pay_max_annual_cents: z.int().min(0).nullable().default(null),
     benefits: z
       .array(z.enum(['health', 'retirement', 'other']))
       .max(3)
@@ -205,7 +209,17 @@ export const BOfficeSchema = z
         o.filing_fee_cents === null &&
         o.signatures_required === null &&
         o.where_to_file === null),
-  ); // a placeholder office has no pay, fee, signatures or where-to-file
+  ) // a placeholder office has no pay, fee, signatures or where-to-file
+  .refine(
+    (o) =>
+      (o.pay_max_cents === null && o.pay_max_period === null && o.pay_max_annual_cents === null) ||
+      (o.pay_max_cents !== null && o.pay_max_period !== null),
+  ) // D-942 O-C: no maximum, or an amount with its period
+  .refine(
+    (o) =>
+      !o.placeholder ||
+      (o.pay_max_cents === null && o.pay_max_period === null && o.pay_max_annual_cents === null),
+  ); // a placeholder office has no pay maximum
 export type BOffice = z.infer<typeof BOfficeSchema>;
 
 export const BOfficePowerSchema = z

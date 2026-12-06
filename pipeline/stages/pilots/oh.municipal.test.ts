@@ -3,7 +3,9 @@
 // Ohio's module over saved units of Mercer County (39107) and Summit County (39153): two villages,
 // four cities and a township. Every expected value below is written by hand from the fragment, its
 // cited sections, the saved listing rows and the published fixtures of the rules package, never
-// computed by the code under test. Only this family's offices are asserted.
+// computed by the code under test. Only this family's offices are asserted. Akron's council is its
+// charter's, which no source read gives yet, so it takes the placeholder entry; the other charter
+// cities are expanded in oh.municipal-charter.test.ts.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -50,6 +52,14 @@ const BLACK_CREEK_TOWNSHIP = 'census:173066';
 const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'village-mayor': ['pay', 'eligibility'],
   'village-council': ['stagger', 'pay', 'eligibility', 'job_restrictions'],
+};
+
+/**
+ * Entries the family retyped once the office type existed: the township fiscal officer moved as a
+ * `city-officer` and is a `township-officer` now (R.C. 507.01 names a township office).
+ */
+const RETYPED: Readonly<Record<string, { readonly from: string; readonly to: string }>> = {
+  'township-fiscal-officer': { from: 'city-officer', to: 'township-officer' },
 };
 
 let fragment: FragmentTemplate;
@@ -179,7 +189,16 @@ describe('Ohio municipal family', () => {
         const mine = ownOffices.find((o) => o.key === entry.key);
         expect(mine, entry.key).toBeDefined();
         const fields = COMPLETED[entry.key] ?? [];
-        expect(stripped(mine ?? entry, fields), entry.key).toEqual(stripped(entry, fields));
+        const retyped = RETYPED[entry.key];
+        if (retyped !== undefined) {
+          expect([entry.office_type, mine?.office_type], entry.key).toEqual([
+            retyped.from,
+            retyped.to,
+          ]);
+        }
+        const compared: readonly (keyof OfficeEntry)[] =
+          retyped === undefined ? fields : [...fields, 'office_type'];
+        expect(stripped(mine ?? entry, compared), entry.key).toEqual(stripped(entry, compared));
         // A completed field was empty in the single file.
         for (const field of fields) {
           expect([null, []], `${entry.key}.${field}`).toContainEqual(entry[field]);
@@ -209,12 +228,23 @@ describe('Ohio municipal family', () => {
     expect(rows(MUNROE_FALLS_CITY)).toEqual(statutoryCity('Munroe Falls city', 4));
     // 50,979 people: two more wards at 25,000 and one at 40,000, so seven wards.
     expect(rows(CUYAHOGA_FALLS_CITY)).toEqual(statutoryCity('Cuyahoga Falls city', 7));
-    // 189,664 people: at most seventeen members, three at large, so fourteen wards.
-    expect(rows(AKRON_CITY)).toEqual(statutoryCity('Akron city', 14));
-    // A township: three trustees and the fiscal officer (moved unchanged).
+    // 189,664 people: a charter city, whose council R.C. 731.01 does not set. No source read gives
+    // its seats, so the council is the placeholder entry's one office; the statutory wards and
+    // members at large are not made.
+    expect(rows(AKRON_CITY)).toEqual(
+      sorted([
+        ['Akron city Mayor', 'mayor', 1, false],
+        ['Akron city Council', 'city-council', 1, true],
+        ['Akron city President of Council', 'city-officer', 1, false],
+        ['Akron city Auditor', 'city-officer', 1, false],
+        ['Akron city Treasurer', 'city-officer', 1, false],
+        ['Akron city Director of Law', 'city-officer', 1, false],
+      ]),
+    );
+    // A township: three trustees and the fiscal officer, a township officer (R.C. 507.01).
     expect(rows(BLACK_CREEK_TOWNSHIP)).toEqual([
       ['Black Creek township Board of Trustees', 'township-board', 3, false],
-      ['Black Creek township Fiscal Officer', 'city-officer', 1, false],
+      ['Black Creek township Fiscal Officer', 'township-officer', 1, false],
     ]);
   });
 
@@ -356,14 +386,13 @@ describe('Ohio municipal family', () => {
     ]);
   });
 
-  it('no unit of the family takes a placeholder', () => {
+  it("no unit of the family takes a placeholder but Akron's council", () => {
     for (const key of [
       MENDON_VILLAGE,
       COLDWATER_VILLAGE,
       MUNROE_FALLS_CITY,
       CELINA_CITY,
       CUYAHOGA_FALLS_CITY,
-      AKRON_CITY,
       BLACK_CREEK_TOWNSHIP,
     ]) {
       expect(
@@ -371,6 +400,12 @@ describe('Ohio municipal family', () => {
         key,
       ).toEqual([]);
     }
+    const akron = officesOf(run, AKRON_CITY).filter((o) => o.placeholder);
+    expect(akron.map((o) => [o.title, o.seats, o.term_years, o.district_key])).toEqual([
+      ['Akron city Council', 1, null, 'tiger:place:3901000'],
+    ]);
+    // Its schedule names no year for the key, so it has no election.
+    expect(electionsOf(run, akron[0]?.slug ?? '')).toEqual([]);
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
   });
 });

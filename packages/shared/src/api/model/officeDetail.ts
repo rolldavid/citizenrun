@@ -40,6 +40,7 @@ import type { OfficeDetailVotesBasis } from './officeDetailVotesBasis.ts';
 import type { OfficeLastResult } from './officeLastResult.ts';
 import type { PartySelection } from './partySelection.ts';
 import type { PayKind } from './payKind.ts';
+import type { PayMaxPeriod } from './payMaxPeriod.ts';
 import type { PayPeriod } from './payPeriod.ts';
 import type { PersonSummary } from './personSummary.ts';
 import type { PublicDeclarationView } from './publicDeclarationView.ts';
@@ -73,6 +74,11 @@ export interface OfficeDetail {
   /** @nullable */
   payAmountCents: number | null;
   payPeriod: PayPeriod | null;
+  /** @nullable */
+  payMaxCents: number | null;
+  payMaxPeriod: PayMaxPeriod | null;
+  /** @nullable */
+  payMaxAnnualCents: number | null;
   /** @nullable */
   hoursPerWeek: number | null;
   fitsDayJob: FitsDayJob | null;

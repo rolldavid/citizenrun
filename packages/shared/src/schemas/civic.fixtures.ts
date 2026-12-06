@@ -42,8 +42,10 @@ const PARTY_PERSON_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f70';
 const FUSION_CANDIDACY_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f71';
 const ELECTORAL_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f72';
 const ELECTOR_CONTEST_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f73';
-const REGISTERED_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f74';
-const ADULT_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f75';
+const UP_TO_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f74';
+const UP_TO_CONFLICT_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f75';
+const REGISTERED_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f76';
+const ADULT_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f77';
 
 export const FIXTURE_IDS = {
   office: OFFICE_ID,
@@ -100,6 +102,9 @@ export const officeSummaryFixture: OfficeSummary = {
   payKind: null,
   payAmountCents: null,
   payPeriod: null,
+  payMaxCents: null,
+  payMaxPeriod: null,
+  payMaxAnnualCents: null,
   hoursPerWeek: null,
   fitsDayJob: null,
   fullTime: null,
@@ -154,6 +159,54 @@ export const officeSummaryElectoral: OfficeSummary = {
       totalElectoralVotes: 538,
       sourceUrl: 'https://example.test/fixture-electoral',
       checkedAt: '2027-01-15T10:00:00.000Z',
+    },
+  },
+};
+
+// The proof of a statutory pay maximum (D-942).
+const PAY_MAX_PROOF: FieldMeta = {
+  sourceUrl: 'https://example.test/fixture-statute',
+  quote: 'Fixture statute quote.',
+  confidence: 'high',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  ruleCitation: null,
+  asOf: '2027-01-15',
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
+};
+
+/** A board seat a statute lets the body pay up to 10,000 cents a meeting, at most 240,000 cents a year. */
+export const officeSummaryUpTo: OfficeSummary = {
+  ...officeSummaryFixture,
+  id: UP_TO_OFFICE_ID,
+  slug: 'fixture-county-board-seat',
+  title: 'Board Member',
+  officeTypeId: 'county-commission',
+  seats: 5,
+  bodySize: 5,
+  payMaxCents: 10000,
+  payMaxPeriod: 'meeting',
+  payMaxAnnualCents: 240000,
+  fieldMeta: { payMaxCents: PAY_MAX_PROOF },
+};
+
+/** The same maximum where a second source states another one; both are kept (D-944). */
+export const officeSummaryUpToConflict: OfficeSummary = {
+  ...officeSummaryUpTo,
+  id: UP_TO_CONFLICT_OFFICE_ID,
+  slug: 'fixture-county-board-seat-2',
+  fieldMeta: {
+    payMaxCents: {
+      ...PAY_MAX_PROOF,
+      confidence: 'medium',
+      conflict: [
+        {
+          value: '7500',
+          sourceUrl: 'https://example.test/fixture-agency-table',
+          checkedAt: '2027-01-14T10:00:00.000Z',
+        },
+      ],
     },
   },
 };

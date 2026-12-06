@@ -68,6 +68,9 @@ const LINK_PATH_PREFIXES = [
   '/messages',
   '/settings',
   '/activity',
+  '/committees/',
+  '/how-we-count',
+  '/corrections',
 ] as const;
 
 function isVariantName(value: string): value is VariantName {

@@ -1,0 +1,6 @@
+{
+  "url": "https://data.cambridgema.gov/resource/ixg8-tyau.json?$select=job_title%2Ctotal_salary%2Cfiscal_year&$where=job_title%20in(%27City%20Councillor%27)%20and%20fiscal_year%3A%3Atext%20%3D%20%272027%27&$limit=5000",
+  "fetchedAt": "2026-12-06T18:38:26.000Z",
+  "sha256": "4d20fa7e4b471c3c8d8608f5cbd72af9fea1c6e6857e31f222562e63d7443716",
+  "contentType": "application/json;charset=utf-8"
+}

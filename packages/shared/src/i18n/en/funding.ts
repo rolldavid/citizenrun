@@ -1,6 +1,304 @@
 export const funding = {
+  money: {
+    raised: "{{name}}'s campaign reported raising {{totalCents, money}} in {{cycle, cycle}}.",
+    raised_campaigns:
+      "{{name}}'s campaigns together reported raising {{totalCents, money}} in {{cycle, cycle}}.",
+    direct:
+      '{{committee}} gave {{amountCents, money}} to {{recipientCommittee}} in {{cycle, cycle}}, net of refunds and voided contributions.',
+    limit_multicandidate:
+      '{{committee}} is registered as a multicandidate committee, which may give a candidate {{limitCents, money}} per election.',
+    limit_other:
+      '{{committee}} is not a multicandidate committee, and may give a candidate {{limitCents, money}} per election.',
+    earmarked_one:
+      "Individuals gave {{amountCents, money}} to {{recipientCommittee}} in {{count, number}} contribution earmarked for it through {{committee}}, {{cycle, cycle}}. {{committee}} passed them on. Federal rules count each one as the individual's contribution, not {{committee}}'s (11 CFR 110.6). Shown as passed on: refunds the campaign later made to individuals are not subtracted.",
+    earmarked_other:
+      "Individuals gave {{amountCents, money}} to {{recipientCommittee}} in {{count, number}} contributions earmarked for it through {{committee}}, {{cycle, cycle}}. {{committee}} passed them on. Federal rules count each one as the individual's contribution, not {{committee}}'s (11 CFR 110.6). Shown as passed on: refunds the campaign later made to individuals are not subtracted.",
+    earmarked_no_count:
+      "Individuals gave {{amountCents, money}} to {{recipientCommittee}} earmarked for it through {{committee}}, {{cycle, cycle}}. {{committee}} passed them on. Federal rules count each one as the individual's contribution, not {{committee}}'s (11 CFR 110.6). Shown as passed on: refunds the campaign later made to individuals are not subtracted.",
+    earmarked_small:
+      'Individuals gave to {{recipientCommittee}} in fewer than 5 contributions earmarked through {{committee}}, {{cycle, cycle}}. The amount is not shown for a group this small.',
+    earmark_median_house:
+      'Among {{cycle, cycle}} campaigns for the House that received {{floorCents, money}} or more in contributions earmarked through {{committee}}, the median was {{medianCents, money}}.',
+    earmark_median_senate_year:
+      'Among {{cycle, cycle}} campaigns for the {{year}} Senate elections that received {{floorCents, money}} or more in contributions earmarked through {{committee}}, the median was {{medianCents, money}}.',
+    earmark_median_senate_later:
+      'Among {{cycle, cycle}} campaigns for a later Senate election that received {{floorCents, money}} or more in contributions earmarked through {{committee}}, the median was {{medianCents, money}}.',
+    others_heading:
+      "Spending by others, for or against {{name}}. Not received by {{name}}'s campaign.",
+    ie_support:
+      '{{committee}}, {{fecKindPhrase}}, reported spending {{amountCents, money}} supporting {{name}} {{electionPhrase}}. Independent spending is not a contribution to any candidate.',
+    ie_oppose:
+      '{{committee}}, {{fecKindPhrase}}, reported spending {{amountCents, money}} opposing {{name}} {{electionPhrase}}. Independent spending is not a contribution to any candidate.',
+    ie_partial:
+      "From {{committee}}'s notices and the reports the FEC has itemized so far. Its latest reports are not itemized yet, so this may change.",
+    ie_context_one:
+      '{{committee}} reported {{totalCents, money}} of independent spending in {{cycle, cycle}} through {{through, date}}, for or against 1 federal candidate.',
+    ie_context_other:
+      '{{committee}} reported {{totalCents, money}} of independent spending in {{cycle, cycle}} through {{through, date}}, for or against {{count, number}} federal candidates.',
+    ie_context_partial_one:
+      '{{committee}} reported {{totalCents, money}} of independent spending in {{cycle, cycle}} through {{through, date}}, for or against {{count, number}} federal candidate, plus {{noticesCents, money}} in 24- and 48-hour notices since {{noticesSince, date}}.',
+    ie_context_partial_other:
+      '{{committee}} reported {{totalCents, money}} of independent spending in {{cycle, cycle}} through {{through, date}}, for or against {{count, number}} federal candidates, plus {{noticesCents, money}} in 24- and 48-hour notices since {{noticesSince, date}}.',
+    comm_cost_support:
+      '{{organization}} reported spending {{amountCents, money}} on communications to its own members supporting {{name}}, {{electionYearPhrase}} (FEC Form 7).',
+    comm_cost_oppose:
+      '{{organization}} reported spending {{amountCents, money}} on communications to its own members opposing {{name}}, {{electionYearPhrase}} (FEC Form 7).',
+    ec: "{{organization}} reported {{amountCents, money}} for electioneering communications that name {{name}}, {{year}}: the FEC's calculated share for {{name}}. The report does not say for or against (FEC Form 9).",
+    via_jfc:
+      '{{committee}} gave to {{jfc}}; {{recipientCommittee}} reported {{amountCents, money}} of it as its share, {{cycle, cycle}}.',
+    jfc_heading:
+      'Joint fundraising committees {{name}} takes part in. Their money is shared among their participants.',
+    jfc_transfer:
+      "{{jfc}}, a joint fundraising committee {{name}} takes part in, transferred {{amountCents, money}} to {{recipientCommittee}} in {{cycle, cycle}}. The money came from the joint committee's own donors.",
+    jfc_line:
+      '{{jfc}} received {{amountCents, money}} in contributions earmarked through {{committee}}, {{cycle, cycle}}. Its money is shared among its participants.',
+    leadership_heading:
+      "Money given to {{name}}'s leadership PAC, which is separate from the campaign.",
+    leadership:
+      "{{committee}} gave {{amountCents, money}} to {{leadershipPac}}, {{name}}'s leadership PAC, in {{cycle, cycle}}.",
+    under_direct:
+      '{{committee}} gave under {{floorCents, money}} to {{recipientCommittee}} in {{cycle, cycle}}.',
+    under_earmarked:
+      'Individuals gave under {{floorCents, money}} to {{recipientCommittee}} earmarked through {{committee}}, {{cycle, cycle}}.',
+    refunded_by_recipient:
+      '{{recipientCommittee}} reported refunding {{amountCents, money}} to {{committee}} in {{cycle, cycle}}.',
+    refunded_by_giver:
+      '{{committee}} reported receiving a refund of {{amountCents, money}} from {{recipientCommittee}} in {{cycle, cycle}}.',
+    voided:
+      '{{committee}} reported voiding {{amountCents, money}} of contributions it made to {{recipientCommittee}} in an earlier period.',
+    filer_asof_complete:
+      'The FEC has itemized all {{sCents, money}} that {{committee}} reported giving in {{cycle, cycle}} through {{through, date}}.',
+    filer_asof_lagging:
+      'The FEC has itemized {{oCents, money}} of the {{sCents, money}} that {{committee}} has reported giving in {{cycle, cycle}} through {{through, date}}. Contributions in its later reports are not listed here yet.',
+    filer_asof_over_itemised:
+      "The FEC's itemized rows for {{committee}} in {{cycle, cycle}} ({{oCents, money}}) exceed the total it reported on this line ({{sCents, money}}). We have not found why.",
+    funded:
+      '{{committee}} reported receiving {{amountCents, money}} from {{funder}} in {{cycle, cycle}}, {{shareBp, percent}} of its receipts.',
+    receipts_mix:
+      '{{committee}} reported {{receiptsCents, money}} in receipts in {{cycle, cycle}}: {{individualsBp, percent}} from individuals, {{organizationsBp, percent}} from organizations and committees.',
+    receipts_mix_small:
+      '{{committee}} reported receipts from organizations and committees and from fewer than five individuals.',
+    affiliated: '{{a}} and {{b}} report transfers between affiliated committees (FEC).',
+    own_words:
+      "{{organization}} describes {{committee}} as '{{quote}}' ({{site}}, read {{readOn, date}}).",
+    not_shown_one:
+      "1 committee's rows are not shown: our reading of its filings did not match the total it reported.",
+    not_shown_other:
+      "{{count, number}} committees' rows are not shown: our reading of their filings did not match the totals they reported.",
+    not_shown_item:
+      "Our sum of {{committee}}'s itemized contributions differs from the total it reported to the FEC by {{differenceBp, percent}}. We have not found why, so its rows are not shown.",
+    not_shown_item_no_total:
+      "Our sum of {{committee}}'s itemized contributions differs from the total it reported to the FEC, which was zero or not reported. We have not found why, so its rows are not shown.",
+    no_link:
+      "No campaign committee is linked to {{name}} in FEC records for {{cycle, cycle}}, so this can't be checked.",
+    race_pending: 'Funding for the candidates in this race is not matched yet.',
+    window_gap: 'Money from {{cycle, cycle}}, when this seat was last elected, is not loaded yet.',
+    not_covered: 'Funding for this office is not covered yet.',
+    limits:
+      'This list shows who gave, passed on or spent. Committees often give to people who already share their views. It does not show why anyone voted as they did.',
+    no_committee_money: 'No committee money in {{cycle, cycle}}.',
+    ie_none:
+      "No independent spending naming {{name}} appears in the FEC's processed data or its 24- and 48-hour notices through {{through, date}}. Reports the FEC has not yet processed are not included.",
+    ie_unchecked: 'Spending by others for this period could not be checked yet.',
+    so_far: '{{cycle, cycle}} so far',
+    no_registration:
+      'No FEC registration found. A candidate who has raised or spent {{thresholdCents, money}} or less need not register.',
+    office_pointer: 'Funding on record for {{cycle, cycle}}. See funding.',
+    office_pointer_no_period: 'Funding on record. See funding.',
+    under_review: 'Under review',
+    type_breakdown:
+      "Of this, {{committeeCents, money}} came from committees in {{cycle, cycle}}. By the FEC's committee types, in rows the FEC has itemized:",
+    type_breakdown_row: '{{kindPhrase}}: {{amountCents, money}}',
+    registrant_total:
+      'Committees registered with the FEC as lobbyist or registrant committees gave {{amountCents, money}} to the campaign in {{cycle, cycle}}, in rows the FEC has itemized.',
+    individuals_total:
+      'Individuals gave {{itemizedCents, money}} in itemized contributions and {{unitemizedCents, money}} in unitemized contributions in {{cycle, cycle}}, as the campaign reported them.',
+    seat_window: "This seat's next election is in {{nextElectionYear}}.",
+    link_report:
+      "{{committee}}'s {{report}}, {{coverageFrom, date}} to {{coverageThrough, date}}, on the FEC's site. Its Schedule B lists every contribution the committee made, and every earmarked contribution it passed on, in that period, not only these.",
+    link_report_receipts:
+      "{{committee}}'s {{report}}, {{coverageFrom, date}} to {{coverageThrough, date}}, on the FEC's site. Its Schedule A lists every receipt the committee reported in that period, not only these.",
+    link_disbursements:
+      "All of {{committee}}'s itemized disbursements for {{cycle, cycle}} on fec.gov. The table can't be opened on one recipient, and may not yet include reports filed after {{date, date}}.",
+    link_spending: "{{committee}}'s reported spending naming {{name}} on fec.gov.",
+    link_form7: "{{organization}}'s Form 7 on the FEC's site.",
+    link_form9: "{{organization}}'s Form 9 on the FEC's site.",
+    link_committee: '{{committee}} on fec.gov.',
+  },
+  fecKind: {
+    O: 'a super PAC',
+    V: 'a hybrid PAC',
+    W: 'a hybrid PAC',
+    N: 'a PAC',
+    Q: 'a PAC',
+    I: 'a person or group that is not a political committee',
+    X: 'a party committee',
+    Y: 'a party committee',
+    Z: 'a party committee',
+    C: 'an organization reporting communication costs',
+    E: 'an electioneering communications filer',
+    H: 'a candidate committee',
+    S: 'a candidate committee',
+    P: 'a candidate committee',
+    U: 'a single-candidate independent expenditure committee',
+    D: 'a delegate committee',
+    other: 'a committee',
+  },
+  committeeKind: {
+    party: 'party committees',
+    pac_corporation: 'corporate PACs',
+    pac_labor: 'labor PACs',
+    pac_membership: 'membership-organization PACs',
+    pac_trade: 'trade-association PACs',
+    pac_cooperative: 'cooperative PACs',
+    pac_corporation_without_stock: 'PACs of corporations without stock',
+    pac_other: 'other PACs',
+    leadership_pac: 'leadership PACs',
+    candidate_committee: "other candidates' committees",
+    other_committee: 'other committees',
+  },
+  electionIn: {
+    primary: 'in the {{year}} primary',
+    general: 'in the {{year}} general election',
+    runoff: 'in the {{year}} runoff',
+    special: 'in the {{year}} special election',
+    convention: 'at the {{year}} convention',
+    other: 'in a {{year}} election',
+  },
+  electionYear: {
+    primary: '{{year}} primary',
+    general: '{{year}} general election',
+    runoff: '{{year}} runoff',
+    special: '{{year}} special election',
+    convention: '{{year}} convention',
+    other: '{{year}} election',
+  },
+  windowOne: '{{cycle}}',
+  windowRange: '{{from}} to {{to}}',
   publicPage: {
     committeeTitle: '{{name}}: Committee | {{appName}}',
     committeeDescription: 'Committee',
+  },
+  ui: {
+    section: { title: 'Funding', method: 'How this is counted' },
+    screen: { title: 'Funding' },
+    entry: { title: 'Funding', subtitle: 'Committee money as filed, each row with its filing.' },
+    group: {
+      campaign: "Committees' own contributions to the campaign",
+      earmarked: "Individuals' contributions earmarked through a committee",
+    },
+    showAll_one: 'Show the 1 row',
+    showAll_other: 'Show all {{count, number}} rows',
+    showMore: 'Show more',
+    showFewer: 'Show fewer',
+    receipt: {
+      through: 'Filings · reports through {{date, date}}',
+      plain: 'Filings',
+      open: '{{label}}, for this row',
+    },
+    detail: {
+      asFiled: 'Name as filed: {{name}}',
+      through: 'Built from reports through {{date, date}}.',
+      committee: 'About this committee',
+    },
+    newerLines: 'Some lines need a newer version of the app.',
+    notFound: { title: 'That page is not available.' },
+    committee: {
+      title: 'Committee',
+      asFiled: 'As filed: {{name}}',
+      kind: 'Registration',
+      facts: 'Reported facts',
+      totals: 'Reported totals',
+      transfers: 'Transfers to other committees',
+      status: 'Filing status',
+      changes: 'Changes',
+      reportedCaption: 'As the committee reported',
+      shownCaption: 'Rows shown here',
+      reachCaption: 'Current officeholders with a row of {{floorCents, money}} or more',
+      reachNote: 'Counts of officeholders, by chamber. No names are listed here.',
+      notShown:
+        'Its rows are not shown: our reading of its filings did not match the total it reported.',
+      noChanges: 'No changes recorded.',
+    },
+    field: {
+      type: 'Type',
+      designation: 'Designation',
+      orgType: 'Organization type',
+      multicandidate: 'Multicandidate committee',
+      registrantCommittee: 'Lobbyist or registrant committee',
+      connected: 'Connected organization',
+    },
+    column: {
+      period: 'Period',
+      line23: 'Contributions to committees',
+      through: 'Through',
+      independent: 'Independent spending',
+      kind: 'Kind',
+      amount: 'Amount',
+      rows: 'Rows',
+      house: 'House',
+      senate: 'Senate',
+      to: 'To',
+    },
+    designation: {
+      A: 'Authorized by a candidate',
+      B: 'Lobbyist or registrant PAC',
+      D: 'Leadership PAC',
+      J: 'Joint fundraising committee',
+      P: 'Principal campaign committee',
+      U: 'Not authorized by a candidate',
+      other: 'Other',
+    },
+    orgType: {
+      C: 'Corporation',
+      L: 'Labor organization',
+      M: 'Membership organization',
+      T: 'Trade association',
+      V: 'Cooperative',
+      W: 'Corporation without capital stock',
+      other: 'Other',
+    },
+    connectedSource: {
+      bulk_cm: "From the FEC's committee file",
+      form1: 'From its Form 1',
+      api: "From the FEC's API",
+    },
+    channel: {
+      direct: "A committee's own contribution",
+      earmarked_through: 'Earmarked through a committee',
+      ie_support: 'Independent spending, supporting',
+      ie_oppose: 'Independent spending, opposing',
+      comm_cost_support: 'Communication costs, supporting',
+      comm_cost_oppose: 'Communication costs, opposing',
+      ec: 'Electioneering communications',
+      via_jfc: 'Through a joint fundraising committee',
+      jfc_transfer: 'Joint fundraising transfer',
+    },
+    status: {
+      reconciled: "Read from its own filings. Every filing's rows equal its own summary line.",
+      complete: "The FEC's itemized rows match the total it reported.",
+      lagging: 'The FEC has not itemized all of the total it reported yet.',
+      over_itemised:
+        "The FEC's itemized rows exceed the total it reported on this line. We have not found why.",
+      no_report: 'It has filed no report covering this period.',
+      not_yet_due: 'Its first report for this period is not due yet.',
+      unreconciled:
+        'Our reading of its filings did not match the total it reported, so its rows are not shown.',
+      held: 'Its rows are held until a check is finished.',
+    },
+    spendStatus: {
+      reconciled:
+        "Independent spending read from its own filings. Every filing's rows equal its own summary line.",
+      complete: "The FEC's itemized spending rows match the total it reported.",
+      lagging: 'The FEC has not itemized all of its reported spending yet.',
+      over_itemised:
+        "The FEC's itemized spending rows exceed the total it reported. We have not found why.",
+      no_report: 'It has filed no spending report covering this period.',
+      not_yet_due: 'Its first report for this period is not due yet.',
+      unreconciled:
+        'Our reading of its spending filings did not match the total it reported, so its rows are not shown.',
+      held: 'Its spending rows are held until a check is finished.',
+      partial: 'Shown from its notices and the reports the FEC has itemized so far.',
+    },
   },
 } as const;

@@ -8,6 +8,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
+import { WordSpace } from './fact-row';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
 import { Rule } from './rule';
@@ -98,6 +99,8 @@ export function EligibilityRow({
               {status === 'unknown' ? (
                 <View style={UNDER}>
                   <Tag variant="unknown" />
+                  {/* The tag's words and the line under it are two parts of the row's text. */}
+                  <WordSpace />
                 </View>
               ) : null}
               <View style={UNDER}>

@@ -15,8 +15,10 @@ import { ZZ_KNOWN_REFS } from '../__fixtures__/s04/zz-known-refs.ts';
 import { zzTemplateOutput } from '../__fixtures__/s04/zz-template-output.ts';
 import { ZZ_PL_URL, zzStage1 } from '../__fixtures__/s04/zz-units.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { readConflicts } from '../lib/conflicts.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { NO_FETCHER, readStageMeta, runStage } from '../lib/runner.ts';
+import { PayRegisterRowSchema } from '../pay/schema.ts';
 import type { StageId, StageModule, StageResult } from '../lib/runner.ts';
 import { writeDatasetRows } from '../sources/dataset.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -181,6 +183,72 @@ describe('stage 4', () => {
     expect(failed.exitCode).toBe(1);
     expect(failed.summaries[0]?.failedChecks).toEqual(['slug_unique']);
     expect((await readStageMeta(bucket, 's04-expand', 'ZZ'))?.run_id).toBe(before?.run_id);
+  });
+
+  it('a pay conflict is written to the conflicts file and counted', async () => {
+    const { bucket } = await getTestBucket('data');
+    await seed(bucket);
+    const ctx = context(bucket);
+    // A register that disagrees with the template's grounded sheriff salary of 80,000 dollars.
+    const register = PayRegisterRowSchema.parse({
+      register: 'zz-register',
+      year: 2025,
+      jurisdiction_key: 'census:990001',
+      office_type_id: 'sheriff',
+      title_contains: null,
+      position: 'Sheriff',
+      rows_reported: 2,
+      pay: { kind: 'salary', amount_cents: 9_000_000, period: 'year' },
+      benefits: null,
+      source_url: 'https://example.test/zz/register/2025.csv',
+      quote: 'Sheriff, 2025: $90,000 reported',
+      checked_at: '2026-11-15T00:00:00.000Z',
+    });
+    await runStage(writer('s03-pay', { register_pay: [register], statute_pay: [] }), ctx, ['ZZ'], {
+      dryRun: false,
+    });
+    expect((await runStage(expand, context(bucket), ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    const sheriff = (await rows(bucket, S04_FILES.offices, BOfficeSchema)).find(
+      (office) => office.slug === 'zz-fixture-county-sheriff',
+    );
+    // The register (a dataset, rank 7) keeps its value at Medium; the template's is the conflict.
+    expect(sheriff?.pay_amount_cents).toBe(9_000_000);
+    expect(sheriff?.field_meta['pay_amount_cents']?.confidence).toBe('medium');
+    expect(sheriff?.field_meta['pay_amount_cents']?.conflict).toEqual([
+      expect.objectContaining({
+        value: '{"annual_cents":8000000,"kind":"salary"}',
+        source_url: 'https://example.test/zz/code',
+      }),
+    ]);
+    // The second county's sheriff has no register row and keeps the template's pay.
+    const other = (await rows(bucket, S04_FILES.offices, BOfficeSchema)).find(
+      (office) => office.slug === 'zz-fixture-second-county-sheriff',
+    );
+    expect(other?.pay_amount_cents).toBe(8_000_000);
+
+    const meta = await readStageMeta(bucket, 's04-expand', 'ZZ');
+    const detail = meta?.checks.find((c) => c.name === 'pay')?.detail ?? '';
+    expect(detail).toContain('pay_conflict=1');
+    expect(detail).toContain('pay_from_register=1');
+    const refused = Number(/conflict_rows_refused=(\d+)/.exec(detail)?.[1] ?? 'NaN');
+    // The file is replaced on every run; a row the conflicts schema refuses is counted instead,
+    // and its disagreement stays in the field's proof above.
+    const written = await readConflicts(ctx, 'ZZ');
+    expect(written.length + refused).toBe(1);
+    for (const row of written) {
+      expect(row).toMatchObject({
+        stage: 's04-expand',
+        table: 'offices',
+        row_key: 'zz-fixture-county-sheriff',
+        field: 'pay_amount_cents',
+        chosen: { value: '9000000' },
+      });
+    }
+    // A file is written only when it has rows to hold or an earlier file to replace.
+    expect((await bucket.head(bucketKeys.conflictsReport('s04-expand', 'ZZ'))) !== null).toBe(
+      written.length > 0,
+    );
   });
 
   it('a state with no stage 1 output fails', async () => {

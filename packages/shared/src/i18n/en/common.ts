@@ -3,10 +3,14 @@ export const common = {
   about: 'about',
   aboutValue: 'about {{value}}',
   documentTitle: '{{title}} · {{appName}}',
+  date: '{{date, date}}',
   close: 'Close',
+  done: 'Done',
   ok: 'OK',
   save: 'Save',
   cancel: 'Cancel',
+  yes: 'Yes',
+  no: 'No',
   confirmBeforeFiling: 'Confirm with your election office.',
   notVerifiedTag: 'Not verified',
   impact: {
@@ -379,6 +383,6 @@ export const common = {
       signatures_one: 'signature',
       signatures_other: 'signatures',
     },
-    calendar: { day: '{{event}}, {{weekday}} {{day}}' },
+    calendar: { day: '{{day}} {{weekday}}, {{event}}' },
   },
 } as const;

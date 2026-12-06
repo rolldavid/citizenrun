@@ -557,7 +557,7 @@ export async function runBundle(
   // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
   // and plausibility, per state.
   const assembled = assemble(inputs);
-  // From revision 10 a full bundle carries the registered voters; below it they are left out.
+  // From revision 11 a full bundle carries the registered voters; below it they are left out.
   const withRegistrations =
     opts.kind === 'full' && FILE_FIRST_REVISION.district_registrations <= deps.writerRevision;
   const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
@@ -839,7 +839,7 @@ export async function runBundle(
       });
       fileRows['elector_contests'] = encoded.rows;
     }
-    // From revision 10, the registered voters of the districts (B-district_registrations).
+    // From revision 11, the registered voters of the districts (B-district_registrations).
     if (withRegistrations) {
       const encoded = encodeFile(
         rows.district_registrations ?? [],

@@ -3,6 +3,7 @@
 // First, so the stub exists before react-native-web and Reanimated read it at import.
 import './match-media';
 
+import { loadRecordCatalogs } from '@citizenrun/shared';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeEach, vi } from 'vitest';
 
@@ -10,6 +11,7 @@ import { resetSystemState } from '@/features/system/data/system-state';
 import { resetSessionPresence } from '@/lib/session-state';
 import { gesturePartsSettled } from '@/ui/components/gesture-parts-loader';
 import { setPageLoad } from '@/ui/first-screen';
+import { resetHapticGap } from '@/ui/haptic';
 
 import { resetPlatformFakes } from './platform';
 import { setNavigators, setScreenFocused } from './router';
@@ -49,11 +51,17 @@ vi.mock('expo-router', async () => {
   };
 });
 
+// The record, funding and method catalogs load on demand in the app; here they are loaded before any
+// test file runs, so every i18next instance a test makes, the app's included, holds them.
+await loadRecordCatalogs();
+
 beforeEach(() => {
   resetPlatformFakes();
   // The app's module-level state starts each test as the app starts: not booted, no session known.
   resetSystemState();
   resetSessionPresence();
+  // A haptic of the previous test is not the last one, so the 100 ms gap drops nothing here.
+  resetHapticGap();
   // A test mounts its screen as a route change brings it; a test of the first screen starts a page load.
   setPageLoad('behind');
   // And in front: a test of a covered screen says so.

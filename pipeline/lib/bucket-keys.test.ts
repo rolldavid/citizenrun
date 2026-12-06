@@ -177,6 +177,29 @@ describe('the registration stage keys', () => {
   });
 });
 
+describe('the pay stage keys', () => {
+  it('give the exact keys', () => {
+    expect(bucketKeys.stageOut('s03-pay', 'WA', 'register_pay.ndjson.gz')).toBe(
+      'stage-out/s03-pay/WA/register_pay.ndjson.gz',
+    );
+    expect(bucketKeys.stageOutPrefix('s03-pay', 'WA')).toBe('stage-out/s03-pay/WA/');
+    expect(bucketKeys.stageMeta('s03-pay', 'WA')).toBe('stage-out/s03-pay/WA/_meta.json');
+    expect(bucketKeys.conflictsReport('s04-expand', 'WA')).toBe(
+      'reports/conflicts/s04-expand/WA.ndjson.gz',
+    );
+    expect(isPrivateKey(bucketKeys.stageOut('s03-pay', 'WA', 'statute_pay.ndjson.gz'))).toBe(false);
+  });
+
+  it('refuse a lower-case state and a file name that is not one', () => {
+    expect(() => bucketKeys.stageOut('s03-pay', 'wa', 'register_pay.ndjson.gz')).toThrow(
+      BucketKeyError,
+    );
+    expect(() => bucketKeys.stageOut('s03-pay', 'WA', '../register_pay.ndjson.gz')).toThrow(
+      BucketKeyError,
+    );
+  });
+});
+
 describe('the freshness and conflicts key builders', () => {
   it('give the exact keys', () => {
     expect(bucketKeys.freshnessReport('2027-03-10')).toBe('reports/freshness/2027-03-10.json');

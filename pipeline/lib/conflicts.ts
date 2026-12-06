@@ -27,10 +27,10 @@ export const CONFLICT_TABLES = [
   'elector_contests',
 ] as const;
 
-/** A count or a dollar amount: a non-negative integer, never a name or free text. */
+/** A count or an amount in cents: a non-negative integer string, never a name or free text. */
 const ConflictCountSchema = z.string().regex(/^(0|[1-9][0-9]{0,14})$/);
 
-/** A holder date, a party key or a count only: never a person's name or free text. */
+/** A holder date, a party key, a count or an amount only: never a person's name or free text. */
 const ConflictValueSchema = z
   .string()
   .max(500)
@@ -39,7 +39,7 @@ const ConflictValueSchema = z
       IsoDateSchema.safeParse(value).success ||
       PartySchema.safeParse(value).success ||
       ConflictCountSchema.safeParse(value).success,
-    'a conflict value is a date, a party key or a count',
+    'a conflict value is a date, a party key, a count or an amount',
   );
 
 export const ConflictRowSchema = z.strictObject({
@@ -71,6 +71,7 @@ const CONFLICT_STAGES = [
   's02-known',
   's02-coops',
   's03-templates',
+  's03-pay',
   's04-expand',
   's05-deadlines',
   's06-extract',

@@ -54,7 +54,9 @@ const OUTPUT_IDS = {
 const FIELD_ID = 'run.fill-field';
 
 const PARTS: ViewStyle = { gap: space.x4, paddingBottom: space.x4 };
-const REMEMBER: ViewStyle = { gap: space.x1, alignItems: 'flex-start' };
+// The box's row runs the width of the form, so its label has room on a phone; the button under it
+// keeps its own width.
+const REMEMBER: ViewStyle = { gap: space.x1 };
 const OUTCOME: ViewStyle = { gap: space.x3, paddingTop: space.x3 };
 const BUTTONS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
 // A full-height sheet gives its content the room between its title and its footer.

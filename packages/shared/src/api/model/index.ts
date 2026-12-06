@@ -285,6 +285,7 @@ export * from './partyLabelKind.ts';
 export * from './partyLabelLinesItem.ts';
 export * from './partySelection.ts';
 export * from './payKind.ts';
+export * from './payMaxPeriod.ts';
 export * from './payPeriod.ts';
 export * from './personDetail.ts';
 export * from './personDetailFieldMeta.ts';

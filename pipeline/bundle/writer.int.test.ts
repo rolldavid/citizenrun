@@ -1326,7 +1326,7 @@ describe('the bundle writer at revision 2', () => {
     const { bucket, deps } = await setupR2();
     await runBundle(await context(bucket, T1), NO_RERUN, deps);
     expect((await manifestOf(bucket, R2)).schema_revision).toBe(2);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(10);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(11);
   });
 
   it('a loader at revision 1 refuses with loader_too_old', async () => {
@@ -2034,9 +2034,9 @@ describe('the bundle writer at revision 8', () => {
   });
 });
 
-// Revision 10: the districts' registered voters (B-district_registrations, D-942 O-G).
+// Revision 11: the districts' registered voters (B-district_registrations, D-942 O-G).
 
-const R10 = '20261126T160000Z-full';
+const R11 = '20261126T160000Z-full';
 const SENATE_1 = 'tiger:sldu:99001';
 
 function registrationRow(district: string, asOf: string, basis: 'eavs' | 'state_statistics') {
@@ -2053,8 +2053,8 @@ function registrationRow(district: string, asOf: string, basis: 'eavs' | 'state_
   };
 }
 
-/** The ZZ outputs, a registration output of two rows (or `rows`) and a revision 10 loader. */
-async function setupR10(
+/** The ZZ outputs, a registration output of two rows (or `rows`) and a revision 11 loader. */
+async function setupR11(
   rows = [
     registrationRow(SENATE_1, '2024-11-05', 'eavs'),
     registrationRow(SENATE_1, '2024-11-02', 'state_statistics'),
@@ -2062,7 +2062,7 @@ async function setupR10(
 ): Promise<{ bucket: DataBucket; deps: BundleDeps }> {
   const { bucket } = await getTestBucket('data');
   await writeZzStageOutputs(bucket);
-  await writeLoader(bucket, { ...LOADER, schema_revision: 10 });
+  await writeLoader(bucket, { ...LOADER, schema_revision: 11 });
   const module = fixtureStage(
     's07-registration',
     'ZZ',
@@ -2073,22 +2073,22 @@ async function setupR10(
     dryRun: false,
   });
   expect(result.exitCode).toBe(0);
-  return { bucket, deps: zzBundleDeps(await zzTemplatesDir(), { writerRevision: 10 }) };
+  return { bucket, deps: zzBundleDeps(await zzTemplatesDir(), { writerRevision: 11 }) };
 }
 
-describe('the bundle writer at revision 10', () => {
+describe('the bundle writer at revision 11', () => {
   it('carries district_registrations.ndjson.gz, listed in its manifest, and the coverage blocks', async () => {
-    const { bucket, deps } = await setupR10();
+    const { bucket, deps } = await setupR11();
     expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
-    const manifest = await manifestOf(bucket, R10);
-    expect(manifest.schema_revision).toBe(10);
+    const manifest = await manifestOf(bucket, R11);
+    expect(manifest.schema_revision).toBe(11);
     expect(manifest.files.map((file) => file.name).slice(-2)).toEqual([
       'elector_contests',
       'district_registrations',
     ]);
     const entry = manifest.files.find((file) => file.name === 'district_registrations');
     expect(entry).toMatchObject({ state: null, path: 'district_registrations.ndjson.gz', rows: 2 });
-    const bytes = await bucket.getBytes(`bundles/${R10}/district_registrations.ndjson.gz`);
+    const bytes = await bucket.getBytes(`bundles/${R11}/district_registrations.ndjson.gz`);
     expect(bytes?.byteLength).toBe(entry?.bytes);
     expect(
       createHash('sha256')
@@ -2097,7 +2097,7 @@ describe('the bundle writer at revision 10', () => {
     ).toBe(entry?.sha256);
     const rows = await bundleRows(
       bucket,
-      R10,
+      R11,
       'district_registrations',
       BDistrictRegistrationSchema,
     );
@@ -2108,7 +2108,7 @@ describe('the bundle writer at revision 10', () => {
     expect(manifest.checks.find((check) => check.name === 'referential_integrity')?.passed).toBe(
       true,
     );
-    const coverage = CoverageStatsSchema.parse(await json(bucket, `reports/coverage/${R10}.json`));
+    const coverage = CoverageStatsSchema.parse(await json(bucket, `reports/coverage/${R11}.json`));
     expect(coverage.states['ZZ']?.registration).toEqual({
       districts: 1,
       eavs: 1,
@@ -2119,7 +2119,7 @@ describe('the bundle writer at revision 10', () => {
   });
 
   it('a registration row whose district is not in the bundle stops it', async () => {
-    const { bucket, deps } = await setupR10([
+    const { bucket, deps } = await setupR11([
       registrationRow('tiger:sldu:99009', '2024-11-05', 'eavs'),
     ]);
     const result = await runBundle(await context(bucket, T1), NO_RERUN, deps);
@@ -2127,12 +2127,12 @@ describe('the bundle writer at revision 10', () => {
     await expectNothingPublished(bucket);
   });
 
-  it('a writer below revision 10 writes no registrations file and checks none', async () => {
-    const { bucket } = await setupR10([registrationRow('tiger:sldu:99009', '2024-11-05', 'eavs')]);
-    const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: 9 });
+  it('a writer below revision 11 writes no registrations file and checks none', async () => {
+    const { bucket } = await setupR11([registrationRow('tiger:sldu:99009', '2024-11-05', 'eavs')]);
+    const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: 10 });
     expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
-    const manifest = await manifestOf(bucket, R10);
+    const manifest = await manifestOf(bucket, R11);
     expect(manifest.files.some((file) => file.name === 'district_registrations')).toBe(false);
-    expect(await bucket.getBytes(`bundles/${R10}/district_registrations.ndjson.gz`)).toBeNull();
+    expect(await bucket.getBytes(`bundles/${R11}/district_registrations.ndjson.gz`)).toBeNull();
   });
 });

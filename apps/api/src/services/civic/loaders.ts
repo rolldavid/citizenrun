@@ -342,6 +342,7 @@ function toOfficeSummary(
     [
       ['payAnnualCents', 'pay_annual_cents', row.payAnnualCents],
       ['payAmountCents', 'pay_amount_cents', row.payAmountCents],
+      ['payMaxCents', 'pay_max_cents', row.payMaxCents],
       ['hoursPerWeek', 'hours_per_week', row.hoursPerWeek],
       ['filingFeeCents', 'filing_fee_cents', row.filingFeeCents],
     ],
@@ -430,6 +431,9 @@ function toOfficeSummary(
     payKind: row.payKind,
     payAmountCents: row.payAmountCents,
     payPeriod: row.payPeriod,
+    payMaxCents: row.payMaxCents,
+    payMaxPeriod: row.payMaxPeriod,
+    payMaxAnnualCents: row.payMaxAnnualCents,
     hoursPerWeek: row.hoursPerWeek,
     fitsDayJob: row.fitsDayJob,
     fullTime: row.fullTime,

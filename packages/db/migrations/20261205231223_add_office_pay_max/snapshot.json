@@ -1,0 +1,175 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "fc0f2d0f-3dda-47fb-b0f4-c391230c3556",
+  "prevIds": [
+    "1532cecc-4262-4c6a-a133-83d5a2ce4bb5",
+    "974edccb-753a-4be5-98d3-98a8ad593a54"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "pay_max_cents"
+      ],
+      "writes": [
+        "s|col|public.offices.pay_max_cents",
+        "n|col|public.offices.pay_max_cents",
+        "e|col|public.offices.pay_max_cents"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "pay_max_period"
+      ],
+      "writes": [
+        "s|col|public.offices.pay_max_period",
+        "n|col|public.offices.pay_max_period",
+        "e|col|public.offices.pay_max_period"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "pay_max_annual_cents"
+      ],
+      "writes": [
+        "s|col|public.offices.pay_max_annual_cents",
+        "n|col|public.offices.pay_max_annual_cents",
+        "e|col|public.offices.pay_max_annual_cents"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "offices"
+      ],
+      "writes": [
+        "s|ck|public.offices.offices_pay_max_period_check",
+        "n|ck|public.offices.offices_pay_max_period_check",
+        "e|ck|public.offices.offices_pay_max_period_check",
+        "n|con|public.offices.offices_pay_max_period_check"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.pay_max_period"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "offices"
+      ],
+      "writes": [
+        "s|ck|public.offices.offices_pay_max_cents_check",
+        "n|ck|public.offices.offices_pay_max_cents_check",
+        "e|ck|public.offices.offices_pay_max_cents_check",
+        "n|con|public.offices.offices_pay_max_cents_check"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.pay_max_cents",
+        "n|col|public.offices.pay_max_annual_cents"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "pay_max_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "pay_max_period",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "pay_max_annual_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_pay_max_period_check",
+        "value": "\"pay_max_period\" in ('meeting', 'day', 'month', 'year')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_pay_max_cents_check",
+        "value": "\"pay_max_cents\" >= 0 and \"pay_max_annual_cents\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

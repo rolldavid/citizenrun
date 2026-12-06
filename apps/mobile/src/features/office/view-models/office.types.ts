@@ -1,5 +1,5 @@
 import type {
-  CandidacyView,
+  OfficeCandidateView,
   ErrorCode,
   FieldReportInput,
   Issue,
@@ -24,7 +24,7 @@ export type OfficeReadyData = {
   signedIn: boolean;
   singleIssue: { issueId: string | null; onSelect: (issueId: string) => void } | null; // not null when office.impactMode is 'single_issue'
   candidates: {
-    entries: readonly { candidacy: CandidacyView; entry: PersonEntry }[];
+    entries: readonly { candidacy: OfficeCandidateView; entry: PersonEntry }[];
     total: number;
     onShowAll: (() => void) | null;
   };

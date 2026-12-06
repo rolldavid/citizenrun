@@ -1896,6 +1896,1027 @@
     read_on: '2026-12-05'
     decision: allow
   notes: "robots.txt disallows every path; it no longer limits a request (D-982). The site's Privacy Notice, with its Disclaimer, is the only policy page found and places no limit on automated reading. Read through the fetcher on 2026-12-05 with no challenge. The home page carries a hidden link to /zInformationFolder/InformationForCrawlers.aspx, an empty page: it is not a watched page."
+- key: il-alexander-county-clerk
+  state: IL
+  name: 'Alexander County Clerk'
+  site: 'https://alexandercounty.illinois.gov/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://alexandercounty.illinois.gov/privacy-policy'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list links a page named for the clerk; the entry uses the county site's home page so it names no person."
+- key: il-bloomington-board-of-election-commissioners
+  state: IL
+  name: 'Bloomington Board of Election Commissioners'
+  site: 'https://bloomingtonelectionsil.gov/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-bond-county-clerk
+  state: IL
+  name: 'Bond County Clerk'
+  site: 'https://bondcountyil.gov/county-clerk/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-boone-county-clerk
+  state: IL
+  name: 'Boone County Clerk'
+  site: 'https://www.boonecountyil.gov/government/departments/clerk___recorder/voting_options/index.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-brown-county-clerk
+  state: IL
+  name: 'Brown County Clerk'
+  site: 'https://www.browncoil.org/officials/county-clerk-recorder/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: 'The only policy pages are text-message terms and privacy, which do not cover the website; no terms page was found. robots.txt disallows this page; it is recorded and no longer limits a request (D-982).'
+- key: il-bureau-county-clerk
+  state: IL
+  name: 'Bureau County Clerk'
+  site: 'https://bureaucountyclerk.com/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-cass-county-clerk
+  state: IL
+  name: 'Cass County Clerk'
+  site: 'https://co.cass.il.us/elected-officials/county-clerk-recorder'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-clark-county-clerk
+  state: IL
+  name: 'Clark County Clerk'
+  site: 'https://www.clarkcountyil.org/elections'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-clay-county-clerk
+  state: IL
+  name: 'Clay County Clerk'
+  site: 'https://claycounty.illinois.gov/county-clerk/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-clinton-county-clerk
+  state: IL
+  name: 'Clinton County Clerk'
+  site: 'https://clintonco.illinois.gov/county-offices/county-clerk/elections-voting/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-crawford-county-clerk
+  state: IL
+  name: 'Crawford County Clerk'
+  site: 'https://crawfordcounty.illinois.gov/department/clerk-recorder/elections-voting/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-cumberland-county-clerk
+  state: IL
+  name: 'Cumberland County Clerk'
+  site: 'https://cumberlandcoil.gov/clerk-recorder/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-dekalb-county-clerk
+  state: IL
+  name: 'DeKalb County Clerk'
+  site: 'https://dekalbcountyclerkil.gov/election-information/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-dewitt-county-clerk
+  state: IL
+  name: 'DeWitt County Clerk'
+  site: 'https://www.dewittcountyil.gov/departments/county_clerk_and_recorder.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-douglas-county-clerk
+  state: IL
+  name: 'Douglas County Clerk'
+  site: 'https://douglascountyil.gov/clerk-recorder/elections'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-dupage-county-clerk
+  state: IL
+  name: 'DuPage County Clerk'
+  site: 'https://www.dupagecounty.gov/elected_officials/election_and_voter_information/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.dupagecounty.gov/privacy_policy/index.php'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-east-st-louis-board-of-election-commissioners
+  state: IL
+  name: 'East St. Louis Board of Election Commissioners'
+  site: 'https://eslelections.illinois.gov/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-edgar-county-clerk
+  state: IL
+  name: 'Edgar County Clerk'
+  site: 'https://edgarcountyillinois.com/offices/clerk-recorder/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://edgarcountyillinois.com/privacy/'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-effingham-county-clerk
+  state: IL
+  name: 'Effingham County Clerk'
+  site: 'https://effinghamcountyil.gov/county-clerk/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://effinghamcountyil.gov/privacy/'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-fayette-county-clerk
+  state: IL
+  name: 'Fayette County Clerk'
+  site: 'https://www.fayettecountyillinois.gov/county-offices/county-clerk-recorder/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-ford-county-clerk
+  state: IL
+  name: 'Ford County Clerk'
+  site: 'https://fordcounty.illinois.gov/county-clerk-recorder/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-franklin-county-clerk
+  state: IL
+  name: 'Franklin County Clerk'
+  site: 'https://franklincountyil.gov/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://franklincountyil.gov/privacy-policy/'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-fulton-county-clerk
+  state: IL
+  name: 'Fulton County Clerk'
+  site: 'https://fultoncountyil.gov/officials/elected/county-clerk/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://fultoncountyil.gov/terms-conditions/'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-grundy-county-clerk
+  state: IL
+  name: 'Grundy County Clerk'
+  site: 'https://www.grundycountyil.gov/services/elections/index.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.grundycountyil.gov/how_do_i/terms_of_use.php'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-hamilton-county-clerk
+  state: IL
+  name: 'Hamilton County Clerk'
+  site: 'https://www.hamiltoncountyil.gov/departments/county-clerk-recorder'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.hamiltoncountyil.gov/privacy-policy'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-hancock-county-clerk
+  state: IL
+  name: 'Hancock County Clerk'
+  site: 'https://hancockcounty-il.gov/election/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-henry-county-clerk
+  state: IL
+  name: 'Henry County Clerk'
+  site: 'https://www.henrycty.com/211/Elections'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.henrycty.com/privacy'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-iroquois-county-clerk
+  state: IL
+  name: 'Iroquois County Clerk'
+  site: 'https://iroquoiscountyil.gov/elections'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-jackson-county-clerk
+  state: IL
+  name: 'Jackson County Clerk'
+  site: 'https://www.jacksoncounty-il.gov/199/Elections-Voting'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.jacksoncounty-il.gov/privacy'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-jefferson-county-clerk
+  state: IL
+  name: 'Jefferson County Clerk'
+  site: 'https://jeffersoncounty.illinois.gov/services/county_clerk___recorder/elections/index.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-jersey-county-clerk
+  state: IL
+  name: 'Jersey County Clerk'
+  site: 'https://jerseycountyclerk-il.gov/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-jodaviess-county-clerk
+  state: IL
+  name: 'Jo Daviess County Clerk'
+  site: 'https://www.jodaviesscountyil.gov/1223/Elections'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.jodaviesscountyil.gov/site/privacy'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-johnson-county-clerk
+  state: IL
+  name: 'Johnson County Clerk'
+  site: 'https://votejohnsoncounty.com/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-kane-county-clerk
+  state: IL
+  name: 'Kane County Clerk'
+  site: 'https://clerk.kanecountyil.gov/Elections'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-kankakee-county-clerk
+  state: IL
+  name: 'Kankakee County Clerk'
+  site: 'https://www.kankakeecountyclerk.gov/election-information/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-lasalle-county-clerk
+  state: IL
+  name: 'LaSalle County Clerk'
+  site: 'https://www.lasallecountyil.gov/247/Elections-Voting'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.lasallecountyil.gov/privacy'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-lawrence-county-clerk
+  state: IL
+  name: 'Lawrence County Clerk'
+  site: 'https://lawrencecounty.illinois.gov/departments/county-clerk'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-lee-county-clerk
+  state: IL
+  name: 'Lee County Clerk'
+  site: 'https://www.leecountyil.com/207/Election-Information'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.leecountyil.com/privacy'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: 'The Disclaimer page has no text; the Privacy Policy places no limit on automated reading.'
+- key: il-livingston-county-clerk
+  state: IL
+  name: 'Livingston County Clerk'
+  site: 'https://www.livingstoncountyil.gov/department/elections/index.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-logan-county-clerk
+  state: IL
+  name: 'Logan County Clerk'
+  site: 'https://www.logancountyil.gov/index.php?option=com_content&view=article&id=180:election-information&catid=47:county-clerk&Itemid=544&lang=en'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-macon-county-clerk
+  state: IL
+  name: 'Macon County Clerk'
+  site: 'https://maconcounty.illinois.gov/voting-election-information/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: 'The Privacy Policy page (https://maconcounty.illinois.gov/privacy-policy/) has no text, so no terms page was found.'
+- key: il-macoupin-county-clerk
+  state: IL
+  name: 'Macoupin County Clerk'
+  site: 'https://www.macoupinvotes.gov/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-madison-county-clerk
+  state: IL
+  name: 'Madison County Clerk'
+  site: 'https://www.madisoncountyil.gov/departments/county_clerk/elections/index.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-marion-county-clerk
+  state: IL
+  name: 'Marion County Clerk'
+  site: 'https://marioncountyil.gov/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-massac-county-clerk
+  state: IL
+  name: 'Massac County Clerk'
+  site: 'https://massaccountyil.gov/county-clerk/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-mclean-county-clerk
+  state: IL
+  name: 'McLean County Clerk'
+  site: 'https://www.mcleancountyil.gov/84/County-Clerk'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.mcleancountyil.gov/533/Privacy-Policy'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-menard-county-clerk
+  state: IL
+  name: 'Menard County Clerk'
+  site: 'https://www.menardcountyil.gov/elected-officials/county-clerkrecorder/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-mercer-county-clerk
+  state: IL
+  name: 'Mercer County Clerk'
+  site: 'https://www.mercercountyil.org/documents/elections.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-monroe-county-clerk
+  state: IL
+  name: 'Monroe County Clerk'
+  site: 'https://www.mococlerk.com/elections.html'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-montgomery-county-clerk
+  state: IL
+  name: 'Montgomery County Clerk'
+  site: 'https://montgomerycountyil.gov/county-clerk-recorder/elections-voting/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://montgomerycountyil.gov/wp-content/uploads/PrivacyNotice3-10-26.pdf'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-morgan-county-clerk
+  state: IL
+  name: 'Morgan County Clerk'
+  site: 'https://morgancounty-il.com/wp/departments/county-clerk/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://morgancounty-il.com/wp/privacy-policy/'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-moultrie-county-clerk
+  state: IL
+  name: 'Moultrie County Clerk'
+  site: 'https://www.moultriecountyil.gov/departments/election_voting/index.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-ogle-county-clerk
+  state: IL
+  name: 'Ogle County Clerk'
+  site: 'https://www.oglecountyil.gov/departments/county_clerk/elections.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-peoria-county-election-commission
+  state: IL
+  name: 'Peoria County Election Commission'
+  site: 'https://www.peoriaelections.gov/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.peoriaelections.gov/site/privacy'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-perry-county-clerk
+  state: IL
+  name: 'Perry County Clerk'
+  site: 'https://perrycountyil.gov/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-piatt-county-clerk
+  state: IL
+  name: 'Piatt County Clerk'
+  site: 'https://piatt.gov/departments/clerk/index.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: 'The Terms and Conditions and Privacy Policy links answer 404, so no terms page was found.'
+- key: il-pike-county-clerk
+  state: IL
+  name: 'Pike County Clerk'
+  site: 'https://www.pikecountyil.org/county-clerk/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-pulaski-county-clerk
+  state: IL
+  name: 'Pulaski County Clerk'
+  site: 'https://pulaskicountyil.net/county-clerk.html'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-putnam-county-clerk
+  state: IL
+  name: 'Putnam County Clerk'
+  site: 'https://putnamil.gov/government/county_clerk___recorder_office/elections.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-randolph-county-clerk
+  state: IL
+  name: 'Randolph County Clerk'
+  site: 'https://randolphcountyclerk.com/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-rock-island-county-clerk
+  state: IL
+  name: 'Rock Island County Clerk'
+  site: 'https://www.rockislandcountyil.gov/247/Elections'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-rockford-election-commission
+  state: IL
+  name: 'City of Rockford election commission'
+  site: 'https://www.voterockfordil.gov/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-sangamon-county-clerk
+  state: IL
+  name: 'Sangamon County Clerk'
+  site: 'https://sangamonil.gov/departments/a-c/county-clerk/elections'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://sangamonil.gov/terms'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-schuyler-county-clerk
+  state: IL
+  name: 'Schuyler County Clerk'
+  site: 'https://www.schuylercounty.org/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-scott-county-clerk
+  state: IL
+  name: 'Scott County Clerk'
+  site: 'https://www.scottcoil.gov/elections'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.scottcoil.gov/privacy'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-shelby-county-clerk
+  state: IL
+  name: 'Shelby County Clerk'
+  site: 'https://www.shelbycounty-il.gov/coclerk.aspx'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: 'The only policy link is a health privacy notice, not the website terms; no terms page was found.'
+- key: il-st-clair-county-clerk
+  state: IL
+  name: 'St. Clair County Clerk'
+  site: 'https://www.co.st-clair.il.us/departments/county-clerk/elections'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.co.st-clair.il.us/terms'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-stark-county-clerk
+  state: IL
+  name: 'Stark County Clerk'
+  site: 'https://www.starkco.illinois.gov/elections/election-news'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.starkco.illinois.gov/privacy-policy'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-stephenson-county-clerk
+  state: IL
+  name: 'Stephenson County Clerk'
+  site: 'https://stephensoncountyil.gov/government/county_clerk_and_recorder/elections.php'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-tazewell-county-clerk
+  state: IL
+  name: 'Tazewell County Clerk'
+  site: 'https://tazewell-il.gov/countyclerkrecorder/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://tazewell-il.gov/privacy-policy/'
+    read_on: '2026-12-05'
+    decision: allow
+- key: il-warren-county-clerk
+  state: IL
+  name: 'Warren County Clerk'
+  site: 'https://warrencountyil.gov/offices/county-clerk-recorder/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-washington-county-clerk
+  state: IL
+  name: 'Washington County Clerk'
+  site: 'https://washingtonco.illinois.gov/county-clerk-and-recorder/elections-and-voting/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-wayne-county-clerk
+  state: IL
+  name: 'Wayne County Clerk'
+  site: 'https://cityoffairfieldillinois.com/wayne-county-clerks-office/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://cityoffairfieldillinois.com/contact-us/privacy-policy/'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The clerk's page is on the City of Fairfield's website, as the list gives it."
+- key: il-white-county-clerk
+  state: IL
+  name: 'White County Clerk'
+  site: 'https://www.whitecounty-il.gov/elections925f89e8'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-whiteside-county-clerk
+  state: IL
+  name: 'Whiteside County Clerk'
+  site: 'https://elections-whiteside.hub.arcgis.com/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-williamson-county-clerk
+  state: IL
+  name: 'Williamson County Clerk'
+  site: 'https://www.williamsoncountyil.gov/government/elections/'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-winnebago-county-clerk
+  state: IL
+  name: 'Winnebago County Clerk'
+  site: 'https://wincoil.gov/departments/clerks-office/election-information'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+- key: il-woodford-county-clerk
+  state: IL
+  name: 'Woodford County Clerk'
+  site: 'https://woodford-county.org/157/County-Clerk-Recorder'
+  pages: []
+  listed_by:
+    source: il-county-election-offices
+    page: 'https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
 - key: in-state-election-office
   state: IN
   name: 'Indiana state election office'
@@ -1981,6 +3002,468 @@
     read_on: '2026-12-05'
     decision: allow
   notes: "robots.txt of www.sos.la.gov disallows every path; it is recorded and no longer limits a request (D-982). The office page moved to https://www.sos.la.gov/elections-voting (the old address answered 404 on 2026-12-05). The Secretary of State's disclaimer places no limit on automated reading."
+- key: la-acadia-parish-clerk-of-court
+  state: LA
+  name: 'Acadia Parish Clerk of Court'
+  site: 'https://acadiaparishclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://acadiaparishclerk.com/privacy-policy/'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-allen-parish-clerk-of-court
+  state: LA
+  name: 'Allen Parish Clerk of Court'
+  site: 'https://allenparishclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-ascension-parish-clerk-of-court
+  state: LA
+  name: 'Ascension Parish Clerk of Court'
+  site: 'https://www.ascensionclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-assumption-parish-clerk-of-court
+  state: LA
+  name: 'Assumption Parish Clerk of Court'
+  site: 'https://assumptionclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-bossier-parish-clerk-of-court
+  state: LA
+  name: 'Bossier Parish Clerk of Court'
+  site: 'https://www.bossierclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.bossierclerk.com/privacy-policy'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-caddo-parish-clerk-of-court
+  state: LA
+  name: 'Caddo Parish Clerk of Court'
+  site: 'https://www.caddoclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-calcasieu-parish-clerk-of-court
+  state: LA
+  name: 'Calcasieu Parish Clerk of Court'
+  site: 'https://www.calcasieuclerk.gov/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-caldwell-parish-clerk-of-court
+  state: LA
+  name: 'Caldwell Parish Clerk of Court'
+  site: 'https://caldwellclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://caldwellclerk.org/termsofuse/'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-de-soto-parish-clerk-of-court
+  state: LA
+  name: 'De Soto Parish Clerk of Court'
+  site: 'https://desotoparishclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-east-baton-rouge-parish-clerk-of-court
+  state: LA
+  name: 'East Baton Rouge Parish Clerk of Court'
+  site: 'https://www.ebrclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.ebrclerk.com/terms'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge. The domain ebrclerkofcourt.org redirects to this site."
+- key: la-east-feliciana-parish-clerk-of-court
+  state: LA
+  name: 'East Feliciana Parish Clerk of Court'
+  site: 'https://eastfelicianaclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://eastfelicianaclerk.org/privacy-statement.html'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-iberia-parish-clerk-of-court
+  state: LA
+  name: 'Iberia Parish Clerk of Court'
+  site: 'https://www.iberiaclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-iberville-parish-clerk-of-court
+  state: LA
+  name: 'Iberville Parish Clerk of Court'
+  site: 'https://ibervilleclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-jackson-parish-clerk-of-court
+  state: LA
+  name: 'Jackson Parish Clerk of Court'
+  site: 'https://jacksonparishclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-jefferson-davis-parish-clerk-of-court
+  state: LA
+  name: 'Jefferson Davis Parish Clerk of Court'
+  site: 'https://www.jeffdavisclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge. The domain jeffdavisclerk.com redirects to this site."
+- key: la-lafayette-parish-clerk-of-court
+  state: LA
+  name: 'Lafayette Parish Clerk of Court'
+  site: 'https://www.lpclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-lafourche-parish-clerk-of-court
+  state: LA
+  name: 'Lafourche Parish Clerk of Court'
+  site: 'https://lafourcheclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://lafourcheclerk.com/privacy-policy/'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-livingston-parish-clerk-of-court
+  state: LA
+  name: 'Livingston Parish Clerk of Court'
+  site: 'https://www.livclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-orleans-parish-civil-clerk-of-court
+  state: LA
+  name: 'Orleans Parish Civil Clerk of Court'
+  site: 'https://orleanscivilclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-plaquemines-parish-clerk-of-court
+  state: LA
+  name: 'Plaquemines Parish Clerk of Court'
+  site: 'https://clerk25th.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-pointe-coupee-parish-clerk-of-court
+  state: LA
+  name: 'Pointe Coupee Parish Clerk of Court'
+  site: 'https://pcclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://pcclerk.org/wp-content/uploads/2025/12/Pointe-Coupee-Parish-Clerk-Terms-of-Use.pdf'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-rapides-parish-clerk-of-court
+  state: LA
+  name: 'Rapides Parish Clerk of Court'
+  site: 'https://rapidesclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://rapidesclerk.org/privacy-policy/'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-red-river-parish-clerk-of-court
+  state: LA
+  name: 'Red River Parish Clerk of Court'
+  site: 'https://redriverclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-richland-parish-clerk-of-court
+  state: LA
+  name: 'Richland Parish Clerk of Court'
+  site: 'https://richlandparishclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-st-helena-parish-clerk-of-court
+  state: LA
+  name: 'St. Helena Parish Clerk of Court'
+  site: 'https://www.sthelenaclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge. robots.txt disallows this page; it is recorded and no longer limits a request (D-982)."
+- key: la-st-john-the-baptist-parish-clerk-of-court
+  state: LA
+  name: 'St. John the Baptist Parish Clerk of Court'
+  site: 'https://www.sjbparishclerk.gov/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.sjbparishclerk.gov/_files/ugd/db0428_b0ff2ab882784c478cdf2d75a23506e2.pdf'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-st-tammany-parish-clerk-of-court
+  state: LA
+  name: 'St. Tammany Parish Clerk of Court'
+  site: 'https://www.sttammanyclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.sttammanyclerk.org/terms'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-tangipahoa-parish-clerk-of-court
+  state: LA
+  name: 'Tangipahoa Parish Clerk of Court'
+  site: 'https://www.tangiclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: 'https://www.tangiclerk.org/Privacy-Policy'
+    read_on: '2026-12-05'
+    decision: allow
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-tensas-parish-clerk-of-court
+  state: LA
+  name: 'Tensas Parish Clerk of Court'
+  site: 'https://tensasclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-union-parish-clerk-of-court
+  state: LA
+  name: 'Union Parish Clerk of Court'
+  site: 'https://www.upclerk.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-vernon-parish-clerk-of-court
+  state: LA
+  name: 'Vernon Parish Clerk of Court'
+  site: 'https://vernonparishcoc.com/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-west-baton-rouge-parish-clerk-of-court
+  state: LA
+  name: 'West Baton Rouge Parish Clerk of Court'
+  site: 'https://www.wbrclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
+- key: la-west-carroll-parish-clerk-of-court
+  state: LA
+  name: 'West Carroll Parish Clerk of Court'
+  site: 'https://westcarrollclerk.org/'
+  pages: []
+  listed_by:
+    source: la-parish-election-offices
+    page: 'https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf'
+  read_on: '2026-12-05'
+  terms:
+    url: null
+    read_on: '2026-12-05'
+    decision: no_terms_found
+  notes: "The list gives the office's email domain, not a website; the site at that domain names the office, read through the fetcher on 2026-12-05 with no challenge."
 - key: ma-state-election-office
   state: MA
   name: 'Massachusetts state election office'

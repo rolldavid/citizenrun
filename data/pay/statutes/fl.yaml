@@ -1,0 +1,160 @@
+# Florida statute pay (PIPE-pay, D-942): local pay maximums, unpaid offices and retirement membership
+# quoted from the Florida Statutes. County officers' and school board members' salaries are computed
+# from chapter 145 and section 1001.395 by the county pay formula, not written here.
+schema_version: 1
+state: 'FL'
+entries:
+  - key: 'fl-fire-control-district-maximum'
+    office_types: ['fire-district-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: ['24 - LOCAL FIRE PROTECTION']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 50000
+      period: 'month'
+      annual_cap_cents: null
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0191/Sections/0191.005.html'
+      quote: 'Members of the board may each be paid a salary or honorarium to be determined by at least a majority plus one vote of the board, which salary or honorarium may not exceed $500 per month for each member.'
+      citation: 'Fla. Stat. 191.005(4)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Independent special fire control districts (Fla. Stat. 191.003(5)); section 191.004 makes the chapter prevail over a district charter on this subject.'
+
+  - key: 'fl-community-development-district-maximum'
+    office_types: ['special-district-other']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: 'Community Development District$'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 20000
+      period: 'meeting'
+      annual_cap_cents: 480000
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0190/Sections/0190.006.html'
+      quote: 'Each supervisor shall be entitled to receive for his or her services an amount not to exceed $200 per meeting of the board of supervisors, not to exceed $4,800 per year per supervisor, or an amount established by the electors at referendum.'
+      citation: 'Fla. Stat. 190.006(8)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The electors of a district may set another amount at referendum.'
+
+  - key: 'fl-mosquito-control-district-maximum'
+    office_types: ['special-district-other']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: 'Mosquito Control'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 480000
+      period: 'year'
+      annual_cap_cents: 480000
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0300-0399/0388/Sections/0388.141.html'
+      quote: 'Members of the board of commissioners of independent special tax districts may each be paid a salary to be determined by unanimous vote of the board which shall not exceed $4,800 for each commissioner during any one year'
+      citation: 'Fla. Stat. 388.141(1)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The section does not limit a higher amount authorized by a special act or general act of local application.'
+
+  - key: 'fl-water-control-district-maximum'
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: 'Water Control District'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 5000
+      period: 'day'
+      annual_cap_cents: null
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0298/Sections/0298.14.html'
+      quote: 'shall receive no compensation for their service unless the landowners at the annual meeting determine to pay a compensation, which in no event may exceed $50 per day for the time actually engaged in work for the district and in attending sessions of the board'
+      citation: 'Fla. Stat. 298.14'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Water control districts under chapter 298, whose supervisors are elected by the landowners; a district created by special act may set its own terms.'
+
+  - key: 'fl-soil-water-supervisor-unpaid'
+    office_types: ['soil-water-conservation-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: ['88 - SOIL AND WATER CONSERVATION']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0582/Sections/0582.19.html'
+      quote: 'A supervisor shall receive no compensation for her or his services, but she or he shall, with approval of the supervisors of the district, be reimbursed for travel expenses as provided in s. 112.061.'
+      citation: 'Fla. Stat. 582.19(2)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+
+  - key: 'fl-county-officers-retirement'
+    office_types:
+      [
+        'county-commission',
+        'sheriff',
+        'county-clerk',
+        'county-treasurer',
+        'county-assessor',
+        'county-row-other',
+      ]
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits:
+      health: null
+      retirement:
+        value: true
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0121/Sections/0121.052.html'
+        quote: 'The following holders of elective office, hereinafter referred to as "elected officers," whether assuming elective office by election, reelection, or appointment, are members of the Elected Officers'' Class, except as provided in subsection (3):(a) Any Governor, Lieutenant Governor, Cabinet officer, legislator, Supreme Court justice, district court of appeal judge, circuit judge, or state attorney assuming office on or after July 1, 1972. (b) Any county court judge assuming office on or after October 1, 1974. (c) Any public defender assuming office on or after July 1, 1977. (d) Any constitutional county elected officer assuming office on or after July 1, 1981, including any sheriff, tax collector, property appraiser, supervisor of elections, clerk of the circuit court, county commissioner, school board member, or elected school board superintendent'
+        citation: 'Fla. Stat. 121.052(2)(d)'
+    full_time: null
+    hours_per_week: null
+    note: 'Membership in the Florida Retirement System; subsection (3) lets an officer choose another class or withdraw. No statute read provides or excludes health coverage, so no benefits are written from this entry.'
+
+  - key: 'fl-school-officers-retirement'
+    office_types: ['school-board', 'school-superintendent']
+    applies_to:
+      jurisdiction_kind: null
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits:
+      health: null
+      retirement:
+        value: true
+        source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0121/Sections/0121.052.html'
+        quote: 'The following holders of elective office, hereinafter referred to as "elected officers," whether assuming elective office by election, reelection, or appointment, are members of the Elected Officers'' Class, except as provided in subsection (3):(a) Any Governor, Lieutenant Governor, Cabinet officer, legislator, Supreme Court justice, district court of appeal judge, circuit judge, or state attorney assuming office on or after July 1, 1972. (b) Any county court judge assuming office on or after October 1, 1974. (c) Any public defender assuming office on or after July 1, 1977. (d) Any constitutional county elected officer assuming office on or after July 1, 1981, including any sheriff, tax collector, property appraiser, supervisor of elections, clerk of the circuit court, county commissioner, school board member, or elected school board superintendent'
+        citation: 'Fla. Stat. 121.052(2)(d)'
+    full_time: null
+    hours_per_week: null
+    note: 'Membership in the Florida Retirement System; subsection (3) lets an officer choose another class or withdraw. No statute read provides or excludes health coverage, so no benefits are written from this entry.'

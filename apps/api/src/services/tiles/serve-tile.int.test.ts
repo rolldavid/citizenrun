@@ -234,6 +234,8 @@ describe('L-tile-serve', () => {
     expect(current.status).toBe(200);
     expect(current.headers.get('cache-control')).toBe(TILE_CACHE_CONTROL_CURRENT);
     expect(new Uint8Array(await current.arrayBuffer())).toEqual(retiredBody);
+    // The replica's bucket write ends inside this case, before the next case resets the bucket.
+    await settled(replica);
   });
 
   it('an unknown version is 404', async () => {

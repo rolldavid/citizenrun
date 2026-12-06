@@ -1,4 +1,4 @@
-import type { CandidacyView, OfficeDetail, PublicDeclarationView } from '@citizenrun/shared';
+import type { OfficeCandidateView, OfficeDetail, PublicDeclarationView } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import { runStateFor } from '@/lib/view-models/run-state';
@@ -143,7 +143,7 @@ describe('buildOffice', () => {
       person: { ...FIRST_CANDIDACY.person, slug: 'roster-holder', rosterOnly: true },
     } as OfficeDetail['officeholders'][number];
     const linkedHolder = OFFICE.officeholders[0] as OfficeDetail['officeholders'][number];
-    const rosterCandidacy: CandidacyView = {
+    const rosterCandidacy: OfficeCandidateView = {
       ...SECOND_CANDIDACY,
       person: { ...SECOND_CANDIDACY.person, rosterOnly: true },
     };
@@ -152,7 +152,7 @@ describe('buildOffice', () => {
         office: {
           ...WITH_CANDIDATES,
           officeholders: [rosterHolder, linkedHolder],
-          candidates: [FIRST_CANDIDACY, { ...rosterCandidacy, fundingPointer: null }],
+          candidates: [FIRST_CANDIDACY, rosterCandidacy],
         },
       }),
     );
@@ -178,7 +178,10 @@ describe('buildOffice', () => {
     expect(oneSent.candidates.entries).toHaveLength(1);
     expect(oneSent.candidates.onShowAll).toBe(onShowAll);
 
-    const third: CandidacyView = { ...FIRST_CANDIDACY, id: '01890000-0000-7000-8000-000000000123' };
+    const third: OfficeCandidateView = {
+      ...FIRST_CANDIDACY,
+      id: '01890000-0000-7000-8000-000000000123',
+    };
     const all = buildOffice(
       input({
         office: { ...WITH_CANDIDATES, candidates: [FIRST_CANDIDACY], candidatesCount: 3 },

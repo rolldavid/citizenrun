@@ -61,11 +61,13 @@ const MS_PER_DAY = 86_400_000;
 
 /**
  * The B-offices and B-filing_tracks columns that hold a deadline, signature count, fee, where-to-file
- * or pay value (D-598). Their proof always carries an https source_url, or the value is null.
+ * or pay value (D-598), or a pay maximum (D-942). Their proof always carries an https
+ * source_url, or the value is null.
  */
 export const ACT_ON_FIELDS: ReadonlySet<string> = new Set([
   'pay_annual_cents',
   'pay_amount_cents',
+  'pay_max_cents',
   'filing_fee_cents',
   'signatures_required',
   'where_to_file',

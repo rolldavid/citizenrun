@@ -49,7 +49,7 @@ export type AssembledRows = {
   power_phrases: BPowerPhrases[];
   search_synonyms: BSearchSynonym[];
   forms: BForm[];
-  /** Stage 7's registered voters (B-district_registrations), written from revision 10; sorted by key. */
+  /** Stage 7's registered voters (B-district_registrations), written from revision 11; sorted by key. */
   district_registrations?: BDistrictRegistration[];
 };
 

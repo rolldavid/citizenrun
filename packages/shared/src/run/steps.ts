@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { SOURCE_URL_MAX, parseSafeUrl } from '../policy/links.ts';
 import { FormKindSchema } from '../schemas/civic.ts';
+import { onlyNonpartisanTrack } from './ballot-track.ts';
 
 /** Every step id a run plan may use, in the generic order with the reserved state step last. */
 export const RUN_STEP_IDS = [
@@ -151,3 +152,18 @@ export function genericRunPlanTemplate(state: string): RunPlanTemplate {
 export const GENERIC_ANCHOR_FALLBACK: Readonly<Record<string, 'closes_on'>> = Object.freeze({
   collect_signatures: 'closes_on',
 });
+
+/**
+ * Whether a `partisan` step holds (L-run-plan step 4): the office is partisan and the selected
+ * election, given by the kinds of its filing tracks (null when no election is selected), is not
+ * nonpartisan-only. On a nonpartisan-only election every ballot line selects the one track, so there
+ * is no line to choose and no party primary to name (D-959).
+ */
+export function partisanStepHolds(
+  partisan: boolean | null,
+  electionTrackKinds: readonly string[] | null,
+): boolean {
+  return (
+    partisan === true && (electionTrackKinds === null || !onlyNonpartisanTrack(electionTrackKinds))
+  );
+}

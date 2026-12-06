@@ -118,4 +118,19 @@ describe('the conflicts file', () => {
       ['s07-registration', 'registered'],
     ]);
   });
+
+  it('an amount in cents is a non-negative integer string', () => {
+    const amount = (value: string): ConflictRow =>
+      conflict('fixture-office', 'pay_amount_cents', {
+        table: 'offices',
+        chosen: { value, source_url: null, checked_at: CHECKED },
+      });
+    expect(ConflictRowSchema.safeParse(amount('0')).success).toBe(true);
+    expect(ConflictRowSchema.safeParse(amount('1250000')).success).toBe(true);
+    expect(ConflictRowSchema.safeParse(amount('999999999999999')).success).toBe(true);
+    expect(ConflictRowSchema.safeParse(amount('-100')).success).toBe(false);
+    expect(ConflictRowSchema.safeParse(amount('0125')).success).toBe(false);
+    expect(ConflictRowSchema.safeParse(amount('12.50')).success).toBe(false);
+    expect(ConflictRowSchema.safeParse(amount('1000000000000000')).success).toBe(false);
+  });
 });

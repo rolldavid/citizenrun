@@ -1,5 +1,5 @@
 import type {
-  CandidacyView,
+  OfficeCandidateView,
   Issue,
   OfficeDetail,
   PersonSummary,
@@ -17,7 +17,7 @@ export type OfficeBuildInput = {
   office: OfficeDetail;
   issues: readonly Issue[];
   signedIn: boolean;
-  allCandidates: readonly CandidacyView[] | null; // E-OFF-02 pages once "Show all" ran, else null
+  allCandidates: readonly OfficeCandidateView[] | null; // E-OFF-02 pages once "Show all" ran, else null
   candidatesComplete: boolean; // the pages are all loaded
   fieldReport: FieldReportState;
   /** The declared runners as useOfficeDeclarations answers them. */

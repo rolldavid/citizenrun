@@ -2257,6 +2257,132 @@
   fetch_class: dataset
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
+- id: ca-calaccess
+  kind: dataset
+  name: 'CAL-ACCESS raw data (campaign finance and lobbying activity)'
+  publisher: 'California Secretary of State'
+  url: https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: 'Public records of the Secretary of State; its privacy policy says the public can view information and download documents contained in the electronic records, and the raw data page that links the export states no restriction on reuse.'
+  licence_spdx: null
+  attribution: 'California Secretary of State'
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+    - {
+        url: 'https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
+  files:
+    - name: CalAccess/DATA/CVR_CAMPAIGN_DISCLOSURE_CD.TSV
+      columns:
+        [
+          FILING_ID,
+          AMEND_ID,
+          REC_TYPE,
+          FORM_TYPE,
+          FILER_ID,
+          ENTITY_CD,
+          FILER_NAML,
+          FILER_NAMF,
+          FILER_NAMT,
+          FILER_NAMS,
+          REPORT_NUM,
+          RPT_DATE,
+          STMT_TYPE,
+          LATE_RPTNO,
+          FROM_DATE,
+          THRU_DATE,
+          ELECT_DATE,
+          FILER_CITY,
+          FILER_ST,
+          FILER_ZIP4,
+          FILER_PHON,
+          FILER_FAX,
+          FILE_EMAIL,
+          MAIL_CITY,
+          MAIL_ST,
+          MAIL_ZIP4,
+          TRES_NAML,
+          TRES_NAMF,
+          TRES_NAMT,
+          TRES_NAMS,
+          TRES_CITY,
+          TRES_ST,
+          TRES_ZIP4,
+          TRES_PHON,
+          TRES_FAX,
+          TRES_EMAIL,
+          CMTTE_TYPE,
+          CONTROL_YN,
+          SPONSOR_YN,
+          PRIMFRM_YN,
+          BRDBASE_YN,
+          AMENDEXP_1,
+          AMENDEXP_2,
+          AMENDEXP_3,
+          RPT_ATT_CB,
+          CMTTE_ID,
+          REPORTNAME,
+          RPTFROMDT,
+          RPTTHRUDT,
+          EMPLBUS_CB,
+          BUS_NAME,
+          BUS_CITY,
+          BUS_ST,
+          BUS_ZIP4,
+          BUS_INTER,
+          BUSACT_CB,
+          BUSACTVITY,
+          ASSOC_CB,
+          ASSOC_INT,
+          OTHER_CB,
+          OTHER_INT,
+          CAND_NAML,
+          CAND_NAMF,
+          CAND_NAMT,
+          CAND_NAMS,
+          CAND_CITY,
+          CAND_ST,
+          CAND_ZIP4,
+          CAND_PHON,
+          CAND_FAX,
+          CAND_EMAIL,
+          BAL_NAME,
+          BAL_NUM,
+          BAL_JURIS,
+          OFFICE_CD,
+          OFFIC_DSCR,
+          JURIS_CD,
+          JURIS_DSCR,
+          DIST_NO,
+          OFF_S_H_CD,
+          SUP_OPP_CD,
+          EMPLOYER,
+          OCCUPATION,
+          SELFEMP_CB,
+          BAL_ID,
+          CAND_ID,
+        ]
+    - name: CalAccess/DATA/SMRY_CD.TSV
+      columns:
+        [FILING_ID, AMEND_ID, LINE_ITEM, REC_TYPE, FORM_TYPE, AMOUNT_A, AMOUNT_B, AMOUNT_C, ELEC_DT]
+  notes: 'The Secretary of State''s CAL-ACCESS export, linked "CAL-ACCESS raw data (ZIP)" from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity, which says the extracts are updated once per day: one zip of tab-separated files with a header line, 1,610,750,011 bytes on 2026-12-04. Only the two files listed are opened, for the ending cash balance (Form 460 line 16) of state candidates and their controlled committees. The cover file carries filers'', candidates'' and treasurers'' cities, states, ZIP codes, phones, faxes and emails (FILER_CITY to FILE_EMAIL, MAIL_*, TRES_*, CAND_CITY to CAND_EMAIL) and employer columns; none of them is read. The documentation is calaccess-documentation.zip on the same host. Robots: campaignfinance.cdn.sos.ca.gov has no robots.txt; cal-access.sos.ca.gov disallows every path, and no page of it is requested or linked.'
+  cadence: weekly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 11 * * *' }
+
 - id: nc-enrs
   kind: dataset
   name: North Carolina election results by precinct (ENRS)
@@ -2927,14 +3053,17 @@
   name: Ohio Secretary of State candidate information
   publisher: Ohio Secretary of State
   url: https://www.ohiosos.gov/elections/candidates/
+  adapter: none
+  reason: blocked
   terms_url: null
   terms_read_on: null
   basis: 'public records, terms not read: the host challenged automated requests'
   licence_spdx: null
   attribution: Ohio Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-04'
   ci_status: unknown
-  notes: 'Host challenged the check on 2026-11-29. Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for offices voted for within a county. No terms published (2026-11-29): the terms page could not be read. Seen 2026-11-29: robots.txt a challenge page (403) to one automated request; the candidates page a 403 to another.'
+  state: OH
+  notes: 'Host challenged the check on 2026-12-04. No adapter (D-331): robots.txt answered the pipeline user agent with a 403 challenge page ("Ohio Secretary of State''s Office Website Maintenance", a Cloudflare challenge-platform script) on 2026-11-29 and again on 2026-12-04, and the candidates and forms pages answered 403 to a web reading tool; no list, format or column was seen, so whether a statewide list exists is not known. Personal-data columns: none seen. Read again only through the owner''s local fetch (OI-local-fetches). Candidates for offices voted on within a county file with the county board of elections (R.C. 3513.05) and stay with the crawler.'
   cadence: hourly_in_filing_window
   schedule:
     none: 'The host challenged automated requests; no snapshot entry or filing adapter reads this list yet.'
@@ -3493,6 +3622,734 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: il-leg
+  kind: crawl_host
+  name: 'Illinois Compiled Statutes, Constitution and Public Acts'
+  publisher: 'Illinois General Assembly'
+  url: https://ilga.gov/
+  terms_url: https://ilga.gov/Disclaimers
+  terms_read_on: 2026-12-04
+  basis: 'Public government records: statutes, the constitution, public acts and election calendars, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Illinois General Assembly'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the Illinois Compiled Statutes, the Illinois Constitution and the public acts that the Illinois template and rules module cite. robots.txt (User-agent * disallows /account, /admin, /search and /api) allowed every page fetched.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: il-cook-county-clerk
+  kind: crawl_host
+  name: 'Cook County Clerk election calendars and candidate pages'
+  publisher: 'Cook County Clerk'
+  url: https://www.cookcountyclerkil.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: election calendars and candidate filing notices of an Illinois election authority, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Cook County Clerk'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: "Serves the Cook County Clerk's important-dates handouts and candidate pages that the Illinois template's calendar pages and the Illinois fixtures cite. robots.txt allows every path for User-agent *. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: il-dekalb-county-clerk
+  kind: crawl_host
+  name: 'DeKalb County Clerk election calendars'
+  publisher: 'DeKalb County Clerk and Recorder'
+  url: https://dekalbcountyclerkil.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: an Illinois election authority's copies of the State Board of Elections' calendars, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'DeKalb County Clerk and Recorder'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: "Serves the State Board of Elections' 2026 and 2027 calendars as the DeKalb County Clerk publishes them, cited by the Illinois rules module and fixtures. robots.txt allows every path. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: il-menard-county
+  kind: crawl_host
+  name: 'Menard County election calendar'
+  publisher: 'Menard County'
+  url: https://menardcountyil.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: an Illinois election authority's copy of the State Board of Elections' calendar, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'Menard County'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the State Board of Elections' 2022 calendar as Menard County publishes it, cited by the Illinois fixtures. robots.txt allows /files/. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: il-kankakee-county-clerk
+  kind: crawl_host
+  name: "Kankakee County Clerk candidate's guide"
+  publisher: 'Kankakee County Clerk'
+  url: https://www.kankakeecountyclerk.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: an Illinois election authority's copy of the State Board of Elections' Candidate's Guide, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'Kankakee County Clerk'
+  robots_checked_on: 2026-12-01
+  ci_status: unknown
+  notes: "Serves the 2024 Candidate's Guide as the Kankakee County Clerk publishes it, cited by the Illinois rules module for the 2024 State Senate group. robots.txt sets only Crawl-delay. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: il-peoria-elections
+  kind: crawl_host
+  name: 'Peoria County Election Commission calendar'
+  publisher: 'Peoria County Election Commission'
+  url: https://www.peoriaelections.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: an Illinois election authority's copy of the State Board of Elections' calendar, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'Peoria County Election Commission'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the State Board of Elections' 2024 calendar as the Peoria County Election Commission publishes it, cited by the Illinois retention fixtures. robots.txt allows /DocumentCenter. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: il-courts
+  kind: crawl_host
+  name: 'Illinois Courts court pages'
+  publisher: 'Illinois Supreme Court'
+  url: https://www.illinoiscourts.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official pages of the Illinois courts, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Illinois Courts'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the Supreme Court and Appellate Court pages that the Illinois template cites as roster pages. robots.txt allows every path the template names. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: il-comptroller
+  kind: crawl_host
+  name: 'Illinois Comptroller office page'
+  publisher: 'Illinois Office of the Comptroller'
+  url: https://illinoiscomptroller.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the office page of a statewide elected officer, linked as its roster page.'
+  licence_spdx: null
+  attribution: 'Illinois Office of the Comptroller'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the Comptroller's About page, the Illinois template's roster page for the office. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: il-treasurer
+  kind: crawl_host
+  name: 'Illinois Treasurer office page'
+  publisher: 'Illinois State Treasurer'
+  url: https://illinoistreasurer.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the office page of a statewide elected officer, linked as its roster page.'
+  licence_spdx: null
+  attribution: 'Illinois State Treasurer'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the Office of the Treasurer page, the Illinois template's roster page for the office. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-leginfo
+  kind: crawl_host
+  name: 'California Law (codes and constitution)'
+  publisher: 'California Legislative Counsel'
+  url: https://leginfo.legislature.ca.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'California Legislative Counsel'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: 'Serves the code sections and constitution articles the California template and rules module cite. leginfo.legislature.ca.gov answered its robots.txt with a Cloudflare challenge (403) on 2026-11-29 and 2026-12-02, so no page and no terms were read there; every quote was read from the bulk export pubinfo_2025.zip on downloads.leginfo.legislature.ca.gov, whose robots.txt answers 404 (every path allowed). Terms: not read on 2026-12-05 either; no request goes to a host that answered a challenge (D-331), so the terms page waits with the statute pages for OI-local-fetches.'
+  hosts: [leginfo.legislature.ca.gov, downloads.leginfo.legislature.ca.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-courts
+  kind: crawl_host
+  name: 'California courts'
+  publisher: 'Judicial Council of California'
+  url: https://courts.ca.gov/
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Judicial Council of California'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: 'Serves the judgeship counts and the Supreme Court and Courts of Appeal rosters the California template cites. robots.txt of each host answered 200 and allowed the pages read on 2026-12-02. Terms of Use, read 2026-12-05 through the pipeline''s fetcher (robots allowed): "You may download publicly-available Content on this Website only for your personal, non-commercial use, provided that: (i) you keep intact all copyright and other proprietary notices". The project states judgeship counts and court rosters, which are facts, with a link to the page.'
+  hosts: [courts.ca.gov, supreme.courts.ca.gov, appellate.courts.ca.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-boe
+  kind: crawl_host
+  name: 'State Board of Equalization'
+  publisher: 'California State Board of Equalization'
+  url: https://www.boe.ca.gov/
+  terms_url: https://www.boe.ca.gov/info/conditofuse.htm
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'California State Board of Equalization'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: 'Serves the Board roster the California template cites. robots.txt answered 404 on 2026-12-02, so every path is allowed. Conditions of Use, read 2026-12-05 through the fetcher (robots absent): "In general, information presented on this web site, unless otherwise indicated, is considered in the public domain. It may be distributed or copied as permitted by law."'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-insurance
+  kind: crawl_host
+  name: 'California Department of Insurance'
+  publisher: 'California Department of Insurance'
+  url: https://www.insurance.ca.gov/
+  terms_url: https://www.insurance.ca.gov/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'California Department of Insurance'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the Insurance Commissioner's page the California template cites as the roster. robots.txt answered 200 and allowed the pages read on 2026-12-02. The site links a Website Privacy Policy Notice (read 2026-12-05 through the fetcher, robots allowed) and no terms of use; the notice states no condition on copying or reusing the site's information."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-cde
+  kind: crawl_host
+  name: 'California Department of Education'
+  publisher: 'California Department of Education'
+  url: https://www.cde.ca.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'California Department of Education'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the Superintendent of Public Instruction's page the California template cites as the roster. robots.txt answered 200 on 2026-12-02; the page /eo/ then answered a captcha page to the owner's machine, so no further request was made to the host. Terms: not read; after the captcha page of 2026-12-02 no request goes to the host (D-331), so its terms page waits for OI-local-fetches with the Superintendent's page."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-sco
+  kind: crawl_host
+  name: 'State Controller'
+  publisher: "California State Controller's Office"
+  url: https://www.sco.ca.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: "California State Controller's Office"
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "Serves the Controller's page the California template cites as the roster (https://www.sco.ca.gov/). The pipeline's fetcher asked for the host's robots.txt and home page on 2026-12-05 and was answered with a challenge (403), so neither robots.txt nor a terms page was read and no further request goes to the host (D-331); the page waits for OI-local-fetches."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-treasurer
+  kind: crawl_host
+  name: 'State Treasurer'
+  publisher: "California State Treasurer's Office"
+  url: https://www.treasurer.ca.gov/
+  terms_url: https://www.treasurer.ca.gov/privacy
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: "California State Treasurer's Office"
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "Serves the Treasurer's page the California template cites as the roster. robots.txt allowed the home page and the privacy notice for the pipeline's user agent on 2026-12-05 (the fetcher's check). The site links a Privacy Notice and no terms of use; the notice states no condition on copying or reusing the site's information."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-hcoe
+  kind: crawl_host
+  name: 'Humboldt County Office of Education'
+  publisher: 'Humboldt County Office of Education'
+  url: https://hcoe.org/
+  terms_url: https://hcoe.org/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Humboldt County Office of Education'
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "Serves the page on how county superintendents of schools are chosen that the California template cites. Read 2026-12-04; robots.txt allowed the home page and the privacy policy for the pipeline's user agent on 2026-12-05 (the fetcher's check). The site links a Privacy Policy and no terms of use; the policy states no condition on copying or reusing the site's pages."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-la-county-files
+  kind: crawl_host
+  name: 'Los Angeles County documents'
+  publisher: 'County of Los Angeles'
+  url: https://file.lacounty.gov/
+  terms_url: https://lacounty.gov/disclaimer/
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'County of Los Angeles'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the county charter the California template and rules module cite. robots.txt answered 404 on 2026-12-02, so every path is allowed. The county's site (lacounty.gov) links a Disclaimer, read 2026-12-05 through the fetcher (robots allowed): it sets the county's policy on advertising and links and states no condition on copying county documents."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-lavote
+  kind: crawl_host
+  name: 'Los Angeles County Registrar-Recorder/County Clerk'
+  publisher: 'Los Angeles County Registrar-Recorder/County Clerk'
+  url: https://www.lavote.gov/
+  terms_url: https://lacounty.gov/disclaimer/
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Los Angeles County Registrar-Recorder/County Clerk'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the county's candidate page the California template lists among its calendar pages. robots.txt answered 404 on 2026-12-02, so every path is allowed. The site's footer links the county's Disclaimer and Privacy Policy on lacounty.gov (read 2026-12-05 through the fetcher, robots allowed); the disclaimer states no condition on copying county pages."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-sdvote
+  kind: crawl_host
+  name: 'San Diego County Registrar of Voters'
+  publisher: 'San Diego County Registrar of Voters'
+  url: https://www.sdvote.com/
+  terms_url: https://www.sandiegocounty.gov/security-and-privacy-policies/
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'San Diego County Registrar of Voters'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the county's candidate filing page the California template lists among its calendar pages. robots.txt answered 200 on 2026-12-02 and disallows only /voters/. The site links the county's Security and privacy policies (read 2026-12-05 through the fetcher, robots allowed) and no terms of use; the page states no condition on copying the county's pages."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-ocvote
+  kind: crawl_host
+  name: 'Orange County Registrar of Voters'
+  publisher: 'Orange County Registrar of Voters'
+  url: https://www.ocvote.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Orange County Registrar of Voters'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: 'Serves the candidate pages the California template lists and the candidate handbooks the rules module and its fixtures cite. robots.txt answered 200 on 2026-12-02 and allowed the pages and handbooks read. The home page, read 2026-12-05 through the fetcher (robots allowed), links no terms of use, disclaimer or privacy page.'
+  hosts: [www.ocvote.gov, ocvote.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-sbcounty-elections
+  kind: crawl_host
+  name: 'San Bernardino County Elections Office'
+  publisher: 'San Bernardino County Registrar of Voters'
+  url: https://elections.sbcounty.gov/
+  terms_url: https://main.sbcounty.gov/policy/
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'San Bernardino County Registrar of Voters'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the county's candidate pages the California template lists among its calendar pages. robots.txt answered 200 on 2026-12-02 and disallows only /wp-admin/. The site links the county's Privacy Policy (read 2026-12-05 through the fetcher, robots allowed) and no terms of use; the policy's conditions cover what visitors post, not copying the county's pages."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-santa-cruz-elections
+  kind: crawl_host
+  name: 'Santa Cruz County Elections Department'
+  publisher: 'County of Santa Cruz Elections Department'
+  url: https://www.votescount.santacruzcountyca.gov/
+  terms_url: https://www.santacruzcountyca.gov/Home/TermsofUse.aspx
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'County of Santa Cruz Elections Department'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: 'Serves the 2026 candidate checklist the California rules fixtures cite. robots.txt answered 404 on 2026-12-02, so every path is allowed. Terms Of Use, read 2026-12-05 through the fetcher (robots absent): "All contents of the Santa Cruz County Internet Web Site are: © 2022 County of Santa Cruz and/or its suppliers." The project states the checklist''s filing dates, which are facts, with a link to the page.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-los-angeles-city
+  kind: crawl_host
+  name: 'City of Los Angeles'
+  publisher: 'City of Los Angeles'
+  url: https://cityclerk.lacity.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Los Angeles'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the City Clerk's 2026 candidate information and the council office page the California template cites for Los Angeles. robots.txt answered 404 (cityclerk.lacity.org) and 200 (cd2.lacity.gov, allowing the page read) on 2026-12-02. The City Clerk's home page, read 2026-12-05 through the fetcher (robots absent), holds no text without its scripts and links no terms page; lacity.gov pages answered 403 to the reading tool on 2026-12-02, so no terms were read."
+  hosts: [cityclerk.lacity.org, cd2.lacity.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-san-diego-docs
+  kind: crawl_host
+  name: 'City of San Diego charter'
+  publisher: 'City of San Diego'
+  url: https://docs.sandiego.gov/
+  terms_url: https://www.sandiego.gov/disclaimers
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of San Diego'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: 'Serves the city charter articles the California template cites for San Diego. robots.txt answered 404 on 2026-12-02, so every path is allowed. The city''s Disclaimers, read 2026-12-05 through the fetcher (robots allowed): "the materials and information on this site were generated, compiled, or assembled at public expense and are freely available for non-commercial, non-profit making use, provided the user keeps intact all associated copyright, trademark, and other proprietary notices." The project quotes the city charter, a public law, with a link to the page.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-sacramento
+  kind: crawl_host
+  name: 'City of Sacramento'
+  publisher: 'City of Sacramento'
+  url: https://www.cityofsacramento.gov/
+  terms_url: https://www.cityofsacramento.gov/city-government/web-policies
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Sacramento'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: 'Serves the mayor and council page the California template cites for Sacramento. robots.txt answered 404 on 2026-12-02, so every path is allowed. Web Policies, read 2026-12-05 through the fetcher (robots absent): "By visiting the City of Sacramento website, users agree that they will not use the site for any unlawful activity, or use it in any way that would violate the terms and conditions of use." No condition on copying is stated.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-long-beach
+  kind: crawl_host
+  name: 'City of Long Beach'
+  publisher: 'City of Long Beach'
+  url: https://www.longbeach.gov/
+  terms_url: https://www.longbeach.gov/privacy/
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Long Beach'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the officials page and the 2026 candidate guide the California template cites for Long Beach. robots.txt answered 200 on 2026-12-02 and allowed the pages read. The site links a Privacy Policy (read 2026-12-05 through the fetcher, robots allowed) and no terms of use; the policy states no condition on copying the city's pages."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-fresno
+  kind: crawl_host
+  name: 'City of Fresno'
+  publisher: 'City of Fresno'
+  url: https://www.fresno.gov/
+  terms_url: https://www.fresno.gov/internet-policy/
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Fresno'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: 'Serves the city officials page the California template cites for Fresno. robots.txt answered 200 on 2026-12-02 and allowed the page read. Internet Policy, read 2026-12-05 through the fetcher (robots allowed): "Unless stated to the contrary, data on this website is public information and is generally available to copy or distribute."'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-oakland
+  kind: crawl_host
+  name: 'City of Oakland'
+  publisher: 'City of Oakland'
+  url: https://www.oaklandca.gov/
+  terms_url: https://www.oaklandca.gov/Government/Digital-Services/Oak-Wifi/Online-Privacy-and-Security-Policy
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Oakland'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: "Serves the council page the California template cites for Oakland. robots.txt answered 200 on 2026-12-02 and allowed the page read. The home page links a Privacy & Security Policy (read 2026-12-05 through the fetcher, robots allowed) and no terms of use; the policy states no condition on copying the city's pages."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-san-francisco
+  kind: crawl_host
+  name: 'City and County of San Francisco'
+  publisher: 'City and County of San Francisco'
+  url: https://www.sf.gov/
+  terms_url: https://www.sf.gov/information--disclaimer-sfgov
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City and County of San Francisco'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: 'Serves the Board of Supervisors page the California template cites and the superior court candidate guide the rules module and its fixtures cite. robots.txt answered 200 on 2026-12-02 and allowed the pages read. Disclaimer for SF.gov, read 2026-12-05 through the fetcher (robots allowed): "Information presented on this website is collected, maintained, and provided for the convenience of the reader." No condition on copying is stated.'
+  hosts: [www.sf.gov, sf.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-south-gate
+  kind: crawl_host
+  name: 'City of South Gate'
+  publisher: 'City of South Gate'
+  url: https://www.cityofsouthgate.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of South Gate'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  notes: 'Serves the City Clerk and City Treasurer pages the California template cites for South Gate. robots.txt answered 200 on 2026-12-02 and allowed the pages read. The home page, read 2026-12-05 through the fetcher (robots allowed), links no terms of use, disclaimer or privacy page.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-fppc
+  kind: crawl_host
+  name: 'Fair Political Practices Commission forms'
+  publisher: 'California Fair Political Practices Commission'
+  url: https://www.fppc.ca.gov/
+  terms_url: https://www.fppc.ca.gov/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'California Fair Political Practices Commission'
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: 'Serves the campaign forms 501 and 410 of data/forms/ca.yaml. The pipeline''s fetcher found the form paths allowed by robots.txt on 2026-12-05. The forms page''s footer links a privacy policy and an accessibility policy only. The site links a Privacy Policy and an Accessibility Policy (read 2026-12-05 through the fetcher, robots allowed) and no terms of use; the footer reads "Copyright © State of California", and the policy states no condition on copying the Commission''s forms.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-codes
+  kind: crawl_host
+  name: 'Ohio Revised Code and Constitution (Ohio Laws)'
+  publisher: 'Ohio Legislative Service Commission'
+  url: https://codes.ohio.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Ohio Legislative Service Commission'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the Revised Code sections and the Constitution that the Ohio template and rules module cite. robots.txt (200) is the one line "User-agent: * Disallow: /", read as disallowing every path; the statutes were read with a person''s web reading tool. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-sos-forms
+  kind: crawl_host
+  name: 'Ohio Secretary of State prescribed forms'
+  publisher: 'Ohio Secretary of State'
+  url: https://www.sos.state.oh.us/globalassets/elections/forms/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official candidate forms, linked to their source.'
+  licence_spdx: null
+  attribution: 'Ohio Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The Secretary of State's form files that data/forms/oh.yaml lists, at the URLs the Secretary of State's 2026 Candidate Requirement Guide links. Not requested: the same office's www.ohiosos.gov answered a challenge on 2026-11-29 and 2026-12-04, so the files wait for the owner's seed (OI-local-fetches). Terms not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-franklin-boe
+  kind: crawl_host
+  name: 'Franklin County Board of Elections publications'
+  publisher: 'Franklin County Board of Elections'
+  url: https://vote.franklincountyohio.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Franklin County Board of Elections'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the election schedules used for the Ohio fixtures and the party committee terms of the template. robots.txt answers 404 on both host names (every path allowed). Terms page not read.'
+  hosts: [vote.franklincountyohio.gov, www.vote.franklincountyohio.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-cuyahoga-boe
+  kind: crawl_host
+  name: 'Cuyahoga County Board of Elections publications'
+  publisher: 'Cuyahoga County Board of Elections'
+  url: https://boe.cuyahogacounty.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Cuyahoga County Board of Elections'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the election notice the Ohio template and fixtures cite for the Cuyahoga County Council. robots.txt (200) has no active group for the product token or for every agent. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-summit-county
+  kind: crawl_host
+  name: 'Summit County publications'
+  publisher: 'Summit County'
+  url: https://co.summitoh.net/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Summit County'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the Summit County Charter that the Ohio template cites. robots.txt (200) disallows /cgi-bin/ only. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-attorney-general
+  kind: crawl_host
+  name: 'Ohio Attorney General opinions'
+  publisher: 'Ohio Attorney General'
+  url: https://ohioattorneygeneral.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Ohio Attorney General'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the formal opinion (OAG 2009-051) the Ohio template quotes for the Cuyahoga County charter. robots.txt answers 404 (every path allowed). Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-supreme-court
+  kind: crawl_host
+  name: 'Supreme Court of Ohio pages'
+  publisher: 'Supreme Court of Ohio'
+  url: https://www.supremecourt.ohio.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Supreme Court of Ohio'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the justices and courts of appeals pages the Ohio template links. robots.txt (200) disallows /cms/ and /Content/ODCMB/ only. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-lsc
+  kind: crawl_host
+  name: 'Ohio Legislative Service Commission publications'
+  publisher: 'Ohio Legislative Service Commission'
+  url: https://lsc.ohio.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Ohio Legislative Service Commission'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: "Serves the guidebook for Ohio legislators whose salary table the Ohio template quotes for legislators' pay. robots.txt answers 404 (every path allowed). Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-treasurer
+  kind: crawl_host
+  name: 'Ohio Treasurer of State site'
+  publisher: 'Ohio Treasurer of State'
+  url: https://tos.ohio.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Ohio Treasurer of State'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'The office site the Ohio template links for the Treasurer of State. robots.txt (200) allows every path to every agent but a list of named crawlers. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-auditor
+  kind: crawl_host
+  name: 'Ohio Auditor of State site'
+  publisher: 'Ohio Auditor of State'
+  url: https://www.ohioauditor.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Ohio Auditor of State'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: "The office site the Ohio template links for the Auditor of State, and the host of its county officials' compensation research. robots.txt (200) disallows every path to every agent, so the pipeline fetches nothing from it; the bare host ohioauditor.gov did not resolve on 2026-12-02. Terms page not read."
+  hosts: [www.ohioauditor.gov, ohioauditor.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-cleveland-council
+  kind: crawl_host
+  name: 'Cleveland City Council'
+  publisher: 'Cleveland City Council'
+  url: https://www.clevelandcitycouncil.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Cleveland City Council'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "Serves the council size, term and 2025 election that the Ohio template and rules module cite for Cleveland. Read with a person's web reading tool; robots.txt and terms not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-cincinnati
+  kind: crawl_host
+  name: 'City of Cincinnati'
+  publisher: 'City of Cincinnati'
+  url: https://www.cincinnati-oh.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Cincinnati'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "Serves the city charter article IX that the Ohio template cites for the Cincinnati council. Read with a person's web reading tool; robots.txt and terms not read."
+  hosts: [www.cincinnati-oh.gov, cincinnati-oh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-toledo
+  kind: crawl_host
+  name: 'City of Toledo'
+  publisher: 'City of Toledo'
+  url: https://toledo.oh.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Toledo'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "Serves the council composition and terms that the Ohio template cites for Toledo. Read with a person's web reading tool; robots.txt and terms not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: nc-charlotte-council-districts
   kind: crawl_host
   name: 'Charlotte council district boundaries'
@@ -3621,6 +4478,70 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: il-aurora-council-districts
+  kind: crawl_host
+  name: 'Aurora aldermanic ward boundaries'
+  publisher: 'City of Aurora'
+  url: https://services1.arcgis.com/79UxTxnBeBW8JHY4/arcgis/rest/services/Aurora_City_Wards_2022/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own ArcGIS Online organisation; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Aurora'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: "The ward layer of Aurora's ten aldermanic wards (2022), read as GeoJSON by the base load. robots.txt answered 403 (no robots file), which allows every path."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ca-los-angeles-council-districts
+  kind: crawl_host
+  name: 'Los Angeles council district boundaries'
+  publisher: 'City of Los Angeles'
+  url: https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/13
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Los Angeles'
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The ward layer of Los Angeles's council districts (adopted 2021, Ordinance 187279), read as GeoJSON by the base load. maps.lacity.org has no robots.txt (2026-12-05). The layer, its map service and its ArcGIS Online item (76104f230e384f38871eb3c4782f903d, owner boegis_lahub) state no licence and link no terms page; the publisher is the city itself."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ca-san-diego-council-districts
+  kind: crawl_host
+  name: 'San Diego council district boundaries'
+  publisher: 'SanGIS'
+  url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0
+  terms_url: https://data.sandiego.gov/help/guides/terms/
+  terms_read_on: 2026-12-05
+  basis: 'A boundary layer the City of San Diego Open Data Portal publishes under the Open Data Commons Public Domain Dedication and License; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'SanGIS'
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The ward layer of San Diego's council districts, read as GeoJSON by the base load from the consolidated council district layer of the county's cities (filtered to code SD, the City of San Diego's 9 districts). The City of San Diego Open Data Portal page https://data.sandiego.gov/datasets/city-council-districts/ names the publisher SanGIS, the licence ODC-PDDL and links the layer's downloads on geo.sandag.org, which has no robots.txt (2026-12-05). The portal's Terms of Use (read 2026-12-05) take effect on download and ask for no attribution or notice text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ca-san-francisco-supervisor-districts
+  kind: crawl_host
+  name: 'San Francisco supervisorial district boundaries'
+  publisher: 'City and County of San Francisco'
+  url: https://services.arcgis.com/Zs2aNLFN00jrS4gG/arcgis/rest/services/Current_Supervisor_Districts_from_DataSF_pulled_nightly_/FeatureServer/0
+  terms_url: https://www.sf.gov/reports--april-2017--datasf-terms-use
+  terms_read_on: 2026-12-05
+  basis: 'A boundary layer the publisher serves from its own ArcGIS Online organisation under the Open Data Commons Public Domain Dedication and License; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City and County of San Francisco'
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The ward layer of San Francisco's 11 supervisorial districts (the 2022 redistricting), which the City's organisation on ArcGIS Online (Zs2aNLFN00jrS4gG) refreshes nightly from DataSF, read as GeoJSON by the base load. services.arcgis.com has no robots.txt (2026-12-05). DataSF's terms of use (read 2026-12-05) take effect on download and ask for no attribution or notice text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: ak-elections
   kind: crawl_host
   name: 'Candidates'
@@ -3718,21 +4639,42 @@
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ca-sos
-  kind: crawl_host
+  kind: adapter
   name: 'Certified List of Candidates'
   publisher: 'California Secretary of State'
   url: https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026
   terms_url: https://www.sos.ca.gov/administration/privacy-policy/
-  terms_read_on: '2026-11-29'
-  basis: 'public records, terms do not restrict automated access or reuse'
+  terms_read_on: 2026-11-29
+  basis: 'Public records of the Secretary of State; the privacy policy says the public can view and download the electronic records and states no restriction on automated access or reuse.'
   licence_spdx: null
   attribution: 'California Secretary of State'
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: 2026-12-05
   ci_status: unknown
-  notes: 'PDF per statewide election, linked from the election page, with ballot designations. Covers Constitutional offices, Board of Equalization seats, Supreme and Appellate Court judicial offices, U.S. House, State Senate and State Assembly districts. Cadence not stated; one certified list per election. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election page answered 200; robots.txt of elections.cdn.sos.ca.gov answered 403 with an AccessDenied XML body and no challenge marker.'
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+    - {
+        url: 'https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/cert-list-candidates.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+    - {
+        url: 'https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/cert-list-candidates.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-05,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
+  notes: 'Adapter class fragmented, state and federal offices only: one Certified List of Candidates PDF per statewide election, linked from the election page and served by elections.cdn.sos.ca.gov under /statewide-elections/<election>/cert-list-candidates.pdf, read from its text layer. Robots, www.sos.ca.gov: /robots.txt answers an empty body, so every path is allowed. Robots, elections.cdn.sos.ca.gov: /robots.txt answers 403 with an AccessDenied XML body and no challenge marker, so every path is allowed (RFC 9309, 4xx). The lists carry name, office, party preference and ballot designation; no column carries an address, phone or email. The contact lists beside them (contact-list.pdf) carry contact details and are never requested.'
+  hosts: [www.sos.ca.gov, elections.cdn.sos.ca.gov]
   cadence: hourly_in_filing_window
-  schedule:
-    by_hand: 'The host refuses automated requests, so the list is copied only by pnpm pipeline fetch --hosts blocked on the owner machine (OI-local-fetches).'
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: co-sos
   kind: crawl_host
@@ -4624,6 +5566,40 @@
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
 
+- id: il-county-election-offices
+  kind: crawl_host
+  name: Illinois election authorities
+  publisher: Illinois State Board of Elections
+  url: https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-05
+  basis: A public directory of the state election office, read through the fetcher; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Illinois State Board of Elections
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The state election office's own list of the 108 election authorities (101 county clerks, one county election commission and six municipal election commissions), shown when a visitor chooses All Election Authorities on the page's public search form; read on 2026-12-05 through the fetcher. robots.txt disallows the host; it is recorded and no longer limits a request (D-982). An office enters the crawl registry only with a website the list gives."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: la-parish-election-offices
+  kind: crawl_host
+  name: Louisiana parish election officials
+  publisher: Louisiana Secretary of State
+  url: https://www.sos.la.gov/media/zjkbqxbo/clerk-of-court-and-registrar-of-voters-list.pdf
+  terms_url: https://www.sos.la.gov/disclaimer
+  terms_read_on: 2026-12-05
+  basis: A public list of the state election office, read through the fetcher; only parish names and the office email domains of the clerks of court are taken, to find each clerk's own website.
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  notes: "The Secretary of State's Louisiana Parish Election Officials list (clerks of court and registrars of voters, as of 2026-11-05), linked from the qualifying page and read on 2026-12-05 through the fetcher. It gives no website addresses: a clerk of court enters the crawl registry only when the list gives an email domain of the office's own and the site at that domain names the office. Registrars of voters use sos.la.gov addresses and are covered by the state office's entry. robots.txt disallows the host; it is recorded and no longer limits a request (D-982)."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
 - id: md-county-election-offices
   kind: crawl_host
   name: Maryland county election offices
@@ -5157,6 +6133,232 @@
   notes: 'Linked from the app; never fetched (D-331 rule 6).'
   hosts: [followthemoney.org, www.followthemoney.org]
   link_only: true
+
+- id: ca-gcc
+  kind: adapter
+  name: 'Government Compensation in California, raw exports'
+  publisher: "California State Controller's Office"
+  url: https://publicpay.ca.gov/Reports/RawExport.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: "California State Controller's Office"
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Host challenged the check on 2026-12-06. The raw export page https://publicpay.ca.gov/Reports/RawExport.aspx answered 301 to https://gcc.sco.ca.gov/Reports/RawExport.aspx, and the home page of gcc.sco.ca.gov answered a Cloudflare challenge (403, cf-mitigated: challenge), so no further request went to that host; www.sco.ca.gov, where the Controller's own terms would be, answered the same challenge (403) to its first request. Robots, publicpay.ca.gov and gcc.sco.ca.gov (200): the User-agent * group reads 'Content-Signal: search=yes,ai-train=no,use=reference' and 'Allow: /'; the groups that disallow everything name other crawlers. The export files (one per year and employer type), their header rows, and whether they state a salary range and employer health and retirement contributions are not known yet: the files wait for a copy saved by hand (OI-local-fetches) and pnpm pipeline datasets seed. The Controller's Socrata portal bythenumbers.sco.ca.gov holds no compensation dataset (one catalog search on 2026-12-06)."
+  state: CA
+  hosts: [publicpay.ca.gov, gcc.sco.ca.gov]
+  robots_decisions:
+    - url: 'https://publicpay.ca.gov/Reports/RawExport.aspx'
+      decision: allowed
+      rule: 'Allow: /'
+      checked_on: 2026-12-06
+    - url: 'https://gcc.sco.ca.gov/Reports/RawExport.aspx'
+      decision: allowed
+      rule: 'Allow: /'
+      checked_on: 2026-12-06
+  cadence: on_publication
+  publication:
+    { name: 'Government Compensation in California calendar-year raw exports', every_days: 400 }
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: in-gateway
+  kind: adapter
+  name: 'Indiana Gateway for Government Units, employee compensation by unit (Form 100R)'
+  publisher: 'Indiana Gateway for Government Units (Indiana Department of Local Government Finance, State Board of Accounts and Indiana Business Research Center)'
+  url: https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a
+  adapter: none
+  reason: terms
+  terms_url: https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a
+  terms_read_on: 2026-12-06
+  basis: 'The compensation report page conditions its use: "I agree, pursuant to Indiana Code 5-14-3-3(f), that any information, including the names and addresses of government employees, that I obtain by viewing, printing and/or downloading will not be used for commercial or political purposes."'
+  licence_spdx: null
+  attribution: 'Indiana Gateway for Government Units'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Not read. Opened 2026-12-06 through the pipeline's user agent: the Download Data page (https://gateway.ifionline.org/public/download.aspx) offers finance, budget and property files only, with no compensation file; the compensation reports are reached only through the report builder's ASP.NET postbacks (unit type, unit and year chosen in a form), under the use condition quoted in basis, which covers the political purposes this project serves. No bulk file or per-unit download may be read automatically, so no reader is built. robots.txt answered 404, so every path is allowed."
+  state: IN
+  robots_decisions:
+    - url: 'https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a'
+      decision: absent
+      rule: null
+      checked_on: 2026-12-06
+  cadence: on_publication
+  publication: { name: 'Form 100R employee compensation reports', every_days: 400 }
+  schedule:
+    none: 'Not read: the use condition of the report page and the postback-only reports leave nothing to fetch.'
+
+- id: fl-edr-county-salaries
+  kind: dataset
+  name: 'Salaries of Elected County Constitutional Officers and School District Officials'
+  publisher: "The Florida Legislature's Office of Economic and Demographic Research"
+  url: https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf
+  url_template: https://edr.state.fl.us/Content/local-government/reports/finsal{yy}.pdf
+  terms_url: https://edr.state.fl.us/Content/privacy.cfm
+  terms_read_on: 2026-12-06
+  basis: 'A report of the Florida Legislature, a public record of the State of Florida; the office publishes no terms of use, and its privacy statement sets no condition on reading or reusing its reports.'
+  licence_spdx: null
+  attribution: 'Florida Legislature, Office of Economic and Demographic Research'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "The annual reports page https://edr.state.fl.us/Content/local-government/reports/index.cfm (section 'Salaries of Elected County Constitutional Officers and School District Officials') links one PDF per fiscal year, finsal<yy>.pdf for the fiscal year starting in 20<yy>; the newest, Fiscal Year 2026-27 (September 2026), was downloaded through the pipeline's user agent on 2026-12-06 over https: 200, application/pdf, 500,271 bytes, 23 pages, with an ETag and Last-Modified (30 Sep 2026). Table 3 (pages 12 and 13, 'Salaries of Elected County Constitutional Officers and School District Officials for Fiscal Year 2026-27, Pursuant to the Salary Formula in Chapter 145, Florida Statutes') has one row per county with the columns of fields, each amount written '<amount>$', and letter marks after the county name explained in the table notes ('c' charter county). Table 1 lists the county populations and Table 2 the base salaries and group rates. The report says the office computes salaries only after the Department of Management Services certifies the annual factors, in recent years in August or September; it holds no names. robots.txt answered 404, so every path is allowed."
+  state: FL
+  robots_decisions:
+    - url: 'https://edr.state.fl.us/Content/local-government/reports/index.cfm'
+      decision: absent
+      rule: null
+      checked_on: 2026-12-06
+    - url: 'https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf'
+      decision: absent
+      rule: null
+      checked_on: 2026-12-06
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-06 }
+  cadence: on_publication
+  publication:
+    {
+      name: 'Salaries of Elected County Constitutional Officers and School District Officials (yearly, September or October)',
+      every_days: 400,
+    }
+  fetch_class: dataset
+  fields:
+    - County
+    - Clerk of Circuit Court
+    - Property Appraiser
+    - Supervisor of Elections
+    - Tax Collector
+    - Sheriff
+    - County Commissioners
+    - School Superintendent
+    - School Board Members
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: fl-statutes
+  kind: crawl_host
+  name: 'The Florida Statutes (Online Sunshine and the Florida Senate)'
+  publisher: 'The Florida Legislature'
+  url: https://www.leg.state.fl.us/statutes/
+  terms_url: https://www.leg.state.fl.us/cgi-bin/View_Page.pl?File=privacy.html&Directory=welcome/&Location=app&Tab=info_center&Submenu=4
+  terms_read_on: 2026-12-06
+  basis: 'Public government records: statutes quoted with a link to the page. Online Sunshine publishes a privacy statement and no terms of use.'
+  licence_spdx: null
+  attribution: 'The Florida Legislature'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Serves the Florida Statutes (chapter 145 on county officers' salaries, section 1001.395 on school board members, chapter 121 on the Florida Retirement System) that the Florida statute pay file and county pay formula cite. Opened 2026-12-06: chapter 145 on www.leg.state.fl.us (index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/0145.html) and section 145.031 on www.flsenate.gov (/Laws/Statutes/2025/145.031) both answered 200 with no challenge. Robots: www.leg.state.fl.us disallows /employees/ for every agent and nothing else; www.flsenate.gov allows /Laws/ and asks for a crawl delay of 10 seconds."
+  state: FL
+  hosts: [www.leg.state.fl.us, www.flsenate.gov]
+  robots_decisions:
+    - url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/0145.html'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-06
+    - url: 'https://www.flsenate.gov/Laws/Statutes/2025/145.031'
+      decision: allowed
+      rule: 'Allow: /Laws/'
+      checked_on: 2026-12-06
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: co-leg
+  kind: crawl_host
+  name: 'Colorado General Assembly'
+  publisher: 'Colorado General Assembly'
+  url: https://leg.colorado.gov/
+  terms_url: https://content.leg.colorado.gov/privacy-policy
+  terms_read_on: 2026-12-06
+  basis: 'Public government records quoted with a link to the page. The privacy policy and its disclaimer (documents are an informational service and not an official record) set no condition on reading or quoting.'
+  licence_spdx: null
+  attribution: 'Colorado General Assembly'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Serves the General Assembly's own pages the Colorado statute pay file may cite, among them Legislative Council Staff's 'Salaries for Legislators, Statewide Elected Officials, and County Officers' (https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county), which links the memo 'Salaries for Elected County Offices for terms beginning in 2026 and 2027' as a PDF. The Colorado Revised Statutes themselves are not on this host: https://leg.colorado.gov/laws/colorado-revised-statutes links only the statutes hosted by LexisNexis, whose page (advance.lexis.com, opened once on 2026-12-06) sets a browser fingerprint cookie by script before it shows anything, so it was not read further and the statute pages wait for copies saved by hand (OI-local-fetches). Robots: leg.colorado.gov (200) disallows administrative paths and file downloads such as /bill_files/*/download, and allows the rest; content.leg.colorado.gov (200) is a Drupal file whose disallowed paths are administrative."
+  state: CO
+  hosts: [leg.colorado.gov, content.leg.colorado.gov]
+  robots_decisions:
+    - url: 'https://leg.colorado.gov/laws/colorado-revised-statutes'
+      decision: allowed
+      rule: 'Allow: /'
+      checked_on: 2026-12-06
+    - url: 'https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-06
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: in-iga
+  kind: crawl_host
+  name: 'Indiana Code (Indiana General Assembly)'
+  publisher: 'Indiana General Assembly, Legislative Services Agency'
+  url: https://iga.in.gov/
+  terms_url: null
+  terms_read_on: 2026-12-06
+  basis: 'Public government records: statutes quoted with a link to the page. No terms page was found: the site is a script application whose pages show no text without JavaScript.'
+  licence_spdx: null
+  attribution: 'Indiana General Assembly'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Serves the Indiana Code titles (36, local government; 5-10.3, the public employees' retirement fund; 20-26, school corporations) that the Indiana statute pay file cites. Opened 2026-12-06: robots.txt and https://iga.in.gov/laws/2025/ic/titles/36 both answered 200 with the same 691-byte HTML shell of the script application, so robots.txt holds no rules (every path is allowed) and the code's text is drawn by JavaScript; a browser session renders it."
+  state: IN
+  robots_decisions:
+    - url: 'https://iga.in.gov/laws/2025/ic/titles/36'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-06
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datacambridgemagov-ixg8-tyau
+  kind: dataset
+  name: 'City of Cambridge, Budget - Salaries (budgeted salary by position)'
+  publisher: 'City of Cambridge, Massachusetts'
+  url: https://data.cambridgema.gov/resource/ixg8-tyau.json
+  terms_url: https://data.cambridgema.gov/download/tif9-pmiw/application/pdf
+  terms_read_on: 2026-12-06
+  basis: "Published by the City of Cambridge on its own open data portal under the Open Data Commons Public Domain Dedication and License; the portal's Disclaimer and Release disclaims warranties and sets no condition on reuse."
+  licence_spdx: PDDL-1.0
+  attribution: 'City of Cambridge'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Found by pnpm run pipeline pay-discover on 2026-12-06 and checked by hand: the dataset's metadata (https://data.cambridgema.gov/api/views/ixg8-tyau.json) describes 'Budgeted salary amounts by position for City of Cambridge departments and Cambridge Public Schools', one row per budgeted position and fiscal year (FY2017 to FY2027, July to June), 'total salary' being base wages only; it has no name column. Read: job_title, total_salary and fiscal_year (a text column), filtered to the mapped titles and the newest fiscal year. The mayor, whom the council elects from its members, is not mapped. Robots (200): the Socrata file disallows browse and OData paths only, so /resource/ is allowed."
+  state: MA
+  robots_decisions:
+    - url: 'https://data.cambridgema.gov/resource/ixg8-tyau.json'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-06
+  cadence: on_publication
+  publication: { name: 'City of Cambridge annual budget, salaries by position', every_days: 400 }
+  fetch_class: api
+  fields: [job_title, total_salary, fiscal_year]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: socrata-pay-datamacoupincountyilgov-mvgg-3mfu
+  kind: dataset
+  name: 'Macoupin County, Illinois, Payroll'
+  publisher: 'Macoupin County, Illinois'
+  url: https://data.macoupincountyil.gov/resource/mvgg-3mfu.json
+  terms_url: https://macoupincountyil.gov/transparency/
+  terms_read_on: 2026-12-06
+  basis: "Published by Macoupin County on its own data portal with no licence, the county being the publisher; neither the portal nor the county's transparency page, which links it as the county's salary information, publishes terms of use."
+  licence_spdx: null
+  attribution: 'Macoupin County'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  notes: "Found by pnpm run pipeline pay-discover on 2026-12-06 and checked by hand: the dataset's metadata (https://data.macoupincountyil.gov/api/views/mvgg-3mfu.json) says it powers the county's online payroll site; it has one row per employee and year (years to 2026) with name and employee id columns, which are never requested. Read: position_title, salary and year, filtered to the mapped titles and one year. Robots (200): the Socrata file disallows browse and OData paths only, so /resource/ is allowed."
+  state: IL
+  robots_decisions:
+    - url: 'https://data.macoupincountyil.gov/resource/mvgg-3mfu.json'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-06
+  cadence: on_publication
+  publication: { name: 'Macoupin County payroll, yearly', every_days: 400 }
+  fetch_class: api
+  fields: [position_title, salary, year]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: ak-registration-stats
   kind: adapter

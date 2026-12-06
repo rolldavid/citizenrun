@@ -13,7 +13,7 @@ import type {
   TrackValues,
 } from './change-diff.ts';
 
-// PIPE-loader-change-events (R-057): before anything is written, every open
+// PIPE-loader-change-events: before anything is written, every open
 // declaration of an office the bundle carries is compared, staged against live, and each one with a
 // change becomes one delayed `deadline_changed` notice. The reads never leave this module: no id
 // list, ballot line or value is logged (INV-06, INV-36).
@@ -31,7 +31,7 @@ const PAGE_ROWS = 1000;
 const FALLBACK_ZONE = 'America/New_York';
 /** The `deadline_notices` hold: more notices than this hold the bundle (PIPE-loader-hold-revert). */
 export const DEADLINE_NOTICES_MAX = 500;
-/** R-058: load-triggered notices wait 30 minutes, so a revert can cancel them. */
+/** Load-triggered notices wait 30 minutes, so a revert can cancel them. */
 export const DEADLINE_NOTICE_DELAY_SECONDS = 1800;
 const FIRST_ID = '00000000-0000-0000-0000-000000000000';
 const OVERRIDABLE: readonly OverridableColumn[] = [
@@ -99,6 +99,18 @@ function isTrackKind(value: string): value is TrackKind {
   return TRACK_KINDS.includes(value);
 }
 
+/** The live track kinds of an election, from the keyed live tracks; which one a line selects depends on them (D-959). */
+function liveKindsOf(rows: ReadonlyMap<string, TrackRow>, electionKey: string | null): string[] {
+  if (electionKey === null) {
+    return [];
+  }
+  return TRACK_KINDS.filter(
+    (kind) => isTrackKind(kind) && rows.has(filingTrackKey(electionKey, kind)),
+  );
+}
+
+const PARTY_PREFIX = 'party:';
+
 /** L-target-election rules 1 and 2: the next fileable election, never a runoff; null when none. */
 function nextFileable(elections: readonly ElectionRow[], today: string): ElectionRow | null {
   const open = elections.filter(
@@ -117,6 +129,33 @@ function nextFileable(elections: readonly ElectionRow[], today: string): Electio
       compareText(a.id, b.id),
   );
   return open[0] ?? null;
+}
+
+/**
+ * L-ballot-select rule 3's election for a line, which rule 5 stores on the declaration's next read
+ * when its stored election is null or retired: `party:<k>` that party's earliest upcoming primary,
+ * `independent` and `write_in` the earliest upcoming general (J-notify.deadlines step 2), a null
+ * line the next fileable election.
+ */
+function lineElection(
+  elections: readonly ElectionRow[],
+  line: string | null,
+  today: string,
+): ElectionRow | null {
+  if (line === null) {
+    return nextFileable(elections, today);
+  }
+  const upcoming = elections
+    .filter((e) => !e.retired && e.election_date >= today)
+    .sort((a, b) => compareText(a.election_date, b.election_date) || compareText(a.id, b.id));
+  if (line.startsWith(PARTY_PREFIX)) {
+    const party = line.slice(PARTY_PREFIX.length);
+    return upcoming.find((e) => e.kind === 'primary' && e.party === party) ?? null;
+  }
+  if (line === 'independent' || line === 'write_in') {
+    return upcoming.find((e) => e.kind === 'general') ?? null;
+  }
+  return null;
 }
 
 function overriddenOf(overrides: unknown): Set<OverridableColumn> {
@@ -400,11 +439,15 @@ export async function detectDeadlineChanges(
     const chosen = new Map<string, ElectionRow | null>();
     for (const d of page) {
       const today = localDateTimeIn(d.timezone ?? FALLBACK_ZONE, now).date;
+      const stored = d.election_id === null ? null : (byId.get(d.election_id) ?? null);
+      // A stored election an earlier load retired is no longer the plan's: the declaration moves to
+      // the election its ballot line selects when it is next read (L-ballot-select rule 5), so that
+      // is the one compared, and the retirement is not announced again by every later load.
       chosen.set(
         d.id,
-        d.election_id === null
-          ? nextFileable(byOffice.get(d.office_id) ?? [], today)
-          : (byId.get(d.election_id) ?? null),
+        d.election_id === null || stored?.retired === true
+          ? lineElection(byOffice.get(d.office_id) ?? [], d.ballot_line, today)
+          : stored,
       );
     }
     const compareElections = [
@@ -424,7 +467,8 @@ export async function detectDeadlineChanges(
     for (const d of page) {
       const election = chosen.get(d.id) ?? null;
       if (election !== null) {
-        for (const kind of selectedTrackKinds(d.ballot_line, d.partisan)) {
+        const electionKinds = liveKindsOf(liveTrackRows, election.source_key);
+        for (const kind of selectedTrackKinds(d.ballot_line, d.partisan, electionKinds)) {
           trackKeys.add(filingTrackKey(election.source_key, kind));
         }
       }
@@ -448,8 +492,8 @@ export async function detectDeadlineChanges(
 
     for (const d of page) {
       const election = chosen.get(d.id) ?? null;
-      const kinds = selectedTrackKinds(d.ballot_line, d.partisan);
       const key = election?.source_key ?? null;
+      const kinds = selectedTrackKinds(d.ballot_line, d.partisan, liveKindsOf(liveTrackRows, key));
       const liveOffice: OfficeRequirements = {
         filing_fee_cents: d.filing_fee_cents,
         signatures_required: d.signatures_required,

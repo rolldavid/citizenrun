@@ -152,6 +152,9 @@ const offices: BOffice = {
   pay_amount_cents: 1_200_000,
   pay_period: 'year',
   pay_change_note: null,
+  pay_max_cents: null,
+  pay_max_period: null,
+  pay_max_annual_cents: null,
   benefits: ['health'],
   hours_per_week: 12,
   full_time: false,
@@ -431,7 +434,7 @@ const electorContests: BElectorContest = {
   field_meta: { electoral_votes: FIXTURE_PROOF, allocation: FIXTURE_PROOF },
 };
 
-/** One valid row per file kind of bundle schema revisions 0 and 1, the resolutions row of revision 5, the parties row of revision 8, the elector contest row of revision 9 and the registration row of revision 10. */
+/** One valid row per file kind of bundle schema revisions 0 and 1, the resolutions row of revision 5, the parties row of revision 8, the elector contest row of revision 9 and the registration row of revision 11. */
 export const ROW_FIXTURES = {
   jurisdictions,
   districts,

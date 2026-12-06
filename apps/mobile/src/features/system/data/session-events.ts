@@ -1,15 +1,17 @@
 import { routeClassOf } from '@citizenrun/shared';
-import type { RouteClass } from '@citizenrun/shared';
 
-import { clearRememberedNext, currentPath, replaceWith, signInHref } from '@/lib/navigation';
+import {
+  clearRememberedNext,
+  currentPath,
+  replaceWith,
+  signInHref,
+  visitorMayStay,
+} from '@/lib/navigation';
 import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { links } from '@/platform/links';
 import { session } from '@/platform/session';
 
 import { setUpgradeBlocked } from './system-state';
-
-// Rule N4; a dev route stays whatever the session (SCR-root-layout guard row D).
-const STAYS_SIGNED_OUT: ReadonlySet<RouteClass> = new Set(['public', 'auth', 'dev']);
 
 let running: Promise<void> | null = null;
 
@@ -24,14 +26,16 @@ async function endSession(): Promise<void> {
     await session.endLocal('unauthorized'); // CTL-11
   }
   const path = currentPath();
-  if (!STAYS_SIGNED_OUT.has(routeClassOf(path))) {
+  const cls = routeClassOf(path);
+  // Rule N4; a dev route stays whatever the session (SCR-root-layout guard row D).
+  if (!visitorMayStay(cls) && cls !== 'dev') {
     replaceWith(signInHref(path));
   }
 }
 
 /**
- * Rule N4: ends the session on this device (when one was seen) and opens sign-in unless the route is
- * public, a sign-in route or a dev route.
+ * Rule N4: ends the session on this device (when one was seen) and opens sign-in unless a visitor may
+ * stay on the route (a public, sign-in or record page) or it is a dev route.
  */
 export function handleUnauthorized(): Promise<void> {
   running ??= endSession().finally(() => {

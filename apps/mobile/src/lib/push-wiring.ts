@@ -9,6 +9,7 @@ import { pushChannelNames } from './push-channels';
 import { markPushRead, pushTarget } from './push-open';
 import { usePushRegistration } from './push-registration';
 import { assertRouterPath } from './router-path';
+import { getSessionPresence, useSessionPresence } from './session-state';
 
 export type PushWiringInput = {
   boot: 'starting' | 'ready';
@@ -31,6 +32,10 @@ export function usePushWiring(input: PushWiringInput): void {
     latest.current = input;
   });
   const [initialized, setInitialized] = useState(initDone);
+  // A tapped notification's id kept while a session exists but Me is still loading (the cold-start
+  // tap usually comes first); it is marked read once Me is loaded, and dropped when the session ends.
+  const heldNid = useRef<string | null>(null);
+  const presence = useSessionPresence();
 
   // Effects run after the first paint (D-195). Only the five channels every account has; none for admins (D-801).
   useEffect(() => {
@@ -46,30 +51,51 @@ export function usePushWiring(input: PushWiringInput): void {
 
   useEffect(() => {
     return push.onOpen((data) => {
-      void openFromPush(data, latest);
+      void openFromPush(data, latest, heldNid);
     });
   }, []);
+
+  useEffect(() => {
+    if (presence === 'absent') {
+      heldNid.current = null;
+      return;
+    }
+    const nid = heldNid.current;
+    if (!input.signedIn || nid === null) return;
+    heldNid.current = null;
+    void markRead(nid, latest);
+  }, [input.signedIn, presence]);
 
   // The tap that started the app waits for the navigator, so it is not lost before the router exists.
   useEffect(() => {
     if (!initialized || !input.navigatorReady || input.boot !== 'ready' || launchHandled) return;
     launchHandled = true;
     void push.takeLaunchData().then(async (data) => {
-      if (data !== null) await openFromPush(data, latest);
+      if (data !== null) await openFromPush(data, latest, heldNid);
     });
   }, [initialized, input.navigatorReady, input.boot]);
 }
 
-// Navigation never waits for E-NOTIF-02; a tap while signed out posts nothing.
+// Navigation never waits for E-NOTIF-02; a tap while signed out posts nothing, and a tap while Me
+// is still loading posts once it has loaded.
 async function openFromPush(
   data: PushData,
   latest: { readonly current: PushWiringInput },
+  heldNid: { current: string | null },
 ): Promise<void> {
   const target = pushTarget(data);
   assertRouterPath(target);
   router.push(target);
-  if (!latest.current.signedIn || data.nid === null) return;
-  const unread = await markPushRead(data.nid);
+  if (data.nid === null) return;
+  if (latest.current.signedIn) {
+    await markRead(data.nid, latest);
+    return;
+  }
+  if (getSessionPresence() === 'present') heldNid.current = data.nid;
+}
+
+async function markRead(nid: string, latest: { readonly current: PushWiringInput }): Promise<void> {
+  const unread = await markPushRead(nid);
   if (unread !== null) latest.current.onUnreadChanged(unread);
 }
 

@@ -90,6 +90,8 @@ const DAILY = '41 5 * * *';
 /** The step that gives housekeeping the UTC weekday, so it keeps running on Mondays only. */
 const WEEKDAY_STEP = 'echo "weekday=$(date -u +%u)" >> "$GITHUB_OUTPUT"';
 const MONTHLY = '13 4 1 * *';
+/** The daily pay check, before the nightly bundle at 09:07 (D-945). */
+const PAY_DAILY = '29 7 * * *';
 const READY = "vars.RAILWAY_STAGING_READY == 'true'";
 
 function job(flow: Workflow, id: string) {
@@ -109,8 +111,13 @@ function runs(flow: Workflow, id: string): string[] {
 }
 
 describe('pipeline-base.yml', () => {
-  it('pipeline-base.yml has the three crons and no push trigger', () => {
-    expect(base.on.schedule.map((entry) => entry.cron)).toEqual([YEARLY, DAILY, MONTHLY]);
+  it('pipeline-base.yml has the four crons and no push trigger', () => {
+    expect(base.on.schedule.map((entry) => entry.cron)).toEqual([
+      YEARLY,
+      DAILY,
+      MONTHLY,
+      PAY_DAILY,
+    ]);
     expect(Object.keys(base.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
   });
 
@@ -127,13 +134,14 @@ describe('pipeline-base.yml', () => {
         'lean',
         'registration',
         'budgets',
+        'pay',
       ],
       default: 'base',
     });
     expect(inputs.states).toMatchObject({ type: 'string', default: 'all' });
   });
 
-  it('has the ten jobs, each with its trigger and time limit', () => {
+  it('has the eleven jobs, each with its trigger and time limit', () => {
     expect(Object.keys(base.jobs)).toEqual([
       'plan',
       'base',
@@ -145,6 +153,7 @@ describe('pipeline-base.yml', () => {
       'coops',
       'registration',
       'budgets',
+      'pay',
     ]);
     const expected: Record<string, [string, string, number]> = {
       plan: [YEARLY, 'base', 15],
@@ -157,6 +166,7 @@ describe('pipeline-base.yml', () => {
       coops: [MONTHLY, 'coops', 300],
       registration: [MONTHLY, 'registration', 120],
       budgets: [MONTHLY, 'budgets', 300],
+      pay: [PAY_DAILY, 'pay', 180],
     };
     for (const [id, [cron, command, minutes]] of Object.entries(expected)) {
       expect(job(base, id).if, id).toContain(trigger(cron, command));
@@ -223,6 +233,7 @@ describe('pipeline-base.yml', () => {
     expect(runs(base, 'budgets')).toEqual([
       'pnpm run pipeline base --state "$STATES" --refresh budgets',
     ]);
+    expect(runs(base, 'pay')).toEqual(['pnpm run pipeline pay --state "$STATES" --fetch']);
   });
 
   it('the monthly run adds registration and budgets beside coops, each with the environment coops uses', () => {
@@ -248,6 +259,43 @@ describe('pipeline-base.yml', () => {
       ).toEqual([id]);
       expect(holds(entry.if, { schedule: DAILY, name: 'schedule', command: '' }), id).toBe(false);
       expect(holds(entry.if, { schedule: YEARLY, name: 'schedule', command: '' }), id).toBe(false);
+    }
+  });
+
+  it('the pay cron runs the pay job and no other, and the pay job runs on nothing else', () => {
+    for (const [id, entry] of Object.entries(base.jobs)) {
+      const onPayCron = holds(entry.if, { schedule: PAY_DAILY, name: 'schedule', command: '' });
+      expect(onPayCron, id).toBe(id === 'pay');
+    }
+    for (const cron of [YEARLY, DAILY, MONTHLY]) {
+      expect(holds(job(base, 'pay').if, { schedule: cron, name: 'schedule', command: '' })).toBe(
+        false,
+      );
+    }
+    expect(
+      holds(job(base, 'pay').if, { schedule: '', name: 'workflow_dispatch', command: 'pay' }),
+    ).toBe(true);
+    expect(
+      holds(job(base, 'known').if, { schedule: '', name: 'workflow_dispatch', command: 'pay' }),
+    ).toBe(false);
+    // The same Environment and data bucket as the daily known job, and no other secret.
+    expect(job(base, 'pay').env).toEqual(job(base, 'known').env);
+    expect(job(base, 'pay').environment).toBe('staging');
+  });
+
+  it('every pay source row is scheduled on the pay job of this workflow', async () => {
+    const rows = (await loadSources()).filter(
+      (entry) =>
+        entry.schedule !== undefined &&
+        'job' in entry.schedule &&
+        entry.schedule.workflow === 'pipeline-base.yml' &&
+        entry.schedule.job === 'pay',
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    for (const entry of rows) {
+      expect('cron' in (entry.schedule ?? {}) ? entry.schedule : null, entry.id).toMatchObject({
+        cron: PAY_DAILY,
+      });
     }
   });
 

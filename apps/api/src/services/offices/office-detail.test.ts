@@ -108,6 +108,9 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     payKind: null,
     payAmountCents: null,
     payPeriod: null,
+    payMaxCents: null,
+    payMaxPeriod: null,
+    payMaxAnnualCents: null,
     hoursPerWeek: null,
     fitsDayJob: null,
     fullTime: null,
@@ -450,6 +453,84 @@ describe('buildOfficeDetail', () => {
       }),
     );
     expect(budget.budget.meta).toMatchObject({ confidence: 'medium' });
+  });
+
+  it("the pay maximum's proof is in fieldMeta", () => {
+    const upTo = {
+      payMaxCents: 10_000,
+      payMaxPeriod: 'meeting',
+      payMaxAnnualCents: 240_000,
+    } as const;
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary(upTo),
+        row: row({
+          fieldMeta: {
+            pay_max_cents: PROOF,
+            pay_max_period: PROOF,
+            pay_max_annual_cents: PROOF,
+            pay_annual_cents: PROOF,
+          },
+        }),
+      }),
+    );
+    expect(OfficeDetailSchema.safeParse(detail).success).toBe(true);
+    expect(detail).toMatchObject({ ...upTo, payAnnualCents: null, termPayCents: null });
+    const sent = toFieldMeta(PROOF, { family: fieldFamily('offices', 'pay_max_cents'), now: NOW });
+    expect(sent).not.toBeNull();
+    // A maximum is never pay: the pay proof stays out while pay is not known.
+    expect(detail.fieldMeta).toEqual({
+      payMaxCents: sent,
+      payMaxPeriod: sent,
+      payMaxAnnualCents: sent,
+    });
+    // No maximum, no proof, even when one is stored.
+    const none = buildOfficeDetail(
+      input({ row: row({ fieldMeta: { pay_max_cents: PROOF, pay_max_period: PROOF } }) }),
+    );
+    expect(none.fieldMeta).toEqual({});
+  });
+
+  it("a conflict on the maximum's proof reaches fieldMeta", () => {
+    // The stored form of the up-to-conflict fixture's proof: a second statute states 7,500 a meeting.
+    const stored = {
+      source_url: 'https://example.test/fixture-statute',
+      quote: 'Fixture statute quote.',
+      confidence: 'medium',
+      checked_at: '2027-02-01T08:00:00.000Z',
+      conflict: [
+        {
+          value: '7500',
+          source_url: 'https://example.test/fixture-agency-table',
+          quote: 'Fixture agency quote.',
+          checked_at: '2027-01-31T10:00:00.000Z',
+        },
+      ],
+    } as const;
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary({
+          payMaxCents: 10_000,
+          payMaxPeriod: 'meeting',
+          payMaxAnnualCents: 240_000,
+        }),
+        row: row({ fieldMeta: { pay_max_cents: stored } }),
+      }),
+    );
+    expect(OfficeDetailSchema.safeParse(detail).success).toBe(true);
+    expect(detail.fieldMeta.payMaxCents).toMatchObject({
+      sourceUrl: 'https://example.test/fixture-statute',
+      confidence: 'medium',
+      secondSourceUrl: null,
+      conflict: [
+        {
+          value: '7500',
+          sourceUrl: 'https://example.test/fixture-agency-table',
+          checkedAt: '2027-01-31T10:00:00.000Z',
+        },
+      ],
+    });
+    expect(Object.keys(detail.fieldMeta)).toEqual(['payMaxCents']);
   });
 
   it('each proof carries its as-of date, and stale by its family at the read instant', () => {

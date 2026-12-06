@@ -12,6 +12,7 @@ import type {
   BOfficePower,
 } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
+import type { ConflictRow } from '../../lib/conflicts.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { nextElecting } from '../shared/contests.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
@@ -23,6 +24,8 @@ import { templatePatternErrors } from './match.ts';
 import { unitOffices } from './offices.ts';
 import type { DraftOffice, FallbackPlan, OfficeContext } from './offices.ts';
 import { partyCommittees } from './party.ts';
+import { PAY_COUNTS } from './pay.ts';
+import type { PayInputs } from './pay.ts';
 import type { BlockSumInput } from './population.ts';
 import { countyUnionDistricts, statewideOffices } from './statewide.ts';
 import type { ExpandUnit } from './units.ts';
@@ -58,6 +61,8 @@ export type ExpandInput = {
   readonly blockSums?: BlockSumInput | null;
   /** Absent: party jurisdictions' timezone null. */
   readonly countyZone?: (countyGeoid: string) => string | null;
+  /** The state's `s03-pay` rows (PIPE-pay join); absent: none, so only templates and rules give pay. */
+  readonly pay?: PayInputs;
 };
 
 export type ExpandCheck = {
@@ -78,6 +83,8 @@ export type ExpandOutput = {
   /** In StageResult's shape: no blocking flag. */
   readonly checks: readonly ExpandCheck[];
   readonly counts: Record<string, number>;
+  /** The pay join's disagreements of the state's offices, keyed by slug (D-944). */
+  readonly conflicts: readonly ConflictRow[];
 };
 
 /** The counts of the non-blocking `expand` check, in the order its detail lists them. */
@@ -95,10 +102,26 @@ export const EXPAND_COUNTS = [
 ] as const;
 
 export const SLUG_UNIQUE = 'slug_unique';
+/** The non-blocking check of the pay join's counters (PIPE-expand step 2). */
+export const PAY_CHECK = 'pay';
 export const TEMPLATE_PATTERN = 'template_pattern';
 export const EXPAND_CHECK = 'expand';
 /** The paths a failed check names in its detail. */
 const DETAIL_ITEMS = 5;
+
+/** The non-blocking `pay` check: every pay counter, and any `extra` counter, as `name=count`. */
+export function payCheck(
+  counts: Readonly<Record<string, number>>,
+  extra: readonly string[] = [],
+): ExpandCheck {
+  return {
+    name: PAY_CHECK,
+    passed: true,
+    detail: [...PAY_COUNTS, ...extra]
+      .map((name) => `${name}=${String(counts[name] ?? 0)}`)
+      .join(' '),
+  };
+}
 
 /** The non-blocking `expand` check: every count as `name=count`. */
 export function expandCheck(counts: Readonly<Record<string, number>>): ExpandCheck {
@@ -118,7 +141,7 @@ function bySourceKey<T extends { readonly source_key: string }>(rows: T[]): T[] 
 }
 
 function zeroCounts(): Record<string, number> {
-  return Object.fromEntries(EXPAND_COUNTS.map((name) => [name, 0]));
+  return Object.fromEntries([...EXPAND_COUNTS, ...PAY_COUNTS].map((name) => [name, 0]));
 }
 
 const NO_OUTPUT = {
@@ -130,6 +153,7 @@ const NO_OUTPUT = {
   districtFallbacks: [],
   geometry: [],
   officeRefs: [],
+  conflicts: [],
 } as const;
 
 /** Stage 4 for one state. Async only for the geometry rows. */
@@ -150,6 +174,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
           detail: `errors=${String(badPatterns.length)} paths=${badPatterns.slice(0, DETAIL_ITEMS).join(',')}`,
         },
         expandCheck(counts),
+        payCheck(counts),
       ],
       counts,
     };
@@ -185,6 +210,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     newestRetrievedOn: input.newestRetrievedOn,
     districtKeys: new Set(input.districts.map((d) => d.source_key)),
     unionPopulations: new Map(unions.districts.map((d) => [d.source_key, d.population])),
+    ...(input.pay === undefined ? {} : { pay: input.pay }),
   };
 
   const drafts: DraftOffice[] = [];
@@ -277,7 +303,15 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
 
   const offices: BOffice[] = [];
   const powers: BOfficePower[] = [];
+  const conflicts: ConflictRow[] = [];
   for (const { draft, slug } of kept) {
+    // The pay join named the office by its identity: its rows now take the slug.
+    for (const row of draft.payConflicts ?? []) {
+      conflicts.push({ ...row, row_key: slug });
+    }
+    for (const [name, value] of Object.entries(draft.payCounts ?? {})) {
+      counts[name] = (counts[name] ?? 0) + value;
+    }
     let seatsUpNext: number | null = null;
     if (draft.seatsUpNext === 'contests') {
       seatsUpNext = nextElecting(contestsBySlug.get(slug) ?? [], input.today)?.seatsUp ?? null;
@@ -318,7 +352,9 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
       slugCheck,
       { name: TEMPLATE_PATTERN, passed: true, detail: 'errors=0' },
       expandCheck(counts),
+      payCheck(counts),
     ],
     counts,
+    conflicts,
   };
 }

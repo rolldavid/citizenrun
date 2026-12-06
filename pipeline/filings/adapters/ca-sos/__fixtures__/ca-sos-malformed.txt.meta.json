@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026",
+  "fetchedAt": "2026-12-05T02:15:22.180Z",
+  "sha256": "49ccb8f65c00dc9a907ea8ca24108cd90d0988af44568d62bb40ea8ca482e838",
+  "contentType": "text/plain",
+  "originalSha256": "e70766e033e6068573caf35e5c0d8c4d4fe74e88be77af7d133730bdea3f93a0",
+  "transformations": [
+    "the cut file ca-sos-2026-12-05.txt, with every transformation its sidecar lists",
+    "the first part header's marker #PART renamed #SECTION"
+  ]
+}

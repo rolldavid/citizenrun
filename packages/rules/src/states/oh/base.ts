@@ -2,8 +2,8 @@
 // declaration and nonpartisan petition deadlines, the independent candidate's day before the
 // primary, the write-in declaration's 72nd day, and the canvass, with the legal holidays of R.C. 1.14
 // and its next-day rule; the party committees' terms, minor parties' primaries, county officers' pay
-// and the campaign committee's treasurer (D-317, D-318, D-479). Only the helpers of ../dates.ts and
-// the tables below.
+// and the campaign committee's treasurer (D-317, D-318, D-479); and the charter cities' council
+// years by template key (./charter-cities.ts). Only the helpers of ../dates.ts and the tables below.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import {
   addDays,
@@ -33,6 +33,7 @@ import type {
 } from '../../types.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
+import { charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
 
 const STATE = 'OH';
 
@@ -468,6 +469,7 @@ const SCHEDULES = [
   'oh_pension_board',
   'oh_committee_presidential',
   'oh_committee_gubernatorial',
+  OH_CITY_CHARTER,
 ] as const;
 const TRACK_SETS = [
   'oh_partisan',
@@ -476,6 +478,7 @@ const TRACK_SETS = [
   'oh_precinct_committee',
   'oh_swcd',
   'oh_pension_board',
+  OH_CITY_CHARTER,
 ] as const;
 
 /** The major parties whose primaries the county board publishes (R.C. 3517.01's major parties). */
@@ -561,6 +564,25 @@ function committeeContests(schedule: string, year: number): ContestOut[] {
   return primaryContests(year);
 }
 
+/**
+ * A charter city council's contests in the years its key's cited text names: the nonpartisan
+ * primary on the regular primary day when the charter nominates so, then the general, which cites
+ * the text that names the year (D-894). None for any other year or key (D-923).
+ */
+function charterCityContests(office: OfficeRef, year: number): ContestOut[] {
+  const cycle = charterCycle(office.templateKey, year);
+  if (cycle === null) {
+    return [];
+  }
+  const out: ContestOut[] = [];
+  if (cycle.primary) {
+    const primary = primaryDay(year);
+    out.push(contest(primary.date, 'primary', null, primary.citation));
+  }
+  out.push(contest(novemberElectionDay(year), 'general', null, cycle.citation));
+  return out;
+}
+
 function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const even = year % 2 === 0;
   switch (office.schedule) {
@@ -581,6 +603,8 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
     case 'oh_pension_board':
       // The district or the system's board sets the date (PIPE-rules-fixtures rule 7).
       return [];
+    case OH_CITY_CHARTER:
+      return charterCityContests(office, year);
     default:
       throw new RangeError(`oh: unknown schedule ${office.schedule}`);
   }
@@ -780,6 +804,8 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
     }
     case 'oh_swcd':
     case 'oh_pension_board':
+    case OH_CITY_CHARTER:
+      // A charter city's charter sets its own petition and deadline; none is computed here yet.
       return [];
     default:
       throw new RangeError(`oh: unknown track set ${office.trackSet}`);
@@ -848,7 +874,7 @@ function template(): RunPlanTemplate {
     state: STATE,
     validFrom: RUN_PLAN_FROM,
     steps: steps(),
-    // No notary fee, paid notice or child care use is cited for Ohio yet (R-007, R-038).
+    // No notary fee, paid notice or child care use is cited for Ohio yet.
     notarizationCents: null,
     requiredAdsCents: null,
     campaignFundsChildcare: null,

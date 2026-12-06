@@ -1,11 +1,25 @@
-import { notifications, users } from '@citizenrun/db';
+import {
+  declarations,
+  insertNotificationRows,
+  notifications,
+  publicDeclarationRow,
+  users,
+} from '@citizenrun/db';
 import type { NotificationRow } from '@citizenrun/db';
-import { insertNotification, insertRateCounter, insertUser } from '@citizenrun/db/testing';
+import {
+  idAt,
+  insertDeclaration,
+  insertNotification,
+  insertOffice,
+  insertRateCounter,
+  insertUser,
+} from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
   ErrorEnvelopeSchema,
   MarkNotificationsReadResponseSchema,
   MeSchema,
+  NotificationsPageSchema,
   newId,
 } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
@@ -175,6 +189,43 @@ describe('POST /v1/notifications/read', () => {
       createdAt: dayAt(1),
     });
     expect(await unreadOf(await mark(auth, { ids: [row.id] }))).toBe(0);
+  });
+
+  it('a row Activity no longer lists leaves unread at 0 once the list is read', async () => {
+    const viewer = await user();
+    const declarer = await insertUser(db());
+    const seat = await insertOffice(db());
+    const declaration = await insertDeclaration(db(), {
+      userId: declarer.id,
+      officeId: seat.id,
+      public: true,
+    });
+    await db().transaction((tx) =>
+      insertNotificationRows(tx, [
+        {
+          ...publicDeclarationRow({
+            declarationId: declaration.id,
+            officeId: seat.id,
+            declarerId: declarer.id,
+          }),
+          id: idAt(dayAt(2)),
+          userId: viewer.id,
+        },
+      ]),
+    );
+    const row = await like(viewer.id, dayAt(1));
+    // The runner withdraws before the viewer opens Activity.
+    await db()
+      .update(declarations)
+      .set({ endedAt: testApp.deps.clock.now() })
+      .where(eq(declarations.id, declaration.id));
+    const listed = await testApp.request.get('/v1/notifications', { auth: viewer.auth });
+    expect(listed.status).toBe(200);
+    const page = NotificationsPageSchema.parse(await listed.json());
+    expect(page.items.map((item) => item.type)).not.toContain('public_declaration');
+    expect(await unreadOf(await mark(viewer.auth, { ids: [row.id] }))).toBe(0);
+    const me = await testApp.request.get('/v1/me', { auth: viewer.auth });
+    expect(MeSchema.parse(await me.json()).unreadNotifications).toBe(0);
   });
 
   it('both keys or neither gives 400', async () => {

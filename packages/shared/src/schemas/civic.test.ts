@@ -25,6 +25,7 @@ import {
   OfficeListPageSchema,
   OfficeSummaryPageSchema,
   OfficeSummarySchema,
+  PayMaxPeriodSchema,
   PERSON_USER_CONTENT_KEYS,
   PersonDetailSchema,
   PersonSummarySchema,
@@ -47,6 +48,8 @@ import {
   officeSummaryElectoral,
   officeSummaryFixture,
   officeSummaryUnopposed,
+  officeSummaryUpTo,
+  officeSummaryUpToConflict,
   officeSummaryWonBy,
   partyLabelNonpartisanFixture,
   partyLabelPartyFixture,
@@ -152,13 +155,16 @@ describe('civic shapes', () => {
     }
   });
 
-  it("office detail's fieldMeta has its 21 keys", () => {
+  it("office detail's fieldMeta has its 24 keys", () => {
     expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape).sort()).toEqual(
       [
         'payAnnualCents',
         'payKind',
         'payAmountCents',
         'payPeriod',
+        'payMaxCents',
+        'payMaxPeriod',
+        'payMaxAnnualCents',
         'benefits',
         'hoursPerWeek',
         'fullTime',
@@ -178,10 +184,11 @@ describe('civic shapes', () => {
         'filingDeadline',
       ].sort(),
     );
-    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(21);
+    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(24);
     expect(Object.keys(OfficeSummarySchema.shape.fieldMeta.shape)).toEqual([
       'payAnnualCents',
       'payAmountCents',
+      'payMaxCents',
       'hoursPerWeek',
       'filingFeeCents',
       'filingDeadline',
@@ -228,6 +235,7 @@ describe('civic shapes', () => {
       FormViewPage: FormViewPageSchema,
       PublicDeclarationViewPage: PublicDeclarationViewPageSchema,
       OfficeSummaryPage: OfficeSummaryPageSchema,
+      PayMaxPeriod: PayMaxPeriodSchema,
     };
     for (const [id, schema] of Object.entries(ids)) {
       expect(z.globalRegistry.get(schema)?.id).toBe(id);
@@ -236,6 +244,51 @@ describe('civic shapes', () => {
 
   it('the meeting times are those L-fits-day-job reads', () => {
     expect(MeetingTimeSchema.options).toEqual(['daytime', 'evenings', 'weekends']);
+  });
+});
+
+describe('pay maximums', () => {
+  it('the up-to fixtures parse', () => {
+    expect(OfficeSummarySchema.parse(officeSummaryUpTo)).toEqual(officeSummaryUpTo);
+    expect(OfficeSummarySchema.parse(officeSummaryUpToConflict)).toEqual(officeSummaryUpToConflict);
+    expect(officeSummaryUpToConflict.fieldMeta.payMaxCents?.conflict).toHaveLength(1);
+  });
+
+  it('a maximum is its own key and never pay', () => {
+    expect(officeSummaryUpTo).toMatchObject({
+      payMaxCents: 10000,
+      payMaxPeriod: 'meeting',
+      payMaxAnnualCents: 240000,
+      payAnnualCents: null,
+      payAmountCents: null,
+      payPeriod: null,
+    });
+  });
+
+  it('the three maximum keys sit after payPeriod and are never left out', () => {
+    const keys = Object.keys(OfficeSummarySchema.shape);
+    const at = keys.indexOf('payPeriod');
+    expect(keys.slice(at, at + 4)).toEqual([
+      'payPeriod',
+      'payMaxCents',
+      'payMaxPeriod',
+      'payMaxAnnualCents',
+    ]);
+    for (const key of ['payMaxCents', 'payMaxPeriod', 'payMaxAnnualCents'] as const) {
+      expect(OfficeSummarySchema.safeParse(without(officeSummaryFixture, key)).success, key).toBe(
+        false,
+      );
+    }
+  });
+
+  it('a maximum is stated per meeting, day, month or year', () => {
+    expect(PayMaxPeriodSchema.options).toEqual(['meeting', 'day', 'month', 'year']);
+    const week = OfficeSummarySchema.safeParse({ ...officeSummaryUpTo, payMaxPeriod: 'week' });
+    expect(week.success).toBe(false);
+    expect(issuesOf(week).map((issue) => issue.path)).toEqual(['payMaxPeriod']);
+    expect(
+      OfficeSummarySchema.safeParse({ ...officeSummaryUpTo, payMaxCents: 100.5 }).success,
+    ).toBe(false);
   });
 });
 

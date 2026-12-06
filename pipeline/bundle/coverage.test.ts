@@ -163,6 +163,10 @@ describe('coverageStats', () => {
       where_known: 0,
       results_source: 'estimate',
       confidence: { high: 1, medium: 1, low: 1 },
+      pay_max_known: 0,
+      benefits_known: 0,
+      full_time_known: 0,
+      pay_high: 0,
     });
     expect(zzStats?.by_office_type['school-board']?.offices).toBe(1);
     expect(stats).toMatchObject({
@@ -172,6 +176,59 @@ describe('coverageStats', () => {
     });
     expect(zzStats?.filing_adapter).toEqual({ id: null, status: 'none', reason: 'no_adapter' });
     expect(zzStats?.ai).toEqual({ units_extracted: 0, units_queued: 0, budget_exhausted: false });
+  });
+
+  it('counts pay maximums, benefits, full-time and High pay per office type', () => {
+    const state = zz();
+    const offices = [
+      office('zz-mayor-a', {
+        office_type_id: 'mayor',
+        pay_amount_cents: 600_00,
+        pay_period: 'month',
+        pay_max_cents: 1_000_00,
+        pay_max_period: 'month',
+        pay_max_annual_cents: 12_000_00,
+        benefits: [],
+        full_time: false,
+        field_meta: {
+          pay_amount_cents: proof({ confidence: 'high' }),
+          pay_max_cents: proof(),
+        },
+      }),
+      office('zz-mayor-b', {
+        office_type_id: 'mayor',
+        benefits: ['health', 'retirement'],
+        field_meta: { pay_amount_cents: proof({ confidence: 'medium' }) },
+      }),
+      office('zz-mayor-c', { office_type_id: 'mayor', full_time: true }),
+    ];
+    const stats = coverageStats(
+      input(bundleInputs([{ ...state, expand: { ...state.expand, offices } }])),
+    );
+    expect(CoverageStatsSchema.parse(stats)).toEqual(stats);
+    expect(stats.states['ZZ']?.by_office_type['mayor']).toMatchObject({
+      offices: 3,
+      pay_max_known: 1,
+      benefits_known: 2,
+      full_time_known: 2,
+      pay_high: 1,
+    });
+  });
+
+  it('a report written before the pay counts still parses', () => {
+    const stats = coverageStats(input(bundleInputs([zz()])));
+    const type = stats.states['ZZ']?.by_office_type['county-commission'];
+    if (type === undefined) throw new Error('the fixture has county commissions');
+    const added = new Set(['pay_max_known', 'benefits_known', 'full_time_known', 'pay_high']);
+    const older = Object.fromEntries(Object.entries(type).filter(([key]) => !added.has(key)));
+    expect(Object.keys(older)).toHaveLength(Object.keys(type).length - 4);
+    const state = stats.states['ZZ'];
+    if (state === undefined) throw new Error('the fixture has ZZ');
+    const report = {
+      ...stats,
+      states: { ZZ: { ...state, by_office_type: { 'county-commission': older } } },
+    };
+    expect(CoverageStatsSchema.safeParse(report).success).toBe(true);
   });
 
   it('template is none for a state without a file and rules is null without a module', () => {

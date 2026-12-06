@@ -1,0 +1,12 @@
+{
+  "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+  "fetchedAt": "2026-12-05T02:58:57.224Z",
+  "sha256": "d1fed81411742b8967005c70b4c5304aec5fcae269a36574d4f8204c777831b6",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "dd1f6b5011a1221aa902f1103fcf5ad74ae7069983247319a87d92b15ed1ef2b",
+  "transformations": [
+    "the original is the member CalAccess/DATA/SMRY_CD.TSV of the export zip (sha256 2b3ee65b03bc4f32...)",
+    "kept the header and the 66 summary rows of the same filings whose form is F460 with line 12, 15 or 16, or schedule A with line 1, in file order",
+    "the summary file holds no name, address, phone or email, so nothing was overwritten"
+  ]
+}

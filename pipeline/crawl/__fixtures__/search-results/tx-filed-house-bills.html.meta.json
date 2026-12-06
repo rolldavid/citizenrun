@@ -1,0 +1,13 @@
+{
+  "url": "https://capitol.texas.gov/Reports/Report.aspx?LegSess=90R&ID=housefiled",
+  "fetchedAt": "2026-12-05T23:09:35.228Z",
+  "sha256": "e0f827f408247090f1ada42943456dfe8835e59ba93d65735fd6680bcb0867fb",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "47a8bc97516a787d72b452073749afcfe85ad88f532671aab67be62c12795e11",
+  "transformations": [
+    "kept the head and the first two bill rows (HB 101, HB 102), unchanged",
+    "\"Number of Bills: 1,384\" changed to \"Number of Bills: 2\"",
+    "closed the result list, main, body and html after the second row; dropped the trailing view-state form",
+    "CRLF line endings changed to LF"
+  ]
+}

@@ -1,6 +1,6 @@
 import { toPartyLabel } from '@citizenrun/shared';
 import type {
-  CandidacyView,
+  OfficeCandidateView,
   ElectionView,
   FieldMeta,
   FilingTrack,
@@ -371,6 +371,9 @@ const OFFICE: OfficeDetail = {
   payKind: 'salary',
   payAmountCents: 5290000,
   payPeriod: 'year',
+  payMaxCents: null,
+  payMaxPeriod: null,
+  payMaxAnnualCents: null,
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
   fullTime: false,
@@ -701,10 +704,10 @@ const NO_ELECTION: Partial<OfficeDetail> = {
 function candidacy(
   id: string,
   who: PersonSummary,
-  status: CandidacyView['status'],
+  status: OfficeCandidateView['status'],
   on: string,
   filedOn: string | null,
-): CandidacyView {
+): OfficeCandidateView {
   return {
     id,
     person: who,
@@ -726,6 +729,7 @@ function candidacy(
     statusHistory: [{ status, on, sourceUrl: FILING_SOURCE }],
     filedOn,
     sourceUrl: FILING_SOURCE,
+    fundingPointer: null,
   };
 }
 
@@ -1230,3 +1234,51 @@ export const officeEntrenched: OfficeViewModel = ready({
     },
   ],
 });
+
+/** The same Funding pointer on every listed person: the server sends one object for each. */
+const POINTER = { cycle: 2026 };
+
+const POINTED_HOLDER: Officeholder = {
+  ...holder(CAROL_WYNN, '2019-01-01'),
+  fundingPointer: POINTER,
+};
+const POINTED_CANDIDATES = [
+  { ...LUIS_FILED, fundingPointer: POINTER },
+  { ...DANA_COMMITTEE, status: 'filed' as const, filedOn: '2026-10-30', fundingPointer: POINTER },
+];
+
+// A federal office with Funding on: an incumbent and two filed candidates, one identical pointer
+// line under each.
+export const officeFundingPointers: OfficeViewModel = ready({
+  ...withOffice({
+    title: 'U.S. Representative',
+    officeTypeId: 'us-house',
+    level: 'federal',
+    officeholders: [POINTED_HOLDER],
+    candidates: POINTED_CANDIDATES,
+    candidatesCount: 2,
+    nextElectionDetail: { ...ELECTION, candidatesCount: 2 },
+    upcomingElections: [{ ...ELECTION, candidatesCount: 2 }],
+  }),
+  officeholders: [
+    {
+      holder: POINTED_HOLDER,
+      entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null },
+    },
+  ],
+  candidates: {
+    entries: POINTED_CANDIDATES.map((candidacy) => ({
+      candidacy,
+      entry: {
+        person: candidacy.person,
+        href: `/c/${candidacy.person.slug}`,
+        onToggleFollow: null,
+      },
+    })),
+    total: 2,
+    onShowAll: null,
+  },
+});
+
+// Funding off: every pointer null, the page as before.
+export const officePointersOff: OfficeViewModel = officeCandidates;

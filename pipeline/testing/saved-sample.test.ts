@@ -101,7 +101,9 @@ describe('saved samples', () => {
           }
           continue;
         }
-        if (base.startsWith('zz-')) {
+        // A hand-written fixture of the fixture state ZZ: `zz-<name>`, or a per-state data file
+        // that must be named for its state (`zz.yaml`).
+        if (base.startsWith('zz-') || /^zz\.[a-z]+$/.test(base)) {
           continue;
         }
         // A test that sits beside its fixtures (the crawl registries' checks) is source code, not
