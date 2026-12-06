@@ -1,15 +1,17 @@
 export type { FactoryContext } from './context.ts';
 export {
+  insertAiSpend,
   insertClientError,
   insertRateCounter,
   insertUsageCounter,
   insertWorkerHeartbeat,
+  makeAiSpend,
   makeClientError,
   makeRateCounter,
   makeUsageCounter,
   makeWorkerHeartbeat,
 } from './ops.ts';
-export type { RateCounterOverrides, UsageCounterOverrides } from './ops.ts';
+export type { AiSpendOverrides, RateCounterOverrides, UsageCounterOverrides } from './ops.ts';
 export {
   insertConsent,
   insertConsents,
@@ -30,7 +32,44 @@ export type {
   SessionRowInput,
   UserOverrides,
 } from './accounts.ts';
-export { insertUpload, makeUpload } from './social.ts';
+export {
+  FIXTURE_BLURHASH,
+  insertBlock,
+  insertComment,
+  insertLike,
+  insertPost,
+  insertPostMedia,
+  insertPostTag,
+  insertRepost,
+  insertUpload,
+  makeBlock,
+  makeComment,
+  makeLike,
+  makePost,
+  makePostMedia,
+  makePostTag,
+  makeRepost,
+  makeUpload,
+} from './social.ts';
+export type { PostMediaOverrides, RepostOverrides } from './social.ts';
+export {
+  insertBannedIdentity,
+  insertCopyrightStrike,
+  insertLegalHold,
+  insertMediaHashBlock,
+  insertModerationFlag,
+  insertRemovalRequest,
+  insertReport,
+  insertSuppression,
+  makeBannedIdentity,
+  makeCopyrightStrike,
+  makeLegalHold,
+  makeMediaHashBlock,
+  makeModerationFlag,
+  makeRemovalRequest,
+  makeReport,
+  makeSuppression,
+} from './moderation.ts';
 export { insertAppEvent, makeAppEvent } from './app-events.ts';
 export type { AppEventOverrides } from './app-events.ts';
 export {
