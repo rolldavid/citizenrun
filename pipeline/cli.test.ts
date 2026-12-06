@@ -190,6 +190,7 @@ describe('the command line', () => {
         'known',
         'coops',
         'templates',
+        'contests',
         'expand',
         'deadlines',
         'people',
@@ -764,6 +765,74 @@ describe('freshness', () => {
     printed.length = 0;
     expect(await main(['freshness', '--check', '--source', 'ecfr-time-zones'], deps)).toBe(0);
     expect(printed).toContain('unscheduled: ecfr-time-zones (yearly)');
+  });
+});
+
+describe('contests', () => {
+  /** A stage module that reports the counts of a contests run for each state it is given. */
+  function countingStage(): { module: StageModule; states: string[] } {
+    const states: string[] = [];
+    const module: StageModule = {
+      id: 's03-contests',
+      milestone: 2,
+      blockingChecks: ['inventory_valid'],
+      states: () => Promise.resolve(['NC', 'WA']),
+      run(_ctx, state) {
+        states.push(state);
+        return Promise.resolve({
+          files: [],
+          checks: [
+            { name: 'inventory_valid', passed: state !== 'WA', detail: 'rows=0' },
+            {
+              name: 'contests',
+              passed: true,
+              detail: `groups=4 placed=3 no_rule=1 unit_not_found=0 unit_ambiguous=0 label_unreadable=0 no_template=0`,
+            },
+          ],
+          datasets: {},
+        });
+      },
+    };
+    return { module, states };
+  }
+
+  it('contests is registered with its stage', async () => {
+    expect(defaultCliDeps().stages.contests.id).toBe('s03-contests');
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain('  contests --state <ST[,ST...]|all> [--dry-run]');
+  });
+
+  it('contests prints each state with its counts and fails a state whose gate fails', async () => {
+    bucketCalls.memory = true;
+    const stub = countingStage();
+    const { deps } = fixtureDeps({ stages: { ...defaultCliDeps().stages, contests: stub.module } });
+    expect(await main(['contests', '--state', 'NC', '--dry-run'], deps)).toBe(0);
+    expect(printed).toEqual([
+      'dry run contests NC: done; groups=4 placed=3 no_rule=1 unit_not_found=0 unit_ambiguous=0 label_unreadable=0 no_template=0',
+    ]);
+    printed.length = 0;
+    expect(await main(['contests', '--state', 'all'], deps)).toBe(1);
+    expect(stub.states).toEqual(['NC', 'NC', 'WA']);
+    expect(printed[1]).toBe(
+      'contests WA: failed failed=inventory_valid; groups=4 placed=3 no_rule=1 unit_not_found=0 unit_ambiguous=0 label_unreadable=0 no_template=0',
+    );
+  });
+
+  it('contests without a state, with US or with another flag is a usage error', async () => {
+    const stub = countingStage();
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, contests: stub.module },
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    expect(await main(['contests'], deps)).toBe(2);
+    expect(await main(['contests', '--state', 'US'], deps)).toBe(2);
+    expect(await main(['contests', '--state', 'NC,US'], deps)).toBe(2);
+    expect(await main(['contests', '--state', 'NC', '--part', 'medsl'], deps)).toBe(2);
+    expect(stub.states).toEqual([]);
+    expect(bucketCalls.calls).toEqual([]);
   });
 });
 

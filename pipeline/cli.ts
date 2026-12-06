@@ -93,6 +93,7 @@ import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
 import { checkTemplates, s03Templates } from './stages/s03-templates.ts';
 import type { S03Deps } from './stages/s03-templates.ts';
+import { CONTESTS_CHECK, s03Contests } from './stages/s03-contests.ts';
 import { s04Expand } from './stages/s04-expand.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
 import {
@@ -135,6 +136,7 @@ export type StageCommandName =
   | 'known'
   | 'coops'
   | 'templates'
+  | 'contests'
   | 'expand'
   | 'deadlines'
   | 'people'
@@ -789,6 +791,56 @@ const contestsMeasureCommand: Command = {
     return exitCode;
   },
 };
+
+const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run]';
+
+/**
+ * `contests` (PIPE-contest-inventory): the stage over `--state`, one line per state with its status
+ * and its counts (`groups`, `placed` and one per reason). MEDSL's years are opened through the
+ * fetcher, as `results` opens them.
+ */
+function contestsCommand(module: StageModule): Command {
+  return {
+    name: 'contests',
+    usage: CONTESTS_USAGE,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      const { states } = args;
+      if (args.flags.size > 0 || states === null || (states !== 'all' && states.includes('US'))) {
+        console.error(`usage: pnpm run pipeline ${CONTESTS_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      // The counts each state's run reports, kept to print beside its status.
+      const details = new Map<string, string>();
+      const counted: StageModule = {
+        ...module,
+        async run(runCtx, state, opts) {
+          const result = await module.run(runCtx, state, opts);
+          const check = result.checks.find((c) => c.name === CONTESTS_CHECK);
+          if (check !== undefined) {
+            details.set(state, check.detail);
+          }
+          return result;
+        },
+      };
+      const { exitCode, summaries } = await runStage(counted, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      for (const summary of summaries) {
+        const failed =
+          summary.failedChecks.length > 0 ? ` failed=${summary.failedChecks.join(',')}` : '';
+        const detail = details.get(summary.state);
+        console.log(
+          `${args.dryRun ? 'dry run ' : ''}contests ${summary.state}: ${summary.status}${failed}${detail === undefined ? '' : `; ${detail}`}`,
+        );
+      }
+      return exitCode;
+    },
+  };
+}
 
 /** The `--source` list, or null when it is not given; undefined when it is not a list of ids. */
 function sourceList(args: ParsedArgs): readonly string[] | null | undefined {
@@ -1527,6 +1579,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.templates,
     }),
+    contestsCommand(stages.contests),
     stageCommand({
       name: 'expand',
       states: 'ST,ST|all',
@@ -2131,6 +2184,7 @@ export function defaultCliDeps(): CliDeps {
       known: s02Known,
       coops: s02Coops,
       templates: s03Templates,
+      contests: s03Contests,
       expand: s04Expand,
       deadlines: s05Deadlines,
       people: s09People,
