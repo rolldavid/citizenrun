@@ -15,6 +15,21 @@ import { usePersonViewModel } from './use-person-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+// The page reads the Funding section through the funding feature's index, which also exports its
+// screens. react-native-safe-area-context 5.11.1 names its CommonJS build as `main`, which loads the
+// phone's React Native; the module build is the one that runs on the web.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 does the same; its module build is the one that runs on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module only the app's bundler provides; nothing here
+// draws an asset.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
 
 function readyOf(vm: PersonViewModel): PersonReadyData {
   if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
@@ -188,5 +203,33 @@ describe('usePersonViewModel', () => {
     const hook = await loaded();
     readyOf(hook.result.current).links.website?.();
     expect(linksFake.calls).toEqual([{ op: 'openExternal', url: 'https://carolwynn.example' }]);
+  });
+
+  it('Funding stays off and unread while the switch is off', async () => {
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
+    const hook = await loaded();
+    await waitFor(() => {
+      expect(hook.client.isFetching()).toBe(0);
+    });
+    expect(readyOf(hook.result.current).funding).toBeNull();
+    expect(readyOf(hook.result.current).soliciting).toBe(false);
+    expect(stub.requests.some((request) => request.path.endsWith('/money'))).toBe(false);
+  });
+
+  it("the Funding section is drawn inline as the person's own when the person has Funding", async () => {
+    const withFunding: PersonDetail = { ...CAROL, funding: { cycle: 2026 } };
+    stub.use([
+      personRoute(SLUG, json(200, withFunding)),
+      officeRoute(json(200, { partisan: true })),
+    ]);
+    const hook = await loaded();
+    // The section is the person's own: the funding feature, which the page loads on demand, reads
+    // it (E-FND-01) where it draws it, and draws nothing after a 404 (use-funding-section.test.tsx).
+    expect(readyOf(hook.result.current).funding).toEqual({
+      href: '/c/carol-wynn/funding',
+      section: { personId: CAROL.id },
+    });
+    expect(readyOf(hook.result.current).soliciting).toBe(false);
+    expect(stub.requests.some((request) => request.path.endsWith('/money'))).toBe(false);
   });
 });

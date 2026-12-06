@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BRAND } from '../brand.ts';
 import { ERROR_CODES } from '../errors.ts';
 import type { ErrorCode } from '../errors.ts';
-import { NAMESPACES, RESOURCES, createI18n } from './index.ts';
+import { NAMESPACES, RESOURCES, createI18n, formatDate } from './index.ts';
 
 // Held in constants so the catalog check does not read them as catalog keys.
 const PLURAL_NAMESPACE = 'pluralFixture';
@@ -71,5 +71,61 @@ describe('createI18n', () => {
     expect(instance.isInitialized).toBe(true);
     expect(instance.language).toBe('en');
     expect([...NAMESPACES]).toEqual(Object.keys(RESOURCES.en));
+  });
+});
+
+/** `[{{value, <format>}}]` interpolated with the instance's formatters; the catalogs are not touched. */
+function formatted(format: string, value: unknown): string {
+  return createI18n().services.interpolator.interpolate(
+    `[{{value, ${format}}}]`,
+    { value },
+    'en',
+    {},
+  );
+}
+
+describe('the money, date, cycle and percent formatters', () => {
+  it('money formats integer cents', () => {
+    expect(formatted('money', 1_000_000)).toBe('[$10,000]');
+    expect(formatted('money', 3750)).toBe('[$37.50]');
+  });
+
+  it('date formats a calendar date as formatDate does', () => {
+    expect(formatted('date', '2026-11-27')).toBe(`[${formatDate('2026-11-27', 'en', 'weekday')}]`);
+    expect(formatted('date', '2026-11-27')).toBe('[Friday, November 27, 2026]');
+  });
+
+  it('cycle formats the two-year period', () => {
+    expect(formatted('cycle', 2026)).toBe('[2025-26]');
+  });
+
+  it('percent formats basis points with one decimal place', () => {
+    expect(formatted('percent', 2660)).toBe('[26.6%]');
+    expect(formatted('percent', 500)).toBe('[5.0%]');
+    expect(formatted('percent', 2665)).toBe('[26.7%]');
+    expect(formatted('percent', 1)).toBe('[0.0%]');
+  });
+
+  it('each returns the empty string for null or a value of the wrong type', () => {
+    for (const format of ['money', 'date', 'cycle', 'percent']) {
+      expect(formatted(format, null)).toBe('[]');
+      expect(formatted(format, { a: 1 })).toBe('[]');
+    }
+    expect(formatted('money', 12.5)).toBe('[]');
+    expect(formatted('money', '1000')).toBe('[]');
+    expect(formatted('date', '2026-02-30')).toBe('[]');
+    expect(formatted('date', 20261127)).toBe('[]');
+    expect(formatted('cycle', 2025)).toBe('[]');
+    expect(formatted('percent', '2660')).toBe('[]');
+  });
+});
+
+describe('the record catalogs in a second language', () => {
+  it('Spanish falls back to English for funding, method and record', () => {
+    const instance = createI18n({ lng: 'es' });
+    expect(instance.language).toBe('es');
+    expect(instance.t('funding:ui.section.title')).toBe('Funding');
+    expect(instance.t('method:title')).toBe('How we count');
+    expect(instance.t('record:ui.report.title')).toBe('Report a problem');
   });
 });

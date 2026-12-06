@@ -1,0 +1,28 @@
+import type { TFunction } from '@citizenrun/shared';
+import type { JSX } from 'react';
+
+import { useOfficeFundingPointer } from './funding-pointer-loader';
+
+/**
+ * The funding line under a person's row on the office page, inside the row's indent, or nothing for
+ * a person who has none. Whether a person has one is the answer's alone: the page adds no rule of
+ * its own, so every person with a line reads the same words. The line is drawn once its words have
+ * loaded.
+ */
+export function OfficeFundingPointer({
+  item,
+  slug,
+  t,
+}: {
+  item: { fundingPointer: { cycle: number | null } | null } | undefined;
+  slug: string | undefined;
+  t: TFunction;
+}): JSX.Element | null {
+  const parts = useOfficeFundingPointer(
+    item !== undefined && slug !== undefined && item.fundingPointer !== null,
+  );
+  if (item === undefined || slug === undefined || parts === null) {
+    return null;
+  }
+  return <parts.FundingPointerLine item={item} slug={slug} t={t} />;
+}

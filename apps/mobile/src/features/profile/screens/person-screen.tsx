@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useFundingParts } from '@/features/profile/components/funding-parts';
 import {
   PERSON_TEST_IDS,
   errorSentence,
   presentPersonHeader,
   presentSeatRow,
 } from '@/features/profile/components/present-person';
-import type { PersonViewModel } from '@/features/profile/view-models/person.types';
+import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { usePersonViewModel } from '@/features/profile/view-models/use-person-view-model';
 import { goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
@@ -29,7 +30,7 @@ export type PersonScreenProps = { slug: string };
 
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
 
-const PERSON_NAMESPACES = ['profile', 'common', 'errors'] as const;
+const PERSON_NAMESPACES = ['profile', 'funding', 'common', 'errors'] as const;
 
 /** The seat rows the page shows while it loads. */
 const LOADING_ROWS = 2;
@@ -107,7 +108,53 @@ function PersonLoading(): JSX.Element {
   );
 }
 
-/** The page itself: the header every person gets, then the offices held, each a way to its office. */
+/**
+ * Funding on the person's page, after the offices held. Where the page asks for help for the
+ * person, the section stands on its own screen and one row leads there; the row reads the same for
+ * every person. Everywhere else the section stands here in full. Nothing is drawn, and no room is
+ * kept, for a person with no Funding to show. The block's code and words load on demand: it is
+ * drawn once they have.
+ */
+function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null {
+  const t = usePageT();
+  const { funding, soliciting } = data;
+  const parts = useFundingParts(funding !== null);
+  if (funding === null || parts === null) {
+    return null;
+  }
+  if (soliciting) {
+    return (
+      <View style={SECTION}>
+        <ListRow
+          title={t('funding:ui.entry.title')}
+          subtitle={t('funding:ui.entry.subtitle')}
+          trailing={{ kind: 'chevron' }}
+          href={funding.href}
+          form="floating"
+          testID={PERSON_TEST_IDS.fundingEntry}
+        />
+      </View>
+    );
+  }
+  const { section } = funding;
+  if (section === null) {
+    return null;
+  }
+  return (
+    <View style={SECTION}>
+      {'model' in section ? (
+        <parts.FundingSectionBlock model={section.model} />
+      ) : (
+        <parts.FundingSectionForPerson personId={section.personId} />
+      )}
+    </View>
+  );
+}
+
+/**
+ * The page itself: the header every person gets, the offices held, each a way to its office, then
+ * Funding.
+ */
 function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
   const t = usePageT();
   const { data, stale } = vm;
@@ -149,6 +196,7 @@ function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
             </View>
           )}
         </View>
+        <PersonFunding data={data} />
       </View>
     </Screen>
   );

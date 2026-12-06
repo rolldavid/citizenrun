@@ -1,5 +1,6 @@
 // The one place in the pipeline that calls the global fetch (D-451, PIPE-fetch). Everything above
 // it goes through the fetcher, which applies the crawl policy before a request reaches here.
+import { installIntermediates } from './trust.ts';
 
 export type TransportRequest = {
   url: string;
@@ -19,9 +20,14 @@ export interface Transport {
   send(req: TransportRequest): Promise<TransportResponse>;
 }
 
-/** Node's built-in fetch. Redirects are never followed here: the fetcher checks every hop. */
+/**
+ * Node's built-in fetch. Redirects are never followed here: the fetcher checks every hop. The
+ * committed intermediates are added to Node's default CAs first, so a server that leaves its
+ * intermediate out still verifies against Node's roots (trust.ts).
+ */
 export const nodeTransport: Transport = {
   async send(req) {
+    installIntermediates();
     const response = await fetch(req.url, {
       method: req.method,
       headers: req.headers,

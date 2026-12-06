@@ -1,4 +1,7 @@
 import { STATE_CODES } from '../constants/geo.ts';
+import { funding } from './en/funding.ts';
+import { method } from './en/method.ts';
+import { record } from './en/record.ts';
 
 /**
  * Catalog keys that code reaches only through a computed lookup, never as a literal `t('...')`
@@ -17,6 +20,20 @@ const EFFORT_ROW =
 const IMPACT_LEVEL = 'common:impact.<ImpactLevel>, from impactLevel (L-impact-label)';
 const REVEAL_SUMMARY =
   'onboarding:reveal.summaryOneOffice or summaryManyOffices, picked by the plural category of the office count (SCR-onboarding-reveal)';
+
+const TEMPLATE = 'rendered by renderLine from RenderedLine.template';
+const NESTED_PHRASE = 'nested phrase rendered by renderLine from a code in RenderedLine.values';
+const ENUMERATED = 'keyed by the enumerated value the API sends';
+
+/** One entry per key of a catalog family: `<namespace>:<prefix>.<key>` for each key of the object. */
+function family(
+  namespace: string,
+  prefix: string,
+  keys: object,
+  reason: string,
+): { key: string; reason: string }[] {
+  return Object.keys(keys).map((key) => ({ key: `${namespace}:${prefix}.${key}`, reason }));
+}
 
 export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'common:issueShort.rentHousing', reason: ISSUE_SHORT },
@@ -113,4 +130,26 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'onboarding:reveal.summaryOneOffice_other', reason: REVEAL_SUMMARY },
   { key: 'onboarding:reveal.summaryManyOffices_one', reason: REVEAL_SUMMARY },
   { key: 'onboarding:reveal.summaryManyOffices_other', reason: REVEAL_SUMMARY },
+  ...family('funding', 'money', funding.money, TEMPLATE),
+  ...family('record', 'record', record.record, TEMPLATE),
+  ...family('funding', 'fecKind', funding.fecKind, NESTED_PHRASE),
+  ...family('funding', 'committeeKind', funding.committeeKind, NESTED_PHRASE),
+  ...family('funding', 'electionIn', funding.electionIn, NESTED_PHRASE),
+  ...family('funding', 'electionYear', funding.electionYear, NESTED_PHRASE),
+  { key: 'funding:windowOne', reason: NESTED_PHRASE },
+  { key: 'funding:windowRange', reason: NESTED_PHRASE },
+  ...family('record', 'changeReason', record.changeReason, NESTED_PHRASE),
+  ...family('record', 'labelValue', record.labelValue, NESTED_PHRASE),
+  ...family('funding', 'ui.designation', funding.ui.designation, ENUMERATED),
+  ...family('funding', 'ui.orgType', funding.ui.orgType, ENUMERATED),
+  ...family('funding', 'ui.connectedSource', funding.ui.connectedSource, ENUMERATED),
+  ...family('funding', 'ui.channel', funding.ui.channel, ENUMERATED),
+  ...family('funding', 'ui.status', funding.ui.status, ENUMERATED),
+  ...family('funding', 'ui.spendStatus', funding.ui.spendStatus, ENUMERATED),
+  ...family('record', 'ui.reason', record.ui.reason, ENUMERATED),
+  ...family('method', 'channel', method.channel, ENUMERATED),
+  ...family('method', 'channelSource', method.channelSource, ENUMERATED),
+  ...family('method', 'statusName', method.statusName, ENUMERATED),
+  ...family('method', 'statusMeaning', method.statusMeaning, ENUMERATED),
+  ...family('method', 'statusShown', method.statusShown, ENUMERATED),
 ];

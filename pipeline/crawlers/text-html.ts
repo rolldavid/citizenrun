@@ -1,8 +1,10 @@
 // PIPE-text-extract step 1: the main text of an HTML page, the exact text grounding reads (D-285).
 import { load } from 'cheerio';
 
+// Form controls are removed, not forms: ASP.NET pages wrap the whole body in one `<form>`, so
+// removing the form would remove the page.
 const REMOVED =
-  'script, style, noscript, template, svg, iframe, nav, header, footer, aside, form, [role=navigation], [aria-hidden="true"]';
+  'script, style, noscript, template, svg, iframe, nav, header, footer, aside, input, select, textarea, button, option, [role=navigation], [aria-hidden="true"]';
 const ROOTS = ['main', 'article', '[role=main]', 'body'] as const;
 const BLOCKS: ReadonlySet<string> = new Set([
   'p',
@@ -77,7 +79,7 @@ function write(node: DomNode, out: string[]): void {
 }
 
 /**
- * The page's main text: navigation, scripts and forms removed; `main`, else `article`, else
+ * The page's main text: navigation, scripts and form controls removed; `main`, else `article`, else
  * `[role=main]`, else `body`; a newline after each block element; a row's cells joined by ` | `;
  * runs of spaces collapsed within a line; empty lines dropped; NFC.
  */

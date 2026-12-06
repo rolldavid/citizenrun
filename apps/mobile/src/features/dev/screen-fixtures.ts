@@ -12,6 +12,21 @@ import {
 } from '@/features/auth';
 import { ExploreScreenView, exploreFixtures } from '@/features/explore';
 import { HomeScreenView, homeFixtures } from '@/features/feed';
+import {
+  CommitteeScreenView,
+  FundingSectionScreenView,
+  PersonFundingScreenView,
+  committeeFixtures,
+  fundingSectionFixtures,
+  personFundingFixtures,
+  personSectionFixtures,
+} from '@/features/funding';
+import {
+  CorrectionsScreenView,
+  HowWeCountScreenView,
+  correctionsFixtures,
+  howWeCountFixtures,
+} from '@/features/method';
 import { OfficeScreenView, officeFixtures } from '@/features/office';
 import {
   OnboardingHandleScreenView,
@@ -194,8 +209,13 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
-  // A pushed page too: the officeholder page keeps no navigation item lit on a direct load.
-  'c-slug': defineScreen(PersonScreenView, personFixtures, { mode: 'app', active: null }),
+  // A pushed page too: the officeholder page keeps no navigation item lit on a direct load. Its
+  // own states, then its Funding block's, which the funding feature holds.
+  'c-slug': defineScreen(
+    PersonScreenView,
+    { ...personFixtures, ...personSectionFixtures },
+    { mode: 'app', active: null },
+  ),
   welcome: defineScreen(WelcomeScreenView, welcomeFixtures, { mode: 'bare' }),
   'sign-in': defineScreen(SignInScreenView, signInFixtures, { mode: 'bare' }),
   // The re-authentication sheet is a view of its own, drawn over the route's ground.
@@ -267,4 +287,27 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     settingsCalendarFixtures,
     SETTINGS_SHELL,
   ),
+  // Pages opened from a section, a footer or the about screen: no navigation item lit on a direct load.
+  'how-we-count': defineScreen(HowWeCountScreenView, howWeCountFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  corrections: defineScreen(CorrectionsScreenView, correctionsFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  // The person's Funding and a committee's page: pushed pages, no navigation item lit.
+  'c-slug-funding': defineScreen(PersonFundingScreenView, personFundingFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  'committees-id': defineScreen(CommitteeScreenView, committeeFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  // The Funding section alone in a page-wide frame, so each of its states has a capture.
+  'funding-section': defineScreen(FundingSectionScreenView, fundingSectionFixtures, {
+    mode: 'app',
+    active: null,
+  }),
 };

@@ -92,7 +92,7 @@ describe('the privacy and data fixtures', () => {
   });
 
   it('about fixtures are the forms with and without the sources', () => {
-    expect(namesOf(aboutFixtures)).toEqual(['aboutM1', 'aboutSources'].sort());
+    expect(namesOf(aboutFixtures)).toEqual(['aboutM1', 'aboutSources', 'aboutMethodRows'].sort());
     expect(aboutFixtures.aboutSources.sources).toBe(SOURCE_CREDITS);
     expect(aboutFixtures.aboutSources.links).toEqual(aboutFixtures.aboutM1.links);
     expect(aboutFixtures.aboutM1.sources).toEqual([]);
@@ -104,5 +104,14 @@ describe('the privacy and data fixtures', () => {
     for (const link of aboutFixtures.aboutM1.links) {
       expect(link.url.startsWith('https://example.test/')).toBe(true);
     }
+  });
+
+  it('the method rows fixture is the sources form with the two internal rows after the others', () => {
+    expect(aboutFixtures.aboutMethodRows.sources).toBe(SOURCE_CREDITS);
+    expect(aboutFixtures.aboutMethodRows.links).toEqual([
+      ...aboutFixtures.aboutSources.links,
+      { id: 'howWeCount', url: '/how-we-count' },
+      { id: 'corrections', url: '/corrections' },
+    ]);
   });
 });

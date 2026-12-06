@@ -56,10 +56,44 @@ describe('extractHtmlText', () => {
     expect(extractHtmlText(html)).toBe('Title\nOne two\nthree\nfour\nfive');
   });
 
-  it('takes the article when there is no main, and skips hidden and form text', () => {
+  it('takes the article when there is no main, and skips hidden text and form controls', () => {
     const html =
-      '<body><nav>Menu</nav><article><p>Kept</p><span aria-hidden="true">Hidden</span><form>Search</form></article><p>Outside</p></body>';
+      '<body><nav>Menu</nav><article><p>Kept</p><span aria-hidden="true">Hidden</span><form><input name="q" value="Typed"><button>Search</button></form></article><p>Outside</p></body>';
     expect(extractHtmlText(html)).toBe('Kept');
+  });
+
+  it('keeps the text of a form that wraps the whole page, without its controls', () => {
+    // The shape of an ASP.NET Web Forms page: one server form holds the body, with hidden state
+    // fields, a search box, a drop-down and a button beside the page's own text.
+    const html = `<!doctype html><html><head><title>Fixture City Council</title></head>
+      <body><form method="post" action="./council.aspx" id="form1">
+        <div class="aspNetHidden">
+          <input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="FixtureViewState==">
+          <input type="hidden" name="__EVENTVALIDATION" value="FixtureValidation==">
+        </div>
+        <a href="#main">Skip to main content</a>
+        <div id="search"><input type="text" name="q" placeholder="Search"><input type="submit" value="Go"></div>
+        <select name="lang"><option>English</option><option>Español</option></select>
+        <div id="main">
+          <h1>Fixture City Council</h1>
+          <p>Council members are elected by district to staggered four-year terms.</p>
+          <textarea name="comment">Fixture comment</textarea>
+          <button type="submit">Subscribe</button>
+        </div>
+      </form></body></html>`;
+    const text = extractHtmlText(html);
+    expect(text).toContain('Council members are elected by district to staggered four-year terms.');
+    expect(text).toContain('Fixture City Council');
+    for (const control of [
+      'FixtureViewState',
+      'English',
+      'Español',
+      'Fixture comment',
+      'Subscribe',
+      'Go',
+    ]) {
+      expect(text).not.toContain(control);
+    }
   });
 
   it('a malformed fragment still returns its text', () => {

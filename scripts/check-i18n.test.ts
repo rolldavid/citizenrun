@@ -3,16 +3,20 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { ERROR_CODES } from '@citizenrun/shared';
+import { FUNDING_TEMPLATE_IDS } from '@citizenrun/shared/record';
 import {
   catalogsFrom,
   checkCatalogs,
+  checkFeatureCatalogs,
   collectUses,
+  FALLBACK_TO_ENGLISH,
   findProblems,
   listSourceFiles,
+  loadCatalogs,
   main,
-  PENDING_FEATURE_NAMESPACES,
+  missingLocaleKeys,
 } from './check-i18n.ts';
-import type { Problem, ProblemKind, Use } from './check-i18n.ts';
+import type { Catalogs, Problem, ProblemKind, Use } from './check-i18n.ts';
 import { BrandSchema } from './gen-brand.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
@@ -423,7 +427,7 @@ describe('the feature catalogs', () => {
   });
 });
 
-describe('the pending feature namespaces', () => {
+describe('the namespace folders', () => {
   /** A folder with the caution, every error key, one `office` feature folder and the given files. */
   function rootWith(files: Readonly<Record<string, string>>): string {
     const root = mkdtempSync(join(tmpdir(), 'check-i18n-pending-'));
@@ -454,13 +458,29 @@ describe('the pending feature namespaces', () => {
   const READS =
     "t('funding:publicPage.committeeDescription');\nt('method:publicPage.correctionsDescription');\nt('record:publicPage.description');\n";
 
-  it('a pending feature namespace needs no folder', { timeout: 30_000 }, async () => {
-    const root = rootWith({ ...RECORD_CATALOGS, 'packages/shared/src/web/meta.ts': READS });
+  it('the record catalogs need their feature folders', { timeout: 30_000 }, async () => {
+    const files = { ...RECORD_CATALOGS, 'packages/shared/src/web/meta.ts': READS };
+    const root = rootWith(files);
     try {
-      const problems = await findProblems(root);
-      expect(problems).toEqual([]);
+      expect(await findProblems(root)).toEqual(
+        ['funding', 'method', 'record'].map((name) => ({
+          kind: 'namespace',
+          detail: `catalog ${name} matches no feature folder and no fixed namespace`,
+        })),
+      );
     } finally {
       rmSync(root, { recursive: true, force: true });
+    }
+    const withFolders = rootWith({
+      ...files,
+      'apps/mobile/src/features/funding/index.ts': 'export {};\n',
+      'apps/mobile/src/features/method/index.ts': 'export {};\n',
+      'apps/mobile/src/features/record/index.ts': 'export {};\n',
+    });
+    try {
+      expect(await findProblems(withFolders)).toEqual([]);
+    } finally {
+      rmSync(withFolders, { recursive: true, force: true });
     }
   });
 
@@ -483,25 +503,218 @@ describe('the pending feature namespaces', () => {
     }
   });
 
-  it('the pending list is the three record catalogs', () => {
-    expect(PENDING_FEATURE_NAMESPACES).toEqual(['funding', 'method', 'record']);
-  });
-
-  it('a pending namespace is still checked', { timeout: 30_000 }, async () => {
+  it('fallback namespaces', { timeout: 30_000 }, async () => {
+    expect(FALLBACK_TO_ENGLISH).toEqual(['funding', 'method', 'record']);
+    const english = catalogsFrom({
+      common: { about: 'about', close: 'Close' },
+      funding: { publicPage: { committeeDescription: 'Committee' } },
+      method: { title: 'How we count' },
+      record: { publicPage: { description: 'Record' } },
+    });
+    // A second locale with no funding, method or record key, and one common key short.
+    expect(
+      missingLocaleKeys('es', english, catalogsFrom({ common: { about: 'acerca de' } })),
+    ).toEqual([
+      { kind: 'missing-locale-key', detail: 'common:close is missing from the es catalogs' },
+    ]);
+    // The same rule over a folder that holds a second locale.
     const root = rootWith({
-      'packages/shared/src/i18n/en/funding.ts':
-        "export const funding = { publicPage: { committeeDescription: 'Committee' } };\n",
+      ...RECORD_CATALOGS,
+      'packages/shared/src/web/meta.ts': READS,
+      'apps/mobile/src/features/funding/index.ts': 'export {};\n',
+      'apps/mobile/src/features/method/index.ts': 'export {};\n',
+      'apps/mobile/src/features/record/index.ts': 'export {};\n',
+      'packages/shared/src/i18n/es/common.ts': 'export const common = {};\n',
+      'packages/shared/src/i18n/es/errors.ts': `export const errors = ${JSON.stringify(
+        Object.fromEntries(Object.keys(ERROR_CODES).map((code) => [code, 'No se hizo.'])),
+      )};\n`,
     });
     try {
       expect(await findProblems(root)).toEqual([
         {
-          kind: 'unused-key',
-          detail: 'funding:publicPage.committeeDescription is defined but never read',
+          kind: 'missing-locale-key',
+          detail: 'common:confirmBeforeFiling is missing from the es catalogs',
         },
       ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe('the record wording (TEST-record-wording)', () => {
+  let real: Catalogs | null = null;
+
+  /** The repository's English catalogs, loaded once. */
+  async function realCatalogs(): Promise<Catalogs> {
+    real ??= await loadCatalogs(repoRoot());
+    return real;
+  }
+
+  /** The record, funding and method catalogs of `catalogs`, each with the given keys added. */
+  function withKeys(
+    catalogs: Catalogs,
+    added: Readonly<Record<string, Readonly<Record<string, string>>>>,
+  ): Catalogs {
+    const copy: Catalogs = new Map();
+    for (const namespace of ['record', 'funding', 'method']) {
+      const catalog = new Map(catalogs.get(namespace));
+      for (const [key, value] of Object.entries(added[namespace] ?? {})) {
+        catalog.set(key, value);
+      }
+      copy.set(namespace, catalog);
+    }
+    return copy;
+  }
+
+  function details(problems: readonly Problem[]): string[] {
+    return problems.map((problem) => `${problem.kind}: ${problem.detail}`);
+  }
+
+  it(
+    'every funding, record and method key passes the English scan',
+    { timeout: 30_000 },
+    async () => {
+      const catalogs = await realCatalogs();
+      expect(details(checkFeatureCatalogs('en', withKeys(catalogs, {})))).toEqual([]);
+      for (const namespace of ['record', 'funding', 'method']) {
+        expect(catalogs.get(namespace)?.size ?? 0, namespace).toBeGreaterThan(0);
+      }
+    },
+  );
+
+  it('the three basis lines are absent in milestone 14', { timeout: 30_000 }, async () => {
+    const keys = [...((await realCatalogs()).get('funding')?.keys() ?? [])];
+    expect(keys.filter((key) => key.startsWith('money.basis_'))).toEqual([]);
+  });
+
+  it('money.limits and money.no_registration pass with "spent"', { timeout: 30_000 }, async () => {
+    const funding = (await realCatalogs()).get('funding');
+    expect(funding?.get('money.limits')).toContain(' spent.');
+    expect(funding?.get('money.no_registration')).toContain(' spent ');
+    const lines = details(checkFeatureCatalogs('en', await realCatalogs()));
+    expect(lines.filter((line) => /money\.(limits|no_registration)\b/.test(line))).toEqual([]);
+  });
+
+  it('electionYear.primary passes', { timeout: 30_000 }, async () => {
+    const catalogs = await realCatalogs();
+    expect(catalogs.get('funding')?.get('electionYear.primary')).toBe('{{year}} primary');
+    const lines = details(checkFeatureCatalogs('en', catalogs));
+    expect(lines.filter((line) => line.includes('electionYear.'))).toEqual([]);
+  });
+
+  it('an unknown key in record fails', { timeout: 30_000 }, async () => {
+    const catalogs = withKeys(await realCatalogs(), { record: { 'foo.bar': 'A note.' } });
+    expect(details(checkFeatureCatalogs('en', catalogs))).toEqual([
+      'key-shape: record:foo.bar must be a template id (record.<id> in lower snake_case), a nested-phrase key, a publicPage. key or a ui. label',
+    ]);
+  });
+
+  it('a template-form key that is no template id fails', { timeout: 30_000 }, async () => {
+    const catalogs = withKeys(await realCatalogs(), {
+      record: { 'record.not_an_id': 'A line.' },
+      funding: { 'money.not_an_id': 'A line.' },
+    });
+    expect(details(checkFeatureCatalogs('en', catalogs))).toEqual([
+      'key-shape: record:record.not_an_id is not a template id',
+      'key-shape: funding:money.not_an_id is not a template id',
+    ]);
+    const real = details(checkFeatureCatalogs('en', await realCatalogs()));
+    expect(real.filter((line) => line.endsWith('is not a template id'))).toEqual([]);
+  });
+
+  it('a funding line "{{committee}} spent {{amountCents, money}}" fails spending_attribution', () => {
+    const catalogs = catalogsFrom({
+      funding: { money: { direct: '{{committee}} spent {{amountCents, money}}.' } },
+    });
+    expect(details(checkFeatureCatalogs('en', catalogs))).toEqual([
+      'wording: funding:money.direct spending_attribution: "{{committee}} spent"',
+    ]);
+  });
+
+  it('only _one and _other are plural suffixes', () => {
+    const catalogs = catalogsFrom({
+      record: { record: { one_or_two: 'A line.', one_or_three: 'A line.' } },
+    });
+    // record.one_or_two is a template id of its own: no plural pairing, no problem. A key of the same
+    // form that names no template id is reported as that alone.
+    expect(details(checkFeatureCatalogs('en', catalogs))).toEqual([
+      'key-shape: record:record.one_or_three is not a template id',
+    ]);
+  });
+
+  it('a template id or a nested phrase that ends in _other is one key', () => {
+    const catalogs = catalogsFrom({
+      funding: {
+        money: { limit_other: 'A line.' },
+        committeeKind: { pac_other: 'other PACs' },
+        ui: { designation: { A: 'Authorized by a candidate', other: 'Other' } },
+      },
+    });
+    expect(details(checkFeatureCatalogs('en', catalogs))).toEqual([]);
+    const lower = catalogsFrom({ funding: { ui: { designation: { AB: 'Two letters' } } } });
+    expect(details(checkFeatureCatalogs('en', lower))).toEqual([
+      'key-shape: funding:ui.designation.AB a ui. label must be at most three camelCase segments, the last of which may be an enumerated value',
+    ]);
+  });
+
+  it('every milestone 14 template id has a key', { timeout: 30_000 }, async () => {
+    const catalogs = await realCatalogs();
+    const funding = catalogs.get('funding');
+    for (const id of FUNDING_TEMPLATE_IDS) {
+      const found =
+        funding?.has(id) === true ||
+        (funding?.has(`${id}_one`) === true && funding.has(`${id}_other`));
+      expect(found, id).toBe(true);
+    }
+    const record = catalogs.get('record');
+    for (const id of ['record.label_changed', 'record.correction_in_force']) {
+      expect(record?.has(id), id).toBe(true);
+    }
+  });
+
+  it('no milestone 15 or 16 key exists', { timeout: 30_000 }, async () => {
+    const catalogs = await realCatalogs();
+    const later = [
+      'money.pointer',
+      'money.pointer_none',
+      'money.pointer_none_unchecked',
+      'money.limits_topic',
+      'money.basis_name',
+      'money.basis_own_statement',
+      'money.basis_connected_org',
+      'money.bundled',
+      'money.bundled_people',
+      'money.bundled_people_small',
+      'money.state_summary',
+      'money.state_row',
+      'money.state_ie_support',
+      'money.state_ie_oppose',
+      'money.link_form3l',
+      'money.link_state_report',
+      'money.platform_total',
+    ];
+    const funding = [...(catalogs.get('funding')?.keys() ?? [])];
+    for (const id of later) {
+      expect(
+        funding.filter((key) => key === id || key === `${id}_one` || key === `${id}_other`),
+        id,
+      ).toEqual([]);
+    }
+    expect(
+      funding.filter(
+        (key) =>
+          key === 'ui.topicRows' ||
+          key.startsWith('ui.scope.') ||
+          key.startsWith('ui.state.') ||
+          key.startsWith('ui.basis.'),
+      ),
+    ).toEqual([]);
+    const record = [...(catalogs.get('record')?.keys() ?? [])];
+    expect(record.filter((key) => key.startsWith('record.'))).toEqual([
+      'record.label_changed',
+      'record.correction_in_force',
+    ]);
   });
 });
 

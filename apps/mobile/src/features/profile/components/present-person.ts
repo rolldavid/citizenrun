@@ -18,6 +18,7 @@ export const PERSON_TEST_IDS = {
   notFoundAction: 'person.not-found-action',
   retry: 'person.screen-retry',
   seat: 'person.seat',
+  fundingEntry: 'person.funding-entry',
 } as const;
 
 /** The year of a calendar date, as its first four characters; no date is built. */

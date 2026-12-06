@@ -19,3 +19,12 @@ export const aboutSources = {
   ...aboutM1,
   sources: SOURCE_CREDITS,
 } satisfies SettingsAboutViewModel;
+
+export const aboutMethodRows = {
+  ...aboutSources,
+  links: [
+    ...aboutSources.links,
+    { id: 'howWeCount', url: '/how-we-count' },
+    { id: 'corrections', url: '/corrections' },
+  ],
+} satisfies SettingsAboutViewModel;

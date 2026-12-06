@@ -1,4 +1,4 @@
-import type { CandidacyView, OfficeDetail, OfficeListPage } from '@citizenrun/shared';
+import type { OfficeCandidateView, OfficeDetail, OfficeListPage } from '@citizenrun/shared';
 import { getGetOfficeQueryKey, getListOfficesInfiniteQueryKey } from '@citizenrun/shared/api';
 import { QueryClient } from '@tanstack/react-query';
 import type { InfiniteData } from '@tanstack/react-query';
@@ -59,7 +59,7 @@ describe('patchOfficeViewer', () => {
     expect(patchOfficeViewer(null, OFFICE.id, { following: true })).toBeNull();
     expect(patchOfficeViewer('office', OFFICE.id, { following: true })).toBe('office');
     expect(patchOfficeViewer(undefined, OFFICE.id, { following: true })).toBeUndefined();
-    const candidates: { items: CandidacyView[]; nextCursor: string | null } = {
+    const candidates: { items: OfficeCandidateView[]; nextCursor: string | null } = {
       items: officeOf(officeCandidates).candidates,
       nextCursor: null,
     };

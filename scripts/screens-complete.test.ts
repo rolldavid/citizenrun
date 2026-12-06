@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from './lib/repo-root.ts';
@@ -234,7 +234,62 @@ function fixtureFiles(): string[] {
     .sort();
 }
 
+/** What a typed screen shell carries until its screen is drawn: its id ends with it. */
+const TYPED_SHELL_MARKER = 'typed-shell';
+/** A test names the marker to check that it is gone; only the code that renders a screen counts. */
+const TEST_SOURCE = /\.test\.tsx?$/;
+
+type SourceFile = { path: string; source: string };
+
+/** The screen files that still hold a typed shell: their source names the marker. Tests are left out. */
+function typedShells(files: readonly SourceFile[]): string[] {
+  return files
+    .filter((file) => !TEST_SOURCE.test(file.path) && file.source.includes(TYPED_SHELL_MARKER))
+    .map((file) => file.path);
+}
+
+/** Every file under `apps/mobile/src/features/*\/screens/`, at any depth, with its source. */
+function screenFiles(): SourceFile[] {
+  const featuresDir = join(ROOT, FEATURES_DIR);
+  return readdirSync(featuresDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((feature) => {
+      const dir = join(featuresDir, feature.name, 'screens');
+      if (!existsSync(dir)) {
+        return [];
+      }
+      return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+        .map((name) => `${FEATURES_DIR}/${feature.name}/screens/${name}`)
+        .filter((path) => statSync(join(ROOT, path)).isFile());
+    })
+    .sort()
+    .map((path) => ({ path, source: readFileSync(join(ROOT, path), 'utf8') }));
+}
+
 describe('the pure checks', () => {
+  const SHELL_SOURCE = {
+    path: 'apps/mobile/src/features/hello/screens/hello-screen.tsx',
+    source: '<View testID="hello.screen-typed-shell" />',
+  };
+  const DRAWN_SOURCE = {
+    path: 'apps/mobile/src/features/hello/screens/other-screen.tsx',
+    source: '<Screen testID="hello.screen" />',
+  };
+
+  it('typedShells names a screen file that still holds a typed shell', () => {
+    expect(typedShells([SHELL_SOURCE, DRAWN_SOURCE])).toEqual([SHELL_SOURCE.path]);
+  });
+
+  it('typedShells passes screen files with no typed shell', () => {
+    expect(typedShells([DRAWN_SOURCE])).toEqual([]);
+    // A test that checks the marker is gone is not a shell.
+    const test = {
+      path: 'apps/mobile/src/features/hello/screens/hello-screen.test.tsx',
+      source: 'expect(document.querySelector(\'[data-testid$="typed-shell"]\')).toBeNull();',
+    };
+    expect(typedShells([test, DRAWN_SOURCE])).toEqual([]);
+  });
+
   const ROUTES = `
     export const SCREENS: ScreenEntry[] = [
       { id: 'dev-gallery', path: '/dev/gallery', auth: 'none', prepare: waitForGallery },
@@ -577,6 +632,12 @@ describe('the real tree', () => {
       (fixture) => missingFixtureEntries([fixture], entries).length === 0,
     );
     expect(opened).toEqual([]);
+  });
+
+  it('no typed screen shell remains', () => {
+    const files = screenFiles();
+    expect(files.length).toBeGreaterThan(0);
+    expect(typedShells(files)).toEqual([]);
   });
 
   it('every fixture entry names an existing fixture', () => {

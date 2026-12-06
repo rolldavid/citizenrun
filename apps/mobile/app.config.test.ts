@@ -96,6 +96,9 @@ const LINK_PATH_PREFIXES = [
   '/messages',
   '/settings',
   '/activity',
+  '/committees/',
+  '/how-we-count',
+  '/corrections',
 ];
 
 // The config plugins, in the order app.config.ts must keep while the iOS Google client id is unset;
@@ -233,6 +236,18 @@ describe('buildConfig', () => {
         'typedRoutes',
       ]);
     }
+  });
+
+  it('the committee, method and corrections pages open in the app', () => {
+    const data = build('staging', { brand: fixtureBrand }).android?.intentFilters?.[0]?.data;
+    const prefixes = (Array.isArray(data) ? data : []).map((entry) => entry.pathPrefix);
+    expect(prefixes.slice(prefixes.indexOf('/activity'))).toEqual([
+      '/activity',
+      '/committees/',
+      '/how-we-count',
+      '/corrections',
+      undefined, // the root path entry
+    ]);
   });
 
   it('owner values switch fields on', () => {

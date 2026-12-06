@@ -1,4 +1,4 @@
-import type { CandidacyView } from '@citizenrun/shared';
+import type { OfficeCandidateView } from '@citizenrun/shared';
 import { useListOfficeCandidatesInfinite } from '@citizenrun/shared/api';
 import type { InfiniteData } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
@@ -7,10 +7,10 @@ import { useEffect, useMemo } from 'react';
 const PAGE_SIZE = 50;
 
 /** A page of E-OFF-02 as its schema has it. */
-type CandidacyPage = { items: readonly CandidacyView[]; nextCursor: string | null };
+type CandidacyPage = { items: readonly OfficeCandidateView[]; nextCursor: string | null };
 
 export type OfficeCandidates = {
-  items: readonly CandidacyView[] | null;
+  items: readonly OfficeCandidateView[] | null;
   hasNextPage: boolean;
   isFetching: boolean;
   refetch: () => void;
@@ -22,7 +22,7 @@ export type OfficeCandidates = {
  */
 export function useOfficeCandidates(officeId: string | null, enabled: boolean): OfficeCandidates {
   const active = enabled && officeId !== null;
-  // Typed as the shared CandidacyView, the response's schema: the generated model marks the
+  // Typed as the shared OfficeCandidateView, the response's schema: the generated model marks the
   // candidacy's person as nullable, which the schema does not.
   const query = useListOfficeCandidatesInfinite<
     InfiniteData<CandidacyPage, string | undefined>,

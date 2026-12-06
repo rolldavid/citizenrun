@@ -48,7 +48,7 @@ export type OfficeScreenProps = { slug: string };
 
 type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
 
-const OFFICE_NAMESPACES = ['office', 'common', 'errors', 'profile'] as const;
+const OFFICE_NAMESPACES = ['office', 'funding', 'common', 'errors', 'profile'] as const;
 
 const FILL: ViewStyle = { flex: 1 };
 const CONTENT: ViewStyle = { paddingBottom: space.x12 };
