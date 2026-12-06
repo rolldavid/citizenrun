@@ -454,7 +454,8 @@ function refusalOf(result: FetchResult): PageRefusal | null {
     case 'challenge':
       return 'challenge';
     case 'disallowed':
-      return result.reason;
+      // The election-night pace (D-945) is an election-night refusal to a crawl.
+      return result.reason === 'election_night_pace' ? 'election_night' : result.reason;
     case 'ok':
     case 'not_modified':
     case 'error':

@@ -1,8 +1,14 @@
-// The state results exports (PIPE-results-state, D-322): one source per state, each a fetch into the
+// The state results exports (PIPE-results-state, D-322): sources per state, each a fetch into the
 // export store and a pure parse of a stored export into contest tallies.
+import type { StateCode } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 
-export type ResultsState = 'NC' | 'WA' | 'LA' | 'VA';
+/** The states with a statewide results source. */
+export type StatewideResultsState =
+  'NC' | 'WA' | 'LA' | 'VA' | 'MN' | 'NE' | 'CO' | 'FL' | 'WI' | 'OH' | 'PA';
+
+/** A state with a results source: a statewide one, or county Clarity exports in any state. */
+export type ResultsState = StatewideResultsState | StateCode;
 
 export type ContestTally = {
   readonly contestName: string; // as written in the export
@@ -30,12 +36,32 @@ export type StoredExport = {
   readonly fetchedAt: string;
 };
 
-export type ResultsSourceId = 'nc-enrs' | 'wa-results' | 'la-results' | 'va-results';
+export type ResultsSourceId =
+  | 'nc-enrs'
+  | 'wa-results'
+  | 'la-results'
+  | 'va-results'
+  | 'mn-sos-results'
+  | 'ne-sos-results'
+  | 'co-sos-results'
+  | 'fl-dos-results'
+  | 'wi-wec-results'
+  | 'oh-sos-results'
+  | 'pa-dos-results'
+  | 'clarity-enr';
+
+/** How a source's contests reach offices: the state's filing contest map, or the contest inventory. */
+export type ResultsResolver = 'filing_map' | 'inventory';
 
 export interface StateResultsSource {
   readonly id: ResultsSourceId;
   readonly state: ResultsState;
-  readonly status: 'export' | 'robots'; // 'robots' when no allowed machine-readable path exists
+  /** 'robots' or 'terms' when no allowed machine-readable path exists: no request is made. */
+  readonly status: 'export' | 'robots' | 'terms';
+  /** Absent: 'filing_map' (the four sources written before the contest inventory). */
+  readonly resolver?: ResultsResolver;
+  /** The text that marks the certified canvass (data/sources.yaml `certified_label`); absent or null: none recorded. */
+  readonly certifiedLabel?: string | null;
   /** Election dates the host lists, or null when the source has no listing. One request at most. */
   listDates(ctx: RunContext): Promise<readonly string[] | null>;
   /** Fetch one election date's export into the store; null when not modified or not published. */

@@ -1,0 +1,11 @@
+{
+  "url": "https://results.enr.clarityelections.com/CO/122598/367167/reports/detailxml.zip",
+  "fetchedAt": "2026-12-06T17:48:35.000Z",
+  "sha256": "2f5a61e6c30b658554ae0ddbe4e4588708c2398229626985f25017b9d75d1226",
+  "contentType": "application/zip",
+  "originalSha256": "9192e20abd974825ec49b387d5a2c242534090fe56fd0226d99f136d32acea7c",
+  "transformations": [
+    "detail.xml (sha256 3bfbe9dccf24338c46a90b0e3a82da8d7867d8fe913200020d61cfc04878c850) cut to 4 of its 295 contests (keys 2020, 3510, 3763, 5006); every kept line unchanged",
+    "re-zipped holding only detail.xml"
+  ]
+}

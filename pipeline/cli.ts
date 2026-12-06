@@ -77,6 +77,7 @@ import { readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runLocalFetch } from './lib/local-fetch.ts';
 import { repoRoot } from './lib/paths.ts';
+import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
 import type { ReachabilityTarget } from './lib/reachability.ts';
 import { NO_FETCHER, createRunContext, runStage } from './lib/runner.ts';
@@ -85,11 +86,14 @@ import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
 import { runWaves } from './lib/waves.ts';
 import { DataFileError } from './lib/yaml.ts';
 import { seedDataset } from './stages/base/datasets-seed.ts';
+import { measureLocalCoverage } from './stages/contests/measure.ts';
+import { MedslHeaderError } from './sources/medsl.ts';
 import { s01Base } from './stages/s01-base.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
 import { checkTemplates, s03Templates } from './stages/s03-templates.ts';
 import type { S03Deps } from './stages/s03-templates.ts';
+import { CONTESTS_CHECK, s03Contests } from './stages/s03-contests.ts';
 import { s03Pay } from './stages/s03-pay.ts';
 import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
@@ -107,6 +111,7 @@ import { spikeLabelSource } from './spike/22/resolver.ts';
 import { s07Money } from './stages/s07-money.ts';
 import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
 import { runResults, s07Results } from './stages/s07-results.ts';
+import { planResults } from './stages/s07-results-plan.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
 import { s11Lean } from './stages/s11-lean.ts';
@@ -136,6 +141,7 @@ export type StageCommandName =
   | 'known'
   | 'coops'
   | 'templates'
+  | 'contests'
   | 'expand'
   | 'deadlines'
   | 'people'
@@ -268,7 +274,8 @@ const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
 
 /**
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
- * runs only for the four export states (runResults).
+ * runs only for the states with a results source (runResults). `--plan-out` writes the states and
+ * each one's mode for this hour's run of the results workflow (PIPE-wf-results, D-945).
  */
 function resultsCommand(module: StageModule): Command {
   const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all]`;
@@ -292,7 +299,8 @@ function resultsCommand(module: StageModule): Command {
         const wanted = args.states;
         const states =
           wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
-        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        const modes = await planResults(ctx, states);
+        writeFileSync(planOut, `${JSON.stringify({ states, modes })}\n`);
         return 0;
       }
       const { exitCode, summaries } = await runResults(module, ctx, args.states ?? 'all', {
@@ -822,6 +830,110 @@ const freshnessCommand: Command = {
     return result.exitCode;
   },
 };
+
+const CONTESTS_MEASURE_USAGE = 'contests-measure --state <ST[,ST...]|all> [--dry-run]';
+
+/** The states `contests-measure` runs, in order; null when `--state` is missing or names US. */
+function measureStates(args: ParsedArgs): readonly string[] | null {
+  const { states } = args;
+  if (states === null) {
+    return null;
+  }
+  if (states === 'all') {
+    return PIPELINE_STATES.map((row) => row.code);
+  }
+  return states.includes('US') ? null : states;
+}
+
+/**
+ * `contests-measure` (D-942 O-B): what MEDSL's LOCAL rows hold, per state in sequence, written to
+ * `reports/contests/measure/<ST>.json`; one line per state. Exit 1 when a state's file lacks a
+ * column read, naming the state and the column.
+ */
+const contestsMeasureCommand: Command = {
+  name: 'contests-measure',
+  usage: CONTESTS_MEASURE_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    if (args.flags.size > 0 || measureStates(args) === null) {
+      console.error(`usage: pnpm run pipeline ${CONTESTS_MEASURE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    let exitCode = 0;
+    for (const state of measureStates(args) ?? []) {
+      try {
+        const coverage = await measureLocalCoverage(ctx, state);
+        const okYears = coverage.years.filter((year) => year.status === 'ok');
+        const contests = okYears.reduce((sum, year) => sum + year.contests, 0);
+        const years = okYears.length === 0 ? 'none' : okYears.map((y) => y.year).join(',');
+        console.log(
+          `${state} years=${years} contests=${String(contests)} offices=${String(coverage.distinctOffices)}`,
+        );
+      } catch (error) {
+        if (error instanceof MedslHeaderError) {
+          console.error(`${state} header: missing ${error.missing.join(', ')}`);
+          exitCode = 1;
+          continue;
+        }
+        throw error;
+      }
+    }
+    return exitCode;
+  },
+};
+
+const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run]';
+
+/**
+ * `contests` (PIPE-contest-inventory): the stage over `--state`, one line per state with its status
+ * and its counts (`groups`, `placed` and one per reason). MEDSL's years are opened through the
+ * fetcher, as `results` opens them.
+ */
+function contestsCommand(module: StageModule): Command {
+  return {
+    name: 'contests',
+    usage: CONTESTS_USAGE,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      const { states } = args;
+      if (args.flags.size > 0 || states === null || (states !== 'all' && states.includes('US'))) {
+        console.error(`usage: pnpm run pipeline ${CONTESTS_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      // The counts each state's run reports, kept to print beside its status.
+      const details = new Map<string, string>();
+      const counted: StageModule = {
+        ...module,
+        async run(runCtx, state, opts) {
+          const result = await module.run(runCtx, state, opts);
+          const check = result.checks.find((c) => c.name === CONTESTS_CHECK);
+          if (check !== undefined) {
+            details.set(state, check.detail);
+          }
+          return result;
+        },
+      };
+      const { exitCode, summaries } = await runStage(counted, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      for (const summary of summaries) {
+        const failed =
+          summary.failedChecks.length > 0 ? ` failed=${summary.failedChecks.join(',')}` : '';
+        const detail = details.get(summary.state);
+        console.log(
+          `${args.dryRun ? 'dry run ' : ''}contests ${summary.state}: ${summary.status}${failed}${detail === undefined ? '' : `; ${detail}`}`,
+        );
+      }
+      return exitCode;
+    },
+  };
+}
 
 /** The `--source` list, or null when it is not given; undefined when it is not a list of ids. */
 function sourceList(args: ParsedArgs): readonly string[] | null | undefined {
@@ -1680,6 +1792,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.templates,
     }),
+    contestsCommand(stages.contests),
     stageCommand({
       name: 'expand',
       states: 'ST,ST|all',
@@ -1917,6 +2030,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     },
     wavesCommand,
     freshnessCommand,
+    contestsMeasureCommand,
     filingsCommand(deps),
     replayCommand(deps),
     coverageCommand,
@@ -2286,6 +2400,7 @@ export function defaultCliDeps(): CliDeps {
       known: s02Known,
       coops: s02Coops,
       templates: s03Templates,
+      contests: s03Contests,
       expand: s04Expand,
       deadlines: s05Deadlines,
       people: s09People,

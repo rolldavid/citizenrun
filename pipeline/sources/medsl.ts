@@ -2,7 +2,7 @@
 // (PIPE-results-money; D-322, D-331, D-332, D-922): every year from its by-state release on the
 // Harvard Dataverse. Every request goes through the fetcher, every file through ensureDatasetFile;
 // a file behind a guestbook is never fetched past the guestbook (needs_seed). Local returns are
-// never read (D-322).
+// read only for the contests the contest inventory places (D-942 O-B).
 import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
@@ -48,8 +48,11 @@ export const MEDSL_COLUMNS = [
  */
 export const MEDSL_PARTY_DETAILED = 'party_detailed';
 export const MEDSL_PARTY_DETAILED_FROM = 2024;
-/** LOCAL is never used (D-322). */
-export const MEDSL_READ_DATAVERSES = ['SENATE', 'HOUSE', 'STATE'] as const;
+/**
+ * The dataverses stage 7 reads. LOCAL rows are read for the contests the contest inventory places
+ * (D-942 O-B, amending D-322), through the LOCAL reader, which gives them their place columns.
+ */
+export const MEDSL_READ_DATAVERSES = ['SENATE', 'HOUSE', 'STATE', 'LOCAL'] as const;
 
 export type MedslRow = {
   year: number;

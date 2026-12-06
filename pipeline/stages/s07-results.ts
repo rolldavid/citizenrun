@@ -1,8 +1,9 @@
 // Stage 7, results (PIPE-results-money): MEDSL precinct returns of the 2018 to
-// 2024 general elections as B-results rows for federal, statewide and legislative offices. Stage 7
-// owns `results` and writes no facts. The district overlap runs in a scratch PostGIS database.
-// The state part adds the official exports of North Carolina, Washington, Louisiana and Virginia
-// (PIPE-results-state, D-322) to the same file, keeping the other part's rows.
+// 2024 general elections as B-results rows for federal, statewide and legislative offices, and for
+// the local contests the contest inventory places (D-942 O-B). Stage 7 owns `results` and writes no
+// facts. The district overlap runs in a scratch PostGIS database. The state part adds the official
+// results exports of every registered state source (PIPE-results-state, D-322) to the same file,
+// keeping the other part's rows; a key both give is merged and a disagreement listed (D-944).
 import { join } from 'node:path';
 import {
   BDistrictSchema,
@@ -13,6 +14,7 @@ import {
   text,
 } from '@citizenrun/shared';
 import { BResultSchema } from '@citizenrun/shared';
+import { PartySchema, nameKey } from '@citizenrun/shared';
 import type {
   BDistrict,
   BElectorContest,
@@ -25,6 +27,7 @@ import { z } from 'zod';
 import { loadParseContext } from '../filings/context.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
+import type { ConflictRow } from '../lib/conflicts.ts';
 import {
   loadElectoralVotes,
   loadMedslOfficeMap,
@@ -48,6 +51,8 @@ import { scratchServerUrl, withScratchDb } from '../lib/scratch-db.ts';
 import { readYamlFile } from '../lib/yaml.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { datasetEntry } from '../sources/dataset.ts';
+import { MEDSL_LOCAL_DATAVERSE, readMedslLocalRows, readsAsLocal } from '../sources/medsl-local.ts';
+import type { MedslLocalRow } from '../sources/medsl-local.ts';
 import {
   MEDSL_READ_DATAVERSES,
   MEDSL_YEARS,
@@ -66,7 +71,7 @@ import {
   runStateResults,
 } from '../sources/state-results/index.ts';
 import { listStoredExports, readTallies } from '../sources/state-results/store.ts';
-import type { ResultsState } from '../sources/state-results/index.ts';
+import type { InventoryResolveContext, ResultsState } from '../sources/state-results/index.ts';
 import { loadPastLayer, pastDataset } from '../sources/tiger-past.ts';
 import type { PastLayer } from '../sources/tiger-past.ts';
 import {
@@ -99,6 +104,12 @@ import type {
   Unmapped,
 } from './s07-results-map.ts';
 import { computeOverlap } from './s07-results-overlap.ts';
+import { inventoryOffices, localOfficeLookup } from './s07-results-local.ts';
+import type { LocalMapContext, LocalOffice, LocalUnmapped } from './s07-results-local.ts';
+import { ContestsInputMissing, DEFAULT_S03_CONTESTS_DEPS } from './s03-contests.ts';
+import { loadLocalContestRules } from './contests/rules.ts';
+import type { LocalContestRule } from './contests/rules.ts';
+import type { UnitIndexEntry } from './contests/resolve.ts';
 import {
   ELECTOR_RESULTS_FILE,
   PRESIDENT_DATAVERSE,
@@ -131,7 +142,7 @@ export const RESULTS_EXPORT_FORMAT_CHECK = 'results_export_format';
 /** The check of the state part, with the export's counts as JSON (PIPE-results-state). */
 export const RESULTS_EXPORT_CHECK = 'results_export';
 
-/** Which part a run makes: `medsl`, `state` (the four exports) or `all` (MEDSL first). */
+/** Which part a run makes: `medsl`, `state` (the state results exports) or `all` (MEDSL first). */
 export type ResultsPart = NonNullable<StageOptions['part']>;
 
 export type S07ResultsDeps = {
@@ -142,6 +153,10 @@ export type S07ResultsDeps = {
   readonly resultsHosts?: () => Promise<ReadonlySet<string>>;
   /** Reads the newest stored export of the state; rejects with ResultsFormatError when it is not of its format. */
   readonly readNewestExport?: (ctx: RunContext, state: ResultsState) => Promise<void>;
+  /** data/local-contests.yaml; loadLocalContestRules unless a test gives others. */
+  readonly loadLocalRules?: () => Promise<readonly LocalContestRule[]>;
+  /** The state's units for the inventory resolver; stage 1's jurisdictions and the Census listing by default. */
+  readonly loadUnits?: (ctx: RunContext, state: string) => Promise<readonly UnitIndexEntry[]>;
 };
 
 /**
@@ -149,15 +164,16 @@ export type S07ResultsDeps = {
  * that date is the state part's failure. Older dates that fail are counted in `results_export:<ST>`.
  */
 async function readNewestExport(ctx: RunContext, state: ResultsState): Promise<void> {
-  const source = STATE_RESULTS_SOURCES[state];
-  if (source.status === 'robots') {
-    return;
-  }
-  const newest = [...(await listStoredExports(ctx, source))].sort((a, b) =>
-    byteOrder(b.date, a.date),
-  )[0];
-  if (newest !== undefined) {
-    await readTallies(ctx, source, newest);
+  for (const source of STATE_RESULTS_SOURCES[state] ?? []) {
+    if (source.status !== 'export') {
+      continue;
+    }
+    const newest = [...(await listStoredExports(ctx, source))].sort((a, b) =>
+      byteOrder(b.date, a.date),
+    )[0];
+    if (newest !== undefined) {
+      await readTallies(ctx, source, newest);
+    }
   }
 }
 
@@ -176,6 +192,8 @@ export const UnmappedRowSchema = z.strictObject({
     'senate_special_ambiguous',
     'statewide_ambiguous',
     'no_office',
+    // A LOCAL row whose contest the inventory's rules do not place (D-942 O-B).
+    'local_unplaced',
   ]),
   rows: z.int().min(1),
 });
@@ -240,7 +258,7 @@ function unmappedKey(
 function addUnmapped(
   into: Map<string, UnmappedRow>,
   where: { year: number; dataverse: string; office: string; district: string },
-  reason: Unmapped,
+  reason: Unmapped | LocalUnmapped,
   rows: number,
 ): void {
   const fields = {
@@ -489,7 +507,12 @@ export async function scanPrecincts(
 ): Promise<PrecinctScan> {
   // County and jurisdiction, then the contest, then the precinct, then the candidate.
   const places = new Map<string, Map<string, Map<string, Map<string, ModeSums>>>>();
-  for await (const item of readMedslRows(lines, state)) {
+  for await (const raw of readMedslRows(lines, state)) {
+    // A row the LOCAL reader yields is scanned under LOCAL, as that reader names it (D-982).
+    const item =
+      'skip' in raw || raw.dataverse === MEDSL_LOCAL_DATAVERSE || !readsAsLocal(raw)
+        ? raw
+        : { ...raw, dataverse: MEDSL_LOCAL_DATAVERSE };
     if ('skip' in item || !dataverses.has(item.dataverse) || item.precinctKey === null) {
       continue;
     }
@@ -576,6 +599,8 @@ async function readYear(
     levels: ReadonlyMap<string, string>;
     parties: PartiesFile;
     retention: ReadonlyMap<string, RetentionOffice>;
+    /** The office of a LOCAL row through the contest inventory (D-942 O-B). */
+    local: (row: MedslLocalRow) => LocalOffice;
   },
 ): Promise<YearRead> {
   const read: YearRead = {
@@ -598,7 +623,8 @@ async function readYear(
     const seen = read.dates.get(item.date) ?? emptyDateOffices();
     noteDateOffice(seen, item, x.map.officeMap, x.levels);
     read.dates.set(item.date, seen);
-    if (!READ_DATAVERSES.has(item.dataverse)) {
+    // LOCAL rows are read below, with their place columns.
+    if (!READ_DATAVERSES.has(item.dataverse) || item.dataverse === MEDSL_LOCAL_DATAVERSE) {
       continue;
     }
     const verdict = scan.verdict(item);
@@ -620,7 +646,55 @@ async function readYear(
     const kind = contestKind(medsl, resolved.slug, item.date, x.retention);
     accumulate(read, item, kind, resolved.slug, source.sourceUrl, x.parties);
   }
+  await readLocalRows(source, scan, x, read);
   return read;
+}
+
+/**
+ * The LOCAL rows of one year's file (D-942 O-B): each counted row's contest is placed by the
+ * inventory's rules and counts towards that office, aggregated as every other contest is; a row
+ * with no office is reported. A file without the place columns gives no LOCAL row.
+ */
+async function readLocalRows(
+  source: Extract<MedslYearSource, { status: 'ok' }>,
+  scan: PrecinctScan,
+  x: Parameters<typeof readYear>[1],
+  read: YearRead,
+): Promise<void> {
+  try {
+    for await (const item of readMedslLocalRows(source.lines(), x.state)) {
+      if ('skip' in item) {
+        // Counted with every other row's value rule by the first pass.
+        continue;
+      }
+      bump(read.counts, 'local_rows');
+      const verdict = scan.verdict(item);
+      if (verdict !== 'count') {
+        bump(read.counts, `rows_skipped:${verdict}`);
+        continue;
+      }
+      const medsl = medslKind(item.stage, item.special);
+      if (medsl === null) {
+        bump(read.counts, `rows_skipped:stage:${item.stage}`);
+        continue;
+      }
+      const found = x.local(item);
+      if ('unmapped' in found) {
+        bump(read.counts, found.unmapped === 'no_office' ? 'local_no_office' : 'local_unplaced');
+        addUnmapped(read.unmapped, item, found.unmapped, 1);
+        continue;
+      }
+      const kind = contestKind(medsl, found.slug, item.date, x.retention);
+      accumulate(read, item, kind, found.slug, source.sourceUrl, x.parties);
+    }
+  } catch (error) {
+    if (!(error instanceof MedslHeaderError)) {
+      throw error;
+    }
+    // The file lacks a place column the LOCAL reader needs: its federal, state and legislative
+    // rows stand; its local contests are not read.
+    bump(read.counts, 'local_header_missing');
+  }
 }
 
 function accumulate(
@@ -738,7 +812,7 @@ export function isResultsState(state: string): state is ResultsState {
 }
 
 /**
- * Runs the results stage over `states` for one part. The state part runs only for the four export
+ * Runs the results stage over `states` for one part. The state part runs only for the results
  * states: any other state is skipped with a `stage.done` line and no file, its output untouched.
  */
 export async function runResults(
@@ -795,12 +869,9 @@ async function defaultResultsHosts(): Promise<ReadonlySet<string>> {
 }
 
 /** The state-export source ids, whose `datasets` entries belong to the state part. */
-const STATE_EXPORT_DATASETS: ReadonlySet<string> = new Set([
-  'nc-enrs',
-  'wa-results',
-  'la-results',
-  'va-results',
-]);
+const STATE_EXPORT_DATASETS: ReadonlySet<string> = new Set(
+  Object.values(STATE_RESULTS_SOURCES).flatMap((list) => list.map((source) => source.id)),
+);
 
 function isExportCheck(name: string): boolean {
   return (
@@ -808,6 +879,10 @@ function isExportCheck(name: string): boolean {
     name.startsWith(`${RESULTS_EXPORT_CHECK}:`) ||
     name.startsWith(`${RESULTS_EXPORT_FORMAT_CHECK}:`)
   );
+}
+
+function parsedRows(list: readonly (StoredRow | BResult)[]): BResult[] {
+  return list.map((item) => ('raw' in item && 'row' in item ? item.row : item));
 }
 
 /**
@@ -819,22 +894,191 @@ function mergeStored(
   state: readonly (StoredRow | BResult)[],
 ): Readonly<Record<string, unknown>>[] {
   const raw = new Map<BResult, Readonly<Record<string, unknown>>>();
-  const parsed = (list: readonly (StoredRow | BResult)[]): BResult[] =>
-    list.map((item) => {
-      if ('raw' in item && 'row' in item) {
-        raw.set(item.row, item.raw);
-        return item.row;
-      }
-      return item;
-    });
-  return mergeResultRows(parsed(medsl), parsed(state)).map((row) => raw.get(row) ?? row);
+  for (const item of [...medsl, ...state]) {
+    if ('raw' in item && 'row' in item) {
+      raw.set(item.row, item.raw);
+    }
+  }
+  return mergeResultRows(parsedRows(medsl), parsedRows(state)).map((row) => raw.get(row) ?? row);
 }
 
-/** The state part of one export state (PIPE-results-state): its rows, check and dataset. */
+/** The coverage counts of the two-source comparison (D-944). */
+const CONFLICT_COUNTS = [
+  'results_conflict',
+  'results_conflict:total_votes',
+  'results_conflict:winners',
+  'results_conflict_unreported',
+  'results_two_sources',
+] as const;
+
+export type ResultConflicts = {
+  /** Keys both sources give. */
+  readonly twoSources: number;
+  /** Keys whose winner set or total votes differ, and per field. */
+  readonly conflicts: number;
+  readonly winners: number;
+  readonly totalVotes: number;
+  /** The conflicts report's rows: a disagreement its schema can hold (a value is a date or a party key). */
+  readonly rows: readonly ConflictRow[];
+  /** Disagreements the report cannot hold: a total, or winners not told apart by one party key each. */
+  readonly unreported: number;
+};
+
+/** The winners of a row as a sorted set of name keys; null for a row without candidates (a retention row). */
+function winnerKeys(row: BResult): readonly string[] | null {
+  if (row.candidates === null) return null;
+  return [
+    ...new Set(
+      row.candidates
+        .filter((candidate) => candidate.winner)
+        .map((candidate) => nameKey(candidate.name, null) ?? ''),
+    ),
+  ].sort();
+}
+
+/** The one winner's party key of a row with one winner, else null. */
+function soleWinnerParty(row: BResult): string | null {
+  const winners = (row.candidates ?? []).filter((candidate) => candidate.winner);
+  const [only] = winners;
+  if (winners.length !== 1 || only === undefined) return null;
+  return PartySchema.safeParse(only.party).success ? only.party : null;
+}
+
+/**
+ * Two-source conflicts (D-944): on every key a MEDSL row and a state-export row both give, the
+ * merged row stands; when their winner sets (by name key) or their total votes differ the key is a
+ * conflict, and the disagreement is listed in the conflicts report where its schema can hold it.
+ */
+export function resultConflicts(
+  medsl: readonly BResult[],
+  exported: readonly BResult[],
+  merged: readonly BResult[],
+): ResultConflicts {
+  const fromMedsl = new Map(medsl.map((row) => [row.source_key, row]));
+  const kept = new Map(merged.map((row) => [row.source_key, row]));
+  let twoSources = 0;
+  let conflicts = 0;
+  let winners = 0;
+  let totalVotes = 0;
+  let unreported = 0;
+  const rows: ConflictRow[] = [];
+  for (const other of exported) {
+    const base = fromMedsl.get(other.source_key);
+    if (base === undefined) continue;
+    twoSources += 1;
+    const chosen = kept.get(other.source_key) ?? base;
+    const lost = chosen === other ? base : other;
+    const [chosenWinners, lostWinners] = [winnerKeys(chosen), winnerKeys(lost)];
+    const winnersDiffer =
+      chosenWinners !== null &&
+      lostWinners !== null &&
+      chosenWinners.join('|') !== lostWinners.join('|');
+    const totalsDiffer = chosen.total_votes !== lost.total_votes;
+    if (!winnersDiffer && !totalsDiffer) continue;
+    conflicts += 1;
+    if (totalsDiffer) {
+      totalVotes += 1;
+      // A total is not a value the conflicts report holds.
+      unreported += 1;
+    }
+    if (!winnersDiffer) continue;
+    winners += 1;
+    const chosenParty = soleWinnerParty(chosen);
+    const lostParty = soleWinnerParty(lost);
+    if (
+      chosenParty === null ||
+      lostParty === null ||
+      chosenParty === lostParty ||
+      chosen.checked_at === null ||
+      lost.checked_at === null
+    ) {
+      // The report holds party keys, never names: winners it cannot tell apart are counted only.
+      unreported += 1;
+      continue;
+    }
+    const row = ConflictRowSchema.safeParse({
+      table: 'results',
+      row_key: chosen.source_key,
+      field: 'winners',
+      chosen: { value: chosenParty, source_url: chosen.source_url, checked_at: chosen.checked_at },
+      others: [
+        {
+          value: lostParty,
+          source_url: lost.source_url,
+          quote: null,
+          checked_at: lost.checked_at,
+        },
+      ],
+    });
+    if (row.success) {
+      rows.push(row.data);
+    } else {
+      unreported += 1;
+    }
+  }
+  return { twoSources, conflicts, winners, totalVotes, rows, unreported };
+}
+
+/** The coverage rows with the two-source counts set to `found`'s, sorted by name. */
+function withConflictCounts(
+  coverage: readonly Readonly<Record<string, unknown>>[],
+  found: ResultConflicts,
+): Readonly<Record<string, unknown>>[] {
+  const values: Readonly<Record<(typeof CONFLICT_COUNTS)[number], number>> = {
+    results_conflict: found.conflicts,
+    'results_conflict:total_votes': found.totalVotes,
+    'results_conflict:winners': found.winners,
+    results_conflict_unreported: found.unreported,
+    results_two_sources: found.twoSources,
+  };
+  const names: ReadonlySet<string> = new Set(CONFLICT_COUNTS);
+  return [
+    ...coverage.filter((row) => !names.has(String(row['name']))),
+    ...CONFLICT_COUNTS.map((name) => CoverageRowSchema.parse({ name, value: values[name] })),
+  ].sort((a, b) => byteOrder(String(a['name']), String(b['name'])));
+}
+
+/** Merges the two parts' rows, lists their conflicts (outside a dry run) and counts them. */
+async function mergeParts(
+  ctx: RunContext,
+  state: string,
+  opts: StageOptions,
+  medsl: readonly (StoredRow | BResult)[],
+  exported: readonly (StoredRow | BResult)[],
+  coverage: readonly Readonly<Record<string, unknown>>[],
+): Promise<{
+  results: Readonly<Record<string, unknown>>[];
+  coverage: Readonly<Record<string, unknown>>[];
+}> {
+  const results = mergeStored(medsl, exported);
+  const found = resultConflicts(
+    parsedRows(medsl),
+    parsedRows(exported),
+    mergeResultRows(parsedRows(medsl), parsedRows(exported)),
+  );
+  if (found.conflicts > 0) {
+    ctx.log.info('s07_results.conflicts', {
+      state,
+      results_conflict: found.conflicts,
+      listed: found.rows.length,
+      unreported: found.unreported,
+    });
+  }
+  if (!opts.dryRun) {
+    const key = bucketKeys.conflictsReport('s07-results', state);
+    if (found.rows.length > 0 || (await ctx.bucket.head(key)) !== null) {
+      await writeConflicts(ctx, 's07-results', state, found.rows);
+    }
+  }
+  return { results, coverage: withConflictCounts(coverage, found) };
+}
+
+/** The state part of one results state (PIPE-results-state): its rows, checks and datasets. */
 async function statePart(
   ctx: RunContext,
   state: ResultsState,
   deps: S07ResultsDeps,
+  inventory: InventoryResolveContext,
 ): Promise<
   | { kind: 'failed'; check: Check }
   | { kind: 'rows'; rows: readonly BResult[]; checks: Check[]; datasets: Datasets }
@@ -854,6 +1098,7 @@ async function statePart(
     const outcome = await (deps.runStateResults ?? runStateResults)(ctx, state, {
       parseContext: await loadParseContext(ctx, state, ctx.today),
       certificationByElectionKey: certification,
+      inventory,
     });
     await (deps.readNewestExport ?? readNewestExport)(ctx, state);
     return {
@@ -861,6 +1106,8 @@ async function statePart(
       rows: outcome.rows,
       checks: [
         outcome.check,
+        // One check per source of the state (`results_export:<ST>:<source id>`).
+        ...(outcome.checks ?? []),
         { name: `${RESULTS_EXPORT_FORMAT_CHECK}:${state}`, passed: true, detail: 'read' },
       ],
       datasets: { ...outcome.datasets },
@@ -921,20 +1168,29 @@ async function runPart(
         { ...previous.datasets },
       );
     }
-    const exported = await statePart(ctx, state, deps);
+    const offices = await stateOffices(ctx, state);
+    const exported = await statePart(
+      ctx,
+      state,
+      deps,
+      await localContext(ctx, state, offices, deps),
+    );
     if (exported.kind === 'failed') {
       return { files: [], checks: [...keptChecks, exported.check], datasets: keptDatasets };
     }
+    const merged = await mergeParts(ctx, state, opts, medsl, exported.rows, previous.coverage);
     return write(
-      mergeStored(medsl, exported.rows),
+      merged.results,
       previous.unmapped,
-      previous.coverage,
+      merged.coverage,
       [...keptChecks, ...exported.checks],
       { ...keptDatasets, ...exported.datasets },
     );
   }
 
-  const fresh = await medslPart(ctx, state, deps);
+  const offices = await stateOffices(ctx, state);
+  const local = await localContext(ctx, state, offices, deps);
+  const fresh = await medslPart(ctx, state, deps, { offices, local });
   if (fresh.kind === 'failed') {
     return fresh.result;
   }
@@ -942,10 +1198,11 @@ async function runPart(
     // The previous output's state-export rows, their check and dataset are kept.
     const previous = await previousOutput(ctx, state);
     const exportRows = previous.results.filter((item) => isStateExportRow(item.row, hosts));
+    const merged = await mergeParts(ctx, state, opts, fresh.results, exportRows, fresh.coverage);
     return write(
-      mergeStored(fresh.results, exportRows),
+      merged.results,
       fresh.unmapped,
-      fresh.coverage,
+      merged.coverage,
       [...fresh.checks, ...previous.checks.filter((check) => isExportCheck(check.name))],
       {
         ...fresh.datasets,
@@ -956,14 +1213,15 @@ async function runPart(
     );
   }
   // `all`: MEDSL first, then the state part on the fresh MEDSL rows.
-  const exported = await statePart(ctx, state, deps);
+  const exported = await statePart(ctx, state, deps, local);
   if (exported.kind === 'failed') {
     return { files: [], checks: [...fresh.checks, exported.check], datasets: fresh.datasets };
   }
+  const merged = await mergeParts(ctx, state, opts, fresh.results, exported.rows, fresh.coverage);
   return write(
-    mergeStored(fresh.results, exported.rows),
+    merged.results,
     fresh.unmapped,
-    fresh.coverage,
+    merged.coverage,
     [...fresh.checks, ...exported.checks],
     { ...fresh.datasets, ...exported.datasets },
   );
@@ -980,9 +1238,13 @@ type MedslPart =
       datasets: Datasets;
     };
 
-/** The MEDSL part (PIPE-results-money): the rows of the state's MEDSL years, not yet written. */
-async function medslPart(ctx: RunContext, state: string, deps: S07ResultsDeps): Promise<MedslPart> {
-  // 1. Inputs.
+/** The state's offices from stage 2 and stage 4: their references and titles. */
+type StateOffices = {
+  readonly refs: readonly OfficeRefRow[];
+  readonly titles: ReadonlyMap<string, string>;
+};
+
+async function stateOffices(ctx: RunContext, state: string): Promise<StateOffices> {
   const refs = [
     ...((await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? []),
     ...((await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
@@ -994,6 +1256,43 @@ async function medslPart(ctx: RunContext, state: string, deps: S07ResultsDeps): 
       titles.set(office.slug, office.title);
     }
   }
+  return { refs, titles };
+}
+
+/**
+ * What the contest inventory's resolver reads for the state (D-942 O-B): its placing rules, its
+ * units and its offices. A state with no stage 1 jurisdictions has no unit, so no contest is placed.
+ */
+async function localContext(
+  ctx: RunContext,
+  state: string,
+  offices: StateOffices,
+  deps: S07ResultsDeps,
+): Promise<LocalMapContext> {
+  const rules = (await (deps.loadLocalRules ?? loadLocalContestRules)()).filter(
+    (rule) => rule.state === state,
+  );
+  let units: readonly UnitIndexEntry[] = [];
+  try {
+    units = await (deps.loadUnits ?? DEFAULT_S03_CONTESTS_DEPS.loadUnits)(ctx, state);
+  } catch (error) {
+    if (!(error instanceof ContestsInputMissing)) {
+      throw error;
+    }
+    ctx.log.warn('s07_results.local_units_missing', { state });
+  }
+  return { state, rules, units, offices: inventoryOffices(offices.refs, offices.titles) };
+}
+
+/** The MEDSL part (PIPE-results-money): the rows of the state's MEDSL years, not yet written. */
+async function medslPart(
+  ctx: RunContext,
+  state: string,
+  deps: S07ResultsDeps,
+  inputs: { readonly offices: StateOffices; readonly local: LocalMapContext },
+): Promise<MedslPart> {
+  // 1. Inputs.
+  const { refs, titles } = inputs.offices;
   const elections = await loadStateElections(ctx, state);
   const electionKeys: ReadonlySet<string> = new Set(elections.map((row) => row.source_key));
   const retention = retentionOffices({
@@ -1083,6 +1382,7 @@ async function medslPart(ctx: RunContext, state: string, deps: S07ResultsDeps): 
           },
         );
   const map = mapContext({ state, stateFips, refs, titles, officeMap, overlap, pastFeatures });
+  const local = localOfficeLookup(inputs.local);
 
   // 4 to 8. Rows per year, aggregated by contest.
   const counts = new Map<string, number>();
@@ -1099,7 +1399,7 @@ async function medslPart(ctx: RunContext, state: string, deps: S07ResultsDeps): 
     let passed = source.status === 'ok';
     if (source.status === 'ok') {
       try {
-        const read = await readYear(source, { state, map, levels, parties, retention });
+        const read = await readYear(source, { state, map, levels, parties, retention, local });
         bump(counts, `rows_read:${String(year)}`, read.rows);
         yearsRead.push(year);
         contests.push(...read.contests.values());
@@ -1200,6 +1500,22 @@ async function medslPart(ctx: RunContext, state: string, deps: S07ResultsDeps): 
   bump(counts, 'contests', contests.length);
   bump(counts, 'results', results.length);
   bump(counts, 'candidates_cut', 0);
+  // The local contests (D-942 O-B): rows read, contests aggregated, results kept, rows unplaced.
+  const isLocal = (origin: BuiltContest['origin']): boolean =>
+    origin.dataverse === MEDSL_LOCAL_DATAVERSE;
+  bump(counts, 'local_rows', 0);
+  bump(counts, 'local_contests', contests.filter((acc) => isLocal(acc.origin)).length);
+  bump(counts, 'local_results', unique.kept.filter((item) => isLocal(item.origin)).length);
+  bump(counts, 'local_unplaced', 0);
+  bump(counts, 'local_no_office', 0);
+  ctx.log.info('s07_results.local', {
+    state,
+    local_rows: counts.get('local_rows') ?? 0,
+    local_contests: counts.get('local_contests') ?? 0,
+    local_results: counts.get('local_results') ?? 0,
+    local_unplaced: counts.get('local_unplaced') ?? 0,
+    local_no_office: counts.get('local_no_office') ?? 0,
+  });
   for (const row of unmappedRows) {
     bump(counts, `unmapped:${row.reason}`);
   }

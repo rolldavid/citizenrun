@@ -14,7 +14,9 @@ import type { ParseContext } from '../../filings/types.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { parseContextFromFile } from '../../testing/filings.ts';
 import { getTestBucket, resetStorage } from '../../testing/setup.ts';
-import { runStateResults } from './index.ts';
+import { loadSources } from '../../lib/data-files.ts';
+import { CLARITY_ELECTIONS_FILE, loadClarityElections } from './clarity.ts';
+import { CLARITY_COUNTY_STATES, STATE_RESULTS_SOURCES, runStateResults } from './index.ts';
 import {
   ExportSidecarSchema,
   ListingFileSchema,
@@ -329,5 +331,129 @@ describe('runStateResults', () => {
       ['nc-charlotte-city-council-at-large|2024-09-02|general|', null, false],
       ['nc-charlotte-city-mayor-of-charlotte|2024-09-02|general|', null, false],
     ]);
+  });
+
+  it('every registered source has a sources.yaml entry with results_host and a cadence', async () => {
+    const entries = new Map((await loadSources()).map((entry) => [entry.id, entry]));
+    const registered = Object.entries(STATE_RESULTS_SOURCES).flatMap(([state, list]) =>
+      list.map((source) => ({ state, source })),
+    );
+    expect(registered.length).toBeGreaterThan(10);
+    for (const { state, source } of registered) {
+      const entry = entries.get(source.id);
+      expect(entry, source.id).toBeDefined();
+      expect(entry?.results_host, source.id).toBe(true);
+      expect(entry?.cadence, source.id).toBeDefined();
+      expect(source.state, source.id).toBe(state);
+      // A host that refused the fetcher or whose terms forbid reading ships as robots or terms.
+      expect(['export', 'robots', 'terms'], source.id).toContain(source.status);
+    }
+    // Every source id of the stage is registered in some state.
+    expect([...new Set(registered.map(({ source }) => source.id))].sort()).toEqual([
+      'clarity-enr',
+      'co-sos-results',
+      'fl-dos-results',
+      'la-results',
+      'mn-sos-results',
+      'nc-enrs',
+      'ne-sos-results',
+      'oh-sos-results',
+      'pa-dos-results',
+      'va-results',
+      'wa-results',
+      'wi-wec-results',
+    ]);
+  });
+
+  it('the county Clarity source is registered for every state data/clarity-elections.yaml lists, after the statewide one', async () => {
+    const listed = [
+      ...new Set(
+        (await loadClarityElections())
+          .filter((entry) => entry.county_fips !== null)
+          .map((entry) => entry.state),
+      ),
+    ].sort();
+    expect([...CLARITY_COUNTY_STATES].sort(), CLARITY_ELECTIONS_FILE).toEqual(listed);
+    for (const [state, list] of Object.entries(STATE_RESULTS_SOURCES)) {
+      const ids = list.map((source) => source.id);
+      const county = ids.indexOf('clarity-enr');
+      expect(county === -1, state).toBe(
+        !(CLARITY_COUNTY_STATES as readonly string[]).includes(state),
+      );
+      if (county !== -1) expect(county, state).toBe(ids.length - 1);
+    }
+    expect(STATE_RESULTS_SOURCES.PA?.map((source) => source.id)).toEqual([
+      'pa-dos-results',
+      'clarity-enr',
+    ]);
+  });
+
+  it('a state with a statewide and a county source runs both and reports two checks', async () => {
+    const bucket = await data();
+    const zip = new Uint8Array(
+      readFileSync(join(FIXTURES, 'clarity/allegheny-detailxml-2024-11-05-cut.zip')),
+    );
+    const key = exportKey('clarity-enr', '2024-11-05', '2024-11-06', '42003-122424-detailxml.zip');
+    const written = await bucket.putBytes(key, zip, 'application/zip');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: 'https://results.enr.clarityelections.com/PA/Allegheny/122424/355869/reports/detailxml.zip',
+        fetched_at: '2024-11-06T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+    // Every other listed date of the county sites answers 404: nothing published.
+    const fetcher = fakeFetcher(bucket);
+    const { ctx } = runOf(bucket, fetcher, '2026-12-06T17:00:00.000Z');
+    const parse: ParseContext = {
+      state: 'PA',
+      today: ctx.today,
+      checkedAt: ctx.now.toISOString(),
+      jurisdictions: [],
+      districts: [],
+      offices: [],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const outcome = await runStateResults(ctx, 'PA', {
+      parseContext: parse,
+      certificationByElectionKey: new Map(),
+    });
+    // The statewide host refused the fetcher (robots): no request goes to it.
+    const hosts = new Set(fetcher.requests.map((recorded) => new URL(recorded.req.url).hostname));
+    expect([...hosts]).toEqual(['results.enr.clarityelections.com']);
+    const checks = (outcome.checks ?? []).map((check) => ({
+      name: check.name,
+      detail: JSON.parse(check.detail) as Record<string, unknown>,
+    }));
+    expect(checks.map((check) => check.name)).toEqual([
+      'results_export:PA:pa-dos-results',
+      'results_export:PA:clarity-enr',
+    ]);
+    expect(checks[0]?.detail).toMatchObject({
+      source: 'pa-dos-results',
+      status: 'robots',
+      dates: 0,
+    });
+    // The saved export's four contests are read; with no inventory context none reaches an office.
+    expect(checks[1]?.detail).toMatchObject({
+      source: 'clarity-enr',
+      status: 'loaded',
+      dates: 1,
+      contests: 4,
+      mapped: 0,
+    });
+    expect(outcome.check.name).toBe('results_export:PA');
+    expect(JSON.parse(outcome.check.detail)).toMatchObject({
+      source: 'pa-dos-results,clarity-enr',
+      status: 'loaded',
+      dates: 1,
+    });
   });
 });
