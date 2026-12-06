@@ -1,6 +1,7 @@
 // PIPE-results-state: the official results of the states' results sources as B-results rows,
 // mapped to offices through each state's filing contest map or the contest inventory, certified only
-// after the state's certification date, and never asked for on election night.
+// after the state's certification date, and asked for on election night only where the host's
+// terms allow it (D-945).
 import { classifyTurnout, novemberElectionDay } from '@citizenrun/rules';
 import { STATE_CODES, TurnoutClassSchema } from '@citizenrun/shared';
 import type { StateCode } from '@citizenrun/shared';
@@ -8,6 +9,8 @@ import type { BResult, TurnoutClass } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { ContestOffice, ParseContext } from '../../filings/types.ts';
 import { BucketJsonError } from '../../lib/bucket.ts';
+import { loadSources } from '../../lib/data-files.ts';
+import { electionNightAllowed } from '../../lib/fetch/hours.ts';
 import { NdjsonLineError } from '../../lib/ndjson.ts';
 import {
   StageOutputMismatchError,
@@ -20,16 +23,24 @@ import { loadTimezoneRegister, zoneForState } from '../../lib/timezones.ts';
 import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-map.ts';
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { tallyToResult } from './aggregate.ts';
+import { claritySource } from './clarity.ts';
+import { SOURCE as coSosResults } from './co.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { dueElectionDates, isElectionNight, localDateTime } from './due.ts';
+import { SOURCE as flDosResults } from './fl.ts';
 import { laResults } from './la.ts';
+import { SOURCE as mnSosResults } from './mn.ts';
 import { ncEnrs } from './nc.ts';
+import { SOURCE as neSosResults } from './ne.ts';
+import { SOURCE as ohSosResults } from './oh.ts';
+import { SOURCE as paDosResults } from './pa.ts';
 import { listStoredExports, readListing, readTallies, writeListing } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
 import { vaResults } from './va.ts';
 import { waResults } from './wa.ts';
+import { SOURCE as wiWecResults } from './wi.ts';
 
 export type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
 export { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -37,14 +48,39 @@ export { isStateExportRow, mergeResultRows } from './merge.ts';
 
 export type { InventoryResolveContext } from './contest.ts';
 
+/** The states whose county Clarity sites data/clarity-elections.yaml lists (`clarity-enr`). */
+export const CLARITY_COUNTY_STATES = ['MI', 'PA', 'TX'] as const satisfies readonly StateCode[];
+
+const clarityCounty: Readonly<Partial<Record<StateCode, StateResultsSource>>> = Object.freeze(
+  Object.fromEntries(CLARITY_COUNTY_STATES.map((state) => [state, claritySource(state, 'county')])),
+);
+
+/** A state's statewide source (if any), then its county Clarity source (if any). */
+function sourcesOf(state: StateCode, statewide: StateResultsSource | null) {
+  const county = clarityCounty[state];
+  return Object.freeze([
+    ...(statewide === null ? [] : [statewide]),
+    ...(county === undefined ? [] : [county]),
+  ]);
+}
+
 /** Each state's results sources, run in list order: a statewide source first, then county ones. */
 export const STATE_RESULTS_SOURCES: Readonly<
   Partial<Record<StateCode, readonly StateResultsSource[]>>
 > = Object.freeze({
-  NC: Object.freeze([ncEnrs]),
-  WA: Object.freeze([waResults]),
-  LA: Object.freeze([laResults]),
-  VA: Object.freeze([vaResults]),
+  NC: sourcesOf('NC', ncEnrs),
+  WA: sourcesOf('WA', waResults),
+  LA: sourcesOf('LA', laResults),
+  VA: sourcesOf('VA', vaResults),
+  MN: sourcesOf('MN', mnSosResults),
+  NE: sourcesOf('NE', neSosResults),
+  CO: sourcesOf('CO', coSosResults),
+  FL: sourcesOf('FL', flDosResults),
+  WI: sourcesOf('WI', wiWecResults),
+  OH: sourcesOf('OH', ohSosResults),
+  PA: sourcesOf('PA', paDosResults),
+  MI: sourcesOf('MI', null),
+  TX: sourcesOf('TX', null),
 });
 
 /** The states with a results source. */
@@ -73,6 +109,23 @@ export type StateResultsOutcome = {
   readonly checks?: readonly Check[];
   readonly coverage: Coverage;
 };
+
+/** A source's election-night reading (data/sources.yaml `election_night_reads`, D-945): its poll-closing hour, or null. */
+let electionNightReads: Promise<ReadonlyMap<string, string>> | null = null;
+
+async function pollsCloseOf(source: StateResultsSource): Promise<string | null> {
+  electionNightReads ??= loadSources().then(
+    (entries) =>
+      new Map(
+        entries.flatMap((entry) =>
+          entry.results_host && entry.election_night_reads && entry.polls_close_local !== undefined
+            ? [[entry.id, entry.polls_close_local] as const]
+            : [],
+        ),
+      ),
+  );
+  return (await electionNightReads).get(source.id) ?? null;
+}
 
 /** A listing older than this is read again. */
 const LISTING_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -358,21 +411,39 @@ async function runSource(
   const parse = input.parseContext;
   const localToday = localDateTime(ctx.now, zone).date;
   const stored = new Map((await listStoredExports(ctx, source)).map((s) => [s.date, s]));
-  const stateDates = [...new Set(parse.elections.map((election) => election.date))].sort();
+  // A source that lists its elections without a request (the Clarity sites of
+  // data/clarity-elections.yaml) adds them to the state's own; North Carolina's listing is read below.
+  const ownList = state === 'NC' ? null : await source.listDates(ctx);
+  const stateDates = [
+    ...new Set([...parse.elections.map((election) => election.date), ...(ownList ?? [])]),
+  ].sort();
   const knownDates = new Set([...stateDates.filter((date) => date < localToday), ...stored.keys()]);
   let fetched = 0;
   let failures = 0;
 
-  // No request on election night (D-331).
-  const night = isElectionNight({
-    electionDates: [...knownDates, ...stateDates],
-    now: ctx.now,
-    zone,
-  });
-  if (night) {
+  // No request on election night (D-331), except to a host whose terms allow reading live returns,
+  // from the state's poll-closing hour (D-945).
+  const nightDates = [...knownDates, ...stateDates];
+  const pollsClose = await pollsCloseOf(source);
+  const night = isElectionNight({ electionDates: nightDates, now: ctx.now, zone });
+  const readsTonight =
+    pollsClose !== null &&
+    electionNightAllowed({
+      electionDates: nightDates,
+      now: ctx.now.getTime(),
+      zone,
+      pollsCloseLocal: pollsClose,
+    });
+  if (night && !readsTonight) {
     ctx.log.info('results_export.election_night', { state, source: source.id });
   } else {
-    const due = dueElectionDates({ electionDates: stateDates, now: ctx.now, zone });
+    const due = dueElectionDates({
+      electionDates: stateDates,
+      now: ctx.now,
+      zone,
+      electionNight: pollsClose !== null,
+      pollsCloseLocal: pollsClose,
+    });
     let backfill: readonly string[];
     if (state === 'NC') {
       const listing = await readListing(ctx, state);

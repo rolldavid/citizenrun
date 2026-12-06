@@ -297,8 +297,27 @@ describe('the command line', () => {
       makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
     });
     const out = join(dir, 'plan.json');
-    expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
-    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC', 'WA'] });
+    // An empty home: no state has an election or a stored export.
+    bucketCalls.memory = true;
+    // The Monday run (11:37 UTC): with no election near, each state's mode is weekly (D-945).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-07T11:37:00.000Z'));
+      expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({
+        states: ['NC', 'WA'],
+        modes: [
+          { state: 'NC', mode: 'weekly' },
+          { state: 'WA', mode: 'weekly' },
+        ],
+      });
+      // Another hour of the week: the states, and no mode.
+      vi.setSystemTime(new Date('2026-12-08T15:37:00.000Z'));
+      expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC', 'WA'], modes: [] });
+    } finally {
+      vi.useRealTimers();
+    }
     expect(stub.runs()).toBe(0);
   });
 

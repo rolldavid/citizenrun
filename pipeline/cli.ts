@@ -108,6 +108,7 @@ import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import { s07Money } from './stages/s07-money.ts';
 import { runResults, s07Results } from './stages/s07-results.ts';
+import { planResults } from './stages/s07-results-plan.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
 import { s11Lean } from './stages/s11-lean.ts';
@@ -267,7 +268,8 @@ const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
 
 /**
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
- * runs only for the four export states (runResults).
+ * runs only for the states with a results source (runResults). `--plan-out` writes the states and
+ * each one's mode for this hour's run of the results workflow (PIPE-wf-results, D-945).
  */
 function resultsCommand(module: StageModule): Command {
   const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all]`;
@@ -291,7 +293,8 @@ function resultsCommand(module: StageModule): Command {
         const wanted = args.states;
         const states =
           wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
-        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        const modes = await planResults(ctx, states);
+        writeFileSync(planOut, `${JSON.stringify({ states, modes })}\n`);
         return 0;
       }
       const { exitCode, summaries } = await runResults(module, ctx, args.states ?? 'all', {

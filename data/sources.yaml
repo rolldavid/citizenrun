@@ -229,7 +229,7 @@
   url_template: https://www.archives.gov/electoral-college/{yyyy}
   cadence: on_publication
   fetch_class: dataset
-  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     {
       name: "the Archives' Electoral College results after each presidential election",
@@ -437,7 +437,7 @@
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
-  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: medsl-precinct-2024
@@ -456,7 +456,7 @@
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
-  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: tiger-cd-past
@@ -474,7 +474,7 @@
   notes: TIGER2018 and TIGER2020 hold tl_<year>_us_cd116.zip; TIGER2022 holds tl_2022_<fips>_cd118.zip and tl_2022_us_cd116.zip; TIGER2024 holds tl_2024_<fips>_cd119.zip. robots.txt of www2.census.gov allows the directories.
   cadence: on_publication
   fetch_class: dataset
-  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: tiger-sld-past
@@ -492,7 +492,7 @@
   notes: Each of TIGER2018, TIGER2020, TIGER2022 and TIGER2024 holds tl_<year>_<fips>_sldu.zip and tl_<year>_<fips>_sldl.zip per state; Nebraska and DC have no SLDL file. robots.txt of www2.census.gov allows the directories.
   cadence: on_publication
   fetch_class: dataset
-  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 11 * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: fec-weball
@@ -1706,7 +1706,7 @@
   notes: "Robots, s3.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge page), so every path is allowed (RFC 9309, 4xx). The listing (one request on 2026-12-04, not truncated) holds 87 date folders ENRS/<YYYY_MM_DD>/ from ENRS/1990_11_06/ to ENRS/2026_11_03/, the first from 2010 being ENRS/2010_05_04/, plus the folders ENRS/Request/, ENRS/recount/ and ENRS/sample_audit/. A date folder is listed with ?prefix=ENRS/<YYYY_MM_DD>/; the newest, ENRS/2026_11_03/, holds results_pct_20261103.zip beside absentee, polling place, provisional and history files. Each date's precinct zip (date folders saved on 2026-12-04) holds results_pct_<YYYYMMDD>.txt, whose header has these layouts: 2010 to 2013 (quoted, comma-delimited), 2014 to 2016, November 2016, 2018 to 2023 with and without a trailing tab, 2024 and March 2026 with it, and 2025 to November 2026 without it."
   cadence: on_publication
   fetch_class: adapter
-  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -1751,7 +1751,7 @@
   fields: [County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName]
   notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName."
   cadence: on_publication
-  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -1794,7 +1794,7 @@
   notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia"). Each sheet opens with the rows "Louisiana Secretary of State", "Election Results" and "Election Date: <date>" (the workbook of 2026-06-27, saved on 2026-12-04).'
   cadence: on_publication
   fetch_class: adapter
-  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -1852,7 +1852,7 @@
     - votes
   notes: 'Linked from https://www.elections.virginia.gov/resultsreports/election-results/ as "1924 to Current". Robots, historical.elections.virginia.gov (200): a group naming GPTBot, ClaudeBot and other AI crawlers disallows /; the User-agent * group has an empty Disallow, so every path is allowed for the product token. On 2026-12-04 the database was a rendered application whose home page offers a search box and links only to /about; the older route forms (/elections/search/year_from:2025/year_to:2025/office_id:5 and /elections/view/168046/) answered 404, and no election page or per-election download link was reached without typing a search, so the search page, an election page, its download link, the list format and the headers are not known yet. The same results page links bulk CSV files on apps.elections.virginia.gov (SBE_CSV/ELECTIONS/ELECTIONRESULTS/), whose robots.txt and directory answered an Access Denied page with a reference number (403) to the pipeline, so that host was not requested again. Later on 2026-12-04 the search''s download was read: https://va2.elstats.civera.com/api/download_search.csv?search=<the search as JSON>, a CSV with the 26 columns of fields (saved for the 2025-11-04 election), requested through the fetch layer; its host is in hosts, so it is a results host.'
   cadence: on_publication
-  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '37 11 * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -1957,10 +1957,7 @@
   notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed. The landing page /CO/ and the election pages state no terms, privacy or disclaimer link; the landing page prints only "Copyright <year> - SOE Software". The Secretary of State''s own site, www.coloradosos.gov, whose terms forbid robots and data mining of the information presented there (co-sos), answered its results page with a challenge (403) on 2026-12-05 and was not requested again; the Clarity host is a separate site. /CO/elections.json (200, ETag and Last-Modified) lists 25 statewide elections as { State, StateId, County, CountyId, EID, ElectionName, Date }, from "2026 General" (EID 127407, 11/3/2026) back through the 2020 General and earlier; /CO/<EID>/current_ver.txt gives the published version (387525 for 127407); /CO/<EID>/<version>/json/en/electionsettings.json lists the participating counties as "<County>|<county EID>|<version>|<updated>|<status>"; /CO/<EID>/<version>/reports/detailxml.zip (62,089 bytes for 127407, saved on 2026-12-05) holds detail.xml: an ElectionResult with Timestamp, ElectionName, ElectionDate, Region, ElectionVoterTurnout by county and 302 Contest elements (text, voteFor, isQuestion, counties and precincts reporting) with their choices by county. The contests are federal, statewide and legislative offices, Regional Transportation District directors, University of Colorado regents, State Board of Education members, judicial retention, and ballot issues of cities, school, fire and water districts; county offices are on the county pages (clarity-enr). No text marking the certified canvass was found in the settings or the detail XML, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after.'
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    {
-      none: 'The results workflow reads it once its hourly plan (37 * * * *) and the source module exist.',
-    }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -2118,10 +2115,7 @@
   notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed; the site states no terms (co-sos-results). Each county has its own election list, /<ST>/<County>/elections.json (200 for /CO/Adams/, from "2026 Primary", EID 126595, back), and a statewide election''s electionsettings.json lists each participating county''s election id and version (Adams: 127410, version 387464, for the 2026 General). The election application builds its report links as /<ST>/<County>/<EID>/<version>/reports/<file>, with the file detailxml.zip, but that path answered 404 for Adams County''s 2026 General (127410, version 387464) and 2024 General (122601, version 355842, from its current_ver.txt), so where a county''s detail XML is served is not known yet. The application''s reporting statuses include "Certified" for a county, but no printed label marking the certified canvass was seen, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after.'
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    {
-      none: 'The results workflow reads it once its hourly plan (37 * * * *) and the source module exist.',
-    }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
