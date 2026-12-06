@@ -42,6 +42,7 @@ import { runSnapshots, snapshotsExitCode } from './crawlers/archiver.ts';
 import { FILING_ADAPTERS } from './filings/adapters/index.ts';
 import { runReplay } from './filings/replay.ts';
 import { runFilings } from './filings/run.ts';
+import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
 import type { FilingAdapter } from './filings/types.ts';
 import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
@@ -680,6 +681,55 @@ const wavesCommand: Command = {
 const FILINGS_USAGE =
   'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--dry-run]';
 const FROM_ARCHIVE = 'from-archive';
+
+const FILINGS_SEED_USAGE = 'filings seed --source <id> --manifest <path>';
+
+/**
+ * `filings seed`: a candidate list the owner saved by hand (OI-local-fetches) stored as the
+ * registered source's raw snapshot, dated by its own fetch or archive capture; the next
+ * `filings --source <id> --from-archive` parses it. A refused manifest exits 2 with its code.
+ */
+function filingsSeedCommand(deps: CliDeps): Command {
+  return {
+    name: 'filings seed',
+    usage: FILINGS_SEED_USAGE,
+    needsFetcher: () => false,
+    async run(ctx, args) {
+      const source = args.flags.get('source');
+      const manifestPath = args.flags.get('manifest');
+      const adapter = deps.filingAdapters.find((entry) => entry.id === source);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== 'source' && flag !== 'manifest') ||
+        args.states !== null ||
+        args.dryRun ||
+        manifestPath === undefined ||
+        adapter === undefined
+      ) {
+        console.error(`usage: pnpm run pipeline ${FILINGS_SEED_USAGE} (a registered source)`);
+        return 2;
+      }
+      let manifest;
+      try {
+        const path = isAbsolute(manifestPath) ? manifestPath : resolve(repoRoot(), manifestPath);
+        manifest = SeedManifestSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+      } catch {
+        console.error('filings_seed.manifest');
+        return 2;
+      }
+      try {
+        const stored = await seedFilings(ctx, adapter, manifest);
+        console.log(`seeded ${adapter.id}: ${String(stored.bytes)} bytes, sha256 ${stored.sha256}`);
+        return 0;
+      } catch (error) {
+        if (error instanceof FilingsSeedError) {
+          console.error(error.message);
+          return 2;
+        }
+        throw error;
+      }
+    },
+  };
+}
 
 const FRESHNESS = 'freshness';
 const FRESHNESS_USAGE = 'freshness [--check] [--source ID,ID] [--state ST,ST|all] [--out PATH]';
@@ -1708,6 +1758,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     freshnessCommand,
     filingsCommand(deps),
     replayCommand(deps),
+    filingsSeedCommand(deps),
     coverageCommand,
     crawlSizeCommand,
     crawlInventoryCommand,

@@ -171,6 +171,7 @@ describe('the command line', () => {
         'freshness',
         'filings',
         'filings replay',
+        'filings seed',
         'money-bulk',
         'money-links',
         'money-conduits',

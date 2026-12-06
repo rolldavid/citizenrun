@@ -3,6 +3,7 @@
 // here logs a key, a URL or a byte of a body, and nothing here deletes under raw/filings/.
 import { createHash } from 'node:crypto';
 import { addDays } from '@citizenrun/rules';
+import { IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { SnapshotSidecarSchema } from '../crawlers/archiver.ts';
 import { BucketJsonError, BucketMissingError, bucketKeys } from '../lib/bucket.ts';
@@ -10,9 +11,30 @@ import type { DataBucket } from '../lib/bucket.ts';
 import { FilingFormatError } from './types.ts';
 import type { RawPart, RawSnapshot } from './types.ts';
 
-/** The archiver's sidecar with one optional field: `parts`, the URLs of a combined body. */
+/**
+ * The archiver's sidecar with two optional fields: `parts`, the URLs of a combined body, and
+ * `seeded`, present on a list the owner saved by hand (`filings seed`): when it was stored, whether
+ * any part is an archive capture, and each part's own address, fetch or capture instant and
+ * archive address. `fetched_at` is then the newest part's instant, never the day it was stored.
+ */
 export const FilingSidecarSchema = SnapshotSidecarSchema.extend({
   parts: z.array(z.string().min(1).max(2048)).min(1).max(500).optional(),
+  seeded: z
+    .strictObject({
+      seeded_at: IsoInstantSchema,
+      archived: z.boolean(),
+      parts: z
+        .array(
+          z.strictObject({
+            url: z.string().min(1).max(2048),
+            fetched_at: IsoInstantSchema,
+            archive_url: z.string().min(1).max(4096).nullable(),
+          }),
+        )
+        .min(1)
+        .max(500),
+    })
+    .optional(),
 });
 export type FilingSidecar = z.infer<typeof FilingSidecarSchema>;
 
