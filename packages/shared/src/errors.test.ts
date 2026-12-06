@@ -103,7 +103,78 @@ const RECORD_ADMIN_CODE_STATUSES: Record<string, number> = {
   use_report_decision: 409,
 };
 
+// The kill-switch, account and social codes and their statuses, written out by hand (L-error-registry).
+const SOCIAL_CODE_STATUSES: Record<string, number> = {
+  signups_closed: 403,
+  posting_paused: 403,
+  uploads_paused: 403,
+  web_video_paused: 403,
+  dms_paused: 403,
+  id_conflict: 409,
+  account_banned: 403,
+  text_not_allowed: 422,
+  link_not_allowed_yet: 422,
+  id_out_of_window: 422,
+  media_invalid: 422,
+  links_not_allowed: 422,
+  tag_not_allowed: 422,
+  tag_target_not_found: 422,
+  cannot_follow_self: 422,
+  cannot_block_self: 422,
+  invalid_parent: 422,
+  cannot_report_self: 422,
+};
+
 describe('error registry', () => {
+  it('social error codes', () => {
+    expect(Object.keys(SOCIAL_CODE_STATUSES)).toHaveLength(18);
+    const registered = Object.fromEntries(
+      Object.keys(SOCIAL_CODE_STATUSES).map((code) => [
+        code,
+        Object.hasOwn(ERROR_CODES, code)
+          ? ERROR_CODES[code as ErrorCode].status // narrowed by the hasOwn check above
+          : null,
+      ]),
+    );
+    expect(registered).toEqual(SOCIAL_CODE_STATUSES);
+    // The common codes the social routes answer with were registered before them, once.
+    expect(ERROR_CODES.daily_limit_reached.status).toBe(429);
+    expect(ERROR_CODES.upload_invalid.status).toBe(422);
+    expect(Object.hasOwn(ERROR_CODES, 'ai_consent_required')).toBe(false);
+  });
+
+  it('the social codes have their catalog text', () => {
+    expect(errors.signups_closed).toBe('New sign-ups are paused for now. Try again later.');
+    expect(errors.posting_paused).toBe('Posting is paused for now. Try again later.');
+    expect(errors.uploads_paused).toBe('Uploads are paused for now. Try again later.');
+    expect(errors.web_video_paused).toBe(
+      'Video uploads on the web are paused for now. Use the phone app or try again later.',
+    );
+    expect(errors.dms_paused).toBe('Messages are paused for now. Try again later.');
+    expect(errors.id_conflict).toBe("That couldn't be saved. Try again.");
+    expect(errors.account_banned).toBe("This sign-in can't be used to make an account.");
+    expect(errors.text_not_allowed).toBe("That text can't be used. Change it and try again.");
+    expect(errors.link_not_allowed_yet).toBe("New accounts can't add links to a bio yet.");
+    expect(errors.id_out_of_window).toBe(
+      "That couldn't be sent. Check your device's date and time, then try again.",
+    );
+    expect(errors.media_invalid).toBe('A post holds 1 to 10 photos or one video.');
+    expect(errors.links_not_allowed).toBe("New accounts can't include links yet.");
+    expect(errors.tag_not_allowed).toBe("You can't tag that account.");
+    expect(errors.tag_target_not_found).toBe(
+      "Something you tagged isn't available anymore. Remove it and try again.",
+    );
+    expect(errors.cannot_follow_self).toBe("You can't follow yourself.");
+    expect(errors.cannot_block_self).toBe("You can't block yourself.");
+    expect(errors.invalid_parent).toBe("You can't reply to that comment.");
+    expect(errors.cannot_report_self).toBe("You can't report your own content.");
+    for (const code of Object.keys(SOCIAL_CODE_STATUSES)) {
+      const text: unknown = Object.entries(errors).find(([key]) => key === code)?.[1];
+      expect(typeof text, code).toBe('string');
+      expect(String(text), code).not.toContain('{{');
+    }
+  });
+
   it('every error code maps to one status', () => {
     const entries = Object.entries(ERROR_CODES);
     expect(new Set(entries.map(([code]) => code)).size).toBe(entries.length);
@@ -116,7 +187,7 @@ describe('error registry', () => {
     expect(ERROR_CODES.internal).toEqual({ status: 500, message: 'Internal error.' });
   });
 
-  it('holds exactly the starting, account, bundle, civic, run and record codes', () => {
+  it('holds exactly the starting, account, bundle, civic, run, record and social codes', () => {
     expect(Object.keys(ERROR_CODES).sort()).toEqual(
       [
         ...STARTING_CODES,
@@ -126,6 +197,7 @@ describe('error registry', () => {
         ...Object.keys(RUN_CODE_STATUSES),
         ...Object.keys(RECORD_CODE_STATUSES),
         ...Object.keys(RECORD_ADMIN_CODE_STATUSES),
+        ...Object.keys(SOCIAL_CODE_STATUSES),
       ].sort(),
     );
   });
@@ -249,12 +321,10 @@ describe('error registry', () => {
 
   it('no later code is registered', () => {
     for (const code of [
-      'signups_closed',
-      'account_banned',
-      'text_not_allowed',
-      'link_not_allowed_yet',
-      'posting_paused',
-      'id_conflict',
+      'snapshot_expired',
+      'repost_not_allowed',
+      'report_target_empty',
+      'help_not_available',
       'person_retired',
       'claim_email_domain_mismatch',
       'measure_recently_reviewed',

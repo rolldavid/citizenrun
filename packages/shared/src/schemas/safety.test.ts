@@ -1,5 +1,67 @@
 import { describe, expect, it } from 'vitest';
-import { CreateClientErrorBodySchema } from './safety.ts';
+import {
+  CreateClientErrorBodySchema,
+  CreateReportResponseSchema,
+  REPORT_REASONS,
+  ReportInputSchema,
+} from './safety.ts';
+
+const TARGET_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f90';
+
+const REPORT = { targetType: 'post', targetId: TARGET_ID, reason: 'spam' } as const;
+
+describe('ReportInputSchema', () => {
+  it('report reasons are the fourteen in order', () => {
+    expect(REPORT_REASONS).toEqual([
+      'harassment',
+      'threat',
+      'doxxing',
+      'impersonation',
+      'sexual',
+      'violence',
+      'voting_misinfo',
+      'spam',
+      'copyright',
+      'intimate_image',
+      'under_18',
+      'child_safety',
+      'manipulated_media',
+      'other',
+    ]);
+    expect(REPORT_REASONS).not.toContain('misinformation');
+    for (const reason of REPORT_REASONS) {
+      expect(ReportInputSchema.safeParse({ ...REPORT, reason }).success, reason).toBe(true);
+    }
+    expect(ReportInputSchema.safeParse({ ...REPORT, reason: 'misinformation' }).success).toBe(
+      false,
+    );
+  });
+
+  it('report targets of this milestone', () => {
+    for (const targetType of ['post', 'comment', 'user', 'person', 'declaration']) {
+      expect(ReportInputSchema.safeParse({ ...REPORT, targetType }).success, targetType).toBe(true);
+    }
+    for (const targetType of ['message', 'conversation', 'candidacy', 'office']) {
+      expect(ReportInputSchema.safeParse({ ...REPORT, targetType }).success, targetType).toBe(
+        false,
+      );
+    }
+    expect(ReportInputSchema.safeParse({ ...REPORT, targetId: 'x' }).success).toBe(false);
+  });
+
+  it('report note', () => {
+    expect(ReportInputSchema.parse(REPORT)).toEqual(REPORT);
+    expect(ReportInputSchema.parse({ ...REPORT, note: null })).toEqual({ ...REPORT, note: null });
+    expect(ReportInputSchema.safeParse({ ...REPORT, note: 'a'.repeat(1000) }).success).toBe(true);
+    expect(ReportInputSchema.safeParse({ ...REPORT, note: 'a'.repeat(1001) }).success).toBe(false);
+    expect(ReportInputSchema.parse({ ...REPORT, context: 'free text' })).toEqual(REPORT);
+  });
+
+  it('the report answer is an id', () => {
+    expect(CreateReportResponseSchema.parse({ id: TARGET_ID })).toEqual({ id: TARGET_ID });
+    expect(CreateReportResponseSchema.safeParse({ id: 'r-1' }).success).toBe(false);
+  });
+});
 
 const FULL_REPORT = {
   name: 'TypeError',

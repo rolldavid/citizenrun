@@ -86,6 +86,27 @@ export const ERROR_CODES = {
     status: 409,
     message: 'Decide this item with its report or request.',
   },
+  signups_closed: { status: 403, message: 'Sign-ups are paused.' },
+  posting_paused: { status: 403, message: 'Posting is paused.' },
+  uploads_paused: { status: 403, message: 'Uploads are paused.' },
+  web_video_paused: { status: 403, message: 'Video uploads from the web are paused.' },
+  dms_paused: { status: 403, message: 'Direct messages are paused.' },
+  id_conflict: { status: 409, message: 'The id belongs to another resource.' },
+  account_banned: { status: 403, message: 'This identity may not sign up again.' },
+  text_not_allowed: { status: 422, message: 'The text contains a term that is not allowed.' },
+  link_not_allowed_yet: { status: 422, message: 'New accounts cannot add links yet.' },
+  id_out_of_window: {
+    status: 422,
+    message: "The client id's time is outside the accepted window.",
+  },
+  media_invalid: { status: 422, message: 'A post needs 1 to 10 photos or one video.' },
+  links_not_allowed: { status: 422, message: 'New accounts cannot post links yet.' },
+  tag_not_allowed: { status: 422, message: 'That account cannot be tagged.' },
+  tag_target_not_found: { status: 422, message: 'A tag names something that does not exist.' },
+  cannot_follow_self: { status: 422, message: 'Users cannot follow themselves.' },
+  cannot_block_self: { status: 422, message: 'Users cannot block themselves.' },
+  invalid_parent: { status: 422, message: 'The parent comment cannot take a reply.' },
+  cannot_report_self: { status: 422, message: 'Users cannot report their own content.' },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
