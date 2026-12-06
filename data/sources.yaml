@@ -5701,9 +5701,9 @@
 
 - id: md-registration-stats
   kind: adapter
-  name: 'Voter registration by party and county'
+  name: 'Eligible voters on the precinct register, by county and district'
   publisher: 'Maryland State Board of Elections'
-  url: 'https://elections.maryland.gov/press_room/2026_stats/PMIBs/Report_Per_Abs_Monthly.xlsx?v=1'
+  url: 'https://elections.maryland.gov/press_room/2026_stats/GG26/Eligible%20Active%20Voters%20by%20County%20-%20GG26.xlsx'
   terms_url: 'https://elections.maryland.gov/laws_and_regs/sbe_policy.html'
   terms_read_on: 2026-12-06
   basis: 'Public records; the Board''s policies page states no reuse terms (its footer reads "Copyright ©2025 Maryland State Board of Elections").'
@@ -5726,12 +5726,27 @@
         rule: null,
         checked_on: 2026-12-06,
       }
+    - {
+        url: 'https://elections.maryland.gov/press_room/2026_stats/GG26/Eligible%20Active%20Voters%20by%20County%20-%20GG26.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
+    - {
+        url: 'https://elections.maryland.gov/press_room/2026_stats/GG26/Eligible%20Inactive%20Voters%20-%20GG26.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-06,
+      }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-06 }
   fetch_class: adapter
+  fields: ['County', 'DEM', 'REP', 'GRN', 'OTH', 'UNA', 'WCP', 'TOTAL']
   cadence: monthly
-  schedule: { none: "not configured: the pipeline's workbook reader cannot open the file." }
-  notes: 'The Press Releases & Statistics page links "By Party and County (XLS)", 2026_stats/PMIBs/Report_Per_Abs_Monthly.xlsx (12,615 bytes, read 2026-12-06). The file is a zip of 11 parts, but the pipeline''s streaming workbook reader stops on it with "invalid local file header signature: 0x0", so its sheets and columns are not recorded. Not in data/registration/state-statistics.yaml until a reader opens it. The Board''s monthly district reports are PDF files. Validators: ETag and Last-Modified.'
-
+  schedule:
+    {
+      none: 'not configured: the registered total is the sum of two files (active and inactive), which the reader does not combine, and the district files count active voters only.',
+    }
+  notes: 'The Press Releases & Statistics page links, per election, "Eligible Active Voters on the Precinct Register" by county, congressional, legislative and councilmanic district (PDF and XLSX) and "Inactive Voters on the Precinct Register - By County" (PDF and XLSX). In the 2026 general election files (2026_stats/GG26/, read through the fetcher on 2026-12-06) row 6 states the date (October 18, 2026) and row 9 the header in fields (the party columns with blank columns between, TOTAL last); 24 county rows and a TOTAL row (4,293,322 active). The inactive file has the same layout by county only (Allegany 2,881). A registered total, active and inactive, is therefore published only by county and only across two files; the legislative and congressional files (District, County, the parties, Total) count active voters. The link "By Party and County (XLS)" (2026_stats/PMIBs/Report_Per_Abs_Monthly.xlsx) is the Permanent Mail-In Ballots report, not registrations, and its zip does not open. The Board''s monthly statistical reports (pdf/vrar/<yyyy>/MSR-<yyyy>_<mm>.pdf) are PDF files. Validators: ETag and Last-Modified.'
 - id: me-registration-stats
   kind: adapter
   name: 'Election data and statistics'
