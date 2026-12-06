@@ -1,0 +1,41 @@
+{
+  "url": "https://goelect.txelections.civixapps.com/api-ivis-cbp/api/cbp/findQualifiedCandidates",
+  "sources": [
+    {
+      "url": "https://goelect.txelections.civixapps.com/api-ivis-cbp/api/cbp/getElectionsByYear/2026",
+      "fetchedAt": "2026-12-06T18:09:41.000Z",
+      "originalSha256": "efbb5d7c31b9fa79bdc3a14e659954016884633c8ded891957e3e664d1fe40b6"
+    },
+    {
+      "url": "https://goelect.txelections.civixapps.com/api-ivis-cbp/api/cbp/findQualifiedCandidates#electionId=53815",
+      "fetchedAt": "2026-12-06T18:11:11.000Z",
+      "originalSha256": "ef7176e61827436755406dff239f6fd1c74e5893abbae6f4ffae0fad1e81ff6f"
+    },
+    {
+      "url": "https://goelect.txelections.civixapps.com/api-ivis-cbp/api/cbp/findQualifiedCandidates#electionId=53813",
+      "fetchedAt": "2026-12-06T18:11:48.000Z",
+      "originalSha256": "57af79192d083c484c03d0d1825086792927840ce5083fc71929935030862872"
+    },
+    {
+      "url": "https://goelect.txelections.civixapps.com/api-ivis-cbp/api/cbp/findQualifiedCandidates#electionId=58314",
+      "fetchedAt": "2026-12-06T18:11:54.000Z",
+      "originalSha256": "7d79a79fd5ff56714d8e9a62abc64af755a86306d4226b7440c14b6195d805fe"
+    },
+    {
+      "url": "https://goelect.txelections.civixapps.com/api-ivis-cbp/api/cbp/findQualifiedCandidates#electionId=66734",
+      "fetchedAt": "2026-12-06T18:12:06.000Z",
+      "originalSha256": "665756a2e437419af47ea5a886a9c301db2123b2dd8b2eda1031337ff30c440c"
+    }
+  ],
+  "sha256": "1ecaa42e80a9fad3a12d8ac0c54e4825e31bc4010acb672ace85660c0d478ef0",
+  "contentType": "application/json",
+  "transformations": [
+    "the elections answer kept whole",
+    "of each candidates answer kept only the records named in the test (by status, office and party), in file order",
+    "field mailingAddress overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept record",
+    "field txEmail overwritten with fixture@example.test in every kept record that has it",
+    "field txWebsiteUrl overwritten with https://example.test/ in every kept record that has it",
+    "field txOccupation overwritten with FIXTURE OCCUPATION in every kept record",
+    "the parts wrapped as {elections, candidates by election id} and pretty-printed"
+  ]
+}

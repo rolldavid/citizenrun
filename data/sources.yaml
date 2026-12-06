@@ -2080,11 +2080,11 @@
   publisher: Texas Secretary of State
   url: https://goelect.txelections.civixapps.com/ivis-cbp-ui/candidate-information
   terms_url: https://www.sos.texas.gov/policies/disclaimer
-  terms_read_on: 2026-12-04
+  terms_read_on: 2026-12-06
   basis: Candidate information published by the Secretary of State; the site disclaimer ("Limitations on use of site content") governs use of the site, disclaims warranties and states no reuse restriction.
   licence_spdx: null
   attribution: Texas Secretary of State
-  robots_checked_on: 2026-12-04
+  robots_checked_on: 2026-12-06
   ci_status: unknown
   state: TX
   robots_decisions:
@@ -2092,12 +2092,12 @@
         url: 'https://goelect.txelections.civixapps.com/ivis-cbp-ui/candidate-information',
         decision: allowed,
         rule: 'Allow: /',
-        checked_on: 2026-12-04,
+        checked_on: 2026-12-06,
       }
-  notes: 'Adapter class fragmented: state and district offices. The Secretary of State''s candidates page, https://www.sos.texas.gov/elections/candidates/index.shtml, answered 404 on 2026-12-04 (the Secretary of State''s site was redesigned; its old disclaimer page is now /policies/disclaimer); the application''s address is the one recorded on 2026-11-26 and the one the Tarrant County elections office links as "Candidate Listing Information (from the SOS Website)". Robots, goelect.txelections.civixapps.com (200): the User-agent * group reads "Content-Signal: search=yes,ai-train=no,use=reference" and "Allow: /"; the groups that disallow everything name other crawlers. On 2026-12-04, as on 2026-11-26, the application answered the pipeline''s fetcher with a Cloudflare challenge (status 403), so no further request went to the host: the election selector''s options, the table or export columns, the personal-data columns, the paging, whether precinct chairs appear, the export control and the list format are not known yet, and list_format and export_control are left out. The snapshot entries tx-sos and tx-2027-05-01 keep blocked: true and their export-text marker until the list is seen in a browser.'
+  notes: 'Adapter class fragmented: state, district and county offices and the parties'' county and precinct chairs of every current election (party primaries, primary runoffs, the general and special elections). The application''s page reads a public JSON interface that needs no key and no sign-in: GET /api-ivis-cbp/api/cbp/getElectionsByYear/<year> (each election''s id, name, date and type) and POST /api-ivis-cbp/api/cbp/findQualifiedCandidates with the election id (the whole list of that election); the adapter reads those two answers (pipeline/filings/adapters/tx-sos/civix.ts). Each candidate record carries the ballot name, office, county, party code, filing date, filing and declaration status codes and occupation, and personal-data fields mailingAddress and txEmail (never parsed); txWebsiteUrl is set for a few. Status and party codes are the application''s own lookups (getCandidateStatus, getDeclarationStatus, getPoliticalParties). 2026 lists, as saved on 2026-12-06: Republican primary 8,436 records, Democratic primary 4,774, Democratic runoff 160, Republican runoff 325, November general 3,967, five special elections 2 to 4 each. Robots, goelect.txelections.civixapps.com (200, read 2026-12-06 through the fetcher): the User-agent * group reads "Content-Signal: search=yes,ai-train=no,use=reference" and "Allow: /". Terms: the Secretary of State''s disclaimer (read again 2026-12-06, 200) governs use of the site, disclaims warranties and states no reuse restriction. On 2026-12-06, as on 2026-11-26 and 2026-12-04, the interface answered the pipeline''s fetcher with a Cloudflare challenge (status 403) to its first request, so the host stays blocked and the lists arrive as copies the owner saved (filings seed). The old candidates page, https://www.sos.texas.gov/elections/candidates/index.shtml, answers 404 since the Secretary of State''s site was redesigned.'
   cadence: hourly_in_filing_window
   schedule:
-    by_hand: 'The host refuses automated requests, so the list is copied only by pnpm pipeline fetch --hosts blocked on the owner machine (OI-local-fetches).'
+    by_hand: "The host answers the pipeline with a challenge, so the lists are saved by the owner and stored with pnpm pipeline filings seed --source tx-sos, then read by filings --from-archive (OI-local-fetches); the adapter's own fetch reads the interface whenever the host stops challenging."
 
 - id: tx-2027-05-01
   kind: adapter
