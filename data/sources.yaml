@@ -4632,21 +4632,23 @@
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: tn-sos
-  kind: crawl_host
-  name: Tennessee Secretary of State candidate information
+  kind: adapter
+  name: Tennessee Secretary of State candidate lists
   publisher: Tennessee Secretary of State
   url: https://sos.tn.gov/elections/2026-candidate-lists
-  terms_url: null
-  terms_read_on: null
-  basis: 'public records, terms not read: the host challenged automated requests'
+  terms_url: https://sos.tn.gov/newsroom/pages/web-and-social-media-policies
+  terms_read_on: 2026-12-06
+  basis: 'Public records of the Department of State; its Web and Social Media Policies state that information provided to the Department "becomes public record and is open to public inspection unless protected by State or Federal law" and that "Permission to link to the Department of State site is not required"; no restriction on automated access or reuse is stated.'
   licence_spdx: null
   attribution: Tennessee Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen. Seen 2026-11-29: sos.tn.gov/robots.txt and the candidate lists page answered 403 to automated requests (a CloudFront Request blocked page); terms not read.'
+  state: TN
+  notes: "Adapter class fragmented, state and federal offices only: the year's candidate lists page (sos.tn.gov/elections/<year>-candidate-lists) links one Excel list per office group (Governor, United States Senate, United States House, Tennessee Senate, Tennessee House), each served from sos-prod.tnsosgovfiles.com/s3fs-public/document/<group>_<Mon><year>.xlsx with a PDF beside it. Columns: Office, Candidate, Party (Party Name on the federal and governor lists), City; no status, filing date or contact column. Personal-data columns: City (the candidate's city of residence), kept in the raw body and never parsed. The lists name the candidates who qualified; an office nobody qualified for is a row reading No Candidate Qualified. sos.tn.gov and sos-prod.tnsosgovfiles.com answer automated requests with a CloudFront Request blocked page (403, seen 2026-11-29 and 2026-12-06), so the live fetch ends with no body, and the lists arrive as owner-saved Wayback Machine captures through filings seed, whose sidecar records each capture. Terms read 2026-12-06 from the Wayback capture of the policies page (20261107034131)."
+  hosts: [sos.tn.gov, sos-prod.tnsosgovfiles.com]
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    by_hand: 'The host refuses automated requests, so the lists arrive only as owner-saved copies stored with pnpm run pipeline filings seed (OI-local-fetches).'
 
 - id: ut-ltgov
   kind: crawl_host
