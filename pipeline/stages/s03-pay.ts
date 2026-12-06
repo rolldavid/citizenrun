@@ -1,0 +1,582 @@
+// Stage 3b (PIPE-pay): each pay register's records grouped into per-unit pay rows, and each statute
+// pay file entry grounded against its page with change detection (D-945). PIPE-expand joins both
+// files to the offices (D-942). No row, log line or file holds a person's name (D-084, D-116).
+import { gunzipSync } from 'node:zlib';
+import { join } from 'node:path';
+import { z } from 'zod';
+import { extractHtmlText } from '../crawlers/text-html.ts';
+import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { storeText } from '../crawlers/text-store.ts';
+import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { isReadSource, loadSources } from '../lib/data-files.ts';
+import type { SourceEntry } from '../lib/data-files.ts';
+import type { FetchResult } from '../lib/fetch/types.ts';
+import { dataDir } from '../lib/paths.ts';
+import { readStageMeta } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
+import { loadStatutePayFiles, loadTitleMap, payDir } from '../pay/data-files.ts';
+import type { StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
+import { groupRegister, payGroupKey } from '../pay/group.ts';
+import type { MatchedRecord } from '../pay/group.ts';
+import type { RegisterEdition } from '../pay/register.ts';
+import {
+  PAY_FILES,
+  PayRegisterRowSchema,
+  StatutePageRowSchema,
+  StatutePayRowSchema,
+} from '../pay/schema.ts';
+import type {
+  PayRegisterRow,
+  StatuteMark,
+  StatutePageRow,
+  StatutePart,
+  StatutePayRow,
+} from '../pay/schema.ts';
+import { buildUnitIndex, inState, matchUnit, unitByPid6 } from '../pay/units.ts';
+import type { UnitIndex } from '../pay/units.ts';
+import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
+import type { ParsedListingRow } from '../sources/census-gus.ts';
+import { PAY_REGISTER_ENTRIES } from '../sources/pay/index.ts';
+import type { RegisteredPayRegister } from '../sources/pay/index.ts';
+import { loadStageRows } from './shared/stage-io.ts';
+
+/** The files this stage writes, by their `writeRows` names. */
+export const S03_PAY_FILES = PAY_FILES;
+
+/** The non-blocking check that carries the stage's counters. */
+export const PAY_STAGE_CHECK = 'pay';
+/** The non-blocking check that lists the statute parts whose page changed under them. */
+export const STATUTE_REVIEW_CHECK = 'statute_review';
+
+const CoverageRowSchema = z.strictObject({
+  name: z.string().min(1).max(200),
+  value: z.int().min(0),
+});
+
+const DETAIL_MAX = 2000;
+
+export type S03PayDeps = {
+  readonly registers: readonly RegisteredPayRegister[];
+  /** The folder of the statute pay files (`data/pay/statutes/`). */
+  readonly statutesDir: string;
+  /** The data folder the office types and title maps are read from. */
+  readonly dataDir: string;
+  /** The data/sources.yaml rows: their ids and whether they may be read. */
+  readonly sources: () => Promise<readonly SourceRow[]>;
+};
+
+export type S03PayModule = StageModule & {
+  /** PIPE-pay step 1 (`--fetch`): every register that may be read, once for the run. */
+  fetchRegisters(ctx: RunContext): Promise<Readonly<Record<string, RegisterEdition | null>>>;
+  /** The counters of the state's last run in this process, for the command's dry-run line. */
+  countsOf(state: string): Readonly<Record<string, number>> | null;
+};
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function bump(counts: Record<string, number>, name: string, by = 1): void {
+  counts[name] = (counts[name] ?? 0) + by;
+}
+
+/** True when at least one of the register's data/sources.yaml rows may be read (D-331). */
+export type SourceRow = Pick<SourceEntry, 'id' | 'forbidden' | 'adapter' | 'link_only'>;
+
+function mayRead(entry: RegisteredPayRegister, sources: readonly SourceRow[]): boolean {
+  return entry.sourceIds.some((id) => {
+    const row = sources.find((source) => source.id === id);
+    return row !== undefined && isReadSource(row);
+  });
+}
+
+/** The state's unit index from its newest complete base load's listing edition; null without one. */
+async function unitIndexOf(ctx: RunContext, state: string): Promise<UnitIndex | null> {
+  const meta = await readStageMeta(ctx.bucket, 's01-base', state);
+  const edition = meta?.datasets[LISTING_DATASET]?.edition;
+  if (edition === undefined) {
+    return null;
+  }
+  const rows: ParsedListingRow[] = [];
+  for await (const row of readParsedListing(ctx, edition)) {
+    if (inState(row, state)) {
+      rows.push(row);
+    }
+  }
+  return buildUnitIndex(rows, state);
+}
+
+/** PIPE-pay steps 2 to 4 for one register: its records joined to units and grouped. */
+async function registerRows(
+  ctx: RunContext,
+  state: string,
+  entry: RegisteredPayRegister,
+  units: UnitIndex,
+  previous: readonly PayRegisterRow[],
+  deps: S03PayDeps,
+): Promise<{ rows: readonly PayRegisterRow[]; counts: Record<string, number> }> {
+  const id = entry.register.id;
+  const counts: Record<string, number> = {
+    [`units_unmatched:${id}`]: 0,
+    [`units_ambiguous:${id}`]: 0,
+  };
+  const titleMap = await loadTitleMap(id, deps.dataDir);
+  const matched: MatchedRecord[] = [];
+  for await (const record of entry.register.rows(ctx, state, units)) {
+    let key: string | null;
+    if ('pid6' in record.unit) {
+      key = unitByPid6(units, record.unit.pid6)?.key ?? null;
+      if (key === null) bump(counts, `units_unmatched:${id}`);
+    } else {
+      const found = matchUnit(units, record.unit);
+      key = typeof found === 'string' ? null : found.key;
+      if (found === 'unmatched') bump(counts, `units_unmatched:${id}`);
+      if (found === 'ambiguous') bump(counts, `units_ambiguous:${id}`);
+    }
+    if (key === null) {
+      continue;
+    }
+    // Only the fields of the record type are copied: a reader's extra field never reaches a row.
+    matched.push({
+      year: record.year,
+      jurisdiction_key: key,
+      position: record.position,
+      rate: record.rate,
+      paid_cents: record.paid_cents,
+      health_cents: record.health_cents,
+      retirement_cents: record.retirement_cents,
+      source_url: record.source_url,
+    });
+  }
+  const previousYear = new Map<string, number>();
+  for (const row of previous) {
+    if (row.pay !== null && row.pay.period === 'year') {
+      previousYear.set(
+        payGroupKey(row.jurisdiction_key, row.office_type_id, row.title_contains, row.year),
+        row.pay.amount_cents,
+      );
+    }
+  }
+  const grouped = groupRegister(matched, titleMap?.rows ?? [], previousYear, {
+    register: id,
+    checkedAt: ctx.now.toISOString(),
+  });
+  return { rows: grouped.rows, counts: { ...counts, ...grouped.counts } };
+}
+
+type PageText = { readonly kind: 'text'; readonly text: string } | { readonly kind: 'none' };
+
+function mediaType(contentType: string | null): string {
+  return (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+}
+
+/** A fetched page's text by its media type, as PIPE-templates step 3 reads it. */
+async function pageText(
+  ctx: RunContext,
+  result: Extract<FetchResult, { kind: 'ok' }>,
+): Promise<PageText> {
+  const body = await ctx.bucket.getBytes(result.cacheKey);
+  if (body === null) {
+    return { kind: 'none' };
+  }
+  switch (mediaType(result.contentType)) {
+    case 'text/html':
+    case 'application/xhtml+xml':
+      return { kind: 'text', text: extractHtmlText(new TextDecoder('utf-8').decode(body)) };
+    case 'application/pdf': {
+      try {
+        const pdf = await extractPdfText(body);
+        return pdf.hasTextLayer ? { kind: 'text', text: pdf.text } : { kind: 'none' };
+      } catch (error) {
+        if (error instanceof PdfUnreadable) {
+          return { kind: 'none' };
+        }
+        throw error;
+      }
+    }
+    case 'text/plain':
+      return { kind: 'text', text: new TextDecoder('utf-8').decode(body).normalize('NFC') };
+    default:
+      return { kind: 'none' };
+  }
+}
+
+/** The text a page had at its last read, from the text cache; null when it is not there. */
+async function cachedText(ctx: RunContext, sha: string | null): Promise<string | null> {
+  if (sha === null) {
+    return null;
+  }
+  const bytes = await ctx.bucket.getBytes(bucketKeys.textCache(sha));
+  return bytes === null ? null : gunzipSync(bytes).toString('utf8');
+}
+
+type CitedPart = { readonly source_url: string; readonly quote: string };
+
+/** The cited parts of an entry, each with its page and quote. */
+function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
+  const parts: [StatutePart, CitedPart | null][] = [
+    ['pay', entry.pay],
+    ['pay_max', entry.pay_max],
+    ['benefits.health', entry.benefits?.health ?? null],
+    ['benefits.retirement', entry.benefits?.retirement ?? null],
+    ['full_time', entry.full_time],
+    ['hours_per_week', entry.hours_per_week],
+  ];
+  return parts.flatMap(([part, node]) =>
+    node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
+  );
+}
+
+export type StatuteGrounding = {
+  readonly rows: readonly StatutePayRow[];
+  readonly pages: readonly StatutePageRow[];
+  readonly counts: Record<string, number>;
+  /** `<entry key>:<part>` of every part whose quote no longer grounds on its changed page. */
+  readonly review: readonly string[];
+};
+
+/**
+ * PIPE-pay step 5: every cited part of the state's entries checked against its page. Each page is
+ * requested with the validators of its last read; an unchanged answer (304, or the same extracted
+ * text) is not re-grounded and keeps each part's earlier mark with today's check. A changed page is
+ * re-grounded: a part whose quote no longer grounds on it is `ungrounded`, counted
+ * `statute_changed` and listed for review. A page that cannot be read carries an earlier grounded
+ * mark of the same quote with its own check time (`carried`); any other part is `unreachable`.
+ */
+export async function groundStatutes(
+  ctx: RunContext,
+  state: string,
+  entries: readonly StatutePayEntry[],
+  previous: { readonly rows: readonly StatutePayRow[]; readonly pages: readonly StatutePageRow[] },
+): Promise<StatuteGrounding> {
+  const now = ctx.now.toISOString();
+  const counts: Record<string, number> = {
+    statute_entries: entries.length,
+    statute_pages: 0,
+    statute_unchanged: 0,
+    statute_regrounded: 0,
+    statute_unreachable: 0,
+    statute_changed: 0,
+    statute_quote_ungrounded: 0,
+    statute_benefits_partial: 0,
+  };
+  const review: string[] = [];
+  const previousRows = new Map(previous.rows.map((row) => [row.key, row]));
+  const previousPages = new Map(previous.pages.map((page) => [page.url, page]));
+  /** The earlier mark of a part when the earlier entry cited the same page and quote. */
+  const earlier = (key: string, part: StatutePart, node: CitedPart): StatuteMark | null => {
+    const row = previousRows.get(key);
+    if (row === undefined) return null;
+    const old = citedParts(row).find(([name]) => name === part)?.[1];
+    if (old === undefined || old.source_url !== node.source_url || old.quote !== node.quote) {
+      return null;
+    }
+    return row.grounded[part] ?? null;
+  };
+
+  const byUrl = new Map<string, { key: string; part: StatutePart; node: CitedPart }[]>();
+  for (const entry of entries) {
+    const health = entry.benefits?.health ?? null;
+    const retirement = entry.benefits?.retirement ?? null;
+    if ((health === null) !== (retirement === null)) {
+      // One benefit only: kept in the record, never written as benefits (ruling R4).
+      bump(counts, 'statute_benefits_partial');
+    }
+    for (const [part, node] of citedParts(entry)) {
+      const list = byUrl.get(node.source_url) ?? [];
+      list.push({ key: entry.key, part, node });
+      byUrl.set(node.source_url, list);
+    }
+  }
+
+  const marks = new Map<string, Partial<Record<StatutePart, StatuteMark>>>();
+  const setMark = (key: string, part: StatutePart, mark: StatuteMark) => {
+    const entryMarks = marks.get(key) ?? {};
+    entryMarks[part] = mark;
+    marks.set(key, entryMarks);
+  };
+  const pages: StatutePageRow[] = [];
+  for (const url of [...byUrl.keys()].sort(byteOrder)) {
+    const parts = byUrl.get(url) ?? [];
+    const before = previousPages.get(url) ?? null;
+    const validators =
+      before !== null && (before.etag !== null || before.last_modified !== null)
+        ? { conditional: { etag: before.etag, lastModified: before.last_modified } }
+        : {};
+    const result = await ctx.fetcher.fetch({
+      url,
+      class: 'crawl',
+      method: 'GET',
+      state,
+      ...validators,
+    });
+    bump(counts, 'statute_pages');
+    let text: string | null = null;
+    let unchanged = false;
+    let readable = true;
+    if (result.kind === 'not_modified') {
+      unchanged = before !== null;
+      pages.push(
+        before === null
+          ? { url, etag: null, last_modified: null, text_sha256: null, checked_at: now }
+          : { ...before, checked_at: now },
+      );
+    } else if (result.kind === 'ok') {
+      const page = await pageText(ctx, result);
+      if (page.kind === 'text') {
+        const sha = await storeText(ctx.bucket, page.text);
+        text = page.text;
+        unchanged = before?.text_sha256 === sha;
+        pages.push({
+          url,
+          etag: result.etag,
+          last_modified: result.lastModified,
+          text_sha256: sha,
+          checked_at: now,
+        });
+      } else {
+        readable = false;
+        pages.push({ url, etag: null, last_modified: null, text_sha256: null, checked_at: now });
+      }
+    } else {
+      readable = false;
+      if (before !== null) pages.push(before);
+    }
+    if (!readable) {
+      bump(counts, 'statute_unreachable');
+      for (const { key, part, node } of parts) {
+        const mark = earlier(key, part, node);
+        setMark(
+          key,
+          part,
+          mark?.grounded === true
+            ? { grounded: true, checked_at: mark.checked_at, reason: 'carried' }
+            : { grounded: false, checked_at: now, reason: 'unreachable' },
+        );
+      }
+      continue;
+    }
+    if (unchanged) {
+      bump(counts, 'statute_unchanged');
+    }
+    let keys: ReturnType<typeof textKeys> | null = null;
+    const ground = async (quote: string): Promise<boolean | null> => {
+      if (keys === null) {
+        const source = text ?? (await cachedText(ctx, before?.text_sha256 ?? null));
+        if (source === null) return null;
+        keys = textKeys(source);
+      }
+      return isQuoteGrounded(quote, keys);
+    };
+    let regrounded = false;
+    for (const { key, part, node } of parts) {
+      const mark = earlier(key, part, node);
+      if (unchanged && mark !== null) {
+        // D-945: an unchanged page is not re-grounded; the check is today's.
+        setMark(key, part, {
+          grounded: mark.grounded,
+          checked_at: now,
+          reason: mark.grounded ? 'grounded' : 'ungrounded',
+        });
+        continue;
+      }
+      regrounded = true;
+      const grounded = await ground(node.quote);
+      if (grounded === null) {
+        setMark(key, part, { grounded: false, checked_at: now, reason: 'unreachable' });
+        continue;
+      }
+      setMark(key, part, {
+        grounded,
+        checked_at: now,
+        reason: grounded ? 'grounded' : 'ungrounded',
+      });
+      if (!grounded && mark?.grounded === true) {
+        bump(counts, 'statute_changed');
+        review.push(`${key}:${part}`);
+      }
+    }
+    if (regrounded) {
+      bump(counts, 'statute_regrounded');
+    }
+  }
+
+  const rows = entries.map((entry) => {
+    const grounded = marks.get(entry.key) ?? {};
+    for (const mark of Object.values(grounded)) {
+      if (!mark.grounded) bump(counts, 'statute_quote_ungrounded');
+    }
+    return StatutePayRowSchema.parse({ ...entry, state, grounded });
+  });
+  return {
+    rows: rows.sort((a, b) => byteOrder(a.key, b.key)),
+    pages: pages
+      .sort((a, b) => byteOrder(a.url, b.url))
+      .map((page) => StatutePageRowSchema.parse(page)),
+    counts,
+    review: review.sort(byteOrder),
+  };
+}
+
+function compareRegisterRows(a: PayRegisterRow, b: PayRegisterRow): number {
+  return (
+    byteOrder(a.register, b.register) ||
+    byteOrder(a.jurisdiction_key, b.jurisdiction_key) ||
+    byteOrder(a.office_type_id, b.office_type_id) ||
+    byteOrder(a.title_contains ?? '', b.title_contains ?? '') ||
+    a.year - b.year
+  );
+}
+
+/** The repository's registers, statute files and source register. */
+export function defaultS03PayDeps(): S03PayDeps {
+  return {
+    registers: PAY_REGISTER_ENTRIES,
+    statutesDir: join(payDir(), 'statutes'),
+    dataDir: dataDir(),
+    sources: () => loadSources(),
+  };
+}
+
+/** Stage 3b over `deps`: every state, a state with no register row and no statute file writes empty files. */
+export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule {
+  const editions = new Map<string, RegisterEdition>();
+  const lastCounts = new Map<string, Record<string, number>>();
+  let statuteFiles: Promise<Map<string, StatutePayFile>> | null = null;
+  let readable: Promise<readonly RegisteredPayRegister[]> | null = null;
+  const readableRegisters = () => {
+    readable ??= deps
+      .sources()
+      .then((sources) => deps.registers.filter((entry) => mayRead(entry, sources)));
+    return readable;
+  };
+
+  async function run(
+    ctx: RunContext,
+    state: string,
+    opts: Parameters<StageModule['run']>[2],
+  ): Promise<StageResult> {
+    const counts: Record<string, number> = {};
+    const index = await unitIndexOf(ctx, state);
+    if (index === null) {
+      counts['units_missing'] = 1;
+    }
+    const units = index ?? buildUnitIndex([], state);
+    const previousRegister =
+      (await loadStageRows(ctx, 's03-pay', state, PAY_FILES.register, PayRegisterRowSchema)) ?? [];
+    const previousStatute =
+      (await loadStageRows(ctx, 's03-pay', state, PAY_FILES.statute, StatutePayRowSchema)) ?? [];
+    const previousPages =
+      (await loadStageRows(ctx, 's03-pay', state, PAY_FILES.pages, StatutePageRowSchema)) ?? [];
+
+    // Registers (steps 2 to 4). A register that fails keeps its previous good rows.
+    const registerOut: PayRegisterRow[] = [];
+    const datasets: Record<string, RegisterEdition> = {};
+    for (const entry of await readableRegisters()) {
+      const id = entry.register.id;
+      if (!entry.register.states.includes(state)) {
+        continue;
+      }
+      const previous = previousRegister.filter((row) => row.register === id);
+      try {
+        const result = await registerRows(ctx, state, entry, units, previous, deps);
+        registerOut.push(...result.rows);
+        Object.assign(counts, result.counts);
+        counts[`register_failed:${id}`] = 0;
+      } catch (error) {
+        counts[`register_failed:${id}`] = 1;
+        registerOut.push(...previous);
+        ctx.log.warn('s03_pay.register_failed', {
+          register: id,
+          state,
+          errorClass: error instanceof Error ? error.name : 'UnknownError',
+        });
+      }
+      const edition = editions.get(id);
+      if (edition !== undefined) {
+        datasets[id] = edition;
+      }
+    }
+
+    // Statute pay files (step 5).
+    statuteFiles ??= loadStatutePayFiles(deps.statutesDir, deps.dataDir);
+    const file = (await statuteFiles).get(state) ?? null;
+    const grounding = await groundStatutes(ctx, state, file?.entries ?? [], {
+      rows: previousStatute,
+      pages: previousPages,
+    });
+    Object.assign(counts, grounding.counts);
+
+    // Write (step 6).
+    const coverage = Object.entries(counts)
+      .map(([name, value]) => CoverageRowSchema.parse({ name, value }))
+      .sort((a, b) => byteOrder(a.name, b.name));
+    const files = [
+      await opts.out.writeRows(PAY_FILES.register, registerOut.sort(compareRegisterRows)),
+      await opts.out.writeRows(PAY_FILES.statute, grounding.rows),
+      await opts.out.writeRows(PAY_FILES.pages, grounding.pages),
+      await opts.out.writeRows(PAY_FILES.coverage, coverage),
+    ];
+    lastCounts.set(state, counts);
+    // Counts only: never a position, an amount or a quote (D-116).
+    ctx.log.info('s03_pay.state', { state, ...counts });
+    const reviewDetail = `changed=${String(grounding.review.length)} ${grounding.review.join(',')}`;
+    return {
+      files,
+      checks: [
+        {
+          name: PAY_STAGE_CHECK,
+          passed: true,
+          detail: coverage
+            .map((row) => `${row.name}=${String(row.value)}`)
+            .join(' ')
+            .slice(0, DETAIL_MAX),
+        },
+        {
+          name: STATUTE_REVIEW_CHECK,
+          passed: true,
+          detail: reviewDetail.trim().slice(0, DETAIL_MAX),
+        },
+      ],
+      datasets,
+    };
+  }
+
+  return {
+    id: 's03-pay',
+    milestone: 11,
+    blockingChecks: [],
+    states() {
+      return Promise.resolve(PIPELINE_STATES.map((row) => row.code));
+    },
+    run,
+    async fetchRegisters(ctx) {
+      const out: Record<string, RegisterEdition | null> = {};
+      for (const entry of await readableRegisters()) {
+        const id = entry.register.id;
+        try {
+          const edition = await entry.register.fetch(ctx);
+          out[id] = edition;
+          if (edition !== null) {
+            editions.set(id, edition);
+          }
+        } catch (error) {
+          out[id] = null;
+          ctx.log.warn('s03_pay.fetch_failed', {
+            register: id,
+            errorClass: error instanceof Error ? error.name : 'UnknownError',
+          });
+        }
+      }
+      return out;
+    },
+    countsOf(state) {
+      return lastCounts.get(state) ?? null;
+    },
+  };
+}
+
+/** Stage 3b with the repository's registers and statute files. */
+export const s03Pay: S03PayModule = makeS03Pay();
