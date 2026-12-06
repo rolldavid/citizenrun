@@ -284,6 +284,27 @@ function assembleState(input: StateInputs): {
   rows.person_aliases = s09.person_aliases.filter((alias) => members.has(alias.person_key));
   rows.officeholders = [...known.officeholders, ...coops.officeholders, ...keptHolders];
 
+  // Stage 9b's local holders beside stage 9's (PIPE-local-bodies): a holder of an office in the
+  // bundle, and the person it names; a person key another stage already wrote keeps that row.
+  const local = input.local;
+  if (local !== undefined) {
+    const localHolders = local.officeholders.filter((holder) => officeKeys.has(holder.office_key));
+    counts.holder_office_missing += local.officeholders.length - localHolders.length;
+    const written = new Set(rows.people.map((person) => person.source_key));
+    const named = new Set(localHolders.map((holder) => holder.person_key));
+    const localPeople = local.people.filter(
+      (person) => named.has(person.source_key) && !written.has(person.source_key),
+    );
+    const added = new Set(localPeople.map((person) => person.source_key));
+    rows.people.push(...record(origins, 'people', localPeople, 's09-local', local.meta));
+    rows.person_aliases.push(
+      ...local.person_aliases.filter((alias) => added.has(alias.person_key)),
+    );
+    rows.officeholders.push(
+      ...record(origins, 'officeholders', localHolders, 's09-local', local.meta),
+    );
+  }
+
   // Facts whose row is in the state's rows; the rest are counted and dropped.
   const keys = new Set<string>();
   for (const table of [
@@ -310,6 +331,7 @@ function assembleState(input: StateInputs): {
     ...(input.money?.facts ?? []),
     ...(input.lean?.facts ?? []),
     ...(input.filings?.facts ?? []),
+    ...(input.local?.facts ?? []),
   ]) {
     if (keys.has(`${fact.table}|${fact.key}`)) {
       facts.push(fact);
@@ -325,7 +347,9 @@ function assembleState(input: StateInputs): {
     state: { state: input.state, rows, facts, origins, counts },
     geometry: [...base.geometry, ...(known.geometry ?? []), ...coops.geometry, ...expand.geometry],
     refs: [...known.office_refs, ...coops.office_refs, ...expand.office_refs],
-    assets: s09.assets.filter((asset) => photos.has(`../../${asset.path}`)),
+    assets: [...s09.assets, ...(input.local?.assets ?? [])].filter((asset) =>
+      photos.has(`../../${asset.path}`),
+    ),
   };
 }
 

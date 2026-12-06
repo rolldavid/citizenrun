@@ -168,6 +168,15 @@ export type StateInputs = {
     /** The party labels the people's sources printed; absent or empty without the file. */
     readonly party_labels?: readonly PrintedPartyLabel[];
   };
+  /** Stage 9b's local holders (PIPE-local-bodies); absent or empty without an output. */
+  readonly local?: {
+    readonly meta: StageMeta | null;
+    readonly people: readonly BPerson[];
+    readonly person_aliases: readonly BPersonAlias[];
+    readonly officeholders: readonly BOfficeholder[];
+    readonly facts: readonly Fact[];
+    readonly assets: readonly AssetRow[];
+  };
   /** Hosts marked `blocked_from_ci` whose queue names the state, and challenged quote hosts. */
   readonly blockedHosts: readonly string[];
   /** Stage 6's office facts from the newest complete `s06-extract` output; none without one. */
@@ -329,6 +338,7 @@ async function readState(
   const expand = await stageReader(ctx, 's04-expand', state);
   const deadlines = await stageReader(ctx, 's05-deadlines', state);
   const people = await stageReader(ctx, 's09-people', state);
+  const local = await stageReader(ctx, 's09-local', state);
   const extract = await stageReader(ctx, 's06-extract', state);
   const results = await stageReader(ctx, 's07-results', state);
   const money = await stageReader(ctx, 's07-money', state);
@@ -410,6 +420,14 @@ async function readState(
       officeholders: await people.rows('officeholders', BOfficeholderSchema),
       assets: await people.rows('assets', AssetRowSchema),
       party_labels: await people.rows(PARTY_LABELS_FILE, PartyLabelRowSchema),
+    },
+    local: {
+      meta: local.meta,
+      people: await local.rows('people', BPersonSchema),
+      person_aliases: await local.rows('person_aliases', BPersonAliasSchema),
+      officeholders: await local.rows('officeholders', BOfficeholderSchema),
+      facts: await local.rows('facts', FactSchema),
+      assets: await local.rows('assets', AssetRowSchema),
     },
     blockedHosts: [...hosts].sort(byteOrder),
     extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),
