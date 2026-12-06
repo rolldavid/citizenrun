@@ -1,0 +1,26 @@
+# Statute pay file for Virginia (PIPE-pay, D-942). Each entry is read on its official page and its
+# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: VA
+entries:
+  - key: soil-water-director-unpaid
+    office_types:
+      - soil-water-conservation-board
+    applies_to:
+      jurisdiction_kind: null
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-531/
+      quote: A district director shall receive no compensation for his services, but shall be entitled to expenses, including traveling expenses, necessarily incurred in the discharge of his duties.
+      citation: Code of Virginia sec. 10.1-531
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

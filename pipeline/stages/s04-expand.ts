@@ -1,6 +1,6 @@
 // Stage 4 (PIPE-expand): reads the state's template output, stage 1's units and districts, stage
-// 2's office references, the slug registry and the block table, and writes the offices and
-// elections the template gives (expandState).
+// 2's office references, the slug registry, the block table and the pay stage's rows, and writes
+// the offices and elections the template gives (expandState) and the pay join's conflicts.
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import {
@@ -12,6 +12,8 @@ import {
 import type { BDistrict, BGeometry } from '@citizenrun/shared';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
+import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
+import type { ConflictRow } from '../lib/conflicts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
@@ -25,11 +27,19 @@ import { readTemplateOutput } from '../templates/output.ts';
 import type { StateTemplate } from '../templates/schema.ts';
 import { InventoryRowSchema } from './contests/inventory.ts';
 import { fallbackDistricts } from './expand/districts.ts';
-import { SLUG_UNIQUE, TEMPLATE_PATTERN, expandCheck, expandState } from './expand/expand-state.ts';
+import {
+  PAY_CHECK,
+  SLUG_UNIQUE,
+  TEMPLATE_PATTERN,
+  expandCheck,
+  expandState,
+  payCheck,
+} from './expand/expand-state.ts';
 import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
 import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
+import { PAY_COUNTS, readPayInputs } from './expand/pay.ts';
 import { countyBlockSums } from './expand/population.ts';
 import type { BlockSumInput } from './expand/population.ts';
 import { referencedCountySets } from './expand/statewide.ts';
@@ -61,6 +71,21 @@ export const S04_BLOCKING_CHECKS = [
   'template_pattern',
   'eligibility_length',
 ] as const;
+
+/** The counter of conflict rows the conflicts file's schema refused (kept in `field_meta` only). */
+export const CONFLICT_ROWS_REFUSED = 'conflict_rows_refused';
+
+/**
+ * The rows the conflicts file accepts, and the number it refuses. A refused row's disagreement
+ * stays in its field's `conflict` (D-944).
+ */
+export function acceptedConflicts(rows: readonly ConflictRow[]): {
+  readonly rows: readonly ConflictRow[];
+  readonly refused: number;
+} {
+  const accepted = rows.filter((row) => ConflictRowSchema.safeParse(row).success);
+  return { rows: accepted, refused: rows.length - accepted.length };
+}
 
 /** An input stage 4 needs and the bucket does not hold; names the input, never a value. */
 export class ExpandInputMissing extends Error {
@@ -287,6 +312,9 @@ async function applyInventory(
       offices,
       officePowers: output.officePowers.filter((power) => !replaced.has(power.office_key)),
       elections: output.elections.filter((election) => !replaced.has(election.office_key)),
+      conflicts: output.conflicts.filter(
+        (row) => !(row.table === 'offices' && replaced.has(row.row_key)),
+      ),
       districts: bySourceKey([...output.districts, ...created.districts]),
       districtFallbacks: bySourceKey([...output.districtFallbacks, ...created.fallbacks]),
       geometry: bySourceKey([...output.geometry, ...created.geometry]),
@@ -395,6 +423,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         referencedCountySets(template.template).length === 0
           ? null
           : await blockSumsFor(ctx, state, template.template, meta, districts);
+      const pay = await readPayInputs(ctx, state);
 
       const output = await expandState({
         template,
@@ -414,6 +443,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         geometryFns: { fallbackRow, unionRow },
         blockSums,
         countyZone: (geoid) => zoneForCounty(zones, state, geoid),
+        pay,
       }).catch((error: unknown) => {
         if (error instanceof EligibilityTooLongError) {
           return error;
@@ -436,20 +466,49 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         knownRefs,
         registry,
       });
+      const conflicts = acceptedConflicts(inventory.output.conflicts);
       const counts: Record<string, number> = {
         ...output.counts,
         unit_without_district: withoutDistrict,
+        [CONFLICT_ROWS_REFUSED]: conflicts.refused,
         offices: inventory.output.offices.length,
         elections: inventory.output.elections.length,
         ...inventory.counts,
       };
       ctx.log.info('expand.inventory', { state, ...inventory.counts });
       const files = await writeOutput(opts, inventory.output);
+      const blocked = [...output.checks, ...inventory.checks].some(
+        (check) =>
+          !check.passed &&
+          S04_BLOCKING_CHECKS.some(
+            (name) => check.name === name || check.name.startsWith(`${name}:`),
+          ),
+      );
+      // The state's disagreements replace the last run's (pipeline/lib/conflicts.ts); with none
+      // and no earlier file there is nothing to replace, so nothing is written.
+      if (
+        !blocked &&
+        (conflicts.rows.length > 0 ||
+          (await ctx.bucket.head(bucketKeys.conflictsReport('s04-expand', state))) !== null)
+      ) {
+        await writeConflicts(ctx, 's04-expand', state, conflicts.rows);
+      }
+      // Counts only (D-116).
+      ctx.log.info('s04_expand.pay', {
+        state,
+        ...Object.fromEntries(PAY_COUNTS.map((name) => [name, counts[name] ?? 0])),
+        conflictRows: conflicts.rows.length,
+        conflictRowsRefused: conflicts.refused,
+      });
       const pl = meta.datasets[PL_DATASET];
       return {
         files,
         checks: [
-          ...output.checks.map((check) => (check.name === 'expand' ? expandCheck(counts) : check)),
+          ...output.checks.map((check) => {
+            if (check.name === 'expand') return expandCheck(counts);
+            if (check.name === PAY_CHECK) return payCheck(counts, [CONFLICT_ROWS_REFUSED]);
+            return check;
+          }),
           ...inventory.checks,
           {
             name: INVENTORY_CHECK,

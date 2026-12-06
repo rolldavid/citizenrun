@@ -246,6 +246,10 @@ export function buildOfficeDetail(
       ['payKind', 'pay_kind', summary.payKind],
       ['payAmountCents', 'pay_amount_cents', summary.payAmountCents],
       ['payPeriod', 'pay_period', summary.payPeriod],
+      // D-942: one stored proof per maximum column (the pipeline copies pay_max_cents' entry).
+      ['payMaxCents', 'pay_max_cents', summary.payMaxCents],
+      ['payMaxPeriod', 'pay_max_period', summary.payMaxPeriod],
+      ['payMaxAnnualCents', 'pay_max_annual_cents', summary.payMaxAnnualCents],
       ['benefits', 'benefits', row.benefits],
       ['hoursPerWeek', 'hours_per_week', summary.hoursPerWeek],
       ['fullTime', 'full_time', summary.fullTime],

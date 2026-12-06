@@ -94,6 +94,7 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
       return 'computed';
     case 's03-templates':
     case 's03-contests':
+    case 's03-pay':
     case 's06-crawl':
     case 's06-extract':
     case 's07-results':

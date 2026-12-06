@@ -73,6 +73,12 @@ const ByOfficeTypeSchema = z.strictObject({
   where_known: n,
   results_source: z.enum(['state_export', 'medsl', 'estimate', 'mixed']),
   confidence: z.strictObject({ high: n, medium: n, low: n }),
+  // D-942: written by every bundle from the data lane; absent in a report written before it.
+  pay_max_known: n.optional(),
+  benefits_known: n.optional(),
+  full_time_known: n.optional(),
+  /** Offices whose pay proof is High. */
+  pay_high: n.optional(),
 });
 
 const StateStatsSchema = z.strictObject({
@@ -683,9 +689,19 @@ function stateStats(
       where_known: 0,
       results_source: 'estimate',
       confidence: { high: 0, medium: 0, low: 0 },
+      pay_max_known: 0,
+      benefits_known: 0,
+      full_time_known: 0,
+      pay_high: 0,
     });
     entry.offices += 1;
     if (office.pay_annual_cents !== null || office.pay_amount_cents !== null) entry.pay_known += 1;
+    if (office.pay_max_cents !== null) entry.pay_max_known = (entry.pay_max_known ?? 0) + 1;
+    if (office.benefits !== null) entry.benefits_known = (entry.benefits_known ?? 0) + 1;
+    if (office.full_time !== null) entry.full_time_known = (entry.full_time_known ?? 0) + 1;
+    if (office.field_meta['pay_amount_cents']?.confidence === 'high') {
+      entry.pay_high = (entry.pay_high ?? 0) + 1;
+    }
     if (deadlineOffices.has(office.source_key)) entry.deadline_known += 1;
     if (office.filing_fee_cents !== null) entry.fee_known += 1;
     if (office.signatures_required !== null) entry.signatures_known += 1;

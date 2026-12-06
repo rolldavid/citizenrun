@@ -1,0 +1,5 @@
+# Government Compensation in California positions mapped to office types (PIPE-pay step 3).
+# A row is added for each elected position string of the newest stored edition; a position that
+# is not an elected office is not mapped.
+register: ca-gcc
+rows: []

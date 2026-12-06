@@ -4,10 +4,11 @@
 import { kebab } from '@citizenrun/shared';
 import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
-import { resolve } from '../../lib/confidence.ts';
+import type { Evidence } from '../../lib/confidence.ts';
+import type { ConflictRow } from '../../lib/conflicts.ts';
 import { officeIdentity } from '../../lib/slug.ts';
 import type { CitedNode } from '../../templates/cited.ts';
-import { citedConfidence, citedMeta } from '../../templates/output.ts';
+import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fillLabel, fillTitle } from '../../templates/title.ts';
@@ -17,6 +18,8 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RelevanceDefaults } from '../shared/reference.ts';
 import { entryEligibility } from './eligibility.ts';
 import { matchUnit, patternMatches } from './match.ts';
+import { NO_PAY_INPUTS, officePay } from './pay.ts';
+import type { PayInputs, StatedPay } from './pay.ts';
 import type { ExpandUnit, ExpandUnitKind } from './units.ts';
 
 /** An office row before its slug is assigned. */
@@ -35,6 +38,10 @@ export type DraftOffice = {
   readonly seatsUpNext: 'contests' | 'none';
   /** An office of the template's statewide block (the turnout rule's `statewide`). */
   readonly statewide: boolean;
+  /** The pay join's disagreements, keyed by the office's identity until its slug is known. */
+  readonly payConflicts?: readonly ConflictRow[];
+  /** The pay join's counters of this office (PAY_COUNTS). */
+  readonly payCounts?: Readonly<Record<string, number>>;
 };
 
 /** A `parent_fallback:<jurisdiction key>:<kebab label>` district a by-district office stands on. */
@@ -56,6 +63,8 @@ export type EntryTarget = {
   readonly placeGeoid: string | null;
   readonly countyGeoid: string | null;
   readonly population: number | null;
+  /** FUNCTION_NAME of a special district, for the statute pay file's `applies_to`; absent: none. */
+  readonly specialDistrictFunction?: string | null;
   /** A party committee's party and how its members are chosen, with that value's proof. */
   readonly party: {
     readonly key: string;
@@ -77,6 +86,8 @@ export type OfficeContext = {
   readonly districtKeys: ReadonlySet<string>;
   /** The population of each county union district this stage makes. */
   readonly unionPopulations: ReadonlyMap<string, number | null>;
+  /** The state's `s03-pay` rows (PIPE-pay); absent: none. */
+  readonly pay?: PayInputs;
 };
 
 export type EntryOffices = {
@@ -99,6 +110,9 @@ const EMPTY_COLUMNS = {
   vacant_seats_up_next: null,
   electorate: null,
   pay_change_note: null,
+  pay_max_cents: null,
+  pay_max_period: null,
+  pay_max_annual_cents: null,
   hours_per_week: null,
   full_time: null,
   meeting_times: null,
@@ -108,35 +122,6 @@ const EMPTY_COLUMNS = {
   where_to_file: null,
   eligibility: null,
 } as const;
-
-type Pay = {
-  readonly pay_kind: BOffice['pay_kind'];
-  readonly pay_amount_cents: number | null;
-  readonly pay_period: BOffice['pay_period'];
-  readonly pay_annual_cents: number | null;
-  readonly meta: Readonly<Record<string, FieldMetaRow>>;
-};
-
-const NO_PAY: Pay = {
-  pay_kind: null,
-  pay_amount_cents: null,
-  pay_period: null,
-  pay_annual_cents: null,
-  meta: {},
-};
-
-const PAY_FIELDS = ['pay_kind', 'pay_amount_cents', 'pay_period', 'pay_annual_cents'] as const;
-
-function annualCents(amount: number, period: 'year' | 'month' | 'meeting'): number | null {
-  switch (period) {
-    case 'year':
-      return amount;
-    case 'month':
-      return amount * 12;
-    case 'meeting':
-      return null;
-  }
-}
 
 /** True when the entry's `applies_to` holds for a unit of this name and population. */
 export function appliesTo(
@@ -169,67 +154,47 @@ export function appliesTo(
   return true;
 }
 
-function explicitPay(ctx: OfficeContext, entry: OfficeEntry, path: string): Pay | 'county_pay' {
+/** The entry's own pay as evidence (statute when grounded), its value as stated; null for none. */
+function entryPayEvidence(
+  ctx: OfficeContext,
+  entry: OfficeEntry,
+  path: string,
+): Evidence | 'county_pay' | null {
   const pay = entry.pay;
   if (pay === null || 'local' in pay) {
-    return NO_PAY;
+    return null;
   }
   if ('rule' in pay) {
     return 'county_pay';
   }
-  const meta = citedMeta(ctx.out, `${path}.pay`, pay);
-  return {
-    pay_kind: pay.kind,
-    pay_amount_cents: pay.amount_cents,
-    pay_period: pay.period,
-    pay_annual_cents: annualCents(pay.amount_cents, pay.period),
-    meta: Object.fromEntries(PAY_FIELDS.map((field) => [field, meta])),
-  };
+  const stated: StatedPay = { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period };
+  return citedEvidence(ctx.out, `${path}.pay`, pay, stated);
 }
 
-/** Statutory county pay from the rules (D-317), with proof resolved from the citation. */
-function countyPay(ctx: OfficeContext, template: StateTemplate, ref: DraftRef): Pay {
+/** Statutory county pay from the rules (D-317) as computed evidence; null when there is none. */
+function countyPayEvidence(
+  ctx: OfficeContext,
+  template: StateTemplate,
+  ref: DraftRef,
+): Evidence | null {
   if (
     ctx.rules === null ||
     (template.county_pay !== 'statute' && template.county_pay !== 'mixed')
   ) {
-    return NO_PAY;
+    return null;
   }
   // The slug is not part of the rules' office reference.
   const office = toRulesOfficeRef({ ...ref, slug: '' }, ctx.state);
   const computed = ctx.rules.countyPay({ office, year: Number(ctx.today.slice(0, 4)) });
   if (computed === null) {
-    return NO_PAY;
+    return null;
   }
-  const values: Record<(typeof PAY_FIELDS)[number], unknown> = {
-    pay_kind: 'salary',
-    pay_amount_cents: computed.value.amountCents,
-    pay_period: computed.value.period,
-    pay_annual_cents: annualCents(computed.value.amountCents, computed.value.period),
+  const stated: StatedPay = {
+    kind: 'salary',
+    amount_cents: computed.value.amountCents,
+    period: computed.value.period,
   };
-  const meta: Record<string, FieldMetaRow> = {};
-  const resolved: Record<string, unknown> = {};
-  for (const field of PAY_FIELDS) {
-    const evidence = computedEvidence(
-      values[field],
-      computed.citation,
-      ctx.newestRetrievedOn,
-      ctx.now,
-    );
-    const result = resolve(field, [evidence], ctx.now);
-    if (result.value === null || result.meta === null) {
-      return NO_PAY;
-    }
-    resolved[field] = result.value;
-    meta[field] = result.meta;
-  }
-  return {
-    pay_kind: resolved['pay_kind'] as Pay['pay_kind'],
-    pay_amount_cents: resolved['pay_amount_cents'] as number,
-    pay_period: resolved['pay_period'] as Pay['pay_period'],
-    pay_annual_cents: resolved['pay_annual_cents'] as number | null,
-    meta,
-  };
+  return computedEvidence(stated, computed.citation, ctx.newestRetrievedOn, ctx.now);
 }
 
 function powerRows(ctx: OfficeContext, entry: OfficeEntry, path: string): DraftPowerRow[] {
@@ -297,7 +262,11 @@ export function entryOffices(
   if (target.party !== null) {
     facts['party_selection'] = target.party.meta;
   }
-  const pay = explicitPay(ctx, entry, path);
+  const pay = entryPayEvidence(ctx, entry, path);
+  const templateBenefits =
+    entry.benefits === null
+      ? null
+      : citedEvidence(ctx.out, `${path}.benefits`, entry.benefits, entry.benefits.value);
   const powers = powerRows(ctx, entry, path);
 
   const union =
@@ -347,8 +316,29 @@ export function entryOffices(
       template_seats: variant.templateSeats,
       population,
     };
-    const officePay = pay === 'county_pay' ? countyPay(ctx, template, ref) : pay;
-    const fieldMeta: Record<string, FieldMetaRow> = { ...facts, ...officePay.meta };
+    const joined = officePay({
+      office: {
+        source_key: identity,
+        jurisdiction_key: target.jurisdictionKey,
+        jurisdiction_kind: target.jurisdictionKind,
+        special_district_function: target.specialDistrictFunction ?? null,
+        unit_name: target.jurisdictionName,
+        population,
+        office_type_id: entry.office_type,
+        title: variant.title,
+        placeholder: false,
+      },
+      template: pay === null || pay === 'county_pay' ? [] : [pay],
+      templateBenefits,
+      county: pay === 'county_pay' ? countyPayEvidence(ctx, template, ref) : null,
+      inputs: ctx.pay ?? NO_PAY_INPUTS,
+      now: ctx.now,
+    });
+    // Overwriting a key keeps its place, so the template's benefits proof keeps its position.
+    const fieldMeta: Record<string, FieldMetaRow> = { ...facts, ...joined.meta };
+    if (joined.columns.benefits === null) {
+      delete fieldMeta['benefits'];
+    }
     if (variant.seatsMeta !== null) {
       fieldMeta['seats'] = variant.seatsMeta;
     }
@@ -367,19 +357,17 @@ export function entryOffices(
         term_limit_terms: entry.term_limit_terms?.value ?? null,
         partisan: ref.partisan,
         party_selection: ref.party_selection,
-        pay_annual_cents: officePay.pay_annual_cents,
-        pay_kind: officePay.pay_kind,
-        pay_amount_cents: officePay.pay_amount_cents,
-        pay_period: officePay.pay_period,
-        benefits: entry.benefits?.value ?? null,
         ...EMPTY_COLUMNS,
+        ...joined.columns,
         eligibility: entryEligibility(ctx.out, entry, path, identity),
         field_meta: fieldMeta,
       },
       powers,
-      ref: { ...ref, pay_annual_cents: officePay.pay_annual_cents },
+      ref: { ...ref, pay_annual_cents: joined.columns.pay_annual_cents },
       seatsUpNext: variant.seatsUpNext,
       statewide: target.statewide,
+      payConflicts: joined.conflicts,
+      payCounts: joined.counts,
     });
   };
 
@@ -630,6 +618,7 @@ export function unitOffices(
     placeGeoid: unit.placeGeoid,
     countyGeoid: unit.countyGeoid,
     population: unit.population,
+    specialDistrictFunction: unit.functionName,
     party: null,
     statewide: false,
   };

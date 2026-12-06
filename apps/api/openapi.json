@@ -5560,6 +5560,21 @@
           "payPeriod": {
             "$ref": "#/components/schemas/PayPeriod"
           },
+          "payMaxCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "payMaxPeriod": {
+            "$ref": "#/components/schemas/PayMaxPeriod"
+          },
+          "payMaxAnnualCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -5785,6 +5800,15 @@
                 "$ref": "#/components/schemas/FieldMeta"
               },
               "payPeriod": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "payMaxCents": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "payMaxPeriod": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "payMaxAnnualCents": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
               "benefits": {
@@ -6640,6 +6664,9 @@
           "payKind",
           "payAmountCents",
           "payPeriod",
+          "payMaxCents",
+          "payMaxPeriod",
+          "payMaxAnnualCents",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -7036,6 +7063,21 @@
           "payPeriod": {
             "$ref": "#/components/schemas/PayPeriod"
           },
+          "payMaxCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "payMaxPeriod": {
+            "$ref": "#/components/schemas/PayMaxPeriod"
+          },
+          "payMaxAnnualCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -7257,6 +7299,9 @@
               "payAmountCents": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
+              "payMaxCents": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
               "hoursPerWeek": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
@@ -7330,6 +7375,9 @@
           "payKind",
           "payAmountCents",
           "payPeriod",
+          "payMaxCents",
+          "payMaxPeriod",
+          "payMaxAnnualCents",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -7555,6 +7603,19 @@
           "stipend",
           "per_meeting",
           "none",
+          null
+        ]
+      },
+      "PayMaxPeriod": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "meeting",
+          "day",
+          "month",
+          "year",
           null
         ]
       },

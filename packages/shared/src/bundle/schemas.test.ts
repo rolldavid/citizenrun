@@ -516,9 +516,76 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 9 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(9);
-    expect(LOADER_SCHEMA_REVISION).toBe(9);
+  it('the schema revision is 10 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(10);
+    expect(LOADER_SCHEMA_REVISION).toBe(10);
+  });
+
+  it('an office with a per-meeting maximum and an annual cap parses', () => {
+    const row = {
+      ...ROW_FIXTURES.offices,
+      pay_max_cents: 10_000,
+      pay_max_period: 'meeting',
+      pay_max_annual_cents: 240_000,
+    };
+    const parsed = BOfficeSchema.parse(row);
+    expect(parsed.pay_max_cents).toBe(10_000);
+    expect(parsed.pay_max_period).toBe('meeting');
+    expect(parsed.pay_max_annual_cents).toBe(240_000);
+    // The maximum never touches the pay columns.
+    expect(parsed.pay_amount_cents).toBe(ROW_FIXTURES.offices.pay_amount_cents);
+    expect(parsed.pay_annual_cents).toBe(ROW_FIXTURES.offices.pay_annual_cents);
+    for (const period of ['meeting', 'day', 'month', 'year']) {
+      expect(passes('offices', { ...row, pay_max_period: period }), period).toBe(true);
+    }
+    // A per-meeting or per-day maximum with no annual cap is not annualised.
+    expect(passes('offices', { ...row, pay_max_annual_cents: null })).toBe(true);
+  });
+
+  it('a pay maximum needs its amount and its period', () => {
+    const office = ROW_FIXTURES.offices;
+    expect(passes('offices', { ...office, pay_max_cents: 10_000 })).toBe(false);
+    expect(passes('offices', { ...office, pay_max_period: 'month' })).toBe(false);
+    expect(passes('offices', { ...office, pay_max_annual_cents: 240_000 })).toBe(false);
+    expect(
+      passes('offices', { ...office, pay_max_cents: 10_000, pay_max_annual_cents: 240_000 }),
+    ).toBe(false);
+    const full = { ...office, pay_max_cents: 10_000, pay_max_period: 'month' };
+    expect(passes('offices', full)).toBe(true);
+    expect(passes('offices', { ...full, pay_max_period: 'week' })).toBe(false);
+    expect(passes('offices', { ...full, pay_max_cents: -1 })).toBe(false);
+    expect(passes('offices', { ...full, pay_max_cents: 1.5 })).toBe(false);
+    expect(passes('offices', { ...full, pay_max_annual_cents: -1 })).toBe(false);
+  });
+
+  it('a placeholder with a pay maximum is refused', () => {
+    const placeholder = {
+      ...ROW_FIXTURES.offices,
+      placeholder: true,
+      pay_annual_cents: null,
+      filing_fee_cents: null,
+      signatures_required: null,
+      where_to_file: null,
+    };
+    expect(passes('offices', placeholder)).toBe(true);
+    const maximum = {
+      pay_max_cents: 10_000,
+      pay_max_period: 'meeting',
+      pay_max_annual_cents: null,
+    };
+    expect(passes('offices', { ...placeholder, ...maximum })).toBe(false);
+    expect(passes('offices', { ...placeholder, ...maximum, placeholder: false })).toBe(true);
+  });
+
+  it('an office of an earlier revision parses with no maximum', () => {
+    const earlier: Record<string, unknown> = { ...ROW_FIXTURES.offices };
+    delete earlier.pay_max_cents;
+    delete earlier.pay_max_period;
+    delete earlier.pay_max_annual_cents;
+    const parsed = BOfficeSchema.parse(earlier);
+    expect(parsed.pay_max_cents).toBeNull();
+    expect(parsed.pay_max_period).toBeNull();
+    expect(parsed.pay_max_annual_cents).toBeNull();
   });
 
   it('a person carries the proof of party', () => {

@@ -1,0 +1,363 @@
+// The statute pay files of Florida, California, Ohio and Colorado (PIPE-pay, D-942): each parses,
+// each entry holds the office types, amounts and periods its statute states, and each applies only to
+// the units its statute names.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { statuteApplies } from '../stages/expand/pay.ts';
+import type { DraftOfficeForPay } from '../stages/expand/pay.ts';
+import { loadStatutePayFiles } from './data-files.ts';
+import type { StatutePayEntry, StatutePayFile } from './data-files.ts';
+
+let files: Map<string, StatutePayFile>;
+
+beforeAll(async () => {
+  files = await loadStatutePayFiles();
+});
+
+function file(state: string): StatutePayFile {
+  const found = files.get(state);
+  if (found === undefined) throw new Error(`no statute pay file for ${state}`);
+  return found;
+}
+
+function entry(state: string, key: string): StatutePayEntry {
+  const found = file(state).entries.find((e) => e.key === key);
+  if (found === undefined) throw new Error(`no entry ${key} in ${state}`);
+  return found;
+}
+
+function office(extra: Partial<DraftOfficeForPay>): DraftOfficeForPay {
+  return {
+    source_key: 'fixture-office',
+    jurisdiction_key: 'census:000000',
+    jurisdiction_kind: 'county',
+    special_district_function: null,
+    unit_name: 'Fixture County',
+    population: null,
+    office_type_id: 'county-commission',
+    title: 'Fixture County Commission',
+    placeholder: false,
+    ...extra,
+  };
+}
+
+type Max = { amount_cents: number; period: string; annual_cap_cents: number | null };
+
+/** Every pay maximum written, as the statute states it. */
+const MAXIMUMS: readonly [string, string, readonly string[], Max][] = [
+  [
+    'FL',
+    'fl-fire-control-district-maximum',
+    ['fire-district-board'],
+    { amount_cents: 50_000, period: 'month', annual_cap_cents: null },
+  ],
+  [
+    'FL',
+    'fl-community-development-district-maximum',
+    ['special-district-other'],
+    { amount_cents: 20_000, period: 'meeting', annual_cap_cents: 480_000 },
+  ],
+  [
+    'FL',
+    'fl-mosquito-control-district-maximum',
+    ['special-district-other'],
+    { amount_cents: 480_000, period: 'year', annual_cap_cents: 480_000 },
+  ],
+  [
+    'FL',
+    'fl-water-control-district-maximum',
+    ['water-district-board'],
+    { amount_cents: 5_000, period: 'day', annual_cap_cents: null },
+  ],
+  [
+    'OH',
+    'oh-board-of-education-maximum',
+    ['school-board'],
+    { amount_cents: 12_500, period: 'meeting', annual_cap_cents: 500_000 },
+  ],
+  [
+    'OH',
+    'oh-educational-service-center-maximum',
+    ['school-board'],
+    { amount_cents: 12_500, period: 'day', annual_cap_cents: 500_000 },
+  ],
+];
+
+/** Every office a statute leaves unpaid. */
+const UNPAID: readonly [string, string, readonly string[]][] = [
+  ['FL', 'fl-soil-water-supervisor-unpaid', ['soil-water-conservation-board']],
+  ['OH', 'oh-soil-water-supervisor-unpaid', ['soil-water-conservation-board']],
+];
+
+/** Florida's Elected Officers' Class: retirement cited, health not, so benefits stay unwritten (D-942). */
+const RETIREMENT: readonly [string, readonly string[]][] = [
+  [
+    'fl-county-officers-retirement',
+    [
+      'county-commission',
+      'sheriff',
+      'county-clerk',
+      'county-treasurer',
+      'county-assessor',
+      'county-row-other',
+    ],
+  ],
+  ['fl-school-officers-retirement', ['school-board', 'school-superintendent']],
+];
+
+/**
+ * Colorado county salaries for terms starting in 2026 and 2027, by category: commissioners,
+ * treasurers, assessors and clerks; sheriffs; and the counties the table names in the category
+ * (home rule counties, which set their own pay, left out).
+ */
+const COLORADO: readonly [string, number, number, readonly string[]][] = [
+  [
+    'i-a',
+    158_669,
+    201_926,
+    [
+      'Adams',
+      'Arapahoe',
+      'Boulder',
+      'Douglas',
+      'Eagle',
+      'El Paso',
+      'Jefferson',
+      'Larimer',
+      'Pueblo',
+      'Routt',
+      'Summit',
+    ],
+  ],
+  ['i-d', 122_053, 155_327, ['Mesa']],
+  ['ii-a', 131_770, 159_396, ['Garfield', 'Grand', 'La Plata']],
+  ['ii-b', 121_634, 147_135, ['Fremont']],
+  [
+    'iii-a',
+    106_325,
+    138_131,
+    [
+      'Archuleta',
+      'Chaffee',
+      'Clear Creek',
+      'Delta',
+      'Elbert',
+      'Gunnison',
+      'Moffat',
+      'Montezuma',
+      'Montrose',
+      'Morgan',
+      'Ouray',
+      'Park',
+      'Rio Blanco',
+      'San Miguel',
+      'Teller',
+    ],
+  ],
+  ['iii-b', 98_146, 127_506, ['Alamosa', 'Gilpin', 'Logan']],
+  ['iii-c', 89_967, 116_880, ['Las Animas', 'Rio Grande', 'Otero']],
+  ['iv-a', 90_330, 121_046, ['Custer', 'Prowers']],
+  ['iv-b', 83_382, 111_735, ['Kit Carson', 'Lake', 'Washington']],
+  ['iv-c', 76_433, 102_424, ['Huerfano', 'Yuma']],
+  [
+    'v-a',
+    79_607,
+    89_240,
+    [
+      'Baca',
+      'Conejos',
+      'Costilla',
+      'Hinsdale',
+      'Lincoln',
+      'Mineral',
+      'Phillips',
+      'Saguache',
+      'San Juan',
+    ],
+  ],
+  ['v-b', 73_483, 82_375, ['Crowley']],
+  ['v-c', 67_360, 75_511, ['Bent', 'Dolores']],
+  ['v-d', 61_236, 68_646, ['Cheyenne']],
+  ['vi-c', 61_054, 71_512, ['Jackson', 'Sedgwick']],
+  ['vi-d', 55_504, 65_011, ['Kiowa']],
+];
+
+describe('the statute pay files of FL, CA, OH and CO', () => {
+  it('each file parses with its state and the entry count the record lists', () => {
+    expect(file('FL').entries).toHaveLength(7);
+    expect(file('OH').entries).toHaveLength(3);
+    expect(file('CO').entries).toHaveLength(32);
+    // Every California page is behind a challenge: nothing is written until a saved copy arrives.
+    expect(file('CA').entries).toEqual([]);
+  });
+
+  it.each(MAXIMUMS)('%s %s is a maximum and never pay', (state, key, types, max) => {
+    const e = entry(state, key);
+    expect(e.office_types).toEqual(types);
+    expect(e.pay).toBeNull();
+    expect(e.pay_max).toMatchObject(max);
+    expect(e.benefits).toBeNull();
+  });
+
+  it.each(UNPAID)('%s %s states the office is unpaid', (state, key, types) => {
+    const e = entry(state, key);
+    expect(e.office_types).toEqual(types);
+    expect(e.pay).toMatchObject({ kind: 'none', amount_cents: 0, period: 'year' });
+    expect(e.pay_max).toBeNull();
+  });
+
+  it.each(RETIREMENT)('%s cites retirement only, so it never writes benefits', (key, types) => {
+    const e = entry('FL', key);
+    expect(e.office_types).toEqual(types);
+    expect(e.benefits?.retirement?.value).toBe(true);
+    expect(e.benefits?.health).toBeNull();
+    expect(e.pay).toBeNull();
+    expect(e.pay_max).toBeNull();
+  });
+
+  it.each(COLORADO)(
+    'Colorado category %s pays its county officers and sheriff the table salary',
+    (slug, officers, sheriff, counties) => {
+      const shared = entry('CO', `co-county-officers-${slug}`);
+      const sheriffs = entry('CO', `co-sheriff-${slug}`);
+      expect(shared.office_types).toEqual([
+        'county-commission',
+        'county-treasurer',
+        'county-assessor',
+        'county-clerk',
+      ]);
+      expect(sheriffs.office_types).toEqual(['sheriff']);
+      expect(shared.pay).toMatchObject({
+        kind: 'salary',
+        amount_cents: officers * 100,
+        period: 'year',
+      });
+      expect(sheriffs.pay).toMatchObject({
+        kind: 'salary',
+        amount_cents: sheriff * 100,
+        period: 'year',
+      });
+      expect(shared.pay_max).toBeNull();
+      expect(sheriffs.pay_max).toBeNull();
+      for (const name of counties) {
+        const unit = office({ unit_name: `${name} County` });
+        expect(statuteApplies(shared.applies_to, unit)).toBe(true);
+        expect(statuteApplies(sheriffs.applies_to, unit)).toBe(true);
+      }
+    },
+  );
+
+  it('every Colorado county takes exactly one category, and home rule governments none', () => {
+    const shared = file('CO').entries.filter((e) => e.key.startsWith('co-county-officers-'));
+    const named = COLORADO.flatMap(([, , , counties]) => counties);
+    expect(named).toHaveLength(60);
+    for (const name of named) {
+      const unit = office({ unit_name: `${name} County` });
+      expect(shared.filter((e) => statuteApplies(e.applies_to, unit))).toHaveLength(1);
+    }
+    for (const name of [
+      'Weld County',
+      'Pitkin County',
+      'Denver County',
+      'Broomfield County',
+      'Adams City',
+    ]) {
+      const unit = office({ unit_name: name });
+      expect(file('CO').entries.filter((e) => statuteApplies(e.applies_to, unit))).toEqual([]);
+    }
+    // A city in a listed county is not the county.
+    expect(
+      shared.some((e) =>
+        statuteApplies(
+          e.applies_to,
+          office({ jurisdiction_kind: 'city', unit_name: 'Mesa County' }),
+        ),
+      ),
+    ).toBe(false);
+  });
+
+  it('a statute scoped to a district function or name reaches only those districts', () => {
+    const fire = entry('FL', 'fl-fire-control-district-maximum');
+    const district = (fn: string | null, name: string) =>
+      office({
+        jurisdiction_kind: 'special_district',
+        special_district_function: fn,
+        unit_name: name,
+        office_type_id: 'fire-district-board',
+      });
+    expect(
+      statuteApplies(
+        fire.applies_to,
+        district('24 - LOCAL FIRE PROTECTION', 'North Fixture Fire Control District'),
+      ),
+    ).toBe(true);
+    expect(
+      statuteApplies(fire.applies_to, district('40 - HOSPITALS', 'Fixture Hospital District')),
+    ).toBe(false);
+    const cdd = entry('FL', 'fl-community-development-district-maximum');
+    expect(
+      statuteApplies(
+        cdd.applies_to,
+        district(null, 'Fixture Lakes Community Development District'),
+      ),
+    ).toBe(true);
+    expect(statuteApplies(cdd.applies_to, district(null, 'Fixture Water Control District'))).toBe(
+      false,
+    );
+    const board = entry('OH', 'oh-board-of-education-maximum');
+    const school = (name: string) =>
+      office({
+        jurisdiction_kind: 'school_district',
+        unit_name: name,
+        office_type_id: 'school-board',
+      });
+    expect(statuteApplies(board.applies_to, school('Fixture City School District'))).toBe(true);
+    expect(
+      statuteApplies(board.applies_to, school('Fixture Exempted Village School District')),
+    ).toBe(true);
+    expect(
+      statuteApplies(board.applies_to, school('Fixture Joint Vocational School District')),
+    ).toBe(false);
+  });
+
+  it('no entry carries both pay and a maximum, and no office type takes both for the same units', () => {
+    for (const state of ['FL', 'CA', 'OH', 'CO']) {
+      const entries = file(state).entries;
+      for (const e of entries) {
+        expect(e.pay !== null && e.pay_max !== null, `${state} ${e.key}`).toBe(false);
+      }
+      const scope = (e: StatutePayEntry, type: string) => `${type} ${JSON.stringify(e.applies_to)}`;
+      const paid = new Set(
+        entries
+          .filter((e) => e.pay !== null)
+          .flatMap((e) => e.office_types.map((t) => scope(e, t))),
+      );
+      const capped = entries
+        .filter((e) => e.pay_max !== null)
+        .flatMap((e) => e.office_types.map((t) => scope(e, t)));
+      expect(
+        capped.filter((key) => paid.has(key)),
+        state,
+      ).toEqual([]);
+    }
+  });
+
+  it('every quote is cited to an https page and names its statute', () => {
+    for (const state of ['FL', 'OH', 'CO']) {
+      for (const e of file(state).entries) {
+        const parts = [
+          e.pay,
+          e.pay_max,
+          e.benefits?.health ?? null,
+          e.benefits?.retirement ?? null,
+          e.full_time,
+          e.hours_per_week,
+        ];
+        for (const part of parts) {
+          if (part === null) continue;
+          expect(part.source_url.startsWith('https://'), e.key).toBe(true);
+          expect(part.citation, e.key).toMatch(/^(Fla\. Stat\.|R\.C\.|C\.R\.S\.) /);
+        }
+      }
+    }
+  });
+});

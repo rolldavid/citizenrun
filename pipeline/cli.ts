@@ -94,6 +94,8 @@ import { s02Known } from './stages/s02-known.ts';
 import { checkTemplates, s03Templates } from './stages/s03-templates.ts';
 import type { S03Deps } from './stages/s03-templates.ts';
 import { CONTESTS_CHECK, s03Contests } from './stages/s03-contests.ts';
+import { s03Pay } from './stages/s03-pay.ts';
+import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
 import {
@@ -126,6 +128,7 @@ import {
   moneyRawCommand,
 } from './money/commands.ts';
 import { federalCycles } from './money/links.ts';
+import { discover, discoveryDeps } from './pay/discover.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir } from './templates/load.ts';
 import { emptyRegroundCounts, regroundStates } from './templates/reground.ts';
@@ -1286,6 +1289,121 @@ const crawlRegistryCommand: Command = {
   },
 };
 
+const PAY_DISCOVER_USAGE = 'pay-discover';
+
+/**
+ * `pay-discover` (PIPE-pay): searches the Socrata catalog for payroll datasets and prints each
+ * candidate (`candidate <JSON>`), each refusal with its rule, and the totals. A person checks every
+ * candidate against the portal's terms before it is registered. It writes nothing in the bucket
+ * but the fetcher's own robots.txt cache.
+ */
+const payDiscoverCommand: Command = {
+  name: 'pay-discover',
+  usage: PAY_DISCOVER_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    if (args.flags.size > 0 || args.states !== null || args.dryRun) {
+      console.error(`usage: pnpm run pipeline ${PAY_DISCOVER_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx) {
+    const report = await discover(discoveryDeps(ctx));
+    for (const candidate of report.kept) {
+      const line = {
+        domain: candidate.domain,
+        datasetId: candidate.datasetId,
+        name: candidate.name,
+        unit: { key: candidate.unit.key, name: candidate.unit.name, kind: candidate.unit.kind },
+        unitBy: candidate.unitBy,
+        attribution: candidate.attribution,
+        licence: candidate.licence,
+        titleColumn: candidate.titleColumn.field,
+        amountColumn: candidate.amountColumn.field,
+        rateKind: candidate.rateKind,
+        columns: candidate.columns,
+        electedTitles: candidate.electedTitles,
+      };
+      console.log(`candidate ${JSON.stringify(line)}`);
+    }
+    for (const refused of report.refused) {
+      const name = JSON.stringify(refused.name);
+      console.log(
+        `refused ${refused.rule} ${refused.domain} ${refused.datasetId} ${name} ${refused.detail}`,
+      );
+    }
+    for (const failed of report.failedSearches) {
+      console.log(`search_failed ${JSON.stringify(failed.q)} ${failed.reason}`);
+    }
+    const units = `units=${String(report.units)} with_website=${String(report.unitsWithWebsite)}`;
+    const seen = String(report.seen);
+    const kept = String(report.kept.length);
+    console.log(
+      `${units} seen=${seen} candidates=${kept} refused=${String(report.refused.length)}`,
+    );
+    return report.failedSearches.length === 0 ? 0 : 1;
+  },
+};
+
+const PAY_USAGE = 'pay [--state <ST,ST|all>] [--fetch] [--dry-run] [--plan-out <path>]';
+const FETCH = 'fetch';
+
+/**
+ * `pay` (PIPE-pay, stage 3b): each state's register rows and grounded statute rows. With `--fetch`
+ * every register that may be read is first requested once for the run (step 1). With `--plan-out`
+ * it writes the states and runs nothing. A dry run prints each state's counters.
+ */
+export function payCommand(module: S03PayModule = s03Pay): Command {
+  return {
+    name: 'pay',
+    usage: PAY_USAGE,
+    // Statute pages are grounded through the fetcher on every run.
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    async run(ctx, args) {
+      const fetch = args.flags.get(FETCH);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== FETCH) ||
+        (fetch !== undefined && fetch !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${PAY_USAGE}`);
+        return 2;
+      }
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        const all = await module.states(ctx);
+        const wanted = args.states;
+        const states =
+          wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        return 0;
+      }
+      if (fetch !== undefined) {
+        const fetched = await module.fetchRegisters(ctx);
+        ctx.log.info('pay.fetch', {
+          registers: Object.keys(fetched).length,
+          stored: Object.values(fetched).filter((edition) => edition !== null).length,
+        });
+      }
+      const { exitCode, summaries } = await runStage(module, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      if (args.dryRun) {
+        for (const summary of summaries) {
+          const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+          console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+          const counts = Object.entries(module.countsOf(summary.state) ?? {})
+            .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+            .map(([name, value]) => `${name}=${String(value)}`)
+            .join(' ');
+          console.log(`dry run ${summary.state} counters: ${counts}`);
+        }
+      }
+      return exitCode;
+    },
+  };
+}
+
 const CRAWL_DAILY_USAGE =
   'crawl-daily --plan-out <path> [--states <ST,ST|all>] | --shard <key> [--budget-minutes <n>] [--dry-run]';
 const PLAN_OUT_FLAG = 'plan-out';
@@ -1827,6 +1945,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     crawlInventoryCommand,
     crawlRegistryCommand,
     crawlDailyCommand,
+    payDiscoverCommand,
+    payCommand(),
     templatesRegroundCommand,
     secondPassCommand,
   ];
@@ -2350,7 +2470,8 @@ export async function main(
   const publish = archive === null ? null : takeSwitch(archive.argv, PUBLISH);
   const backfill = publish === null ? null : takeSwitch(publish.argv, BACKFILL);
   const spendingOnly = backfill === null ? null : takeSwitch(backfill.argv, SPENDING_ONLY);
-  const replayState = spendingOnly === null ? null : takeReplayState(spendingOnly.argv);
+  const fetchSwitch = spendingOnly === null ? null : takeSwitch(spendingOnly.argv, FETCH);
+  const replayState = fetchSwitch === null ? null : takeReplayState(fetchSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -2363,6 +2484,7 @@ export async function main(
     publish === null ||
     backfill === null ||
     spendingOnly === null ||
+    fetchSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -2400,6 +2522,7 @@ export async function main(
       [publish.on, PUBLISH],
       [backfill.on, BACKFILL],
       [spendingOnly.on, SPENDING_ONLY],
+      [fetchSwitch.on, FETCH],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

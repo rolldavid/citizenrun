@@ -1,0 +1,337 @@
+// The statute pay files of Washington, North Carolina, Texas, Louisiana, Virginia and Indiana
+// (PIPE-pay, D-942): each parses, each entry states the figures its statute does, a maximum is never
+// pay (D-317), and on the Washington pilot fixture a fire district office takes the RCW 52.14.010
+// maximum and no pay.
+import { join } from 'node:path';
+import { waRules } from '@citizenrun/rules/states/wa';
+import { describe, expect, it } from 'vitest';
+import { dataDir } from '../lib/paths.ts';
+import { loadPilotUnits, runPilotExpansion } from '../stages/pilots/harness.ts';
+import { officePay, statuteApplies } from '../stages/expand/pay.ts';
+import type { DraftOfficeForPay } from '../stages/expand/pay.ts';
+import { repoRoot } from '../stages/shared/repo.ts';
+import { loadStatutePayFiles, payDir } from './data-files.ts';
+import type { StatutePayEntry, StatutePayFile } from './data-files.ts';
+import { STATUTE_PARTS, StatutePayRowSchema } from './schema.ts';
+import type { StatuteMark, StatutePart, StatutePayRow } from './schema.ts';
+
+const STATES = ['WA', 'NC', 'TX', 'LA', 'VA', 'IN'] as const;
+
+type Expected = {
+  readonly office_types: readonly string[];
+  readonly pay: {
+    readonly kind: string;
+    readonly amount_cents: number;
+    readonly period: string;
+  } | null;
+  readonly pay_max: {
+    readonly amount_cents: number;
+    readonly period: string;
+    readonly annual_cap_cents: number | null;
+  } | null;
+  readonly citation: string;
+};
+
+const NONE = { kind: 'none', amount_cents: 0, period: 'year' } as const;
+
+/** Every entry the record lists as written, with the figures its statute states. */
+const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string, Expected>>>> = {
+  WA: {
+    'school-director-compensation-maximum': {
+      office_types: ['school-board'],
+      pay: null,
+      pay_max: { amount_cents: 5000, period: 'day', annual_cap_cents: 480000 },
+      citation: 'RCW 28A.343.400',
+    },
+    'fire-commissioner-compensation-maximum': {
+      office_types: ['fire-district-board'],
+      pay: null,
+      pay_max: { amount_cents: 16100, period: 'day', annual_cap_cents: null },
+      citation: 'RCW 52.14.010(2)(a) and (4); WSR 23-23-158',
+    },
+    'water-sewer-commissioner-compensation-maximum': {
+      office_types: ['water-district-board'],
+      pay: null,
+      pay_max: { amount_cents: 16100, period: 'day', annual_cap_cents: 1545600 },
+      citation: 'RCW 57.12.010; WSR 23-23-158',
+    },
+    'hospital-commissioner-compensation-maximum': {
+      office_types: ['hospital-district-board'],
+      pay: null,
+      pay_max: { amount_cents: 16100, period: 'day', annual_cap_cents: 1545600 },
+      citation: 'RCW 70.44.050; WSR 23-23-158',
+    },
+    'cemetery-commissioner-compensation-maximum': {
+      office_types: ['special-district-other'],
+      pay: null,
+      pay_max: { amount_cents: 16100, period: 'day', annual_cap_cents: 1545600 },
+      citation: 'RCW 68.52.220; WSR 23-23-158',
+    },
+    'park-recreation-commissioner-unpaid': {
+      office_types: ['special-district-other'],
+      pay: NONE,
+      pay_max: null,
+      citation: 'RCW 36.69.110',
+    },
+    'conservation-supervisor-unpaid': {
+      office_types: ['soil-water-conservation-board'],
+      pay: NONE,
+      pay_max: null,
+      citation: 'RCW 89.08.200',
+    },
+  },
+  NC: {
+    'soil-water-supervisor-per-diem': {
+      office_types: ['soil-water-conservation-board'],
+      pay: null,
+      pay_max: { amount_cents: 1500, period: 'day', annual_cap_cents: null },
+      citation: 'G.S. 139-7; G.S. 138-5(a)(1)',
+    },
+  },
+  TX: {
+    'water-district-director-fees-annual-limit': {
+      office_types: ['water-district-board'],
+      pay: null,
+      pay_max: { amount_cents: 720000, period: 'year', annual_cap_cents: 720000 },
+      citation: 'Tex. Water Code sec. 49.060(a-1)',
+    },
+    'school-trustee-unpaid': {
+      office_types: ['school-board'],
+      pay: NONE,
+      pay_max: null,
+      citation: 'Tex. Educ. Code sec. 11.061(d)',
+    },
+  },
+  LA: {
+    'school-board-member-compensation-maximum': {
+      office_types: ['school-board'],
+      pay: null,
+      pay_max: { amount_cents: 80000, period: 'month', annual_cap_cents: null },
+      citation: 'La. R.S. 17:56(A)(1)',
+    },
+  },
+  VA: {
+    'soil-water-director-unpaid': {
+      office_types: ['soil-water-conservation-board'],
+      pay: NONE,
+      pay_max: null,
+      citation: 'Code of Virginia sec. 10.1-531',
+    },
+  },
+  // The Indiana Code's pages show no text without a browser (OI-local-fetches): no entry yet.
+  IN: {},
+};
+
+/** The official statute hosts each state's quotes come from. */
+const HOSTS: Readonly<Record<(typeof STATES)[number], readonly string[]>> = {
+  WA: ['app.leg.wa.gov', 'lawfilesext.leg.wa.gov'],
+  NC: ['www.ncleg.gov'],
+  TX: ['tcss.legis.texas.gov'],
+  LA: ['legis.la.gov'],
+  VA: ['law.lis.virginia.gov'],
+  IN: ['iga.in.gov'],
+};
+
+function citedNodes(entry: StatutePayEntry): { source_url: string; quote: string }[] {
+  return [
+    entry.pay,
+    entry.pay_max,
+    entry.benefits?.health ?? null,
+    entry.benefits?.retirement ?? null,
+    entry.full_time,
+    entry.hours_per_week,
+  ].filter((node) => node !== null);
+}
+
+async function files(): Promise<Map<string, StatutePayFile>> {
+  return loadStatutePayFiles(join(payDir(), 'statutes'), dataDir());
+}
+
+describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
+  it('each file parses and names its state', async () => {
+    const loaded = await files();
+    for (const state of STATES) {
+      const file = loaded.get(state);
+      expect(file, state).toBeDefined();
+      expect(file?.state).toBe(state);
+    }
+  });
+
+  it('each entry states the office types, amounts and periods of its statute', async () => {
+    const loaded = await files();
+    for (const state of STATES) {
+      const entries = loaded.get(state)?.entries ?? [];
+      const expected = EXPECTED[state];
+      expect(entries.map((entry) => entry.key).sort(), state).toEqual(Object.keys(expected).sort());
+      for (const entry of entries) {
+        const want = expected[entry.key];
+        expect(want, `${state} ${entry.key}`).toBeDefined();
+        if (want === undefined) continue;
+        expect(entry.office_types, entry.key).toEqual(want.office_types);
+        expect(
+          entry.pay === null
+            ? null
+            : {
+                kind: entry.pay.kind,
+                amount_cents: entry.pay.amount_cents,
+                period: entry.pay.period,
+              },
+          entry.key,
+        ).toEqual(want.pay);
+        expect(
+          entry.pay_max === null
+            ? null
+            : {
+                amount_cents: entry.pay_max.amount_cents,
+                period: entry.pay_max.period,
+                annual_cap_cents: entry.pay_max.annual_cap_cents,
+              },
+          entry.key,
+        ).toEqual(want.pay_max);
+        expect((entry.pay ?? entry.pay_max)?.citation, entry.key).toBe(want.citation);
+        // No entry here speaks of benefits, full-time or hours: none of the statutes read gives
+        // both parts of benefits (ruling R4) or declares an office full-time.
+        expect(entry.benefits, entry.key).toBeNull();
+        expect(entry.full_time, entry.key).toBeNull();
+        expect(entry.hours_per_week, entry.key).toBeNull();
+      }
+    }
+  });
+
+  it('no office type takes both a pay and a maximum', async () => {
+    const loaded = await files();
+    for (const state of STATES) {
+      const paid = new Set<string>();
+      const capped = new Set<string>();
+      for (const entry of loaded.get(state)?.entries ?? []) {
+        for (const type of entry.office_types) {
+          if (entry.pay !== null) paid.add(`${type}|${JSON.stringify(entry.applies_to)}`);
+          if (entry.pay_max !== null) capped.add(`${type}|${JSON.stringify(entry.applies_to)}`);
+        }
+      }
+      expect(
+        [...paid].filter((key) => capped.has(key)),
+        state,
+      ).toEqual([]);
+    }
+  });
+
+  it('every quote is cited to its state statute host and names no one', async () => {
+    const loaded = await files();
+    for (const state of STATES) {
+      for (const entry of loaded.get(state)?.entries ?? []) {
+        for (const node of citedNodes(entry)) {
+          const url = new URL(node.source_url);
+          expect(url.protocol, entry.key).toBe('https:');
+          expect(HOSTS[state], entry.key).toContain(url.hostname);
+          expect(node.quote, entry.key).not.toMatch(/@/);
+        }
+      }
+    }
+  });
+
+  it('the Texas water district limit leaves out units named as authorities', async () => {
+    const entry = (await files())
+      .get('TX')
+      ?.entries.find((row) => row.key === 'water-district-director-fees-annual-limit');
+    expect(entry).toBeDefined();
+    if (entry === undefined) return;
+    const office = (unit_name: string): DraftOfficeForPay => ({
+      source_key: 'fixture',
+      jurisdiction_key: 'census:000001',
+      jurisdiction_kind: 'special_district',
+      special_district_function: null,
+      unit_name,
+      population: null,
+      office_type_id: 'water-district-board',
+      title: 'Fixture Director',
+      placeholder: false,
+    });
+    expect(
+      statuteApplies(entry.applies_to, office('Fixture County Municipal Utility District 1')),
+    ).toBe(true);
+    expect(statuteApplies(entry.applies_to, office('Fixture River Authority'))).toBe(false);
+  });
+});
+
+/** The file's entries as the pay stage writes them when every quote grounded. */
+function groundedRows(file: StatutePayFile, checkedAt: string): StatutePayRow[] {
+  return file.entries.map((entry) => {
+    const parts: Partial<Record<StatutePart, unknown>> = {
+      pay: entry.pay,
+      pay_max: entry.pay_max,
+      'benefits.health': entry.benefits?.health ?? null,
+      'benefits.retirement': entry.benefits?.retirement ?? null,
+      full_time: entry.full_time,
+      hours_per_week: entry.hours_per_week,
+    };
+    const grounded: Partial<Record<StatutePart, StatuteMark>> = {};
+    for (const part of STATUTE_PARTS) {
+      if (parts[part] !== null) {
+        grounded[part] = { grounded: true, checked_at: checkedAt, reason: 'grounded' };
+      }
+    }
+    return StatutePayRowSchema.parse({ ...entry, state: file.state, grounded });
+  });
+}
+
+describe('the Washington statute pay file on the pilot fixture', () => {
+  it('a fire district office gets the RCW 52.14.010 maximum and no pay', async () => {
+    const file = (await files()).get('WA');
+    expect(file).toBeDefined();
+    if (file === undefined) return;
+    const now = new Date('2026-11-16T12:00:00.000Z');
+    const units = await loadPilotUnits(
+      join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'wa'),
+    );
+    const run = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'wa.yaml'),
+      rules: waRules,
+      units,
+      today: '2026-11-16',
+      now,
+    });
+    const jurisdictions = new Map(units.jurisdictions.map((row) => [row.source_key, row]));
+    const listing = new Map(units.listing.map((row) => [row.pid6, row]));
+    const inputs = { register: [], statute: groundedRows(file, now.toISOString()) };
+
+    const fire = run.expand.offices.filter(
+      (office) => office.office_type_id === 'fire-district-board' && !office.placeholder,
+    );
+    expect(fire.length).toBeGreaterThan(0);
+    for (const office of fire) {
+      const unit = jurisdictions.get(office.jurisdiction_key);
+      expect(unit, office.source_key).toBeDefined();
+      if (unit === undefined) continue;
+      const draft: DraftOfficeForPay = {
+        source_key: office.source_key,
+        jurisdiction_key: office.jurisdiction_key,
+        jurisdiction_kind: unit.kind,
+        special_district_function:
+          listing.get(office.jurisdiction_key.slice('census:'.length))?.function_name ?? null,
+        unit_name: unit.name,
+        population: unit.population,
+        office_type_id: office.office_type_id,
+        title: office.title,
+        placeholder: office.placeholder,
+      };
+      const joined = officePay({ office: draft, template: [], county: null, inputs, now });
+      expect(joined.columns, office.source_key).toEqual({
+        pay_kind: null,
+        pay_amount_cents: null,
+        pay_period: null,
+        pay_annual_cents: null,
+        pay_max_cents: 16100,
+        pay_max_period: 'day',
+        pay_max_annual_cents: null,
+        benefits: null,
+        full_time: null,
+        hours_per_week: null,
+      });
+      expect(joined.meta['pay_max_cents']?.source_url, office.source_key).toBe(
+        'https://lawfilesext.leg.wa.gov/law/WSR/2023/24/23-23-158.htm',
+      );
+      expect(joined.conflicts, office.source_key).toEqual([]);
+    }
+  }, 120_000);
+});

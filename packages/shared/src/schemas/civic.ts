@@ -69,6 +69,13 @@ export const PayPeriodSchema = z.enum(['year', 'month', 'meeting']).meta({ id: '
 
 export type PayPeriod = z.infer<typeof PayPeriodSchema>;
 
+/** `offices.pay_max_period`: the period a statutory pay maximum is stated per (D-942). */
+export const PayMaxPeriodSchema = z
+  .enum(['meeting', 'day', 'month', 'year'])
+  .meta({ id: 'PayMaxPeriod' });
+
+export type PayMaxPeriod = z.infer<typeof PayMaxPeriodSchema>;
+
 /** One value of `offices.benefits`. */
 export const BenefitSchema = z.enum(['health', 'retirement', 'other']).meta({ id: 'Benefit' });
 
@@ -392,6 +399,11 @@ export const OfficeSummarySchema = z
     payKind: PayKindSchema.nullable(),
     payAmountCents: nullableInt,
     payPeriod: PayPeriodSchema.nullable(),
+    /** offices.pay_max_cents: the most a statute lets the body pay, shown "up to"; never pay (D-942). */
+    payMaxCents: nullableInt,
+    payMaxPeriod: PayMaxPeriodSchema.nullable(),
+    /** offices.pay_max_annual_cents: the statute's yearly cap, or the monthly maximum times 12. */
+    payMaxAnnualCents: nullableInt,
     hoursPerWeek: z.number().nullable(),
     fitsDayJob: FitsDayJobSchema.nullable(),
     fullTime: z.boolean().nullable(),
@@ -433,6 +445,7 @@ export const OfficeSummarySchema = z
     fieldMeta: z.object({
       payAnnualCents: FieldMetaSchema.optional(),
       payAmountCents: FieldMetaSchema.optional(),
+      payMaxCents: FieldMetaSchema.optional(),
       hoursPerWeek: FieldMetaSchema.optional(),
       filingFeeCents: FieldMetaSchema.optional(),
       filingDeadline: FieldMetaSchema.optional(),
@@ -770,6 +783,9 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     payKind: FieldMetaSchema.optional(),
     payAmountCents: FieldMetaSchema.optional(),
     payPeriod: FieldMetaSchema.optional(),
+    payMaxCents: FieldMetaSchema.optional(),
+    payMaxPeriod: FieldMetaSchema.optional(),
+    payMaxAnnualCents: FieldMetaSchema.optional(),
     benefits: FieldMetaSchema.optional(),
     hoursPerWeek: FieldMetaSchema.optional(),
     fullTime: FieldMetaSchema.optional(),

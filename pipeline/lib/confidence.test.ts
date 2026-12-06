@@ -81,7 +81,7 @@ describe('the constants', () => {
     expect(FRESHNESS_DAYS).toBe(180);
   });
 
-  it('lists the twelve act-on columns', () => {
+  it('lists the thirteen act-on columns', () => {
     expect([...ACT_ON_FIELDS].sort()).toEqual(
       [
         'closes_on',
@@ -91,6 +91,7 @@ describe('the constants', () => {
         'opens_on',
         'pay_amount_cents',
         'pay_annual_cents',
+        'pay_max_cents',
         'petition_due',
         'petition_opens',
         'signatures',
@@ -368,6 +369,41 @@ describe('resolve', () => {
     expect(result.value).toBe(5000);
     expectMeta(result.meta, {
       source_url: FEES,
+      quote: null,
+      confidence: 'low',
+      checked_at: CHECKED,
+    });
+  });
+
+  it('a pay maximum with no https evidence is null with no meta', () => {
+    expect(
+      resolve(
+        'pay_max_cents',
+        [ev('template_default', { amount_cents: 10_000, period: 'meeting' })],
+        NOW,
+      ),
+    ).toEqual({ value: null, meta: null, conflict: null });
+    expect(
+      resolve(
+        'pay_max_cents',
+        [
+          ev('statute', 10_000, {
+            source_url: 'http://a.gov/s',
+            quote: 'not more than 100 dollars',
+          }),
+        ],
+        NOW,
+      ),
+    ).toEqual({ value: null, meta: null, conflict: null });
+    // With its https statute it reads Low, its quote dropped, when ungrounded.
+    const low = resolve(
+      'pay_max_cents',
+      [ev('template_default', 10_000, { source_url: STATUTE, quote: 'not more than 100 dollars' })],
+      NOW,
+    );
+    expect(low.value).toBe(10_000);
+    expectMeta(low.meta, {
+      source_url: STATUTE,
       quote: null,
       confidence: 'low',
       checked_at: CHECKED,

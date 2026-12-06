@@ -303,6 +303,80 @@ describe('loadOfficeSummaries', () => {
     });
   });
 
+  it('the pay maximum and its proof reach the summary', async () => {
+    const statute = {
+      source_url: 'https://example.test/fixture-statute',
+      quote: 'Fixture statute quote.',
+      confidence: 'medium',
+      checked_at: '2027-03-04T08:00:00.000Z',
+      conflict: [
+        {
+          value: '7500',
+          source_url: 'https://example.test/fixture-agency-table',
+          quote: 'Fixture agency quote.',
+          checked_at: '2027-03-03T08:00:00.000Z',
+        },
+      ],
+    } as const;
+    const office = await chicagoOffice({
+      payMaxCents: 10000,
+      payMaxPeriod: 'meeting',
+      payMaxAnnualCents: 240000,
+      fieldMeta: {
+        pay_max_cents: statute,
+        pay_max_period: statute,
+        pay_max_annual_cents: statute,
+      },
+    });
+    const summary = await summaryOf(office.id);
+    expect(OfficeSummarySchema.parse(summary)).toEqual(summary);
+    expect(summary).toMatchObject({
+      payMaxCents: 10000,
+      payMaxPeriod: 'meeting',
+      payMaxAnnualCents: 240000,
+      payAnnualCents: null,
+      payAmountCents: null,
+      payPeriod: null,
+    });
+    const meta = {
+      sourceUrl: statute.source_url,
+      quote: statute.quote,
+      confidence: 'medium',
+      checkedAt: statute.checked_at,
+      ruleCitation: null,
+      asOf: '2027-03-04',
+      stale: false,
+      secondSourceUrl: null,
+      conflict: [
+        {
+          value: '7500',
+          sourceUrl: 'https://example.test/fixture-agency-table',
+          checkedAt: '2027-03-03T08:00:00.000Z',
+        },
+      ],
+    };
+    // The summary carries the proof of the amount; the page carries all three.
+    expect(summary.fieldMeta).toEqual({ payMaxCents: meta });
+    const detail = await loadOfficeDetail(testApp.deps, {
+      idOrSlug: office.id,
+      viewerId: null,
+      singleIssueId: null,
+      now: NOW,
+    });
+    expect(detail?.fieldMeta).toMatchObject({
+      payMaxCents: meta,
+      payMaxPeriod: meta,
+      payMaxAnnualCents: meta,
+    });
+    // A maximum is never folded into pay or the pay derived from it.
+    expect(detail).toMatchObject({ termPayCents: null, effectiveHourlyCents: null });
+    const bare = await summaryOf(
+      (await chicagoOffice({ fieldMeta: { pay_max_cents: statute } })).id,
+    );
+    expect(bare).toMatchObject({ payMaxCents: null, payMaxPeriod: null, payMaxAnnualCents: null });
+    expect(bare.fieldMeta).toEqual({});
+  });
+
   it('an invalid stored proof is dropped and logged', async () => {
     const office = await chicagoOffice({
       payAnnualCents: 1200000,

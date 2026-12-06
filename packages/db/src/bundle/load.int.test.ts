@@ -2200,3 +2200,157 @@ describe('loadBundle with party proof and parties', () => {
     expect(row?.n).toBe(20);
   });
 });
+
+// The pay maximum (D-942 O-C): fixture rows only; the statute, the amounts and the URL are made up.
+const PAY_MAX_PROOF = {
+  source_url: 'https://example.test/fixture-pay-statute',
+  quote:
+    'Fixture quote: a member may be paid up to $100 a meeting and not more than $2,400 a year.',
+  confidence: 'medium',
+  checked_at: '2027-01-15T00:00:00.000Z',
+};
+
+type PayMax = {
+  pay_max_cents: number | null;
+  pay_max_period: string | null;
+  pay_max_annual_cents: number | null;
+  pay_amount_cents: number | null;
+  pay_annual_cents: number | null;
+  field_meta: Record<string, unknown>;
+};
+
+async function payMaxOf(slug: string): Promise<PayMax> {
+  return only(
+    await query<PayMax>(
+      sql`select pay_max_cents::int as pay_max_cents, pay_max_period,
+                 pay_max_annual_cents::int as pay_max_annual_cents,
+                 pay_amount_cents::int as pay_amount_cents, pay_annual_cents::int as pay_annual_cents,
+                 field_meta
+          from offices where slug = ${slug}`,
+    ),
+  );
+}
+
+/** The ZZ bundle with a per-meeting maximum and an annual cap on office 1. */
+function payMaxBundle(maxCents: number): FixtureRows {
+  const files = zzBundle({ today: TODAY });
+  const first = rowsOf(files, 'offices').find((row) => row.source_key === officeSlug(1));
+  if (first === undefined) {
+    throw new Error('No office 1.');
+  }
+  first.pay_max_cents = maxCents;
+  first.pay_max_period = 'meeting';
+  first.pay_max_annual_cents = 240_000;
+  first.field_meta = {
+    pay_max_cents: PAY_MAX_PROOF,
+    pay_max_period: PAY_MAX_PROOF,
+    pay_max_annual_cents: PAY_MAX_PROOF,
+  };
+  return files;
+}
+
+describe('loadBundle with pay maximums', () => {
+  it('an office with a pay maximum loads it as given', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, input(0, payMaxBundle(10_000)), { now: NOW });
+    expect(result.status).toBe('loaded');
+    expect(await payMaxOf(officeSlug(1))).toEqual({
+      pay_max_cents: 10_000,
+      pay_max_period: 'meeting',
+      pay_max_annual_cents: 240_000,
+      // A maximum is never pay.
+      pay_amount_cents: null,
+      pay_annual_cents: null,
+      field_meta: {
+        pay_max_cents: PAY_MAX_PROOF,
+        pay_max_period: PAY_MAX_PROOF,
+        pay_max_annual_cents: PAY_MAX_PROOF,
+      },
+    });
+    expect(await payMaxOf(officeSlug(2))).toMatchObject({
+      pay_max_cents: null,
+      pay_max_period: null,
+      pay_max_annual_cents: null,
+    });
+    // The same rows again write nothing and leave changed_at alone.
+    const again = await loadFixture(db, input(1, payMaxBundle(10_000)), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+    expect((await office(officeSlug(1))).changed_at).toBe(NOW.toISOString());
+  });
+
+  it('a change of the maximum alone marks the office changed', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, payMaxBundle(10_000)), { now: NOW });
+    const { bundleId, result } = await loadFixture(db, input(1, payMaxBundle(12_500)), {
+      now: LATER,
+    });
+    expect(result.status).toBe('loaded');
+    expect(await payMaxOf(officeSlug(1))).toMatchObject({
+      pay_max_cents: 12_500,
+      pay_max_period: 'meeting',
+      pay_max_annual_cents: 240_000,
+    });
+    const one = await office(officeSlug(1));
+    expect(one.changed_at).toBe(LATER.toISOString());
+    expect(one.updated_at).toBe(LATER.toISOString());
+    expect((await office(officeSlug(2))).changed_at).toBe(NOW.toISOString());
+    const updates = (await changesOf(bundleId)).filter((change) => change.table_name === 'offices');
+    expect(updates).toHaveLength(1);
+    expect(updates[0]?.before).toMatchObject({ pay_max_cents: 10_000 });
+
+    // A revert puts the earlier maximum back.
+    await revertBundle(db, bundleId, THIRD);
+    expect((await payMaxOf(officeSlug(1))).pay_max_cents).toBe(10_000);
+  });
+
+  it('an office of an earlier revision loads with no maximum', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    for (const row of rowsOf(files, 'offices')) {
+      delete row.pay_max_cents;
+      delete row.pay_max_period;
+      delete row.pay_max_annual_cents;
+    }
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+    const [row] = await query<{ n: number; total: number }>(
+      sql`select count(*) filter (where pay_max_cents is null and pay_max_period is null
+                                    and pay_max_annual_cents is null)::int as n,
+                 count(*)::int as total
+          from offices`,
+    );
+    expect(row?.total).toBeGreaterThan(0);
+    expect(row?.n).toBe(row?.total);
+  });
+
+  it('the table refuses a maximum of another period or below zero', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, payMaxBundle(10_000)), { now: NOW });
+    const slug = officeSlug(1);
+    await expect(
+      db.execute(sql`update offices set pay_max_period = 'week' where slug = ${slug}`),
+    ).rejects.toThrow();
+    await expect(
+      db.execute(sql`update offices set pay_max_cents = -1 where slug = ${slug}`),
+    ).rejects.toThrow();
+    await expect(
+      db.execute(sql`update offices set pay_max_annual_cents = -1 where slug = ${slug}`),
+    ).rejects.toThrow();
+    await db.execute(sql`update offices set pay_max_period = 'day' where slug = ${slug}`);
+    expect((await payMaxOf(slug)).pay_max_period).toBe('day');
+  });
+
+  it('a placeholder with a pay maximum rejects the bundle', async () => {
+    const db = getTestDb();
+    const files = payMaxBundle(10_000);
+    const first = rowsOf(files, 'offices').find((row) => row.source_key === officeSlug(1));
+    if (first === undefined) {
+      throw new Error('No office 1.');
+    }
+    first.placeholder = true;
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(await count('offices')).toBe(0);
+  });
+});
