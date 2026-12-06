@@ -178,8 +178,8 @@ async function get(ctx: RunContext, url: string): Promise<Got> {
     case 'ok':
       break;
     case 'error':
-      // The fetcher keeps no body of an answer outside 2xx (PIPE-fetch), so only the status
-      // reaches the classifier here; a transport failure after its retries has none.
+      // An api answer outside 2xx carries its body head (D-984), classified with its status; a
+      // transport failure after its retries has neither.
       return {
         answer:
           result.reason === 'http_status' && result.status !== null
