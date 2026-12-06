@@ -81,7 +81,7 @@ import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
 import type { ReachabilityTarget } from './lib/reachability.ts';
 import { NO_FETCHER, createRunContext, runStage } from './lib/runner.ts';
-import type { RunContext, StageModule } from './lib/runner.ts';
+import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
 import { runWaves } from './lib/waves.ts';
 import { DataFileError } from './lib/yaml.ts';
@@ -115,6 +115,7 @@ import { spikeLabelsCommand } from './spike/22/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import { s07Money } from './stages/s07-money.ts';
+import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
 import { runResults, s07Results } from './stages/s07-results.ts';
 import { planResults } from './stages/s07-results-plan.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
@@ -184,6 +185,8 @@ export type CliDeps = {
   ) => Promise<PipelineFetcher | null>;
   /** `filings`: the registered filing adapters. */
   readonly filingAdapters: readonly FilingAdapter[];
+  /** `registration`: the stage with the command's `--fetch`; makeS07Registration unless a test gives another. */
+  readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
 };
 
 export type Command = {
@@ -323,25 +326,43 @@ function resultsCommand(module: StageModule): Command {
   };
 }
 
+const REFRESH = 'refresh';
+const REFRESH_PARTS: readonly NonNullable<StageOptions['refresh']>[] = ['budgets'];
+
 const SEED_LINE = 'datasets seed --dataset <id> --edition <e> --file <path> --source-url <url>';
 const SEED_USAGE = `usage: pnpm run pipeline ${SEED_LINE}`;
 const SEED_FLAGS: ReadonlySet<string> = new Set(['dataset', 'edition', 'file', 'source-url']);
 const PLAN_OUT = 'plan-out';
 
-/** A stage command: the module over `--state`, or with `--plan-out` only the states it would run. */
+/**
+ * A stage command: the module over `--state`, or with `--plan-out` only the states it would run.
+ * With `refresh`, it also takes `--refresh <part>` (`base --refresh budgets`, PIPE-budgets); any
+ * other value is a usage error.
+ */
 function stageCommand(opts: {
   name: StageCommandName;
   states: string;
   needsFetcher: boolean;
   module: StageModule;
+  refresh?: readonly NonNullable<StageOptions['refresh']>[];
 }): Command {
-  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]`;
+  const refreshParts = opts.refresh ?? [];
+  const refreshUsage = refreshParts.length === 0 ? '' : ` [--refresh ${refreshParts.join('|')}]`;
+  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}`;
   return {
     name: opts.name,
     usage,
     needsFetcher: (args) => opts.needsFetcher && !args.flags.has(PLAN_OUT),
     async run(ctx, args) {
-      if ([...args.flags.keys()].some((flag) => flag !== PLAN_OUT)) {
+      const refreshValue = args.flags.get(REFRESH);
+      const refresh =
+        refreshValue === undefined ? undefined : refreshParts.find((part) => part === refreshValue);
+      if (
+        [...args.flags.keys()].some(
+          (flag) => flag !== PLAN_OUT && !(flag === REFRESH && refreshParts.length > 0),
+        ) ||
+        (refreshValue !== undefined && refresh === undefined)
+      ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
       }
@@ -356,11 +377,77 @@ function stageCommand(opts: {
       }
       const { exitCode, summaries } = await runStage(opts.module, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
+        ...(refresh === undefined ? {} : { refresh }),
       });
       if (args.dryRun) {
         for (const summary of summaries) {
           const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
           console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+        }
+      }
+      return exitCode;
+    },
+  };
+}
+
+/** `--fetch` (`registration`, `pay`): conditional requests of every file the sources name. */
+const FETCH_SWITCH = 'fetch';
+const REGISTRATION_USAGE =
+  'registration [--state <ST,ST|all>] [--fetch] [--dry-run] [--plan-out <path>]';
+
+/**
+ * `registration` (PIPE-registration): the stage over `--state`, reading the stored files, or with
+ * `--fetch` after a conditional request of each; with `--plan-out` only the states it would run. A
+ * dry run prints each state's files and its counters.
+ */
+function registrationCommand(deps: CliDeps): Command {
+  return {
+    name: 'registration',
+    usage: REGISTRATION_USAGE,
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    async run(ctx, args) {
+      const fetchFlag = args.flags.get(FETCH_SWITCH);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== FETCH_SWITCH) ||
+        (fetchFlag !== undefined && fetchFlag !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${REGISTRATION_USAGE}`);
+        return 2;
+      }
+      const make = deps.registration ?? makeS07Registration;
+      const module = make({ fetch: fetchFlag === SWITCH_ON });
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        const all = await module.states(ctx);
+        const wanted = args.states;
+        const states =
+          wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        return 0;
+      }
+      // Each state's counters, from its `registration:<ST>` check, for the dry run's lines.
+      const counters = new Map<string, string>();
+      const watched: StageModule = {
+        ...module,
+        async run(c, state, opts) {
+          const result = await module.run(c, state, opts);
+          const check = result.checks.find(
+            (item) => item.name === `${REGISTRATION_COUNTS_CHECK}:${state}`,
+          );
+          if (check !== undefined) counters.set(state, check.detail);
+          return result;
+        },
+      };
+      const { exitCode, summaries } = await runStage(watched, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      if (args.dryRun) {
+        for (const summary of summaries) {
+          const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+          const counts = counters.get(summary.state);
+          console.log(
+            `dry run ${summary.state}: ${summary.status}; ${files}${counts === undefined ? '' : `; ${counts}`}`,
+          );
         }
       }
       return exitCode;
@@ -1355,7 +1442,6 @@ const payDiscoverCommand: Command = {
 };
 
 const PAY_USAGE = 'pay [--state <ST,ST|all>] [--fetch] [--dry-run] [--plan-out <path>]';
-const FETCH = 'fetch';
 
 /**
  * `pay` (PIPE-pay, stage 3b): each state's register rows and grounded statute rows. With `--fetch`
@@ -1369,9 +1455,9 @@ export function payCommand(module: S03PayModule = s03Pay): Command {
     // Statute pages are grounded through the fetcher on every run.
     needsFetcher: (args) => !args.flags.has(PLAN_OUT),
     async run(ctx, args) {
-      const fetch = args.flags.get(FETCH);
+      const fetch = args.flags.get(FETCH_SWITCH);
       if (
-        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== FETCH) ||
+        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== FETCH_SWITCH) ||
         (fetch !== undefined && fetch !== SWITCH_ON)
       ) {
         console.error(`usage: pnpm run pipeline ${PAY_USAGE}`);
@@ -1823,7 +1909,13 @@ function localBodiesCommand(module: StageModule): Command {
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
-    stageCommand({ name: 'base', states: 'ST,ST|all|US', needsFetcher: true, module: stages.base }),
+    stageCommand({
+      name: 'base',
+      states: 'ST,ST|all|US',
+      needsFetcher: true,
+      module: stages.base,
+      refresh: REFRESH_PARTS,
+    }),
     stageCommand({ name: 'known', states: 'ST,ST|all', needsFetcher: true, module: stages.known }),
     stageCommand({ name: 'coops', states: 'ST,ST|all', needsFetcher: true, module: stages.coops }),
     stageCommand({
@@ -1865,6 +1957,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.lean,
     }),
+    registrationCommand(deps),
     crawlCommand(),
     formsCommand(stages.forms),
     formsSeedCommand,
@@ -2607,7 +2700,7 @@ export async function main(
   const spendingOnly = backfill === null ? null : takeSwitch(backfill.argv, SPENDING_ONLY);
   const resume = spendingOnly === null ? null : takeSwitch(spendingOnly.argv, RESUME);
   const merge = resume === null ? null : takeSwitch(resume.argv, MERGE);
-  const fetchSwitch = merge === null ? null : takeSwitch(merge.argv, FETCH);
+  const fetchSwitch = merge === null ? null : takeSwitch(merge.argv, FETCH_SWITCH);
   const replayState = fetchSwitch === null ? null : takeReplayState(fetchSwitch.argv);
   if (
     help === null ||
@@ -2663,7 +2756,7 @@ export async function main(
       [spendingOnly.on, SPENDING_ONLY],
       [resume.on, RESUME],
       [merge.on, MERGE],
-      [fetchSwitch.on, FETCH],
+      [fetchSwitch.on, FETCH_SWITCH],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

@@ -11,7 +11,7 @@ import {
   results,
   searchSynonyms,
 } from '../schema/civic.ts';
-import { districts, jurisdictions } from '../schema/geo.ts';
+import { districtRegistrations, districts, jurisdictions } from '../schema/geo.ts';
 import { givenNameAliases, officeholders, people, personAliases } from '../schema/people.ts';
 import { powers } from '../schema/reference.ts';
 import { KEY_COLUMNS, LOADER_COLUMNS, RETIRING_TABLES, columnType } from './columns.ts';
@@ -20,6 +20,7 @@ import type { LoaderTable } from './columns.ts';
 const TABLES: { readonly [T in LoaderTable]: Table } = {
   jurisdictions,
   districts,
+  district_registrations: districtRegistrations,
   offices,
   office_powers: officePowers,
   elections,
@@ -122,6 +123,21 @@ describe('the loader columns', () => {
     expect(columnType('elector_contests', 'ballot_tracks')).toBe('jsonb');
     expect(columnType('elector_contests', 'electoral_votes')).toBe('int');
     expect(columnType('elector_contests', 'election_id')).toBe('uuid');
+  });
+
+  it('records every registration column but id and created_at, and retires the rows', () => {
+    expect(KEY_COLUMNS.district_registrations).toEqual(['id']);
+    expect(RETIRING_TABLES).toContain('district_registrations');
+    const recorded = LOADER_COLUMNS.district_registrations.map((column) => column.name);
+    expect(recorded).toHaveLength(10);
+    expect([...recorded, 'id', 'created_at'].sort()).toEqual(
+      columnNames(districtRegistrations).sort(),
+    );
+    expect(columnType('district_registrations', 'as_of')).toBe('date');
+    expect(columnType('district_registrations', 'registered')).toBe('int');
+    expect(columnType('district_registrations', 'active')).toBe('int');
+    expect(columnType('district_registrations', 'district_id')).toBe('uuid');
+    expect(columnType('district_registrations', 'checked_at')).toBe('timestamptz');
   });
 
   it('records the term end, its proof and the retention columns', () => {

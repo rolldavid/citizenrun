@@ -7,6 +7,7 @@ import type {
   FilingTrack,
   FormView,
   OfficeDetail,
+  OfficeLastResult,
   OfficeSummary,
   PersonDetail,
   PersonSummary,
@@ -43,6 +44,8 @@ const ELECTORAL_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f72';
 const ELECTOR_CONTEST_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f73';
 const UP_TO_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f74';
 const UP_TO_CONFLICT_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f75';
+const REGISTERED_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f76';
+const ADULT_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f77';
 
 export const FIXTURE_IDS = {
   office: OFFICE_ID,
@@ -253,6 +256,13 @@ export const officeSummaryWonBy: OfficeSummary = {
     certified: true,
     sourceUrl: 'https://example.test/fixture-results',
     checkedAt: '2027-01-15T10:00:00.000Z',
+    turnoutRate: null,
+    turnoutBasis: null,
+    turnoutDenominator: null,
+    turnoutAsOf: null,
+    turnoutPopulationYear: null,
+    turnoutSourceUrl: null,
+    turnoutConflict: null,
   },
 };
 
@@ -273,7 +283,56 @@ export const officeSummaryUnopposed: OfficeSummary = {
     certified: true,
     sourceUrl: 'https://example.test/fixture-results',
     checkedAt: '2027-01-15T10:00:00.000Z',
+    turnoutRate: null,
+    turnoutBasis: null,
+    turnoutDenominator: null,
+    turnoutAsOf: null,
+    turnoutPopulationYear: null,
+    turnoutSourceUrl: null,
+    turnoutConflict: null,
   },
+};
+
+/** A last general (2024) of 12,400 votes with 31,000 registered as of 2024-10-15: turnout 40.0%. */
+export const lastResultRegisteredTurnout: OfficeLastResult = {
+  resultId: REGISTERED_TURNOUT_RESULT_ID,
+  electionDate: '2024-11-05',
+  totalVotes: 12400,
+  winnerVotes: 7000,
+  marginVotes: 1600,
+  marginPoints: 12.9,
+  contested: true,
+  certified: true,
+  sourceUrl: 'https://example.test/fixture-results',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  turnoutRate: 40,
+  turnoutBasis: 'registered',
+  turnoutDenominator: 31000,
+  turnoutAsOf: '2024-10-15',
+  turnoutPopulationYear: null,
+  turnoutSourceUrl: 'https://example.test/fixture-registration',
+  turnoutConflict: null,
+};
+
+/** A last general (2024) of 9,300 votes where no registration count is known: 24,000 adults (2023), turnout 38.8%. */
+export const lastResultAdultTurnout: OfficeLastResult = {
+  resultId: ADULT_TURNOUT_RESULT_ID,
+  electionDate: '2024-11-05',
+  totalVotes: 9300,
+  winnerVotes: 5000,
+  marginVotes: 700,
+  marginPoints: 7.5,
+  contested: true,
+  certified: true,
+  sourceUrl: 'https://example.test/fixture-results',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  turnoutRate: 38.8,
+  turnoutBasis: 'adults',
+  turnoutDenominator: 24000,
+  turnoutAsOf: null,
+  turnoutPopulationYear: 2023,
+  turnoutSourceUrl: 'https://example.test/fixture-population',
+  turnoutConflict: null,
 };
 
 export const filingTrackFixture: FilingTrack = {

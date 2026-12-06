@@ -32,6 +32,13 @@ const RESULT_2024 = {
   certified: true,
   sourceUrl: 'https://example.test/fixture-county/results-2024',
   checkedAt: CHECKED_AT,
+  turnoutRate: null,
+  turnoutBasis: null,
+  turnoutDenominator: null,
+  turnoutAsOf: null,
+  turnoutPopulationYear: null,
+  turnoutSourceUrl: null,
+  turnoutConflict: null,
 } as const;
 
 // The last general of each fixture office, by the office's id, so a list of three shows the three

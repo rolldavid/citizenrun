@@ -1,0 +1,10 @@
+Level,District,Registered,Active,As Of
+County,Fixture,"1,200",1100,11/30/2026
+County,Sample County,800,,11/30/2026
+County,Nowhere,50,40,11/30/2026
+County,Total,"2,050",1140,11/30/2026
+House,House District 1,900,850,11/30/2026
+House,House District 2,700,690,11/30/2026
+House,House District 9,300,290,11/30/2026
+House,House District 2,700,690,not a date
+

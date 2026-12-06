@@ -30,10 +30,10 @@ export const CONFLICT_TABLES = [
 /** A person's source key (a local holder, D-944): never a name. */
 const PERSON_SOURCE_KEY = /^(legistar:[a-z0-9][a-z0-9-]{0,62}:[0-9]{1,15}|wikidata:Q[0-9]{1,12})$/;
 
-/** An amount in cents, written as a non-negative integer string. */
-const AmountValueSchema = z.string().regex(/^(0|[1-9][0-9]{0,14})$/);
+/** A count or an amount in cents: a non-negative integer string, never a name or free text. */
+const ConflictCountSchema = z.string().regex(/^(0|[1-9][0-9]{0,14})$/);
 
-/** A holder date, a party key, an amount or a person source key only: never a person's name or free text. */
+/** A holder date, a party key, a count, an amount or a person source key only: never a person's name or free text. */
 const ConflictValueSchema = z
   .string()
   .max(500)
@@ -41,9 +41,9 @@ const ConflictValueSchema = z
     (value) =>
       IsoDateSchema.safeParse(value).success ||
       PartySchema.safeParse(value).success ||
-      AmountValueSchema.safeParse(value).success ||
+      ConflictCountSchema.safeParse(value).success ||
       PERSON_SOURCE_KEY.test(value),
-    'a conflict value is a date, a party key, an amount or a person source key',
+    'a conflict value is a date, a party key, a count, an amount or a person source key',
   );
 
 export const ConflictRowSchema = z.strictObject({
@@ -81,6 +81,7 @@ const CONFLICT_STAGES = [
   's06-extract',
   's07-results',
   's07-money',
+  's07-registration',
   's08-filings',
   's09-people',
   's09-local',
