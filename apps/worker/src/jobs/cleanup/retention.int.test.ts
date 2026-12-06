@@ -172,12 +172,26 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   // The switches, the removal log and the dispute tables.
   app_flags: 'permanent',
   suppressions: 'permanent',
-  removal_requests: { none: 'kept as the decision log; no age rule deletes its rows' },
+  removal_requests: { none: 'pending: cleanup rule' },
   record_reports: { rules: ['N31'] },
   record_holds: { rules: ['N32'] },
   record_overrides: { rules: ['N33'] },
   label_changes: 'permanent',
   record_notices: 'permanent',
+  // The social, moderation and compliance tables.
+  media_hash_blocklist: 'permanent',
+  copyright_strikes: 'until_account_deleted',
+  post_media: { none: 'follows its post' },
+  post_tags: { none: 'follows its post' },
+  likes: { none: 'kept until unliked or either account is deleted' },
+  comments: { none: 'kept until deleted by its author, the post author or with an account' },
+  blocks: { none: 'kept until unblocked or either account is deleted' },
+  posts: { none: 'pending: cleanup rule' },
+  reports: { none: 'pending: cleanup rule' },
+  moderation_flags: { none: 'pending: cleanup rule' },
+  banned_identities: { none: 'pending: cleanup rule' },
+  ai_spend: { none: 'pending: cleanup rule' },
+  legal_holds: { none: 'pending: cleanup rule' },
 };
 
 let sequence = 0;
