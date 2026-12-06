@@ -574,6 +574,28 @@ async function discoverOne(
 /** The default and largest request budget of one discovery run (D-770 as amended: at most 1,200). */
 export const DISCOVERY_BUDGET = 1200;
 
+/** A known `ok` client: every discovery process asks it first, before any probe (D-984). */
+export const DISCOVERY_OPENER = 'seattle';
+
+/**
+ * The process's first request to the Legistar host, to a client known to answer, so no probe of
+ * a token client is the host's first answer. Its answer is not recorded; a stop it meets is.
+ */
+async function openHost(ctx: RunContext): Promise<Exclude<DiscoveryStop, 'done'> | null> {
+  try {
+    await legistarProbe(ctx, DISCOVERY_OPENER);
+  } catch (error) {
+    const stop = stopFor(error);
+    if (stop?.kind === 'stop') {
+      return stop.reason;
+    }
+    if (!(error instanceof LegistarError)) {
+      throw error;
+    }
+  }
+  return null;
+}
+
 export type DiscoveryRunResult = {
   readonly exitCode: number;
   readonly stopped:
@@ -626,7 +648,8 @@ function ended(
  * line each) and `progress.json`. A new run needs a folder with no `progress.json`; `resume`
  * continues the run there at `next`. The budget or the fetcher's day count spent saves `next`
  * and ends with exit 0 (`stopped=budget`); a host the fetcher refuses ends with exit 1. `dir` is
- * the data folder holding the client list, whose names are not probed again.
+ * the data folder holding the client list, whose names are not probed again. The process asks
+ * `DISCOVERY_OPENER` once before any probe; that request counts toward the budget.
  */
 export async function runLegistarDiscoverWithResult(
   ctx: RunContext,
@@ -669,7 +692,12 @@ export async function runLegistarDiscoverWithResult(
   const budget = budgetedFetcher(ctx.fetcher, opts.budget);
   const run: RunContext = { ...ctx, fetcher: budget.fetcher };
   let stopped: DiscoveryStop;
+  const opened = await openHost(run);
   for (;;) {
+    if (opened !== null) {
+      stopped = opened;
+      break;
+    }
     if (progress.next >= progress.names.length) {
       if (progress.pass === 'A') {
         const probed = (await readDiscoveryProbes(opts.out)).map((probe) => probe.name);

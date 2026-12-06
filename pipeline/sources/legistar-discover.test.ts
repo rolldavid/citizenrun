@@ -10,6 +10,7 @@ import type { LegistarDiscovery, LegistarDiscoveryClient } from '../lib/data-fil
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { ParsedListingRowSchema, writeParsedListing } from './census-gus.ts';
 import {
+  DISCOVERY_OPENER,
   DiscoveryOutError,
   discoveryNames,
   discoveryUniverse,
@@ -246,9 +247,10 @@ describe('runLegistarDiscover', () => {
       total: PASS_B.length,
       probed: 12,
       clients: 0,
-      requests: 12,
+      requests: 13,
     });
-    expect(clients(fetcher)).toEqual([...PASS_A, ...PASS_B]);
+    // The opener first, then every name once (D-984).
+    expect(clients(fetcher)).toEqual([DISCOVERY_OPENER, ...PASS_A, ...PASS_B]);
     const probes = await readDiscoveryProbes(out);
     expect(probes.map((p) => [p.name, p.pass, p.answer, p.status])).toEqual([
       ...PASS_A.map((name) => [name, 'A', 'error', 500]),
@@ -296,7 +298,8 @@ describe('runLegistarDiscover', () => {
     });
     const { ctx, fetcher } = await harness();
     expect(await runLegistarDiscover(ctx, { out, budget: 100, resume: false }, dataDir)).toBe(0);
-    const probed = clients(fetcher);
+    const [opener, ...probed] = clients(fetcher);
+    expect(opener).toBe(DISCOVERY_OPENER);
     expect(probed).not.toContain('fixture');
     expect(probed).not.toContain('fixturevillegov');
     expect(probed).toHaveLength(10);
@@ -307,11 +310,12 @@ describe('runLegistarDiscover', () => {
     const first = await harness();
     const one = await runLegistarDiscoverWithResult(
       first.ctx,
-      { out, budget: 3, resume: false },
+      { out, budget: 4, resume: false },
       dataDir,
     );
-    expect(one).toMatchObject({ exitCode: 0, stopped: 'budget', pass: 'A', next: 3, requests: 3 });
-    expect(clients(first.fetcher)).toEqual(PASS_A.slice(0, 3));
+    // The opener spends one request of the budget.
+    expect(one).toMatchObject({ exitCode: 0, stopped: 'budget', pass: 'A', next: 3, requests: 4 });
+    expect(clients(first.fetcher)).toEqual([DISCOVERY_OPENER, ...PASS_A.slice(0, 3)]);
     // The same folder without --resume is refused, and nothing is asked.
     const again = await harness();
     expect(
@@ -322,11 +326,11 @@ describe('runLegistarDiscover', () => {
     const second = await harness();
     const two = await runLegistarDiscoverWithResult(
       second.ctx,
-      { out, budget: 3, resume: true },
+      { out, budget: 4, resume: true },
       dataDir,
     );
-    expect(two).toMatchObject({ exitCode: 0, stopped: 'budget', pass: 'B', next: 2, requests: 3 });
-    expect(clients(second.fetcher)).toEqual([PASS_A[3], PASS_B[0], PASS_B[1]]);
+    expect(two).toMatchObject({ exitCode: 0, stopped: 'budget', pass: 'B', next: 2, requests: 4 });
+    expect(clients(second.fetcher)).toEqual([DISCOVERY_OPENER, PASS_A[3], PASS_B[0], PASS_B[1]]);
     expect((await readDiscoveryProbes(out)).map((p) => p.name)).toEqual([
       ...PASS_A,
       ...PASS_B.slice(0, 2),
@@ -357,7 +361,7 @@ describe('runLegistarDiscover', () => {
     expect(urls[2]?.searchParams.get('$filter')).toBe(
       "EventDate ge datetime'2025-11-26' and EventDate lt datetime'2026-11-27'",
     );
-    expect(fetcher.requests).toHaveLength(14);
+    expect(fetcher.requests).toHaveLength(15);
     // The event of 2026-12-03 is after the run's day: not counted, and not the last one.
     expect(await readDiscoveryClients(out)).toEqual([
       {
@@ -428,6 +432,20 @@ describe('runLegistarDiscover', () => {
     expect(await readDiscoveryClients(out)).toEqual([
       expect.objectContaining({ client: 'fixture', answer: 'refused', events_365: null }),
     ]);
+  });
+
+  it('a process asks a known client first, and a host stopped there ends it (D-984)', async () => {
+    const { ctx, fetcher } = await harness((client) =>
+      client === DISCOVERY_OPENER ? { kind: 'disallowed', reason: 'blocked_host' } : undefined,
+    );
+    const result = await runLegistarDiscoverWithResult(
+      ctx,
+      { out, budget: 100, resume: false },
+      dataDir,
+    );
+    expect(result).toMatchObject({ exitCode: 1, stopped: 'blocked_host', next: 0, probed: 0 });
+    expect(clients(fetcher)).toEqual([DISCOVERY_OPENER]);
+    expect(await readDiscoveryProbes(out)).toEqual([]);
   });
 
   it('a missing Census listing exits 1 and asks nothing', async () => {
