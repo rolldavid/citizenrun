@@ -80,7 +80,7 @@ import { repoRoot } from './lib/paths.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
 import type { ReachabilityTarget } from './lib/reachability.ts';
 import { NO_FETCHER, createRunContext, runStage } from './lib/runner.ts';
-import type { RunContext, StageModule } from './lib/runner.ts';
+import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
 import { runWaves } from './lib/waves.ts';
 import { DataFileError } from './lib/yaml.ts';
@@ -304,25 +304,43 @@ function resultsCommand(module: StageModule): Command {
   };
 }
 
+const REFRESH = 'refresh';
+const REFRESH_PARTS: readonly NonNullable<StageOptions['refresh']>[] = ['budgets'];
+
 const SEED_LINE = 'datasets seed --dataset <id> --edition <e> --file <path> --source-url <url>';
 const SEED_USAGE = `usage: pnpm run pipeline ${SEED_LINE}`;
 const SEED_FLAGS: ReadonlySet<string> = new Set(['dataset', 'edition', 'file', 'source-url']);
 const PLAN_OUT = 'plan-out';
 
-/** A stage command: the module over `--state`, or with `--plan-out` only the states it would run. */
+/**
+ * A stage command: the module over `--state`, or with `--plan-out` only the states it would run.
+ * With `refresh`, it also takes `--refresh <part>` (`base --refresh budgets`, PIPE-budgets); any
+ * other value is a usage error.
+ */
 function stageCommand(opts: {
   name: StageCommandName;
   states: string;
   needsFetcher: boolean;
   module: StageModule;
+  refresh?: readonly NonNullable<StageOptions['refresh']>[];
 }): Command {
-  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]`;
+  const refreshParts = opts.refresh ?? [];
+  const refreshUsage = refreshParts.length === 0 ? '' : ` [--refresh ${refreshParts.join('|')}]`;
+  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}`;
   return {
     name: opts.name,
     usage,
     needsFetcher: (args) => opts.needsFetcher && !args.flags.has(PLAN_OUT),
     async run(ctx, args) {
-      if ([...args.flags.keys()].some((flag) => flag !== PLAN_OUT)) {
+      const refreshValue = args.flags.get(REFRESH);
+      const refresh =
+        refreshValue === undefined ? undefined : refreshParts.find((part) => part === refreshValue);
+      if (
+        [...args.flags.keys()].some(
+          (flag) => flag !== PLAN_OUT && !(flag === REFRESH && refreshParts.length > 0),
+        ) ||
+        (refreshValue !== undefined && refresh === undefined)
+      ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
       }
@@ -337,6 +355,7 @@ function stageCommand(opts: {
       }
       const { exitCode, summaries } = await runStage(opts.module, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
+        ...(refresh === undefined ? {} : { refresh }),
       });
       if (args.dryRun) {
         for (const summary of summaries) {
@@ -1461,7 +1480,13 @@ const secondPassCommand: Command = {
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
-    stageCommand({ name: 'base', states: 'ST,ST|all|US', needsFetcher: true, module: stages.base }),
+    stageCommand({
+      name: 'base',
+      states: 'ST,ST|all|US',
+      needsFetcher: true,
+      module: stages.base,
+      refresh: REFRESH_PARTS,
+    }),
     stageCommand({ name: 'known', states: 'ST,ST|all', needsFetcher: true, module: stages.known }),
     stageCommand({ name: 'coops', states: 'ST,ST|all', needsFetcher: true, module: stages.coops }),
     stageCommand({

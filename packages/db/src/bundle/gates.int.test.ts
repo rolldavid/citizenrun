@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { FILE_FIRST_REVISION, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
+import { FILE_FIRST_REVISION, LOADER_SCHEMA_REVISION, newId } from '@citizenrun/shared';
 import { asc, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { officePowers } from '../schema/civic.ts';
+import { districtRegistrations } from '../schema/geo.ts';
 import { dataBundles } from '../schema/bundles.ts';
 import { users } from '../schema/accounts.ts';
 import { powers } from '../schema/reference.ts';
@@ -429,6 +430,63 @@ describe('the gates', () => {
         expect(names).not.toContain('shrink:offices');
         expect(names).toContain('shrink:jurisdictions');
         expect(names).toContain('shrink:districts');
+      }
+    });
+
+    it('holds a registrations file that drops most live rows and passes one that drops 5%', async () => {
+      const db = getTestDb();
+      const jurisdiction = await insertJurisdiction(db);
+      const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
+      const checkedAt = new Date('2027-01-14T05:00:00.000Z');
+      const live = Array.from({ length: 25 }, (_, index) => {
+        const asOf = `2026-${String(Math.floor(index / 5) + 1).padStart(2, '0')}-${String((index % 5) + 1).padStart(2, '0')}`;
+        return {
+          id: newId(),
+          sourceKey: `fixture-live-district|${asOf}|eavs`,
+          districtId: district.id,
+          asOf,
+          registered: 1000 + index,
+          active: null,
+          basis: 'eavs',
+          sourceUrl: 'https://example.test/fixture-registration',
+          quote: null,
+          checkedAt,
+          // Five retired rows are not counted as live.
+          retiredAt: index < 5 ? checkedAt : null,
+        };
+      });
+      await db.insert(districtRegistrations).values(live);
+
+      const staged = (n: number): Record<string, unknown>[] =>
+        Array.from({ length: n }, (_, index) => {
+          const asOf = `2026-11-${String(index + 1).padStart(2, '0')}`;
+          return {
+            source_key: `tiger:county:99001|${asOf}|eavs`,
+            district_key: 'tiger:county:99001',
+            as_of: asOf,
+            registered: 2000 + index,
+            active: null,
+            basis: 'eavs',
+            source_url: 'https://example.test/fixture-registration',
+            quote: null,
+            checked_at: '2027-01-15T05:00:00.000Z',
+          };
+        });
+      const most = await baseInput();
+      most.files.district_registrations = staged(1);
+      const stats = await expectRejected(most, 'shrink:district_registrations');
+      expect(failedDetail(stats)).toBe('rows 1 of live 20');
+
+      const fewer = await baseInput(fixtureVersion('2027-01-15T07:00:00Z', 'full'));
+      fewer.files.district_registrations = staged(19);
+      const { outcome } = await prepare(fewer);
+      expect(outcome.ok).toBe(true);
+      if (outcome.ok) {
+        expect(outcome.prepared.gates).toContainEqual({
+          name: 'shrink:district_registrations',
+          passed: true,
+          detail: null,
+        });
       }
     });
   });

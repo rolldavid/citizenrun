@@ -19,6 +19,7 @@ import type { BundleManifest } from './manifest.ts';
 import type {
   BDistrict,
   BDistrictFallback,
+  BDistrictRegistration,
   BElection,
   BElectorContest,
   BFieldReportResolution,
@@ -97,6 +98,18 @@ const districtFallbacks: BDistrictFallback = {
   source_key: districtFallbackKey(COOP_DISTRICT_KEY, COUNTY_DISTRICT_KEY),
   district_key: COOP_DISTRICT_KEY,
   via_district_key: COUNTY_DISTRICT_KEY,
+};
+
+const districtRegistrations: BDistrictRegistration = {
+  source_key: `${COUNTY_DISTRICT_KEY}|2026-11-03|eavs`,
+  district_key: COUNTY_DISTRICT_KEY,
+  as_of: '2026-11-03',
+  registered: 9000,
+  active: 8100,
+  basis: 'eavs',
+  source_url: 'https://example.test/fixture-registration',
+  quote: 'Fixture County: 9000 registered as of 2026-11-03',
+  checked_at: FIXTURE_CHECKED_AT,
 };
 
 const geometry: BGeometry = {
@@ -418,7 +431,7 @@ const electorContests: BElectorContest = {
   field_meta: { electoral_votes: FIXTURE_PROOF, allocation: FIXTURE_PROOF },
 };
 
-/** One valid row per file kind of bundle schema revisions 0 and 1, the resolutions row of revision 5, the parties row of revision 8 and the elector contest row of revision 9. */
+/** One valid row per file kind of bundle schema revisions 0 and 1, the resolutions row of revision 5, the parties row of revision 8, the elector contest row of revision 9 and the registration row of revision 10. */
 export const ROW_FIXTURES = {
   jurisdictions,
   districts,
@@ -439,6 +452,7 @@ export const ROW_FIXTURES = {
   field_report_resolutions: fieldReportResolutions,
   parties,
   elector_contests: electorContests,
+  district_registrations: districtRegistrations,
 };
 
 const file = (

@@ -76,6 +76,26 @@ export const BDistrictFallbackSchema = z.strictObject({
 });
 export type BDistrictFallback = z.infer<typeof BDistrictFallbackSchema>;
 
+/** Registered voters of one district on one date from one basis (B-district_registrations, D-942): a full bundle only. */
+export const BDistrictRegistrationSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // '<district key>|<as_of>|<basis>'
+    district_key: SourceKeySchema,
+    as_of: IsoDateSchema,
+    registered: z.int().min(0),
+    active: z.int().min(0).nullable(),
+    basis: z.enum(['state_statistics', 'eavs']),
+    source_url: SafeUrlSchema,
+    quote: text(500).nullable(),
+    checked_at: IsoInstantSchema,
+  })
+  .refine((r) => r.active === null || r.active <= r.registered, 'active above registered') // district_registrations_counts_check
+  .refine(
+    (r) => r.source_key === `${r.district_key}|${r.as_of}|${r.basis}`,
+    'source_key is <district key>|<as_of>|<basis>',
+  );
+export type BDistrictRegistration = z.infer<typeof BDistrictRegistrationSchema>;
+
 export const BGeometrySchema = z.strictObject({
   source_key: SourceKeySchema, // the district key
   lookup_wkb: z
