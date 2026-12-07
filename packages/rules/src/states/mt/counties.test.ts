@@ -29,6 +29,7 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, RulesFixture, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  MT_COUNTY_CHARTER,
   MT_COUNTY_COMMISSION,
   MT_COUNTY_CYCLE,
   MT_COUNTY_PARTISAN,
@@ -151,8 +152,12 @@ describe('Montana counties family rules', () => {
 
   it('ids carry the family prefix', () => {
     expect(mtCountiesPart.family).toBe('counties');
-    expect(mtCountiesPart.schedules).toEqual([MT_COUNTY_COMMISSION, MT_COUNTY_CYCLE]);
-    expect(mtCountiesPart.trackSets).toEqual([MT_COUNTY_PARTISAN]);
+    expect(mtCountiesPart.schedules).toEqual([
+      MT_COUNTY_COMMISSION,
+      MT_COUNTY_CYCLE,
+      MT_COUNTY_CHARTER,
+    ]);
+    expect(mtCountiesPart.trackSets).toEqual([MT_COUNTY_PARTISAN, MT_COUNTY_CHARTER]);
     // The pipeline's mt.counties test checks that the fragment names each id.
     for (const id of [...mtCountiesPart.schedules, ...mtCountiesPart.trackSets]) {
       expect(id.startsWith('mt_county_'), id).toBe(true);

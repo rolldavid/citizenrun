@@ -1,0 +1,27 @@
+{
+  "state": "MT",
+  "counties": [
+    "30001",
+    "30069",
+    "30093",
+    "30111"
+  ],
+  "captured_at": "2026-12-07T16:03:26.887Z",
+  "stage1_finished_at": "2026-12-06T18:19:03.670Z",
+  "stage2_finished_at": "2026-12-04T11:38:39.049Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 30001, 30069, 30093, 30111 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut the counties' other units: kept the three county units and Butte-Silver Bow, the consolidated city-county of 30093.",
+    "Kept no stage 2 office ref: the county offices read none."
+  ]
+}

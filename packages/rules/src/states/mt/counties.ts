@@ -39,6 +39,12 @@ import type {
 export const MT_COUNTY_COMMISSION = 'mt_county_commission';
 export const MT_COUNTY_CYCLE = 'mt_county_cycle';
 export const MT_COUNTY_PARTISAN = 'mt_county_partisan';
+/**
+ * The offices of a consolidated city-county government, whose charter sets its elections and
+ * filing: no charter was read on the government's own host, so the schedule gives no contest and
+ * the track set no track; the offices' years and deadlines are not known yet (D-923).
+ */
+export const MT_COUNTY_CHARTER = 'mt_county_charter';
 
 const STATE = 'MT';
 
@@ -589,8 +595,8 @@ function runPlan(
 
 export const mtCountiesPart: StateRulesPart = {
   family: 'counties',
-  schedules: [MT_COUNTY_COMMISSION, MT_COUNTY_CYCLE],
-  trackSets: [MT_COUNTY_PARTISAN],
+  schedules: [MT_COUNTY_COMMISSION, MT_COUNTY_CYCLE, MT_COUNTY_CHARTER],
+  trackSets: [MT_COUNTY_PARTISAN, MT_COUNTY_CHARTER],
   runPlanOfficeTypes: MT_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
