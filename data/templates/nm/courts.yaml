@@ -50,17 +50,17 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least ten years'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'residency'
         value: 'resided in New Mexico for at least three years before taking office'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
     job_restrictions: []
     district: null
@@ -191,7 +191,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -259,7 +259,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -327,7 +327,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -395,7 +395,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -463,7 +463,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -531,7 +531,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -599,7 +599,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -665,7 +665,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -733,7 +733,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -801,7 +801,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -869,7 +869,7 @@ statewide:
       - kind: 'min_age'
         value: '35'
         source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-        quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+        quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
         citation: 'N.M. Const. art. VI, § 8'
       - kind: 'other'
         value: 'in the actual practice of law for at least six years'
@@ -1010,7 +1010,7 @@ government_types:
           - kind: 'min_age'
             value: '35'
             source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-            quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+            quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
             citation: 'N.M. Const. art. VI, § 8'
           - kind: 'other'
             value: 'in the actual practice of law for at least six years'
@@ -1080,7 +1080,7 @@ government_types:
           - kind: 'min_age'
             value: '35'
             source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
-            quote: 'No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person''s assumption of office and has resided in this state for at least three years immediately preceding that person''s assumption of office.'
+            quote: "No person shall be qualified to hold the office of justice of the supreme court unless that person is at least thirty-five years old and has been in the actual practice of law for at least ten years preceding that person's assumption of office and has resided in this state for at least three years immediately preceding that person's assumption of office."
             citation: 'N.M. Const. art. VI, § 8'
           - kind: 'other'
             value: 'in the actual practice of law for at least six years'
@@ -3314,3 +3314,1147 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'municipal-judge-los-alamos'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Los Alamos County$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nm_court_county_municipal'
+        track_set: 'nm_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'municipality'
+    offices:
+      - key: 'municipal-judge-local-2025-1'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Alamogordo city|Anthony city|Belen city|Bloomfield city|Chama village|Clayton town|Cloudcroft village|Deming city|Dexter town|Edgewood town|Estancia town|Eunice city|Fort Sumner village)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_court_muni_local_2025'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judge-local-2025-2'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Gallup city|Jemez Springs village|Lordsburg city|Los Ranchos de Albuquerque village|Lovington city|Melrose village|Mesilla town|Moriarty city|Peralta town|Portales city|Questa village)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_court_muni_local_2025'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judge-local-2025-3'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Red River town|Rio Communities city|Ruidoso Downs city|San Ysidro village|Silver City town|Socorro city|Sunland Park city|Taos town|Tatum town|Texico city|Tucumcari city)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_court_muni_local_2025'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judges-local-2025-1'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Alamogordo city|Anthony city|Belen city|Bloomfield city|Chama village|Clayton town|Cloudcroft village|Deming city|Dexter town|Edgewood town|Estancia town|Eunice city|Fort Sumner village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_local_2025'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judges-local-2025-2'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Gallup city|Jemez Springs village|Lordsburg city|Los Ranchos de Albuquerque village|Lovington city|Melrose village|Mesilla town|Moriarty city|Peralta town|Portales city|Questa village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_local_2025'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judges-local-2025-3'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Red River town|Rio Communities city|Ruidoso Downs city|San Ysidro village|Silver City town|Socorro city|Sunland Park city|Taos town|Tatum town|Texico city|Tucumcari city)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_local_2025'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judge-local-2027-1'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Angel Fire village|Aztec city|Bayard city|Bosque Farms village|Capitan village|Carlsbad city|Cimarron village|Columbus village|Corrales village|Eagle Nest village|Farmington city|Hagerman town)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_court_muni_local_2027'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judge-local-2027-2'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Hatch village|Hope village|Hurley town|Jal city|Lake Arthur town|Los Lunas village|Loving village|Magdalena village|Milan village|Mountainair town|Raton city|Roswell city|Santa Clara village)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_court_muni_local_2027'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judge-local-2027-3'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Santa Fe city|Springer town|Tularosa village|Vaughn town)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_court_muni_local_2027'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judges-local-2027-1'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Angel Fire village|Aztec city|Bayard city|Bosque Farms village|Capitan village|Carlsbad city|Cimarron village|Columbus village|Corrales village|Eagle Nest village|Farmington city|Hagerman town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_local_2027'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judges-local-2027-2'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Hatch village|Hope village|Hurley town|Jal city|Lake Arthur town|Los Lunas village|Loving village|Magdalena village|Milan village|Mountainair town|Raton city|Roswell city|Santa Clara village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_local_2027'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judges-local-2027-3'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Santa Fe city|Springer town|Tularosa village|Vaughn town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_local_2027'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judges-local-every'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Las Cruces city)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_local'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judge-local-unanchored-1'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Carrizozo town|Causey village|Corona village|Cuba village|Des Moines village|Dora village|Elephant Butte city|Elida town|Encino village|Floyd village|Folsom village|Grady village|Grants city)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_court_muni_unanchored'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judge-local-unanchored-2'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Grenville village|Hobbs city|House village|Kirtland town|Las Vegas city|Logan village|Maxwell village|Mosquero village|Pecos village|Reserve village|Roy village|San Jon village)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_court_muni_unanchored'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judge-local-unanchored-3'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Taos Ski Valley village|Truth or Consequences city|Virden village|Wagon Mound village|Willard village|Williamsburg village)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_court_muni_unanchored'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judges-local-unanchored-1'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Carrizozo town|Causey village|Corona village|Cuba village|Des Moines village|Dora village|Elephant Butte city|Elida town|Encino village|Floyd village|Folsom village|Grady village|Grants city)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_unanchored'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judges-local-unanchored-2'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Grenville village|Hobbs city|House village|Kirtland town|Las Vegas city|Logan village|Maxwell village|Mosquero village|Pecos village|Reserve village|Roy village|San Jon village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_unanchored'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judges-local-unanchored-3'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Taos Ski Valley village|Truth or Consequences city|Virden village|Wagon Mound village|Willard village|Williamsburg village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_unanchored'
+        track_set: 'nm_court_muni_local_filing'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judge-officer-2026'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Clovis city|Española city|Rio Rancho city|Santa Rosa city)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nm_court_muni_officer_2026'
+        track_set: 'nm_court_muni_officer_filing'
+        partisan:
+          value: false
+          source_url: 'https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English'
+          quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judges-officer-2026'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Clovis city|Española city|Rio Rancho city|Santa Rosa city)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_officer_2026'
+        track_set: 'nm_court_muni_officer_filing'
+        partisan:
+          value: false
+          source_url: 'https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English'
+          quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'municipal-judge-officer-unanchored'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Artesia city|Bernalillo town|Ruidoso village)$'
+          population_min: null
+          population_max: 29999
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+            citation: 'NMSA 1978, § 35-14-4(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipalities with a population of less than thirty thousand persons shall have only one municipal judge.'
+          citation: 'NMSA 1978, § 35-14-4(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+          quote: 'Municipal judges shall be elected, for terms of four years, at a regular municipal election.'
+          citation: 'NMSA 1978, § 35-14-4(A)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nm_court_muni_unanchored'
+        track_set: 'nm_court_muni_officer_filing'
+        partisan:
+          value: false
+          source_url: 'https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English'
+          quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the municipality'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the municipality on the date of the proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'municipal-judges-officer-unanchored'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Artesia city|Bernalillo town|Ruidoso village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nm_court_muni_unanchored'
+        track_set: 'nm_court_muni_officer_filing'
+        partisan:
+          value: false
+          source_url: 'https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English'
+          quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
