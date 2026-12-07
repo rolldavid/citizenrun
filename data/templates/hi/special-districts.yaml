@@ -17,3 +17,30 @@ special_districts:
         - '88 - SOIL AND WATER CONSERVATION'
       name_patterns: []
     offices: []
+  - key: 'office-of-hawaiian-affairs'
+    enabling_statute:
+      value: 'Hawaii Constitution, article XII, section 5 (Office of Hawaiian Affairs)'
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'There is hereby established an Office of Hawaiian Affairs.'
+      citation: 'Haw. Const. art. XII, § 5'
+    elected:
+      value: true
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'There shall be a board of trustees for the Office of Hawaiian Affairs elected by qualified voters who are Hawaiians, as provided by law.'
+      citation: 'Haw. Const. art. XII, § 5'
+    classifier:
+      function_names:
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^Office of Hawaiian Affairs$'
+    offices: []
+    # The trustees are the statewide family's entries (D-993 item 4): the listing unit gets no
+    # office and no placeholder beside them.
+    statewide_seats:
+      - 'oha-trustee-hawaii-resident'
+      - 'oha-trustee-kauai-resident'
+      - 'oha-trustee-maui-resident'
+      - 'oha-trustee-molokai-resident'
+      - 'oha-trustee-oahu-resident'
+      - 'oha-trustee-at-large'
+      - 'oha-trustee-at-large-2024'

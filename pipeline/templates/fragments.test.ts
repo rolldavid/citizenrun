@@ -118,6 +118,40 @@ describe('mergeFragments', () => {
     }
   });
 
+  it("a special-district block's statewide seats name statewide entries of the folder", async () => {
+    const files = await fragmentFixtureFiles('zz');
+    // The fire district block's body with no offices, under another key and function.
+    function blockBody(text: string): string {
+      const start = text.indexOf('    enabling_statute:');
+      const end = text.indexOf('    offices:');
+      return `${text
+        .slice(start, end)
+        .replace("'24 - Fire protection'", "'99 - Other'")}    offices: []\n`;
+    }
+    const withSeats = (keys: string) =>
+      files.map((f) =>
+        f.file === 'special-districts.yaml'
+          ? {
+              ...f,
+              text: f.text.replace(
+                / {2}- key: water-district\n/,
+                `  - key: statewide-board\n${blockBody(f.text)}    statewide_seats: [${keys}]\n  - key: water-district\n`,
+              ),
+            }
+          : f,
+      );
+    expect(merged(mergeFragments(withSeats('governor, treasurer')))).toBeDefined();
+    expect(mergeFragments(withSeats('governor, lieutenant-governor'))).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'special-districts.yaml: special_districts.1.statewide_seats.1',
+          message: 'no statewide entry has this key',
+        },
+      ],
+    });
+  });
+
   it('an extension entry adds offices to its government type', async () => {
     const result = await mergeFolder('zz-extension');
     const template = merged(result);

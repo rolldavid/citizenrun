@@ -276,13 +276,28 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
     }
   }
 
-  // Rule 8: an unelected special-district kind creates no office.
+  // Rule 8: an unelected special-district kind creates no office. A block whose seats are
+  // `statewide` entries (D-993 item 4) is elected and has no offices of its own.
   template.special_districts.forEach((block, i) => {
     if (!block.elected.value && block.offices.length > 0) {
       errors.push({
         path: `special_districts.${String(i)}.offices`,
         message: 'an unelected special-district block has no offices',
       });
+    }
+    if (block.statewide_seats !== undefined) {
+      if (!block.elected.value) {
+        errors.push({
+          path: `special_districts.${String(i)}.statewide_seats`,
+          message: 'a block whose seats are statewide entries is elected',
+        });
+      }
+      if (block.offices.length > 0) {
+        errors.push({
+          path: `special_districts.${String(i)}.offices`,
+          message: 'a block whose seats are statewide entries has no offices of its own',
+        });
+      }
     }
   });
 

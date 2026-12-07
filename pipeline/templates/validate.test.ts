@@ -234,6 +234,33 @@ describe('validateTemplateText', () => {
     expect(paths(text, zzContext())).toEqual(['special_districts.1.offices']);
   });
 
+  it('rule 8: a block whose seats are statewide entries is elected and has no offices of its own', () => {
+    const ok = brokenZz((t) => {
+      const fire = at(t, 'special_districts', 0);
+      fire.offices = [];
+      fire.statewide_seats = ['governor'];
+    });
+    expect(errorsOf(ok, zzContext())).toEqual([]);
+    const withOffices = brokenZz((t) => {
+      at(t, 'special_districts', 0).statewide_seats = ['governor'];
+    });
+    expect(errorsOf(withOffices, zzContext())).toEqual([
+      {
+        path: 'special_districts.0.offices',
+        message: 'a block whose seats are statewide entries has no offices of its own',
+      },
+    ]);
+    const unelected = brokenZz((t) => {
+      at(t, 'special_districts', 1).statewide_seats = ['governor'];
+    });
+    expect(errorsOf(unelected, zzContext())).toEqual([
+      {
+        path: 'special_districts.1.statewide_seats',
+        message: 'a block whose seats are statewide entries is elected',
+      },
+    ]);
+  });
+
   it('rule 9: a state-house entry for NE fails at its path', () => {
     expect(STATES_WITHOUT_SLDL.has('NE')).toBe(true);
     const text = brokenZz((t) => {

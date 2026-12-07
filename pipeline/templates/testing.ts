@@ -97,6 +97,10 @@ export type FragmentTemplate = {
 const FragmentHeadSchema = z.looseObject({
   state: z.string().regex(/^[A-Z]{2}$/),
   government_types: z.array(FragmentGovernmentTypeSchema).optional(),
+  statewide: z.array(z.looseObject({ key: z.string() })).optional(),
+  special_districts: z
+    .array(z.looseObject({ statewide_seats: z.array(z.string()).optional() }))
+    .optional(),
 });
 
 /** Every string `ZZ`, `zz` or `zz_…` of a fixture value as the state's code. */
@@ -244,6 +248,26 @@ export async function fragmentTemplateForTest(
       file: fragmentFileName(owner),
       text: stringify({ schema_version: 1, state, government_types: entries }),
     });
+  }
+
+  // A special-district block whose seats are another fragment's `statewide` entries (D-993 item 4)
+  // needs entries with those keys to merge: stand-ins copied from the fixture's first statewide
+  // entry, which the smallest `statewide` section replaces after the merge.
+  const ownStatewide = new Set((head.statewide ?? []).map((entry) => entry.key));
+  const seatKeys = (head.special_districts ?? [])
+    .flatMap((block) => block.statewide_seats ?? [])
+    .filter((key) => !ownStatewide.has(key));
+  const sample = zz.statewide[0];
+  if (seatKeys.length > 0 && sample !== undefined && id !== 'statewide') {
+    files.push({
+      file: fragmentFileName('statewide'),
+      text: stringify({
+        schema_version: 1,
+        state,
+        statewide: seatKeys.map((key) => ({ ...withState(sample, state), key })),
+      }),
+    });
+    stubbed.push(...seatKeys.map((key) => `statewide:${key}`));
   }
 
   const merged = mergeFragments(files);

@@ -207,6 +207,7 @@ describe('Hawaii, the merged template', () => {
     ]);
     expect(template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
       ['soil-and-water-conservation-district', false],
+      ['office-of-hawaiian-affairs', true],
     ]);
     expect(template.county_pay).toBe('local');
     expect([template.party_committee.selection.value, template.party_committee.unit]).toEqual([
@@ -391,16 +392,14 @@ describe('Hawaii, the merged template', () => {
     expect(rows(r, SCHOOLS)).toEqual([]);
   });
 
-  it('a special district of each block gets its board, and an unclassified one a placeholder', () => {
+  it('no special district gets an office: one block is not elected, the other is statewide', () => {
     // HRS § 180-12: the soil and water conservation districts' directors are elected by land
     // occupiers, so the block is not elected and Kona gets no office; the Office of Hawaiian
-    // Affairs' listing unit, which no block classifies, gets PIPE-expand step 3's placeholder.
+    // Affairs' trustees are the statewide entries its block names (D-993 item 4), so its listing
+    // unit gets no placeholder beside them.
     const r = family('special-districts');
     expect(rows(r, KONA_SWCD)).toEqual([]);
-    expect(rows(r, OHA)).toEqual([
-      ['Office of Hawaiian Affairs', 'special-district-other', 1, true, `county_approx:${OHA}`],
-    ]);
-    expect(electionsOf(r, officeByTitle(r, OHA, 'Office of Hawaiian Affairs').slug)).toEqual([]);
+    expect(rows(r, OHA)).toEqual([]);
   });
 
   it('party committees per party on each county, with no election', () => {

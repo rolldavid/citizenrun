@@ -562,12 +562,14 @@ export function placeholderEntryOffice(
 }
 
 export type UnitOffices = EntryOffices & {
-  readonly outcome: 'offices' | 'placeholder' | 'not_elected' | 'inactive';
+  readonly outcome: 'offices' | 'placeholder' | 'not_elected' | 'inactive' | 'statewide_seats';
 };
 
 /**
- * The offices of one unit: none for an inactive unit or a body the template marks appointed; the
- * applicable entries of its government type or special-district block; else one placeholder.
+ * The offices of one unit: none for an inactive unit or a body the template marks appointed; none
+ * for a special district whose block's seats are `statewide` entries (D-993 item 4: no placeholder
+ * beside enumerated seats); the applicable entries of its government type or special-district
+ * block; else one placeholder.
  */
 export function unitOffices(
   unit: ExpandUnit,
@@ -603,6 +605,9 @@ export function unitOffices(
       const block = template.special_districts[match.index];
       if (block === undefined) {
         return placeholder();
+      }
+      if (block.elected.value && block.statewide_seats !== undefined) {
+        return { ...none, outcome: 'statewide_seats' };
       }
       owner = { elected: block.elected.value, offices: block.offices };
       prefix = `special_districts.${String(match.index)}.offices`;

@@ -569,6 +569,30 @@ describe('expandState', () => {
     expect(ref).toMatchObject({ schedule: null, track_set: null, template_key: null });
   });
 
+  it('a special district whose seats are statewide entries gets no office and no placeholder', async () => {
+    // The library district's block names the governor's statewide entry as its seats (D-993 item 4).
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          const fire = t.special_districts[0];
+          if (fire === undefined) {
+            throw new Error('the ZZ template has a fire district block');
+          }
+          t.special_districts.push({
+            ...structuredClone(fire),
+            key: 'library-district',
+            classifier: { function_names: ['61 - Library'], name_patterns: [] },
+            offices: [],
+            statewide_seats: ['governor'],
+          });
+        },
+      }),
+    );
+    expect(out.offices.filter((o) => o.jurisdiction_key === 'census:990004')).toEqual([]);
+    expect(out.counts['placeholder']).toBe(0);
+    expect(out.offices.some((o) => o.title === 'Governor')).toBe(true);
+  });
+
   it('a type marked elected false creates nothing', async () => {
     const out = await expandState(await input());
     const keys = new Set(out.offices.map((o) => o.jurisdiction_key));

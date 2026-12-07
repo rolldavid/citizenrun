@@ -357,6 +357,9 @@ function uniquenessErrors(
     });
   }
   if (extensions) {
+    const statewideKeys = new Set(
+      fragments.flatMap(({ data }) => (data.statewide ?? []).map((entry) => entry.key)),
+    );
     for (const { file, data } of fragments) {
       (data.government_types ?? []).forEach((type, i) => {
         if (!isFull(type) && !fullKeys.has(type.key)) {
@@ -365,6 +368,16 @@ function uniquenessErrors(
             message: 'no full government type has this key',
           });
         }
+      });
+      (data.special_districts ?? []).forEach((block, i) => {
+        (block.statewide_seats ?? []).forEach((key, j) => {
+          if (!statewideKeys.has(key)) {
+            errors.push({
+              path: at(file, `special_districts.${String(i)}.statewide_seats.${String(j)}`),
+              message: 'no statewide entry has this key',
+            });
+          }
+        });
       });
     }
   }
