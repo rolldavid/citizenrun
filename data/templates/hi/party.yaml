@@ -1,0 +1,73 @@
+# Hawaii: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# HRS chapter 11, part V requires every political party to maintain a regularly constituted central
+# committee and county committees in each county other than Kalawao (HRS § 11-61(a)), to file its rules
+# with the chief election officer (§ 11-63) and to list the officers of those committees with the chief
+# election officer and the county clerks (§ 11-64). No section puts a party office on a public ballot
+# (the primary nominates candidates for elective office, §§ 12-1 and 12-2) or says how the committees are
+# chosen: they are the party's own bodies, so the selection is the party's meeting and no office has an
+# election or a filing (D-318). `none` would state that Hawaii's parties have no committees, which
+# § 11-61(a) contradicts (D-670). The code names no precinct body, and fixes neither the number of a
+# committee's officers nor their term.
+schema_version: 1
+state: HI
+calendar_pages:
+  - url: https://elections.hawaii.gov/voting/political-parties/
+    scope: state
+    notes: The Office of Elections' political parties page, with the deadlines for the qualified parties' rules and for the names of their central and county committee officers.
+party_committee:
+  selection:
+    value: party_meeting
+    source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0011/HRS_0011-0061.htm
+    quote: A political party shall be an association of voters united for the purpose of promoting a common political end or carrying out a particular line of political policy and which maintains a general organization throughout the State, including a regularly constituted central committee and county committees in each county other than Kalawao.
+    citation: HRS § 11-61(a)
+  unit: county
+  seats_rule:
+    value: the officers of each party's county committee, listed with the chief election officer and the county clerk; the code sets no number
+    source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0011/HRS_0011-0064.htm
+    quote: All parties shall submit to the chief election officer and the respective county clerks not later than 4:30 p.m. on the one hundred seventieth day prior to the next primary, a list of names and addresses of officers of the central committee and of the respective county committees.
+    citation: HRS § 11-64
+  term_years: null
+  # The four qualified political parties the Office of Elections' political parties page lists for the
+  # 2026 elections; § 11-61(a) requires each to keep a county committee in every county but Kalawao.
+  parties:
+    - democratic
+    - green
+    - libertarian
+    - republican
+  offices:
+    # The officers of the county committee, whose number and selection the party's own rules set
+    # (§§ 11-63, 11-64): no count is written. § 11-61(a) gives Kalawao no county committee, so the
+    # entry leaves out the party jurisdictions of Kalawao County.
+    - key: county-committee-officer
+      office_type: party-committee
+      applies_to:
+        name_pattern: '^(?!Kalawao County ).+'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Committee Officer'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: hi_party_meeting
+      track_set: hi_party_no_filing
+      partisan:
+        value: true
+        source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0011/HRS_0011-0061.htm
+        quote: A political party shall be an association of voters united for the purpose of promoting a common political end or carrying out a particular line of political policy and which maintains a general organization throughout the State, including a regularly constituted central committee and county committees in each county other than Kalawao.
+        citation: HRS § 11-61(a)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
