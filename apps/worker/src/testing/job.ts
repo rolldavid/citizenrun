@@ -31,7 +31,7 @@ import type { PushClient } from '../lib/push.ts';
 import type { Bucket } from '../lib/storage.ts';
 import { QUEUE_OPTIONS } from '../queue-options.ts';
 import { QUEUE_REGISTRY, executeJob } from '../queues.ts';
-import { testWorkerEnv } from './env.ts';
+import { legalBucketEnv, testWorkerEnv } from './env.ts';
 import { FakeClassifier } from './fakes/classifier.ts';
 import { stubKnownMaterial } from './fakes/known-material.ts';
 import { CaptureMailer } from './fakes/mailer.ts';
@@ -183,7 +183,7 @@ async function testRuntime(input: {
       BACKUPS_BUCKET: backups.bucket,
       MEDIA_BUCKET: media.bucket,
       DATA_BUCKET: data.bucket,
-      ...(legal === null ? {} : { LEGAL_BUCKET: legal.bucket }),
+      ...legalBucketEnv(legal === null ? null : legal.bucket),
     },
     input.env,
   );

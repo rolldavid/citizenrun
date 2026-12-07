@@ -62,3 +62,8 @@ export function testWorkerEnv(overrides: Record<string, string | undefined> = {}
   };
   return loadEnv(source);
 }
+
+/** The override that points a test environment's legal set at `bucket`; none for null. */
+export function legalBucketEnv(bucket: string | null): Record<string, string> {
+  return bucket === null ? {} : { LEGAL_BUCKET: bucket };
+}

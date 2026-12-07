@@ -41,7 +41,7 @@ export type JobContext = {
   enqueue: Enqueue;
   /**
    * `media` is the MEDIA_* bucket; `data` the DATA_* bucket the pipeline publishes bundles to;
-   * `legal` the LEGAL_* bucket of preserved material, null where the worker holds no keys for it.
+   * `legal` the legal bucket of preserved material, null where the worker holds no keys for it.
    */
   storage: { backups: Bucket; media: Bucket; data: Bucket; legal: Bucket | null };
   mailer: Mailer;
