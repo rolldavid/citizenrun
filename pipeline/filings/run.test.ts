@@ -29,6 +29,7 @@ import {
   readRunRecord,
   runFilings,
   runStateKey,
+  snapshotStatus,
 } from './run.ts';
 import { filingKey } from './filing-key.ts';
 import { firstSeenKey, readFirstSeen } from './first-seen.ts';
@@ -588,6 +589,23 @@ describe('runFilings', () => {
     expect(await run([], null)).toMatchObject({ outcome: 'none', reason: 'empty' });
     expect(await run([], 3)).toMatchObject({ outcome: 'none', reason: 'empty' });
     expect(await run([], 0)).toMatchObject({ outcome: 'full', rows: 0 });
+  });
+
+  it('a list whose every record the adapter withheld by its rules is full, not empty', () => {
+    expect(snapshotStatus({ rows: 0, errors: 0, previousRows: 3, withheld: 66 })).toEqual({
+      snapshot: 'full',
+    });
+    expect(snapshotStatus({ rows: 0, errors: 0, previousRows: null, withheld: 1 })).toEqual({
+      snapshot: 'full',
+    });
+    expect(snapshotStatus({ rows: 0, errors: 0, previousRows: 3, withheld: 0 })).toEqual({
+      snapshot: 'none',
+      reason: 'empty',
+    });
+    expect(snapshotStatus({ rows: 0, errors: 1, previousRows: 3, withheld: 66 })).toEqual({
+      snapshot: 'none',
+      reason: 'parse_errors',
+    });
   });
 
   it('a format error is none and keeps the last good output', async () => {

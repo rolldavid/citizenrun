@@ -184,7 +184,7 @@ describe('the Forms 2 adapter', () => {
 
   it('a Form 2 whose candidate is already in the master writes nothing', async () => {
     const result = parseF2(combineF2Parts(await parts('in_master')), PARSE, mapping);
-    expect(result).toMatchObject({ rows: [], errors: 0 });
+    expect(result).toMatchObject({ rows: [], errors: 0, withheld: 2 });
   });
 
   it('an amended Form 2 replaces the original: one row per candidate and election year', async () => {
@@ -202,11 +202,12 @@ describe('the Forms 2 adapter', () => {
     ]);
     const result = parseF2(body, PARSE, mapping);
     expect(result.rows.map((row) => row.row.party)).toEqual(['independent']);
+    expect(result.withheld).toBe(1);
   });
 
   it('a Form 2 of another election year is skipped', async () => {
     const result = parseF2(combineF2Parts(await parts('new')), fecParseContext, mapping);
-    expect(result).toMatchObject({ rows: [], errors: 0 });
+    expect(result).toMatchObject({ rows: [], errors: 0, withheld: 2 });
   });
 
   it('fetch: a new candidate gives a new part, a listed one an in-master part, and agreement is counted', async () => {

@@ -74,6 +74,7 @@ describe('the Washington finance-registration adapter', () => {
       notRegistered: 1,
       pastElection: 0,
     });
+    expect(parsed.withheld).toBe(1);
     for (const filing of parsed.rows) {
       expect(AllowedFilingRowSchema.safeParse(filing.row).success).toBe(true);
     }

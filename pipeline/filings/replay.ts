@@ -104,7 +104,7 @@ async function replaySource(
   const built = buildFilingRows(adapter, parsed);
   const rows = built.rows.length;
   const errors = parsed.errors + built.dropped;
-  const status = snapshotStatus({ rows, errors, previousRows });
+  const status = snapshotStatus({ rows, errors, previousRows, withheld: parsed.withheld ?? 0 });
   if (status.snapshot === 'none' || personalRowCount(built.rows) > 0) {
     return { result: none, hadBody: true };
   }

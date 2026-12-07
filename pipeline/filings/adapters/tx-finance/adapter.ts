@@ -400,7 +400,15 @@ export function parseTxFinance(raw: Uint8Array, parse: ParseContext): Registrati
       errors++;
     }
   }
-  return { rows: [...filings.values()], errors, partyLabels: [], statusLabels: [], counts };
+  const withheld = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  return {
+    rows: [...filings.values()],
+    errors,
+    partyLabels: [],
+    statusLabels: [],
+    counts,
+    withheld,
+  };
 }
 
 /** The adapter with its own fetcher, or the run's when `fetcher` is null. */

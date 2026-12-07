@@ -68,6 +68,7 @@ describe('the Texas finance-registration adapter', () => {
       undated: 1,
       pastElection: 2,
     });
+    expect(parsed.withheld).toBe(8);
     for (const filing of parsed.rows) {
       expect(AllowedFilingRowSchema.safeParse(filing.row).success).toBe(true);
       expect(filing.row.status).toBe('committee_registered');

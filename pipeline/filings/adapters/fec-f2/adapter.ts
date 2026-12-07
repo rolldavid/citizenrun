@@ -112,17 +112,21 @@ function defaultMapping(): FecMapping {
  * Pure: the rows of the Forms 2 labelled `new`, House and Senate of the 50 states and DC whose
  * election year is the cycle year. Of several Forms 2 of one candidate and election year (an
  * original and its amendments), the highest file number is read. A part whose F2 line cannot be
- * read, or that names no candidate, counts in `errors`.
+ * read, or that names no candidate, counts in `errors`. Every other Form 2 that gives no row (its
+ * candidate in the master, a superseded version, another office, state or cycle) counts in
+ * `withheld`.
  */
 export function parseF2(raw: Uint8Array, parse: ParseContext, mapping: FecMapping): ParseResult {
   const cycle = parseCycle(parse);
-  const parts = splitF2Parts(raw)
+  const all = splitF2Parts(raw);
+  const parts = all
     .filter((part) => part.label === 'new')
     .sort((a, b) => fileNumberOf(b.url) - fileNumberOf(a.url));
   const seen = new Set<string>();
   const filings = new Map<string, ParsedFiling>();
   const partyLabels = new Set<string>();
   let errors = 0;
+  let withheld = all.length - parts.length;
   for (const part of parts) {
     const record = readF2Line(part.body, mapping);
     if ('error' in record) {
@@ -131,11 +135,13 @@ export function parseF2(raw: Uint8Array, parse: ParseContext, mapping: FecMappin
     }
     const amendmentKey = `${record.candidateId}|${String(record.electionYear)}`;
     if (seen.has(amendmentKey)) {
+      withheld++;
       continue;
     }
     seen.add(amendmentKey);
     const office = f2Office(record);
     if (office === null || !LOADED_STATES.has(office.state) || record.electionYear !== cycle) {
+      withheld++;
       continue;
     }
     if (record.partyCode !== '') {
@@ -177,6 +183,7 @@ export function parseF2(raw: Uint8Array, parse: ParseContext, mapping: FecMappin
     errors,
     partyLabels: [...partyLabels].sort(byteOrder),
     statusLabels: [],
+    withheld,
   };
 }
 

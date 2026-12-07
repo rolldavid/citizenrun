@@ -249,17 +249,20 @@ export function buildFilingRows(
 
 /**
  * The snapshot status (P8-47): `full` when errors are at most 1% of rows plus errors and there
- * is a row, or the previous published snapshot also had 0 rows; else `none` with its reason.
+ * is a row, or the previous published snapshot also had 0 rows, or the adapter read records it
+ * withheld by its own rules and none failed; else `none` with its reason.
  */
 export function snapshotStatus(input: {
   rows: number;
   errors: number;
   previousRows: number | null;
+  withheld?: number;
 }): { snapshot: 'full' } | { snapshot: 'none'; reason: 'parse_errors' | 'empty' } {
   if (input.errors * 100 > MAX_ERROR_PERCENT * (input.rows + input.errors)) {
     return { snapshot: 'none', reason: 'parse_errors' };
   }
-  if (input.rows === 0 && input.previousRows !== 0) {
+  const readButWithheld = (input.withheld ?? 0) > 0 && input.errors === 0;
+  if (input.rows === 0 && input.previousRows !== 0 && !readButWithheld) {
     return { snapshot: 'none', reason: 'empty' };
   }
   return { snapshot: 'full' };
@@ -705,7 +708,12 @@ async function runSource(
   const rows = built.rows.length;
   const errors = result.errors + built.dropped;
   const detail = `rows ${String(rows)}, errors ${String(errors)}`;
-  const status = snapshotStatus({ rows, errors, previousRows: published[source]?.rows ?? null });
+  const status = snapshotStatus({
+    rows,
+    errors,
+    previousRows: published[source]?.rows ?? null,
+    withheld: result.withheld ?? 0,
+  });
   const personal = personalRowCount(built.rows);
   const checks: Check[] = [
     { name: `filings_snapshot:${source}`, passed: status.snapshot === 'full', detail },

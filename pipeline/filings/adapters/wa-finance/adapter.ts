@@ -378,6 +378,7 @@ export function parseWaFinance(raw: Uint8Array, parse: ParseContext): Registrati
     partyLabels: [...partyLabels].sort(byteOrder),
     statusLabels: [...statusLabels].sort(byteOrder),
     counts,
+    withheld: Object.values(counts).reduce((sum, n) => sum + n, 0),
   };
 }
 
