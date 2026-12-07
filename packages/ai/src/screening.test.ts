@@ -2,10 +2,12 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import { z } from 'zod';
 import { costMicroUsd, reservationMicroUsd, type AiUsage } from '../pricing.ts';
 import { fakeFetchFrom, readFixture, type FakeFetch } from './__fixtures__/fake-fetch.ts';
+import * as entry from './index.ts';
 import { PHOTO_USER_TEXT } from './prompts/moderation.ts';
 import {
   createScreeningClient,
   estimateScreenInputTokens,
+  MODERATION_MAX_TOKENS,
   reserveForScreen,
   SCREEN_CATEGORIES,
   SCREEN_KINDS,
@@ -151,6 +153,14 @@ function failureOf(result: ScreenResult): { status: string; failure: string } {
   if (result.status === 'ok') throw new Error('expected no verdict');
   return { status: result.status, failure: result.failure };
 }
+
+describe('the max_tokens constants', () => {
+  it('keeps the moderation and issue-screen values apart on the package entry', () => {
+    expect(MODERATION_MAX_TOKENS).toBe(1024);
+    expect(entry.MODERATION_MAX_TOKENS).toBe(1024);
+    expect(entry.SCREEN_MAX_TOKENS).toBe(1000);
+  });
+});
 
 describe('the screening client', () => {
   it('request shape', async () => {

@@ -18,7 +18,7 @@ import {
 } from './prompts/moderation.ts';
 import { assertWithinLimit, estimateTokens, PromptTooLargeError } from './tokens.ts';
 
-export const SCREEN_MAX_TOKENS = 1024; // D-282
+export const MODERATION_MAX_TOKENS = 1024; // D-282
 export const SCREEN_TIMEOUT_MS = 10_000; // D-288, CTL-37
 /** At most one retry inside the call. */
 export const SCREEN_MAX_RETRIES = 1; // D-288
@@ -158,7 +158,7 @@ export function reserveForScreen(input: ScreenTextInput | ScreenPhotoInput): num
     AI_MODEL,
     'standard',
     estimateScreenInputTokens(input),
-    SCREEN_MAX_TOKENS,
+    MODERATION_MAX_TOKENS,
   );
 }
 
@@ -290,7 +290,7 @@ export function createScreeningClient(options: ScreeningClientOptions): Screenin
     // included, before the stop reason and the normalised verdict can be read.
     return {
       model: AI_MODEL,
-      max_tokens: SCREEN_MAX_TOKENS,
+      max_tokens: MODERATION_MAX_TOKENS,
       system: [
         { type: 'text', text: MODERATION_SYSTEM_PROMPT, cache_control: { ...CACHE_CONTROL } },
       ],

@@ -24,8 +24,6 @@ export * from './prompts/screen-v1.ts';
 export * from './prompts/label-rubric.ts';
 export * from './prompts/screen-issues.ts';
 export * from './screening.ts';
-// config.ts and screening.ts both name SCREEN_MAX_TOKENS; the entry keeps the issue screen's.
-export { SCREEN_MAX_TOKENS } from './config.ts';
 export {
   MODERATION_POLICY_LINE,
   MODERATION_SYSTEM_PROMPT,
