@@ -32,6 +32,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 export const ME_COUNTY_COMMISSION = 'me_county_commission';
 export const ME_COUNTY_TERM = 'me_county_term';
@@ -354,15 +355,27 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     return [];
   }
   if (office.schedule === ME_COUNTY_COMMISSION) {
-    return commissionElected(office.templateKey, year) === true
-      ? elected(office, year, COMMISSION_GENERAL_DAY)
-      : [];
+    const keyed = commissionElected(office.templateKey, year);
+    const inYear = keyed ?? derivedElected(office, year);
+    return inYear ? elected(office, year, COMMISSION_GENERAL_DAY) : [];
   }
   const knox = knoxFirstYear(office.templateKey);
-  if (knox === null || year < knox.first || (year - knox.first) % 4 !== 0) {
+  if (knox === null) {
+    return derivedElected(office, year) ? elected(office, year, COMMISSION_GENERAL_DAY) : [];
+  }
+  if (year < knox.first || (year - knox.first) % 4 !== 0) {
     return [];
   }
   return elected(office, year, BUDGET_COMMITTEE_DAY);
+}
+
+/**
+ * A key no read source gives years is elected only in its derived cycle's years, at the November
+ * election of county officers (D-942); with no derived cycle, never (D-923).
+ */
+function derivedElected(office: OfficeRef, year: number): boolean {
+  const cycle = cycleOf(office, undefined);
+  return cycle !== undefined && inCycle(cycle, year);
 }
 
 /** `day` of `month` in `year`, moved past a weekend or legal holiday (21-A M.R.S. §6). */

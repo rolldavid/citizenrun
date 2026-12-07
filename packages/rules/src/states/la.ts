@@ -33,6 +33,8 @@ import type {
   StateRules,
   TrackOut,
 } from '../types.ts';
+import { cycleOf as keyCycleOf, inCycle } from '../cycles.ts';
+import type { KeyCycleLike } from '../cycles.ts';
 import { LA_RUN_PLANS } from './la.run-plan.ts';
 import { selectRunPlan } from './run-plan-table.ts';
 
@@ -777,13 +779,18 @@ const TRIAL_COURT_CYCLES: ReadonlyMap<string, TrialCourtCycle> = new Map([
   ],
 ]);
 
-/** The cycle that elects a trial court's seats in `year`, or null. */
-function trialCourtCycle(office: OfficeRef, year: number): TrialCourtCycle | null {
-  const cycle = TRIAL_COURT_CYCLES.get(office.templateKey);
-  if (cycle === undefined || year < cycle.first || (year - cycle.first) % cycle.every !== 0) {
+/**
+ * The cycle that elects a trial court's seats in `year`, or null: its key's cited cycle, or for a
+ * key with none its derived cycle (D-942) in a year of a congressional election (art. V, sec. 22(A)).
+ */
+function trialCourtCycle(office: OfficeRef, year: number): KeyCycleLike | null {
+  const cited = TRIAL_COURT_CYCLES.get(office.templateKey);
+  const cycle = keyCycleOf(office, cited);
+  if (cycle === undefined || !inCycle(cycle, year)) {
     return null;
   }
-  return cycle;
+  const outside = cited === undefined ? year % 2 !== 0 : year < cited.first;
+  return outside ? null : cycle;
 }
 
 /** True when the office's contests that year are closed party primaries (R.S. 18:410.1 to 410.10). */

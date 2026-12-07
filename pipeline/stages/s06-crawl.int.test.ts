@@ -264,7 +264,8 @@ describe('stage 6 crawl', () => {
         label: 'State Treasurer, Fixture State, 1 seat',
       },
     ]);
-    expect(roster?.fields).toHaveLength(19);
+    expect(roster?.fields).toHaveLength(20);
+    expect(roster?.fields).toContain('vacant_seats');
   });
 
   it('jurisdictions are crawled by urgency, then population', async () => {

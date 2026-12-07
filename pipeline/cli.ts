@@ -115,6 +115,8 @@ import { s03Pay } from './stages/s03-pay.ts';
 import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
+import { DERIVE_CHECK } from './stages/derive/output.ts';
+import { s10Derive } from './stages/s10-derive.ts';
 import {
   DEFAULT_CRAWL_BUDGET_MINUTES,
   dueStates,
@@ -204,6 +206,8 @@ export type CliDeps = {
   readonly filingAdapters: readonly FilingAdapter[];
   /** `filings`, `snapshots --hourly`: the table configurations, each one more adapter; none when absent. */
   readonly tableAdapterConfigs?: () => Promise<readonly TableAdapterConfig[]>;
+  /** `derive` (PIPE-derived): s10Derive unless a test gives another. */
+  readonly derive?: StageModule;
   /** `registration`: the stage with the command's `--fetch`; makeS07Registration unless a test gives another. */
   readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
 };
@@ -468,6 +472,47 @@ function registrationCommand(deps: CliDeps): Command {
             `dry run ${summary.state}: ${summary.status}; ${files}${counts === undefined ? '' : `; ${counts}`}`,
           );
         }
+      }
+      return exitCode;
+    },
+  };
+}
+
+const DERIVE_USAGE = 'derive [--state <ST,ST|all>] [--dry-run]';
+
+/**
+ * `derive` (PIPE-derived): the derived facts stage over `--state`; each state's line carries its
+ * files and the counts of its `derive` check. It makes no request.
+ */
+function deriveCommand(module: StageModule): Command {
+  return {
+    name: 'derive',
+    usage: DERIVE_USAGE,
+    needsFetcher: () => false,
+    async run(ctx, args) {
+      if (args.flags.size > 0) {
+        console.error(`usage: pnpm run pipeline ${DERIVE_USAGE}`);
+        return 2;
+      }
+      const counters = new Map<string, string>();
+      const watched: StageModule = {
+        ...module,
+        async run(c, state, opts) {
+          const result = await module.run(c, state, opts);
+          const check = result.checks.find((item) => item.name === DERIVE_CHECK);
+          if (check !== undefined) counters.set(state, check.detail);
+          return result;
+        },
+      };
+      const { exitCode, summaries } = await runStage(watched, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      for (const summary of summaries) {
+        const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+        const counts = counters.get(summary.state);
+        console.log(
+          `${args.dryRun ? 'dry run ' : ''}${summary.state}: ${summary.status}; ${files}${counts === undefined ? '' : `; ${counts}`}`,
+        );
       }
       return exitCode;
     },
@@ -2128,6 +2173,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     formsCommand(stages.forms),
     formsSeedCommand,
     formsFieldsCommand,
+    deriveCommand(deps.derive ?? s10Derive),
     bundleCommand(deps),
     sampleCommand(deps),
     ...aiCommands({
@@ -2776,6 +2822,7 @@ export function defaultCliDeps(): CliDeps {
     },
     filingAdapters: FILING_ADAPTERS,
     tableAdapterConfigs: () => loadTableAdapterConfigs(),
+    derive: s10Derive,
   };
 }
 

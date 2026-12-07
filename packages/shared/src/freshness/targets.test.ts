@@ -32,6 +32,13 @@ describe('fieldFamily', () => {
     expect(fieldFamily('districts', 'lean')).toBe('reference');
   });
 
+  it('not_running and term_limited are holders', () => {
+    expect(fieldFamily('officeholders', 'not_running')).toBe('holders');
+    expect(fieldFamily('officeholders', 'term_limited')).toBe('holders');
+    // A derived election date is as fresh as the result it came from: its family is unchanged.
+    expect(fieldFamily('elections', 'election_date')).toBe('official_pages');
+  });
+
   it('lists the nine families', () => {
     expect(FRESHNESS_FAMILIES).toHaveLength(9);
     expect(Object.keys(FRESHNESS_TARGET_HOURS).sort()).toEqual([...FRESHNESS_FAMILIES].sort());

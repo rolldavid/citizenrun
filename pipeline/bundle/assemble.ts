@@ -25,6 +25,7 @@ import type {
   BZipCentroid,
 } from '@citizenrun/shared';
 import type { PartiesFile } from '../lib/data-files.ts';
+import { factKey } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { PARTY_LABEL_RANK, normaliseParty, partyName } from '../lib/party.ts';
 import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
@@ -315,6 +316,34 @@ function assembleState(input: StateInputs): {
     );
   }
 
+  // PIPE-derived's holders (D-942 O-A): a derived holder of an office in the bundle that no other
+  // stage's current holder holds, and the person it names; a person key another stage already
+  // wrote keeps that row. Step 1 makes none beside a sourced holder; this only keeps it so.
+  const derive = input.derive;
+  let derivedSuperseded = 0;
+  if (derive !== undefined) {
+    const held = new Set(
+      rows.officeholders.filter((holder) => holder.until === null).map((h) => h.office_key),
+    );
+    const inBundle = derive.officeholders.filter((holder) => officeKeys.has(holder.office_key));
+    counts.holder_office_missing += derive.officeholders.length - inBundle.length;
+    const derivedHolders = inBundle.filter((holder) => !held.has(holder.office_key));
+    derivedSuperseded = inBundle.length - derivedHolders.length;
+    const written = new Set(rows.people.map((person) => person.source_key));
+    const named = new Set(derivedHolders.map((holder) => holder.person_key));
+    const derivedPeople = derive.people.filter(
+      (person) => named.has(person.source_key) && !written.has(person.source_key),
+    );
+    const added = new Set(derivedPeople.map((person) => person.source_key));
+    rows.people.push(...record(origins, 'people', derivedPeople, 's10-derive', derive.meta));
+    rows.person_aliases.push(
+      ...derive.person_aliases.filter((alias) => added.has(alias.person_key)),
+    );
+    rows.officeholders.push(
+      ...record(origins, 'officeholders', derivedHolders, 's10-derive', derive.meta),
+    );
+  }
+
   // Facts whose row is in the state's rows; the rest are counted and dropped.
   const keys = new Set<string>();
   for (const table of [
@@ -349,12 +378,55 @@ function assembleState(input: StateInputs): {
       counts.fact_row_missing += 1;
     }
   }
+  // PIPE-derived's facts with origin s10-derive: an office's stated vacancies are merged by
+  // PIPE-confidence with every other stage's facts; a holder's `not_running` and `term_limited`
+  // are set with their derived proof, unless a list's incumbency flag (stage 8) speaks.
+  const listed = new Set(
+    (input.filings?.facts ?? [])
+      .filter((fact) => fact.table === 'officeholders')
+      .map((fact) => factKey(fact)),
+  );
+  const holderAt = new Map(rows.officeholders.map((holder, at) => [holder.source_key, at]));
+  for (const derived of derive?.facts ?? []) {
+    if (!keys.has(`${derived.table}|${derived.key}`)) {
+      counts.fact_row_missing += 1;
+      continue;
+    }
+    const { meta, ...fact } = derived;
+    if (fact.table !== 'officeholders') {
+      facts.push({ ...fact, origin: 's10-derive' });
+      continue;
+    }
+    const at = holderAt.get(fact.key);
+    const holder = at === undefined ? undefined : rows.officeholders[at];
+    if (
+      at === undefined ||
+      holder === undefined ||
+      (fact.field !== 'not_running' && fact.field !== 'term_limited') ||
+      typeof fact.value !== 'boolean' ||
+      listed.has(factKey(fact))
+    ) {
+      continue;
+    }
+    rows.officeholders[at] = {
+      ...holder,
+      [fact.field]: fact.value,
+      field_meta: { ...holder.field_meta, [fact.field]: meta },
+    };
+  }
 
   const photos = new Set(
     rows.people.flatMap((person) => (person.photo === null ? [] : [person.photo.asset])),
   );
   return {
-    state: { state: input.state, rows, facts, origins, counts },
+    state: {
+      state: input.state,
+      rows,
+      facts,
+      origins,
+      counts:
+        derive === undefined ? counts : { ...counts, derived_holder_superseded: derivedSuperseded },
+    },
     geometry: [...base.geometry, ...(known.geometry ?? []), ...coops.geometry, ...expand.geometry],
     refs: [...known.office_refs, ...coops.office_refs, ...expand.office_refs],
     assets: [...s09.assets, ...(input.local?.assets ?? [])].filter((asset) =>

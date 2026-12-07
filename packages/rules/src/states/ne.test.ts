@@ -22,6 +22,14 @@ import { neSchoolsPart } from './ne/schools.ts';
 import { neSpecialDistrictsPart } from './ne/special-districts.ts';
 import { neStatewidePart } from './ne/statewide.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const PARTS = [
   neStatewidePart,
@@ -420,5 +428,62 @@ describe('Nebraska composed rules', () => {
     for (const fixture of NE_FIXTURES) {
       expect(JSON.stringify(fixture)).not.toMatch(/2027-12-|2028-0[1-3]-/);
     }
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('NE', {
+        templateKey: 'public-service-commissioner-district-9',
+        officeTypeId: 'utility-commission',
+        jurisdictionKind: 'state',
+        partisan: true,
+        schedule: 'ne_public_service_commission',
+        trackSet: 'ne_partisan',
+        termYears: 6,
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(neRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(neRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of neRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('NE', {
+        templateKey: 'public-service-commissioner-district-1',
+        officeTypeId: 'utility-commission',
+        jurisdictionKind: 'state',
+        partisan: true,
+        schedule: 'ne_public_service_commission',
+        trackSet: 'ne_partisan',
+        termYears: 6,
+      });
+      const years = [2026, 2028, 2030];
+      expect(generalYears(neRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(neRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(neRules, cited, years),
+        );
+      }
+    });
+  });
+});
+
+describe('result-derived cycles in the other uncited branches (D-942)', () => {
+  it('a regent district with no cited years is elected in its derived cycle', async () => {
+    await eachZone(() => {
+      const office = fixtureRef('NE', {
+        templateKey: 'fixture-regent-district',
+        officeTypeId: 'state-education-board',
+        jurisdictionKind: 'state',
+        schedule: 'ne_school_regent',
+        trackSet: 'ne_school_state_nonpartisan',
+        termYears: 6,
+      });
+      const derived = withDerivedCycle(office, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(neRules, office, [2026, 2028])).toEqual([]);
+      expect(generalYears(neRules, derived, [2026, 2028])).toEqual([2028]);
+    });
   });
 });

@@ -22,6 +22,14 @@ import { mnSchoolsPart } from './mn/schools.ts';
 import { mnSpecialDistrictsPart } from './mn/special-districts.ts';
 import { mnStatewidePart } from './mn/statewide.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const PARTS = [
   mnStatewidePart,
@@ -117,6 +125,7 @@ function stateOffice(partial: Parameters<typeof fixtureOffice>[1]): OfficeRef {
     termYears: null,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     jurisdictionKind: 'state',
     ...partial,
   };
@@ -372,5 +381,60 @@ describe('Minnesota composed rules', () => {
       expect(text, fixture.source.url).not.toMatch(/2027-07-(1[3-9]|2[0-7])/);
       expect(text, fixture.source.url).not.toMatch(/20(2[89]|[3-9]\d)-\d\d-\d\d/);
     }
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('MN', {
+        templateKey: 'fixture-school-board',
+        officeTypeId: 'school-board',
+        jurisdictionKind: 'school_district',
+        schedule: 'mn_school_unknown',
+        trackSet: 'mn_school_nonpartisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(mnRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(mnRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of mnRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('MN', {
+        templateKey: 'fixture-school-board',
+        officeTypeId: 'school-board',
+        jurisdictionKind: 'school_district',
+        schedule: 'mn_school_general',
+        trackSet: 'mn_school_nonpartisan',
+        termYears: 4,
+      });
+      const years = [2026, 2027, 2028];
+      expect(generalYears(mnRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(mnRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(mnRules, cited, years),
+        );
+      }
+    });
+  });
+});
+
+describe('result-derived cycles in the other uncited branches (D-942)', () => {
+  it('a Three Rivers key with no cited years is elected in its derived cycle', async () => {
+    await eachZone(() => {
+      const office = fixtureRef('MN', {
+        templateKey: 'fixture-three-rivers-commissioner',
+        officeTypeId: 'special-district-board',
+        jurisdictionKind: 'special_district',
+        schedule: 'mn_district_three_rivers',
+        trackSet: 'mn_district_nonpartisan',
+        termYears: 6,
+      });
+      const derived = withDerivedCycle(office, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(mnRules, office, [2026, 2028])).toEqual([]);
+      expect(generalYears(mnRules, derived, [2026, 2028])).toEqual([2028]);
+    });
   });
 });

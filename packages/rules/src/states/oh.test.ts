@@ -8,6 +8,14 @@ import { ohRules } from './oh.ts';
 import { ohBaseRules } from './oh/base.ts';
 import { OH_COURT_APPEALS } from './oh/courts.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const declaredRules: readonly RuleDeclaration[] = [
   {
@@ -204,6 +212,7 @@ function office(
     termYears: null,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...overrides,
   };
 }
@@ -632,5 +641,62 @@ describe('Ohio rules beyond the fixtures', () => {
     for (const computed of ['2027-02-03', '2027-08-04', '2027-12-22']) {
       expect(text).not.toContain(computed);
     }
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('OH', {
+        templateKey: 'fixture-council-district-1',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        partisan: true,
+        schedule: 'oh_county_charter',
+        trackSet: 'oh_partisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(ohRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(ohRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of ohRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('OH', {
+        templateKey: 'summit-council-district',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        partisan: true,
+        schedule: 'oh_county_charter',
+        trackSet: 'oh_partisan',
+        termYears: 4,
+      });
+      const years = [2024, 2026, 2028, 2030];
+      expect(generalYears(ohRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(ohRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(ohRules, cited, years),
+        );
+      }
+    });
+  });
+});
+
+describe('result-derived cycles in the other uncited branches (D-942)', () => {
+  it('a charter city key with no cited years is elected in its derived cycle', async () => {
+    await eachZone(() => {
+      const office = fixtureRef('OH', {
+        templateKey: 'fixture-council-ward-1',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        schedule: 'oh_city_charter',
+        trackSet: 'oh_nonpartisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(office, fixtureDerivedCycle(2025, 4));
+      expect(generalYears(ohRules, office, [2027, 2029])).toEqual([]);
+      expect(generalYears(ohRules, derived, [2027, 2029])).toEqual([2029]);
+    });
   });
 });

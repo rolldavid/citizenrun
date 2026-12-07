@@ -37,6 +37,9 @@ const STORAGE_LOCATIONS = [
   'media/tiles/',
   'data/raw/fec-filings/',
   'media/civic/forms/',
+  'media/posts/',
+  'legal/holds/',
+  'backups/replay/moderation/',
 ] as const;
 
 const PLAN_CITATIONS: readonly RegExp[] = [

@@ -6,6 +6,7 @@ import {
   buildSecondPassRequest,
   estimateExtractionTokens,
   EXTRACTION_FIELDS,
+  extractPromptVersionFor,
   extractionUserText,
   findingsJsonSchema,
   parseExtraction,
@@ -14,6 +15,7 @@ import {
   type ExtractionRef,
 } from './extraction.ts';
 import { EXTRACT_V1_INSTRUCTIONS } from './prompts/extract-v1.ts';
+import { EXTRACT_V2_INSTRUCTIONS } from './prompts/extract-v2.ts';
 import { SECOND_PASS_V1_INSTRUCTIONS } from './prompts/second-pass-v1.ts';
 import { PromptTooLargeError } from './tokens.ts';
 
@@ -71,14 +73,16 @@ describe('the fixed blocks', () => {
 describe('allowedFieldKeys', () => {
   it('contest refs carry only the date fields', () => {
     const keys = allowedFieldKeys(REFS, EXTRACTION_FIELDS);
-    expect(keys.filter((k) => k.startsWith('o1.'))).toHaveLength(19);
+    expect(keys.filter((k) => k.startsWith('o1.'))).toHaveLength(20);
     expect(keys.filter((k) => k.startsWith('c1.'))).toEqual([
       'c1.election_date',
       'c1.filing_opens',
       'c1.filing_closes',
       'c1.filing_closes_time',
     ]);
-    expect(keys).toHaveLength(23);
+    expect(keys).toHaveLength(24);
+    expect(keys).toContain('o1.vacant_seats');
+    expect(keys).not.toContain('c1.vacant_seats');
   });
 
   it('follows ref order, then the field order of the field list', () => {
@@ -191,6 +195,63 @@ describe('buildExtractionRequest', () => {
       content: { kind: 'pdf', base64: 'JVBERi0=', pages: 11 },
     };
     expect(() => buildExtractionRequest(pdf)).toThrow(PromptTooLargeError);
+  });
+});
+
+describe('prompt versions', () => {
+  const OFFICE: ExtractionPage = {
+    ...PAGE,
+    refs: [REFS[0] as ExtractionRef],
+    fields: ['seats', 'holder_name', 'vacant_seats'],
+  };
+
+  /** The `<ref>.<field>` keys the request's schema allows. */
+  function schemaKeys(page: ExtractionPage): unknown {
+    const schema = buildExtractionRequest(page).outputSchema as {
+      properties: { findings: { items: { properties: { field: { enum: unknown } } } } };
+    };
+    return schema.properties.findings.items.properties.field.enum;
+  }
+
+  it('notice and roster requests list vacant_seats', () => {
+    for (const kind of ['notice', 'roster'] as const) {
+      const page: ExtractionPage = { ...OFFICE, promptVersion: extractPromptVersionFor(kind) };
+      expect(extractPromptVersionFor(kind)).toBe('extract-v2');
+      const request = buildExtractionRequest(page);
+      expect(request.system).toBe(EXTRACT_V2_INSTRUCTIONS);
+      expect(schemaKeys(page)).toEqual(['o1.seats', 'o1.holder_name', 'o1.vacant_seats']);
+      expect(extractionUserText(page)).toContain(
+        '\no1.vacant_seats: integer: seats the page says are vacant now\n',
+      );
+      expect(request.estimatedPromptTokens).toBe(
+        Math.ceil((EXTRACT_V2_INSTRUCTIONS.length + extractionUserText(page).length) / 2.5),
+      );
+    }
+  });
+
+  it('site requests do not', () => {
+    for (const kind of ['site', 'calendar'] as const) {
+      const page: ExtractionPage = { ...OFFICE, promptVersion: extractPromptVersionFor(kind) };
+      expect(extractPromptVersionFor(kind)).toBe('extract-v1');
+      const request = buildExtractionRequest(page);
+      expect(request.system).toBe(EXTRACT_V1_INSTRUCTIONS);
+      expect(schemaKeys(page)).toEqual(['o1.seats', 'o1.holder_name']);
+      expect(extractionUserText(page)).not.toContain('vacant_seats');
+    }
+    // A page that names no version is asked exactly as before the field existed.
+    expect(buildExtractionRequest(OFFICE)).toEqual(
+      buildExtractionRequest({ ...OFFICE, fields: ['seats', 'holder_name'] }),
+    );
+  });
+
+  it('a contest ref is never asked vacant_seats', () => {
+    const page: ExtractionPage = {
+      ...PAGE,
+      refs: [REFS[1] as ExtractionRef],
+      fields: ['election_date', 'vacant_seats'],
+      promptVersion: 'extract-v2',
+    };
+    expect(schemaKeys(page)).toEqual(['c1.election_date']);
   });
 });
 

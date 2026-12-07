@@ -30,6 +30,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 const XCODE = 'https://le.utah.gov/xcode/';
 const HB_2001_2023_S2 = 'https://le.utah.gov/~2023S2/bills/hbillenr/HB2001.htm';
@@ -149,8 +150,13 @@ function contests(input: {
       return isOddYear(input.year) ? municipalContests(input.year) : [];
     case UT_MUNI_AFTER_PRESIDENTIAL:
       return isAfterPresidential(input.year) ? municipalContests(input.year) : [];
-    case UT_MUNI_UNANCHORED:
-      return [];
+    case UT_MUNI_UNANCHORED: {
+      // Only a derived cycle's odd years, the municipal general's (D-942); else none (D-923).
+      const cycle = cycleOf(input.office, undefined);
+      return cycle !== undefined && isOddYear(input.year) && inCycle(cycle, input.year)
+        ? municipalContests(input.year)
+        : [];
+    }
     default:
       throw new RangeError(`ut municipal: unknown schedule ${input.office.schedule}`);
   }

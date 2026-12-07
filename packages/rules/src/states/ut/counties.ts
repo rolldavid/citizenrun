@@ -30,6 +30,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 export const UT_COUNTY_PARTISAN = 'ut_county_partisan';
 
@@ -168,6 +169,12 @@ function partiesOf(year: number): readonly string[] {
 /** Template keys whose election years no cited source gives: no contest (D-923). */
 const NO_CYCLE: ReadonlySet<string> = new Set(['county-executive', 'county-legislative-body']);
 
+/** A key with no cited years is elected only in its derived cycle's years (D-942). */
+function inDerivedCycle(office: OfficeRef, year: number): boolean {
+  const cycle = cycleOf(office, undefined);
+  return cycle !== undefined && inCycle(cycle, year);
+}
+
 function assertServed(year: number, first: number = FIRST_CONTEST_YEAR): void {
   if (!Number.isInteger(year) || year < first || year > LAST_SERVED_YEAR) {
     throw new RangeError(`ut counties: no rules for ${String(year)}`);
@@ -193,7 +200,7 @@ function generalDate(year: number): IsoDate {
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   assertKnown(office.schedule, 'schedule');
-  if (year % 2 !== 0 || NO_CYCLE.has(office.templateKey)) {
+  if (year % 2 !== 0 || (NO_CYCLE.has(office.templateKey) && !inDerivedCycle(office, year))) {
     return [];
   }
   const primary = primaryDate(year);

@@ -1,4 +1,56 @@
 import { z } from 'zod';
+import { LIMITS } from '../policy/limits.ts';
+import { optionalText } from './text-input.ts';
+
+/** The reasons a report gives, in the order the report sheet lists them (D-352, D-404). */
+export const REPORT_REASONS = [
+  'harassment',
+  'threat',
+  'doxxing',
+  'impersonation',
+  'sexual',
+  'violence',
+  'voting_misinfo',
+  'spam',
+  'copyright',
+  'intimate_image',
+  'under_18',
+  'child_safety',
+  'manipulated_media',
+  'other',
+] as const;
+
+export const ReportReasonSchema = z.enum(REPORT_REASONS).meta({ id: 'ReportReason' });
+
+export type ReportReason = z.infer<typeof ReportReasonSchema>;
+
+/** The target types a report accepts now; each later type is an added enum value. */
+export const REPORT_INPUT_TARGET_TYPES = [
+  'post',
+  'comment',
+  'user',
+  'person',
+  'declaration',
+] as const;
+
+/** The body of `POST /v1/reports` (E-SAFE-01). */
+export const ReportInputSchema = z
+  .object({
+    targetType: z.enum(REPORT_INPUT_TARGET_TYPES),
+    targetId: z.uuid(),
+    reason: ReportReasonSchema,
+    note: optionalText(LIMITS.reportNoteChars),
+  })
+  .meta({ id: 'ReportInput' });
+
+export type ReportInput = z.infer<typeof ReportInputSchema>;
+
+/** The answer of E-SAFE-01: the new report's id, or the existing one's on a repeat. */
+export const CreateReportResponseSchema = z
+  .object({ id: z.uuid() })
+  .meta({ id: 'CreateReportResponse' });
+
+export type CreateReportResponse = z.infer<typeof CreateReportResponseSchema>;
 
 // Every pattern below admits no space, so no free-text message can be sent (E-SAFE-02, PC3C-47).
 

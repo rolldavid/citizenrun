@@ -38,6 +38,14 @@ import { utPartyPart } from './ut/party.ts';
 import { utSchoolsPart } from './ut/schools.ts';
 import { utSpecialDistrictsPart } from './ut/special-districts.ts';
 import { utStatewidePart } from './ut/statewide.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const PARTS = [
   utStatewidePart,
@@ -275,6 +283,7 @@ const sheriff: OfficeRef = {
   termYears: 4,
   payAnnualCents: null,
   population: null,
+  derivedCycle: null,
 };
 
 const primary = (date: string, party: string): ContestRef => ({ date, kind: 'primary', party });
@@ -567,5 +576,80 @@ describe('Utah composed rules', () => {
         /20(2[7-9]|[3-9]\d)-\d\d-\d\d/,
       );
     }
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('UT', {
+        templateKey: 'county-executive',
+        officeTypeId: 'county-executive',
+        jurisdictionKind: 'county',
+        countyGeoid: '49031',
+        partisan: true,
+        schedule: 'ut_county_partisan',
+        trackSet: 'ut_county_partisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(utRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(utRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of utRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('UT', {
+        templateKey: 'sheriff',
+        officeTypeId: 'sheriff',
+        jurisdictionKind: 'county',
+        countyGeoid: '49031',
+        partisan: true,
+        schedule: 'ut_county_partisan',
+        trackSet: 'ut_county_partisan',
+        termYears: 4,
+      });
+      const years = [2024, 2026, 2028];
+      expect(generalYears(utRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(utRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(utRules, cited, years),
+        );
+      }
+    });
+  });
+});
+
+describe('result-derived cycles in the other uncited branches (D-942)', () => {
+  it('an unanchored municipal office is elected in its derived cycle', async () => {
+    await eachZone(() => {
+      const office = fixtureRef('UT', {
+        templateKey: 'fixture-city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        schedule: 'ut_muni_unanchored',
+        trackSet: 'ut_muni_nonpartisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(office, fixtureDerivedCycle(2025, 4));
+      expect(generalYears(utRules, office, [2027, 2029])).toEqual([]);
+      expect(generalYears(utRules, derived, [2027, 2029])).toEqual([2029]);
+    });
+  });
+
+  it('a state board district with no cited years is elected in its derived cycle', async () => {
+    await eachZone(() => {
+      const office = fixtureRef('UT', {
+        templateKey: 'fixture-state-board-district',
+        officeTypeId: 'state-education-board',
+        jurisdictionKind: 'state',
+        schedule: 'ut_school_state_board',
+        trackSet: 'ut_school_nonpartisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(office, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(utRules, office, [2026, 2028])).toEqual([]);
+      expect(generalYears(utRules, derived, [2026, 2028])).toEqual([2028]);
+    });
   });
 });

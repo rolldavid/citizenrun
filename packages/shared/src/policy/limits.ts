@@ -10,4 +10,17 @@ export const LIMITS = {
   publicDeclarationsAtOnce: 3, // L-limits
   reminderEmailsPerDay: 5, // L-limits
   notificationsPerActorTargetDay: 1, // L-limits
+  postsPerDay: { newAccount: 5, established: 20 }, // L-limits
+  commentsPerDay: { newAccount: 30, established: 200 }, // L-limits
+  likesPerDay: 1_000, // L-limits
+  reportsPerDay: 20, // L-limits
+  aiScreensPerDay: 20, // L-limits
+  photosPerPost: 10, // L-limits
+  videosPerPost: 1, // L-limits
+  videoSeconds: 60, // L-limits
+  tagsPerPost: 5, // L-limits
+  captionChars: 2_200, // L-limits
+  commentChars: 1_000, // L-limits
+  followListPage: 50, // L-limits
+  followListMaxForOthers: 1_000, // L-limits
 } as const;

@@ -34,6 +34,14 @@ import { TN_PARTY_PRIMARY, tnPartyPart } from './tn/party.ts';
 import { TN_SCHOOL_NONPARTISAN, tnSchoolsPart } from './tn/schools.ts';
 import { tnSpecialDistrictsPart } from './tn/special-districts.ts';
 import { TN_PARTISAN, tnStatewidePart } from './tn/statewide.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const PARTS = [
   tnStatewidePart,
@@ -541,5 +549,42 @@ describe('Tennessee composed rules', () => {
         /20(2[7-9]|[3-9]\d)-\d\d-\d\d/,
       );
     }
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('TN', {
+        templateKey: 'fixture-county-board-of-education',
+        officeTypeId: 'school-board',
+        jurisdictionKind: 'school_district',
+        countyGeoid: '47157',
+        schedule: 'tn_school_board',
+        trackSet: 'tn_school_nonpartisan',
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(tnRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(tnRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of tnRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('TN', {
+        templateKey: 'shelby-county-board-of-education',
+        officeTypeId: 'school-board',
+        jurisdictionKind: 'school_district',
+        countyGeoid: '47157',
+        schedule: 'tn_school_board',
+        trackSet: 'tn_school_nonpartisan',
+      });
+      const years = [2026, 2028];
+      expect(generalYears(tnRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(tnRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(tnRules, cited, years),
+        );
+      }
+    });
   });
 });

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleTooLarge } from './bundle/sample.ts';
 import type { SampleOptions } from './bundle/sample.ts';
+import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleRunResult } from './bundle/writer.ts';
 import { commandNames, defaultCliDeps, main } from './cli.ts';
 import type { BundleOptions, CliDeps } from './cli.ts';
@@ -12,6 +13,7 @@ import { loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
 import type * as BucketModule from './lib/bucket.ts';
+import { bucketKeys } from './lib/bucket.ts';
 import type { DataBucket } from './lib/bucket.ts';
 import { validateDataFiles } from './lib/data-files.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
@@ -202,6 +204,7 @@ describe('the command line', () => {
         'forms',
         'forms seed',
         'forms fields',
+        'derive',
         'bundle',
         'sample-bundle',
         'snapshots',
@@ -654,6 +657,86 @@ describe('bundle', () => {
     const run = bundleDeps({ status: 'unchanged' });
     expect(await main(['bundle', '--kind', 'filings'], run.deps)).toBe(2);
     expect(run.calls).toEqual([]);
+  });
+
+  it('the bundle command runs derive after deadlines', async () => {
+    bucketCalls.memory = true;
+    const ran: string[] = [];
+    const real = defaultBundleDeps();
+    expect(real.stages.s10?.id).toBe('s10-derive');
+    const { deps } = fixtureDeps({
+      // The deployed loader reads this build's revision, so the writer goes on to the stages.
+      runBundle: async (ctx, opts, bundle) => {
+        await ctx.bucket.putBytes(
+          bucketKeys.loaderInfo(),
+          Buffer.from(
+            JSON.stringify({
+              schema_version: 1,
+              schema_revision: bundle.writerRevision,
+              updated_at: '2027-03-19T00:00:00.000Z',
+            }),
+          ),
+          'application/json',
+        );
+        return runBundle(ctx, opts, bundle);
+      },
+      bundleDeps: () => ({
+        ...real,
+        runRulesFixtures: () => Promise.resolve({ passed: true, detail: 'exit=0' }),
+        templateStates: () => Promise.resolve(['NC', 'WA']),
+        runStage: (_ctx, stage, state) => {
+          ran.push(`${stage.id}:${state}`);
+          return Promise.resolve({ failedChecks: [] });
+        },
+      }),
+    });
+    // The empty store holds no stage 1 output, so the writer goes no further than the stages;
+    // only their order is looked at here.
+    await main(['bundle', '--state', 'NC'], deps).catch(() => 1);
+    expect(ran).toEqual(['s03-templates:NC', 's04-expand:NC', 's05-deadlines:NC', 's10-derive:NC']);
+  });
+});
+
+describe('derive', () => {
+  function deriveDeps(detail: string) {
+    const runs: { states: string[]; dryRun: boolean }[] = [];
+    const module: StageModule = {
+      id: 's10-derive',
+      milestone: 11,
+      blockingChecks: [],
+      states: () => Promise.resolve(['NC', 'ZZ']),
+      async run(_ctx, state, opts) {
+        runs.push({ states: [state], dryRun: opts.dryRun });
+        return {
+          files: [await opts.out.writeRows('facts', [])],
+          checks: [{ name: 'derive', passed: true, detail }],
+          datasets: {},
+        };
+      },
+    };
+    return {
+      ...fixtureDeps({
+        derive: module,
+        makeFetcher: () => Promise.reject(new Error('no fetcher')),
+      }),
+      runs,
+    };
+  }
+
+  it("a dry run prints each state's files and counts and makes no request", async () => {
+    bucketCalls.memory = true;
+    const run = deriveDeps('derived_holders=2 term_unknown=0');
+    expect(await main(['derive', '--state', 'NC', '--dry-run'], run.deps)).toBe(0);
+    expect(run.runs).toEqual([{ states: ['NC'], dryRun: true }]);
+    expect(printed).toContain('dry run NC: done; facts 0; derived_holders=2 term_unknown=0');
+  });
+
+  it('runs every state without --state and refuses another option', async () => {
+    bucketCalls.memory = true;
+    const run = deriveDeps('derived_holders=0');
+    expect(await main(['derive'], run.deps)).toBe(0);
+    expect(run.runs.map((item) => item.states[0])).toEqual(['NC', 'ZZ']);
+    expect(await main(['derive', '--plan-out', 'states.json'], run.deps)).toBe(2);
   });
 });
 

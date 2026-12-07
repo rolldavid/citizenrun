@@ -28,6 +28,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 const STATE = 'TN';
 
@@ -178,8 +179,14 @@ export function augustElection(year: number): IsoDate {
 }
 
 function boardContests(office: OfficeRef, year: number): readonly ContestOut[] {
-  const years = ANCHORED_YEARS[office.templateKey] ?? [];
-  if (!years.includes(year)) {
+  const years = ANCHORED_YEARS[office.templateKey];
+  if (years === undefined) {
+    // No cited years for this board: only its derived cycle's (D-942), else none (D-923).
+    const cycle = cycleOf(office, undefined);
+    if (cycle === undefined || !inCycle(cycle, year)) {
+      return [];
+    }
+  } else if (!years.includes(year)) {
     // No cited cycle for this board in this year: no contest is guessed (D-923).
     return [];
   }

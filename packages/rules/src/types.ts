@@ -18,6 +18,17 @@ export type Citation = {
 };
 export type Computed<T> = { readonly value: T; readonly citation: Citation };
 
+/**
+ * The years `first + k × every` an office is elected in, anchored on its newest certified regular
+ * general result, which is the cycle's citation (D-923, D-942). Read through `cycleOf`: a cited
+ * cycle always wins.
+ */
+export type DerivedCycle = {
+  readonly first: number;
+  readonly every: number;
+  readonly citation: Citation;
+};
+
 export type OfficeRef = {
   readonly state: string;
   readonly templateKey: string;
@@ -39,6 +50,7 @@ export type OfficeRef = {
   readonly termYears: number | null;
   readonly payAnnualCents: number | null;
   readonly population: number | null;
+  readonly derivedCycle: DerivedCycle | null;
 };
 
 /** What evaluateSignatures reads; no signature rule reads more at launch. */

@@ -15,6 +15,7 @@ import type {
   IsoDate,
   OfficeRef,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 const ILCS = 'https://ilga.gov/Documents/legislation/ilcs/documents/';
 const PA_102_15 = 'https://ilga.gov/Documents/legislation/publicacts/102/102-0015.htm';
@@ -92,6 +93,17 @@ const KEY_YEARS: Readonly<
   },
 };
 
+/**
+ * A key with no cited years is elected in its derived cycle's years, its general citing the
+ * even-year general's day (D-942); with no derived cycle, never (D-923).
+ */
+function derivedRule(office: OfficeRef): (typeof KEY_YEARS)[string] | undefined {
+  const cycle = cycleOf(office, undefined);
+  return cycle === undefined
+    ? undefined
+    : { elected: (year) => inCycle(cycle, year), citation: EVEN_YEAR_DATES };
+}
+
 /** The established parties whose primaries the State holds (10 ILCS 5/10-2), as the base module gives them. */
 const PRIMARY_PARTIES = ['democratic', 'republican'] as const;
 
@@ -113,7 +125,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (office.schedule !== IL_COUNTY_COOK_GENERAL) {
     throw new RangeError(`il counties: unknown schedule ${office.schedule}`);
   }
-  const rule = KEY_YEARS[office.templateKey];
+  const rule = KEY_YEARS[office.templateKey] ?? derivedRule(office);
   if (year % 2 !== 0 || rule === undefined || !rule.elected(year)) {
     return [];
   }

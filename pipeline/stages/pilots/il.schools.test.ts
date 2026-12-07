@@ -298,6 +298,7 @@ describe('Illinois school and education fragment', () => {
         termYears: 6,
         payAnnualCents: null,
         population: null,
+        derivedCycle: null,
         schedule: 'il_consolidated',
         trackSet: 'il_school_college_nonpartisan',
       },

@@ -20,6 +20,7 @@ function office(templateKey: string, officeTypeId = 'city-council'): OfficeRef {
     termYears: 4,
     payAnnualCents: null,
     population: 933_263,
+    derivedCycle: null,
   };
 }
 
