@@ -140,6 +140,11 @@ export const OfficeEntrySchema = z.strictObject({
   // PIPE-template-schema: the entry of a body each unit sets beside the type's other
   // entries (PIPE-expand step 2); absent: an ordinary entry
   placeholder: z.literal(true).optional(),
+  // D-993 item 1: the law elects part of the body at each regular election its schedule gives and
+  // states no split, so each of those elections is the body's, with its seats up null ("not known
+  // yet"); cited to the text that elects it in parts. Only on an at-large entry with no stagger
+  // group. Absent: D-923's term check applies.
+  elected_in_part: cited(z.literal(true)).optional(),
 });
 
 export const GovernmentTypeSchema = z.strictObject({

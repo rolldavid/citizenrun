@@ -318,6 +318,7 @@ export function entryOffices(
           : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
       template_seats: variant.templateSeats,
       population,
+      ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
     };
     const joined = officePay({
       office: {

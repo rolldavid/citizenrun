@@ -261,6 +261,40 @@ describe('validateTemplateText', () => {
     ]);
   });
 
+  it('a body elected in part is an at-large entry with no stagger group (D-993)', () => {
+    const inPart = {
+      value: true,
+      source_url: 'https://example.test/zz/code',
+      quote: 'Fixture text: part of each board is elected at each regular election.',
+      citation: 'ZZ Fixture Code 21',
+    };
+    // The fire board: at large, no stagger group.
+    const ok = brokenZz((t) => {
+      at(t, 'special_districts', 0, 'offices', 0).elected_in_part = inPart;
+    });
+    expect(errorsOf(ok, zzContext())).toEqual([]);
+    // The county commission carries stagger groups: its split is stated.
+    const staggered = brokenZz((t) => {
+      at(t, 'government_types', 0, 'offices', 0).elected_in_part = inPart;
+    });
+    expect(errorsOf(staggered, zzContext())).toEqual([
+      {
+        path: 'government_types.0.offices.0.elected_in_part',
+        message: 'a body elected in part with stagger groups states its split',
+      },
+    ]);
+    // A by-district council is not one at-large body.
+    const council = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0).elected_in_part = inPart;
+    });
+    expect(errorsOf(council, zzContext())).toEqual([
+      {
+        path: 'government_types.1.offices.0.elected_in_part',
+        message: 'a body elected in part is an at-large entry that is not a placeholder',
+      },
+    ]);
+  });
+
   it('rule 9: a state-house entry for NE fails at its path', () => {
     expect(STATES_WITHOUT_SLDL.has('NE')).toBe(true);
     const text = brokenZz((t) => {

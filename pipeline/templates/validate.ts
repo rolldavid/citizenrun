@@ -190,6 +190,21 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
 
   // Rules 3 and 4: seats, and staggered groups against the body size.
   for (const { path, entry, scope } of offices) {
+    if (entry.elected_in_part !== undefined) {
+      // D-993 item 1: a body elected in part with no stated split is at large, with no group.
+      if (entry.placeholder === true || entry.seats.arrangement !== 'at_large') {
+        errors.push({
+          path: `${path}.elected_in_part`,
+          message: 'a body elected in part is an at-large entry that is not a placeholder',
+        });
+      }
+      if (entry.stagger.length > 0) {
+        errors.push({
+          path: `${path}.elected_in_part`,
+          message: 'a body elected in part with stagger groups states its split',
+        });
+      }
+    }
     if (entry.placeholder === true) {
       errors.push(...placeholderEntryErrors(path, entry, scope));
       continue;

@@ -188,6 +188,34 @@ describe('officeContests: the years a cited source gives (D-923)', () => {
     ]);
   });
 
+  it('a body elected in part with no stated split is elected at each regular election, seats up unknown (D-993)', () => {
+    // A five-member board with four-year terms on the two-year county schedule, which the law
+    // elects in parts at each regular election without saying which seats when.
+    const board = ref({ stagger: [], elected_in_part: true });
+    const office = officeContests(board, 'ZZ', ZZ_RULES, TODAY);
+    expect(office.yearsUnknown).toBe(false);
+    expect(summary(office.contests)).toEqual([
+      ['2026-05-05', 'primary', 'democratic', null],
+      ['2026-05-05', 'primary', 'republican', null],
+      ['2026-11-03', 'general', null, null],
+      ['2028-05-02', 'primary', 'democratic', null],
+      ['2028-05-02', 'primary', 'republican', null],
+      ['2028-11-07', 'general', null, null],
+    ]);
+    expect(nextElecting(office.contests, TODAY)?.seatsUp).toBeNull();
+    // The same board without the mark keeps D-923's term check: no year is guessed.
+    expect(officeContests(ref({ stagger: [] }), 'ZZ', ZZ_RULES, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: true,
+    });
+    // A board whose stagger groups state the split keeps them, as before.
+    expect(
+      summary(officeContests({ ...ref({}), elected_in_part: true }, 'ZZ', ZZ_RULES, TODAY).contests)
+        .filter((c) => c[1] === 'general')
+        .map((c) => c[3]),
+    ).toEqual([3, 2]);
+  });
+
   it('a four-year office with a stagger group is elected only in the years the group names', () => {
     const anchored = officeContests(
       sheriff({ term_years: 4, stagger: [{ group: 'A', seats: 1, every: 4, first: 2022 }] }),
