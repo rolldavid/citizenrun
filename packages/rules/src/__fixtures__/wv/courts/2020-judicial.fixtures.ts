@@ -10,13 +10,14 @@ type FixtureCase = RulesFixture['cases'][number];
 
 const ELECTION = 'PRIMARY ELECTION – May 12, 2020';
 const FILING =
-  'January 13 ‐ January 25, 2020 (Deadline is 11:59 p.m.) … Candidate Filing Period Not earlier than 2nd Monday in January and not later than last Saturday in January preceding primary election, candidates for nomination or election in the Primary Election file certificates of announcement of candidacy and filing fee with: … Must be received before midnight E.S.T. or, if mailed, be postmarked by the U.S. Postal Service before midnight, E.S.T on the last day of filing, January 25.';
+  'January 13 ‐ January 25, 2020 (Deadline is 11:59 p.m.) … Candidate Filing Period Not earlier than 2nd Monday in January and not later than last Saturday in January preceding primary election, candidates for nomination or election in the Primary Election file certificates of announcement of candidacy and filing fee with: … Must be received before midnight E.S.T. or, if mailed, be postmarked by the U.S. Postal Service before midnight, E.S.T on the last day of filing, January 25. … February 11, 2020 … Last Day for Candidate to Withdraw from Primary Election A candidate who has filed a certificate of announcement and wishes to withdraw and decline to stand as a candidate for office shall file a signed, notarized statement of withdrawal with the same officer with whom the certificate of announcement was filed; this statement must be received not later than the 3rd Tuesday following the candidate filing deadline.';
 const CONTEST = { date: '2020-05-12', kind: 'general', party: null } as const;
 const CERTIFICATE = {
   track: 'nonpartisan',
   opensOn: '2020-01-13',
   closesOn: '2020-01-25',
   closesTime: '23:59',
+  withdrawalDeadline: '2020-02-11',
 } as const;
 
 export const fixture: RulesFixture = {
