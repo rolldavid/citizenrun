@@ -7,6 +7,7 @@ import { fecAdapter } from './fec/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { tnSos } from './tn-sos/adapter.ts';
+import { utLtgov } from './ut-ltgov/adapter.ts';
 import { vaElections } from './va-elections/adapter.ts';
 
 export const FILING_ADAPTERS: readonly FilingAdapter[] = [
@@ -16,6 +17,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   ncSbe,
   tnSos,
   txTecRegistrationsAdapter,
+  utLtgov,
   vaElections,
 ];
 
