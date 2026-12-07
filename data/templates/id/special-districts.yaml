@@ -137,7 +137,8 @@ special_districts:
       quote: '(4) Each ground water user shall have one (1) vote for each cubic foot per second, or proportion thereof (rounded to the nearest tenth of a cubic foot per second), for which such ground water user holds a ground water right whose point of diversion is within the proposed district boundaries.'
       citation: 'Idaho Code § 42-5210(4)'
     classifier:
-      function_names: ['91 - WATER SUPPLY UTILITY', '59 - OTHER NATURAL RESOURCES', '64 - IRRIGATION']
+      function_names:
+        ['91 - WATER SUPPLY UTILITY', '59 - OTHER NATURAL RESOURCES', '64 - IRRIGATION']
       name_patterns: ['\bground ?water district\b']
     offices: []
   - key: 'irrigation-district'
