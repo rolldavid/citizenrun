@@ -1,0 +1,533 @@
+# Massachusetts: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ma/).
+# One school_district type: the city and town school committees (the listing's dependent school systems) and the
+# regional school district committees. A committee whose size a charter or special act fixes has its own entry; every
+# other committee is sized by its town, charter or regional agreement and takes a placeholder entry (08 section 5.6
+# rule 2). No statute fixes their election dates, so the schedule computes none (D-330).
+schema_version: 1
+state: 'MA'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1'
+      quote: 'Three or more members of the school committee for terms of not more than three years.'
+      citation: 'M.G.L. c. 41, § 1'
+    offices:
+      - key: 'smith-agricultural-school-superintendents'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Northampton-smith Voc\. Sch\.$'
+          population_min: null
+          population_max: null
+        title: 'Smith Agricultural School Superintendent'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter74/Section24'
+            quote: 'the superintendents of said school shall consist of the mayor and superintendent of schools of said city, ex officiis, and three other superintendents to be elected at its city election by ballot'
+            citation: 'M.G.L. c. 74, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter74/Section24'
+          quote: 'the superintendents of said school shall consist of the mayor and superintendent of schools of said city, ex officiis, and three other superintendents to be elected at its city election by ballot'
+          citation: 'M.G.L. c. 74, § 24'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cambridge-school-committee'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Cambridge School District$'
+          population_min: null
+          population_max: null
+        title: 'Cambridge School Committee'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections'
+            quote: 'Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.'
+            citation: 'Cambridge City Charter'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections'
+          quote: 'Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.'
+          citation: 'Cambridge City Charter'
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'lowell-school-committee-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Lowell School District$'
+          population_min: null
+          population_max: null
+        title: 'Lowell School Committee At-Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225'
+            quote: 'Under the hybrid system, the Lowell school committee shall be comprised of: 4 single-member district based seats, at least 1 of which shall be a majority-minority single-member district where Asian-Americans and Hispanics/Latinos together comprise a majority of the citizen voting age population; and 2 at-large seats.'
+            citation: 'St. 2020, c. 225, § 4'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'lowell-school-committee-district'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Lowell School District$'
+          population_min: null
+          population_max: null
+        title: 'Lowell School Committee {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225'
+            quote: 'Under the hybrid system, the Lowell school committee shall be comprised of: 4 single-member district based seats, at least 1 of which shall be a majority-minority single-member district where Asian-Americans and Hispanics/Latinos together comprise a majority of the citizen voting age population; and 2 at-large seats.'
+            citation: 'St. 2020, c. 225, § 4'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'springfield-school-committee-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Springfield School District$'
+          population_min: null
+          population_max: null
+        title: 'Springfield School Committee At-Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.springfield-ma.gov/elections/ward-representation'
+            quote: 'The Springfield School Committee consists of the Mayor, who is chairman; 2 members who are elected at-large; and 4 members who are elected by district.'
+            citation: 'St. 2007, c. 125, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125'
+          quote: 'the school committee shall consist of 7 members who shall constitute the school committee of the city of Springfield'
+          citation: 'St. 2007, c. 125, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125'
+          quote: 'Each member shall be elected for a term of 4 years.'
+          citation: 'St. 2007, c. 125, § 2'
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city for at least 1 year'
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125'
+            quote: 'An at large candidate shall have been a resident of the city for at least 1 year.'
+            citation: 'St. 2007, c. 125, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'springfield-school-committee-district'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Springfield School District$'
+          population_min: null
+          population_max: null
+        title: 'Springfield School Committee {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://www.springfield-ma.gov/elections/ward-representation'
+            quote: 'The Springfield School Committee consists of the Mayor, who is chairman; 2 members who are elected at-large; and 4 members who are elected by district.'
+            citation: 'St. 2007, c. 125, § 2'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125'
+          quote: 'the school committee shall consist of 7 members who shall constitute the school committee of the city of Springfield'
+          citation: 'St. 2007, c. 125, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125'
+          quote: 'Each member shall be elected for a term of 4 years.'
+          citation: 'St. 2007, c. 125, § 2'
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district for at least 1 year before the nomination papers are due'
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125'
+            quote: 'An individual seeking election as a school committee member for a district comprised of combined wards shall be a resident within the district from which the individual seeks to be elected, and shall have been a resident of the district for a period of at least 1 year before the deadline for submission of the individual'
+            citation: 'St. 2007, c. 125, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'worcester-school-committee-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Worcester School District$'
+          population_min: null
+          population_max: null
+        title: 'Worcester School Committee At-Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chapter208'
+            quote: 'The hybrid system shall have 2 at-large seats elected by plurality voting.'
+            citation: 'St. 2022, c. 208, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chapter208'
+          quote: 'The school committee shall consist of the mayor, who shall chair the committee, 6 district members and 2 members elected at-large.'
+          citation: 'St. 2022, c. 208, § 3'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resided within the city for 1 year before the election'
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chapter208'
+            quote: 'Any voter shall be eligible to hold the office of at-large school committee member; provided, however, that the person shall have resided within the city for 1 year immediately prior to the election.'
+            citation: 'St. 2022, c. 208, § 4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'worcester-school-committee-district'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Worcester School District$'
+          population_min: null
+          population_max: null
+        title: 'Worcester School Committee {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chapter208'
+            quote: 'Under the hybrid system, the city of Worcester shall be divided into 6 school committee districts'
+            citation: 'St. 2022, c. 208, § 2'
+          label_pattern: 'District {letter}'
+        body_size:
+          value: 9
+          source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chapter208'
+          quote: 'The school committee shall consist of the mayor, who shall chair the committee, 6 district members and 2 members elected at-large.'
+          citation: 'St. 2022, c. 208, § 3'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chapter208'
+          quote: 'such school committee member shall be permitted to serve the remainder of their 2-year term'
+          citation: 'St. 2022, c. 208, § 4'
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resided within the district for 1 year before the election'
+            source_url: 'https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chapter208'
+            quote: 'Any voter shall be eligible to hold the office of a district school committee member; provided, however, that the person shall have resided within the district for 1 year immediately prior to the election.'
+            citation: 'St. 2022, c. 208, § 4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-committee-1'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Northampton-smith )(?:.*-|.*\b(?:Regional|Reg|Regnl|Region|Voc|Tech|Agricultural)\b)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Committee'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'regional-school-committee-2'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: "^(?:Berkshire Hills|Central Berkshire|Frontier|Gateway|Hampshire|Hawlemont|Hoosac Valley|King Philip|Martha's Vineyard|Masconomet|Mohawk Trail|Mount Greylock) School District$"
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Committee'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'regional-school-committee-3'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?:Narragansett|Nashoba|Nauset|North Middlesex|Old Rochester|Pentucket|Pioneer Valley|Quabbin|Ralph C\. Mahar|Silver Lake|Southern Berkshire|Tantasqua|Triton|Wachusett) School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Committee'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'school-committee-1'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: "^(?!(?:Berkshire Hills|Central Berkshire|Frontier|Gateway|Hampshire|Hawlemont|Hoosac Valley|Boston) )(?!.* (?:Regional|Agricultural) )[A-H][a-z.' ]* School District$"
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Committee'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'school-committee-2'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: "^(?!(?:King Philip|Martha's Vineyard|Masconomet|Mohawk Trail|Mount Greylock) )(?!.* (?:Regional|Agricultural) )[I-M][a-z.' ]* School District$"
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Committee'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'school-committee-3'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: "^(?!(?:Narragansett|Nashoba|Nauset|North Middlesex|Old Rochester|Pentucket|Pioneer Valley) )(?!.* (?:Regional|Agricultural) )[N-P][a-z.' ]* School District$"
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Committee'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'school-committee-4'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(?:Quabbin|Ralph C\. Mahar|Silver Lake|Southern Berkshire|Tantasqua|Triton|Wachusett) )(?!.* (?:Regional|Agricultural) )[Q-Z][a-z.'' ]* School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Committee'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ma_school_unit'
+        track_set: 'ma_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
