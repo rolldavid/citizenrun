@@ -358,6 +358,15 @@ describe('loadEnv', () => {
     expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-owner');
   });
 
+  it('the owner-saves folder is optional, empty in the example, and kept when set', () => {
+    const { log, lines } = captureLogger();
+    expect(loadEnv(BASE, log).OWNER_SAVES_DIR).toBeUndefined();
+    expect(loadEnv(readExample(), log).OWNER_SAVES_DIR).toBeUndefined();
+    const dir = '/fixture/owner-saves';
+    expect(loadEnv({ ...BASE, OWNER_SAVES_DIR: dir }, log).OWNER_SAVES_DIR).toBe(dir);
+    expect(lines.some((line) => line.parsed.variable === 'OWNER_SAVES_DIR')).toBe(false);
+  });
+
   it('a run attempt that is not a positive whole number fails naming it', () => {
     const { log } = captureLogger();
     for (const value of ['0', 'x', '1.5']) {

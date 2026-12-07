@@ -3,4 +3,313 @@
 # seed ({ kind: none } | { kind: dataset, dataset, edition } | { kind: form, state }), consumer
 # ({ workflow, job } | null) and closed. Validated by OwnerSavesFileSchema
 # (pipeline/lib/data-files-owner-saves.ts).
-[]
+- id: ca-sco-page
+  state: CA
+  title: 'California State Controller: home page and its terms'
+  url: https://www.sco.ca.gov/
+  folder: ca
+  save_as: ca-sco-home.pdf
+  also_named: []
+  name_pattern: ^ca-sco-[a-z0-9-]+\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: ca-cde-superintendent
+  state: CA
+  title: "California Department of Education: the Superintendent's page and its terms"
+  url: https://www.cde.ca.gov/eo/
+  folder: ca
+  save_as: ca-cde-superintendent.pdf
+  also_named: []
+  name_pattern: ^ca-cde-[a-z0-9-]+\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: ca-leginfo-sections
+  state: CA
+  title: California code sections cited by the California offices
+  url: https://leginfo.legislature.ca.gov/
+  folder: ca
+  save_as: ca-leginfo-ELEC-201.pdf
+  also_named: []
+  name_pattern: ^ca-leginfo-[a-z0-9.-]+\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: ca-san-jose-council
+  state: CA
+  title: 'San Jose: the City Council page'
+  url: https://www.sanjoseca.gov/
+  folder: ca
+  save_as: ca-san-jose-council.pdf
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: ca-riverside-calendar
+  state: CA
+  title: "Riverside County: the elections office's candidate calendar"
+  url: https://www.voteinfo.net/
+  folder: ca
+  save_as: ca-riverside-calendar.pdf
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: il-sbe-forms
+  state: IL
+  title: 'Illinois State Board of Elections: the candidate forms'
+  url: https://www.elections.il.gov/
+  folder: il
+  save_as: il-sbe-forms.pdf
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: il-sbe-statement-of-organization
+  state: IL
+  title: 'Illinois State Board of Elections: the committee Statement of Organization form'
+  url: https://www.elections.il.gov/
+  folder: il
+  save_as: il-sbe-statement-of-organization.pdf
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: ne-candidate-list
+  state: NE
+  title: 'Nebraska Secretary of State: the statewide candidate filing list'
+  url: https://sos.nebraska.gov/elections/information-candidates
+  folder: ne
+  save_as: Statewide_Candidate_Filing_List.xlsx
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: ne-candidate-forms
+  state: NE
+  title: 'Nebraska Secretary of State: the candidate filing forms'
+  url: https://sos.nebraska.gov/elections/information-candidates
+  folder: ne
+  save_as: Partisan_Primary.pdf
+  also_named: []
+  name_pattern: ^forms/[a-z0-9_.()-]+\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: oh-sos-candidate-lists
+  state: OH
+  title: 'Ohio Secretary of State: the certified candidate lists'
+  url: https://www.ohiosos.gov/elections/
+  folder: oh
+  save_as: oh-sos-candidate-list.xlsx
+  also_named:
+    - press-release-2026-02-04-statewide-filers-wayback.html
+  name_pattern: ^oh-sos-candidate[a-z0-9-]*\.(xlsx|xls|csv|pdf)$
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: oh-sos-forms
+  state: OH
+  title: 'Ohio Secretary of State: the candidate forms'
+  url: https://www.ohiosos.gov/elections/elections-officials/forms-petitions/
+  folder: oh
+  save_as: form-2-a.pdf
+  also_named: []
+  name_pattern: ^forms/form-[0-9a-z-]+\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: oh-sos-forms-page
+  state: OH
+  title: 'Ohio Secretary of State: the Forms and Petitions page'
+  url: https://www.ohiosos.gov/elections/elections-officials/forms-petitions/
+  folder: oh
+  save_as: oh-sos-forms-page.pdf
+  also_named:
+    - forms-and-petitions-page-wayback-2026-11-27.html
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: oh-sos-campaign-finance
+  state: OH
+  title: 'Ohio Secretary of State: the campaign finance export'
+  url: https://data.ohiosos.gov/portal/campaign-finance
+  folder: oh
+  save_as: oh-sos-campaign-finance.zip
+  also_named: []
+  name_pattern: ^oh-sos-campaign-finance[a-z0-9-]*\.(zip|csv|pdf)$
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: oh-charter-akron
+  state: OH
+  title: "Akron: the city charter's council sections"
+  url: https://library.municode.com/oh/akron/codes/code_of_ordinances?nodeId=AKRON_OHIOMUCO
+  folder: oh
+  save_as: oh-charter-akron.pdf
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: oh-charter-cleveland
+  state: OH
+  title: "Cleveland: the city charter's council sections"
+  url: https://codelibrary.amlegal.com/codes/cleveland/latest/cleveland_oh/0-0-0-208
+  folder: oh
+  save_as: oh-charter-cleveland.pdf
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: oh-charter-toledo
+  state: OH
+  title: "Toledo: the city charter's council sections"
+  url: https://codelibrary.amlegal.com/codes/toledo/latest/toledo_oh/0-0-0-83590
+  folder: oh
+  save_as: oh-charter-toledo.pdf
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: tn-constitution
+  state: TN
+  title: 'Tennessee Constitution: the current text'
+  url: https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf
+  folder: tn
+  save_as: tn-constitution.pdf
+  also_named:
+    - 2023 TN Constitution.pdf
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: tn-code-bills
+  state: TN
+  title: 'Tennessee Code Commission: the code bills of 2023 to 2026'
+  url: https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf
+  folder: tn
+  save_as: tn-code-reenact-2026.pdf
+  also_named:
+    - TNCodeBill_Volume1_2023.pdf
+    - TNCodeBill_Volume1_2024.pdf
+    - TNCodeBill_Volume1_2025.pdf
+    - TNCodeBill_Volume1_2026.pdf
+  name_pattern: ^(tn-code-reenact-20[0-9]{2}|tncodebill_volume[0-9]+_20[0-9]{2})\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: tn-2024-public-chapter-977
+  state: TN
+  title: "Tennessee 2024 Public Chapter 977: Shelby County's courts"
+  url: https://publications.tnsosfiles.com/acts/113/pub/pc0977.pdf
+  folder: tn
+  save_as: tn-2024-pc977.pdf
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: tn-courts-appellate
+  state: TN
+  title: 'Tennessee courts: the three appellate courts and their judges'
+  url: https://www.tncourts.gov/courts/supreme-court
+  folder: tn-courts
+  save_as: tncourts-supreme.pdf
+  also_named:
+    - supreme-court-justices_2026-05-24.html
+    - court-of-appeals-judges_2026-04-20.html
+    - court-criminal-appeals-judges_2026-04-20.html
+  name_pattern: ^tncourts-(supreme|appeals|criminal-appeals)(-judges)?\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: tn-courts-retention
+  state: TN
+  title: 'Tennessee courts: the judicial retention page'
+  url: https://www.tncourts.gov/judges/judicial-retention
+  folder: tn-courts
+  save_as: tncourts-retention.pdf
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: tn-code-sections
+  state: TN
+  title: 'Tennessee Code: sections on judges, district attorneys, public defenders and county offices'
+  url: https://www.lexisnexis.com/hottopics/tncode/
+  folder: tn-code
+  save_as: tca-16-2-512.pdf
+  also_named: []
+  name_pattern: ^(tca-[0-9a-z-]+\.pdf|[0-9]+-[0-9]+-[0-9a-z-]+_[0-9a-z-]+\.html)$
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: tn-knox-election-notices
+  state: TN
+  title: 'Knox County Election Commission: sample ballots or notices of election, 2024 and 2026'
+  url: https://www.knoxcounty.org/election/
+  folder: tn
+  save_as: knox-sample-ballot-2026.pdf
+  also_named: []
+  name_pattern: ^knox-[a-z0-9-]+\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: tx-sos-candidate-lists
+  state: TX
+  title: 'Texas Secretary of State: the candidate lists'
+  url: https://goelect.txelections.civixapps.com/
+  folder: tx
+  save_as: civix-candidates-2026-general.xlsx
+  also_named: []
+  name_pattern: ^(tx/)?(civix-[a-z0-9-]+|elections-20[0-9]{2})\.(json|xlsx)$
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: wa-votewa-candidate-lists
+  state: WA
+  title: 'Washington VoteWA: the candidate lists'
+  url: https://voter.votewa.gov/CandidateList.aspx
+  folder: wa
+  save_as: votewa-candidates-2026-general.csv
+  also_named: []
+  name_pattern: ^votewa-[a-z0-9-]+\.(csv|html)$
+  seed:
+    kind: none
+  consumer: null
+  closed: true

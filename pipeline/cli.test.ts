@@ -261,6 +261,8 @@ describe('the command line', () => {
         'templates-reground',
         'second-pass',
         'legistar-discover',
+        'owner-saves load',
+        'owner-saves list',
       ].sort(),
     );
   });

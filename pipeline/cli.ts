@@ -134,6 +134,11 @@ import { LOCAL_COUNTS, localRunCounts, s09Local } from './stages/s09-local.ts';
 import { s11Lean } from './stages/s11-lean.ts';
 import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
 import { loadFundingFiles } from './lib/data-files-funding.ts';
+import { loadOwnerSaves } from './lib/data-files-owner-saves.ts';
+import { listLines, loadLine, runOwnerSavesLoad } from './owner-saves/load.ts';
+import type { LoadSource } from './owner-saves/load.ts';
+import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
+import { OwnerFolderError } from './owner-saves/scan.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -2026,6 +2031,74 @@ function localBodiesCommand(module: StageModule): Command {
   };
 }
 
+const OWNER_SAVES_LOAD_USAGE = 'owner-saves load --from dir|bucket [--dry-run]';
+const OWNER_SAVES_LIST_USAGE = 'owner-saves list';
+const OWNER_SAVES_SOURCES: readonly LoadSource[] = ['dir', 'bucket'];
+
+function ownerSavesSource(args: ParsedArgs): LoadSource | null {
+  const from = args.flags.get('from');
+  return args.states === null && args.flags.size === 1
+    ? (OWNER_SAVES_SOURCES.find((source) => source === from) ?? null)
+    : null;
+}
+
+/**
+ * PIPE-owner-saves: `owner-saves load --from dir` reads the owner's folder (OWNER_SAVES_DIR) and
+ * stores its matched files; `--from bucket` reads only the home. Both match and seed every stored
+ * save and write the index. Exit 2 for a usage error, and for `dir` without a usable folder.
+ */
+const ownerSavesLoadCommand: Command = {
+  name: 'owner-saves load',
+  usage: OWNER_SAVES_LOAD_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (ownerSavesSource(args) === null) {
+      console.error(`usage: pnpm run pipeline ${OWNER_SAVES_LOAD_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const from = ownerSavesSource(args) ?? 'bucket';
+    const dir = ctx.env.OWNER_SAVES_DIR ?? null;
+    if (from === 'dir' && dir === null) {
+      console.error('owner-saves load --from dir reads OWNER_SAVES_DIR, which is not set');
+      return 2;
+    }
+    try {
+      const { counts } = await runOwnerSavesLoad(ctx, { from, dir, items: await loadOwnerSaves() });
+      console.log(`owner-saves load --from ${from}: ${loadLine(counts)}`);
+      return 0;
+    } catch (error) {
+      if (error instanceof OwnerFolderError) {
+        console.error(error.message);
+        return 2;
+      }
+      throw error;
+    }
+  },
+};
+
+/** `owner-saves list`: the index's counts and, per folder, the matched items and unmatched names. */
+const ownerSavesListCommand: Command = {
+  name: 'owner-saves list',
+  usage: OWNER_SAVES_LIST_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (args.states !== null || args.flags.size > 0) {
+      console.error(`usage: pnpm run pipeline ${OWNER_SAVES_LIST_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx) {
+    for (const line of listLines(await readOwnerSavesIndex(ctx))) {
+      console.log(line);
+    }
+    return 0;
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -2298,6 +2371,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     templatesRegroundCommand,
     secondPassCommand,
     legistarDiscoverCommand(),
+    ownerSavesLoadCommand,
+    ownerSavesListCommand,
   ];
 }
 
