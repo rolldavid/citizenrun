@@ -1,9 +1,12 @@
 // Montana's municipal family (D-950): the fragment `data/templates/mt/municipal.yaml` checked alone
-// and validated, through `fragmentTemplateForTest`, with the family's rules part. Every expected
+// and validated, through `fragmentTemplateForTest`, with the family's rules part, and expanded over
+// the captured units of Kalispell and Columbia Falls (Flathead County's most and least populous
+// cities), Lima town (Beaverhead County) and Butte-Silver Bow (the consolidated city-county). Every expected
 // value below is written by hand from the fragment and its cited sections (MCA 7-3-201, 7-4-4101,
 // 7-4-4302, 7-4-4402), never computed by the code under test. Only this family's offices are
 // asserted.
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
@@ -13,7 +16,7 @@ import {
   MT_MUNI_UNANCHORED,
   mtMunicipalPart,
 } from '@citizenrun/rules/states/mt/municipal';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -21,8 +24,25 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+/** Both default entries leave out the two consolidated city-county governments. */
+const CONSOLIDATED_EXCLUDED = {
+  name_pattern: '^(?!Anaconda-Deer Lodge County$|Butte-Silver Bow$).*$',
+  population_min: null,
+  population_max: null,
+};
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mt', 'municipal.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'mt', 'municipal');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+
+const KALISPELL = 'census:190755'; // population 31,296
+const COLUMBIA_FALLS = 'census:169446'; // population 5,713
+const LIMA = 'census:129999'; // population 220
+const BUTTE_SILVER_BOW = 'census:108124'; // the consolidated city-county
 
 /** The part alone with the federal holiday list, as the family's rules test runs it. */
 const PART_RULES: StateRules = composeStateRules({
@@ -62,10 +82,42 @@ function withStubIds(rules: StateRules, template: StateTemplate): StateRules {
 }
 
 let fragment: FragmentTemplate;
+let run: PilotRun;
+let tmp: string;
 
 beforeAll(async () => {
   fragment = await fragmentTemplateForTest(FRAGMENT);
+  tmp = await mkdtemp(join(tmpdir(), 'mt-municipal-'));
+  const templatePath = join(tmp, 'mt.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules: withStubIds(PART_RULES, fragment.template),
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
 });
+
+function unitOffices(key: string) {
+  return officesOf(run, key)
+    .map((o) => [o.title, o.office_type_id, o.seats, o.placeholder, o.district_key])
+    .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+}
+
+function officeOf(key: string, type: string) {
+  const found = officesOf(run, key).filter((o) => o.office_type_id === type);
+  expect(found).toHaveLength(1);
+  const [only] = found;
+  if (only === undefined) {
+    throw new Error(`no ${type} office of ${key}`);
+  }
+  return only;
+}
 
 function municipalTypes() {
   return fragment.template.government_types.filter(
@@ -103,6 +155,12 @@ describe('Montana municipal family', () => {
   });
 
   it('writes the municipality type only, with a mayor and the council placeholder', () => {
+    // The consolidated city-county governments are municipal units in the listing; their charters
+    // set their offices (the counties family's entries), so neither default entry applies to them.
+    const pattern = new RegExp(CONSOLIDATED_EXCLUDED.name_pattern);
+    expect(pattern.test('Kalispell city')).toBe(true);
+    expect(pattern.test('Butte-Silver Bow')).toBe(false);
+    expect(pattern.test('Anaconda-Deer Lodge County')).toBe(false);
     // Montana's municipalities are cities and towns (7-1-4111); no township government exists.
     expect(
       municipalTypes().map((type) => [
@@ -128,7 +186,7 @@ describe('Montana municipal family', () => {
       mayor?.placeholder,
     ]).toEqual([
       'mayor',
-      null,
+      CONSOLIDATED_EXCLUDED,
       'at_large',
       1,
       4,
@@ -161,7 +219,7 @@ describe('Montana municipal family', () => {
       council?.pay,
     ]).toEqual([
       'city-council',
-      null,
+      CONSOLIDATED_EXCLUDED,
       true,
       { arrangement: 'at_large', count: null, district_count: null, label_pattern: null },
       null,
@@ -179,5 +237,48 @@ describe('Montana municipal family', () => {
         scope: 'city',
       }),
     ]);
+  });
+  it('each saved unit expands to its offices', () => {
+    // A city or town: the mayor and the council placeholder (08 section 5.6 rule 2: one office,
+    // placeholder, its size each municipality's), on the unit's place district.
+    const cityOffices = (name: string, district: string) => [
+      [`${name} Council`, 'city-council', 1, true, district],
+      [`${name} Mayor`, 'mayor', 1, false, district],
+    ];
+    expect(unitOffices(KALISPELL)).toEqual(cityOffices('Kalispell city', 'tiger:place:3040075'));
+    expect(unitOffices(COLUMBIA_FALLS)).toEqual(
+      cityOffices('Columbia Falls city', 'tiger:place:3016600'),
+    );
+    expect(unitOffices(LIMA)).toEqual(cityOffices('Lima town', 'tiger:place:3043525'));
+    // Butte-Silver Bow takes neither default entry (its charter governs); alone, the fragment
+    // gives it PIPE-expand step 3's placeholder office of the type.
+    expect(unitOffices(BUTTE_SILVER_BOW)).toEqual([
+      ['Butte-Silver Bow', 'city-council', 1, true, 'tiger:concity:3011390'],
+    ]);
+  });
+
+  it('the council is elected at each odd-year municipal election; the mayor has no year', () => {
+    // The window runs from 2025-11-02 to 2029-12-06. The municipal general is the first Tuesday
+    // after the first Monday in November of each odd year (13-1-104 (3)); the primary, if needed, the
+    // Tuesday after the second Monday in September (13-1-107 (2)).
+    const council = officeOf(KALISPELL, 'city-council');
+    const rows = electionsOf(run, council.slug).map((e) => [
+      e.election_date,
+      e.kind,
+      ...tracksOf(run, e.source_key).map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time]),
+    ]);
+    // From Ch. 643, L. 2025: the declaration 105 to 90 days before the primary (13-10-201 (7)),
+    // the write-in by 5 p.m. on the 90th day before the general (13-1-403 (2)(a)).
+    expect(rows).toEqual([
+      ['2025-11-04', 'general', ['write_in', null, '2025-08-06', '17:00']],
+      ['2027-09-14', 'primary', ['nonpartisan', '2027-06-01', '2027-06-16', '17:00']],
+      ['2027-11-02', 'general', ['write_in', null, '2027-08-04', '17:00']],
+      ['2029-09-11', 'primary', ['nonpartisan', '2029-05-29', '2029-06-13', '17:00']],
+      ['2029-11-06', 'general', ['write_in', null, '2029-08-08', '17:00']],
+    ]);
+    // The mayor's four-year term falls in a year each municipality's history sets (D-923).
+    for (const key of [KALISPELL, COLUMBIA_FALLS, LIMA]) {
+      expect(electionsOf(run, officeOf(key, 'mayor').slug)).toEqual([]);
+    }
   });
 });
