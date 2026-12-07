@@ -1,7 +1,10 @@
-// West Virginia's courts fragment (data/templates/wv/courts.yaml) checked alone with the family's
-// rules part (D-950, D-951). Every expected value below is written by hand from the fragment,
-// W. Va. Code §§ 3-1-16, 50-1-2, 51-1-1, 51-2-1, 51-2A-3 and 51-11-3, and the part.
-import { readFile } from 'node:fs/promises';
+// West Virginia's courts fragment (data/templates/wv/courts.yaml) checked alone and expanded in
+// process over the captured rows of Kanawha (54039), Pleasants (54073) and Wirt (54105) counties
+// with the state's own row, with the family's rules part (D-950, D-951). Every expected value below
+// is written by hand from the fragment, W. Va. Code §§ 3-1-16, 3-1-17, 3-5-1, 50-1-2, 51-1-1,
+// 51-2-1, 51-2A-3 and 51-11-6, and the part.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
@@ -14,7 +17,7 @@ import {
   WV_COURT_SUPREME,
   wvCourtsPart,
 } from '@citizenrun/rules/states/wv/courts';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
@@ -23,9 +26,15 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
 
+const TODAY = '2026-11-16';
+const NOW = new Date('2026-11-16T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'wv', 'courts.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'wv', 'courts');
 
+const STATE_KEY = 'state:WV';
 const COURT_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES.courts);
 /** The 55 county GEOIDs of the Census county code list (54001 to 54109, odd). */
 const ALL_COUNTIES = Array.from(
@@ -70,13 +79,34 @@ function withStubIds(rules: StateRules, template: StateTemplate): StateRules {
   };
 }
 
+let dir: string;
 let fragment: FragmentTemplate;
 let rules: StateRules;
+let run: PilotRun;
+let countyKeys: ReadonlyMap<string, string>;
 
 beforeAll(async () => {
   fragment = await fragmentTemplateForTest(FRAGMENT);
   rules = withStubIds(PART_RULES, fragment.template);
 });
+
+function courtOffices(jurisdictionKey: string) {
+  return officesOf(run, jurisdictionKey).filter((o) => COURT_TYPES.has(o.office_type_id));
+}
+
+function rows(jurisdictionKey: string) {
+  return courtOffices(jurisdictionKey)
+    .map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.partisan, o.district_key])
+    .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0));
+}
+
+function countyKey(name: string): string {
+  const key = countyKeys.get(name);
+  if (key === undefined) {
+    throw new Error(`the capture holds no ${name}`);
+  }
+  return key;
+}
 
 function setsOf(prefix: string) {
   return fragment.template.county_sets.filter((s) => s.id.startsWith(prefix));
@@ -214,6 +244,159 @@ describe('West Virginia courts fragment', () => {
       expect(entry.office_type).toBe('trial-judge');
       expect(entry.schedule).toBe(WV_COURT_MAGISTRATE);
       expect(entry.partisan?.value).toBe(false);
+    }
+  });
+});
+
+describe('West Virginia courts fragment expanded over the saved units', () => {
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'wv-courts-'));
+    const templatePath = join(dir, 'wv.yaml');
+    await writeFile(templatePath, fragment.text);
+    const units = await loadPilotUnits(FIXTURE);
+    countyKeys = new Map(
+      units.jurisdictions.filter((j) => j.kind === 'county').map((j) => [j.name, j.source_key]),
+    );
+    run = await runPilotExpansion({ templatePath, rules, units, today: TODAY, now: NOW });
+  }, 60_000);
+
+  afterAll(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // The capture holds Kanawha, Pleasants and Wirt: the Third and Eighth circuits and the Third,
+    // Fifth and Eleventh family court circuits keep their captured counties; the others are removed
+    // with their entries.
+    expect(rows(STATE_KEY)).toEqual([
+      [
+        'Family Court Judge, Eleventh Family Court Circuit',
+        'trial-judge',
+        5,
+        8,
+        false,
+        'county_union:WV:court-family-11',
+      ],
+      [
+        'Family Court Judge, Fifth Family Court Circuit',
+        'trial-judge',
+        2,
+        8,
+        false,
+        'county_union:WV:court-family-5',
+      ],
+      [
+        'Family Court Judge, Third Family Court Circuit',
+        'trial-judge',
+        2,
+        8,
+        false,
+        'county_union:WV:court-family-3',
+      ],
+      [
+        'Judge of the Circuit Court, Eighth Judicial Circuit',
+        'trial-judge',
+        8,
+        8,
+        false,
+        'county_union:WV:court-circuit-8',
+      ],
+      [
+        'Judge of the Circuit Court, Third Judicial Circuit',
+        'trial-judge',
+        2,
+        8,
+        false,
+        'county_union:WV:court-circuit-3',
+      ],
+      [
+        'Judge of the Intermediate Court of Appeals of West Virginia',
+        'state-appellate-judge',
+        3,
+        10,
+        false,
+        'tiger:state:54',
+      ],
+      [
+        'Justice of the Supreme Court of Appeals of West Virginia',
+        'state-appellate-judge',
+        5,
+        12,
+        false,
+        'tiger:state:54',
+      ],
+    ]);
+    for (const [name, seats, geoid] of [
+      ['Kanawha County', 13, '54039'],
+      ['Pleasants County', 2, '54073'],
+      ['Wirt County', 2, '54105'],
+    ] as const) {
+      expect(rows(countyKey(name)), name).toEqual([
+        [`${name} Magistrate`, 'trial-judge', seats, 4, false, `tiger:county:${geoid}`],
+      ]);
+    }
+  });
+
+  it('elections follow the schedules', () => {
+    // Window 2025-10-12 to 2029-11-15. The justices' group A (2016, every 12) elects one seat on
+    // 9 May 2028; the appeals judges' group B on 12 May 2026 and group C on 9 May 2028; the
+    // magistrates on 9 May 2028; the circuit and family judges next in 2032, past the window.
+    const elections = (key: string) =>
+      courtOffices(key).flatMap((o) =>
+        electionsOf(run, o.slug).map((e) => [o.title, e.election_date, e.kind, e.party]),
+      );
+    expect(elections(STATE_KEY)).toEqual([
+      [
+        'Judge of the Intermediate Court of Appeals of West Virginia',
+        '2026-05-12',
+        'general',
+        null,
+      ],
+      [
+        'Judge of the Intermediate Court of Appeals of West Virginia',
+        '2028-05-09',
+        'general',
+        null,
+      ],
+      ['Justice of the Supreme Court of Appeals of West Virginia', '2028-05-09', 'general', null],
+    ]);
+    expect(elections(countyKey('Kanawha County'))).toEqual([
+      ['Kanawha County Magistrate', '2028-05-09', 'general', null],
+    ]);
+    // The seats up at the next election on or after today: one justice (group A) and one appeals
+    // judge (group C) in 2028, all thirteen of Kanawha's magistrates; none in the window for the
+    // circuit and family judges.
+    const upNext = (key: string) =>
+      courtOffices(key)
+        .map((o) => [o.title, o.seats_up_next])
+        .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+    expect(upNext(STATE_KEY)).toEqual([
+      ['Family Court Judge, Eleventh Family Court Circuit', null],
+      ['Family Court Judge, Fifth Family Court Circuit', null],
+      ['Family Court Judge, Third Family Court Circuit', null],
+      ['Judge of the Circuit Court, Eighth Judicial Circuit', null],
+      ['Judge of the Circuit Court, Third Judicial Circuit', null],
+      ['Judge of the Intermediate Court of Appeals of West Virginia', 1],
+      ['Justice of the Supreme Court of Appeals of West Virginia', 1],
+    ]);
+    expect(upNext(countyKey('Kanawha County'))).toEqual([['Kanawha County Magistrate', 13]]);
+  });
+
+  it('judges sit on their circuits’ county unions', () => {
+    const unions = run.expand.districts
+      .filter((d) => d.source_key.startsWith('county_union:WV:'))
+      .map((d) => d.source_key)
+      .sort();
+    expect(unions).toEqual([
+      'county_union:WV:court-circuit-3',
+      'county_union:WV:court-circuit-8',
+      'county_union:WV:court-family-11',
+      'county_union:WV:court-family-3',
+      'county_union:WV:court-family-5',
+    ]);
+    const geometryKeys = new Set(run.expand.geometry.map((g) => g.source_key));
+    for (const key of unions) {
+      expect(geometryKeys.has(key), key).toBe(true);
     }
   });
 });
