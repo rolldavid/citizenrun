@@ -160,7 +160,11 @@ describe('the post decision', () => {
 
   it("a suspended author's post stays processing", async () => {
     const clock = new FakeClock();
-    const author = await insertUser(getTestDb(), { status: 'suspended' });
+    const author = await insertUser(getTestDb(), {
+      status: 'suspended',
+      suspendedAt: clock.now(),
+      suspendedReason: 'spam',
+    });
     const post = await processingPost(author);
 
     expect(await decide(post.id, await decideContext(clock))).toBe('waiting');

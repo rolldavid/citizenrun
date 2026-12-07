@@ -95,7 +95,11 @@ describe('the post state machine in the worker', () => {
 
   it("a suspended author's post does not go live", async () => {
     const clock = new FakeClock();
-    const author = await insertUser(getTestDb(), { status: 'suspended' });
+    const author = await insertUser(getTestDb(), {
+      status: 'suspended',
+      suspendedAt: clock.now(),
+      suspendedReason: 'spam',
+    });
     const post = await insertPost(getTestDb(), {
       authorId: author.id,
       status: 'processing',
