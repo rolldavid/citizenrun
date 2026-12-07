@@ -1,0 +1,492 @@
+# Missouri: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/mo/).
+schema_version: 1
+state: 'MO'
+calendar_pages:
+  - url: 'https://www.sos.mo.gov/elections/calendar'
+    scope: 'school_district'
+    notes: 'Missouri Election Calendar: the general municipal election day in April and the first and last days for candidate filing for school board and community college trustee seats.'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.291'
+      quote: 'Except as provided in section 162.563, the voters of each seven-director district other than urban districts shall, at municipal elections, elect two directors who are citizens of the United States and resident taxpayers of the district, who have resided in the district for one year next preceding their election or appointment, and who are at least twenty-four years of age.'
+      citation: 'RSMo 162.291'
+    offices:
+      # Every seven-director district, and the urban districts whose terms 162.481 also makes three
+      # years with an election each April; the districts with their own entries below are left out.
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(Kansas City 33|Independence 30|St\. Louis City|St\. Charles R-VI|Fort Zumwalt R-II|Francis Howell R-III|Wentzville R-IV|Orchard Farm R-V) School District$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.459'
+            quote: 'Notwithstanding other provisions of law to the contrary, the school board of each school district designated in the statutes as a seven-director or urban school district shall consist of seven members.'
+            citation: 'RSMo 162.459.1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.459'
+          quote: 'Notwithstanding other provisions of law to the contrary, the school board of each school district designated in the statutes as a seven-director or urban school district shall consist of seven members.'
+          citation: 'RSMo 162.459.1'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.261'
+          quote: 'The government and control of a seven-director school district, other than an urban district, is vested in a board of education of seven members, who hold their office for three years, except as provided in sections 162.241 and 162.563, and until their successors are duly elected and qualified.'
+          citation: 'RSMo 162.261.1'
+        term_limit_terms: null
+        schedule: 'mo_school_april'
+        track_set: 'mo_school_declaration'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.291'
+            quote: 'Except as provided in section 162.563, the voters of each seven-director district other than urban districts shall, at municipal elections, elect two directors who are citizens of the United States and resident taxpayers of the district, who have resided in the district for one year next preceding their election or appointment, and who are at least twenty-four years of age.'
+            citation: 'RSMo 162.291'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Two directors at each municipal election and three every third year, in years that differ
+        # from district to district (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.459'
+          quote: 'At the first election for members of the school board in each of such districts after January 1, 1993, and each three years thereafter, three members of the school board shall be elected;'
+          citation: 'RSMo 162.459.2'
+      - key: 'board-of-education-kansas-city-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Kansas City 33 School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education (At Large)'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'
+            quote: 'Two directors shall be at-large directors and five directors shall represent the subdistricts, with one director from each of the subdistricts.'
+            citation: 'RSMo 162.492.2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'
+          quote: 'Beginning at the election for school directors in 2019, the number of directors on the board shall be reduced from nine to seven.'
+          citation: 'RSMo 162.492.2'
+        # 162.492.2: one at-large director elected in 2019 for two years, the other for four, and
+        # every term four years after.
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2021
+          - group: 'B'
+            seats: 1
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'
+          quote: 'Thereafter, all seven directors shall serve a four-year term.'
+          citation: 'RSMo 162.492.2'
+        term_limit_terms: null
+        schedule: 'mo_school_charter_date'
+        track_set: 'mo_school_kansas_city'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'
+          quote: 'The names of all candidates shall appear upon the ballot without party designation and in the order of the priority of the times of filing their petitions of nomination.'
+          citation: 'RSMo 162.492.5'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.471'
+            quote: "Except as provided in section 162.563, each director shall be a voter of the district who has resided within this state for one year next preceding the director's election or appointment and who is at least twenty-four years of age."
+            citation: 'RSMo 162.471.2'
+          - kind: 'residency'
+            value: 'voter of the district, resident of the state for one year before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.471'
+            quote: "Except as provided in section 162.563, each director shall be a voter of the district who has resided within this state for one year next preceding the director's election or appointment and who is at least twenty-four years of age."
+            citation: 'RSMo 162.471.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'board-of-education-kansas-city-subdistrict'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Kansas City 33 School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'
+            quote: 'Two directors shall be at-large directors and five directors shall represent the subdistricts, with one director from each of the subdistricts.'
+            citation: 'RSMo 162.492.2'
+          label_pattern: 'Subdistrict {n}'
+        body_size:
+          value: 7
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'
+          quote: 'Beginning at the election for school directors in 2019, the number of directors on the board shall be reduced from nine to seven.'
+          citation: 'RSMo 162.492.2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'
+          quote: 'Thereafter, all seven directors shall serve a four-year term.'
+          citation: 'RSMo 162.492.2'
+        term_limit_terms: null
+        schedule: 'mo_school_charter_date'
+        track_set: 'mo_school_kansas_city'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'
+          quote: 'The names of all candidates shall appear upon the ballot without party designation and in the order of the priority of the times of filing their petitions of nomination.'
+          citation: 'RSMo 162.492.5'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.471'
+            quote: "Except as provided in section 162.563, each director shall be a voter of the district who has resided within this state for one year next preceding the director's election or appointment and who is at least twenty-four years of age."
+            citation: 'RSMo 162.471.2'
+          - kind: 'residency'
+            value: 'resident of the subdistrict'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'
+            quote: 'In addition to other qualifications prescribed by law, each member elected from a subdistrict shall be a resident of the subdistrict from which he or she is elected.'
+            citation: 'RSMo 162.492.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'board-of-education-st-louis-city'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^St\. Louis City School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.601'
+            quote: 'Members of the board of directors shall be elected to represent seven subdistricts.'
+            citation: 'RSMo 162.601.7'
+          label_pattern: 'Subdistrict {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.601'
+          quote: 'who shall hold office for four years, and until their successors are elected and qualified.'
+          citation: 'RSMo 162.601.5'
+        term_limit_terms: null
+        schedule: 'mo_school_april_cycle'
+        track_set: 'mo_school_st_louis_petition'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the subdistrict'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.601'
+            quote: 'A member shall reside in and be elected in the subdistrict which the member is elected to represent.'
+            citation: 'RSMo 162.601.8'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # An urban district (RSMo 160.011(14)) that none of 162.481's subsections 3 to 6 names: its
+      # terms and election years are not settled from the statute alone, so none is written.
+      - key: 'board-of-education-independence'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Independence 30 School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.459'
+            quote: 'Notwithstanding other provisions of law to the contrary, the school board of each school district designated in the statutes as a seven-director or urban school district shall consist of seven members.'
+            citation: 'RSMo 162.459.1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.459'
+          quote: 'Notwithstanding other provisions of law to the contrary, the school board of each school district designated in the statutes as a seven-director or urban school district shall consist of seven members.'
+          citation: 'RSMo 162.459.1'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'mo_school_april_cycle'
+        track_set: 'mo_school_declaration'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.471'
+            quote: "Except as provided in section 162.563, each director shall be a voter of the district who has resided within this state for one year next preceding the director's election or appointment and who is at least twenty-four years of age."
+            citation: 'RSMo 162.471.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The districts lying mostly in a county of 400,000 to 500,000 inhabitants (St. Charles
+      # County): elected in November of even-numbered years from 2028.
+      - key: 'board-of-education-st-charles-county'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(St\. Charles R-VI|Fort Zumwalt R-II|Francis Howell R-III|Wentzville R-IV|Orchard Farm R-V) School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.459'
+            quote: 'Notwithstanding other provisions of law to the contrary, the school board of each school district designated in the statutes as a seven-director or urban school district shall consist of seven members.'
+            citation: 'RSMo 162.459.1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.459'
+          quote: 'Notwithstanding other provisions of law to the contrary, the school board of each school district designated in the statutes as a seven-director or urban school district shall consist of seven members.'
+          citation: 'RSMo 162.459.1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.082'
+          quote: 'the term of every school board member elected in 2028 and every year thereafter shall be four years, notwithstanding any provision of law to the contrary.'
+          citation: 'RSMo 162.082.1'
+        term_limit_terms: null
+        schedule: 'mo_school_st_charles'
+        track_set: 'mo_school_declaration'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.291'
+            quote: 'Except as provided in section 162.563, the voters of each seven-director district other than urban districts shall, at municipal elections, elect two directors who are citizens of the United States and resident taxpayers of the district, who have resided in the district for one year next preceding their election or appointment, and who are at least twenty-four years of age.'
+            citation: 'RSMo 162.291'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.082'
+          quote: 'In an even-numbered year, the number of school board seats to be elected shall be equal to those with terms that would have expired in the previous odd-numbered year and those with terms expiring in such even-numbered year.'
+          citation: 'RSMo 162.082.3'
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.840'
+      quote: 'After organization, the voters of the community college district shall vote for trustees and on all other propositions provided by law for submission at school elections which are applicable to community college districts.'
+      citation: 'RSMo 178.840.1'
+    offices:
+      - key: 'board-of-trustees'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^(?!(St\.louis Community College|Metropolitan Community Colleges)$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.820'
+            quote: 'In the organization election, six trustees shall be elected at large throughout the entire proposed district.'
+            citation: 'RSMo 178.820.1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.820'
+          quote: 'In the organization election, six trustees shall be elected at large throughout the entire proposed district.'
+          citation: 'RSMo 178.820.1'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.820'
+          quote: 'Thereafter, the trustees shall be elected for terms of six years each.'
+          citation: 'RSMo 178.820.1'
+        term_limit_terms: null
+        schedule: 'mo_school_april_cycle'
+        track_set: 'mo_school_declaration'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.820'
+            quote: 'Candidates for the office of trustee shall be citizens of the United States, at least twenty-one years of age, who have been voters of the district for at least one whole year preceding the election,'
+            citation: 'RSMo 178.820.5'
+          - kind: 'registered_voter'
+            value: 'voter of the district for at least one whole year before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.820'
+            quote: 'Candidates for the office of trustee shall be citizens of the United States, at least twenty-one years of age, who have been voters of the district for at least one whole year preceding the election,'
+            citation: 'RSMo 178.820.5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # A district of more than 450,000 residents elects its trustees from four to six subdistricts
+      # of its own plan (RSMo 178.820.2): the seats each subdistrict elects are the plan's.
+      - key: 'board-of-trustees-subdistricts'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^(St\.louis Community College|Metropolitan Community Colleges)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.820'
+          quote: 'Thereafter, the trustees shall be elected for terms of six years each.'
+          citation: 'RSMo 178.820.1'
+        term_limit_terms: null
+        schedule: 'mo_school_april_cycle'
+        track_set: 'mo_school_declaration'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'domiciled and resident in the subdistrict'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=178.820'
+            quote: 'Any person running for election as a trustee of a subdistrict shall be domiciled and a resident therein.'
+            citation: 'RSMo 178.820.4'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'special-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.910'
+      quote: 'At the elections conducted pursuant to section 162.865, the voters of a special district with a population of not more than one hundred thousand persons shall elect, by ballot, two board members to succeed those whose terms have expired'
+      citation: 'RSMo 162.910'
+    offices:
+      # The special district of more than 100,000 persons (St. Louis County) has its board chosen by
+      # its governing council (RSMo 162.867.2) and no entry here.
+      - key: 'special-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Pemiscot Co Special Sch Dist$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.865'
+            quote: 'The seven receiving the largest number of votes shall be elected'
+            citation: 'RSMo 162.865'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.865'
+          quote: 'The seven receiving the largest number of votes shall be elected'
+          citation: 'RSMo 162.865'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.910'
+          quote: 'the board members so elected shall hold office for terms of three years and until their successors have been elected and qualified'
+          citation: 'RSMo 162.910'
+        term_limit_terms: null
+        schedule: 'mo_school_april'
+        track_set: 'mo_school_declaration'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.860'
+            quote: 'Candidates for membership on the board of education of a special school district with a population of not more than one hundred thousand persons shall be citizens of the United States and voters of the proposed district who have resided within the state for one year next preceding the election and who are at least twenty-four years of age.'
+            citation: 'RSMo 162.860'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.910'
+          quote: 'At the elections conducted pursuant to section 162.865, the voters of a special district with a population of not more than one hundred thousand persons shall elect, by ballot, two board members to succeed those whose terms have expired'
+          citation: 'RSMo 162.910'
