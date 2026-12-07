@@ -1,0 +1,19 @@
+schema_version: 1
+state: 'DC'
+special_districts:
+  - key: 'transit-authority'
+    enabling_statute:
+      value: 'D.C. Code § 9-1107.01 (Washington Metropolitan Area Transit Authority Compact)'
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/9-1107.01'
+      quote: 'There is hereby created, as an instrumentality and agency of each of the signatory parties hereto, the Washington Metropolitan Area Transit Authority which shall be a body corporate and politic'
+      citation: 'D.C. Code § 9-1107.01, Compact Art. III, § 4'
+    elected:
+      value: false
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/9-1107.01'
+      quote: 'For Virginia, the Directors shall be appointed by the Northern Virginia Transportation Commission; for the District of Columbia, by the Council of the District of Columbia; for Maryland, by the Washington Suburban Transit Commission; and for the federal government, by the Secretary of the United States Department of Transportation.'
+      citation: 'D.C. Code § 9-1107.01, Compact Art. III, § 5(a)'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns: []
+    offices: []
