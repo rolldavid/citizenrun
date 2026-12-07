@@ -1,0 +1,20 @@
+# Hawaii: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/hi/).
+# Hawaii runs one statewide public school system, whose Board of Education the Governor appoints
+# (Haw. Const. art. X, sec. 2) and whose superintendent the Board appoints (art. X, sec. 3); the
+# University of Hawaii's regents, who also govern its community colleges, are appointed too (art. X,
+# sec. 6). So no school or education office is elected: the one school unit of the Census listing
+# takes a government type that is not elected, and no statewide entry, county set or calendar page
+# is written.
+schema_version: 1
+state: 'HI'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: false
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'The governor shall nominate and, by and with the advice and consent of the senate, appoint the members of the board of education, as provided by law.'
+      citation: 'Haw. Const. art. X, § 2'
+    offices: []

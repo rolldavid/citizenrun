@@ -1,3 +1,4 @@
+import { LINK_REL } from '@citizenrun/shared';
 import { act, cleanup, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
@@ -66,6 +67,13 @@ const STATE_NAMES = [
   'ownProfileAvatarPending',
   'ownProfileBioHeld',
   'ownProfileLongText',
+  'user',
+  'userFollowing',
+  'userNoName',
+  'userLoggedOut',
+  'userBlocked',
+  'userLongBio',
+  'userWithPhoto',
 ] as const;
 
 const ALL: Readonly<Record<StateName, ProfileHeaderProps>> = STATES;
@@ -113,34 +121,36 @@ function precedes(first: Element, second: Element): boolean {
 }
 
 describe('ProfileHeader', () => {
-  it('renders every state', () => {
+  // One theme and one text size a case: twenty headers four times over is a long case on a slow machine.
+  it.each([
+    ['renders every state', 'light', 1],
+    ['renders every state at large text', 'light', 1.3],
+    ['renders every state in the dark', 'dark', 1],
+    ['renders every state in the dark at large text', 'dark', 1.3],
+  ] as const)('%s', (_case, theme, scale) => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
-    for (const theme of ['light', 'dark'] as const) {
-      for (const scale of [1, 1.3]) {
-        for (const state of STATE_NAMES) {
-          const fixture = ALL[state];
-          const header = draw(fixture, { theme, textScale: scale });
-          const name = `${state} ${theme} ${String(scale)}`;
-          // The round avatar of 80, then the words 16 from it.
-          const avatar = avatarOf(header);
-          expect(avatar.style.width, name).toBe(`${String(size.avatar.xl)}px`);
-          expect(avatar.style.height, name).toBe(`${String(size.avatar.xl)}px`);
-          const row = header.firstElementChild;
-          expect(row instanceof HTMLElement ? row.style.columnGap : '', name).toBe(
-            `${String(space.x4)}px`,
-          );
-          // The name in the heading role, at full contrast, wrapping as far as it needs.
-          const title = within(header).getByRole('heading');
-          expect(title.textContent, name).toBe(fixture.name ?? fixture.handle);
-          expect(title.style.fontFamily, name).toBe(typography.heading.style.fontFamily);
-          expect(parseFloat(title.style.fontSize), name).toBeCloseTo(
-            (typography.heading.style.fontSize ?? 0) * scale,
-          );
-          expect(title.style.color, name).toBe(written(color[theme].text));
-          expect(window.getComputedStyle(title).webkitLineClamp, name).not.toBe('1');
-        }
-      }
+    for (const state of STATE_NAMES) {
+      const fixture = ALL[state];
+      const header = draw(fixture, { theme, textScale: scale });
+      const name = `${state} ${theme} ${String(scale)}`;
+      // The round avatar of 80, then the words 16 from it.
+      const avatar = avatarOf(header);
+      expect(avatar.style.width, name).toBe(`${String(size.avatar.xl)}px`);
+      expect(avatar.style.height, name).toBe(`${String(size.avatar.xl)}px`);
+      const row = header.firstElementChild;
+      expect(row instanceof HTMLElement ? row.style.columnGap : '', name).toBe(
+        `${String(space.x4)}px`,
+      );
+      // The name in the heading role, at full contrast, wrapping as far as it needs.
+      const title = within(header).getByRole('heading');
+      expect(title.textContent, name).toBe(fixture.name ?? fixture.handle);
+      expect(title.style.fontFamily, name).toBe(typography.heading.style.fontFamily);
+      expect(parseFloat(title.style.fontSize), name).toBeCloseTo(
+        (typography.heading.style.fontSize ?? 0) * scale,
+      );
+      expect(title.style.color, name).toBe(written(color[theme].text));
+      expect(window.getComputedStyle(title).webkitLineClamp, name).not.toBe('1');
     }
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
@@ -148,7 +158,7 @@ describe('ProfileHeader', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the thirteen states', () => {
+  it('the fixtures hold the twenty states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.person).toMatchObject({
       image: null,
@@ -188,6 +198,28 @@ describe('ProfileHeader', () => {
     );
     expect(STATES.ownProfileLongText.name).toHaveLength(50);
     expect(STATES.ownProfileLongText.bio).toHaveLength(160);
+    expect(STATES.user).toMatchObject({
+      image: null,
+      name: 'Renee Castillo',
+      handle: 'renee.castillo',
+      bio: 'Riverbend. Water board meetings, every one. https://example.test/riverbend',
+      link: { domain: 'example.test' },
+      notice: null,
+    });
+    expect(STATES.user.stats.map((stat) => stat.text)).toEqual([
+      '4 posts',
+      '31 followers',
+      '58 following',
+    ]);
+    expect(STATES.user.actions).toHaveLength(1);
+    expect(STATES.userFollowing.actions).toHaveLength(1);
+    expect(STATES.userNoName.name).toBeNull();
+    expect(STATES.userLoggedOut.actions).toHaveLength(0);
+    expect(STATES.userLoggedOut.stats.some((stat) => 'href' in stat)).toBe(false);
+    expect(STATES.userBlocked.notice).toBe('You blocked this account.');
+    expect(STATES.userBlocked.actions).toHaveLength(1);
+    expect(STATES.userLongBio.bio).toHaveLength(160);
+    expect(STATES.userWithPhoto.image).not.toBeNull();
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -262,18 +294,22 @@ describe('ProfileHeader', () => {
     expect(header.querySelectorAll('[role="button"], [role="link"], a')).toHaveLength(0);
     expect(header.children).toHaveLength(1);
 
-    // The stats are not drawn yet, whatever a caller passes.
+    // Counts a caller passes are drawn as the row of counts, under the lines.
     const counted = draw({
       ...STATES.person,
       stats: [{ id: 'followers', text: '31 followers', href: '/dev/gallery' }],
     });
-    expect(within(counted).queryByText('31 followers')).toBeNull();
-    expect(counted.querySelectorAll('a')).toHaveLength(0);
+    const count = within(counted).getByRole('link', { name: '31 followers' });
+    expect(count.getAttribute('href')).toBe('/dev/gallery');
+    expect(
+      precedes(within(counted).getByText('County Treasurer · Fixture Wren County, ZZ'), count),
+    ).toBe(true);
+    expect(counted.querySelectorAll('a')).toHaveLength(1);
 
     // An account: the handle in meta under the name, the bio at full contrast, then the action
     // under the row.
     const account = draw(STATES.withActions);
-    const handle = within(account).getByText('dana_okafor');
+    const handle = within(account).getByText('@dana_okafor');
     expect(handle.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
     expect(handle.style.color).toBe(written(color.light.textSecondary));
     expect(precedes(within(account).getByRole('heading', { level: 1 }), handle)).toBe(true);
@@ -347,7 +383,7 @@ describe('ProfileHeader', () => {
     const header = draw({ ...STATES.blocked, photoCredit: CREDIT });
     // The name, the handle and the sentence, in body.
     expect(within(header).getByRole('heading', { level: 1, name: 'Dana Okafor' })).toBeDefined();
-    expect(within(header).getByText('dana_okafor')).toBeDefined();
+    expect(within(header).getByText('@dana_okafor')).toBeDefined();
     const notice = within(header).getByText('You blocked this account.');
     expect(notice.style.fontFamily).toBe(typography.body.style.fontFamily);
     expect(parseFloat(notice.style.fontSize)).toBe(typography.body.style.fontSize);
@@ -386,7 +422,7 @@ describe('ProfileHeader', () => {
       const name = within(header).getByRole('heading', { level: 1, name: 'Jo Marsh' });
       expect(avatarOf(header).textContent, theme).toBe('JM');
       expect(avatarOf(header).style.width, theme).toBe(`${String(size.avatar.xl)}px`);
-      const handle = within(header).getByText('jomarsh');
+      const handle = within(header).getByText('@jomarsh');
       expect(handle.style.color, theme).toBe(written(color[theme].textSecondary));
       expect(precedes(name, handle), theme).toBe(true);
       const bio = within(header).getByText('Alder. Night shift, day questions.');
@@ -406,16 +442,22 @@ describe('ProfileHeader', () => {
       // No row of counts, and no room kept for one: the words, then the action.
       expect(header.children, theme).toHaveLength(2);
       expect(header.textContent, theme).toBe(
-        'JMJo MarshjomarshAlder. Night shift, day questions.Edit profile',
+        'JMJo Marsh@jomarshAlder. Night shift, day questions.Edit profile',
       );
     }
-    // Counts a caller passes are still not drawn.
+    // Counts a caller passes are drawn under the bio, and one that is pressed is a button.
     const counted = draw({
       ...STATES.ownProfile,
       stats: [{ id: 'followers', text: '31 followers', onPress: () => undefined }],
     });
-    expect(within(counted).queryByText('31 followers')).toBeNull();
-    expect(within(counted).getAllByRole('button')).toHaveLength(1);
+    const count = within(counted).getByRole('button', { name: '31 followers' });
+    expect(precedes(within(counted).getByText('Alder. Night shift, day questions.'), count)).toBe(
+      true,
+    );
+    expect(precedes(count, within(counted).getByRole('button', { name: 'Edit profile' }))).toBe(
+      true,
+    );
+    expect(within(counted).getAllByRole('button')).toHaveLength(2);
   });
 
   it('the note', () => {
@@ -425,7 +467,8 @@ describe('ProfileHeader', () => {
       const note = within(pending).getByText('Your new photo is being checked.');
       // One secondary caption line, right after the bio and 4 from it.
       expect(precedes(bio, note), theme).toBe(true);
-      expect(bio.nextElementSibling, theme).toBe(note);
+      const bioBlock = [...(note.parentElement?.children ?? [])].find((part) => part.contains(bio));
+      expect(bioBlock?.nextElementSibling, theme).toBe(note);
       expect(note.style.fontFamily, theme).toBe(typography.caption.style.fontFamily);
       expect(note.style.color, theme).toBe(written(color[theme].textSecondary));
       expect(note.parentElement?.style.rowGap, theme).toBe(`${String(space.x1)}px`);
@@ -471,7 +514,11 @@ describe('ProfileHeader', () => {
     texts.props = [];
     const header = draw(STATES.ownProfileLongText, { textScale: 1.3 });
     const lines = (words: string): unknown => {
-      const props = texts.props.find((text) => text['children'] === words);
+      // Plain words are a text's one child; a bio is a text of segments, of which these are one.
+      const props = texts.props.find((text) => {
+        const children: unknown = text['children'];
+        return children === words || (Array.isArray(children) && children.flat().includes(words));
+      });
       if (props === undefined) {
         throw new Error(`"${words}" is not drawn`);
       }
@@ -486,5 +533,141 @@ describe('ProfileHeader', () => {
     const words = within(header).getByRole('heading').closest<HTMLElement>('[style*="min-width"]');
     expect(words?.style.minWidth).toBe('0px');
     expect(words?.style.flexGrow).toBe('1');
+  });
+
+  it('a user header', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const header = draw(STATES.user, { theme });
+      const name = within(header).getByRole('heading', { level: 1, name: 'Renee Castillo' });
+      // The handle as it is written, in meta, quiet, under the name.
+      const handle = within(header).getByText('@renee.castillo');
+      expect(handle.style.fontFamily, theme).toBe(typography.meta.style.fontFamily);
+      expect(handle.style.color, theme).toBe(written(color[theme].textSecondary));
+      expect(precedes(name, handle), theme).toBe(true);
+      expect(within(header).queryByText('renee.castillo'), theme).toBeNull();
+      // The bio in caption at full contrast, and the address in it a link a person wrote.
+      const bio = screen.getByTestId('gallery.profile-header-user-bio');
+      expect(bio.style.fontFamily, theme).toBe(typography.caption.style.fontFamily);
+      expect(bio.style.color, theme).toBe(written(color[theme].text));
+      expect(bio.textContent, theme).toBe(STATES.user.bio);
+      const inBio = screen.getByTestId('gallery.profile-header-user-bio-link');
+      expect(bio.contains(inBio), theme).toBe(true);
+      expect(inBio.tagName, theme).toBe('A');
+      expect(inBio.getAttribute('href'), theme).toBe('https://example.test/riverbend');
+      expect(inBio.getAttribute('rel'), theme).toBe(LINK_REL);
+      expect(inBio.getAttribute('target'), theme).toBe('_blank');
+      // The account's own link shows its domain, and says the same of itself.
+      const link = screen.getByTestId('gallery.profile-header-user-link');
+      expect(link.tagName, theme).toBe('A');
+      expect(link.textContent, theme).toBe('example.test');
+      expect(link.getAttribute('href'), theme).toBe('https://example.test/');
+      expect(link.getAttribute('rel'), theme).toBe(LINK_REL);
+      expect(link.getAttribute('target'), theme).toBe('_blank');
+      expect(link.style.textDecorationLine, theme).toBe('underline');
+      expect(precedes(bio, link), theme).toBe(true);
+      // Three counts in one row, after the link: the posts as text, the other two as links.
+      const stats = screen.getByTestId('gallery.profile-header-user-stats');
+      expect(stats.textContent, theme).toBe('4 posts·31 followers·58 following');
+      expect(precedes(link, stats), theme).toBe(true);
+      const counts = within(stats).getAllByRole('link');
+      expect(
+        counts.map((count) => count.getAttribute('href')),
+        theme,
+      ).toEqual(['/u/renee.castillo/followers', '/u/renee.castillo/following']);
+      expect(
+        counts.map((count) => count.getAttribute('data-testid')),
+        theme,
+      ).toEqual([
+        'gallery.profile-header-user-stats-followers',
+        'gallery.profile-header-user-stats-following',
+      ]);
+      // The one action, under the words.
+      const follow = within(header).getByRole('button', { name: 'Follow Renee Castillo' });
+      expect(within(header).getAllByRole('button'), theme).toEqual([follow]);
+      expect(precedes(stats, follow), theme).toBe(true);
+      expect(header.children[1]?.contains(follow), theme).toBe(true);
+    }
+
+    // A screen's own ids for the counts take the place of the derived ones.
+    draw({
+      ...STATES.user,
+      statPartTestIDs: {
+        followers: 'gallery.profile-followers',
+        following: 'gallery.profile-following',
+      },
+    });
+    expect(screen.getByTestId('gallery.profile-followers').getAttribute('href')).toBe(
+      '/u/renee.castillo/followers',
+    );
+    expect(screen.getByTestId('gallery.profile-following').getAttribute('href')).toBe(
+      '/u/renee.castillo/following',
+    );
+
+    // Following: the same header, and the button says so.
+    const following = draw(STATES.userFollowing);
+    expect(within(following).getByRole('button').getAttribute('aria-pressed')).toBe('true');
+    // With no name the handle stands as the heading, once.
+    const noName = draw(STATES.userNoName);
+    expect(within(noName).getByRole('heading', { level: 1 }).textContent).toBe('renee.castillo');
+    expect(within(noName).queryByText('@renee.castillo')).toBeNull();
+  });
+
+  it('blocked keeps only the notice and Unblock', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const header = draw(STATES.userBlocked, { theme });
+      // The name, the handle and the sentence under them, in body.
+      const name = within(header).getByRole('heading', { level: 1, name: 'Renee Castillo' });
+      const handle = within(header).getByText('@renee.castillo');
+      const notice = within(header).getByText('You blocked this account.');
+      expect(notice.style.fontFamily, theme).toBe(typography.body.style.fontFamily);
+      expect(notice.style.color, theme).toBe(written(color[theme].text));
+      expect(precedes(name, handle), theme).toBe(true);
+      expect(precedes(handle, notice), theme).toBe(true);
+      // No bio, no link and no counts.
+      expect(screen.queryByTestId('gallery.profile-header-user-blocked-bio'), theme).toBeNull();
+      expect(screen.queryByTestId('gallery.profile-header-user-blocked-link'), theme).toBeNull();
+      expect(screen.queryByTestId('gallery.profile-header-user-blocked-stats'), theme).toBeNull();
+      expect(within(header).queryByText(/Riverbend/), theme).toBeNull();
+      expect(within(header).queryByText('example.test'), theme).toBeNull();
+      expect(within(header).queryByText('31 followers'), theme).toBeNull();
+      expect(header.querySelectorAll('a, [role="link"]'), theme).toHaveLength(0);
+      // One button, the way back, under the sentence.
+      const buttons = within(header).getAllByRole('button');
+      expect(buttons, theme).toHaveLength(1);
+      expect(buttons[0]?.getAttribute('aria-label') ?? buttons[0]?.textContent, theme).toBe(
+        'Unblock',
+      );
+      expect(buttons[0] === undefined ? false : precedes(notice, buttons[0]), theme).toBe(true);
+    }
+  });
+
+  it('logged out counts are text', () => {
+    const header = draw(STATES.userLoggedOut);
+    const stats = screen.getByTestId('gallery.profile-header-user-logged-out-stats');
+    // The counts are read, and none is a link or a button.
+    expect(stats.textContent).toBe('4 posts·31 followers·58 following');
+    expect(within(stats).queryAllByRole('link')).toHaveLength(0);
+    expect(within(stats).queryAllByRole('button')).toHaveLength(0);
+    expect(stats.querySelectorAll('a, [tabindex]')).toHaveLength(0);
+    // Nothing to press but the two links a person wrote, and no row of actions.
+    expect(within(header).queryAllByRole('button')).toHaveLength(0);
+    expect(header.querySelectorAll('a')).toHaveLength(2);
+    expect(header.children).toHaveLength(1);
+  });
+
+  it('a long bio wraps and keeps its link', () => {
+    for (const scale of [1, 1.3]) {
+      draw(STATES.userLongBio, { textScale: scale });
+      const bio = screen.getByTestId('gallery.profile-header-user-long-bio-bio');
+      expect(bio.textContent, String(scale)).toBe(STATES.userLongBio.bio);
+      // Never cut: no line clamp and no ellipsis.
+      const style = window.getComputedStyle(bio);
+      expect(style.webkitLineClamp, String(scale)).toBeFalsy();
+      expect(style.textOverflow, String(scale)).not.toBe('ellipsis');
+      expect(
+        screen.getByTestId('gallery.profile-header-user-long-bio-bio-link').getAttribute('href'),
+        String(scale),
+      ).toBe('https://example.test/riverbend');
+    }
   });
 });

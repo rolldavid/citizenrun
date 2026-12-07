@@ -1,10 +1,11 @@
-import { cloneElement, useLayoutEffect, useState } from 'react';
+import { cloneElement, lazy, Suspense, useLayoutEffect, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { usePressMotion } from '@/ui/motion';
+import { averageColor } from '@/ui/blurhash-color';
+import { motion, usePressMotion, useReducedMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
@@ -27,10 +28,19 @@ type CanvasCell = {
   row: SharedItemCardProps;
 };
 
+/** A cell that holds a post's photo, or a video's poster: the picture, its alt text and its address. */
+type PhotoCell = {
+  kind: 'photo';
+  id: string;
+  image: { key: string; url: string; blurhash: string | null };
+  alt: string;
+  href: string;
+};
+
 export type MediaGridProps = {
   columns: 2 | 3;
   gap: 'pip' | 'x2';
-  cells: readonly CanvasCell[];
+  cells: readonly (CanvasCell | PhotoCell)[];
 } & Pick<
   ListProps<unknown>,
   | 'status'
@@ -44,8 +54,8 @@ export type MediaGridProps = {
   | 'testID'
 >;
 
-/** One item of the grid's list: a cell, drawn as its canvas or as its row card. */
-type GridItem = { type: 'canvas' | 'row'; cell: CanvasCell };
+/** One item of the grid's list: a canvas cell, drawn as its canvas or as its row card, or a photo cell. */
+type GridItem = { type: 'canvas' | 'row'; cell: CanvasCell } | { type: 'photo'; cell: PhotoCell };
 
 /** The rows of skeletons the grid draws while it loads. */
 const LOADING_ROWS = 3;
@@ -70,6 +80,15 @@ const CELL: ViewStyle = { aspectRatio: CELL_RATIO, borderRadius: radius.row, ove
 const OVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 /** The link's own box, as wide and as high as the cell. */
 const COVER: ViewStyle = { aspectRatio: CELL_RATIO };
+// Typed by what it holds: the same box is the style of a view and of an image.
+const PHOTO = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
+
+/**
+ * The image library's view. It is loaded when the first photo cell is drawn, so a grid of canvases
+ * does not carry it; until it arrives a cell shows its flat color, as it does while a photo loads.
+ * The grid holds its own, apart from the media box's: its layout rule is read where no page is.
+ */
+const PhotoImage = lazy(async () => ({ default: (await import('expo-image')).Image }));
 
 /**
  * The width of one cell, `(width - gap * (columns - 1)) / columns`, and whether that is too narrow
@@ -153,6 +172,65 @@ function CanvasCellView({
   );
 }
 
+/**
+ * A cell that holds a photo: a link named by the photo's alt text, with the photo, cropped to the
+ * cell, over its own flat color. The photo itself reaches no screen reader. Pressing the cell runs
+ * MO-press on its content; under a pointer and with focus the cell is outlined inside its own box,
+ * so nothing moves. Nothing else is ever drawn over the photo: no badge, no count.
+ */
+function PhotoCellView({
+  cell,
+  width,
+  testID,
+}: {
+  cell: PhotoCell;
+  width: number;
+  testID: string;
+}): JSX.Element {
+  const theme = useTheme();
+  const reduced = useReducedMotion();
+  const ground = averageColor(cell.image.blurhash) ?? theme.color.well;
+  return (
+    <Pressable
+      role="link"
+      href={cell.href}
+      label={cell.alt}
+      hover="none"
+      feedback="move"
+      radius={radius.row}
+      testID={testID}
+    >
+      {({ hovered, focused }) => (
+        <View style={[CELL, { width, backgroundColor: ground }]}>
+          {/* The photo reaches no screen reader: the cell says its alt text. */}
+          <View
+            style={PHOTO}
+            aria-hidden={true}
+            accessibilityElementsHidden={true}
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Suspense fallback={null}>
+              <PhotoImage
+                source={{ uri: cell.image.url }}
+                recyclingKey={cell.image.key}
+                contentFit="cover"
+                // MO-loading: the photo fades in over its flat color, and under reduced motion too.
+                transition={reduced ? motion.duration.fade : motion.duration.photoFade}
+                alt=""
+                accessibilityLabel=""
+                style={PHOTO}
+              />
+            </Suspense>
+          </View>
+          {hovered || focused ? (
+            <View style={[OUTLINE, { borderColor: theme.color.rule }]} />
+          ) : null}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
 /** What the grid draws while it loads: rows of cell skeletons, or row skeletons where cells are narrow. */
 function Loading({
   columns,
@@ -190,11 +268,11 @@ function Loading({
 
 /**
  * C-MediaGrid: the 4:5 grid of Explore and of a profile. It measures its own width and works out
- * the cell width; a cell 179 points wide or more holds its thumbnail, cloned at that width, and a
- * narrower one is drawn as its row card across the whole grid on a line of its own (D-521). The
- * caller always gives both forms and never measures. Cells sit `gap` apart and the grid's outer
- * edges stay flush. Nothing is ever drawn over a cell but the outline under a pointer and with
- * keyboard focus.
+ * the cell width; a canvas cell 179 points wide or more holds its thumbnail, cloned at that width,
+ * and a narrower one is drawn as its row card across the whole grid on a line of its own (D-521).
+ * The caller always gives both forms and never measures. A photo cell is a cell at every width.
+ * Cells sit `gap` apart and the grid's outer edges stay flush. Nothing is ever drawn over a cell
+ * but the outline under a pointer and with keyboard focus.
  */
 export function MediaGrid({
   columns,
@@ -222,6 +300,9 @@ export function MediaGrid({
   }
 
   const { cellWidth, narrow } = mediaGridLayout({ width, columns, gap });
+  // Where cells are narrow a canvas is drawn as its row card and a photo keeps its cell: a grid
+  // that is given photos alone waits, and loads more, in the shape of cells.
+  const rows = narrow && (cells.length === 0 || cells.some((cell) => cell.kind === 'canvas'));
   const bleed: ViewStyle = { flex: 1, marginHorizontal: -gap / 2 };
   const slot: ViewStyle = { paddingHorizontal: gap / 2, paddingBottom: gap };
 
@@ -229,13 +310,15 @@ export function MediaGrid({
     return (
       <View style={ROOT} testID={testID} onLayout={onLayout}>
         <View style={bleed}>
-          <Loading columns={columns} cellWidth={cellWidth} narrow={narrow} gap={gap} />
+          <Loading columns={columns} cellWidth={cellWidth} narrow={rows} gap={gap} />
         </View>
       </View>
     );
   }
 
-  const items: GridItem[] = cells.map((cell) => ({ type: narrow ? 'row' : 'canvas', cell }));
+  const items: GridItem[] = cells.map((cell) =>
+    cell.kind === 'photo' ? { type: 'photo', cell } : { type: narrow ? 'row' : 'canvas', cell },
+  );
   return (
     <View style={ROOT} testID={testID} onLayout={onLayout}>
       <View style={bleed}>
@@ -246,11 +329,17 @@ export function MediaGrid({
           columns={columns}
           spanOf={(item) => (item.type === 'row' ? columns : 1)}
           separator="none"
-          loadingShape={narrow ? 'row' : 'cell'}
+          loadingShape={rows ? 'row' : 'cell'}
           status={status}
           renderItem={(item) => (
             <View style={slot}>
-              {item.type === 'row' ? (
+              {item.type === 'photo' ? (
+                <PhotoCellView
+                  cell={item.cell}
+                  width={cellWidth}
+                  testID={`${testID}-${item.cell.id}`}
+                />
+              ) : item.type === 'row' ? (
                 <SharedItemCard {...item.cell.row} testID={`${testID}-${item.cell.id}`} />
               ) : (
                 <CanvasCellView

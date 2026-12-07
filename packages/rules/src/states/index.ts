@@ -1,35 +1,49 @@
 import type { StateRules } from '../types.ts';
 import { caRules } from './ca.ts';
+import { coRules } from './co.ts';
+import { dcRules } from './dc.ts';
+import { hiRules } from './hi.ts';
 import { ilRules } from './il.ts';
+import { inRules } from './in.ts';
 import { laRules } from './la.ts';
 import { meRules } from './me.ts';
 import { mnRules } from './mn.ts';
 import { msRules } from './ms.ts';
+import { mtRules } from './mt.ts';
 import { ncRules } from './nc.ts';
 import { neRules } from './ne.ts';
 import { ohRules } from './oh.ts';
+import { paRules } from './pa.ts';
 import { sdRules } from './sd.ts';
 import { tnRules } from './tn.ts';
 import { txRules } from './tx.ts';
 import { utRules } from './ut.ts';
 import { vaRules } from './va.ts';
 import { waRules } from './wa.ts';
+import { wvRules } from './wv.ts';
 
 /** The state rules modules by two-letter code; a state with no module yet is absent. */
 export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, StateRules>([
   ['CA', caRules],
+  ['CO', coRules],
+  ['DC', dcRules],
+  ['HI', hiRules],
   ['IL', ilRules],
+  ['IN', inRules],
   ['LA', laRules],
   ['ME', meRules],
   ['MN', mnRules],
   ['MS', msRules],
+  ['MT', mtRules],
   ['NC', ncRules],
   ['NE', neRules],
   ['OH', ohRules],
+  ['PA', paRules],
   ['SD', sdRules],
   ['TN', tnRules],
   ['TX', txRules],
   ['UT', utRules],
   ['VA', vaRules],
   ['WA', waRules],
+  ['WV', wvRules],
 ]);

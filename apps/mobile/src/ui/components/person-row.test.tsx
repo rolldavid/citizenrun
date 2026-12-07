@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,8 @@ import { size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { avatarInitials } from './avatar';
+import { Button } from './button';
+import { FollowButton } from './follow-button';
 import { PersonRow } from './person-row';
 import type { PersonRowProps } from './person-row';
 import { GROUND, PREVIEW, STATES } from './person-row.fixtures';
@@ -42,6 +44,12 @@ const STATE_NAMES = [
   'notALink',
   'handleOnly',
   'longName',
+  'account',
+  'accountFollowing',
+  'accountHandleOnly',
+  'accountWithLine',
+  'accountBlocked',
+  'accountLongHandle',
 ] as const;
 
 const ALL: Readonly<Record<StateName, PersonRowProps>> = STATES;
@@ -93,37 +101,41 @@ function chevrons(frame: HTMLElement): Element[] {
 }
 
 describe('PersonRow', () => {
-  it('renders every state', () => {
+  // One theme and one text size a case: thirteen rows four times over is a long case on a slow machine.
+  it.each([
+    ['renders every state', 'light', 1],
+    ['renders every state at large text', 'light', 1.3],
+    ['renders every state in the dark', 'dark', 1],
+    ['renders every state in the dark at large text', 'dark', 1.3],
+  ] as const)('%s', (_case, theme, scale) => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
-    for (const theme of ['light', 'dark'] as const) {
-      for (const scale of [1, 1.3]) {
-        for (const state of STATE_NAMES) {
-          const fixture = ALL[state];
-          const row = draw(fixture, { theme, textScale: scale });
-          const frame = frameOf(row);
-          const name = `${state} ${theme} ${String(scale)}`;
-          // A regular row: at least 56 points, whatever it carries.
-          expect(frame.style.minHeight, name).toBe('56px');
-          // The name, or the handle alone, in the label face.
-          const title = within(frame).getAllByText(fixture.name ?? fixture.handle ?? '')[0];
-          expect(title?.style.fontFamily, name).toBe(typography.label.style.fontFamily);
-          expect(parseFloat(title?.style.fontSize ?? ''), name).toBeCloseTo(
-            (typography.label.style.fontSize ?? 0) * scale,
-          );
-          // One round avatar of 36 leads: in the row, or over its link where it prints initials.
-          const side = `${String(size.avatar.sm)}px`;
-          const avatars = [
-            ...(row.parentElement ?? frame).querySelectorAll<HTMLElement>(
-              '[style*="border-radius: 9999px"]',
-            ),
-          ].filter((part) => part.style.width === side && part.style.height === side);
-          expect(avatars, name).toHaveLength(1);
-          if (fixture.line !== null) {
-            const line = within(frame).getByText(fixture.line);
-            expect(line.style.fontFamily, name).toBe(typography.caption.style.fontFamily);
-          }
-        }
+    for (const state of STATE_NAMES) {
+      const fixture = ALL[state];
+      const row = draw(fixture, { theme, textScale: scale });
+      const frame = frameOf(row);
+      const name = `${state} ${theme} ${String(scale)}`;
+      // A regular row: at least 56 points, whatever it carries.
+      expect(frame.style.minHeight, name).toBe('56px');
+      // The name, or the handle alone, in the label face.
+      const title = within(frame).getAllByText(
+        fixture.name ?? (fixture.handle === null ? '' : `@${fixture.handle}`),
+      )[0];
+      expect(title?.style.fontFamily, name).toBe(typography.label.style.fontFamily);
+      expect(parseFloat(title?.style.fontSize ?? ''), name).toBeCloseTo(
+        (typography.label.style.fontSize ?? 0) * scale,
+      );
+      // One round avatar of 36 leads: in the row, or over its link where it prints initials.
+      const side = `${String(size.avatar.sm)}px`;
+      const avatars = [
+        ...(row.parentElement ?? frame).querySelectorAll<HTMLElement>(
+          '[style*="border-radius: 9999px"]',
+        ),
+      ].filter((part) => part.style.width === side && part.style.height === side);
+      expect(avatars, name).toHaveLength(1);
+      if (fixture.line !== null) {
+        const line = within(frame).getByText(fixture.line);
+        expect(line.style.fontFamily, name).toBe(typography.caption.style.fontFamily);
       }
     }
     expect(errors).not.toHaveBeenCalled();
@@ -132,7 +144,7 @@ describe('PersonRow', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the seven states', () => {
+  it('the fixtures hold the thirteen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.holder).toMatchObject({
       name: 'Carol Wynn',
@@ -150,6 +162,22 @@ describe('PersonRow', () => {
     expect(STATES.notALink.href).toBeNull();
     expect(STATES.handleOnly).toMatchObject({ name: null, handle: 'dana_okafor', line: null });
     expect(STATES.longName.name).toBe('Fixture Maria Guadalupe Hernandez Castellanos de la Fuente');
+    expect(STATES.account).toMatchObject({
+      image: null,
+      name: 'Renee Castillo',
+      handle: 'renee.castillo',
+      line: null,
+      tag: null,
+      href: '/u/renee.castillo',
+    });
+    expect(STATES.account.action).not.toBeNull();
+    expect(STATES.accountFollowing.action).not.toBeNull();
+    expect(STATES.accountHandleOnly).toMatchObject({ name: null, handle: 'renee.castillo' });
+    expect(STATES.accountWithLine.line).toBe('Follows you');
+    expect(STATES.accountBlocked.href).toBeNull();
+    expect(STATES.accountBlocked.action).not.toBeNull();
+    expect(STATES.accountLongHandle.handle).toHaveLength(20);
+    expect(STATES.accountLongHandle.name).toHaveLength(50);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -167,7 +195,9 @@ describe('PersonRow', () => {
       expect(row.tagName, state).toBe('A');
       expect(row.getAttribute('role'), state).toBe('link');
       expect(row.getAttribute('href'), state).toBe(fixture.href);
-      expect(row.getAttribute('aria-label'), state).toContain(fixture.name ?? fixture.handle ?? '');
+      expect(row.getAttribute('aria-label'), state).toContain(
+        fixture.name ?? (fixture.handle === null ? '' : `@${fixture.handle}`),
+      );
       // The avatar adds nothing: the name is printed beside it.
       expect(row.querySelectorAll('[role="img"]'), state).toHaveLength(0);
       // Its initials are drawn over the link and never in it: the link's name does not hold them.
@@ -206,7 +236,7 @@ describe('PersonRow', () => {
   it('name and handle', () => {
     const named = frameOf(draw(STATES.withAction));
     const title = within(named).getByText('Dana Okafor');
-    const handle = within(named).getByText('dana_okafor');
+    const handle = within(named).getByText('@dana_okafor');
     expect(title.style.fontFamily).toBe(typography.label.style.fontFamily);
     // The handle in meta, after the name on its line, and the first of the two to be cut short.
     expect(handle.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
@@ -216,12 +246,13 @@ describe('PersonRow', () => {
     expect(handle.parentElement?.style.flexBasis).toBe('0%');
     expect(handle.parentElement?.parentElement).toBe(title.parentElement?.parentElement);
 
-    // With no name the handle alone is the title, drawn once and in the label face.
+    // With no name the handle alone is the title, as it is written, drawn once and in the label face.
     const alone = frameOf(draw(STATES.handleOnly));
-    const only = within(alone).getAllByText('dana_okafor');
+    const only = within(alone).getAllByText('@dana_okafor');
     expect(only).toHaveLength(1);
     expect(only[0]?.style.fontFamily).toBe(typography.label.style.fontFamily);
-    expect(draw(STATES.handleOnly).getAttribute('aria-label')).toBe('dana_okafor');
+    expect(within(alone).queryByText('dana_okafor')).toBeNull();
+    expect(draw(STATES.handleOnly).getAttribute('aria-label')).toBe('@dana_okafor');
 
     // A person from public records has a name and no handle.
     const holder = frameOf(draw(STATES.holder));
@@ -350,7 +381,7 @@ describe('PersonRow', () => {
     // A tag that shares the line is read before it, and a handle after the name.
     draw(STATES.tagAndAction);
     expect(
-      screen.getByRole('link', { name: 'Luis Marrero. luis_marrero. Filed. Filed Thu, Nov 12' }),
+      screen.getByRole('link', { name: 'Luis Marrero. @luis_marrero. Filed. Filed Thu, Nov 12' }),
     ).toBeTruthy();
     // A declaration's status is heard on the link.
     draw(STATES.noPhoto);
@@ -360,11 +391,11 @@ describe('PersonRow', () => {
     draw(STATES.withAction);
     expect(
       screen.getByRole('link', {
-        name: 'Dana Okafor. dana_okafor. Running for Fixture Alder City Council',
+        name: 'Dana Okafor. @dana_okafor. Running for Fixture Alder City Council',
       }),
     ).toBeTruthy();
     draw(STATES.handleOnly);
-    expect(screen.getByRole('link', { name: 'dana_okafor' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '@dana_okafor' })).toBeTruthy();
     row = draw(STATES.holder);
     // The tag's word is in the row, as text and in sentence case, and hidden from nobody.
     const tag = within(row).getByText('Independent');
@@ -379,5 +410,101 @@ describe('PersonRow', () => {
     expect(plain.textContent).toContain('Carol Wynn');
     expect(plain.textContent).toContain('Holder since 2019');
     expect(plain.textContent).toContain('Independent');
+  });
+
+  it('an account row', () => {
+    const row = draw(STATES.account);
+    // One link to the account's page, named with the name and the handle as it is written.
+    expect(row.tagName).toBe('A');
+    expect(row.getAttribute('href')).toBe('/u/renee.castillo');
+    expect(screen.getByRole('link', { name: 'Renee Castillo. @renee.castillo' })).toBe(row);
+    const frame = frameOf(row);
+    const name = within(frame).getByText('Renee Castillo');
+    const handle = within(frame).getByText('@renee.castillo');
+    expect(name.style.fontFamily).toBe(typography.label.style.fontFamily);
+    expect(handle.style.fontFamily).toBe(typography.meta.style.fontFamily);
+    expect(precedes(name, handle)).toBe(true);
+    // The follow button is a target of its own, beside the link and never inside it.
+    const follow = within(frame).getByRole('button', { name: 'Follow Renee Castillo' });
+    expect(follow.getAttribute('data-testid')).toBe('gallery.person-row-account-follow');
+    expect(row.contains(follow)).toBe(false);
+    expect(follow.closest('a')).toBeNull();
+    expect(chevrons(frame)).toHaveLength(0);
+
+    // Pressing it toggles and does not follow the row's link.
+    const onToggle = vi.fn();
+    const pressable = draw({
+      ...STATES.account,
+      action: (
+        <FollowButton
+          following={false}
+          onToggle={onToggle}
+          size="sm"
+          subject="Renee Castillo"
+          itemKey="probe-person"
+          testID="probe.follow"
+        />
+      ),
+    });
+    const followed = vi.fn();
+    pressable.addEventListener('click', followed);
+    fireEvent.click(screen.getByTestId('probe.follow'));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(followed).not.toHaveBeenCalled();
+
+    // Following: the same row, and the button says so.
+    const following = frameOf(draw(STATES.accountFollowing));
+    expect(within(following).getByRole('button').getAttribute('aria-pressed')).toBe('true');
+    // A line under the name is read with it.
+    draw(STATES.accountWithLine);
+    expect(
+      screen.getByRole('link', { name: 'Renee Castillo. @renee.castillo. Follows you' }),
+    ).toBeTruthy();
+    // The longest handle is cut short on the name's line, and the name is never lost to it.
+    const long = frameOf(draw(STATES.accountLongHandle));
+    const longHandle = within(long).getByText('@riverbend_waterboard');
+    expect(window.getComputedStyle(longHandle).textOverflow).toBe('ellipsis');
+    expect(within(long).getByText(STATES.accountLongHandle.name)).toBeDefined();
+  });
+
+  it('handle only', () => {
+    const row = draw(STATES.accountHandleOnly);
+    const frame = frameOf(row);
+    // The handle, as it is written, is the title: once, in the label face.
+    const titles = within(frame).getAllByText('@renee.castillo');
+    expect(titles).toHaveLength(1);
+    expect(titles[0]?.style.fontFamily).toBe(typography.label.style.fontFamily);
+    expect(within(frame).queryByText('renee.castillo')).toBeNull();
+    expect(row.getAttribute('aria-label')).toBe('@renee.castillo');
+  });
+
+  it('blocked is not a link', () => {
+    const onUnblock = vi.fn();
+    const row = draw({
+      ...STATES.accountBlocked,
+      action: (
+        <Button
+          variant="secondary"
+          size="sm"
+          label="Unblock"
+          onPress={onUnblock}
+          testID="probe.unblock"
+        />
+      ),
+    });
+    // A blocked account's page cannot be opened: no link anywhere in the row.
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
+    expect(document.querySelectorAll('a')).toHaveLength(0);
+    expect(within(row).getByText('Renee Castillo')).toBeDefined();
+    expect(within(row).getByText('@renee.castillo')).toBeDefined();
+    // The one button undoes the block.
+    const buttons = screen.getAllByRole('button');
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(screen.getByTestId('probe.unblock'));
+    expect(onUnblock).toHaveBeenCalledTimes(1);
+    // The fixture draws the same row.
+    draw(STATES.accountBlocked);
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Unblock' })).toBeDefined();
   });
 });

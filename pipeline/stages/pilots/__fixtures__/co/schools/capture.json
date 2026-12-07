@@ -1,0 +1,25 @@
+{
+  "state": "CO",
+  "counties": [
+    "08031",
+    "08123"
+  ],
+  "captured_at": "2026-12-07T15:56:41.680Z",
+  "stage1_finished_at": "2026-12-06T18:17:55.565Z",
+  "stage2_finished_at": "2026-12-04T11:37:51.006Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 5,
+    "district_fallbacks": 1,
+    "geometry": 5,
+    "listing": 3,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 08031, 08123 and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut for the schools family: kept Denver County School District 1, Greeley School District 6 and Aims Community College with their districts, and no other unit.",
+    "Kept no stage 2 office ref: the school offices read none."
+  ]
+}

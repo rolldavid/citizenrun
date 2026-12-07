@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'PA'
+name: 'Pennsylvania'
+rules_module: 'pa'
+notes: 'Judges and inspectors of election are elected in each election district, and no loaded dataset gives the number of election districts in each municipality, so those offices are not listed.'

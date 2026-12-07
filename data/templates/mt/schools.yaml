@@ -1,0 +1,416 @@
+# Montana: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/mt/).
+schema_version: 1
+state: 'MT'
+calendar_pages:
+  - url: 'https://opi.mt.gov/Leadership/Finance-Grants/School-Finance/Elections'
+    scope: 'school_district'
+    notes: 'The Office of Public Instruction school election calendars, election handbook and trustee candidate forms.'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
+      quote: 'Every trustee position prescribed by this title is subject to election.'
+      citation: 'MCA 20-3-301(1)'
+    offices:
+      - key: 'first-class-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: null
+          population_min: 6500
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0410/0200-0030-0030-0410.html'
+            quote: 'There must be seven trustee positions in a first-class elementary district.'
+            citation: 'MCA 20-3-341(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0410/0200-0030-0030-0410.html'
+          quote: 'There must be seven trustee positions in a first-class elementary district.'
+          citation: 'MCA 20-3-341(1)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
+          quote: 'The term of office for each position must be 3 years unless it is otherwise specifically prescribed by this title.'
+          citation: 'MCA 20-3-301(2)'
+        term_limit_terms: null
+        schedule: 'mt_school_trustee'
+        track_set: 'mt_school_trustee'
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'School elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections, Candidate Filing (MCA 20-3-306)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0110/0200-0030-0030-0110.html'
+          quote: 'The members of the trustees of any district may not receive compensation for their services as trustees'
+          citation: 'MCA 20-3-311'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified to vote in the district'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0050/0200-0030-0030-0050.html'
+            quote: 'any person who is qualified to vote in a district under the provisions of 20-20-301 is eligible for the office of trustee.'
+            citation: 'MCA 20-3-305(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'second-class-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: null
+          population_min: 1000
+          population_max: 6499
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0410/0200-0030-0030-0410.html'
+            quote: 'There must be five trustee positions in a second-class elementary district; however, on a majority vote of the board of trustees, the number may be increased to seven trustee positions at the next trustee election'
+            citation: 'MCA 20-3-341(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0410/0200-0030-0030-0410.html'
+          quote: 'There must be five trustee positions in a second-class elementary district; however, on a majority vote of the board of trustees, the number may be increased to seven trustee positions at the next trustee election'
+          citation: 'MCA 20-3-341(2)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
+          quote: 'The term of office for each position must be 3 years unless it is otherwise specifically prescribed by this title.'
+          citation: 'MCA 20-3-301(2)'
+        term_limit_terms: null
+        schedule: 'mt_school_trustee'
+        track_set: 'mt_school_trustee'
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'School elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections, Candidate Filing (MCA 20-3-306)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0110/0200-0030-0030-0110.html'
+          quote: 'The members of the trustees of any district may not receive compensation for their services as trustees'
+          citation: 'MCA 20-3-311'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified to vote in the district'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0050/0200-0030-0030-0050.html'
+            quote: 'any person who is qualified to vote in a district under the provisions of 20-20-301 is eligible for the office of trustee.'
+            citation: 'MCA 20-3-305(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'third-class-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: 999
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0410/0200-0030-0030-0410.html'
+            quote: 'There must be three trustee positions in a third-class elementary district; however, on a majority vote of the board of trustees, the number may be increased to five trustee positions at the next trustee election'
+            citation: 'MCA 20-3-341(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0410/0200-0030-0030-0410.html'
+          quote: 'There must be three trustee positions in a third-class elementary district; however, on a majority vote of the board of trustees, the number may be increased to five trustee positions at the next trustee election'
+          citation: 'MCA 20-3-341(3)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
+          quote: 'The term of office for each position must be 3 years unless it is otherwise specifically prescribed by this title.'
+          citation: 'MCA 20-3-301(2)'
+        term_limit_terms: null
+        schedule: 'mt_school_trustee'
+        track_set: 'mt_school_trustee'
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'School elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections, Candidate Filing (MCA 20-3-306)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0110/0200-0030-0030-0110.html'
+          quote: 'The members of the trustees of any district may not receive compensation for their services as trustees'
+          citation: 'MCA 20-3-311'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified to vote in the district'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0050/0200-0030-0030-0050.html'
+            quote: 'any person who is qualified to vote in a district under the provisions of 20-20-301 is eligible for the office of trustee.'
+            citation: 'MCA 20-3-305(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'school-board'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
+          quote: 'The term of office for each position must be 3 years unless it is otherwise specifically prescribed by this title.'
+          citation: 'MCA 20-3-301(2)'
+        term_limit_terms: null
+        schedule: 'mt_school_trustee'
+        track_set: 'mt_school_trustee'
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'School elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections, Candidate Filing (MCA 20-3-306)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0110/0200-0030-0030-0110.html'
+          quote: 'The members of the trustees of any district may not receive compensation for their services as trustees'
+          citation: 'MCA 20-3-311'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified to vote in the district'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0050/0200-0030-0030-0050.html'
+            quote: 'any person who is qualified to vote in a district under the provisions of 20-20-301 is eligible for the office of trustee.'
+            citation: 'MCA 20-3-305(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'high-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '02 - SECONDARY ONLY'
+    elected:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
+      quote: 'Every trustee position prescribed by this title is subject to election.'
+      citation: 'MCA 20-3-301(1)'
+    offices: []
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0210/0200-0150-0020-0210.html'
+      quote: '(1) After organization, the registered electors of the community college district qualified to vote under the provisions of 20-20-301 shall annually vote for trustees on the regular school election day provided for in 20-20-105 (1).'
+      citation: 'MCA 20-15-221(1)'
+    offices:
+      - key: 'community-college-trustees'
+        office_type: 'community-college-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0040/0200-0150-0020-0040.html'
+            quote: '(3) Seven trustees must be elected at large, except that if there is in the proposed community college district one or more high school districts or part of a high school district within the community college district with more than 43% and not more than 50% of the total population of the proposed district, as determined by the last census, then each such district or part of district shall elect three trustees and the remaining trustees must be elected at large from the remainder of the proposed community college district.'
+            citation: 'MCA 20-15-204(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0040/0200-0150-0020-0040.html'
+          quote: '(3) Seven trustees must be elected at large, except that if there is in the proposed community college district one or more high school districts or part of a high school district within the community college district with more than 43% and not more than 50% of the total population of the proposed district, as determined by the last census, then each such district or part of district shall elect three trustees and the remaining trustees must be elected at large from the remainder of the proposed community college district.'
+          citation: 'MCA 20-15-204(3)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0040/0200-0150-0020-0040.html'
+          quote: 'Thereafter, all trustees elected shall serve for terms of 3 years each.'
+          citation: 'MCA 20-15-204(4)'
+        term_limit_terms: null
+        schedule: 'mt_school_trustee'
+        track_set: 'mt_school_trustee'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified to vote in the community college district'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0190/0200-0150-0020-0190.html'
+            quote: '(1) Any person who is qualified to vote in a community college district under the provisions of 20-20-301 is eligible for the office of community college trustee.'
+            citation: 'MCA 20-15-219(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'county'
+    offices:
+      - key: 'county-superintendent-of-schools'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Superintendent of Schools'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0020/section_0010/0200-0030-0020-0010.html'
+            quote: 'A county superintendent must be elected in each county of the state unless a county manager form of government has been organized in the county.'
+            citation: 'MCA 20-3-201(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0020/section_0010/0200-0030-0020-0010.html'
+          quote: 'A county superintendent must be elected in each county of the state unless a county manager form of government has been organized in the county.'
+          citation: 'MCA 20-3-201(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0020/section_0020/0200-0030-0020-0020.html'
+          quote: 'The county superintendent shall hold office for a term of 4 years.'
+          citation: 'MCA 20-3-202(1)'
+        term_limit_terms: null
+        schedule: 'mt_school_partisan'
+        track_set: 'mt_school_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0020/section_0010/0200-0030-0020-0010.html'
+            quote: 'Upon verification by the county clerk and recorder, a person is qualified to file for and assume the office of county superintendent who: (a) is a qualified elector;'
+            citation: 'MCA 20-3-201(2)(a)'
+          - kind: 'other'
+            value: 'holds a class 1, class 2 or class 3 Montana educator certificate'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0020/section_0010/0200-0030-0020-0010.html'
+            quote: '(b) holds a valid, current class 1 professional certificate, class 2 standard certificate, or class 3 administrative and supervisory certificate issued by the superintendent of public instruction; and'
+            citation: 'MCA 20-3-201(2)(b)'
+          - kind: 'other'
+            value: 'at least 3 years of successful teaching experience'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0020/section_0010/0200-0030-0020-0010.html'
+            quote: '(c) has at least 3 years of successful teaching experience.'
+            citation: 'MCA 20-3-201(2)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+statewide:
+  - key: 'superintendent-of-public-instruction'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Superintendent of Public Instruction'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+        quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+        citation: 'Mont. Const. art. VI, § 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+      citation: 'Mont. Const. art. VI, § 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2028
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
+    term_limit_terms: null
+    schedule: 'mt_school_partisan'
+    track_set: 'mt_school_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+      quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+      citation: 'MCA 13-10-201(5)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'residency'
+        value: 'United States citizen resident in Montana for the two years before the election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://opi.mt.gov/Superintendent/Office/index'

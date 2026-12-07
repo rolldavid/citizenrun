@@ -4,7 +4,7 @@ import { PlatformError } from '@/platform/shared';
 
 import { createStorageCore } from './core';
 import { ruleFor, STORAGE_FILE_NAME } from './keys';
-import type { AppStorage, StorageKey } from './types';
+import type { AppStorage, StorageEntries, StorageKey } from './types';
 
 const core = createStorageCore();
 let hydrated = false;
@@ -89,6 +89,12 @@ async function load(): Promise<void> {
   hydrated = true;
 }
 
+/** The value as its key's rule writes it (a draft cut to its limit). */
+function normalized<K extends StorageKey>(key: K, value: StorageEntries[K]): StorageEntries[K] {
+  const rule = ruleFor(key);
+  return (rule === null ? value : rule.normalize(value)) as StorageEntries[K]; // a rule's normalize keeps the key's shape
+}
+
 export const storage: AppStorage = {
   hydrate: () => {
     hydrating ??= load();
@@ -101,7 +107,7 @@ export const storage: AppStorage = {
     return core.get(key, new Date());
   },
   set: (key, value) => {
-    core.set(key, value);
+    core.set(key, normalized(key, value));
     changed(key);
   },
   remove: (key) => {

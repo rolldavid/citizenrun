@@ -1,0 +1,26 @@
+{
+  "state": "IN",
+  "counties": [
+    "18003",
+    "18089",
+    "18097"
+  ],
+  "captured_at": "2026-12-07T15:50:02.337Z",
+  "stage1_finished_at": "2026-12-06T18:18:20.908Z",
+  "stage2_finished_at": "2026-12-04T11:38:13.858Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 0,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 18003, 18089, 18097 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut the counties to the state and 3 units: 212733, 104290, 179287.",
+    "Kept no stage 2 office ref: the school board offices read none."
+  ]
+}

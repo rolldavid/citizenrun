@@ -155,12 +155,17 @@ export async function createTestBoss(): Promise<PgBoss> {
   boss.on('error', () => undefined);
   await boss.start();
   bosses.add(boss);
+  await ensureTestQueues(boss);
+  return boss;
+}
+
+/** Creates every queue of JOB_NAMES that does not exist, with its JOB_POLICIES policy. */
+export async function ensureTestQueues(boss: PgBoss): Promise<void> {
   for (const name of JOB_NAMES) {
     if ((await boss.getQueue(name)) === null) {
       await boss.createQueue(name, { policy: JOB_POLICIES[name] });
     }
   }
-  return boss;
 }
 
 /** Stops every boss of this file and closes its pool. */

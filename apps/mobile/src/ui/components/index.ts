@@ -31,6 +31,7 @@ export * from './sheet';
 export { Dialog } from './dialog';
 export type { DialogProps } from './dialog';
 export * from './popover';
+export * from './menu';
 export * from './tooltip';
 export * from './toast';
 export * from './form-field';
@@ -64,6 +65,7 @@ export * from './source-link';
 export * from './sources-sheet';
 export * from './prose';
 export * from './photo-credit';
+export * from './stat-row';
 export * from './big-number';
 export * from './deal-line';
 export * from './meter';
@@ -98,15 +100,30 @@ export type { ProgressRingProps } from './progress-ring';
 export { ProgressCard } from './progress-card';
 export type { ProgressCardProps } from './progress-card';
 export * from './office-card';
+export * from './post-card';
+export * from './media-carousel';
+export * from './video-player';
 // C-MediaGrid's file also exports its layout rule for its own test; `@/ui` takes the grid alone.
 export { MediaGrid } from './media-grid';
 export type { MediaGridProps } from './media-grid';
+export * from './post-state-block';
+export * from './upload-progress';
+// C-Cropper and C-Composer load on demand: `@/ui` takes their props types and the two wrappers,
+// and never either component as a value (D-164).
+export { LazyCropper, LazyComposer } from './lazy-media-input';
+export type { CropperProps } from './cropper';
+export * from './drop-zone';
+export * from './media-strip';
+export type { ComposerProps } from './composer';
+export * from './comment-row';
 // C-AvatarStack's file also exports the ground it shares with C-NotificationRow; `@/ui` takes the
 // stack alone.
 export { AvatarStack } from './avatar-stack';
 export type { AvatarStackProps } from './avatar-stack';
 export * from './notification-row';
 export * from './shared-item-card';
+export * from './report-sheet';
+export * from './tag-picker';
 export * from './map-sheet';
 export * from './filter-sheet';
 export * from './mini-map-still';
@@ -114,6 +131,9 @@ export * from './checklist-step';
 export * from './eligibility-row';
 export * from './petition-tracker';
 export * from './calendar-list';
+export * from './banner';
+export * from './held-media';
+export * from './swipe-row';
 export * from './funding-section';
 export * from './funding-period';
 export * from './money-group-heading';

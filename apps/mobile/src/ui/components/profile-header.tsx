@@ -7,8 +7,11 @@ import { rule, size, space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
 import { Link } from './link';
+import { LinkifiedText } from './linkified-text';
 import { MeasureRuns, wordsOf } from './measure-runs';
 import { PhotoCredit } from './photo-credit';
+import { StatRow } from './stat-row';
+import type { StatRowProps } from './stat-row';
 import { Text } from './text';
 
 export type ProfileHeaderProps = {
@@ -23,16 +26,24 @@ export type ProfileHeaderProps = {
   bio: string | null;
   link: { href: string; domain: string } | null;
   photoCredit: string | null;
-  /** Not drawn yet: the row of counts comes with the profiles of accounts. */
-  stats: readonly { id: string; text: string; href?: string; onPress?: () => void }[];
+  /** The counts of an account, drawn as C-StatRow; none draws no row. */
+  stats: StatRowProps['stats'];
   /** C-FollowButton, C-Button, C-IconButton, in order. */
   actions: readonly ReactElement[];
-  /** "You blocked this account.": replaces the lines, the bio, the link, the photo credit and the note. */
+  /**
+   * "You blocked this account.": replaces the lines, the bio, the link, the photo credit, the note
+   * and the counts. The actions stay under it.
+   */
   notice: string | null;
   /** One caption line under the bio, for the owner: "Your new photo is being checked." */
   note?: string | null;
+  /** The ids a screen names for its counts that are targets, by stat id (D-522). */
+  statPartTestIDs?: Partial<Record<string, string>>;
   testID: string;
 };
+
+/** A handle as it is written. */
+const AT = '@';
 
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: space.x4 };
 // The credit wraps under the photo, at the photo's width, or at its longest word's where that is
@@ -54,11 +65,16 @@ const ACTIONS: ViewStyle = {
   marginTop: space.x3,
 };
 
+// The counts stand a little clear of the words above them.
+const STATS: ViewStyle = { marginTop: space.x1 };
+
 /**
  * C-ProfileHeader: the top of a person's or an account's page. A round photo or the initials, the
- * name with its tag, the handle, the caption lines, the bio and the link, then the actions in one
- * wrapping row. A notice stands in for everything under the name but the actions. Every person
- * gets the same header: no issues, no location, no square photo.
+ * name with its tag, the handle, the caption lines, the bio and the link, the counts of an account
+ * in one line, then the actions in one wrapping row. What a person wrote in a bio is drawn as it
+ * is, with its https links made links; those and the account's own link say on the web that a
+ * person wrote them (L-links). A notice stands in for everything under the name but the actions.
+ * Every person gets the same header: no issues, no location, no square photo.
  */
 export function ProfileHeader({
   image,
@@ -69,9 +85,11 @@ export function ProfileHeader({
   bio,
   link,
   photoCredit,
+  stats,
   actions,
   notice,
   note = null,
+  statPartTestIDs,
   testID,
 }: ProfileHeaderProps): JSX.Element {
   const blocked = notice !== null;
@@ -126,7 +144,7 @@ export function ProfileHeader({
           </View>
           {name === null || handle === null ? null : (
             <Text role="meta" tone="secondary">
-              {handle}
+              {AT + handle}
             </Text>
           )}
           {blocked ? (
@@ -142,7 +160,9 @@ export function ProfileHeader({
                   ))}
                 </View>
               )}
-              {bio === null ? null : <Text role="caption">{bio}</Text>}
+              {bio === null ? null : (
+                <LinkifiedText text={bio} role="caption" testID={`${testID}-bio`} />
+              )}
               {note === null ? null : (
                 <Text role="caption" tone="secondary">
                   {note}
@@ -152,11 +172,21 @@ export function ProfileHeader({
                 <Link
                   href={link.href}
                   external={true}
+                  userContent={true}
                   label={link.domain}
                   testID={`${testID}-link`}
                 >
                   <Text role="caption">{link.domain}</Text>
                 </Link>
+              )}
+              {stats.length === 0 ? null : (
+                <View style={STATS}>
+                  <StatRow
+                    stats={stats}
+                    testID={`${testID}-stats`}
+                    {...(statPartTestIDs === undefined ? {} : { partTestIDs: statPartTestIDs })}
+                  />
+                </View>
               )}
             </>
           )}

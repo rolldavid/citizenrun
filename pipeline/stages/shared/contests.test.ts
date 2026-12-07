@@ -236,6 +236,36 @@ describe('officeContests: the years a cited source gives (D-923)', () => {
     ]);
   });
 
+  it('a Senate district has two seats and one up', () => {
+    // Two seats, a four-year term, one seat elected every two years: each seat once a term.
+    const senate = ref({
+      template_key: null,
+      office_type_id: 'state-senate',
+      jurisdiction_kind: 'state',
+      schedule: 'zz_state_general',
+      stagger: [{ group: 'A', seats: 1, every: 2, first: 2022 }],
+      stagger_group: null,
+      seats: 2,
+      body_size: null,
+      term_years: 4,
+    });
+    const contests = officeContests(senate, 'ZZ', ZZ_RULES, TODAY);
+    expect(contests.yearsUnknown).toBe(false);
+    expect(summary(contests.contests).filter((c) => c[1] === 'general')).toEqual([
+      ['2026-11-03', 'general', null, 1],
+      ['2028-11-07', 'general', null, 1],
+    ]);
+    // A cycle that does not divide the term still anchors nothing.
+    expect(
+      officeContests(
+        { ...senate, stagger: [{ group: 'A', seats: 1, every: 3, first: 2022 }] },
+        'ZZ',
+        ZZ_RULES,
+        TODAY,
+      ),
+    ).toEqual({ contests: [], yearsUnknown: true });
+  });
+
   it('an office whose next contest is past the window keeps its years known', () => {
     const senator = ref({
       template_key: null,

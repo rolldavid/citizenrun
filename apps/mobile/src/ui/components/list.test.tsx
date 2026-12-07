@@ -15,14 +15,7 @@ import { STATES as SHELL_STATES } from '@/ui/shells/app-shell.fixtures';
 import { emitReselect } from '@/ui/shells/reselect';
 import { color, gutter, rule, size, space } from '@/ui/tokens';
 
-import {
-  List,
-  canLoadMore,
-  pickVideoTargets,
-  recallOffset,
-  rememberOffset,
-  useIsActiveVideo,
-} from './list';
+import { List, canLoadMore, recallOffset, rememberOffset, useIsActiveVideo } from './list';
 import { loadGestureParts } from './gesture-parts-loader';
 import type { ListProps } from './list';
 import { GROUND, PREVIEW, STATES } from './list.fixtures';
@@ -238,6 +231,26 @@ function see<T>(items: readonly T[], all: readonly T[]): void {
       viewableItems: items.map((item) => token(item, all.indexOf(item))),
       changed: [],
     });
+  });
+}
+
+/** The items in view as the video pair hears them. */
+function seeVideos<T>(items: readonly T[], all: readonly T[]): void {
+  const pair = handed<T>().viewabilityConfigCallbackPairs?.[0];
+  if (pair === undefined) {
+    throw new Error('the list handed the library no video pair');
+  }
+  act(() => {
+    pair.onViewableItemsChanged?.({
+      viewableItems: items.map((item) => token(item, all.indexOf(item))),
+      changed: [],
+    });
+  });
+}
+
+function momentumEnd(): void {
+  act(() => {
+    handed().onMomentumScrollEnd?.({} as ScrollEvent); // the list reads nothing of it
   });
 }
 
@@ -772,49 +785,96 @@ describe('List', () => {
     expect(handed().onViewableItemsChanged).toBeNull();
   });
 
-  it('picks the first visible video and preloads the next', () => {
-    expect(pickVideoTargets([B, C], CLIPS, videoOf)).toEqual({
-      activeKey: 'video-b',
-      preload: { key: 'video-d', url: 'https://media.example/d.mp4' },
-    });
-    expect(pickVideoTargets([], CLIPS, videoOf)).toEqual({ activeKey: null, preload: null });
-    expect(pickVideoTargets([D], CLIPS, videoOf)).toEqual({ activeKey: 'video-d', preload: null });
-    // An item with no video is never the one that plays, and nothing is loaded ahead of none.
-    expect(pickVideoTargets([A, C], CLIPS, videoOf)).toEqual({ activeKey: null, preload: null });
-    // The first in the list's order, whatever order the items in view arrive in.
-    expect(pickVideoTargets([D, C, B], CLIPS, videoOf).activeKey).toBe('video-b');
-  });
-
-  it('useIsActiveVideo answers for the active key only', () => {
+  it('video viewability is 60%', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
-    vi.useFakeTimers();
     draw(clipList({ videoOf }));
-    // Nothing plays until the list has settled.
+    const pairs = handed<Clip>().viewabilityConfigCallbackPairs;
+    expect(pairs).toHaveLength(1);
+    expect(pairs?.[0]?.viewabilityConfig).toEqual({
+      itemVisiblePercentThreshold: videoFake.visibleThreshold,
+    });
+    expect(videoFake.visibleThreshold).toBe(60);
+    // Without videoOf there is no video pair.
+    draw(clipList({ onVisibleChange: () => undefined }));
+    expect(handed<Clip>().viewabilityConfigCallbackPairs).toBeUndefined();
+    draw(clipList());
+    expect(handed<Clip>().viewabilityConfigCallbackPairs).toBeUndefined();
+  });
+
+  it('one active cell', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    draw(clipList({ videoOf }));
     expect(CLIPS.map((clip) => playing(clip.id))).toEqual(['false', 'false', 'false', 'false']);
-    see([B, C], CLIPS);
-    expect(playing('b')).toBe('false');
-    act(() => {
-      vi.advanceTimersByTime(249);
-    });
-    expect(playing('b')).toBe('false');
-    act(() => {
-      vi.advanceTimersByTime(1);
-    });
+    // A list that has not been scrolled is at rest: its first report activates at once.
+    seeVideos([B, C], CLIPS);
     expect(CLIPS.map((clip) => playing(clip.id))).toEqual(['false', 'true', 'false', 'false']);
     // Outside any list nothing is active.
     draw(<Playing id="b" />);
     expect(playing('b')).toBe('false');
   });
 
+  it('the next video is preloaded', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    function Clips({ items }: { items: readonly Clip[] }): JSX.Element {
+      return (
+        <List<Clip>
+          items={items}
+          renderItem={(item) => <Playing id={item.id} />}
+          keyOf={(item) => item.id}
+          status="ready"
+          testID="probe.list"
+          videoOf={videoOf}
+        />
+      );
+    }
+    cleanup();
+    flash.props = [];
+    const preload = vi.spyOn(video.controller, 'preload');
+    const view = renderWithProviders(<Clips items={CLIPS} />);
+    seeVideos([B, C], CLIPS);
+    expect(videoFake.calls).toEqual([{ op: 'preload', itemId: 'video-d' }]);
+    expect(preload).toHaveBeenLastCalledWith('video-d', {
+      uri: 'https://media.example/d.mp4',
+      cacheKey: 'video-d',
+    });
+    const pairs = handed<Clip>().viewabilityConfigCallbackPairs;
+    const withoutD: readonly Clip[] = [A, B, C, { ...D, video: null }];
+    // d loses its video: it is no longer the next one, and the clip loaded ahead is dropped.
+    view.rerender(<Clips items={withoutD} />);
+    expect(videoFake.calls).toEqual([
+      { op: 'preload', itemId: 'video-d' },
+      { op: 'cancelPreload', itemId: 'video-d' },
+    ]);
+    expect(playing('b')).toBe('true');
+    // the pairs array is stable
+    expect(handed<Clip>().viewabilityConfigCallbackPairs).toBe(pairs);
+    // Unmounting drops the current preload.
+    view.rerender(<Clips items={CLIPS} />);
+    expect(videoFake.calls.at(-1)).toEqual({ op: 'preload', itemId: 'video-d' });
+    view.unmount();
+    expect(videoFake.calls.at(-1)).toEqual({ op: 'cancelPreload', itemId: 'video-d' });
+  });
+
+  it('the pairs array is stable', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    draw(clipList({ videoOf }));
+    const first = handed<Clip>().viewabilityConfigCallbackPairs;
+    seeVideos([B], CLIPS);
+    scrollTo(40);
+    expect(handed<Clip>().viewabilityConfigCallbackPairs).toBe(first);
+  });
+
   it('makes one video active each time the list settles, and loads the next ahead', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
     vi.useFakeTimers();
-    const preload = vi.spyOn(video.controller, 'preload');
-    const view = draw(clipList({ videoOf }));
-    expect(view).toBeDefined();
-    see([B, C], CLIPS);
+    draw(clipList({ videoOf }));
+    scrollTo(0);
+    seeVideos([B, C], CLIPS);
     // Scroll events keep the list from settling: the wait starts again at each one.
     for (let step = 0; step < 5; step += 1) {
       act(() => {
@@ -825,41 +885,35 @@ describe('List', () => {
     expect(playing('b')).toBe('false');
     expect(videoFake.calls).toEqual([]);
     // The end of the momentum settles it at once.
-    act(() => {
-      handed().onMomentumScrollEnd?.({} as ScrollEvent); // the list reads nothing of it
-    });
+    momentumEnd();
     expect(playing('b')).toBe('true');
     expect(videoFake.calls).toEqual([{ op: 'preload', itemId: 'video-d' }]);
-    expect(preload).toHaveBeenLastCalledWith('video-d', {
-      uri: 'https://media.example/d.mp4',
-      cacheKey: 'video-d',
-    });
     // The wait that was running is over: nothing more happens when its time comes.
     act(() => {
       vi.advanceTimersByTime(1000);
     });
     expect(videoFake.calls).toHaveLength(1);
 
-    // The clip loaded ahead becomes the active one: it is not dropped.
-    see([D], CLIPS);
-    expect(playing('b')).toBe('true');
+    // Scrolling on: b leaves the view and stops at once, before the list settles.
+    scrollTo(300);
+    seeVideos([D], CLIPS);
+    expect(CLIPS.map((clip) => playing(clip.id))).toEqual(['false', 'false', 'false', 'false']);
     act(() => {
       vi.advanceTimersByTime(250);
     });
+    // The clip loaded ahead becomes the active one: it is not dropped.
     expect(CLIPS.map((clip) => playing(clip.id))).toEqual(['false', 'false', 'false', 'true']);
     expect(videoFake.calls).toHaveLength(1);
 
-    // Back at the first video, the next is loaded ahead again; with no video in view it is dropped.
-    see([A, B], CLIPS);
-    act(() => {
-      vi.advanceTimersByTime(250);
-    });
+    // Back at the first video, the next is loaded ahead again; with no video in view nothing plays.
+    scrollTo(0);
+    seeVideos([A, B], CLIPS);
+    momentumEnd();
     expect(playing('b')).toBe('true');
     expect(videoFake.calls.slice(1)).toEqual([{ op: 'preload', itemId: 'video-d' }]);
-    see([A], CLIPS);
-    act(() => {
-      vi.advanceTimersByTime(250);
-    });
+    scrollTo(-10);
+    seeVideos([A], CLIPS);
+    momentumEnd();
     expect(CLIPS.map((clip) => playing(clip.id))).toEqual(['false', 'false', 'false', 'false']);
     expect(videoFake.calls.slice(2)).toEqual([{ op: 'cancelPreload', itemId: 'video-d' }]);
   });
@@ -869,10 +923,7 @@ describe('List', () => {
     flash.standIn = true;
     vi.useFakeTimers();
     draw(clipList({ videoOf }));
-    see([B], CLIPS);
-    act(() => {
-      vi.advanceTimersByTime(250);
-    });
+    seeVideos([B], CLIPS);
     expect(videoFake.calls).toEqual([{ op: 'preload', itemId: 'video-d' }]);
     cleanup();
     expect(videoFake.calls).toEqual([
@@ -881,12 +932,14 @@ describe('List', () => {
     ]);
     // A wait that was running when the list went away does nothing.
     draw(clipList({ videoOf }));
-    see([B], CLIPS);
+    scrollTo(10);
+    seeVideos([B], CLIPS);
     cleanup();
     act(() => {
       vi.advanceTimersByTime(1000);
     });
     expect(videoFake.calls).toHaveLength(2);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('never reaches the video module without videoOf', () => {

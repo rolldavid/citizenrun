@@ -12,6 +12,7 @@ import {
 import type { FreshnessFamily, FreshnessTable } from '@citizenrun/shared';
 import { z } from 'zod';
 import { readAllIndexRows } from '../crawl/daily.ts';
+import { readAttempts } from '../filings/state-files.ts';
 import { PageIndexRowSchema } from '../extract/stage6-files.ts';
 import { PAY_FILES, StatutePageRowSchema } from '../pay/schema.ts';
 import { openWindowStates } from '../stages/s06-crawl.ts';
@@ -323,6 +324,11 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
     if (date === undefined || source === undefined) continue;
     const at = `${date}T${hh ?? '00'}:${mm ?? '00'}:${ss ?? '00'}.000Z`;
     if (!Number.isNaN(Date.parse(at))) newer(snapshots, source, at);
+  }
+  // A conditional request the source answered "not modified" stores no body, so the runner's last
+  // attempt is its proof: like a dataset's revalidation (D-968), it counts as a fetch.
+  for (const [source, attempt] of Object.entries(await readAttempts(ctx.bucket))) {
+    if (attempt.outcome === 'not_modified') newer(snapshots, source, attempt.attempted_at);
   }
   for (const state of await listStageStates(ctx, 's03-templates')) {
     for (const quote of await readRowsQuietly(

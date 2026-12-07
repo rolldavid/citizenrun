@@ -27,7 +27,8 @@ export const storage: AppStorage = {
   get: read,
   set: (key, value) => {
     calls.push({ op: 'set', key });
-    values.set(key, value);
+    // the key's rule writes the value as the real module does (a draft cut to its limit)
+    values.set(key, ruleFor(key)?.normalize(value) ?? value);
   },
   remove: (key) => {
     calls.push({ op: 'remove', key });

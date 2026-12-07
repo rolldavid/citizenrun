@@ -1,3 +1,4 @@
+import { LINK_REL } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -442,5 +443,58 @@ describe('Link', () => {
     const unnamed = draw({});
     expect(unnamed.hasAttribute('aria-label')).toBe(false);
     expect(screen.getByRole('link', { name: 'Filing rules' })).toBe(unnamed);
+  });
+
+  it('user links carry the user-content rel', () => {
+    // In a line of text, as a caption holds it.
+    const { link } = drawInSentence({ userContent: true, label: 'Terms' });
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('rel')).toBe(LINK_REL);
+    expect(link.getAttribute('rel')).toBe('nofollow ugc noopener noreferrer');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(screen.getByRole('link', { name: 'Terms, opens in your browser' })).toBe(link);
+    // Standing alone, as a profile's link does: the same anchor, as wide as its words.
+    const alone = draw({
+      href: 'https://www.example.test/a',
+      external: true,
+      userContent: true,
+      label: 'Filing rules',
+    });
+    expect(alone.tagName).toBe('A');
+    expect(alone.getAttribute('href')).toBe('https://www.example.test/a');
+    expect(alone.getAttribute('rel')).toBe(LINK_REL);
+    expect(alone.getAttribute('target')).toBe('_blank');
+    expect(alone.parentElement?.style.alignItems).toBe('flex-start');
+    expect(alone.style.textDecorationLine).toBe('underline');
+    expect(screen.getByRole('link', { name: 'Filing rules, opens in your browser' })).toBe(alone);
+    // An address the check refuses is refused here too.
+    const refused = draw({ href: 'http://www.example.test/a', external: true, userContent: true });
+    expect(refused.tagName).not.toBe('A');
+    expect(refused.hasAttribute('href')).toBe(false);
+  });
+
+  it('other links keep theirs', () => {
+    const outside = draw({ href: 'https://www.example.test/a', external: true });
+    expect(outside.getAttribute('rel')).toBe('noopener noreferrer nofollow');
+    expect(drawInSentence().link.getAttribute('rel')).toBe('noopener noreferrer nofollow');
+    // An in-app link takes no `rel`, whatever it is told about who wrote it.
+    const inApp = draw({ href: '/office/fixture-office', userContent: true });
+    expect(inApp.hasAttribute('rel')).toBe(false);
+    expect(inApp.hasAttribute('target')).toBe(false);
+    const inLine = drawInSentence({
+      href: '/office/fixture-office',
+      external: false,
+      userContent: true,
+    }).link;
+    expect(inLine.hasAttribute('rel')).toBe(false);
+    // A link a person wrote is never a bare one.
+    expect(() =>
+      draw({
+        href: 'https://www.example.test/a',
+        external: true,
+        userContent: true,
+        variant: 'bare',
+      }),
+    ).toThrow();
   });
 });

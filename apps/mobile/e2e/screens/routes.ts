@@ -513,6 +513,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-menu',
+    path: '/dev/gallery?only=menu',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-tooltip',
     path: '/dev/gallery?only=tooltip',
     auth: 'none',
@@ -699,6 +705,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-stat-row',
+    path: '/dev/gallery?only=stat-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-big-number',
     path: '/dev/gallery?only=big-number',
     auth: 'none',
@@ -807,6 +819,66 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-post-card',
+    path: '/dev/gallery?only=post-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-media-carousel',
+    path: '/dev/gallery?only=media-carousel',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-video-player',
+    path: '/dev/gallery?only=video-player',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-post-state-block',
+    path: '/dev/gallery?only=post-state-block',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-upload-progress',
+    path: '/dev/gallery?only=upload-progress',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-cropper',
+    path: '/dev/gallery?only=cropper',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-drop-zone',
+    path: '/dev/gallery?only=drop-zone',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-media-strip',
+    path: '/dev/gallery?only=media-strip',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-composer',
+    path: '/dev/gallery?only=composer',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-comment-row',
+    path: '/dev/gallery?only=comment-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-avatar-stack',
     path: '/dev/gallery?only=avatar-stack',
     auth: 'none',
@@ -827,6 +899,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-shared-item-card',
     path: '/dev/gallery?only=shared-item-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-report-sheet',
+    path: '/dev/gallery?only=report-sheet',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-tag-picker',
+    path: '/dev/gallery?only=tag-picker',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -869,6 +953,24 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-calendar-list',
     path: '/dev/gallery?only=calendar-list',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-banner',
+    path: '/dev/gallery?only=banner',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-held-media',
+    path: '/dev/gallery?only=held-media',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-swipe-row',
+    path: '/dev/gallery?only=swipe-row',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1187,6 +1289,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-menu-x130',
+    path: '/dev/gallery?only=menu&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-tooltip-x130',
     path: '/dev/gallery?only=tooltip&textScale=1.3',
     auth: 'none',
@@ -1373,6 +1481,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-stat-row-x130',
+    path: '/dev/gallery?only=stat-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-big-number-x130',
     path: '/dev/gallery?only=big-number&textScale=1.3',
     auth: 'none',
@@ -1481,6 +1595,66 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-post-card-x130',
+    path: '/dev/gallery?only=post-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-media-carousel-x130',
+    path: '/dev/gallery?only=media-carousel&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-video-player-x130',
+    path: '/dev/gallery?only=video-player&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-post-state-block-x130',
+    path: '/dev/gallery?only=post-state-block&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-upload-progress-x130',
+    path: '/dev/gallery?only=upload-progress&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-cropper-x130',
+    path: '/dev/gallery?only=cropper&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-drop-zone-x130',
+    path: '/dev/gallery?only=drop-zone&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-media-strip-x130',
+    path: '/dev/gallery?only=media-strip&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-composer-x130',
+    path: '/dev/gallery?only=composer&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-comment-row-x130',
+    path: '/dev/gallery?only=comment-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-avatar-stack-x130',
     path: '/dev/gallery?only=avatar-stack&textScale=1.3',
     auth: 'none',
@@ -1501,6 +1675,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-shared-item-card-x130',
     path: '/dev/gallery?only=shared-item-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-report-sheet-x130',
+    path: '/dev/gallery?only=report-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-tag-picker-x130',
+    path: '/dev/gallery?only=tag-picker&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1543,6 +1729,24 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-calendar-list-x130',
     path: '/dev/gallery?only=calendar-list&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-banner-x130',
+    path: '/dev/gallery?only=banner&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-held-media-x130',
+    path: '/dev/gallery?only=held-media&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-swipe-row-x130',
+    path: '/dev/gallery?only=swipe-row&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },

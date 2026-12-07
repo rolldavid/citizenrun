@@ -133,20 +133,27 @@ describe('the register files', () => {
     ]);
     expect(timezones.map((entry) => entry.state).sort()).toEqual([
       'CA',
+      'CO',
+      'DC',
+      'HI',
       'IL',
+      'IN',
       'LA',
       'ME',
       'MN',
       'MS',
+      'MT',
       'NC',
       'NE',
       'OH',
+      'PA',
       'SD',
       'TN',
       'TX',
       'UT',
       'VA',
       'WA',
+      'WV',
     ]);
     expect(Object.keys(parties.aliases)).toContain('independent');
     // A window read from the file stays a calendar date string.

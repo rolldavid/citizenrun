@@ -40,6 +40,8 @@ export type PressableProps = {
    * focus from code, as one option of a group that is a single Tab stop does.
    */
   focusable?: boolean;
+  /** Called with true when the control gains focus and false when it loses it. */
+  onFocusChange?: (focused: boolean) => void;
   role:
     | 'button'
     | 'link'
@@ -193,6 +195,7 @@ export function Pressable({
   radius: corner = radius.control,
   current = false,
   focusable = true,
+  onFocusChange,
   role,
   label,
   hint,
@@ -304,9 +307,11 @@ export function Pressable({
       }}
       onFocus={() => {
         setFocused(true);
+        onFocusChange?.(true);
       }}
       onBlur={() => {
         setFocused(false);
+        onFocusChange?.(false);
       }}
       onKeyDown={onKeyDown}
     >

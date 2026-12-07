@@ -13,6 +13,7 @@ export type StorageEntries = {
   theme: ThemeChoice;
   'reload.chunkReloaded': true; // visit scope (D-163)
   'reload.upgradeReloaded': true; // visit scope
+  'draft:post': DraftText; // user data
 };
 
 export type StorageKey = Extract<keyof StorageEntries, string>;

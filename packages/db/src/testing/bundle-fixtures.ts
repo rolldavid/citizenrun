@@ -23,6 +23,7 @@ import type { BundleManifest } from '@citizenrun/shared';
 import { JOB_PAYLOADS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
+import type { PgBoss } from 'pg-boss';
 import sharp from 'sharp';
 import { createMediaAssetWriter } from '../bundle/assets.ts';
 import { insertLoadingBundle, loadBundle } from '../bundle/load.ts';
@@ -36,7 +37,7 @@ import type { Enqueue } from '../queue/enqueue.ts';
 import { testDataBucketClient, testMediaStore } from './bundle-io.ts';
 import { getTestObject, putTestObject } from './storage.ts';
 import { sha256Hex, squareWkbHex } from './wkb.ts';
-import { createTestBoss } from './worker.ts';
+import { createTestBoss, ensureTestQueues } from './worker.ts';
 
 // Fixture bundles for the load core (TEST-bundle-loader): every row is made up, for the fixture
 // state ZZ, with names that start "Fixture" and links on example.test.
@@ -864,13 +865,27 @@ export async function snapshotCivic(db: Db): Promise<Record<string, string>> {
   return snapshot;
 }
 
+// One harness boss for this test file's process, started on first use and stopped after the file
+// with the harness's other bosses. A boss per load would hold its two connections until the file
+// ends, and a file of many loads would hold dozens.
+let fixtureBossStarting: Promise<PgBoss> | null = null;
+
+function fixtureBoss(): Promise<PgBoss> {
+  fixtureBossStarting ??= createTestBoss().catch((error: unknown) => {
+    fixtureBossStarting = null;
+    throw error;
+  });
+  return fixtureBossStarting;
+}
+
 /**
  * An Enqueue on a harness pg-boss of this worker. A job the shared job list names goes through
  * createEnqueue (its payload parsed); a name the list does not hold yet is sent as given on a
  * queue created on demand, so the load core's follow-up jobs can be read back with fixtureJobs.
  */
 export async function fixtureEnqueue(): Promise<Enqueue> {
-  const boss = await createTestBoss();
+  const boss = await fixtureBoss();
+  await ensureTestQueues(boss);
   const known = createEnqueue(boss);
   return async (name, payload, options = {}) => {
     if (Object.hasOwn(JOB_PAYLOADS, name)) {

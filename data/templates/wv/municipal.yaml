@@ -1,0 +1,131 @@
+schema_version: 1
+state: WV
+calendar_pages:
+  - url: https://sos.wv.gov/towncity-elections-forms-and-guides
+    scope: city
+    notes: The Secretary of State's municipal election guides, forms and calendars for the municipal election days it publishes, to be followed unless a charter or ordinance provides otherwise.
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://code.wvlegislature.gov/8-5-7/
+      quote: (a) Unless otherwise provided in the charter of a municipality, there shall be elected a mayor, a recorder and council members, who together shall form the governing body of the municipality.
+      citation: W. Va. Code § 8-5-7(a)
+    offices:
+      - key: municipal-mayor
+        office_type: mayor
+        applies_to: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://code.wvlegislature.gov/8-5-7/
+            quote: (a) Unless otherwise provided in the charter of a municipality, there shall be elected a mayor, a recorder and council members, who together shall form the governing body of the municipality.
+            citation: W. Va. Code § 8-5-7(a)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wv_muni_local_date
+        track_set: wv_muni_local_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the municipality, unless a charter provision or ordinance provides otherwise
+            source_url: https://code.wvlegislature.gov/8-5-7/
+            quote: (c) Unless otherwise provided by charter provision or ordinance, the mayor, recorder and council members must be residents of the municipality and must be qualified voters entitled to vote for members of its governing body.
+            citation: W. Va. Code § 8-5-7(c)
+          - kind: registered_voter
+            value: qualified voter entitled to vote for members of the municipality's governing body, unless a charter provision or ordinance provides otherwise
+            source_url: https://code.wvlegislature.gov/8-5-7/
+            quote: (c) Unless otherwise provided by charter provision or ordinance, the mayor, recorder and council members must be residents of the municipality and must be qualified voters entitled to vote for members of its governing body.
+            citation: W. Va. Code § 8-5-7(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-recorder
+        office_type: city-officer
+        applies_to: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://code.wvlegislature.gov/8-5-7/
+            quote: (a) Unless otherwise provided in the charter of a municipality, there shall be elected a mayor, a recorder and council members, who together shall form the governing body of the municipality.
+            citation: W. Va. Code § 8-5-7(a)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wv_muni_local_date
+        track_set: wv_muni_local_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the municipality, unless a charter provision or ordinance provides otherwise
+            source_url: https://code.wvlegislature.gov/8-5-7/
+            quote: (c) Unless otherwise provided by charter provision or ordinance, the mayor, recorder and council members must be residents of the municipality and must be qualified voters entitled to vote for members of its governing body.
+            citation: W. Va. Code § 8-5-7(c)
+          - kind: registered_voter
+            value: qualified voter entitled to vote for members of the municipality's governing body, unless a charter provision or ordinance provides otherwise
+            source_url: https://code.wvlegislature.gov/8-5-7/
+            quote: (c) Unless otherwise provided by charter provision or ordinance, the mayor, recorder and council members must be residents of the municipality and must be qualified voters entitled to vote for members of its governing body.
+            citation: W. Va. Code § 8-5-7(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wv_muni_local_date
+        track_set: wv_muni_local_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the municipality, unless a charter provision or ordinance provides otherwise
+            source_url: https://code.wvlegislature.gov/8-5-7/
+            quote: (c) Unless otherwise provided by charter provision or ordinance, the mayor, recorder and council members must be residents of the municipality and must be qualified voters entitled to vote for members of its governing body.
+            citation: W. Va. Code § 8-5-7(c)
+          - kind: registered_voter
+            value: qualified voter entitled to vote for members of the municipality's governing body, unless a charter provision or ordinance provides otherwise
+            source_url: https://code.wvlegislature.gov/8-5-7/
+            quote: (c) Unless otherwise provided by charter provision or ordinance, the mayor, recorder and council members must be residents of the municipality and must be qualified voters entitled to vote for members of its governing body.
+            citation: W. Va. Code § 8-5-7(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

@@ -1,0 +1,684 @@
+# Pennsylvania: cities, boroughs, towns and townships (the municipal fragment, D-950).
+schema_version: 1
+state: PA
+calendar_pages:
+  - url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/running-for-office/election-calendars
+    scope: city
+    notes: "The Department of State's election calendars: the municipal primary and election and the petition and paper dates for city and borough offices."
+  - url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/running-for-office/election-calendars
+    scope: township
+    notes: "The Department of State's election calendars: the municipal primary and election and the petition and paper dates for township offices."
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+      quote: All judges of courts of record of the various judicial districts and counties, and all county, city, borough, township, ward, school district, poor district and election officers shall be elected at the municipal election.
+      citation: 25 P.S. § 2752
+    offices:
+      - key: borough-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(.* borough|South New Castle CDP)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: A mayor, who shall be elected at municipal elections every four years.
+            citation: 8 Pa.C.S. § 806(a)(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: A mayor, who shall be elected at municipal elections every four years.
+          citation: 8 Pa.C.S. § 806(a)(1)
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_borough_township
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: borough-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(.* borough|South New Castle CDP)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: Except as provided in section 818 (relating to change in number of members of council), in boroughs not divided into wards, seven members of council.
+            citation: 8 Pa.C.S. § 806(a)(4)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: Except as provided in section 818 (relating to change in number of members of council), in boroughs not divided into wards, seven members of council.
+          citation: 8 Pa.C.S. § 806(a)(4)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: Members elected under this section shall serve for a term of four years from the first Monday of January succeeding the municipal election.
+          citation: 8 Pa.C.S. § 811
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_borough_township
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: borough-tax-collector
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(.* borough|South New Castle CDP)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: A tax collector, who shall be elected at municipal elections every four years and must be a properly qualified individual.
+            citation: 8 Pa.C.S. § 806(a)(2)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: A tax collector, who shall be elected at municipal elections every four years and must be a properly qualified individual.
+          citation: 8 Pa.C.S. § 806(a)(2)
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_borough_township
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: borough-auditors
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(.* borough|South New Castle CDP)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: Unless the borough provides for one appointed auditor under section 1005(7) (relating to powers of council), three auditors or one controller.
+            citation: 8 Pa.C.S. § 806(a)(3)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: Unless the borough provides for one appointed auditor under section 1005(7) (relating to powers of council), three auditors or one controller.
+          citation: 8 Pa.C.S. § 806(a)(3)
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 2021
+          - group: B
+            seats: 1
+            every: 6
+            first: 2023
+          - group: C
+            seats: 1
+            every: 6
+            first: 2025
+        term_years:
+          value: 6
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: In boroughs providing for three elected auditors, one auditor shall be elected at each municipal election for a term of six years.
+          citation: 8 Pa.C.S. § 806(a)(3)(i)
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_borough_township
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: Except as provided under subsection (c), the elected officers of a city shall be a mayor, four council members, a controller and a treasurer.
+            citation: 11 Pa.C.S. § 10701(a)(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+          quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
+          citation: 11 Pa.C.S. § 10701(a)(2)
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_third_class_city
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: Except as provided under subsection (c), the elected officers of a city shall be a mayor, four council members, a controller and a treasurer.
+            citation: 11 Pa.C.S. § 10701(a)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+          quote: Except as provided under subsection (c), the elected officers of a city shall be a mayor, four council members, a controller and a treasurer.
+          citation: 11 Pa.C.S. § 10701(a)(1)
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2025
+          - group: B
+            seats: 2
+            every: 4
+            first: 2027
+        term_years:
+          value: 4
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+          quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
+          citation: 11 Pa.C.S. § 10701(a)(2)
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_third_class_city
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-controller
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Controller'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: Except as provided under subsection (c), the elected officers of a city shall be a mayor, four council members, a controller and a treasurer.
+            citation: 11 Pa.C.S. § 10701(a)(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+          quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
+          citation: 11 Pa.C.S. § 10701(a)(2)
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_third_class_city
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: Except as provided under subsection (c), the elected officers of a city shall be a mayor, four council members, a controller and a treasurer.
+            citation: 11 Pa.C.S. § 10701(a)(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+          quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
+          citation: 11 Pa.C.S. § 10701(a)(2)
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_third_class_city
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: philadelphia-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Philadelphia city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member at Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://phlcouncil.com/about-phl-council/
+            quote: Ten Councilmembers are elected by district and seven from the City-at-large.
+            citation: Philadelphia Home Rule Charter
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 17
+          source_url: https://phlcouncil.com/about-phl-council/
+          quote: The 1951 Home Rule Charter established Council as the legislative arm of Philadelphia municipal government, consisting of seventeen members.
+          citation: Philadelphia Home Rule Charter
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://phlcouncil.com/about-phl-council/
+          quote: Each is elected for a term of four years with no limitations as to the number of terms that may be served.
+          citation: Philadelphia Home Rule Charter
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_first_class_city
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: philadelphia-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Philadelphia city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://phlcouncil.com/about-phl-council/
+            quote: Ten Councilmembers are elected by district and seven from the City-at-large.
+            citation: Philadelphia Home Rule Charter
+          label_pattern: District {n}
+        body_size:
+          value: 17
+          source_url: https://phlcouncil.com/about-phl-council/
+          quote: The 1951 Home Rule Charter established Council as the legislative arm of Philadelphia municipal government, consisting of seventeen members.
+          citation: Philadelphia Home Rule Charter
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://phlcouncil.com/about-phl-council/
+          quote: Each is elected for a term of four years with no limitations as to the number of terms that may be served.
+          citation: Philadelphia Home Rule Charter
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_first_class_city
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-mayor
+        office_type: mayor
+        applies_to: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_other
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: municipal-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_other
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: township
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+      quote: All judges of courts of record of the various judicial districts and counties, and all county, city, borough, township, ward, school district, poor district and election officers shall be elected at the municipal election.
+      citation: 25 P.S. § 2752
+    offices:
+      - key: township-supervisors
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: Except as provided in subsection (b), the electors of each township shall elect three supervisors, three auditors and one tax collector.
+            citation: 53 P.S. § 65402(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+          quote: Except as provided in subsection (b), the electors of each township shall elect three supervisors, three auditors and one tax collector.
+          citation: 53 P.S. § 65402(a)
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 2021
+          - group: B
+            seats: 1
+            every: 6
+            first: 2023
+          - group: C
+            seats: 1
+            every: 6
+            first: 2025
+        term_years:
+          value: 6
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+          quote: at each municipal election, the electors of each township shall elect one supervisor to serve for a term of six years from the first Monday of January after the election.
+          citation: 53 P.S. § 65403(a)
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_borough_township
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: township-tax-collector
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: Except as provided in subsection (b), the electors of each township shall elect three supervisors, three auditors and one tax collector.
+            citation: 53 P.S. § 65402(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+          quote: Except as provided in subsection (b), the electors of each township shall elect three supervisors, three auditors and one tax collector.
+          citation: 53 P.S. § 65402(a)
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 1993
+        term_years:
+          value: 4
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+          quote: At the municipal election in the year 1993 and at the municipal election every four years after that, the electors of each township shall elect one tax collector to serve for a term of four years,
+          citation: 53 P.S. § 65406(a)
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_borough_township
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: township-auditors
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: Except as provided in subsection (b), the electors of each township shall elect three supervisors, three auditors and one tax collector.
+            citation: 53 P.S. § 65402(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+          quote: Except as provided in subsection (b), the electors of each township shall elect three supervisors, three auditors and one tax collector.
+          citation: 53 P.S. § 65402(a)
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 2021
+          - group: B
+            seats: 1
+            every: 6
+            first: 2023
+          - group: C
+            seats: 1
+            every: 6
+            first: 2025
+        term_years:
+          value: 6
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+          quote: at each municipal election, the electors of each township shall elect one auditor to serve for a term of six years from the first Monday of January after the election.
+          citation: 53 P.S. § 65404(a)
+        term_limit_terms: null
+        schedule: pa_muni_regular
+        track_set: pa_muni_borough_township
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

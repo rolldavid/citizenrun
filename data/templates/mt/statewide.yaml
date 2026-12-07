@@ -1,0 +1,781 @@
+schema_version: 1
+state: 'MT'
+calendar_pages:
+  - url: 'https://sosmt.gov/elections/calendars/'
+    scope: 'state'
+    notes: 'Secretary of State: the election and candidate calendars of the current cycle'
+parties_with_primaries:
+  - 'democratic'
+  - 'libertarian'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Montana'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+        quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+        citation: 'Mont. Const. art. VI, § 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+      citation: 'Mont. Const. art. VI, § 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
+      quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
+      citation: 'Mont. Const. art. IV, § 8(1)(a)'
+    schedule: 'mt_executive'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'residency'
+        value: 'resident of Montana for the two years before the election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Montana'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+        quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+        citation: 'Mont. Const. art. VI, § 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+      citation: 'Mont. Const. art. VI, § 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
+      quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
+      citation: 'Mont. Const. art. IV, § 8(1)(a)'
+    schedule: 'mt_executive'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'residency'
+        value: 'resident of Montana for the two years before the election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Montana Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+        quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+        citation: 'Mont. Const. art. VI, § 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+      citation: 'Mont. Const. art. VI, § 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
+      quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
+      citation: 'Mont. Const. art. IV, § 8(1)(a)'
+    schedule: 'mt_executive'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'residency'
+        value: 'resident of Montana for the two years before the election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Montana'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+        quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+        citation: 'Mont. Const. art. VI, § 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+      citation: 'Mont. Const. art. VI, § 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
+      quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
+      citation: 'Mont. Const. art. IV, § 8(1)(a)'
+    schedule: 'mt_executive'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'residency'
+        value: 'resident of Montana for the two years before the election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'other'
+        value: 'an attorney in good standing admitted to practice law in Montana, in active practice for at least five years before the election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'Any person with the foregoing qualifications is eligible to the office of attorney general if an attorney in good standing admitted to practice law in Montana who has engaged in the active practice thereof for at least five years before election.'
+        citation: 'Mont. Const. art. VI, § 3(2)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-auditor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Montana State Auditor'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+        quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+        citation: 'Mont. Const. art. VI, § 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+      citation: 'Mont. Const. art. VI, § 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
+      quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
+      citation: 'Mont. Const. art. IV, § 8(1)(a)'
+    schedule: 'mt_executive'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'residency'
+        value: 'resident of Montana for the two years before the election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election. In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q55623663'
+    roster_url: 'https://csimt.gov/'
+  - key: 'public-service-commissioner-district-1'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Montana Public Service Commissioner, District 1'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0040/0690-0010-0010-0040.html'
+        quote: 'In this state there are five public service commission districts, with one commissioner elected from each district.'
+        citation: 'MCA 69-1-104(1)'
+      label_pattern: 'Public Service Commission District 1'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'A term is for a period of 4 years.'
+      citation: 'MCA 69-1-105(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'the candidate will have served in that office or, had the candidate not resigned or been recalled, would have served in that office for 8 or more years in a 16-year period.'
+      citation: 'MCA 69-1-105(3)'
+    schedule: 'mt_psc'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the commission district'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0030/0690-0010-0010-0030.html'
+        quote: 'The commission shall consist of five members, who shall be qualified electors of the district from which they are elected, with each such member elected from a separate district of the state.'
+        citation: 'MCA 69-1-103'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6904306'
+    roster_url: 'https://psc.mt.gov/About-Us/Commissioners/Index'
+  - key: 'public-service-commissioner-district-2'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Montana Public Service Commissioner, District 2'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0040/0690-0010-0010-0040.html'
+        quote: 'In this state there are five public service commission districts, with one commissioner elected from each district.'
+        citation: 'MCA 69-1-104(1)'
+      label_pattern: 'Public Service Commission District 2'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'A term is for a period of 4 years.'
+      citation: 'MCA 69-1-105(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'the candidate will have served in that office or, had the candidate not resigned or been recalled, would have served in that office for 8 or more years in a 16-year period.'
+      citation: 'MCA 69-1-105(3)'
+    schedule: 'mt_psc'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the commission district'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0030/0690-0010-0010-0030.html'
+        quote: 'The commission shall consist of five members, who shall be qualified electors of the district from which they are elected, with each such member elected from a separate district of the state.'
+        citation: 'MCA 69-1-103'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6904306'
+    roster_url: 'https://psc.mt.gov/About-Us/Commissioners/Index'
+  - key: 'public-service-commissioner-district-3'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Montana Public Service Commissioner, District 3'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0040/0690-0010-0010-0040.html'
+        quote: 'In this state there are five public service commission districts, with one commissioner elected from each district.'
+        citation: 'MCA 69-1-104(1)'
+      label_pattern: 'Public Service Commission District 3'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'A term is for a period of 4 years.'
+      citation: 'MCA 69-1-105(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'the candidate will have served in that office or, had the candidate not resigned or been recalled, would have served in that office for 8 or more years in a 16-year period.'
+      citation: 'MCA 69-1-105(3)'
+    schedule: 'mt_psc'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the commission district'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0030/0690-0010-0010-0030.html'
+        quote: 'The commission shall consist of five members, who shall be qualified electors of the district from which they are elected, with each such member elected from a separate district of the state.'
+        citation: 'MCA 69-1-103'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6904306'
+    roster_url: 'https://psc.mt.gov/About-Us/Commissioners/Index'
+  - key: 'public-service-commissioner-district-4'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Montana Public Service Commissioner, District 4'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0040/0690-0010-0010-0040.html'
+        quote: 'In this state there are five public service commission districts, with one commissioner elected from each district.'
+        citation: 'MCA 69-1-104(1)'
+      label_pattern: 'Public Service Commission District 4'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'A term is for a period of 4 years.'
+      citation: 'MCA 69-1-105(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'the candidate will have served in that office or, had the candidate not resigned or been recalled, would have served in that office for 8 or more years in a 16-year period.'
+      citation: 'MCA 69-1-105(3)'
+    schedule: 'mt_psc'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the commission district'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0030/0690-0010-0010-0030.html'
+        quote: 'The commission shall consist of five members, who shall be qualified electors of the district from which they are elected, with each such member elected from a separate district of the state.'
+        citation: 'MCA 69-1-103'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6904306'
+    roster_url: 'https://psc.mt.gov/About-Us/Commissioners/Index'
+  - key: 'public-service-commissioner-district-5'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Montana Public Service Commissioner, District 5'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0040/0690-0010-0010-0040.html'
+        quote: 'In this state there are five public service commission districts, with one commissioner elected from each district.'
+        citation: 'MCA 69-1-104(1)'
+      label_pattern: 'Public Service Commission District 5'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'A term is for a period of 4 years.'
+      citation: 'MCA 69-1-105(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'the candidate will have served in that office or, had the candidate not resigned or been recalled, would have served in that office for 8 or more years in a 16-year period.'
+      citation: 'MCA 69-1-105(3)'
+    schedule: 'mt_psc'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the commission district'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0030/0690-0010-0010-0030.html'
+        quote: 'The commission shall consist of five members, who shall be qualified electors of the district from which they are elected, with each such member elected from a separate district of the state.'
+        citation: 'MCA 69-1-103'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6904306'
+    roster_url: 'https://psc.mt.gov/About-Us/Commissioners/Index'
+  - key: 'clerk-of-the-supreme-court'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Clerk of the Montana Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0040/section_0010/0030-0020-0040-0010.html'
+        quote: "There must be a clerk of the supreme court who must be elected by the electors at large of the state and hold office for the term of 6 years from the first Monday of January following the clerk's election."
+        citation: 'MCA 3-2-401'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0040/section_0010/0030-0020-0040-0010.html'
+      quote: "There must be a clerk of the supreme court who must be elected by the electors at large of the state and hold office for the term of 6 years from the first Monday of January following the clerk's election."
+      citation: 'MCA 3-2-401'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2024
+    term_years:
+      value: 6
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0040/section_0010/0030-0020-0040-0010.html'
+      quote: "There must be a clerk of the supreme court who must be elected by the electors at large of the state and hold office for the term of 6 years from the first Monday of January following the clerk's election."
+      citation: 'MCA 3-2-401'
+    term_limit_terms: null
+    schedule: 'mt_clerk'
+    track_set: 'mt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q115254796'
+    roster_url: 'https://courts.mt.gov/clerk/about'
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts:
+          [
+            '2',
+            '3',
+            '5',
+            '7',
+            '13',
+            '15',
+            '16',
+            '17',
+            '20',
+            '21',
+            '24',
+            '26',
+            '27',
+            '30',
+            '33',
+            '35',
+            '36',
+            '37',
+            '38',
+            '39',
+            '40',
+            '44',
+            '45',
+            '46',
+            '47',
+          ]
+        every: 4
+        first: 2024
+      - group: 'B'
+        districts:
+          [
+            '1',
+            '4',
+            '6',
+            '8',
+            '9',
+            '10',
+            '11',
+            '12',
+            '14',
+            '18',
+            '19',
+            '22',
+            '23',
+            '25',
+            '28',
+            '29',
+            '31',
+            '32',
+            '34',
+            '41',
+            '42',
+            '43',
+            '48',
+            '49',
+            '50',
+          ]
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0030/0000-0050-0010-0030.html'
+      quote: 'A member of the house of representatives shall be elected for a term of two years and a member of the senate for a term of four years each to begin on a date provided by law. One-half of the senators shall be elected every two years.'
+      citation: 'Mont. Const. art. V, § 3'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
+      quote: '8 or more years in any 16-year period as a state senator;'
+      citation: 'Mont. Const. art. IV, § 8(1)(c)'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    pay: null
+    schedule: 'mt_legislature'
+    track_set: 'mt_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Montana for at least one year before the general election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0040/0000-0050-0010-0040.html'
+        quote: 'A candidate for the legislature shall be a resident of the state for at least one year next preceding the general election. For six months next preceding the general election, he shall be a resident of the county if it contains one or more districts or of the district if it contains all or parts of more than one county.'
+        citation: 'Mont. Const. art. V, § 4'
+      - kind: 'residency'
+        value: 'resident of the county, or of the district when it spans more than one county, for six months before the general election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0040/0000-0050-0010-0040.html'
+        quote: 'A candidate for the legislature shall be a resident of the state for at least one year next preceding the general election. For six months next preceding the general election, he shall be a resident of the county if it contains one or more districts or of the district if it contains all or parts of more than one county.'
+        citation: 'Mont. Const. art. V, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office under the United States or Montana (other than notary public or the militia) or be a member of Congress while a member'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0090/0000-0050-0010-0090.html'
+        quote: 'No member of the legislature shall, during the term for which he shall have been elected, be appointed to any civil office under the state; and no member of congress, or other person holding an office (except notary public, or the militia) under the United States or this state, shall be a member of the legislature during his continuance in office.'
+        citation: 'Mont. Const. art. V, § 9'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0030/0000-0050-0010-0030.html'
+      quote: 'A member of the house of representatives shall be elected for a term of two years and a member of the senate for a term of four years each to begin on a date provided by law. One-half of the senators shall be elected every two years.'
+      citation: 'Mont. Const. art. V, § 3'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
+      quote: '8 or more years in any 16-year period as a state representative;'
+      citation: 'Mont. Const. art. IV, § 8(1)(b)'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    pay: null
+    schedule: 'mt_legislature'
+    track_set: 'mt_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of Montana for at least one year before the general election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0040/0000-0050-0010-0040.html'
+        quote: 'A candidate for the legislature shall be a resident of the state for at least one year next preceding the general election. For six months next preceding the general election, he shall be a resident of the county if it contains one or more districts or of the district if it contains all or parts of more than one county.'
+        citation: 'Mont. Const. art. V, § 4'
+      - kind: 'residency'
+        value: 'resident of the county, or of the district when it spans more than one county, for six months before the general election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0040/0000-0050-0010-0040.html'
+        quote: 'A candidate for the legislature shall be a resident of the state for at least one year next preceding the general election. For six months next preceding the general election, he shall be a resident of the county if it contains one or more districts or of the district if it contains all or parts of more than one county.'
+        citation: 'Mont. Const. art. V, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office under the United States or Montana (other than notary public or the militia) or be a member of Congress while a member'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0090/0000-0050-0010-0090.html'
+        quote: 'No member of the legislature shall, during the term for which he shall have been elected, be appointed to any civil office under the state; and no member of congress, or other person holding an office (except notary public, or the militia) under the United States or this state, shall be a member of the legislature during his continuance in office.'
+        citation: 'Mont. Const. art. V, § 9'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    schedule: 'mt_federal'
+    track_set: 'mt_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
+      quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
+      citation: 'MCA 13-10-601(1)'
+    schedule: 'mt_federal'
+    track_set: 'mt_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'qualified elector'
+    source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0040/0000-0040-0010-0040.html'
+    quote: 'Any qualified elector is eligible to any public office except as otherwise provided in this constitution.'
+    citation: 'Mont. Const. art. IV, § 4'

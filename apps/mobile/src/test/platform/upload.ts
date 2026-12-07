@@ -1,31 +1,77 @@
+import { useEffect, useRef } from 'react';
+
+import type { PermissionState } from '@/platform/shared';
 import type {
   CropRect,
   PickOutcome,
   PickedPhoto,
+  PickedVideo,
   PrepareOutcome,
   SendOutcome,
   SendProgress,
   UploadModule,
 } from '@/platform/upload/types';
 
-/** Never bytes, URIs, URLs, fields or keys: `kind` and `size` are null for a pick and a release. */
-export type UploadFakeCall = {
-  op: 'pickAvatarPhoto' | 'preparePhoto' | 'send' | 'release';
-  kind: 'photo' | 'video' | null;
-  size: number | null;
+type UploadOp =
+  | 'pickAvatarPhoto'
+  | 'preparePhoto'
+  | 'send'
+  | 'release'
+  | 'pickPostMedia'
+  | 'capture'
+  | 'getCameraPermission'
+  | 'requestCameraPermission'
+  | 'prepareVideo';
+
+/** Never bytes, URIs, URLs, fields or keys: `kind` and `size` are null where a call has neither. */
+export type UploadFakeCall =
+  | { op: UploadOp; kind: 'photo' | 'video' | null; size: number | null }
+  | { op: 'useFileDrop'; enabled: boolean };
+
+type UploadCapabilities = {
+  captureSupported: boolean;
+  dropSupported: boolean;
+  videoCompressionSupported: boolean;
 };
 
 /** The fake's stand-in size of a picked photo whose size the picker did not report. */
 const UNKNOWN_SIZE = 100_000;
+/** The fake's stand-in size of a picked video whose size the picker did not report. */
+const UNKNOWN_VIDEO_SIZE = 1_000_000;
 /** The widest and tallest a fake prepared photo is. */
 const MAX_SIDE = 1080;
 
+const DEFAULT_CAPABILITIES: UploadCapabilities = {
+  captureSupported: true,
+  dropSupported: false,
+  videoCompressionSupported: true,
+};
+
+type VideoRejection = Extract<PrepareOutcome, { kind: 'rejected' }>['reason'];
+
 const calls: UploadFakeCall[] = [];
 const picks: PickOutcome[] = [];
+const postPicks: PickOutcome[] = [];
+const captures: PickOutcome[] = [];
 const sends: SendOutcome[] = [];
-const state: { prepare: PrepareOutcome | null; progress: readonly SendProgress[] | null } = {
+const state: {
+  prepare: PrepareOutcome | null;
+  videoRejection: VideoRejection | null;
+  progress: readonly SendProgress[] | null;
+  capabilities: UploadCapabilities;
+  cameraPermission: PermissionState;
+  cameraRequest: PermissionState;
+  dragging: boolean;
+  drop: { enabled: boolean; onDrop: (outcome: PickOutcome) => void } | null;
+} = {
   prepare: null,
+  videoRejection: null,
   progress: null,
+  capabilities: { ...DEFAULT_CAPABILITIES },
+  cameraPermission: 'undetermined',
+  cameraRequest: 'granted',
+  dragging: false,
+  drop: null,
 };
 
 function preparedFrom(item: PickedPhoto, crop: CropRect | null): PrepareOutcome {
@@ -44,6 +90,48 @@ function preparedFrom(item: PickedPhoto, crop: CropRect | null): PrepareOutcome 
       previewUri: item.previewUri,
     },
   };
+}
+
+function preparedVideoFrom(item: PickedVideo): PrepareOutcome {
+  if (state.videoRejection !== null) {
+    return { kind: 'rejected', reason: state.videoRejection };
+  }
+  return {
+    kind: 'ready',
+    file: {
+      kind: 'video',
+      contentType: 'video/mp4',
+      size: item.fileSize ?? UNKNOWN_VIDEO_SIZE,
+      width: item.width,
+      height: item.height,
+      durationMs: item.durationMs,
+      previewUri: item.previewUri,
+    },
+  };
+}
+
+function useFileDrop(opts: { enabled: boolean; onDrop: (outcome: PickOutcome) => void }): {
+  dragging: boolean;
+} {
+  const { enabled } = opts;
+  const recorded = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (recorded.current !== enabled) {
+      recorded.current = enabled;
+      calls.push({ op: 'useFileDrop', enabled });
+    }
+  }, [enabled]);
+  // The latest callback, registered in an effect so an unmounted hook is never called.
+  useEffect(() => {
+    const current = opts;
+    state.drop = current;
+    return () => {
+      if (state.drop === current) {
+        state.drop = null;
+      }
+    };
+  });
+  return { dragging: state.dragging };
 }
 
 export const upload: UploadModule = {
@@ -73,17 +161,90 @@ export const upload: UploadModule = {
   release: () => {
     calls.push({ op: 'release', kind: null, size: null });
   },
+  get captureSupported() {
+    return state.capabilities.captureSupported;
+  },
+  get dropSupported() {
+    return state.capabilities.dropSupported;
+  },
+  get videoCompressionSupported() {
+    return state.capabilities.videoCompressionSupported;
+  },
+  pickPostMedia: () => {
+    calls.push({ op: 'pickPostMedia', kind: null, size: null });
+    return Promise.resolve(postPicks.shift() ?? { kind: 'cancelled' });
+  },
+  capture: (mode) => {
+    calls.push({ op: 'capture', kind: mode, size: null });
+    return Promise.resolve(captures.shift() ?? { kind: 'cancelled' });
+  },
+  getCameraPermission: () => {
+    calls.push({ op: 'getCameraPermission', kind: null, size: null });
+    return Promise.resolve(state.cameraPermission);
+  },
+  requestCameraPermission: () => {
+    calls.push({ op: 'requestCameraPermission', kind: null, size: null });
+    state.cameraPermission = state.cameraRequest;
+    return Promise.resolve(state.cameraRequest);
+  },
+  prepareVideo: (item, { onProgress, signal }) => {
+    if (signal.aborted) {
+      calls.push({ op: 'prepareVideo', kind: item.kind, size: null });
+      return Promise.resolve({ kind: 'cancelled' });
+    }
+    const outcome = state.prepare ?? preparedVideoFrom(item);
+    calls.push({
+      op: 'prepareVideo',
+      kind: item.kind,
+      size: outcome.kind === 'ready' ? outcome.file.size : null,
+    });
+    if (outcome.kind === 'ready') {
+      onProgress(0.5);
+      onProgress(1);
+    }
+    return Promise.resolve(outcome);
+  },
+  useFileDrop,
 };
 
 export const uploadFake = {
   calls: calls as readonly UploadFakeCall[],
-  /** Queues the answer of the next pick; an empty queue answers cancelled. */
+  /** Queues the answer of the next avatar pick; an empty queue answers cancelled. */
   scriptPick: (outcome: PickOutcome): void => {
     picks.push(outcome);
   },
-  /** The answer of every preparePhoto call until reset; by default a ready file made from the item. */
+  /** Queues the answer of the next pickPostMedia; an empty queue answers cancelled. */
+  scriptPickPostMedia: (outcome: PickOutcome): void => {
+    postPicks.push(outcome);
+  },
+  /** Queues the answer of the next capture; an empty queue answers cancelled. */
+  scriptCapture: (outcome: PickOutcome): void => {
+    captures.push(outcome);
+  },
+  /** Calls the latest onDrop of a mounted useFileDrop while it is enabled. */
+  emitDrop: (outcome: PickOutcome): void => {
+    if (state.drop?.enabled === true) {
+      state.drop.onDrop(outcome);
+    }
+  },
+  /** What useFileDrop answers for `dragging` (default false). */
+  setDragging: (dragging: boolean): void => {
+    state.dragging = dragging;
+  },
+  /** The camera permission getCameraPermission answers (default undetermined) and what a request makes it (default granted). */
+  scriptCameraPermission: (current: PermissionState, onRequest?: PermissionState): void => {
+    state.cameraPermission = current;
+    if (onRequest !== undefined) {
+      state.cameraRequest = onRequest;
+    }
+  },
+  /** The answer of every preparePhoto and prepareVideo call until reset; by default a ready file made from the item. */
   scriptPrepare: (outcome: PrepareOutcome): void => {
     state.prepare = outcome;
+  },
+  /** The reason every prepareVideo is rejected with until reset. */
+  scriptVideoRejection: (reason: VideoRejection): void => {
+    state.videoRejection = reason;
   },
   /** The progress steps every send reports until reset; by default one step at the file's full size. */
   scriptSendProgress: (steps: readonly SendProgress[]): void => {
@@ -93,11 +254,22 @@ export const uploadFake = {
   scriptSend: (outcome: SendOutcome): void => {
     sends.push(outcome);
   },
+  setCapabilities: (flags: Partial<UploadCapabilities>): void => {
+    state.capabilities = { ...state.capabilities, ...flags };
+  },
   reset: (): void => {
     calls.length = 0;
     picks.length = 0;
+    postPicks.length = 0;
+    captures.length = 0;
     sends.length = 0;
     state.prepare = null;
+    state.videoRejection = null;
     state.progress = null;
+    state.capabilities = { ...DEFAULT_CAPABILITIES };
+    state.cameraPermission = 'undetermined';
+    state.cameraRequest = 'granted';
+    state.dragging = false;
+    state.drop = null;
   },
 };

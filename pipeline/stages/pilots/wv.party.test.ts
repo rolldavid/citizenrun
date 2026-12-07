@@ -1,0 +1,301 @@
+// West Virginia's party family (D-950, D-951) checked as its own fragment, before the state's folder
+// has state.yaml: the fragment checked alone and merged with the fixture sections, validated with the
+// family's rules part, and expanded over the captured county rows of Kanawha (54039) and Wirt (54105).
+// Every expected value is written by hand from data/templates/wv/party.yaml, W. Va. Code § 3-1-9 and
+// the published dates the part's fixtures reproduce.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wvPartyPart } from '@citizenrun/rules/states/wv/party';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import type { FragmentTemplate } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-01-15';
+const NOW = new Date('2026-01-15T12:00:00.000Z');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'wv', 'party');
+const KANAWHA_DEMOCRATIC = 'party:WV:54039:democratic';
+const KANAWHA_REPUBLICAN = 'party:WV:54039:republican';
+const WIRT_DEMOCRATIC = 'party:WV:54105:democratic';
+const WIRT_REPUBLICAN = 'party:WV:54105:republican';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'wv', 'party.yaml');
+const PARTY_KEYS = ['county-executive-committee-member', 'state-executive-committee-member'];
+
+/**
+ * The ids of the sections fragmentTemplateForTest takes from the fixture template (the legislature
+ * and the federal block), which the part does not export: a stand-in part gives them no contest and
+ * no track, so the merged fragment validates with the family's part.
+ */
+function stubPart(fragment: FragmentTemplate): StateRulesPart {
+  const { legislature, federal } = fragment.template;
+  const entries = [...legislature, federal.us_house, federal.us_senate];
+  const missing = (ids: readonly string[], known: readonly string[]) => [
+    ...new Set(ids.filter((id) => !known.includes(id))),
+  ];
+  return {
+    family: 'fixture-sections',
+    schedules: missing(
+      entries.map((e) => e.schedule),
+      wvPartyPart.schedules,
+    ),
+    trackSets: missing(
+      entries.map((e) => e.track_set),
+      wvPartyPart.trackSets,
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+}
+
+let fragment: FragmentTemplate;
+let rules: StateRules;
+let run: PilotRun;
+let dir: string;
+
+beforeAll(async () => {
+  fragment = await fragmentTemplateForTest(FRAGMENT);
+  rules = composeStateRules({
+    state: 'WV',
+    holidays: (year) => ({ state: 'WV', year, holidays: [] }),
+    parts: [wvPartyPart, stubPart(fragment)],
+  });
+  dir = await mkdtemp(join(tmpdir(), 'wv-party-'));
+  const templatePath = join(dir, 'wv.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function only<T>(items: readonly T[]): T {
+  const [item] = items;
+  if (item === undefined || items.length !== 1) {
+    throw new Error(`expected one item, got ${String(items.length)}`);
+  }
+  return item;
+}
+
+function entry(key: string): OfficeEntry {
+  return only(fragment.template.party_committee.offices.filter((office) => office.key === key));
+}
+
+describe('West Virginia party family', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const text = await readFile(FRAGMENT, 'utf8');
+    expect(checkFragment(text, 'party', { officeTypeIds }, { state: 'WV' })).toEqual({ ok: true });
+    // Merged with the fixture sections, it validates with the part (validator rules 1 to 10).
+    const validated = validateTemplateText(fragment.text, {
+      state: 'WV',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(validated.ok ? [] : validated.errors).toEqual([]);
+    // Every id the fragment names is the part's, and each of the part's ids is named.
+    const committee = fragment.template.party_committee;
+    expect(committee.offices.map((o) => [o.key, o.schedule, o.track_set])).toEqual([
+      ['county-executive-committee-member', 'wv_party_committee', 'wv_party_committee'],
+      ['state-executive-committee-member', 'wv_party_committee', 'wv_party_committee'],
+    ]);
+    for (const id of [...wvPartyPart.schedules, ...wvPartyPart.trackSets]) {
+      expect(committee.offices.some((o) => o.schedule === id || o.track_set === id)).toBe(true);
+    }
+  });
+
+  it('the committees are chosen on the primary ballot every fourth year', () => {
+    const committee = fragment.template.party_committee;
+    expect(committee.selection.value).toBe('primary_ballot');
+    expect(committee.selection.citation).toBe('W. Va. Code § 3-1-9(a)');
+    expect(committee.unit).toBe('district');
+    expect(committee.seats_rule.citation).toBe('W. Va. Code § 3-1-9(c)');
+    expect(committee.term_years?.value).toBe(4);
+    expect(committee.term_years?.citation).toBe('W. Va. Code § 3-1-9(f)');
+    expect(committee.parties).toEqual(['democratic', 'republican']);
+    // A county party's seats on either committee are counted by districts no entry states, so
+    // each entry is a placeholder (08 section 5.6 rule 2; validator rule 3).
+    for (const key of PARTY_KEYS) {
+      const office = entry(key);
+      expect(office.placeholder).toBe(true);
+      expect([
+        office.seats.arrangement,
+        office.seats.count,
+        office.seats.district_count,
+        office.seats.label_pattern,
+        office.body_size,
+        office.stagger,
+      ]).toEqual(['at_large', null, null, null, null, []]);
+      expect(office.office_type).toBe('party-committee');
+      expect(office.term_start?.value).toEqual({
+        month: 7,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 0,
+      });
+      expect([office.pay, office.pay_range, office.benefits]).toEqual([null, null, null]);
+      expect(office.eligibility.map((e) => [e.kind, e.citation])).toEqual([
+        ['residency', 'W. Va. Code § 3-1-9(f)'],
+        ['other', key.startsWith('state') ? 'W. Va. Code § 3-1-9(a)' : 'W. Va. Code § 3-1-9(c)'],
+      ]);
+    }
+  });
+
+  it('the fragment names the 2026 committee contests and their tracks', () => {
+    // The part on the fragment's own entries: the 12 May 2026 primary, one contest per party.
+    for (const key of PARTY_KEYS) {
+      const office = entry(key);
+      const ref = {
+        state: 'WV',
+        templateKey: office.key,
+        officeTypeId: office.office_type,
+        jurisdictionKind: 'party' as const,
+        countyGeoid: '54039',
+        partisan: true,
+        schedule: office.schedule,
+        trackSet: office.track_set,
+        staggerGroup: null,
+        termYears: 4,
+        payAnnualCents: null,
+        population: null,
+        derivedCycle: null,
+      };
+      const contests = rules.contests({ office: ref, year: 2026 });
+      expect(contests.map((c) => [c.date, c.kind, c.party])).toEqual([
+        ['2026-05-12', 'primary', 'democratic'],
+        ['2026-05-12', 'primary', 'republican'],
+      ]);
+      const [democratic] = contests;
+      if (democratic === undefined) {
+        throw new Error('no 2026 contest');
+      }
+      const tracks = rules.filingTracks({ office: ref, contest: democratic });
+      expect(tracks.map((t) => [t.track, t.opensOn?.value ?? null, t.closesOn.value])).toEqual([
+        ['party_primary', '2026-01-12', '2026-01-31'],
+        ['write_in', null, '2026-03-24'],
+      ]);
+      expect(rules.contests({ office: ref, year: 2024 })).toEqual([]);
+    }
+  });
+
+  it('each saved unit expands to its offices', () => {
+    const parties = run.expand.jurisdictions
+      .filter((j) => j.kind === 'party')
+      .map((j) => [j.source_key, j.name]);
+    expect(parties).toEqual([
+      [KANAWHA_DEMOCRATIC, 'Kanawha County Democratic Party'],
+      [KANAWHA_REPUBLICAN, 'Kanawha County Republican Party'],
+      [WIRT_DEMOCRATIC, 'Wirt County Democratic Party'],
+      [WIRT_REPUBLICAN, 'Wirt County Republican Party'],
+    ]);
+    // Each county party gets one office of each committee entry, of one seat (the seats per
+    // district are counted by districts no entry states), chosen on the primary ballot (§ 3-1-9(a))
+    // for four years (§ 3-1-9(f)), on the county party's own district.
+    for (const [key, name] of parties) {
+      const view = officesOf(run, key ?? '')
+        .map((o) => [
+          o.title,
+          o.office_type_id,
+          o.seats,
+          o.term_years,
+          o.party_selection,
+          o.district_key,
+        ])
+        .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+      expect(view, key).toEqual([
+        [
+          `${name ?? ''} Executive Committee Member`,
+          'party-committee',
+          1,
+          4,
+          'primary_ballot',
+          `county_approx:${key ?? ''}`,
+        ],
+        [
+          `${name ?? ''} State Executive Committee Member`,
+          'party-committee',
+          1,
+          4,
+          'primary_ballot',
+          `county_approx:${key ?? ''}`,
+        ],
+      ]);
+    }
+    const partyRefs = run.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party');
+    expect([...new Set(partyRefs.map((r) => r.template_key))].sort()).toEqual(PARTY_KEYS);
+    for (const office of run.expand.offices.filter((o) =>
+      o.jurisdiction_key.startsWith('party:'),
+    )) {
+      expect([
+        office.pay_annual_cents,
+        office.filing_fee_cents,
+        office.where_to_file,
+        office.signatures_required,
+      ]).toEqual([null, null, null, null]);
+    }
+  });
+
+  it('the committees are elected at the 12 May 2026 primary', () => {
+    // The window from 15 January 2026 holds the primary of 12 May 2026 (the second Tuesday in
+    // May, § 3-5-1); the committees are elected every fourth year (§ 3-1-9(a), (c)), so the next,
+    // 2030's, is past the window.
+    for (const key of [KANAWHA_DEMOCRATIC, KANAWHA_REPUBLICAN, WIRT_DEMOCRATIC, WIRT_REPUBLICAN]) {
+      const party = key.split(':')[3] ?? '';
+      const offices = officesOf(run, key);
+      expect(offices).toHaveLength(2);
+      for (const office of offices) {
+        expect(
+          electionsOf(run, office.slug).map((e) => [e.election_date, e.kind, e.party]),
+          office.title,
+        ).toEqual([['2026-05-12', 'primary', party]]);
+      }
+    }
+  });
+
+  it('a county committee candidate files the certificate from 12 to 31 January 2026', () => {
+    // § 3-5-7(c): the second Monday to the last Saturday in January, the county clerk's office open
+    // until noon that Saturday; a county executive committee candidate pays $10 (§ 3-5-8); the
+    // write-in certificate by the forty-ninth day before the election, 24 March (§ 3-6-4a(c)(1)),
+    // with no fee (the 2026 Running for Office Guide: "Write-in candidates are not required to pay a
+    // filing fee or collect signatures.").
+    const office = only(
+      officesOf(run, WIRT_REPUBLICAN).filter(
+        (o) => o.title === 'Wirt County Republican Party Executive Committee Member',
+      ),
+    );
+    const election = only(electionsOf(run, office.slug));
+    expect(
+      tracksOf(run, election.source_key).map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.fee_cents,
+      ]),
+    ).toEqual([
+      ['party_primary', '2026-01-12', '2026-01-31', '12:00', 1000],
+      ['write_in', null, '2026-03-24', null, 0],
+    ]);
+  });
+});

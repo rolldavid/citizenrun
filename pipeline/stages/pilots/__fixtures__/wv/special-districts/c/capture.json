@@ -1,0 +1,27 @@
+{
+  "state": "WV",
+  "counties": [
+    "54051",
+    "54053",
+    "54061",
+    "54067"
+  ],
+  "captured_at": "2026-12-07T15:55:17.900Z",
+  "stage1_finished_at": "2026-12-06T18:20:30.564Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 10,
+    "district_fallbacks": 5,
+    "geometry": 10,
+    "listing": 5,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 5 special districts and the state jurisdiction and district.",
+    "The units: four conservation districts and one special district no block classifies.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

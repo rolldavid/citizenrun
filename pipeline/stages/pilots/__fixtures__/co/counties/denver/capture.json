@@ -1,0 +1,24 @@
+{
+  "state": "CO",
+  "counties": [
+    "08031"
+  ],
+  "captured_at": "2026-12-07T15:51:39.017Z",
+  "stage1_finished_at": "2026-12-06T18:17:55.565Z",
+  "stage2_finished_at": "2026-12-04T11:37:51.006Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 2,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 1,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the Denver city unit, the city and county of Denver, of the county 08031, and the state jurisdiction and district.",
+    "Kept Denver's tiger:county:08031 district, the 2nd judicial district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the county officers read none."
+  ]
+}

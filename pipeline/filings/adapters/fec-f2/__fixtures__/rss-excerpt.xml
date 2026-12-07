@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>FEC Electronic Filing RSS Feed - ALL</title>
+    <link>http://docquery.fec.gov//rss</link>
+    <description>New filings within the last 7 days</description>
+    <item>
+      <title>New filing by Blanchat, Dane</title>
+      <link>http://docquery.fec.gov/dcdev/posted/2050764.fec</link>
+      <description>&lt;p&gt;The Blanchat, Dane successfully filed  their F2N  with a confirmation ID of FEC-2050764&lt;/p&gt;*********CommitteeId: P80011455 | FilingId: 2050764 | FormType: F2N | CoverageFrom:  | CoverageThrough:  | ReportType: *********</description>
+      <pubDate>Mon, 30 Nov 2026 19:51:23 GMT</pubDate>
+      <guid>http://docquery.fec.gov/dcdev/posted/2050764.fec</guid>
+      <dc:date>2026-11-30T19:51:23Z</dc:date>
+    </item>
+    <item>
+      <title>New filing by LIBERTY CHAMPIONS</title>
+      <link>http://docquery.fec.gov/dcdev/posted/2050759.fec</link>
+      <description>&lt;p&gt;The LIBERTY CHAMPIONS successfully filed  their F3XN POST-GENERAL with the coverage period of 10/15/2026 to 11/23/2026 and a confirmation ID of FEC-2050759&lt;/p&gt;*********CommitteeId: C00777334 | FilingId: 2050759 | FormType: F3XN | CoverageFrom: 10/15/2026 | CoverageThrough: 11/23/2026 | ReportType: POST-GENERAL*********</description>
+      <pubDate>Mon, 30 Nov 2026 19:50:13 GMT</pubDate>
+      <guid>http://docquery.fec.gov/dcdev/posted/2050759.fec</guid>
+      <dc:date>2026-11-30T19:50:13Z</dc:date>
+    </item>
+    <item>
+      <title>New filing by GUTHRIE, S. BRETT BRETT HON.</title>
+      <link>http://docquery.fec.gov/dcdev/posted/2050756.fec</link>
+      <description>&lt;p&gt;The GUTHRIE, S. BRETT BRETT HON. successfully filed  their F2A  with a confirmation ID of FEC-2050756&lt;/p&gt;*********CommitteeId: H8KY02031 | FilingId: 2050756 | FormType: F2A | CoverageFrom:  | CoverageThrough:  | ReportType: *********</description>
+      <pubDate>Mon, 30 Nov 2026 19:47:10 GMT</pubDate>
+      <guid>http://docquery.fec.gov/dcdev/posted/2050756.fec</guid>
+      <dc:date>2026-11-30T19:47:10Z</dc:date>
+    </item>
+    <item>
+      <title>New filing by Keller, Charles Russell</title>
+      <link>http://docquery.fec.gov/dcdev/posted/2050454.fec</link>
+      <description>&lt;p&gt;The Keller, Charles Russell successfully filed  their F2N  with a confirmation ID of FEC-2050454&lt;/p&gt;*********CommitteeId: S8PA00403 | FilingId: 2050454 | FormType: F2N | CoverageFrom:  | CoverageThrough:  | ReportType: *********</description>
+      <pubDate>Mon, 30 Nov 2026 14:46:22 GMT</pubDate>
+      <guid>http://docquery.fec.gov/dcdev/posted/2050454.fec</guid>
+      <dc:date>2026-11-30T14:46:22Z</dc:date>
+    </item>
+    <item>
+      <title>New filing by LAWES, DREUX</title>
+      <link>http://docquery.fec.gov/dcdev/posted/2050337.fec</link>
+      <description>&lt;p&gt;The LAWES, DREUX successfully filed  their F2N  with a confirmation ID of FEC-2050337&lt;/p&gt;*********CommitteeId: H8TX07181 | FilingId: 2050337 | FormType: F2N | CoverageFrom:  | CoverageThrough:  | ReportType: *********</description>
+      <pubDate>Sun, 29 Nov 2026 21:36:07 GMT</pubDate>
+      <guid>http://docquery.fec.gov/dcdev/posted/2050337.fec</guid>
+      <dc:date>2026-11-29T21:36:07Z</dc:date>
+    </item>
+    <item>
+      <title>New filing by ORGANIZE FOR PEACE</title>
+      <link>http://docquery.fec.gov/dcdev/posted/2050290.fec</link>
+      <description>&lt;p&gt;The ORGANIZE FOR PEACE successfully filed  their F24N  with a confirmation ID of FEC-2050290&lt;/p&gt;*********CommitteeId: C90023318 | FilingId: 2050290 | FormType: F24N | CoverageFrom:  | CoverageThrough:  | ReportType: *********</description>
+      <pubDate>Sun, 29 Nov 2026 20:00:26 GMT</pubDate>
+      <guid>http://docquery.fec.gov/dcdev/posted/2050290.fec</guid>
+      <dc:date>2026-11-29T20:00:26Z</dc:date>
+    </item>
+  </channel>
+</rss>
+
