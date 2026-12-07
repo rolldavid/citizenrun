@@ -1,0 +1,2062 @@
+# New York: courts and judicial retention (PIPE-template-schema; the courts fragment, D-950).
+schema_version: 1
+state: 'NY'
+statewide:
+  - key: 'supreme-court-jd-1'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, First Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 38
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '1. First district, thirty-eight;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 38
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '1. First district, thirty-eight;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-1' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-2'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 53
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '2. Second district, fifty-three;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 53
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '2. Second district, fifty-three;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-2' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-3'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 17
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '3. Third district, seventeen;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 17
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '3. Third district, seventeen;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-3' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-4'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Fourth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 14
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '4. Fourth district, fourteen;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '4. Fourth district, fourteen;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-4' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-5'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Fifth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 19
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '5. Fifth district, nineteen;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 19
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '5. Fifth district, nineteen;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-5' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-6'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Sixth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 11
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '6. Sixth district, eleven;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 11
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '6. Sixth district, eleven;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-6' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-7'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Seventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 20
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '7. Seventh district, twenty;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 20
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '7. Seventh district, twenty;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-7' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-8'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Eighth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 28
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '8. Eighth district, twenty-eight;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 28
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '8. Eighth district, twenty-eight;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-8' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-9'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Ninth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 34
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '9. Ninth district, thirty-four;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 34
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '9. Ninth district, thirty-four;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-9' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-10'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Tenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 51
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '10. Tenth district, fifty-one;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 51
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '10. Tenth district, fifty-one;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-10' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-11'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Eleventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 44
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '11. Eleventh district, forty-four;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 44
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '11. Eleventh district, forty-four;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-11' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-12'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Twelfth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 29
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '12. Twelfth district, twenty-nine;'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 29
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '12. Twelfth district, twenty-nine;'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-12' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'supreme-court-jd-13'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Justice of the Supreme Court, Thirteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 9
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: '13. Thirteenth district, nine.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+      quote: '13. Thirteenth district, nine.'
+      citation: 'N.Y. Judiciary Law § 140-a'
+    stagger: []
+    term_years:
+      value: 14
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S6'
+      quote: 'The terms of justices of the supreme court shall be fourteen years from and including the first day of January next after their election.'
+      citation: 'N.Y. Const. art. VI, § 6(c)'
+    retention: null
+    schedule: 'ny_court_general'
+    track_set: 'ny_court_convention'
+    partisan:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
+      quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
+      citation: 'N.Y. Election Law § 6-106'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to practice law in New York for at least ten years'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140-A'
+        quote: 'No person may serve in the office of justice of the supreme court unless he or she has been admitted to practice law in the state of New York for at least ten years as of the date he or she commences the duties of office.'
+        citation: 'N.Y. Judiciary Law § 140-a'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'resign from judicial office to run for a non-judicial public office'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+        citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+      - kind: 'outside_employment_ban'
+        value: 'no practice of law, arbitration or other interfering business'
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+        quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+        citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+    district: { county_union: 'court-jd-13' }
+    wikidata_position: null
+    roster_url: null
+county_sets:
+  - id: 'court-jd-1'
+    name: 'First Judicial District'
+    counties: ['36061']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The first judicial district shall consist of the county of New York;'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-2'
+    name: 'Second Judicial District'
+    counties: ['36047']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The second judicial district shall consist of the county of Kings;'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-3'
+    name: 'Third Judicial District'
+    counties: ['36021', '36105', '36111', '36039', '36001', '36095', '36083']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The third judicial district shall consist of the counties of Columbia, Sullivan, Ulster, Greene, Albany, Schoharie and Rensselaer;'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-4'
+    name: 'Fourth Judicial District'
+    counties:
+      [
+        '36113',
+        '36091',
+        '36115',
+        '36031',
+        '36033',
+        '36089',
+        '36019',
+        '36057',
+        '36041',
+        '36035',
+        '36093',
+      ]
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The fourth judicial district shall consist of the counties of Warren, Saratoga, Washington, Essex, Franklin, Saint Lawrence, Clinton, Montgomery, Hamilton, Fulton and Schenectady;'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-5'
+    name: 'Fifth Judicial District'
+    counties: ['36067', '36065', '36075', '36043', '36045', '36049']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The fifth judicial district shall consist of the counties of Onondaga, Oneida, Oswego, Herkimer, Jefferson and Lewis;'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-6'
+    name: 'Sixth Judicial District'
+    counties:
+      ['36077', '36025', '36053', '36017', '36007', '36107', '36015', '36109', '36023', '36097']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The sixth judicial district shall consist of the counties of Otsego, Delaware, Madison, Chenango, Broome, Tioga, Chemung, Tompkins, Cortland and Schuyler;'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-7'
+    name: 'Seventh Judicial District'
+    counties: ['36051', '36117', '36099', '36123', '36069', '36101', '36055', '36011']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The seventh judicial district shall consist of the counties of Livingston, Wayne, Seneca, Yates, Ontario, Steuben, Monroe and Cayuga;'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-8'
+    name: 'Eighth Judicial District'
+    counties: ['36029', '36013', '36009', '36073', '36063', '36037', '36003', '36121']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The eighth judicial district shall consist of the counties of Erie, Chautauqua, Cattaraugus, Orleans, Niagara, Genesee, Allegany and Wyoming;'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-9'
+    name: 'Ninth Judicial District'
+    counties: ['36119', '36079', '36027', '36071', '36087']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The ninth judicial district shall consist of the counties of Westchester, Putnam, Dutchess, Orange and Rockland;'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-10'
+    name: 'Tenth Judicial District'
+    counties: ['36059', '36103']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The tenth judicial district shall consist of the counties of Nassau and Suffolk.'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-11'
+    name: 'Eleventh Judicial District'
+    counties: ['36081']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The eleventh judicial district shall consist of the county of Queens.'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-12'
+    name: 'Twelfth Judicial District'
+    counties: ['36005']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The twelfth judicial district shall consist of the county of Bronx.'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-jd-13'
+    name: 'Thirteenth Judicial District'
+    counties: ['36085']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD140'
+    quote: 'The thirteenth judicial district shall consist of the county of Richmond.'
+    citation: 'N.Y. Judiciary Law § 140'
+  - id: 'court-new-york-county'
+    name: 'New York County'
+    counties: ['36061']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+    quote: "b. The judges of the surrogate's court shall be residents of the county and shall be chosen by the electors of the county."
+    citation: 'N.Y. Const. art. VI, § 12(b)'
+  - id: 'court-kings-county'
+    name: 'Kings County'
+    counties: ['36047']
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+    quote: "b. The judges of the surrogate's court shall be residents of the county and shall be chosen by the electors of the county."
+    citation: 'N.Y. Const. art. VI, § 12(b)'
+government_types:
+  - key: 'county'
+    offices:
+      - key: 'county-court-one-1'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Cayuga|Chautauqua|Chenango|Clinton|Delaware|Essex|Franklin|Genesee|Hamilton|Herkimer|Jefferson|Lewis|Montgomery|Orleans|Saratoga|Schenectady|Schoharie|Schuyler|Seneca|St\. Lawrence|Tioga) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+            citation: 'N.Y. Judiciary Law § 182'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+          quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+          citation: 'N.Y. Judiciary Law § 182'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: 'No person may serve in the office of judge of the county court unless he or she has been admitted to practice law in the state of New York for at least five years as of the date he or she commences the duties of office.'
+            citation: 'N.Y. Judiciary Law § 182'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+            quote: 'The judges shall be residents of the county and shall be chosen by the electors of the county.'
+            citation: 'N.Y. Const. art. VI, § 10(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-court-one-2'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Ulster|Warren|Yates) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+            citation: 'N.Y. Judiciary Law § 182'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+          quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+          citation: 'N.Y. Judiciary Law § 182'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: 'No person may serve in the office of judge of the county court unless he or she has been admitted to practice law in the state of New York for at least five years as of the date he or she commences the duties of office.'
+            citation: 'N.Y. Judiciary Law § 182'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+            quote: 'The judges shall be residents of the county and shall be chosen by the electors of the county.'
+            citation: 'N.Y. Const. art. VI, § 10(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-court-two-1'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Albany|Allegany|Broome|Cattaraugus|Chemung|Columbia|Cortland|Dutchess|Fulton|Greene|Livingston|Madison|Niagara|Oneida|Ontario|Oswego|Otsego|Putnam|Rensselaer|Steuben|Sullivan|Washington) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+            citation: 'N.Y. Judiciary Law § 182'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+          quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+          citation: 'N.Y. Judiciary Law § 182'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: 'No person may serve in the office of judge of the county court unless he or she has been admitted to practice law in the state of New York for at least five years as of the date he or she commences the duties of office.'
+            citation: 'N.Y. Judiciary Law § 182'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+            quote: 'The judges shall be residents of the county and shall be chosen by the electors of the county.'
+            citation: 'N.Y. Const. art. VI, § 10(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-court-two-2'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Wyoming) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+            citation: 'N.Y. Judiciary Law § 182'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+          quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+          citation: 'N.Y. Judiciary Law § 182'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: 'No person may serve in the office of judge of the county court unless he or she has been admitted to practice law in the state of New York for at least five years as of the date he or she commences the duties of office.'
+            citation: 'N.Y. Judiciary Law § 182'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+            quote: 'The judges shall be residents of the county and shall be chosen by the electors of the county.'
+            citation: 'N.Y. Const. art. VI, § 10(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-court-three'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Onondaga|Orange|Rockland|Tompkins|Wayne) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+            citation: 'N.Y. Judiciary Law § 182'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+          quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+          citation: 'N.Y. Judiciary Law § 182'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: 'No person may serve in the office of judge of the county court unless he or she has been admitted to practice law in the state of New York for at least five years as of the date he or she commences the duties of office.'
+            citation: 'N.Y. Judiciary Law § 182'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+            quote: 'The judges shall be residents of the county and shall be chosen by the electors of the county.'
+            citation: 'N.Y. Const. art. VI, § 10(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-court-five'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Erie) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+            citation: 'N.Y. Judiciary Law § 182'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+          quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+          citation: 'N.Y. Judiciary Law § 182'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: 'No person may serve in the office of judge of the county court unless he or she has been admitted to practice law in the state of New York for at least five years as of the date he or she commences the duties of office.'
+            citation: 'N.Y. Judiciary Law § 182'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+            quote: 'The judges shall be residents of the county and shall be chosen by the electors of the county.'
+            citation: 'N.Y. Const. art. VI, § 10(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-court-six'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Monroe) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+            citation: 'N.Y. Judiciary Law § 182'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+          quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+          citation: 'N.Y. Judiciary Law § 182'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: 'No person may serve in the office of judge of the county court unless he or she has been admitted to practice law in the state of New York for at least five years as of the date he or she commences the duties of office.'
+            citation: 'N.Y. Judiciary Law § 182'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+            quote: 'The judges shall be residents of the county and shall be chosen by the electors of the county.'
+            citation: 'N.Y. Const. art. VI, § 10(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-court-eight'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Westchester) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 8
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+            citation: 'N.Y. Judiciary Law § 182'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+          quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+          citation: 'N.Y. Judiciary Law § 182'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: 'No person may serve in the office of judge of the county court unless he or she has been admitted to practice law in the state of New York for at least five years as of the date he or she commences the duties of office.'
+            citation: 'N.Y. Judiciary Law § 182'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+            quote: 'The judges shall be residents of the county and shall be chosen by the electors of the county.'
+            citation: 'N.Y. Const. art. VI, § 10(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-court-eleven'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Suffolk) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 11
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+            citation: 'N.Y. Judiciary Law § 182'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+          quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+          citation: 'N.Y. Judiciary Law § 182'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: 'No person may serve in the office of judge of the county court unless he or she has been admitted to practice law in the state of New York for at least five years as of the date he or she commences the duties of office.'
+            citation: 'N.Y. Judiciary Law § 182'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+            quote: 'The judges shall be residents of the county and shall be chosen by the electors of the county.'
+            citation: 'N.Y. Const. art. VI, § 10(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-court-fourteen'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Nassau) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 14
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+            citation: 'N.Y. Judiciary Law § 182'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 14
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+          quote: '1. Albany, two; 28. Nassau, fourteen; 2. Allegany, two; 29. Niagara, two; 3. Broome, two; 30. Oneida, two; 4. Cattaraugus, two; 31. Onondaga, three; 5. Cayuga, one; 32. Ontario, two; 6. Chautauqua, one; 33. Orange, three; 7. Chemung, two; 34. Orleans, one; 8. Chenango, one; 35. Oswego, two; 9. Clinton, one; 36. Otsego, two; 10. Columbia, two; 37. Putnam, two; 11. Cortland, two; 38. Rensselaer, two; 12. Delaware, one; 39. Rockland, three; 13. Dutchess, two; 40. St. Lawrence, one; 14. Erie, five; 41. Saratoga, one; 15. Essex, one; 42. Schenectady, one; 16. Franklin, one; 43. Schoharie, one; 17. Fulton, two; 44. Schuyler, one; 18. Genesee, one; 45. Seneca, one; 19. Greene, two; 46. Steuben, two; 20. Hamilton, one; 47. Suffolk, eleven; 21. Herkimer, one; 48. Sullivan, two; 22. Jefferson, one; 49. Tioga, one; 23. Lewis, one; 50. Tompkins, three; 24. Livingston, two; 51. Ulster, one; 25. Madison, two; 52. Warren, one; 26. Monroe, six; 53. Washington, two; 27. Montgomery, one; 54. Wayne, three; 55. Westchester, eight; 56. Wyoming, two; 57. Yates, one.'
+          citation: 'N.Y. Judiciary Law § 182'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD182'
+            quote: 'No person may serve in the office of judge of the county court unless he or she has been admitted to practice law in the state of New York for at least five years as of the date he or she commences the duties of office.'
+            citation: 'N.Y. Judiciary Law § 182'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+            quote: 'The judges shall be residents of the county and shall be chosen by the electors of the county.'
+            citation: 'N.Y. Const. art. VI, § 10(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'surrogate-separate-office'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Chautauqua|Nassau|Rockland) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Surrogate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD185'
+            quote: 'There is established a separate office of surrogate in the counties of Chautauqua, Nassau and Rockland.'
+            citation: 'N.Y. Judiciary Law § 185'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD185'
+          quote: 'There is established a separate office of surrogate in the counties of Chautauqua, Nassau and Rockland.'
+          citation: 'N.Y. Judiciary Law § 185'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+          quote: "c. The terms of the judges of the surrogate's court in the city of New York shall be fourteen years, and in other counties ten years, from and including the first day of January next after their election."
+          citation: 'N.Y. Const. art. VI, § 12(c)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+          quote: "c. The terms of the judges of the surrogate's court in the city of New York shall be fourteen years, and in other counties ten years, from and including the first day of January next after their election."
+          citation: 'N.Y. Const. art. VI, § 12(c)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: "No person, other than one who holds such office at the effective date of this article, may assume the office of judge of the county court, surrogate's court, family court, a court for the city of New York established pursuant to section fifteen of this article, district court or city court outside the city of New York unless he or she has been admitted to practice law in this state at least five years or such greater number of years as the legislature may determine."
+            citation: 'N.Y. Const. art. VI, § 20(a)'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+            quote: "b. The judges of the surrogate's court shall be residents of the county and shall be chosen by the electors of the county."
+            citation: 'N.Y. Const. art. VI, § 12(b)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'family-court-orange'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Orange County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Family Court Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/FCT131'
+            quote: '(r) In the county of Orange there shall be three additional family court judges, making a total of four family court judges, and the number of such judges now existing is hereby increased accordingly.'
+            citation: 'N.Y. Family Court Act § 131(r)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/FCT131'
+          quote: '(r) In the county of Orange there shall be three additional family court judges, making a total of four family court judges, and the number of such judges now existing is hereby increased accordingly.'
+          citation: 'N.Y. Family Court Act § 131(r)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S13'
+          quote: 'The judges of the family court outside the city of New York, shall be chosen by the electors of the counties wherein they reside for terms of ten years.'
+          citation: 'N.Y. Const. art. VI, § 13(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
+          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 10(b)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: "No person, other than one who holds such office at the effective date of this article, may assume the office of judge of the county court, surrogate's court, family court, a court for the city of New York established pursuant to section fifteen of this article, district court or city court outside the city of New York unless he or she has been admitted to practice law in this state at least five years or such greater number of years as the legislature may determine."
+            citation: 'N.Y. Const. art. VI, § 20(a)'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S13'
+            quote: 'The judges of the family court outside the city of New York, shall be chosen by the electors of the counties wherein they reside for terms of ten years.'
+            citation: 'N.Y. Const. art. VI, § 13(a)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'city'
+    offices:
+      - key: 'surrogate-new-york-county'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'New York County Surrogate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD179'
+            quote: "The surrogate's courts of New York county and Kings county shall each consist of two surrogates."
+            citation: 'N.Y. Judiciary Law § 179'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD179'
+          quote: "The surrogate's courts of New York county and Kings county shall each consist of two surrogates."
+          citation: 'N.Y. Judiciary Law § 179'
+        stagger: []
+        term_years:
+          value: 14
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+          quote: "c. The terms of the judges of the surrogate's court in the city of New York shall be fourteen years, and in other counties ten years, from and including the first day of January next after their election."
+          citation: 'N.Y. Const. art. VI, § 12(c)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+          quote: "c. The terms of the judges of the surrogate's court in the city of New York shall be fourteen years, and in other counties ten years, from and including the first day of January next after their election."
+          citation: 'N.Y. Const. art. VI, § 12(c)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: "No person, other than one who holds such office at the effective date of this article, may assume the office of judge of the county court, surrogate's court, family court, a court for the city of New York established pursuant to section fifteen of this article, district court or city court outside the city of New York unless he or she has been admitted to practice law in this state at least five years or such greater number of years as the legislature may determine."
+            citation: 'N.Y. Const. art. VI, § 20(a)'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+            quote: "b. The judges of the surrogate's court shall be residents of the county and shall be chosen by the electors of the county."
+            citation: 'N.Y. Const. art. VI, § 12(b)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: { county_union: 'court-new-york-county' }
+        wikidata_position: null
+        roster_url: null
+      - key: 'surrogate-kings-county'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'Kings County Surrogate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD179'
+            quote: "The surrogate's courts of New York county and Kings county shall each consist of two surrogates."
+            citation: 'N.Y. Judiciary Law § 179'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/JUD179'
+          quote: "The surrogate's courts of New York county and Kings county shall each consist of two surrogates."
+          citation: 'N.Y. Judiciary Law § 179'
+        stagger: []
+        term_years:
+          value: 14
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+          quote: "c. The terms of the judges of the surrogate's court in the city of New York shall be fourteen years, and in other counties ten years, from and including the first day of January next after their election."
+          citation: 'N.Y. Const. art. VI, § 12(c)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+          quote: "c. The terms of the judges of the surrogate's court in the city of New York shall be fourteen years, and in other counties ten years, from and including the first day of January next after their election."
+          citation: 'N.Y. Const. art. VI, § 12(c)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: "No person, other than one who holds such office at the effective date of this article, may assume the office of judge of the county court, surrogate's court, family court, a court for the city of New York established pursuant to section fifteen of this article, district court or city court outside the city of New York unless he or she has been admitted to practice law in this state at least five years or such greater number of years as the legislature may determine."
+            citation: 'N.Y. Const. art. VI, § 20(a)'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+            quote: "b. The judges of the surrogate's court shall be residents of the county and shall be chosen by the electors of the county."
+            citation: 'N.Y. Const. art. VI, § 12(b)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resign from judicial office to run for a non-judicial public office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(2) be eligible to be a candidate for any public office other than judicial office or member of a constitutional convention, unless he or she resigns from judicial office;'
+            citation: 'N.Y. Const. art. VI, § 20(b)(2)'
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S20'
+            quote: '(4) engage in the practice of law, act as an arbitrator, referee or compensated mediator in any action or proceeding or matter or engage in the conduct of any other profession or business which interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Const. art. VI, § 20(b)(4)'
+        district: { county_union: 'court-kings-county' }
+        wikidata_position: null
+        roster_url: null
+  - key: 'township'
+    offices:
+      - key: 'town-justice'
+        office_type: 'trial-judge'
+        applies_to: null
+        title: 'Town Justice of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN20'
+            quote: 'Every town of the first class shall have a supervisor, four town council members, unless the number of council members shall have been increased to six or decreased to two as provided by this chapter, a town clerk, two town justices, a town superintendent of highways, one assessor, a receiver of taxes and assessments, as many town police officers and such other employees as the town board may determine necessary for the proper conduct of the affairs of the town.'
+            citation: 'N.Y. Town Law § 20(1)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN20'
+          quote: 'Every town of the first class shall have a supervisor, four town council members, unless the number of council members shall have been increased to six or decreased to two as provided by this chapter, a town clerk, two town justices, a town superintendent of highways, one assessor, a receiver of taxes and assessments, as many town police officers and such other employees as the town board may determine necessary for the proper conduct of the affairs of the town.'
+          citation: 'N.Y. Town Law § 20(1)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN24'
+          quote: 'The terms of office of the town justices and elective receivers of taxes and assessments shall be four years.'
+          citation: 'N.Y. Town Law § 24'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S17'
+          quote: 'provided, however, that the justices of town courts shall be chosen by the electors of the town for terms of four years from and including the first day of January next after their election.'
+          citation: 'N.Y. Const. art. VI, § 17(d)'
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+calendar_pages: []
