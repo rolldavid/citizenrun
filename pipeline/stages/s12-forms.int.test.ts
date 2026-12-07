@@ -6,7 +6,7 @@ import { BFormSchema, looksPersonal } from '@citizenrun/shared';
 import type { BForm } from '@citizenrun/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { FormsSeedError, FormsStateSchema, seedForm } from '../forms/collect.ts';
-import type { FormEntry } from '../forms/collect.ts';
+import type { FormEntry, FormsRefusals, HostRefusal } from '../forms/collect.ts';
 import type { FieldMapFile } from '../forms/field-map.ts';
 import {
   fixtureAcroForm,
@@ -16,6 +16,7 @@ import {
 } from '../forms/forms.fixtures.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { HostRegistry } from '../lib/fetch/hosts.ts';
 import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import { StageFailedSchema, readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
@@ -27,6 +28,8 @@ import { FORMS_COLLECTED, FORMS_VALID, makeS12Forms, runForms } from './s12-form
 import type { FormsLibrary } from './s12-forms.ts';
 
 const HOST = 'elections.fixture.example';
+const REFUSED_HOST = 'sos.refused.fixture.example';
+const URL_R = `https://${REFUSED_HOST}/forms/declaration.pdf`;
 const URL_A = `https://${HOST}/forms/notice.pdf`;
 const URL_B = `https://${HOST}/forms/petition.pdf`;
 const T1 = '2026-12-01T10:00:00.000Z';
@@ -150,12 +153,18 @@ beforeEach(async () => {
   await resetStorage();
 });
 
+/** No host refused, or `refused` refusing exactly REFUSED_HOST. */
+function refusalsOf(refused: HostRefusal | null): () => Promise<FormsRefusals> {
+  return () => Promise.resolve((host) => (host === REFUSED_HOST ? refused : null));
+}
+
 async function run(opts: {
   answers: Map<string, Answer>;
   load: () => Promise<FormsLibrary>;
   now?: string;
   runId?: string;
   target?: DataBucket;
+  refused?: HostRefusal;
 }) {
   const target = opts.target ?? bucket;
   const fetcher = fakeFetcher(target, opts.answers);
@@ -170,6 +179,7 @@ async function run(opts: {
   const module = makeS12Forms({
     states: () => Promise.resolve(['ZZ']),
     library: () => opts.load,
+    refusals: refusalsOf(opts.refused ?? null),
   });
   const result = await runStage(module, ctx, ['ZZ'], { dryRun: false });
   const events = lines.map((line) => line.parsed);
@@ -296,7 +306,7 @@ describe('stage 12, forms', () => {
     ]);
     const meta = await readStageMeta(bucket, 's12-forms', 'ZZ');
     expect(meta?.checks.find((c) => c.name === FORMS_COLLECTED)?.detail).toBe(
-      'rows 1, fillable 0, refused 1',
+      'rows 1, fillable 0, refused 1, no copy 1',
     );
     for (const event of events) {
       expect(JSON.stringify(event)).not.toContain('https://');
@@ -400,6 +410,122 @@ describe('stage 12, forms', () => {
     expect(row).toMatchObject({ sha256: sha(formB), checked_at: T2 });
     const state = await bucket.getJson(bucketKeys.formsState('ZZ'), FormsStateSchema);
     expect(state?.forms[0]).toMatchObject({ origin: 'seeded', last_result: 'seeded' });
+  });
+
+  it('a refused host with a seeded copy uses the copy, dated by its save, and is never requested', async () => {
+    const load = libraryOf(
+      [entry('zz-declaration', URL_R), entry('zz-petition', URL_B, { field_map: null })],
+      [mapFor('zz-declaration', sha(formA))],
+    );
+    const file = join(tempDir, 'saved-live.pdf');
+    await writeFile(file, formA);
+    const saved = '2026-11-30T09:15:00.000Z';
+    const seedCtx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, new Map()),
+      now: new Date(T1),
+    });
+    await seedForm(seedCtx, { file, sourceUrl: URL_R, state: 'ZZ', fetchedAt: saved }, load);
+    const { result, fetcher, events } = await run({
+      // An answer for the refused URL that a request would pick up.
+      answers: answers([
+        [URL_R, { body: formB }],
+        [URL_B, { body: formB }],
+      ]),
+      load,
+      now: T2,
+      runId: 'zz-forms-refused',
+      refused: 'forbidden',
+    });
+    expect(result.exitCode).toBe(0);
+    expect(fetcher.requests.map((req) => req.url)).toEqual([URL_B]);
+    const declaration = (await rows()).find((row) => row.source_key === `ZZ|${URL_R}`);
+    expect(declaration).toMatchObject({
+      sha256: sha(formA),
+      checked_at: saved,
+      check_by_hand: true,
+      status: 'fillable',
+    });
+    const state = await bucket.getJson(bucketKeys.formsState('ZZ'), FormsStateSchema);
+    expect(state?.forms.find((record) => record.id === 'zz-declaration')).toMatchObject({
+      origin: 'seeded',
+      last_result: 'seeded',
+      checked_at: saved,
+      last_attempt_at: T2,
+    });
+    expect(events.filter((e) => e.event === 'forms.host_refused')).toEqual([
+      expect.objectContaining({ formId: 'zz-declaration', refusal: 'forbidden', seeded: true }),
+    ]);
+    const meta = await readStageMeta(bucket, 's12-forms', 'ZZ');
+    expect(meta?.checks.find((c) => c.name === FORMS_COLLECTED)?.detail).toBe(
+      'rows 2, fillable 1, refused 1, no copy 0',
+    );
+  });
+
+  it('a refused host with no seeded copy stays link-only, is counted and is never requested', async () => {
+    const load = libraryOf(
+      [entry('zz-declaration', URL_R), entry('zz-notice', URL_A)],
+      [mapFor('zz-notice', sha(formA))],
+    );
+    // A file fetched before the host was refused is not used (D-987).
+    await run({
+      answers: answers([[URL_R, { body: formB }]]),
+      load: libraryOf([entry('zz-declaration', URL_R)]),
+    });
+    const { result, fetcher, events } = await run({
+      answers: answers([
+        [URL_R, { body: formB }],
+        [URL_A, { body: formA }],
+      ]),
+      load,
+      now: T2,
+      runId: 'zz-forms-refused',
+      refused: 'terms',
+    });
+    expect(result.exitCode).toBe(0);
+    expect(fetcher.requests.map((req) => req.url)).toEqual([URL_A]);
+    expect((await rows()).map((row) => row.source_key)).toEqual([`ZZ|${URL_A}`]);
+    expect(
+      events.find((e) => e.event === 'forms.form_done' && e.formId === 'zz-declaration'),
+    ).toMatchObject({ status: 'link_only', reason: 'terms' });
+    const meta = await readStageMeta(bucket, 's12-forms', 'ZZ');
+    expect(meta?.checks.find((c) => c.name === FORMS_COLLECTED)).toEqual({
+      name: FORMS_COLLECTED,
+      passed: true,
+      detail: 'rows 1, fillable 1, refused 1, no copy 1',
+    });
+    const state = await bucket.getJson(bucketKeys.formsState('ZZ'), FormsStateSchema);
+    expect(state?.forms.find((record) => record.id === 'zz-declaration')).toMatchObject({
+      sha256: null,
+      origin: null,
+      last_result: 'disallowed',
+    });
+  });
+
+  it('a forbidden host the fetcher refuses mid-request falls back to the seed and finishes', async () => {
+    const load = libraryOf([entry('zz-notice', URL_A)], [mapFor('zz-notice', sha(formA))]);
+    const file = join(tempDir, 'saved-redirect.pdf');
+    await writeFile(file, formA);
+    const seedCtx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, new Map()),
+      now: new Date(T1),
+    });
+    await seedForm(seedCtx, { file, sourceUrl: URL_A, state: 'ZZ' }, load);
+    const fetcher = fakeFetcher(bucket, new Map());
+    fetcher.fetch = (req) => {
+      fetcher.requests.push(req);
+      return Promise.reject(new ForbiddenHostError(REFUSED_HOST));
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date(T2), runId: 'zz-forms-hop' });
+    const module = makeS12Forms({
+      states: () => Promise.resolve(['ZZ']),
+      library: () => load,
+      refusals: refusalsOf(null),
+    });
+    const result = await runStage(module, ctx, ['ZZ'], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+    expect((await rows())[0]).toMatchObject({ sha256: sha(formA), checked_at: T1 });
   });
 
   it('flat, XFA-only and user-password forms are link_only', async () => {
@@ -575,7 +701,7 @@ describe('stage 12, forms', () => {
       ctx,
       'ZZ',
       libraryOf([entry('zz-notice', URL_A)], [mapFor('zz-notice', sha(formA))]),
-      { dryRun: true, out },
+      { dryRun: true, out, refusals: refusalsOf('forbidden') },
     );
     expect(fetcher.requests).toEqual([]);
     expect(await keys()).toEqual([]);

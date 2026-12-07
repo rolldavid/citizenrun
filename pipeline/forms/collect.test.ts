@@ -3,19 +3,23 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
+import { SourceEntrySchema } from '../lib/data-files.ts';
 import { DataFileError, parseYamlWith } from '../lib/yaml.ts';
 import { sortedStateCodes } from '../stages/s06-crawl.ts';
+import { loadFormsLibrary, loadFormsRefusals } from '../stages/s12-forms.ts';
 import { filingsRunContext, memoryBucket } from '../testing/filings.ts';
 import {
   ManualSeedSchema,
+  collectForm,
   entryRows,
   formsDueWeekly,
   formsFileSchemaFor,
+  formsRefusals,
   seedAsOf,
   seedForm,
   statesForFormsRun,
 } from './collect.ts';
-import type { FormEntry } from './collect.ts';
+import type { FormEntry, FormStateRecord } from './collect.ts';
 
 const LABEL = 'data/forms/zz.yaml';
 const OFFICE_TYPES: ReadonlySet<string> = new Set([
@@ -297,5 +301,123 @@ describe('forms seed with an archive capture', () => {
       ).rejects.toMatchObject({ name: 'FormsSeedError', code: 'forms_seed.archive_mismatch' });
     }
     expect(bucket.keys()).toEqual([]);
+  });
+});
+
+describe('a refused host', () => {
+  const FORM_URL = 'https://elections.fixture.example/forms/notice.pdf';
+  const NOW = '2026-12-06T20:00:00.000Z';
+  const SAVED = '2026-12-06T09:00:00.000Z';
+  const load = () => Promise.resolve({ entries: parse(ENTRY), maps: new Map() } as const);
+  const entry = (): FormEntry => {
+    const found = parse(ENTRY)[0];
+    if (found === undefined) {
+      throw new Error('fixture entry missing');
+    }
+    return found;
+  };
+  const pdfFile = (body: string): string => {
+    const file = join(mkdtempSync(join(tmpdir(), 'forms-refused-')), 'form.pdf');
+    writeFileSync(file, body);
+    return file;
+  };
+  const source = (id: string, hosts: string[], extra: Record<string, unknown>) =>
+    SourceEntrySchema.parse({
+      id,
+      kind: 'crawl_host',
+      name: 'Fixture',
+      publisher: 'Fixture',
+      url: `https://${hosts[0] ?? 'fixture.example'}/`,
+      terms_url: null,
+      terms_read_on: null,
+      basis: 'Fixture',
+      licence_spdx: null,
+      attribution: null,
+      robots_checked_on: null,
+      ci_status: 'unknown',
+      notes: null,
+      hosts,
+      ...extra,
+    });
+
+  it('names forbidden, link-only and terms-refused hosts, and no other', () => {
+    const refusalOf = formsRefusals(
+      [
+        source('zz-forbidden', ['sos.forbidden.example'], { forbidden: true }),
+        source('zz-link', ['www.link.example'], { link_only: true }),
+        source('zz-read', ['elections.fixture.example'], {}),
+      ],
+      [
+        { host: 'terms.fixture.example', decision: 'refuse' },
+        { host: 'allowed.fixture.example', decision: 'allow' },
+      ],
+    );
+    expect(refusalOf('sos.forbidden.example')).toBe('forbidden');
+    expect(refusalOf('files.sos.forbidden.example')).toBe('forbidden');
+    expect(refusalOf('www.link.example')).toBe('link_only');
+    expect(refusalOf('terms.fixture.example')).toBe('terms');
+    expect(refusalOf('allowed.fixture.example')).toBeNull();
+    expect(refusalOf('elections.fixture.example')).toBeNull();
+  });
+
+  it('every Nebraska form host is refused by the repository registers', async () => {
+    const refusalOf = await loadFormsRefusals();
+    const { entries } = await loadFormsLibrary('NE');
+    expect(entries.length).toBeGreaterThan(0);
+    expect(new Set(entries.map((e) => refusalOf(new URL(e.source_url).hostname)))).toEqual(
+      new Set(['forbidden']),
+    );
+  });
+
+  it('uses the newest seeded copy, as of its save, never the fetched file, and makes no request', async () => {
+    const bucket = memoryBucket();
+    const older = await seedForm(
+      filingsRunContext({ bucket, now: NOW }),
+      {
+        file: pdfFile('%PDF-1.7\n% older\n'),
+        sourceUrl: FORM_URL,
+        state: 'ZZ',
+        fetchedAt: '2026-11-01T09:00:00.000Z',
+      },
+      load,
+    );
+    const newer = await seedForm(
+      filingsRunContext({ bucket, now: NOW }),
+      { file: pdfFile('%PDF-1.7\n% newer\n'), sourceUrl: FORM_URL, state: 'ZZ', fetchedAt: SAVED },
+      load,
+    );
+    expect(newer.sha256).not.toBe(older.sha256);
+    const fetchedBefore: FormStateRecord = {
+      id: entry().id,
+      source_url: FORM_URL,
+      sha256: 'a'.repeat(64),
+      etag: '"fixture-etag"',
+      last_modified: null,
+      validators: true,
+      checked_at: '2026-12-05T00:00:00.000Z',
+      origin: 'fetched',
+      last_result: 'ok',
+      last_attempt_at: '2026-12-05T00:00:00.000Z',
+    };
+    // The context's fetcher throws on any call: a request would fail the test.
+    const ctx = filingsRunContext({ bucket, now: '2026-12-07T08:00:00.000Z' });
+    const out = await collectForm(ctx, 'ZZ', entry(), fetchedBefore, 'forbidden');
+    expect(out.refusal).toBe('forbidden');
+    expect(out.result).toBe('seeded');
+    expect(out.record).toMatchObject({
+      sha256: newer.sha256,
+      checked_at: SAVED,
+      origin: 'seeded',
+      last_result: 'seeded',
+      validators: false,
+    });
+    expect(out.bytes === null ? null : new TextDecoder().decode(out.bytes)).toContain('newer');
+  });
+
+  it('with no seeded copy the form has no file and keeps its refusal', async () => {
+    const ctx = filingsRunContext({ bucket: memoryBucket(), now: NOW });
+    const out = await collectForm(ctx, 'ZZ', entry(), null, 'terms');
+    expect(out).toMatchObject({ bytes: null, result: 'disallowed', refusal: 'terms' });
+    expect(out.record).toMatchObject({ sha256: null, checked_at: null, origin: null });
   });
 });

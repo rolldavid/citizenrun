@@ -5,7 +5,9 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BFormSchema } from '@citizenrun/shared';
 import type { BForm } from '@citizenrun/shared';
+import { loadCrawlRegistries } from '../crawl/registry-schema.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { loadSources } from '../lib/data-files.ts';
 import { HostRegistry } from '../lib/fetch/hosts.ts';
 import { repoRoot } from '../lib/paths.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
@@ -15,10 +17,11 @@ import {
   collectForm,
   entryRows,
   formsFileSchemaFor,
+  formsRefusals,
   hashPrefix,
   readFormsState,
 } from '../forms/collect.ts';
-import type { FormEntry, FormStateRecord } from '../forms/collect.ts';
+import type { FormEntry, FormStateRecord, FormsRefusals } from '../forms/collect.ts';
 import { checkFieldMap, loadFieldMap, toRowFieldMap } from '../forms/field-map.ts';
 import type { FieldMapFile } from '../forms/field-map.ts';
 import { fillableEligible, inspectPdf } from '../forms/inspect.ts';
@@ -71,6 +74,19 @@ export async function loadFormsLibrary(
     }
   }
   return { entries, maps };
+}
+
+/**
+ * The hosts the stage never requests: the forbidden and link-only sources of `data/sources.yaml`
+ * and the refusing terms decisions. Throws DataFileError.
+ */
+export async function loadFormsRefusals(root: string = repoRoot()): Promise<FormsRefusals> {
+  const data = join(root, 'data');
+  const [sources, registries] = await Promise.all([
+    loadSources(data),
+    loadCrawlRegistries(join(data, 'crawl-registries')),
+  ]);
+  return formsRefusals(sources, registries.termsDecisions);
 }
 
 type Reason =
@@ -145,12 +161,15 @@ function failedLibrary(error: unknown): StageResult {
   };
 }
 
-/** Steps 1 to 7 of stage 12 for one state, with the library `load` gives. */
+/**
+ * Steps 1 to 7 of stage 12 for one state, with the library `load` gives; a form whose host
+ * `refusals` names is never requested and is read only from a seeded copy.
+ */
 export async function runForms(
   ctx: RunContext,
   state: string,
   load: () => Promise<FormsLibrary>,
-  opts: Pick<StageOptions, 'dryRun' | 'out'>,
+  opts: Pick<StageOptions, 'dryRun' | 'out'> & { readonly refusals: () => Promise<FormsRefusals> },
 ): Promise<StageResult> {
   let library: FormsLibrary;
   try {
@@ -176,6 +195,12 @@ export async function runForms(
     };
   }
 
+  let refusalOf: FormsRefusals;
+  try {
+    refusalOf = await opts.refusals();
+  } catch (error) {
+    return failedLibrary(error);
+  }
   const previous = await readFormsState(ctx, state);
   const hosts = new HostRegistry(ctx.bucket);
   await hosts.load();
@@ -183,15 +208,35 @@ export async function runForms(
   const rows: BForm[] = [];
   let fillable = 0;
   let refused = 0;
+  let noCopy = 0;
   for (const entry of library.entries) {
     const before = previous?.forms.find((record) => record.id === entry.id) ?? null;
-    const { record, bytes, result } = await collectForm(ctx, state, entry, before);
+    const host = new URL(entry.source_url).hostname;
+    const { record, bytes, result, refusal } = await collectForm(
+      ctx,
+      state,
+      entry,
+      before,
+      refusalOf(host),
+    );
     records.push(record);
-    if (result === 'disallowed' || result === 'challenge' || result === 'error') {
+    const wasRefused =
+      refusal !== null || result === 'disallowed' || result === 'challenge' || result === 'error';
+    if (wasRefused) {
       refused += 1;
     }
     if (bytes === null || record.sha256 === null || record.checked_at === null) {
-      ctx.log.info('forms.form_done', { state, formId: entry.id, result, status: 'absent' });
+      if (wasRefused) {
+        noCopy += 1;
+      }
+      // A refused host with no seeded copy: the form stays a link to its page, with the reason.
+      ctx.log.info('forms.form_done', {
+        state,
+        formId: entry.id,
+        result,
+        status: refusal === null ? 'absent' : 'link_only',
+        reason: refusal,
+      });
       continue;
     }
     const decided = await decideStatus(
@@ -209,7 +254,6 @@ export async function runForms(
       status: decided.status,
       reason: decided.status === 'link_only' ? decided.reason : null,
     });
-    const host = new URL(entry.source_url).hostname;
     const checkByHand =
       record.origin === 'seeded' ||
       !record.validators ||
@@ -252,6 +296,7 @@ export async function runForms(
     rows: rows.length,
     fillable,
     refused,
+    noCopy,
   });
   return {
     files: [file],
@@ -260,7 +305,7 @@ export async function runForms(
       {
         name: FORMS_COLLECTED,
         passed: true,
-        detail: `rows ${String(rows.length)}, fillable ${String(fillable)}, refused ${String(refused)}`,
+        detail: `rows ${String(rows.length)}, fillable ${String(fillable)}, refused ${String(refused)}, no copy ${String(noCopy)}`,
       },
     ],
     datasets: {},
@@ -271,6 +316,7 @@ export async function runForms(
 export function makeS12Forms(deps: {
   states: (ctx: RunContext) => Promise<readonly string[]>;
   library: (state: string) => () => Promise<FormsLibrary>;
+  refusals: () => Promise<FormsRefusals>;
 }): StageModule {
   return {
     id: 's12-forms',
@@ -278,12 +324,20 @@ export function makeS12Forms(deps: {
     blockingChecks: [FORMS_VALID],
     states: deps.states,
     run(ctx, state, opts) {
-      return runForms(ctx, state, deps.library(state), { dryRun: opts.dryRun, out: opts.out });
+      return runForms(ctx, state, deps.library(state), {
+        dryRun: opts.dryRun,
+        out: opts.out,
+        refusals: deps.refusals,
+      });
     },
   };
 }
 
+let repositoryRefusals: Promise<FormsRefusals> | null = null;
+
 export const s12Forms: StageModule = makeS12Forms({
   states: () => formsStates(),
   library: (state) => () => loadFormsLibrary(state),
+  // The registers are read once per process, on the first state that needs them.
+  refusals: () => (repositoryRefusals ??= loadFormsRefusals()),
 });
