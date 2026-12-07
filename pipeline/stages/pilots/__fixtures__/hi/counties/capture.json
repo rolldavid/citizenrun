@@ -1,0 +1,26 @@
+{
+  "state": "HI",
+  "counties": [
+    "15001",
+    "15003",
+    "15007",
+    "15009"
+  ],
+  "captured_at": "2026-12-07T15:48:35.885Z",
+  "stage1_finished_at": "2026-12-06T18:18:08.665Z",
+  "stage2_finished_at": "2026-12-04T11:38:04.578Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept the state's own jurisdiction and district and the units census:184856, census:183701, census:162013, census:189877 with their districts and geometry.",
+    "Kept no stage 2 office ref: the county offices read none."
+  ]
+}

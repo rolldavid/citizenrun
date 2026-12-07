@@ -3,11 +3,15 @@
 // Hawaiian Affairs) classified against it with the expand stage's own matcher (PIPE-expand steps
 // 1 and 3), before the folder is the state (D-950). The units are built from the listing rows'
 // PID6, UNIT_NAME, FUNCTION_NAME and county; the classifier reads only the kind, the name and the
-// function. Every expected value below is worked by hand from the fragment and those rows.
-import { readFile } from 'node:fs/promises';
+// function. Two saved units (one of the block, one no block classifies) are then expanded. Every
+// expected value below is worked by hand from the fragment and those rows.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { hiSpecialDistrictsPart } from '@citizenrun/rules/states/hi/special-districts';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -17,8 +21,23 @@ import { placeholderOffice } from '../expand/offices.ts';
 import type { ExpandUnit } from '../expand/units.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'hi', 'special-districts.yaml');
+const SAVED = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'hi',
+  'special-districts',
+);
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+const KONA_SWCD = 'census:102360'; // 88 - SOIL AND WATER CONSERVATION
+const OHA = 'census:137838'; // 99 - OTHER MULTI-FUNCTION DISTRICTS
 
 const SWCD = '88 - SOIL AND WATER CONSERVATION';
 const OTHER = '99 - OTHER MULTI-FUNCTION DISTRICTS';
@@ -172,5 +191,86 @@ describe('Hawaii special districts', () => {
       'not elected: soil-and-water-conservation-district': 16,
       placeholder: 1,
     });
+  });
+});
+
+/**
+ * The ids the fixture template's sections name, which this part does not export, answered with
+ * no contest and no track: no assertion reads them.
+ */
+function rulesWithStubs(named: readonly { schedule: string; track_set: string }[]): StateRules {
+  const own = new Set([...hiSpecialDistrictsPart.schedules, ...hiSpecialDistrictsPart.trackSets]);
+  const stub: StateRulesPart = {
+    family: 'stubbed-sections',
+    schedules: [...new Set(named.map((e) => e.schedule))].filter((id) => !own.has(id)),
+    trackSets: [...new Set(named.map((e) => e.track_set))].filter((id) => !own.has(id)),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({
+    state: 'HI',
+    holidays: (year) => ({ state: 'HI', year, holidays: federalHolidays(year) }),
+    parts: [hiSpecialDistrictsPart, stub],
+  });
+}
+
+let run: PilotRun;
+let scratch: string;
+
+beforeAll(async () => {
+  const { text, template } = await fragmentTemplateForTest(FRAGMENT);
+  scratch = await mkdtemp(join(tmpdir(), 'hi-special-districts-'));
+  const templatePath = join(scratch, 'hi.yaml');
+  await writeFile(templatePath, text);
+  const named = [
+    ...template.government_types.flatMap((t) => t.offices),
+    ...template.statewide,
+    ...template.legislature,
+    template.federal.us_house,
+    template.federal.us_senate,
+    ...template.party_committee.offices,
+  ];
+  run = await runPilotExpansion({
+    templatePath,
+    rules: rulesWithStubs(named),
+    units: await loadPilotUnits(SAVED),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(scratch, { recursive: true, force: true });
+});
+
+describe('Hawaii special districts on saved units', () => {
+  it('each saved unit expands to its offices: a land-occupier district gets none', () => {
+    expect(officesOf(run, KONA_SWCD)).toEqual([]);
+  });
+
+  it('an unclassified special district gets a placeholder', () => {
+    expect(
+      officesOf(run, OHA).map((o) => [
+        o.title,
+        o.office_type_id,
+        o.seats,
+        o.placeholder,
+        o.district_key,
+      ]),
+    ).toEqual([
+      ['Office of Hawaiian Affairs', 'special-district-other', 1, true, `county_approx:${OHA}`],
+    ]);
+  });
+
+  it('elections follow the schedules: no special district has a contest', () => {
+    for (const key of [KONA_SWCD, OHA]) {
+      expect(
+        officesOf(run, key).flatMap((o) => electionsOf(run, o.slug)),
+        key,
+      ).toEqual([]);
+    }
   });
 });

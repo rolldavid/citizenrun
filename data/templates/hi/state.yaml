@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'HI'
+name: 'Hawaii'
+rules_module: 'hi'
+notes: "The Senate's elected years come from the rules module (hi_senate): every seat in the year a reapportionment plan takes effect, then the two groups the plan assigns."

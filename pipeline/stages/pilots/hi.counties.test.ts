@@ -1,8 +1,10 @@
 // Hawaii's counties fragment, alone (D-950): checked as a fragment and validated merged with the
-// fixture template's sections, with the counties part composed alone on the federal holiday list.
-// Every expected value is written by hand from the fragment and the cited charters and manuals;
-// only this family's offices are asserted.
-import { readFile } from 'node:fs/promises';
+// fixture template's sections, with the counties part composed alone on the federal holiday list,
+// and expanded over the saved county units and the City and County of Honolulu. Every expected
+// value is written by hand from the fragment and the cited charters and manuals; only this
+// family's offices are asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
@@ -14,15 +16,30 @@ import {
   HI_COUNTY_NONPARTISAN,
   hiCountiesPart,
 } from '@citizenrun/rules/states/hi/counties';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import {
+  electionsOf,
+  loadPilotUnits,
+  officesOf as unitOffices,
+  runPilotExpansion,
+  tracksOf,
+} from './harness.ts';
+import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'hi', 'counties.yaml');
+const SAVED = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'hi', 'counties');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+const HAWAII = 'census:184856';
+const MAUI = 'census:189877';
+const KAUAI = 'census:162013';
+const HONOLULU = 'census:183701';
 
 const federal = (year: number) => ({ state: 'HI', year, holidays: federalHolidays(year) });
 
@@ -62,6 +79,8 @@ let fragmentText: string;
 let template: StateTemplate;
 let text: string;
 let rules: StateRules;
+let run: PilotRun;
+let scratch: string;
 
 beforeAll(async () => {
   fragmentText = await readFile(FRAGMENT, 'utf8');
@@ -71,7 +90,21 @@ beforeAll(async () => {
   template = whole.template;
   text = whole.text;
   rules = withStubbedIds(template);
+  scratch = await mkdtemp(join(tmpdir(), 'hi-counties-'));
+  const templatePath = join(scratch, 'hi.yaml');
+  await writeFile(templatePath, text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(SAVED),
+    today: TODAY,
+    now: NOW,
+  });
 }, 60_000);
+
+afterAll(async () => {
+  await rm(scratch, { recursive: true, force: true });
+});
 
 function countyOffices(): readonly OfficeEntry[] {
   return template.government_types.filter((t) => t.kind === 'county').flatMap((t) => t.offices);
@@ -265,5 +298,125 @@ describe('Hawaii counties fragment', () => {
     for (const office of [...countyOffices(), ...municipalityOffices()]) {
       expect(office.partisan?.value, office.key).toBe(false);
     }
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // [title, office type, seats, district key] of each saved unit, worked from the fragment: each
+    // county's own district is its TIGER county; the Hawaii County council's nine districts are
+    // parent-fallback districts labelled `District {n}`; Honolulu's own district is the place it
+    // joins (Urban Honolulu CDP, 1571550).
+    const rows = (key: string) =>
+      unitOffices(run, key)
+        .map((o) => [o.title, o.office_type_id, o.seats, o.district_key])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'en'));
+    const byTitle = (list: (string | number)[][]) =>
+      list.sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'en'));
+    expect(rows(HAWAII)).toEqual(
+      byTitle([
+        ['Hawaii County Mayor', 'county-executive', 1, 'tiger:county:15001'],
+        ['Hawaii County Prosecuting Attorney', 'district-attorney', 1, 'tiger:county:15001'],
+        ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [
+          `Hawaii County Council Member, District ${String(n)}`,
+          'county-commission',
+          1,
+          `parent_fallback:${HAWAII}:district-${String(n)}`,
+        ]),
+      ]),
+    );
+    expect(rows(MAUI)).toEqual(
+      byTitle([
+        ['Maui County Mayor', 'county-executive', 1, 'tiger:county:15009'],
+        ...MAUI_SEATS.map((seat) => [
+          `Maui County Council Member, ${seat} Residency Seat`,
+          'county-commission',
+          1,
+          'tiger:county:15009',
+        ]),
+      ]),
+    );
+    expect(rows(KAUAI)).toEqual(
+      byTitle([
+        ['Kauai County Council Member', 'county-commission', 7, 'tiger:county:15007'],
+        ['Kauai County Mayor', 'county-executive', 1, 'tiger:county:15007'],
+        ['Kauai County Prosecuting Attorney', 'district-attorney', 1, 'tiger:county:15007'],
+      ]),
+    );
+    expect(rows(HONOLULU)).toEqual([
+      [
+        'Prosecuting Attorney of the City and County of Honolulu',
+        'district-attorney',
+        1,
+        'tiger:place:1571550',
+      ],
+    ]);
+    // No office of this family is a placeholder, and every one is nonpartisan.
+    for (const key of [HAWAII, MAUI, KAUAI, HONOLULU]) {
+      for (const o of unitOffices(run, key)) {
+        expect([o.placeholder, o.partisan], o.title).toEqual([false, false]);
+      }
+    }
+  });
+
+  it('elections follow the schedules', () => {
+    // The window runs from 2025-11-02 to 2029-12-06. Primaries on the second Saturday of August
+    // (HRS § 12-2: 2026-08-08, 2028-08-12), generals on the Tuesday after the first Monday of
+    // November (2026-11-03, 2028-11-07), every primary nonpartisan (party null).
+    const dates = (key: string, title: string) => {
+      const office = unitOffices(run, key).find((o) => o.title === title);
+      expect(office, title).toBeDefined();
+      return electionsOf(run, office?.slug ?? '').map((e) => [e.election_date, e.kind, e.party]);
+    };
+    const y2026 = [
+      ['2026-08-08', 'primary', null],
+      ['2026-11-03', 'general', null],
+    ];
+    const y2028 = [
+      ['2028-08-12', 'primary', null],
+      ['2028-11-07', 'general', null],
+    ];
+    // Two-year councils: both years.
+    expect(dates(HAWAII, 'Hawaii County Council Member, District 1')).toEqual([...y2026, ...y2028]);
+    expect(dates(KAUAI, 'Kauai County Council Member')).toEqual([...y2026, ...y2028]);
+    for (const seat of MAUI_SEATS) {
+      expect(dates(MAUI, `Maui County Council Member, ${seat} Residency Seat`), seat).toEqual([
+        ...y2026,
+        ...y2028,
+      ]);
+    }
+    // Four-year offices in their cycle year.
+    expect(dates(HAWAII, 'Hawaii County Mayor')).toEqual(y2028);
+    expect(dates(HAWAII, 'Hawaii County Prosecuting Attorney')).toEqual(y2028);
+    expect(dates(MAUI, 'Maui County Mayor')).toEqual(y2026);
+    expect(dates(KAUAI, 'Kauai County Mayor')).toEqual(y2026);
+    expect(dates(KAUAI, 'Kauai County Prosecuting Attorney')).toEqual(y2028);
+    expect(dates(HONOLULU, 'Prosecuting Attorney of the City and County of Honolulu')).toEqual(
+      y2028,
+    );
+  });
+
+  it('the nomination paper is the one track, on the primary', () => {
+    // HRS §§ 12-2.5, 12-5(b), 12-6: issued from the first working day of February, due by 4:30
+    // p.m. on the first Tuesday in June; $500 for mayor, $250 otherwise; 15 signers. The general
+    // has no filing.
+    const tracks = (key: string, title: string, date: string) => {
+      const office = unitOffices(run, key).find((o) => o.title === title);
+      const election = electionsOf(run, office?.slug ?? '').find((e) => e.election_date === date);
+      return tracksOf(run, election?.source_key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.fee_cents,
+        t.signatures,
+      ]);
+    };
+    expect(tracks(MAUI, 'Maui County Mayor', '2026-08-08')).toEqual([
+      ['nonpartisan', '2026-02-02', '2026-06-02', '16:30', 50_000, 15],
+    ]);
+    expect(tracks(MAUI, 'Maui County Mayor', '2026-11-03')).toEqual([]);
+    // 1 February 2028 is a Tuesday, a working day; the first Tuesday in June 2028 is June 6.
+    expect(tracks(HAWAII, 'Hawaii County Prosecuting Attorney', '2028-08-12')).toEqual([
+      ['nonpartisan', '2028-02-01', '2028-06-06', '16:30', 25_000, 15],
+    ]);
   });
 });

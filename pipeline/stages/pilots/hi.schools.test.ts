@@ -2,13 +2,15 @@
 // is run statewide by a Board of Education the Governor appoints (Haw. Const. art. X, sec. 2), so
 // the fragment writes one school government type that is not elected and no office. The test checks
 // the fragment alone, the whole test template it makes with the schools part, that the fragment and
-// the part name no id between them, and that a school unit matches the type and so takes no office.
-import { readFile } from 'node:fs/promises';
+// the part name no id between them, and that a school unit, built for the test and the saved
+// listing unit, matches the type and so takes no office.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { hiSchoolsPart } from '@citizenrun/rules/states/hi/schools';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
@@ -19,8 +21,21 @@ import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import {
+  electionsOf,
+  loadPilotUnits,
+  officesOf,
+  placeholderCount,
+  runPilotExpansion,
+} from './harness.ts';
+import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'hi', 'schools.yaml');
+const SAVED = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'hi', 'schools');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+/** The listing's one Hawaii school unit, on the dependent school tab, with no county. */
+const SCHOOL_UNIT = 'census:228096';
 
 const SCHOOL_TYPES: ReadonlySet<string> = new Set([
   'school-board',
@@ -85,10 +100,26 @@ function testSchoolUnit(schoolLevel: string | null): ExpandUnit {
 
 let fragmentText: string;
 let whole: FragmentTemplate;
+let run: PilotRun;
+let scratch: string;
 
 beforeAll(async () => {
   fragmentText = await readFile(FRAGMENT, 'utf8');
   whole = await fragmentTemplateForTest(FRAGMENT);
+  scratch = await mkdtemp(join(tmpdir(), 'hi-schools-'));
+  const templatePath = join(scratch, 'hi.yaml');
+  await writeFile(templatePath, whole.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules: withStubbedIds(whole.template),
+    units: await loadPilotUnits(SAVED),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(scratch, { recursive: true, force: true });
 });
 
 describe('Hawaii school and education fragment', () => {
@@ -164,5 +195,27 @@ describe('Hawaii school and education fragment', () => {
     expect(fragmentText).not.toMatch(/\bschedule:|\btrack_set:/);
     expect(hiSchoolsPart.schedules).toEqual([]);
     expect(hiSchoolsPart.trackSets).toEqual([]);
+  });
+
+  it('each saved unit expands to its offices: the school system gets none', async () => {
+    // The 2026 listing's one Hawaii school unit (PID6 228096, "HAWAII PUBLIC SCHOOLS", on the
+    // dependent school tab, school level "03 - ELEMENTARY AND SECONDARY", no county) matches the
+    // appointed type, so it takes no office, no placeholder and no election.
+    const units = await loadPilotUnits(SAVED);
+    expect(
+      units.listing.map((row) => [
+        row.pid6,
+        row.tab,
+        row.school_level_description,
+        row.fips_county,
+      ]),
+    ).toEqual([['228096', 'DEP School Dist', '03 - ELEMENTARY AND SECONDARY', null]]);
+    expect(units.jurisdictions.map((j) => [j.source_key, j.kind])).toEqual([
+      [SCHOOL_UNIT, 'school_district'],
+      ['state:HI', 'state'],
+    ]);
+    expect(officesOf(run, SCHOOL_UNIT)).toEqual([]);
+    expect(placeholderCount(run, 'school_district')).toBe(0);
+    expect(officesOf(run, SCHOOL_UNIT).flatMap((o) => electionsOf(run, o.slug))).toEqual([]);
   });
 });
