@@ -1,5 +1,46 @@
 import { describe, expect, it } from 'vitest';
-import { OfficeRefRowSchema } from './office-ref.ts';
+import { OfficeRefRowSchema, toRulesOfficeRef } from './office-ref.ts';
+import type { DerivedCycleRow, OfficeRefRow } from './office-ref.ts';
+
+const ROW: OfficeRefRow = {
+  slug: 'zz-fixture-county-sheriff',
+  identity: 'census:990001|sheriff|tiger:county:99001',
+  origin: 's04-expand',
+  template_key: 'sheriff',
+  office_type_id: 'sheriff',
+  jurisdiction_key: 'census:990001',
+  jurisdiction_kind: 'county',
+  district_key: 'tiger:county:99001',
+  county_geoid: '99001',
+  party: null,
+  party_selection: null,
+  partisan: true,
+  schedule: 'zz_county_general',
+  track_set: 'zz_partisan',
+  stagger: [],
+  stagger_group: null,
+  seats: 1,
+  body_size: null,
+  term_years: 4,
+  pay_annual_cents: null,
+  pay_range: null,
+  template_seats: null,
+  population: null,
+};
+
+const CYCLE: DerivedCycleRow = {
+  first: 2024,
+  every: 4,
+  citation: {
+    citation: 'Certified results, 2024-11-05 general',
+    sourceUrl: 'https://example.test/zz/results/2024-general',
+    quote: 'Fixture Winner 1800',
+    validFrom: '2024-11-05',
+    validTo: null,
+  },
+  result_key: 'zz-fixture-county-sheriff|2024-11-05|general|',
+  checked_at: '2026-11-01T00:00:00.000Z',
+};
 
 describe('office reference rows', () => {
   it('hold up to 1,000 seats and a body of up to 1,000, as B-offices does', () => {
@@ -13,5 +54,33 @@ describe('office reference rows', () => {
     expect(bodySize.safeParse(null).success).toBe(true);
     expect(bodySize.safeParse(1000).success).toBe(true);
     expect(bodySize.safeParse(1001).success).toBe(false);
+  });
+
+  it('carry a derived cycle, null, or none from a row written before it', () => {
+    expect(OfficeRefRowSchema.parse(ROW).derived_cycle).toBeUndefined();
+    expect(OfficeRefRowSchema.parse({ ...ROW, derived_cycle: null }).derived_cycle).toBeNull();
+    expect(OfficeRefRowSchema.parse({ ...ROW, derived_cycle: CYCLE }).derived_cycle).toEqual(CYCLE);
+    // A cycle's spacing is a whole number of years within the longest term.
+    for (const every of [0, 2.5, 16]) {
+      expect(
+        OfficeRefRowSchema.safeParse({ ...ROW, derived_cycle: { ...CYCLE, every } }).success,
+      ).toBe(false);
+    }
+    // Its citation is an https source.
+    const plain = { ...CYCLE.citation, sourceUrl: 'http://example.test/zz/results' };
+    expect(
+      OfficeRefRowSchema.safeParse({ ...ROW, derived_cycle: { ...CYCLE, citation: plain } })
+        .success,
+    ).toBe(false);
+  });
+
+  it('give the rules the cycle and its citation, and none without one', () => {
+    expect(toRulesOfficeRef(ROW, 'ZZ').derivedCycle).toBeNull();
+    expect(toRulesOfficeRef({ ...ROW, derived_cycle: null }, 'ZZ').derivedCycle).toBeNull();
+    expect(toRulesOfficeRef({ ...ROW, derived_cycle: CYCLE }, 'ZZ').derivedCycle).toEqual({
+      first: 2024,
+      every: 4,
+      citation: CYCLE.citation,
+    });
   });
 });

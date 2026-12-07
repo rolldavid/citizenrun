@@ -6,17 +6,62 @@ describe('LIMITS', () => {
     expect(LIMITS.clientErrorBytes).toBe(4096);
   });
 
-  it('LIMITS holds the civic and run keys', () => {
+  it('LIMITS holds the civic, run and social keys', () => {
     expect(Object.keys(LIMITS).sort()).toEqual([
+      'aiScreensPerDay',
+      'captionChars',
       'clientErrorBytes',
+      'commentChars',
+      'commentsPerDay',
       'fieldReportsPerDay',
+      'followListMaxForOthers',
+      'followListPage',
       'followsPerDay',
+      'likesPerDay',
       'notificationsPerActorTargetDay',
+      'photosPerPost',
+      'postsPerDay',
       'publicDeclarationsAtOnce',
       'reminderEmailsPerDay',
       'reportNoteChars',
+      'reportsPerDay',
       'runTapsPerDayNew',
+      'tagsPerPost',
+      'videoSeconds',
+      'videosPerPost',
     ]);
+  });
+
+  it('social limits', () => {
+    expect(LIMITS.postsPerDay).toEqual({ newAccount: 5, established: 20 });
+    expect(LIMITS.commentsPerDay).toEqual({ newAccount: 30, established: 200 });
+    expect(LIMITS.likesPerDay).toBe(1000);
+    expect(LIMITS.reportsPerDay).toBe(20);
+    expect(LIMITS.aiScreensPerDay).toBe(20);
+    expect(LIMITS.photosPerPost).toBe(10);
+    expect(LIMITS.videosPerPost).toBe(1);
+    expect(LIMITS.videoSeconds).toBe(60);
+    expect(LIMITS.tagsPerPost).toBe(5);
+    expect(LIMITS.captionChars).toBe(2200);
+    expect(LIMITS.commentChars).toBe(1000);
+    expect(LIMITS.followListPage).toBe(50);
+    expect(LIMITS.followListMaxForOthers).toBe(1000);
+    expect(LIMITS.reportNoteChars).toBe(1000);
+  });
+
+  it('no number owned elsewhere', () => {
+    for (const key of [
+      'uploadVideoBytesPhone',
+      'uploadVideoBytesWeb',
+      'uploadsPerDay',
+      'aiScreenTimeoutSeconds',
+      'bioChars',
+      'nameChars',
+      'claimEvidenceChars',
+      'repostNoteChars',
+    ]) {
+      expect(LIMITS, key).not.toHaveProperty(key);
+    }
   });
 
   it('run and notification limits', () => {

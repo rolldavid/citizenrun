@@ -29,6 +29,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../types.ts';
+import { cycleOf, inCycle } from '../cycles.ts';
 import { TX_RUN_PLANS } from './tx.run-plan.ts';
 import { selectRunPlan } from './run-plan-table.ts';
 
@@ -484,22 +485,25 @@ function partisanCycle(year: number, withPrimaries: boolean): readonly ContestOu
 
 /**
  * A by-district office's contests in its key's election years only, its general citing the text
- * that sets those years (D-894); none for a key no source gives years, so its next election reads
- * "not known yet" (D-923). Every other office's contests as its schedule gives them.
+ * that sets those years (D-894). A key no source gives years is elected in its derived cycle's
+ * years, its general citing the schedule's own day (D-942), and with none it has no contest, so its
+ * next election reads "not known yet" (D-923). Every other office's contests as its schedule gives
+ * them.
  */
 function txContests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (!KEYED_SCHEDULES.has(office.schedule) || !KEYED_TYPES.has(office.officeTypeId)) {
     return scheduleContests(office, year);
   }
-  const cycle = KEY_CYCLES.get(office.templateKey);
-  if (cycle === undefined) {
+  const cited = KEY_CYCLES.get(office.templateKey);
+  const cycle = cycleOf(office, cited);
+  if (cycle === undefined || !inCycle(cycle, year)) {
     return [];
   }
-  if (mod(year - cycle.first, cycle.every) !== 0) {
-    return [];
+  if (cited === undefined) {
+    return scheduleContests(office, year);
   }
   return scheduleContests(office, year).map((c) =>
-    c.kind === 'general' ? { ...c, dateCitation: cycle.citation } : c,
+    c.kind === 'general' ? { ...c, dateCitation: cited.citation } : c,
   );
 }
 
@@ -541,10 +545,6 @@ function scheduleContests(office: OfficeRef, year: number): readonly ContestOut[
 
 /** Elected in the years `first + k × every`, k any integer. */
 type KeyCycle = { readonly first: number; readonly every: number; readonly citation: Citation };
-
-function mod(a: number, n: number): number {
-  return ((a % n) + n) % n;
-}
 
 // County commissioners: four-year terms (Const. art. V, § 18(b)) in two halves. The Secretary of
 // State's 2026 list of offices up for election names Precincts 2 and 4; its 2024 list names the

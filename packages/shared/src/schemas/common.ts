@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { ConfidenceSchema, IsoDateSchema } from '../bundle/common.ts';
+import { ConfidenceSchema, DERIVED_RULES, IsoDateSchema } from '../bundle/common.ts';
+import type { DerivedRule } from '../bundle/common.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
 import { ERROR_CODES, FIELD_CODES } from '../errors.ts';
 import type { ErrorCode } from '../errors.ts';
@@ -86,7 +87,12 @@ export type FieldMeta = {
   secondSourceUrl: string | null;
   /** The values of other sources that disagree, as text (D-944); null when none does. */
   conflict: FieldMetaConflict[] | null;
+  /** The value was worked out by a stated rule from `inputCount` sourced rows (D-942 O-A); absent when it was not. */
+  derived?: FieldMetaDerived | undefined;
 };
+
+/** How a derived value was worked out: its rule and how many sourced rows it read (D-942 O-A). */
+export type FieldMetaDerived = { rule: DerivedRule; inputCount: number };
 
 /** One disagreeing source of a value (D-944). */
 export type FieldMetaConflict = { value: string; sourceUrl: string | null; checkedAt: string };
@@ -117,6 +123,12 @@ export const FieldMetaSchema: z.ZodType<FieldMeta> = z
       )
       .max(5)
       .nullable(),
+    derived: z
+      .object({
+        rule: z.enum(DERIVED_RULES),
+        inputCount: z.int().min(1).max(10),
+      })
+      .optional(),
   })
   .superRefine((meta, ctx) => {
     if (meta.confidence === 'low') {

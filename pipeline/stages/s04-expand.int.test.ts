@@ -1,4 +1,6 @@
 import { gzipSync } from 'node:zlib';
+import { cycleOf, inCycle } from '@citizenrun/rules';
+import type { StateRules } from '@citizenrun/rules';
 import {
   BDistrictFallbackSchema,
   BDistrictSchema,
@@ -7,7 +9,9 @@ import {
   BJurisdictionSchema,
   BOfficePowerSchema,
   BOfficeSchema,
+  BResultSchema,
 } from '@citizenrun/shared';
+import type { BResult } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { ZZ_BLOCKS } from '../__fixtures__/s04/zz-blocks.ts';
@@ -101,6 +105,72 @@ async function rows<T>(
   schema: z.ZodType<T>,
 ): Promise<readonly T[]> {
   return (await loadStageRows(context(bucket), 's04-expand', 'ZZ', name, schema)) ?? [];
+}
+
+/** A fixture certified regular general result of `office`, with one winner. */
+function zzResult(
+  office: string,
+  date: string,
+  url: string,
+  extra: Partial<BResult> = {},
+): BResult {
+  return BResultSchema.parse({
+    source_key: `${office}|${date}|general|`,
+    office_key: office,
+    election_key: null,
+    election_date: date,
+    kind: 'general',
+    party: null,
+    turnout_class: 'odd_year_general',
+    total_votes: 3000,
+    winner_votes: 1800,
+    margin_votes: 600,
+    contested: true,
+    yes_votes: null,
+    no_votes: null,
+    retained: null,
+    candidates: [
+      { name: 'Fixture Winner', party: null, votes: 1800, winner: true },
+      { name: 'Fixture Runner', party: null, votes: 1200, winner: false },
+    ],
+    certified: true,
+    source_url: url,
+    checked_at: '2026-11-10T00:00:00.000Z',
+    ...extra,
+  });
+}
+
+/** A contest inventory giving Fixture City a mayor, which its template does not (step 3a). */
+async function writeMayorInventory(bucket: DataBucket): Promise<void> {
+  const inventory = [
+    InventoryRowSchema.parse({
+      key: 'ZZ|census:990002|mayor|all',
+      state: 'ZZ',
+      jurisdiction_key: 'census:990002',
+      office_type_id: 'mayor',
+      label: null,
+      title: 'Fixture City Mayor',
+      body_text: 'FIXTURE CITY MAYOR',
+      magnitudes: [1],
+      special_only: false,
+      contests: [
+        {
+          source: 'medsl',
+          election_date: '2025-11-04',
+          kind: 'general',
+          office_text: 'FIXTURE CITY MAYOR',
+          district_text: null,
+          source_url: 'https://example.test/zz/medsl-2025',
+        },
+      ],
+      first_seen: '2025-11-04',
+      last_seen: '2025-11-04',
+    }),
+  ];
+  const result = await runStage(writer('s03-contests', { inventory }), context(bucket), ['ZZ'], {
+    dryRun: false,
+  });
+  expect(result.exitCode).toBe(0);
 }
 
 beforeEach(async () => {
@@ -354,6 +424,162 @@ describe('stage 4', () => {
     expect((await bucket.head(bucketKeys.conflictsReport('s04-expand', 'ZZ'))) !== null).toBe(
       written.length > 0,
     );
+  });
+
+  it("stage 4 reads stage 7's results and writes derived elections", async () => {
+    const { bucket } = await getTestBucket('data');
+    await seed(bucket);
+    // ZZ_RULES with a D-923 branch: a key with a derived cycle is elected only in its years.
+    const cycleRules: StateRules = {
+      ...ZZ_RULES,
+      contests(input) {
+        const cycle = cycleOf(input.office, undefined);
+        return cycle === undefined || inCycle(cycle, input.year) ? ZZ_RULES.contests(input) : [];
+      },
+    };
+    const derivedExpand = makeS04Expand({
+      rulesFor: (state) => (state === 'ZZ' ? cycleRules : null),
+    });
+
+    // Without stage 7's output every cycle is null and the absence is counted.
+    expect(
+      (await runStage(derivedExpand, context(bucket), ['ZZ'], { dryRun: false })).exitCode,
+    ).toBe(0);
+    const before = await readStageMeta(bucket, 's04-expand', 'ZZ');
+    expect(before?.checks.find((c) => c.name === 'derived_cycle')?.detail).toBe(
+      'derived_cycle_offices=0 derived_elections=0 derived_cycle_date_unknown=0 results_absent=1',
+    );
+    expect((await rows(bucket, S04_FILES.elections, BElectionSchema)).length).toBe(32);
+    const refsBefore = await rows(bucket, S04_FILES.officeRefs, OfficeRefRowSchema);
+    expect(refsBefore.every((ref) => ref.derived_cycle === null)).toBe(true);
+
+    // The mayor is an inventory office with no schedule (step 3a).
+    await writeMayorInventory(bucket);
+    const sheriffUrl = 'https://example.test/zz/results/2024-general';
+    const mayorUrl = 'https://example.test/zz/results/2025-general';
+    const results = [
+      zzResult('zz-fixture-county-sheriff', '2024-11-05', sheriffUrl),
+      // Not certified: the second sheriff's years stay unknown.
+      zzResult('zz-fixture-second-county-sheriff', '2024-11-05', sheriffUrl, { certified: false }),
+      zzResult('zz-fixture-city-mayor', '2021-11-02', mayorUrl),
+      zzResult('zz-fixture-city-mayor', '2025-11-04', mayorUrl),
+    ];
+    expect(
+      (
+        await runStage(writer('s07-results', { results }), context(bucket), ['ZZ'], {
+          dryRun: false,
+        })
+      ).exitCode,
+    ).toBe(0);
+
+    expect(
+      (await runStage(derivedExpand, context(bucket), ['ZZ'], { dryRun: false })).exitCode,
+    ).toBe(0);
+    const meta = await readStageMeta(bucket, 's04-expand', 'ZZ');
+    expect(meta?.checks.filter((c) => !c.passed)).toEqual([]);
+    expect(meta?.checks.find((c) => c.name === 'derived_cycle')?.detail).toBe(
+      'derived_cycle_offices=2 derived_elections=4 derived_cycle_date_unknown=0 results_absent=0',
+    );
+    // The sheriff's years are now known; the second sheriff's are not.
+    expect(meta?.checks.find((c) => c.name === 'expand')?.detail).toContain(
+      'election_years_unknown=8',
+    );
+
+    const refs = await rows(bucket, S04_FILES.officeRefs, OfficeRefRowSchema);
+    expect(refs.find((r) => r.slug === 'zz-fixture-county-sheriff')?.derived_cycle).toMatchObject({
+      first: 2024,
+      every: 4,
+      result_key: 'zz-fixture-county-sheriff|2024-11-05|general|',
+    });
+    expect(refs.find((r) => r.slug === 'zz-fixture-city-mayor')?.derived_cycle).toMatchObject({
+      first: 2025,
+      every: 4,
+      result_key: 'zz-fixture-city-mayor|2025-11-04|general|',
+    });
+    expect(
+      refs.find((r) => r.slug === 'zz-fixture-second-county-sheriff')?.derived_cycle,
+    ).toBeNull();
+
+    const elections = await rows(bucket, S04_FILES.elections, BElectionSchema);
+    expect(elections.length).toBe(36);
+    const of = (slug: string) => elections.filter((e) => e.office_key === slug);
+    expect(of('zz-fixture-county-sheriff').map((e) => e.source_key)).toEqual([
+      'zz-fixture-county-sheriff|2028-05-02|primary|democratic',
+      'zz-fixture-county-sheriff|2028-05-02|primary|republican',
+      'zz-fixture-county-sheriff|2028-11-07|general|',
+    ]);
+    expect(of('zz-fixture-second-county-sheriff')).toEqual([]);
+    const general = of('zz-fixture-county-sheriff')[2];
+    expect(general?.field_meta['election_date']).toMatchObject({
+      source_url: sheriffUrl,
+      quote: null,
+      confidence: 'low',
+      rule_citation: 'ZZ Fixture Code 101',
+      derived: { rule: 'result_cycle', inputs: ['zz-fixture-county-sheriff|2024-11-05|general|'] },
+    });
+    expect(
+      of('zz-fixture-city-mayor').map((e) => [e.source_key, e.field_meta['election_date']]),
+    ).toEqual([
+      [
+        'zz-fixture-city-mayor|2029-11-06|general|',
+        {
+          source_url: mayorUrl,
+          quote: null,
+          confidence: 'low',
+          checked_at: '2026-11-10T00:00:00.000Z',
+          derived: { rule: 'result_cycle', inputs: ['zz-fixture-city-mayor|2025-11-04|general|'] },
+        },
+      ],
+    ]);
+    // Every other election carries no derived mark.
+    expect(
+      elections.filter((e) => e.field_meta['election_date']?.derived !== undefined).length,
+    ).toBe(4);
+  });
+
+  it('an office the contest inventory makes takes the pay join', async () => {
+    const { bucket } = await getTestBucket('data');
+    await seed(bucket);
+    const ctx = context(bucket);
+    await writeMayorInventory(bucket);
+    const register = PayRegisterRowSchema.parse({
+      register: 'zz-register',
+      year: 2025,
+      jurisdiction_key: 'census:990002',
+      office_type_id: 'mayor',
+      title_contains: null,
+      position: 'Mayor',
+      rows_reported: 1,
+      pay: { kind: 'salary', amount_cents: 1_200_000, period: 'year' },
+      benefits: null,
+      source_url: 'https://example.test/zz/register/2025.csv',
+      quote: 'Mayor, 2025: $12,000 reported',
+      checked_at: '2026-11-15T00:00:00.000Z',
+    });
+    await runStage(writer('s03-pay', { register_pay: [register], statute_pay: [] }), ctx, ['ZZ'], {
+      dryRun: false,
+    });
+    expect((await runStage(expand, context(bucket), ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    const mayor = (await rows(bucket, S04_FILES.offices, BOfficeSchema)).find(
+      (office) => office.slug === 'zz-fixture-city-mayor',
+    );
+    expect([mayor?.pay_kind, mayor?.pay_amount_cents, mayor?.pay_annual_cents]).toEqual([
+      'salary',
+      1_200_000,
+      1_200_000,
+    ]);
+    expect(mayor?.field_meta['pay_amount_cents']?.source_url).toBe(
+      'https://example.test/zz/register/2025.csv',
+    );
+    // The title's proof from the inventory stays.
+    expect(mayor?.field_meta['title']?.source_url).toBe('https://example.test/zz/medsl-2025');
+    const ref = (await rows(bucket, S04_FILES.officeRefs, OfficeRefRowSchema)).find(
+      (r) => r.slug === 'zz-fixture-city-mayor',
+    );
+    expect(ref?.pay_annual_cents).toBe(1_200_000);
+    const meta = await readStageMeta(bucket, 's04-expand', 'ZZ');
+    expect(meta?.checks.find((c) => c.name === 'pay')?.detail).toContain('pay_from_register=1');
   });
 
   it('a state with no stage 1 output fails', async () => {

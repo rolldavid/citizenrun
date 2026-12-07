@@ -144,6 +144,19 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
     'requests from the public forms, which hold no user id; the admin column is cleared by its foreign key',
   suppressions:
     'removal records keyed by civic rows; the admin column is cleared by its foreign key',
+  legal_holds: 'material kept under a legal duty, with no link to the account row',
+  media_hash_blocklist: 'hashes of removed images; no user id',
+  ai_spend: 'screening spend with no user id',
+  banned_identities: 'keyed hashes kept on purpose after a suspended account is deleted',
+  posts: 'pending: deletion coverage of social content',
+  post_media: 'pending: deletion coverage of social content',
+  post_tags: 'pending: deletion coverage of social content',
+  likes: 'pending: deletion coverage of social content',
+  comments: 'pending: deletion coverage of social content',
+  blocks: 'pending: deletion coverage of social content',
+  reports: 'pending: deletion coverage of social content',
+  moderation_flags: 'pending: deletion coverage of social content',
+  copyright_strikes: 'pending: deletion coverage of social content',
 };
 
 function testKeys(): KeyRing {

@@ -341,6 +341,7 @@ describe('South Dakota courts family', () => {
         termYears: 8,
         payAnnualCents: null,
         population: null,
+        derivedCycle: null,
       },
       contest: { date: '2022-06-07', kind: 'primary', party: null },
     });

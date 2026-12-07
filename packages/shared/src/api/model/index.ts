@@ -95,6 +95,8 @@ export * from './exploreItemPage.ts';
 export * from './exportDownload.ts';
 export * from './fieldMeta.ts';
 export * from './fieldMetaConflictItem.ts';
+export * from './fieldMetaDerived.ts';
+export * from './fieldMetaDerivedRule.ts';
 export * from './fieldReportCreated.ts';
 export * from './fieldReportField.ts';
 export * from './fieldReportInput.ts';

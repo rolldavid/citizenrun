@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SuspendedReasonSchema } from './schemas/me.ts';
 
 // Every queue name and payload schema, so the API enqueues exactly what the worker consumes. A
 // payload holds ids and small scalars only. A name and its schema arrive with the job's handler.
@@ -238,6 +239,65 @@ export const NotifyPushSchema = z.discriminatedUnion('kind', [
     .strict(),
 ]);
 export type NotifyPush = z.infer<typeof NotifyPushSchema>;
+
+// The payloads of the media, moderation and compliance queues. Each stands alone until its queue
+// name joins JOB_NAMES with the job's handler, or with its first sender.
+
+/** The kinds of public text a screening job reads; never a message (D-288). */
+export const ModeratedTextKindSchema = z.enum(['caption', 'comment', 'bio']);
+export type ModeratedTextKind = z.infer<typeof ModeratedTextKindSchema>;
+
+export const MediaProcessVideoPayloadSchema = z
+  .object({ target: z.literal('post_media'), mediaId: Id })
+  .strict();
+
+export const ModerateTextPayloadSchema = z
+  .object({
+    kind: ModeratedTextKindSchema,
+    targetId: Id,
+    reason: z.enum(['keyword', 'new_account', 'report']),
+  })
+  .strict();
+
+export const ModerateReleasePayloadSchema = z
+  .object({ kind: ModeratedTextKindSchema, targetId: Id })
+  .strict();
+
+export const ModeratePhotoPayloadSchema = z.discriminatedUnion('target', [
+  z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
+  z.object({ target: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
+  z.object({ target: z.literal('person_photo'), personId: Id, uploadId: Id }).strict(),
+]);
+
+export const ModerateSweepPayloadSchema = Empty;
+
+export const LegalHoldPayloadSchema = z
+  .object({
+    holdId: Id,
+    reason: z.enum(['ncmec_report', 'preservation_request']),
+    targetType: z.enum(['post', 'post_media', 'comment', 'message', 'user']),
+    targetId: Id,
+    adminId: Id.nullable(),
+  })
+  .strict();
+
+export const LegalDestroyPayloadSchema = z.object({ holdId: Id, adminId: Id }).strict();
+
+export const ReportsSlaPayloadSchema = z.object({ scope: z.enum(['hourly', 'digest']) }).strict();
+
+export const AiLedgerSyncPayloadSchema = Empty;
+
+export const ReplayLogPayloadSchema = z
+  .object({
+    kind: ReplayKindSchema,
+    // The post, comment or user id.
+    targetId: Id,
+    // The admin_actions row written with the change; null for an automatic change.
+    adminActionId: Id.nullable(),
+    // Set only for 'user_suspended'.
+    reason: SuspendedReasonSchema.nullable(),
+  })
+  .strict();
 
 // The item a `media.process.image` job re-encodes. Milestone 1 has avatars only.
 const MediaTargetSchema = z.discriminatedUnion('target', [

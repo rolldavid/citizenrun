@@ -5,6 +5,11 @@ import { z } from 'zod';
  * of `@citizenrun/db`. Each later milestone appends its own with the code that writes it. Every
  * admin route's action is the admin service's and is never listed here.
  */
-export const SYSTEM_ADMIN_ACTIONS = ['admin.bootstrap'] as const;
+export const SYSTEM_ADMIN_ACTIONS = [
+  'admin.bootstrap',
+  'legal_hold.create',
+  'legal_hold.destroy',
+  'admin.break_glass',
+] as const;
 export type SystemAdminAction = (typeof SYSTEM_ADMIN_ACTIONS)[number];
 export const SystemAdminActionSchema = z.enum(SYSTEM_ADMIN_ACTIONS);

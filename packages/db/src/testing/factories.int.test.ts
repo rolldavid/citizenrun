@@ -11,7 +11,15 @@ import { marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { lookupDistrictsAtPoint } from '../sql/point-lookup.ts';
-import { candidacyFilings, pushTokens, sessions, userDistricts, users } from '../schema/index.ts';
+import {
+  candidacyFilings,
+  comments,
+  posts,
+  pushTokens,
+  sessions,
+  userDistricts,
+  users,
+} from '../schema/index.ts';
 import {
   FIXTURE_FIELD_MAP,
   FIXTURE_POINT,
@@ -77,6 +85,24 @@ import {
   makeRecordNotice,
   makeRecordOverride,
   makeRecordReport,
+  getTestObject,
+  insertAiSpend,
+  insertBannedIdentity,
+  insertComment,
+  insertCopyrightStrike,
+  insertLegalHold,
+  insertLike,
+  insertMediaHashBlock,
+  insertModerationFlag,
+  insertPost,
+  insertPostMedia,
+  insertPostTag,
+  insertRemovalRequest,
+  insertReport,
+  insertRepost,
+  insertSuppression,
+  makePost,
+  FIXTURE_BLURHASH,
 } from './index.ts';
 import { uuidFloorAt } from './ids.ts';
 import { nextSequence } from './sequence.ts';
@@ -1043,5 +1069,259 @@ describe('the funding factories', () => {
     }
     expect(makeDonorEntity().fecCommitteeId).toBe('C99999999');
     expect(() => makeDonorEntity()).toThrow(RangeError);
+  });
+});
+
+describe('the social and moderation factories', () => {
+  type Counters = {
+    likeCount: number;
+    commentCount: number;
+    repostCount: number;
+    rankedLikeCount: number;
+    rankedCommentCount: number;
+    rankedRepostCount: number;
+  };
+
+  async function countersOf(postId: string): Promise<Counters> {
+    const [row] = await getTestDb()
+      .select({
+        likeCount: posts.likeCount,
+        commentCount: posts.commentCount,
+        repostCount: posts.repostCount,
+        rankedLikeCount: posts.rankedLikeCount,
+        rankedCommentCount: posts.rankedCommentCount,
+        rankedRepostCount: posts.rankedRepostCount,
+      })
+      .from(posts)
+      .where(eq(posts.id, postId));
+    if (row === undefined) {
+      throw new Error('No such post.');
+    }
+    return row;
+  }
+
+  const ZERO: Counters = {
+    likeCount: 0,
+    commentCount: 0,
+    repostCount: 0,
+    rankedLikeCount: 0,
+    rankedCommentCount: 0,
+    rankedRepostCount: 0,
+  };
+
+  it('insertPost writes a live fixture post with its author', async () => {
+    const db = getTestDb();
+    const post = await insertPost(db);
+    expect(post.kind).toBe('post');
+    expect(post.status).toBe('live');
+    expect(post.caption).toContain(marker());
+    expect(post.repostOf).toBeNull();
+    expect(post.removedAt).toBeNull();
+    expect(await countersOf(post.id)).toEqual(ZERO);
+    const [author] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.id, post.authorId));
+    expect(author?.id).toBe(post.authorId);
+    const removed = await insertPost(db, { status: 'removed' }, { now: NOW });
+    expect(removed.removedAt?.getTime()).toBe(NOW.getTime());
+    expect(() => makePost({ repostOf: post.id })).toThrow('use insertRepost');
+  });
+
+  it('insertPost with a shared office writes an office share', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const share = await insertPost(db, { sharedOfficeId: office.id });
+    expect(share.kind).toBe('repost');
+    expect(share.sharedOfficeId).toBe(office.id);
+    expect(share.repostOf).toBeNull();
+    expect(share.caption).toBeNull();
+    const [moved] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from posts
+          where like_count + comment_count + repost_count
+              + ranked_like_count + ranked_comment_count + ranked_repost_count > 0`,
+      'objects',
+    );
+    expect(moved?.n).toBe(0);
+  });
+
+  it("insertRepost moves the original's counters", async () => {
+    const db = getTestDb();
+    const original = await insertPost(db);
+    const repost = await insertRepost(db, { original });
+    expect(repost.kind).toBe('repost');
+    expect(repost.repostOf).toBe(original.id);
+    expect(repost.caption).toBeNull();
+    expect(await countersOf(original.id)).toEqual({
+      ...ZERO,
+      repostCount: 1,
+      rankedRepostCount: 1,
+    });
+
+    const newcomer = await insertUser(db, { newAccount: true });
+    await insertRepost(db, { original: original.id, authorId: newcomer.id });
+    expect(await countersOf(original.id)).toEqual({
+      ...ZERO,
+      repostCount: 2,
+      rankedRepostCount: 1,
+    });
+
+    await insertRepost(db, { original, status: 'held' });
+    expect(await countersOf(original.id)).toEqual({
+      ...ZERO,
+      repostCount: 2,
+      rankedRepostCount: 1,
+    });
+    expect(await countersOf(repost.id)).toEqual(ZERO);
+  });
+
+  it('insertLike moves the counters once', async () => {
+    const db = getTestDb();
+    const post = await insertPost(db);
+    const liker = await insertUser(db);
+    const like = await insertLike(db, { userId: liker.id, postId: post.id });
+    expect(like.userId).toBe(liker.id);
+    expect(await countersOf(post.id)).toEqual({ ...ZERO, likeCount: 1, rankedLikeCount: 1 });
+    await insertLike(db, { userId: liker.id, postId: post.id });
+    expect(await countersOf(post.id)).toEqual({ ...ZERO, likeCount: 1, rankedLikeCount: 1 });
+    const newcomer = await insertUser(db, { newAccount: true });
+    await insertLike(db, { userId: newcomer.id, postId: post.id });
+    expect(await countersOf(post.id)).toEqual({ ...ZERO, likeCount: 2, rankedLikeCount: 1 });
+  });
+
+  it('insertComment moves the counters only when live', async () => {
+    const db = getTestDb();
+    const post = await insertPost(db);
+    const live = await insertComment(db, { postId: post.id });
+    expect(live.status).toBe('live');
+    expect(live.body).toContain(marker());
+    expect(live.parentId).toBeNull();
+    expect(await countersOf(post.id)).toEqual({ ...ZERO, commentCount: 1, rankedCommentCount: 1 });
+    await insertComment(db, { postId: post.id, status: 'pending' });
+    expect(await countersOf(post.id)).toEqual({ ...ZERO, commentCount: 1, rankedCommentCount: 1 });
+    const newcomer = await insertUser(db, { newAccount: true });
+    await insertComment(db, { postId: post.id, authorId: newcomer.id });
+    expect(await countersOf(post.id)).toEqual({ ...ZERO, commentCount: 2, rankedCommentCount: 1 });
+    const [stored] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(comments)
+      .where(eq(comments.postId, post.id));
+    expect(stored?.n).toBe(3);
+  });
+
+  it('insertPostMedia takes the next position and the fixed keys', async () => {
+    const db = getTestDb();
+    const post = await insertPost(db);
+    const first = await insertPostMedia(db, { postId: post.id });
+    const second = await insertPostMedia(db, { postId: post.id });
+    expect([first.position, second.position]).toEqual([0, 1]);
+    expect(first.kind).toBe('image');
+    expect(first.objectKey).toBe(`posts/${post.id}/${first.id}/1080.jpg`);
+    expect(first.thumbKey).toBe(`posts/${post.id}/${first.id}/320.jpg`);
+    expect(first.posterKey).toBeNull();
+    expect([first.width, first.height, first.blurhash]).toEqual([1080, 1350, FIXTURE_BLURHASH]);
+    expect(first.durationMs).toBeNull();
+    expect(first.uploadId).toBeNull();
+
+    const video = await insertPostMedia(db, { kind: 'video' });
+    expect(video.position).toBe(0);
+    expect(video.objectKey).toBe(`posts/${video.postId}/${video.id}/720.mp4`);
+    expect(video.thumbKey).toBe(`posts/${video.postId}/${video.id}/320.jpg`);
+    expect(video.posterKey).toBe(`posts/${video.postId}/${video.id}/poster.jpg`);
+    expect([video.width, video.height, video.durationMs]).toEqual([720, 1280, 10_000]);
+
+    const unfinished = await insertPostMedia(db, { unfinished: true });
+    expect([
+      unfinished.width,
+      unfinished.height,
+      unfinished.blurhash,
+      unfinished.durationMs,
+    ]).toEqual([null, null, null, null]);
+
+    const stored = await insertPostMedia(db, { withObject: true });
+    const jpegMagic = [0xff, 0xd8, 0xff];
+    const object = await getTestObject('media', stored.objectKey);
+    expect([...(object ?? new Uint8Array()).slice(0, 3)]).toEqual(jpegMagic);
+    const thumb = await getTestObject('media', stored.thumbKey ?? '');
+    expect([...(thumb ?? new Uint8Array()).slice(0, 3)]).toEqual(jpegMagic);
+
+    await expect(insertPostMedia(db, { kind: 'video', withObject: true })).rejects.toThrow(
+      'withObject supports images only',
+    );
+  });
+
+  it('insertPostTag tags an office, a person or a user made on demand', async () => {
+    const db = getTestDb();
+    const office = await insertPostTag(db);
+    expect(office.targetType).toBe('office');
+    const person = await insertPostTag(db, { targetType: 'person' });
+    expect(person.targetType).toBe('person');
+    const user = await insertPostTag(db, { targetType: 'user' });
+    const [tagged] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.id, user.targetId));
+    expect(tagged?.id).toBe(user.targetId);
+  });
+
+  it('insertReport and the private fields', async () => {
+    const db = getTestDb();
+    const report = await insertReport(db);
+    expect(report.note).toContain(marker());
+    expect([report.targetType, report.reason, report.status]).toEqual(['post', 'spam', 'open']);
+    expect(report.decidedAt).toBeNull();
+    const dismissed = await insertReport(db, { status: 'dismissed' }, { now: NOW });
+    expect(dismissed.decidedAt?.getTime()).toBe(NOW.getTime());
+    const request = await insertRemovalRequest(db);
+    expect(request.requesterName).toContain(marker());
+    expect(request.requesterContact).toContain(marker());
+    expect(request.requesterContact?.endsWith('@example.test')).toBe(true);
+    expect(request.number).toBeGreaterThan(0);
+  });
+
+  it('compliance factories write valid rows', async () => {
+    const db = getTestDb();
+    const ctx = { now: NOW };
+    const hold = await insertLegalHold(db, {}, ctx);
+    const [heldPost] = await db
+      .select({ authorId: posts.authorId })
+      .from(posts)
+      .where(eq(posts.id, hold.targetId));
+    expect(hold.userId).toBe(heldPost?.authorId);
+    expect(hold.expiresAt.getTime()).toBe(NOW.getTime() + 365 * DAY_MS);
+    expect(hold.objectKeys).toEqual([]);
+
+    const flag = await insertModerationFlag(db, { resolution: 'released' }, ctx);
+    expect([flag.targetType, flag.field, flag.verdict]).toEqual(['post', 'caption', 'hold']);
+    expect(flag.resolvedAt?.getTime()).toBe(NOW.getTime());
+
+    const block = await insertMediaHashBlock(db);
+    expect(block.sha256).toMatch(/^[0-9a-f]{64}$/);
+    await insertSuppression(db);
+    const strike = await insertCopyrightStrike(db, {}, ctx);
+    expect(strike.upheldAt.getTime()).toBe(NOW.getTime());
+    await insertBannedIdentity(db);
+
+    const spend = await insertAiSpend(db, {}, ctx);
+    expect(spend.month).toBe('2026-06-01');
+    expect([spend.costMicroUsd, spend.settledAt]).toEqual([null, null]);
+    const settled = await insertAiSpend(db, { settled: true }, ctx);
+    expect(settled.costMicroUsd).toBe(settled.reservedMicroUsd);
+    expect(settled.settledAt?.getTime()).toBe(NOW.getTime());
+
+    const urgent = await insertRemovalRequest(db, { kind: 'intimate_image' }, ctx);
+    expect(urgent.dueAt.getTime() - NOW.getTime()).toBe(2 * DAY_MS);
+  });
+
+  it('the factory sequence restarts after resetDb', async () => {
+    const body = async (): Promise<string[]> => {
+      const strike = await insertCopyrightStrike(getTestDb());
+      const suppression = await insertSuppression(getTestDb());
+      const banned = await insertBannedIdentity(getTestDb());
+      return [strike.noticeRef, suppression.targetKey, banned.identityHash];
+    };
+    const firstRun = await body();
+    await resetDb();
+    expect(await body()).toEqual(firstRun);
   });
 });

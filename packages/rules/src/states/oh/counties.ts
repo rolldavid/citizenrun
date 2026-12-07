@@ -24,6 +24,7 @@ import type {
   IsoDate,
   OfficeRef,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 const ORC = 'https://codes.ohio.gov/ohio-revised-code';
 const OAG_2009_051 =
@@ -65,6 +66,11 @@ function versions(citation: string, quote: string): readonly Versioned<Citation>
 const PRIMARY_DATE = versions(
   'R.C. 3501.01(E)(1)',
   'Primary elections shall be held on the first Tuesday after the first Monday in May of each year except in years in which a presidential primary election is held.',
+);
+/** The general of an even year, the day a key with only a derived cycle is elected on (D-942). */
+const GENERAL_DAY = versions(
+  'R.C. 3501.01(C)',
+  'means the election held on the first Tuesday after the first Monday in November in each even-numbered year',
 );
 const PRESIDENTIAL_PRIMARY_DATE = versions(
   'R.C. 3501.01(E)(2)',
@@ -132,11 +138,17 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (office.schedule !== OH_COUNTY_CHARTER) {
     throw new RangeError(`oh counties: unknown schedule ${office.schedule}`);
   }
-  const cycle = KEY_CYCLES.get(office.templateKey);
-  if (cycle === undefined || year < cycle.first || (year - cycle.first) % cycle.every !== 0) {
+  const cited = KEY_CYCLES.get(office.templateKey);
+  // A key with no cited cycle: its derived cycle's even years (D-942), else none (D-923).
+  const cycle = cycleOf(office, cited);
+  if (cycle === undefined || !inCycle(cycle, year)) {
+    return [];
+  }
+  if (cited === undefined ? year % 2 !== 0 : year < cited.first) {
     return [];
   }
   const primary = primaryDay(year);
+  const generalDay = novemberElectionDay(year);
   return [
     ...PRIMARY_PARTIES.map((party): ContestOut => ({
       date: primary.date,
@@ -146,10 +158,10 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
       electsOutright: false,
     })),
     {
-      date: novemberElectionDay(year),
+      date: generalDay,
       kind: 'general',
       party: null,
-      dateCitation: cycle.citation,
+      dateCitation: cited === undefined ? selectVersion(GENERAL_DAY, generalDay) : cited.citation,
       electsOutright: false,
     },
   ];

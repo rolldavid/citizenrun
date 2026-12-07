@@ -36,6 +36,7 @@ export type StageId =
   | 's09-local'
   | 's11-lean'
   | 's12-forms'
+  | 's10-derive'
   | 's10-bundle';
 
 /** A two-letter state code, validated with StateCodeSchema; `US` is the code of the national steps. */
@@ -132,6 +133,7 @@ const StageIdSchema = z.enum([
   's09-local',
   's11-lean',
   's12-forms',
+  's10-derive',
   's10-bundle',
 ]);
 

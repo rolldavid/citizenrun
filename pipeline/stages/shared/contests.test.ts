@@ -343,6 +343,7 @@ describe('toRulesOfficeRef', () => {
       termYears: 4,
       payAnnualCents: null,
       population: 1000,
+      derivedCycle: null,
     });
   });
 });

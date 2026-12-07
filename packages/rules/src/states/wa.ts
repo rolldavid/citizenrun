@@ -27,6 +27,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../types.ts';
+import { cycleOf, inCycle } from '../cycles.ts';
 import { WA_RUN_PLANS } from './wa.run-plan.ts';
 import { selectRunPlan } from './run-plan-table.ts';
 
@@ -133,13 +134,17 @@ function mod(a: number, n: number): number {
   return ((a % n) + n) % n;
 }
 
-/** An office's contests in its key's cited years; no contest for a key with no cited year. */
+/**
+ * An office's contests in its key's cited years; a key with no cited year in its derived cycle's
+ * years, its general citing the even-year general's day (D-942); none otherwise.
+ */
 function publicUtilityDistrictContests(office: OfficeRef, year: number): readonly ContestOut[] {
-  const cycle = PUBLIC_UTILITY_DISTRICT_KEYS.get(office.templateKey);
-  if (cycle === undefined || !isEven(year) || mod(year - cycle.first, cycle.every) !== 0) {
+  const cited = PUBLIC_UTILITY_DISTRICT_KEYS.get(office.templateKey);
+  const cycle = cycleOf(office, cited);
+  if (cycle === undefined || !isEven(year) || !inCycle(cycle, year)) {
     return [];
   }
-  return primaryAndGeneral(year, cycle.citation);
+  return primaryAndGeneral(year, cited === undefined ? STATE_GENERAL_DAY : cited.citation);
 }
 
 /**
@@ -210,10 +215,15 @@ const isEven = (year: number): boolean => year % 2 === 0;
  * The general election schedules give the day of an election and the parity of its year, never
  * which of those years an office is elected in: that follows from the office's term and the years
  * its template's stagger groups name (PIPE-expand step 8). An office with no stated term has no
- * year any source gives, so it gets no contest and its next election reads "not known yet" (D-923).
+ * year any source gives: it is elected only in its derived cycle's years (D-942), and with none it
+ * gets no contest and its next election reads "not known yet" (D-923).
  */
-function electedOnCycle(office: OfficeRef): boolean {
-  return office.termYears !== null;
+function electedOnCycle(office: OfficeRef, year: number): boolean {
+  if (office.termYears !== null) {
+    return true;
+  }
+  const cycle = cycleOf(office, undefined);
+  return cycle !== undefined && inCycle(cycle, year);
 }
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
@@ -221,15 +231,15 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   switch (office.schedule) {
     case STATE_GENERAL:
     case COUNTY_GENERAL:
-      return isEven(year) && electedOnCycle(office)
+      return isEven(year) && electedOnCycle(office, year)
         ? primaryAndGeneral(year, STATE_GENERAL_DAY)
         : [];
     case CHARTER_COUNTY_ODD_YEAR:
-      return isEven(year) || !electedOnCycle(office)
+      return isEven(year) || !electedOnCycle(office, year)
         ? []
         : primaryAndGeneral(year, CHARTER_COUNTY_GENERAL_DAY);
     case LOCAL_ODD_YEAR:
-      return isEven(year) || !electedOnCycle(office)
+      return isEven(year) || !electedOnCycle(office, year)
         ? []
         : primaryAndGeneral(year, LOCAL_GENERAL_DAY);
     case PUBLIC_UTILITY_DISTRICT:

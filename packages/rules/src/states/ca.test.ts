@@ -10,6 +10,14 @@ import { CA_PARTIES, caBaseRules } from './ca/base.ts';
 import { COUNTY_EXECUTIVE } from './ca/counties.ts';
 import { CA_EQUALIZATION } from './ca/statewide.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 /**
  * Every rolled field closes on a fixed weekday that no holiday the module lists can reach: the 88th
@@ -135,6 +143,7 @@ function office(overrides: Partial<OfficeRef>): OfficeRef {
     termYears: 2,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...overrides,
   };
 }
@@ -711,6 +720,42 @@ describe('CA family parts', () => {
         ['nonpartisan', '2026-02-09', '2026-03-06'],
         ['write_in', '2026-04-06', '2026-05-19'],
       ]);
+    });
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('CA', {
+        templateKey: 'state-house',
+        officeTypeId: 'state-house',
+        jurisdictionKind: 'state',
+        schedule: 'ca_statewide_primary',
+        trackSet: 'ca_voter_nominated',
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(caRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(caRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of caRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('CA', {
+        templateKey: 'state-house',
+        officeTypeId: 'state-house',
+        jurisdictionKind: 'state',
+        schedule: 'ca_statewide_primary',
+        trackSet: 'ca_voter_nominated',
+        termYears: 2,
+      });
+      const years = [2024, 2026, 2028];
+      expect(generalYears(caRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(caRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(caRules, cited, years),
+        );
+      }
     });
   });
 });

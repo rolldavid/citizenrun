@@ -6,6 +6,14 @@ export {
   isNewAccount,
   runTapsAllowedPerDay,
 } from './account-age.ts';
+export {
+  AUTO_HIDE_DISTINCT_ADDRESSES,
+  REPORTER_DISMISSED_LIMIT,
+  REPORTER_MIN_AGE_DAYS,
+  autoHide,
+  countsTowardHide,
+} from './auto-hide.ts';
+export type { AutoHideResult, AutoHideTarget, OpenReport } from './auto-hide.ts';
 export { DECLARATION_OWNER_ONLY_FIELDS, isListedPublicly } from './declaration-visibility.ts';
 export {
   HANDLE_CHANGE_DAYS,
@@ -28,3 +36,7 @@ export {
   parseSafeUrl,
 } from './links.ts';
 export type { TextSegment } from './links.ts';
+export { canSeePost } from './post-visibility.ts';
+export type { AuthorStatus, OriginalPost, PostStatus, ViewerRelation } from './post-visibility.ts';
+export { MAX_TAGS_PER_POST, canTagUser } from './tags.ts';
+export type { TagUserInput } from './tags.ts';

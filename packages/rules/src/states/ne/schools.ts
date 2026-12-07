@@ -38,6 +38,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 const STATUTE = 'https://nebraskalegislature.gov/laws/statutes.php?statute=';
 /** The text of 32-617 as Laws 2011, LB499 left it, before Laws 2024, LB287. */
@@ -287,11 +288,21 @@ function statewideContests(year: number, yearCitation: Citation | null): readonl
   ];
 }
 
+/**
+ * A key with no cited years: the statewide primary and general in its derived cycle's years, dated
+ * by the schedule's own days (D-942); none without one (D-923).
+ */
+function derivedContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  const cycle = cycleOf(office, undefined);
+  return cycle !== undefined && inCycle(cycle, year) ? statewideContests(year, null) : [];
+}
+
 function omahaContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const match = OMAHA_KEY.exec(office.templateKey);
   if (match === null) {
-    // No district number: the section gives no years for the key (D-923).
-    return [];
+    // No district number: the section gives no years for the key, so only a derived cycle's
+    // (D-923, D-942).
+    return derivedContests(office, year);
   }
   const first = Number(match[1]) % 2 === 0 ? 2014 : 2016;
   return (year - first) % 4 === 0 ? statewideContests(year, OMAHA_YEARS) : [];
@@ -301,7 +312,7 @@ function regentContests(office: OfficeRef, year: number): readonly ContestOut[] 
   const match = REGENT_KEY.exec(office.templateKey);
   const first = match === null ? undefined : REGENT_FIRST[match[1] ?? ''];
   if (first === undefined) {
-    return [];
+    return derivedContests(office, year);
   }
   return (year - first) % 6 === 0 ? statewideContests(year, REGENT_YEARS) : [];
 }
@@ -309,7 +320,7 @@ function regentContests(office: OfficeRef, year: number): readonly ContestOut[] 
 function stateBoardContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const match = STATE_BOARD_KEY.exec(office.templateKey);
   if (match === null) {
-    return [];
+    return derivedContests(office, year);
   }
   const first = Number(match[1]) <= 4 ? 1996 : 1994;
   return (year - first) % 4 === 0 ? statewideContests(year, STATE_BOARD_YEARS) : [];

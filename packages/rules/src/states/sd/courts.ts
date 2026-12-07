@@ -28,6 +28,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 export const SD_COURT_CIRCUIT = 'sd_court_circuit';
 export const SD_COURT_SUPREME_RETENTION = 'sd_court_supreme_retention';
@@ -171,7 +172,14 @@ function circuitContests(year: number): readonly ContestOut[] {
 /** A Supreme Court seat's retention: the general of its anchored year and every eighth year after. */
 function retentionContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const anchor = RETENTION_ANCHORS.get(office.templateKey);
-  if (anchor === undefined || year < anchor.year || (year - anchor.year) % RETENTION_EVERY !== 0) {
+  if (anchor === undefined) {
+    // A seat with no anchored year: its derived cycle's even years (D-942), else none (D-923).
+    const cycle = cycleOf(office, undefined);
+    return cycle !== undefined && year % 2 === 0 && inCycle(cycle, year)
+      ? [contest(novemberElectionDay(year), 'general', RETENTION_CYCLE)]
+      : [];
+  }
+  if (year < anchor.year || (year - anchor.year) % RETENTION_EVERY !== 0) {
     return [];
   }
   const citation = year === anchor.year ? anchor.citation : RETENTION_CYCLE;
