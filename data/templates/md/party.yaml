@@ -1,0 +1,134 @@
+# Maryland: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Each principal political party elects the members of its central committee for each county at the
+# primary (Election Law §§ 4-202(a)(1) and 8-202(a)(1)(ii)), at the gubernatorial primary every four
+# years (D-318). The number of members is the party constitution's, except where § 4-203 fixes it for
+# a county and party: Carroll County's Republican Party Central Committee is fixed at nine members at
+# large and has its own entry. Every other county and party, Baltimore City included, takes the
+# placeholder entry, which carries no count; the committees § 4-203 elects partly by legislative,
+# councilmanic or commissioner district are among them, since the members of a district are members
+# of the one county committee (§ 4-203(f)(3)).
+schema_version: 1
+state: 'MD'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=4-202&enactments=false'
+    quote: 'A principal political party shall elect the members of the county central committee at a primary election.'
+    citation: 'Md. Code, Election Law § 4-202(a)(1)'
+  unit: 'county'
+  seats_rule:
+    value: "the number of members the party's constitution sets for each county, except where Election Law § 4-203 fixes the members of a county and party"
+    source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=4-202&enactments=false'
+    quote: 'Except as otherwise provided in this section or § 4–203 of this subtitle, the central committee for a county shall consist of the number of members determined by the party’s constitution.'
+    citation: 'Md. Code, Election Law § 4-202(a)(2)'
+  term_years:
+    value: 4
+    source_url: 'https://elections.maryland.gov/candidacy/qualifications.html'
+    quote: "Central Committee 4 years Specified by the Party's bylaws"
+    citation: 'State Board of Elections, Qualifications for Filing Candidacy (Party Offices)'
+  # The principal political parties (Election Law § 1-101(kk)): the majority party and the principal
+  # minority party, as the State Board lists their central committees among the 2026 offices.
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    # Carroll County's Republican Party Central Committee: nine members at large (§ 4-203(e)).
+    - key: 'carroll-republican-central-committee'
+      office_type: 'party-committee'
+      applies_to:
+        name_pattern: '^Carroll County Republican Party$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Central Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 9
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=4-203&enactments=false'
+          quote: 'In Carroll County, the Republican Party Central Committee shall consist of nine members elected at large.'
+          citation: 'Md. Code, Election Law § 4-203(e)'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://elections.maryland.gov/candidacy/qualifications.html'
+        quote: "Central Committee 4 years Specified by the Party's bylaws"
+        citation: 'State Board of Elections, Qualifications for Filing Candidacy (Party Offices)'
+      term_limit_terms: null
+      schedule: 'md_party_central_committee'
+      track_set: 'md_party_central_committee'
+      partisan:
+        value: true
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+        quote: 'shall use the primary election to: (i) nominate its candidates for public office; and (ii) elect all members of the local central committees of the political party'
+        citation: 'Md. Code, Election Law § 8-202(a)(1)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'a registered voter affiliated with the party'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-203&enactments=false'
+          quote: 'Unless the individual is a registered voter affiliated with the political party, an individual may not be a candidate for: (i) an office of that political party'
+          citation: 'Md. Code, Election Law § 5-203(a)(2)'
+        - kind: 'residency'
+          value: 'a resident of the county'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=4-202&enactments=false'
+          quote: 'An individual elected to serve as a member of a party central committee shall be a resident of the county in which that central committee is located.'
+          citation: 'Md. Code, Election Law § 4-202(c)(1)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    # Every other county and party: the number of members is the party constitution's or a district
+    # apportionment of § 4-203, so the entry carries no count (validator rule 3's party clause).
+    - key: 'county-central-committee-member'
+      office_type: 'party-committee'
+      applies_to:
+        name_pattern: '^(?!Carroll County Republican Party$).*$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Central Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://elections.maryland.gov/candidacy/qualifications.html'
+        quote: "Central Committee 4 years Specified by the Party's bylaws"
+        citation: 'State Board of Elections, Qualifications for Filing Candidacy (Party Offices)'
+      term_limit_terms: null
+      schedule: 'md_party_central_committee'
+      track_set: 'md_party_central_committee'
+      partisan:
+        value: true
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+        quote: 'shall use the primary election to: (i) nominate its candidates for public office; and (ii) elect all members of the local central committees of the political party'
+        citation: 'Md. Code, Election Law § 8-202(a)(1)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'a registered voter affiliated with the party'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-203&enactments=false'
+          quote: 'Unless the individual is a registered voter affiliated with the political party, an individual may not be a candidate for: (i) an office of that political party'
+          citation: 'Md. Code, Election Law § 5-203(a)(2)'
+        - kind: 'residency'
+          value: 'a resident of the county'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=4-202&enactments=false'
+          quote: 'An individual elected to serve as a member of a party central committee shall be a resident of the county in which that central committee is located.'
+          citation: 'Md. Code, Election Law § 4-202(c)(1)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
