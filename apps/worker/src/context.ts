@@ -102,7 +102,7 @@ type RuntimeExtras = {
 };
 
 // A runtime given no classifier holds every image instead of passing it unscored: each call fails
-// as a classifier error does (R-150). main.ts and the test harness always give one.
+// as a classifier error does. main.ts and the test harness always give one.
 const NO_CLASSIFIER: ImageClassifier = {
   score: () => Promise.reject(new ClassifierError('no classifier in this runtime')),
 };

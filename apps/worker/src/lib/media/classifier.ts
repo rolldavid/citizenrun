@@ -19,7 +19,7 @@ import {
 /** s_nsfw and s_nsfl of one image or one view, each a probability from 0 to 1. */
 export type ClassifierScores = { nsfw: number; nsfl: number };
 
-/** Scoring failed; retryable for every caller (R-150). The message is static. */
+/** Scoring failed; retryable for every caller. The message is static. */
 export class ClassifierError extends Error {
   override readonly name = 'ClassifierError';
 }
@@ -491,7 +491,7 @@ export async function createOnnxClassifier(
       if (error instanceof ClassifierError) {
         throw error;
       }
-      // The class only: a decoder's or the runtime's message can quote the input (R-104).
+      // The class only: a decoder's or the runtime's message can quote the input.
       throw new ClassifierError(`scoring failed: ${classOf(error)}`);
     }
   }
