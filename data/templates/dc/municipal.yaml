@@ -1003,7 +1003,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      - key: anc-3g
+      - key: anc-34g
         office_type: city-council
         applies_to: null
         title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
@@ -1014,7 +1014,7 @@ government_types:
             value: 7
             source_url: https://oanc.dc.gov/anc-profile/anc-34g
             quote: '3G07'
-            citation: 'Office of Advisory Neighborhood Commissions, ANC 3G commissioners by single member district'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 3/4G commissioners by single member district'
           label_pattern: '3G0{n}'
         body_size: null
         stagger: []
