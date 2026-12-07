@@ -1,0 +1,24 @@
+{
+  "state": "MA",
+  "counties": [
+    "25025"
+  ],
+  "captured_at": "2026-12-07T21:32:04.175Z",
+  "stage1_finished_at": "2026-12-06T18:18:43.630Z",
+  "stage2_finished_at": "2026-12-04T11:38:23.091Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 1,
+    "district_fallbacks": 0,
+    "geometry": 1,
+    "listing": 0,
+    "known_refs": 211
+  },
+  "transformations": [
+    "Kept the rows of the counties 25025 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut from the state's capture to the state jurisdiction, the state district and its geometry, and every stage 2 office ref; no unit of the county is kept."
+  ]
+}
