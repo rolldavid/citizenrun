@@ -564,10 +564,12 @@ describe('J-moderate.text', () => {
       text: comment.body,
       parentCaption: 'Fixture caption',
     });
-    expect(reservation).toBeGreaterThan(10_000);
+    // One micro-dollar short of this call's reservation: at the Haiku card a short comment reserves
+    // well under a cent, so a fixed one-cent budget would let the call through.
+    expect(reservation).toBeGreaterThan(1);
     await screen(
       { kind: 'comment', targetId: comment.id, reason: 'new_account' },
-      { ai, env: { aiBudgetMicroUsd: 10_000 } },
+      { ai, env: { aiBudgetMicroUsd: reservation - 1 } },
     );
     expect(ai.screenRequests).toEqual([]);
     expect(await commentRow(comment.id)).toMatchObject({
