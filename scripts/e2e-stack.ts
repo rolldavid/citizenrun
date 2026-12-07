@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { z } from 'zod';
 import { mapEnvFor, startMapFixtureServer } from './e2e-map-server.ts';
+import { fetchModels } from './fetch-models.ts';
 import type { MapFixtureServer } from './e2e-map-server.ts';
 import {
   SCORE_QUEUES,
@@ -69,6 +70,8 @@ const LOCAL_APP_SECRET = '0'.repeat(64);
 
 /** The only variables of the calling shell a child receives; no owner value is among them. */
 const PASSED_THROUGH = ['PATH', 'HOME', 'TMPDIR', 'TZ', 'LANG', 'NODE_OPTIONS'] as const;
+/** The worker's media tool paths, taken from the shell only when set (a Mac's Homebrew binaries). */
+const WORKER_PASSED_THROUGH = ['FFMPEG_PATH', 'FFPROBE_PATH'] as const;
 
 /** Where the seeded stack writes the facts journeys read (TC-33); git-ignored. */
 const SEED_FACTS_FILE = 'apps/mobile/e2e/.stack/seed-facts.json';
@@ -272,6 +275,29 @@ const BUILT_FILES = [
   'apps/worker/dist/main.js',
 ];
 
+const CLASSIFIER_FILES_MESSAGE =
+  'the classifier files could not be fetched; run node scripts/fetch-models.ts';
+
+/**
+ * Makes sure the classifier files of D-279 are in apps/worker/models/ before a worker starts: the
+ * worker checks their hashes at boot. Throws one message telling the developer what to run.
+ */
+export async function ensureClassifierFiles(
+  root: string,
+  deps?: { fetchModels?: typeof fetchModels },
+): Promise<void> {
+  const fetchImpl = deps?.fetchModels ?? fetchModels;
+  let missing: readonly string[];
+  try {
+    missing = (await fetchImpl({ dest: join(root, 'apps/worker/models') })).missing;
+  } catch {
+    throw new Error(CLASSIFIER_FILES_MESSAGE);
+  }
+  if (missing.length > 0) {
+    throw new Error(CLASSIFIER_FILES_MESSAGE);
+  }
+}
+
 /** A command-line mistake. */
 export class UsageError extends Error {
   override name = 'UsageError';
@@ -390,9 +416,12 @@ function bucketSet(prefix: string, bucket: string, endpoint: string): Record<str
 }
 
 /** The variables of `base` a child may see. */
-function passedThrough(base: Env): Record<string, string> {
+function passedThrough(
+  base: Env,
+  names: readonly string[] = PASSED_THROUGH,
+): Record<string, string> {
   const env: Record<string, string> = {};
-  for (const name of PASSED_THROUGH) {
+  for (const name of names) {
     const value = base[name];
     if (value !== undefined) {
       env[name] = value;
@@ -439,6 +468,7 @@ export function stackEnv(input: {
   }
   return {
     ...env,
+    ...passedThrough(base, WORKER_PASSED_THROUGH),
     // The admin stack's origin, with which the admin_alert email's link starts (D-801).
     ADMIN_URL: 'http://localhost:8070',
     ...bucketSet('DATA', buckets.data, endpoint),
@@ -830,6 +860,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         `missing ${missing.join(', ')}; run pnpm stack:local, or pnpm build:web, pnpm build:api and pnpm build:worker, first`,
       );
     }
+    await ensureClassifierFiles(root);
     await prepareDatabase(root, args.mode, base);
     // The seed writes its placeholder images to the media bucket, so the buckets come first.
     await prepareBuckets(args.mode, base);

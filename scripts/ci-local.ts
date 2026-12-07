@@ -212,7 +212,8 @@ async function gitleaksBinary(ctx: JobContext): Promise<string> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The images job: three builds, then the API, worker and backup smokes on the compose network.
+// The images job: four builds, then the API, worker and backup smokes on the compose network,
+// then the media tests.
 
 const ImagesSchema = z.object({ awscli: z.string() });
 
@@ -382,6 +383,13 @@ export function workerRunArgs(): string[] {
     DATA_REGION: 'us-east-1',
     DATA_ACCESS_KEY_ID: STORE_KEY_ID,
     DATA_SECRET_ACCESS_KEY: STORE_SECRET,
+    // The worker requires the legal bucket's set in every environment (D-025); the smoke writes
+    // nothing to it.
+    LEGAL_BUCKET: 'legal',
+    LEGAL_ENDPOINT: 'http://seaweedfs:8333',
+    LEGAL_REGION: 'us-east-1',
+    LEGAL_ACCESS_KEY_ID: STORE_KEY_ID,
+    LEGAL_SECRET_ACCESS_KEY: STORE_SECRET,
     S3_FORCE_PATH_STYLE: 'true',
     APP_SECRET: LOCAL_APP_SECRET,
   };
@@ -757,17 +765,49 @@ export const IMAGE_SMOKES: readonly {
   { name: 'backup', run: backupSmoke },
 ];
 
-async function imagesJob(ctx: JobContext): Promise<void> {
-  requireFreeSpace(ctx);
-  for (const service of SERVICES) {
-    await step(ctx, 'docker', [
-      'build',
-      '-f',
-      `docker/${service}.Dockerfile`,
-      '-t',
-      `citizenrun-${service}:local`,
-      '.',
-    ]);
+/** The `docker build` arguments of the images job's step (1), in order. */
+export const IMAGE_BUILDS: readonly (readonly string[])[] = [
+  ...SERVICES.map((service) => [
+    'build',
+    '-f',
+    `docker/${service}.Dockerfile`,
+    '-t',
+    `citizenrun-${service}:local`,
+    '.',
+  ]),
+  // The media tests' target of the worker image (D-279), run by step (4).
+  [
+    'build',
+    '-f',
+    'docker/worker.Dockerfile',
+    '--target',
+    'media-test',
+    '-t',
+    'citizenrun-worker-media-test:local',
+    '.',
+  ],
+];
+
+/** Step (4): the media tests in the image step (1) built, on the compose network. */
+export const MEDIA_TESTS_STEP: readonly string[] = ['test:media', '--no-build'];
+
+/**
+ * The images job. `smokes` and `freeBytes` are replaced only by tests, which run the job with
+ * stand-in commands on PATH.
+ */
+export async function runImagesJob(
+  ctx: JobContext,
+  options: {
+    smokes?: typeof IMAGE_SMOKES;
+    freeBytes?: (path: string) => number;
+  } = {},
+): Promise<void> {
+  const failure = freeSpaceFailure((options.freeBytes ?? availableBytes)(ctx.root));
+  if (failure !== null) {
+    throw new JobFailure(failure);
+  }
+  for (const args of IMAGE_BUILDS) {
+    await step(ctx, 'docker', args);
   }
   await psql(
     ctx,
@@ -775,12 +815,17 @@ async function imagesJob(ctx: JobContext): Promise<void> {
     `create database ${CI_DATABASE}`,
   );
   try {
-    for (const smoke of IMAGE_SMOKES) {
+    for (const smoke of options.smokes ?? IMAGE_SMOKES) {
       await smoke.run(ctx);
     }
   } finally {
     await psql(ctx, `drop database if exists ${CI_DATABASE} with (force)`);
   }
+  await step(ctx, 'pnpm', MEDIA_TESTS_STEP);
+}
+
+async function imagesJob(ctx: JobContext): Promise<void> {
+  await runImagesJob(ctx);
 }
 
 // ---------------------------------------------------------------------------------------------

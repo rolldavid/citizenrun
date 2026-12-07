@@ -16,6 +16,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends postgresql-clie
 WORKDIR /app
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch
+# The classifier files of D-279 in their own layer, so a source change does not fetch them again.
+COPY apps/worker/models/models.json apps/worker/models/models.json
+COPY scripts/fetch-models.ts scripts/fetch-models.ts
+RUN node scripts/fetch-models.ts --dest apps/worker/models
 COPY . .
 RUN pnpm install --frozen-lockfile --offline --filter citizenrun --filter "@citizenrun/api..." --filter "@citizenrun/worker..." --filter "@citizenrun/mobile..."
 RUN pnpm build:web && pnpm build:api && pnpm build:worker
