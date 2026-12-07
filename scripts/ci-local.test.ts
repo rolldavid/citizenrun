@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { BRAND, JOB_POLICIES } from '@citizenrun/shared';
 import {
   ANDROID_API_ORIGIN,
+  AWAITING_HANDLER_QUEUES,
   CI_JOBS,
   IMAGE_BUILDS,
   IMAGE_SMOKES,
@@ -804,6 +805,37 @@ describe('the worker smoke', () => {
         'score.issues': 'standard',
       }),
     ).toBeNull();
+  });
+
+  it('lets a name awaiting its handler be missing, and only such a name', () => {
+    for (const name of AWAITING_HANDLER_QUEUES) {
+      expect(Object.keys(JOB_POLICIES), name).toContain(name);
+    }
+    const all = registryRows();
+    expect(
+      workerQueuesFailure(all.filter((row) => !AWAITING_HANDLER_QUEUES.includes(row.name))),
+    ).toBeNull();
+    const without = all.filter((row) => row.name !== 'cost.check');
+    expect(workerQueuesFailure(without, JOB_POLICIES, ['cost.check'])).toBeNull();
+    expect(workerQueuesFailure(without, JOB_POLICIES, [])).toBe(
+      'worker smoke: queue cost.check was not created',
+    );
+    // A queue awaiting its handler that exists anyway still holds its policy.
+    expect(
+      workerQueuesFailure(
+        all.map((row) => (row.name === 'cost.check' ? { ...row, policy: 'standard' } : row)),
+        JOB_POLICIES,
+        ['cost.check'],
+      ),
+    ).toBe('worker smoke: queue cost.check is standard, not stately');
+  });
+
+  it("keeps the awaiting names equal to the worker registry test's AWAITING_HANDLER", () => {
+    const source = readFileSync(join(ROOT, 'apps/worker/src/queues.int.test.ts'), 'utf8');
+    const list = /const AWAITING_HANDLER: readonly JobName\[\] = \[([^\]]*)\];/.exec(source)?.[1];
+    // The package that registers the last awaited handler removes the list (04 section 1.2).
+    const names = [...(list ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]);
+    expect(names).toEqual([...AWAITING_HANDLER_QUEUES]);
   });
 
   it('passes the stop only on exit 0 with worker.stopping for SIGTERM, then worker.stopped', () => {

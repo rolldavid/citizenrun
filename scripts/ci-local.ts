@@ -468,19 +468,31 @@ export function productQueues(rows: readonly QueueRow[]): QueueRow[] {
 export const STANDARD_SCHEDULED_QUEUES: readonly string[] = ['score.issues'];
 
 /**
+ * Names whose handler is not registered yet: until it is, the worker creates no queue for them (04
+ * section 1.2). The same list as `AWAITING_HANDLER` in apps/worker/src/queues.int.test.ts; the
+ * package that registers a handler removes its name from both.
+ */
+export const AWAITING_HANDLER_QUEUES: readonly string[] = ['legal.hold'];
+
+/**
  * Why the worker's queues are wrong, or null: pg-boss's own queues aside, the created queues are
  * exactly the registry's, each with its `JOB_POLICIES` policy (D-827), at least one holds a
  * schedule, and no scheduled queue is `standard`, which would let a run pile up (04 section 1.5).
+ * A name awaiting its handler may be missing; when it exists it still holds its policy.
  */
 export function workerQueuesFailure(
   allRows: readonly QueueRow[],
   policies: Readonly<Record<string, string>> = JOB_POLICIES,
+  awaiting: readonly string[] = AWAITING_HANDLER_QUEUES,
 ): string | null {
   const rows = productQueues(allRows);
   const created = new Map(rows.map((row) => [row.name, row]));
   for (const [name, policy] of Object.entries(policies)) {
     const row = created.get(name);
     if (row === undefined) {
+      if (awaiting.includes(name)) {
+        continue;
+      }
       return `worker smoke: queue ${name} was not created`;
     }
     if (row.policy !== policy) {
