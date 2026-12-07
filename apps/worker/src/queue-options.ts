@@ -435,6 +435,40 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 1, // J-media.process
     },
   },
+  'moderate.text': {
+    queue: {
+      policy: JOB_POLICIES['moderate.text'], // J-moderate.text
+      retryLimit: 2, // D-238
+      retryDelay: 2, // J-moderate.text
+      retryBackoff: true, // D-238
+      retryDelayMax: 30, // J-moderate.text
+      expireInSeconds: 120, // J-moderate.text
+      heartbeatSeconds: null, // J-moderate.text
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 4, // J-moderate.text
+      pollingIntervalSeconds: 1, // J-moderate.text
+    },
+  },
+  'moderate.release': {
+    queue: {
+      policy: JOB_POLICIES['moderate.release'], // J-moderate.release
+      retryLimit: 2, // D-238
+      retryDelay: 2, // J-moderate.release
+      retryBackoff: true, // D-238
+      retryDelayMax: 30, // J-moderate.release
+      expireInSeconds: 60, // J-moderate.release
+      heartbeatSeconds: null, // J-moderate.release
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 2, // J-moderate.release
+      pollingIntervalSeconds: 1, // J-moderate.release
+    },
+  },
   'moderate.photo': {
     queue: {
       policy: JOB_POLICIES['moderate.photo'], // J-moderate.photo
@@ -450,6 +484,23 @@ export const QUEUE_OPTIONS: {
     work: {
       localConcurrency: 2, // J-moderate.photo
       pollingIntervalSeconds: 1, // J-moderate.photo
+    },
+  },
+  'moderate.sweep': {
+    queue: {
+      policy: JOB_POLICIES['moderate.sweep'], // J-moderate.sweep
+      retryLimit: 2, // D-238
+      retryDelay: 60, // J-moderate.sweep
+      retryBackoff: true, // D-238
+      retryDelayMax: 600, // J-moderate.sweep
+      expireInSeconds: 300, // J-moderate.sweep
+      heartbeatSeconds: null, // J-moderate.sweep
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-moderate.sweep
+      pollingIntervalSeconds: 10, // J-moderate.sweep
     },
   },
   'legal.hold': {

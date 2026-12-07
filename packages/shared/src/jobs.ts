@@ -34,8 +34,11 @@ export const JOB_NAMES = [
   'notify.deadlines',
   // m5
   'media.process.video',
-  // m5: sent by the media jobs before their handlers exist
+  'moderate.text',
+  'moderate.release',
   'moderate.photo',
+  'moderate.sweep',
+  // m5: sent by the media jobs before its handler exists
   'legal.hold',
   // m5, built early with the dispute clock (D-976)
   'reports.sla',
@@ -81,7 +84,10 @@ export const JOB_POLICIES = {
   'notify.push-receipts': 'standard',
   'notify.deadlines': 'stately',
   'media.process.video': 'standard',
+  'moderate.text': 'standard',
+  'moderate.release': 'standard',
   'moderate.photo': 'standard',
+  'moderate.sweep': 'stately',
   'legal.hold': 'standard',
   'reports.sla': 'stately',
   'money.poll': 'singleton',
@@ -103,6 +109,7 @@ export const OpsAlertKindSchema = z.enum([
   'push_credentials',
   'cost_projection',
   'moderation_digest',
+  'stuck_items',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 
@@ -399,7 +406,10 @@ export const JOB_PAYLOADS = {
     .strict(),
   'notify.deadlines': Empty,
   'media.process.video': MediaProcessVideoPayloadSchema,
+  'moderate.text': ModerateTextPayloadSchema,
+  'moderate.release': ModerateReleasePayloadSchema,
   'moderate.photo': ModeratePhotoPayloadSchema,
+  'moderate.sweep': ModerateSweepPayloadSchema,
   'legal.hold': LegalHoldPayloadSchema,
   'reports.sla': z.object({ scope: z.enum(['hourly', 'digest']) }).strict(),
   'money.poll': Empty,

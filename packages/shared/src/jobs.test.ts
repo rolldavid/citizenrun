@@ -135,7 +135,10 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
   'notify.deadlines': {},
   'media.process.video': { target: 'post_media', mediaId: SAMPLE_ID },
+  'moderate.text': { kind: 'comment', targetId: SAMPLE_ID, reason: 'new_account' },
+  'moderate.release': { kind: 'bio', targetId: SAMPLE_ID },
   'moderate.photo': { target: 'post_media', mediaId: SAMPLE_ID },
+  'moderate.sweep': {},
   'legal.hold': {
     holdId: SAMPLE_ID,
     reason: 'ncmec_report',
@@ -238,7 +241,8 @@ describe('the job list', () => {
     const at = kinds.indexOf('push_credentials');
     expect(at).toBeGreaterThanOrEqual(0);
     expect(kinds[at + 1]).toBe('cost_projection');
-    expect(kinds.at(-1)).toBe('moderation_digest');
+    expect(kinds.at(-2)).toBe('moderation_digest');
+    expect(kinds.at(-1)).toBe('stuck_items');
     expect(
       JOB_PAYLOADS['ops.alert'].safeParse({ kind: 'push_credentials', values: {} }).success,
     ).toBe(true);
@@ -507,11 +511,15 @@ describe('the job list', () => {
   });
 
   it('the names the media jobs send before their handlers take ids only', () => {
-    // In the job list's order: moderate.photo, then legal.hold, before the dispute clock's reports.sla.
+    // In the job list's order: the moderation names, then legal.hold, before the dispute clock's
+    // reports.sla.
     expect(JOB_NAMES.slice(JOB_NAMES.indexOf('notify.deadlines'))).toEqual([
       'notify.deadlines',
       'media.process.video',
+      'moderate.text',
+      'moderate.release',
       'moderate.photo',
+      'moderate.sweep',
       'legal.hold',
       'reports.sla',
       'money.poll',
@@ -879,15 +887,8 @@ describe('the moderation and compliance payloads', () => {
 
   it('a name is listed only once its sender or handler is built, and reports.sla keeps its row', () => {
     // moderate.photo and legal.hold arrive with the media jobs that send them, media.process.video
-    // with its handler.
-    for (const name of [
-      'moderate.text',
-      'moderate.release',
-      'moderate.sweep',
-      'legal.destroy',
-      'ai.ledger-sync',
-      'replay.log',
-    ]) {
+    // and the other moderation names with their handlers.
+    for (const name of ['legal.destroy', 'ai.ledger-sync', 'replay.log']) {
       expect(JOB_NAMES as readonly string[], name).not.toContain(name);
     }
     // `reports.sla` was registered early with the dispute clock (D-976): its row and the standalone
@@ -903,6 +904,46 @@ describe('the moderation and compliance payloads', () => {
         JOB_PAYLOADS['reports.sla'].safeParse(sample).success,
       );
     }
+  });
+
+  it('the moderation names take their payloads, with their handlers', () => {
+    expect(JOB_PAYLOADS['moderate.text']).toBe(ModerateTextPayloadSchema);
+    expect(JOB_PAYLOADS['moderate.release']).toBe(ModerateReleasePayloadSchema);
+    expect(JOB_PAYLOADS['moderate.sweep']).toBe(ModerateSweepPayloadSchema);
+    expect(JOB_POLICIES['moderate.text']).toBe('standard');
+    expect(JOB_POLICIES['moderate.release']).toBe('standard');
+    expect(JOB_POLICIES['moderate.sweep']).toBe('stately');
+    const texts: JobPayload<'moderate.text'>[] = [
+      { kind: 'caption', targetId: SAMPLE_ID, reason: 'keyword' },
+      { kind: 'comment', targetId: SAMPLE_ID, reason: 'new_account' },
+      { kind: 'bio', targetId: SAMPLE_ID, reason: 'report' },
+    ];
+    for (const text of texts) {
+      expect(JOB_PAYLOADS['moderate.text'].parse(text), text.kind).toEqual(text);
+    }
+    expect(JOB_PAYLOADS['moderate.text'].safeParse({ ...texts[0], kind: 'message' }).success).toBe(
+      false,
+    );
+    expect(JOB_PAYLOADS['moderate.text'].safeParse({ ...texts[0], text: 'x' }).success).toBe(false);
+    const release: JobPayload<'moderate.release'> = { kind: 'caption', targetId: SAMPLE_ID };
+    expect(JOB_PAYLOADS['moderate.release'].parse(release)).toEqual(release);
+    expect(
+      JOB_PAYLOADS['moderate.release'].safeParse({ ...release, reason: 'keyword' }).success,
+    ).toBe(false);
+    expect(JOB_PAYLOADS['moderate.sweep'].parse({})).toEqual({});
+    expect(JOB_PAYLOADS['moderate.sweep'].safeParse({ x: 1 }).success).toBe(false);
+    for (const name of ['moderate.text', 'moderate.release', 'moderate.sweep'] as const) {
+      expect(walkSchema(name, JOB_PAYLOADS[name]).violations, name).toEqual([]);
+    }
+  });
+
+  it('the stuck items alert kind', () => {
+    expect(
+      JOB_PAYLOADS['ops.alert'].safeParse({
+        kind: 'stuck_items',
+        values: { what: 'moderation', count: 21 },
+      }).success,
+    ).toBe(true);
   });
 
   it('media.process.video names a post medium by its id, with its handler', () => {

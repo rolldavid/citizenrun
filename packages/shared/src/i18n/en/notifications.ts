@@ -170,5 +170,9 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] Moderation queue',
       body: 'Open reports: {{reports}}. Held media: {{heldMedia}}. Held text: {{heldText}}. Pending claims: {{claims}}. Unmatched filings: {{filings}}. Field reports: {{fieldReports}}. Removal requests: {{removals}}. Pending links: {{links}}. Record reports: {{recordReports}}. Overdue record reports: {{recordReportsOverdue}}. Active record holds: {{recordHolds}}.',
     },
+    stuckItems: {
+      subject: '[{{appName}} {{env}}] Items need attention: {{what}}',
+      body: '{{count}} items of {{what}} were stuck or overdue.',
+    },
   },
 } as const;

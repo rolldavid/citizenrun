@@ -55,8 +55,8 @@ function testLogger(): ReturnType<typeof createLogger> {
   return createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink });
 }
 
-// sent by the media jobs; J-moderate.photo and J-legal.hold register them
-const AWAITING_HANDLER: readonly JobName[] = ['moderate.photo', 'legal.hold'];
+// sent by the media jobs; J-legal.hold registers it
+const AWAITING_HANDLER: readonly JobName[] = ['legal.hold'];
 
 // A worker-shaped boss on this worker's database, stopped after the test. Supervision and the cron
 // pass stay off: every behaviour under test runs inside fetch, fail and complete.
@@ -224,7 +224,10 @@ describe('the queue registry', () => {
       'notify.push-receipts': ['standard', 300, 1800, 300, null],
       'notify.deadlines': ['stately', 300, 3600, 3600, 60],
       'media.process.video': ['standard', 30, 300, 600, 60],
+      'moderate.text': ['standard', 2, 30, 120, null],
+      'moderate.release': ['standard', 2, 30, 60, null],
       'moderate.photo': ['standard', 10, 300, 120, null],
+      'moderate.sweep': ['stately', 60, 600, 300, null],
       'legal.hold': ['standard', 60, 1800, 1800, 60],
       'reports.sla': ['stately', 120, 1800, 300, null],
       'money.poll': ['singleton', 60, 900, 300, null],
@@ -669,6 +672,7 @@ describe('the queue registry', () => {
         ['S-score.issues.weekly', '30 12 * * 0', 'once'],
         ['S-score.offices.nightly', '10 11 * * *', 'once'],
         ['S-notify.deadlines', '5 16 * * *', 'once'],
+        ['S-moderate.sweep', '*/5 * * * *', 'skip'],
         ['S-reports.sla.hourly', '10 * * * *', 'skip'],
         ['S-reports.sla.digest', '2 14 * * *', 'once'],
         ['S-money.poll', '45 * * * *', 'skip'],
@@ -971,6 +975,7 @@ describe('the account job queues and schedules', () => {
         'db.connections-check',
         'db.size-check',
         'field-reports.export',
+        'moderate.sweep',
         'money.poll',
         'notify.deadlines',
         'ops.heartbeat',
@@ -1664,6 +1669,140 @@ describe('the video queue', () => {
     });
     // Photos run on their own queue, two at a time, never behind a video.
     expect(QUEUE_OPTIONS['media.process.image'].work.localConcurrency).toBe(2);
+  });
+});
+
+describe('the moderation queues and schedule', () => {
+  const MODERATION_QUEUES = [
+    'moderate.text',
+    'moderate.release',
+    'moderate.photo',
+    'moderate.sweep',
+  ] as const satisfies readonly JobName[];
+
+  it('the moderation queues are created with their options', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) =>
+      (MODERATION_QUEUES as readonly string[]).includes(definition.name),
+    );
+    // One registry entry each, in JOB_NAMES order.
+    expect(registry.map((definition) => definition.name)).toEqual([...MODERATION_QUEUES]);
+
+    const boss = await startBoss();
+    for (const name of MODERATION_QUEUES) {
+      await boss.deleteQueue(name);
+    }
+    const workOptions = new Map<string, unknown>();
+    vi.spyOn(boss, 'work').mockImplementation((name: string, options: unknown) => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    });
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const expected = {
+      'moderate.text': {
+        policy: 'standard',
+        concurrency: 4,
+        delay: 2,
+        max: 30,
+        expire: 120,
+        poll: 1,
+      },
+      'moderate.release': {
+        policy: 'standard',
+        concurrency: 2,
+        delay: 2,
+        max: 30,
+        expire: 60,
+        poll: 1,
+      },
+      'moderate.photo': {
+        policy: 'standard',
+        concurrency: 2,
+        delay: 10,
+        max: 300,
+        expire: 120,
+        poll: 1,
+      },
+      'moderate.sweep': {
+        policy: 'stately',
+        concurrency: 1,
+        delay: 60,
+        max: 600,
+        expire: 300,
+        poll: 10,
+      },
+    } as const;
+    for (const name of MODERATION_QUEUES) {
+      const queue = await boss.getQueue(name);
+      const row = expected[name];
+      expect({
+        name,
+        policy: queue?.policy,
+        retryLimit: queue?.retryLimit,
+        retryBackoff: queue?.retryBackoff,
+        retryDelay: queue?.retryDelay,
+        retryDelayMax: queue?.retryDelayMax,
+        expireInSeconds: queue?.expireInSeconds,
+        heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+        deleteAfterSeconds: queue?.deleteAfterSeconds,
+        deadLetter: queue?.deadLetter,
+      }).toEqual({
+        name,
+        policy: row.policy,
+        retryLimit: 2,
+        retryBackoff: true,
+        retryDelay: row.delay,
+        retryDelayMax: row.max,
+        expireInSeconds: row.expire,
+        heartbeatSeconds: null,
+        deleteAfterSeconds: 86400,
+        deadLetter: 'ops.dead',
+      });
+      expect(workOptions.get(name)).toEqual({
+        batchSize: 1,
+        includeMetadata: true,
+        localConcurrency: row.concurrency,
+        pollingIntervalSeconds: row.poll,
+      });
+    }
+  });
+
+  it('the sweep runs every five minutes', async () => {
+    const boss = await startBoss();
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => (MODERATION_QUEUES as readonly string[]).includes(schedule.name))
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      // The sweep is the one scheduled moderation queue; the others are sent by producers.
+      expect(found).toEqual([
+        {
+          name: 'moderate.sweep',
+          cron: '*/5 * * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'skip',
+          singletonKey: undefined,
+        },
+      ]);
+      expect(SCHEDULE_REGISTRY.find((entry) => entry.queue === 'moderate.sweep')?.id).toBe(
+        'S-moderate.sweep',
+      );
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
   });
 });
 

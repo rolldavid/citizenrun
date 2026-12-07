@@ -100,6 +100,15 @@ describe('renderOpsAlert', () => {
     expect(rendered.text.startsWith('80 of 100 database connections are in use.')).toBe(true);
   });
 
+  it('the stuck items alert reads its count as text', () => {
+    const rendered = renderOpsAlert(
+      { kind: 'stuck_items', values: { what: 'moderation', count: 21 }, env: 'ci' },
+      t,
+    );
+    expect(rendered.subject).toBe(`[${BRAND.displayName} ci] Items need attention: moderation`);
+    expect(rendered.text.startsWith('21 items of moderation were stuck or overdue.')).toBe(true);
+  });
+
   it('a null value reads not known yet', () => {
     const rendered = renderOpsAlert(
       { kind: 'dump_stale', values: { hoursSinceNewest: null }, env: 'ci' },

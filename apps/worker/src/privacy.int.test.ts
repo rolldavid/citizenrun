@@ -19,12 +19,14 @@ import {
   getTestObject,
   insertDataBundle,
   insertDataExport,
+  insertComment,
   insertDeclaration,
   insertElection,
   insertFieldReport,
   insertFilingTrack,
   insertFollow,
   insertJurisdiction,
+  insertModerationFlag,
   insertNotification,
   insertOffice,
   insertPost,
@@ -60,6 +62,10 @@ import { createDbSizeCheckJob } from './jobs/db/size-check.ts';
 import { avatarUpload, setAvatarColumns } from './lib/media/testing/avatar-upload.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
+import { moderatePhoto } from './jobs/moderate/photo.ts';
+import { moderateRelease } from './jobs/moderate/release.ts';
+import { moderateSweep } from './jobs/moderate/sweep.ts';
+import { moderateText } from './jobs/moderate/text.ts';
 import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
 import { notifyEvent } from './jobs/notify/event.ts';
@@ -90,6 +96,7 @@ import { insertEveryKind } from './testing/every-kind.ts';
 import type { EveryKind } from './testing/every-kind.ts';
 import { CaptureMailer } from './testing/fakes/mailer.ts';
 import { createFakeOutbound } from './testing/fakes/outbound.ts';
+import { FakeAi } from './testing/fakes/ai.ts';
 import { FakePush } from './testing/fakes/push.ts';
 import { peekQueue, runJob, runQueued } from './testing/job.ts';
 
@@ -571,6 +578,180 @@ async function mediaProcessVideoPaths(): Promise<void> {
   expectNoMediaValueLogged(user, [
     ...[waiting, refusedVideo].flatMap((video) => [...video.keys, video.uploadId]),
   ]);
+}
+
+// Text screening: captions, comments and bios carry the marker; the author's email carries it too.
+async function moderateTextPaths(): Promise<void> {
+  const clock = new FakeClock();
+  const day = 24 * 60 * 60 * 1000;
+  const author = await insertUser(getTestDb(), {
+    createdAt: new Date(clock.now().getTime() - day),
+    bio: `Fixture bio ${marker()}`,
+    bioHeld: true,
+  });
+  expect(author.email).toContain(marker());
+  const post = await insertPost(getTestDb(), {
+    authorId: author.id,
+    status: 'processing',
+    caption: `Fixture caption ${marker()}`,
+  });
+  const comment = await insertComment(getTestDb(), {
+    postId: post.id,
+    authorId: author.id,
+    status: 'pending',
+  });
+  expect(comment.body).toContain(marker());
+
+  // Success with a screening client: each kind is sent and allowed.
+  const ai = new FakeAi({ defaultOutcome: 'allow' });
+  for (const [kind, targetId] of [
+    ['caption', post.id],
+    ['comment', comment.id],
+    ['bio', author.id],
+  ] as const) {
+    const done = await runJob(
+      moderateText,
+      { kind, targetId, reason: 'new_account' },
+      { clock, ai },
+    );
+    expect(done.outcome, kind).toBe('completed');
+  }
+  expect(ai.screenRequests).toHaveLength(3);
+
+  // Success with no client: the fallback runs on a keyword comment.
+  const keyword = await insertComment(getTestDb(), {
+    postId: post.id,
+    authorId: author.id,
+    status: 'pending',
+  });
+  await insertModerationFlag(getTestDb(), {
+    targetType: 'comment',
+    targetId: keyword.id,
+    field: null,
+    source: 'keyword',
+  });
+  const fallback = await runJob(
+    moderateText,
+    { kind: 'comment', targetId: keyword.id, reason: 'keyword' },
+    { clock, ai: null },
+  );
+  expect(fallback.outcome).toBe('completed');
+
+  // Retry: the job is shut down during the call.
+  const aborted = await insertComment(getTestDb(), {
+    postId: post.id,
+    authorId: author.id,
+    status: 'pending',
+  });
+  const retried = await runJob(
+    moderateText,
+    { kind: 'comment', targetId: aborted.id, reason: 'new_account' },
+    { clock, ai: new FakeAi({ defaultOutcome: 'allow' }), signal: AbortSignal.abort() },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  expect(anyLineHolds(author.id)).toBe(false);
+  await expectNoMarkerOutsideRows();
+}
+
+// The ten-second release of a new account's comment, whose body carries the marker.
+async function moderateReleasePaths(): Promise<void> {
+  const clock = new FakeClock();
+  const comment = await insertComment(getTestDb(), { status: 'pending' });
+  expect(comment.body).toContain(marker());
+  const done = await runJob(moderateRelease, { kind: 'comment', targetId: comment.id }, { clock });
+  expect(done.outcome).toBe('completed');
+  expect(captureLogs().lines.some((line) => line.parsed.event === 'moderate.released')).toBe(true);
+  await expectNoMarkerOutsideRows();
+}
+
+// The photo second look on a mid-band post photo whose post caption and author carry the marker.
+async function moderatePhotoPaths(): Promise<void> {
+  const clock = new FakeClock();
+  const author = await insertUser(getTestDb());
+  expect(author.email).toContain(marker());
+  const heldPhoto = async (label: 'nsfl' | 'nsfw', blurred: boolean): Promise<string> => {
+    const post = await insertPost(getTestDb(), {
+      authorId: author.id,
+      status: 'held',
+      caption: `Fixture caption ${marker()}`,
+    });
+    const media = await insertPostMedia(getTestDb(), {
+      postId: post.id,
+      withObject: true,
+      nsfwScore: label === 'nsfw' ? 0.9 : 0.05,
+      nsflScore: 0.5,
+    });
+    await insertModerationFlag(getTestDb(), {
+      targetType: 'post_media',
+      targetId: media.id,
+      field: null,
+      source: 'image',
+      label,
+      blurred,
+    });
+    return media.id;
+  };
+
+  // Success: the second look allows the photo.
+  const allowed = await heldPhoto('nsfl', false);
+  const done = await runJob(
+    moderatePhoto,
+    { target: 'post_media', mediaId: allowed },
+    { clock, ai: new FakeAi({ defaultOutcome: 'allow' }) },
+  );
+  expect(done.outcome).toBe('completed');
+
+  // Retry: the bucket is unreachable.
+  const waiting = await heldPhoto('nsfl', false);
+  const retried = await runJob(
+    moderatePhoto,
+    { target: 'post_media', mediaId: waiting },
+    { clock, ai: new FakeAi({ defaultOutcome: 'allow' }), media: await missingMediaBucket() },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  // Permanent: an admin-only hold is refused by the guard.
+  const refused = await heldPhoto('nsfw', true);
+  const guarded = await runJob(
+    moderatePhoto,
+    { target: 'post_media', mediaId: refused },
+    { clock, ai: new FakeAi({ defaultOutcome: 'allow' }) },
+  );
+  expect(guarded.outcome).toBe('permanent');
+
+  expectNoMediaValueLogged(author, []);
+  await expectNoMarkerOutsideRows();
+}
+
+// The sweep over a pending comment, a processed post and a held bio, each carrying the marker.
+async function moderateSweepPaths(): Promise<void> {
+  const clock = new FakeClock();
+  const old = new Date(clock.now().getTime() - 5 * 60_000);
+  const author = await insertUser(getTestDb(), {
+    bio: `Fixture bio ${marker()}`,
+    bioHeld: true,
+  });
+  const post = await insertPost(getTestDb(), {
+    authorId: author.id,
+    status: 'processing',
+    caption: `Fixture caption ${marker()}`,
+    createdAt: old,
+  });
+  await insertComment(getTestDb(), {
+    postId: post.id,
+    authorId: author.id,
+    status: 'pending',
+    createdAt: old,
+  });
+  const done = await runJob(moderateSweep, {}, { clock });
+  expect(done.outcome).toBe('completed');
+  const [line] = captureLogs()
+    .lines.filter((entry) => entry.parsed.event === 'moderate.sweep.done')
+    .map((entry) => entry.parsed);
+  expect(line).toMatchObject({ comments: 1, posts: 1, failedPosts: 0, bios: 1 });
+  expect(anyLineHolds(author.id)).toBe(false);
+  await expectNoMarkerOutsideRows();
 }
 
 async function uploadsCleanupPaths(): Promise<void> {
@@ -1389,7 +1570,22 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     noSuccessPath:
       "the success path needs the image's ffmpeg and runs in process-video.media.test.ts, whose case `no marker reaches the logs` covers it",
   },
-  'moderate.photo': { covered: false, reason: 'no handler is registered yet' },
+  'moderate.text': {
+    covered: true,
+    run: moderateTextPaths,
+    noPermanentPath: 'a gone or settled item is skipped; every other failure is retried',
+  },
+  'moderate.release': {
+    covered: true,
+    run: moderateReleasePaths,
+    noPermanentPath: 'a gone or settled item is left alone; a database error is retried',
+  },
+  'moderate.photo': { covered: true, run: moderatePhotoPaths },
+  'moderate.sweep': {
+    covered: true,
+    run: moderateSweepPaths,
+    noPermanentPath: 'a scheduled scan has no subject that can vanish',
+  },
   'legal.hold': { covered: false, reason: 'no handler is registered yet' },
   'reports.sla': {
     covered: true,
@@ -1467,6 +1663,22 @@ describe('worker privacy', () => {
 
   it('video processing never logs the user, a caption or an object key', async () => {
     await runCovered('media.process.video');
+  });
+
+  it('text screening never logs a caption, a comment, a bio or the author', async () => {
+    await runCovered('moderate.text');
+  });
+
+  it('the screening release never logs the text', async () => {
+    await runCovered('moderate.release');
+  });
+
+  it('the photo second look never logs the uploader, a caption or an object key', async () => {
+    await runCovered('moderate.photo');
+  });
+
+  it('the moderation sweep never logs the text it settles', async () => {
+    await runCovered('moderate.sweep');
   });
 
   it('upload cleanup never logs the user or an object key', async () => {

@@ -44,6 +44,7 @@ const SAMPLES = {
     recordReportsOverdue: 1,
     recordHolds: 2,
   },
+  stuck_items: { what: 'moderation', count: 21 },
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
 class RejectingMailer extends CaptureMailer {
@@ -76,6 +77,14 @@ describe('J-ops.alert', () => {
     expect(lines('ops.alert.sent').map((line) => line.kind)).toEqual([
       ...OpsAlertKindSchema.options,
     ]);
+  });
+
+  it('the stuck items alert names what and how many', async () => {
+    const result = await runJob(opsAlertJob, { kind: 'stuck_items', values: SAMPLES.stuck_items });
+    expect(result.outcome).toBe('completed');
+    const [email] = result.mailer.sent;
+    expect(email?.subject).toBe(`[${APP_NAME} ci] Items need attention: moderation`);
+    expect(email?.text.startsWith('21 items of moderation were stuck or overdue.')).toBe(true);
   });
 
   it('one email to every admin address', async () => {
