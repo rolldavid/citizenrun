@@ -1,0 +1,598 @@
+schema_version: 1
+state: 'PA'
+calendar_pages:
+  - url: 'https://www.pa.gov/agencies/dos/programs/voting-and-elections/running-for-office/election-calendars'
+    scope: 'state'
+    notes: 'Department of State, Bureau of Elections: the current election calendar and the archive of earlier years'
+# The parties with primaries (Election Code § 603): the Department of State's notice before the 2026
+# primary (https://www.pa.gov/agencies/dos/newsroom/important-information-ahead-of-2026-primary):
+# "Because Pennsylvania has a closed primary, only registered Democrats and Republicans can vote for
+# their party's nominees in the primary election."
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Pennsylvania'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'The supreme executive power shall be vested in the Governor, who shall take care that the laws be faithfully executed; he shall be chosen on the day of the general election, by the qualified electors of the Commonwealth, at the places where they shall vote for Representatives.'
+        citation: 'Pa. Const. art. IV, § 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The supreme executive power shall be vested in the Governor, who shall take care that the laws be faithfully executed; he shall be chosen on the day of the general election, by the qualified electors of the Commonwealth, at the places where they shall vote for Representatives.'
+      citation: 'Pa. Const. art. IV, § 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The Governor shall hold his office during four years from the third Tuesday of January next ensuing his election.'
+      citation: 'Pa. Const. art. IV, § 3'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'Except for the Governor who may be in office when this amendment is adopted, he shall be eligible to succeed himself for one additional term.'
+      citation: 'Pa. Const. art. IV, § 3'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The Governor shall hold his office during four years from the third Tuesday of January next ensuing his election.'
+      citation: 'Pa. Const. art. IV, § 3'
+    schedule: 'pa_primary_general'
+    track_set: 'pa_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
+      citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor or Attorney General except a citizen of the United States, who shall have attained the age of 30 years, and have been seven years next preceding his election an inhabitant of this Commonwealth, unless he shall have been absent on the public business of the United States or of this Commonwealth.'
+        citation: 'Pa. Const. art. IV, § 5'
+      - kind: 'residency'
+        value: 'an inhabitant of Pennsylvania for the seven years before the election'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor or Attorney General except a citizen of the United States, who shall have attained the age of 30 years, and have been seven years next preceding his election an inhabitant of this Commonwealth, unless he shall have been absent on the public business of the United States or of this Commonwealth.'
+        citation: 'Pa. Const. art. IV, § 5'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor or Attorney General except a citizen of the United States, who shall have attained the age of 30 years, and have been seven years next preceding his election an inhabitant of this Commonwealth, unless he shall have been absent on the public business of the United States or of this Commonwealth.'
+        citation: 'Pa. Const. art. IV, § 5'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress or holder of another office under the United States or Pennsylvania may exercise the office, except an attorney-at-law or a member of the National Guard or a reserve component'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No member of Congress or person holding any office (except of attorney-at-law or in the National Guard or in a reserve component of the armed forces of the United States) under the United States or this Commonwealth shall exercise the office of Governor, Lieutenant Governor or Attorney General.'
+        citation: 'Pa. Const. art. IV, § 6'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Pennsylvania'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'A Lieutenant Governor shall be chosen jointly with the Governor by the casting by each voter of a single vote applicable to both offices, for the same term, and subject to the same provisions as the Governor; he shall be President of the Senate.'
+        citation: 'Pa. Const. art. IV, § 4'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'A Lieutenant Governor shall be chosen jointly with the Governor by the casting by each voter of a single vote applicable to both offices, for the same term, and subject to the same provisions as the Governor; he shall be President of the Senate.'
+      citation: 'Pa. Const. art. IV, § 4'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The Governor shall hold his office during four years from the third Tuesday of January next ensuing his election.'
+      citation: 'Pa. Const. art. IV, §§ 3 and 4'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The Governor shall hold his office during four years from the third Tuesday of January next ensuing his election.'
+      citation: 'Pa. Const. art. IV, §§ 3 and 4'
+    schedule: 'pa_primary_general'
+    track_set: 'pa_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
+      citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor or Attorney General except a citizen of the United States, who shall have attained the age of 30 years, and have been seven years next preceding his election an inhabitant of this Commonwealth, unless he shall have been absent on the public business of the United States or of this Commonwealth.'
+        citation: 'Pa. Const. art. IV, § 5'
+      - kind: 'residency'
+        value: 'an inhabitant of Pennsylvania for the seven years before the election'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor or Attorney General except a citizen of the United States, who shall have attained the age of 30 years, and have been seven years next preceding his election an inhabitant of this Commonwealth, unless he shall have been absent on the public business of the United States or of this Commonwealth.'
+        citation: 'Pa. Const. art. IV, § 5'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor or Attorney General except a citizen of the United States, who shall have attained the age of 30 years, and have been seven years next preceding his election an inhabitant of this Commonwealth, unless he shall have been absent on the public business of the United States or of this Commonwealth.'
+        citation: 'Pa. Const. art. IV, § 5'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress or holder of another office under the United States or Pennsylvania may exercise the office, except an attorney-at-law or a member of the National Guard or a reserve component'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No member of Congress or person holding any office (except of attorney-at-law or in the National Guard or in a reserve component of the armed forces of the United States) under the United States or this Commonwealth shall exercise the office of Governor, Lieutenant Governor or Attorney General.'
+        citation: 'Pa. Const. art. IV, § 6'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Pennsylvania'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'An Attorney General shall be chosen by the qualified electors of the Commonwealth on the day the general election is held for the Auditor General and State Treasurer'
+        citation: 'Pa. Const. art. IV, § 4.1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'An Attorney General shall be chosen by the qualified electors of the Commonwealth on the day the general election is held for the Auditor General and State Treasurer'
+      citation: 'Pa. Const. art. IV, § 4.1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'he shall hold his office during four years from the third Tuesday of January next ensuing his election and shall not be eligible to serve continuously for more than two successive terms'
+      citation: 'Pa. Const. art. IV, § 4.1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'he shall hold his office during four years from the third Tuesday of January next ensuing his election and shall not be eligible to serve continuously for more than two successive terms'
+      citation: 'Pa. Const. art. IV, § 4.1'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'he shall hold his office during four years from the third Tuesday of January next ensuing his election and shall not be eligible to serve continuously for more than two successive terms'
+      citation: 'Pa. Const. art. IV, § 4.1'
+    schedule: 'pa_primary_general'
+    track_set: 'pa_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
+      citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor or Attorney General except a citizen of the United States, who shall have attained the age of 30 years, and have been seven years next preceding his election an inhabitant of this Commonwealth, unless he shall have been absent on the public business of the United States or of this Commonwealth.'
+        citation: 'Pa. Const. art. IV, § 5'
+      - kind: 'residency'
+        value: 'an inhabitant of Pennsylvania for the seven years before the election'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person shall be eligible to the office of Governor, Lieutenant Governor or Attorney General except a citizen of the United States, who shall have attained the age of 30 years, and have been seven years next preceding his election an inhabitant of this Commonwealth, unless he shall have been absent on the public business of the United States or of this Commonwealth.'
+        citation: 'Pa. Const. art. IV, § 5'
+      - kind: 'other'
+        value: 'a citizen of the United States and a member of the bar of the Supreme Court of Pennsylvania'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person shall be eligible to the office of Attorney General except a member of the bar of the Supreme Court of Pennsylvania.'
+        citation: 'Pa. Const. art. IV, § 5'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress or holder of another office under the United States or Pennsylvania may exercise the office, except an attorney-at-law or a member of the National Guard or a reserve component'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No member of Congress or person holding any office (except of attorney-at-law or in the National Guard or in a reserve component of the armed forces of the United States) under the United States or this Commonwealth shall exercise the office of Governor, Lieutenant Governor or Attorney General.'
+        citation: 'Pa. Const. art. IV, § 6'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'auditor-general'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Auditor General of Pennsylvania'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'They shall be chosen by the qualified electors of the Commonwealth at general elections but shall not be eligible to serve continuously for more than two successive terms.'
+        citation: 'Pa. Const. art. IV, § 18'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The terms of the Auditor General and of the State Treasurer shall each be four years from the third Tuesday of January next ensuing his election.'
+      citation: 'Pa. Const. art. IV, § 18'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The terms of the Auditor General and of the State Treasurer shall each be four years from the third Tuesday of January next ensuing his election.'
+      citation: 'Pa. Const. art. IV, § 18'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'They shall be chosen by the qualified electors of the Commonwealth at general elections but shall not be eligible to serve continuously for more than two successive terms.'
+      citation: 'Pa. Const. art. IV, § 18'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The terms of the Auditor General and of the State Treasurer shall each be four years from the third Tuesday of January next ensuing his election.'
+      citation: 'Pa. Const. art. IV, § 18'
+    schedule: 'pa_primary_general'
+    track_set: 'pa_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
+      citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7163652'
+    roster_url: 'https://www.paauditor.gov/'
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'State Treasurer of Pennsylvania'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'They shall be chosen by the qualified electors of the Commonwealth at general elections but shall not be eligible to serve continuously for more than two successive terms.'
+        citation: 'Pa. Const. art. IV, § 18'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The terms of the Auditor General and of the State Treasurer shall each be four years from the third Tuesday of January next ensuing his election.'
+      citation: 'Pa. Const. art. IV, § 18'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The terms of the Auditor General and of the State Treasurer shall each be four years from the third Tuesday of January next ensuing his election.'
+      citation: 'Pa. Const. art. IV, § 18'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'They shall be chosen by the qualified electors of the Commonwealth at general elections but shall not be eligible to serve continuously for more than two successive terms.'
+      citation: 'Pa. Const. art. IV, § 18'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'The terms of the Auditor General and of the State Treasurer shall each be four years from the third Tuesday of January next ensuing his election.'
+      citation: 'Pa. Const. art. IV, § 18'
+    schedule: 'pa_primary_general'
+    track_set: 'pa_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
+      citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'other'
+        value: 'a State Treasurer may not become Auditor General until four years after serving as State Treasurer'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'The State Treasurer shall not be eligible to the office of Auditor General until four years after he has been State Treasurer.'
+        citation: 'Pa. Const. art. IV, § 18'
+    district: null
+    wikidata_position: 'Q7164215'
+    roster_url: 'https://www.patreasury.gov/treasurer/'
+  - key: 'psers-professional-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Public School Employees' Retirement Board, members elected by the active professional members"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+        quote: 'three to be elected by the active professional members of the system and active professional participants in the plan from among their number'
+        citation: '24 Pa.C.S. § 8501(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+      quote: 'The terms of the appointed and nonlegislative elected members shall be three years.'
+      citation: '24 Pa.C.S. § 8501(a)'
+    term_limit_terms: null
+    schedule: 'pa_pension_board'
+    track_set: 'pa_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'psers-annuitant-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Public School Employees' Retirement Board, member elected by the annuitants and Class DC participants receiving distributions"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+        quote: 'one to be elected by annuitants and Class DC participants receiving distributions, from among their number'
+        citation: '24 Pa.C.S. § 8501(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+      quote: 'The terms of the appointed and nonlegislative elected members shall be three years.'
+      citation: '24 Pa.C.S. § 8501(a)'
+    term_limit_terms: null
+    schedule: 'pa_pension_board'
+    track_set: 'pa_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'psers-nonprofessional-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Public School Employees' Retirement Board, member elected by the active nonprofessional members"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+        quote: 'one to be elected by the active nonprofessional members of the system and active nonprofessional participants in the plan from among their number'
+        citation: '24 Pa.C.S. § 8501(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+      quote: 'The terms of the appointed and nonlegislative elected members shall be three years.'
+      citation: '24 Pa.C.S. § 8501(a)'
+    term_limit_terms: null
+    schedule: 'pa_pension_board'
+    track_set: 'pa_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      # Pa. Const., Schedule No. 1 (1874), § 4: "At the general election in the year one thousand eight
+      # hundred and seventy-six, Senators shall be elected from even-numbered districts to serve for
+      # two years, and from odd-numbered districts to serve for four years."
+      - group: 'A'
+        districts: 'odd'
+        every: 4
+        first: 2024
+      - group: 'B'
+        districts: 'even'
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'Senators shall be elected for the term of four years and Representatives for the term of two years.'
+      citation: 'Pa. Const. art. II, § 3'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: 1
+        nth_weekday: null
+        year_offset: 0
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'Their term of service shall begin on the first day of December next after their election.'
+      citation: 'Pa. Const. art. II, § 2'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
+      citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
+    pay: null
+    schedule: 'pa_primary_general'
+    track_set: 'pa_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'Senators shall be at least 25 years of age and Representatives 21 years of age.'
+        citation: 'Pa. Const. art. II, § 5'
+      - kind: 'residency'
+        value: 'a citizen and inhabitant of Pennsylvania for four years and of the district for one year before the election, and a resident of the district during the term'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'They shall have been citizens and inhabitants of the State four years, and inhabitants of their respective districts one year next before their election (unless absent on the public business of the United States or of this State), and shall reside in their respective districts during their terms of service.'
+        citation: 'Pa. Const. art. II, § 5'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress or holder of a paid office under the United States or Pennsylvania may be a member, except an attorney-at-law or a member of the National Guard or a reserve component'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No member of Congress or other person holding any office (except of attorney-at-law or in the National Guard or in a reserve component of the armed forces of the United States) under the United States or this Commonwealth to which a salary, fee or perquisite is attached shall be a member of either House during his continuance in office.'
+        citation: 'Pa. Const. art. II, § 6'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'Senators shall be elected for the term of four years and Representatives for the term of two years.'
+      citation: 'Pa. Const. art. II, § 3'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: 1
+        nth_weekday: null
+        year_offset: 0
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'Their term of service shall begin on the first day of December next after their election.'
+      citation: 'Pa. Const. art. II, § 2'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
+      citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
+    pay: null
+    schedule: 'pa_primary_general'
+    track_set: 'pa_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'Senators shall be at least 25 years of age and Representatives 21 years of age.'
+        citation: 'Pa. Const. art. II, § 5'
+      - kind: 'residency'
+        value: 'a citizen and inhabitant of Pennsylvania for four years and of the district for one year before the election, and a resident of the district during the term'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'They shall have been citizens and inhabitants of the State four years, and inhabitants of their respective districts one year next before their election (unless absent on the public business of the United States or of this State), and shall reside in their respective districts during their terms of service.'
+        citation: 'Pa. Const. art. II, § 5'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress or holder of a paid office under the United States or Pennsylvania may be a member, except an attorney-at-law or a member of the National Guard or a reserve component'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No member of Congress or other person holding any office (except of attorney-at-law or in the National Guard or in a reserve component of the armed forces of the United States) under the United States or this Commonwealth to which a salary, fee or perquisite is attached shall be a member of either House during his continuance in office.'
+        citation: 'Pa. Const. art. II, § 6'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
+      citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
+    schedule: 'pa_primary_general'
+    track_set: 'pa_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
+      citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
+    schedule: 'pa_primary_general'
+    track_set: 'pa_partisan'
+eligibility_common: []
