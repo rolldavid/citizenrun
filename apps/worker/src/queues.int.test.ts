@@ -959,6 +959,8 @@ describe('the account job queues and schedules', () => {
         'backup.check',
         'bundle.poll',
         'cost.check',
+        'data-ops.digest',
+        'data-ops.ingest',
         'db.connections-check',
         'db.size-check',
         'field-reports.export',
