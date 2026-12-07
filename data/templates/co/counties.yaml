@@ -11,6 +11,13 @@ county_sets:
     source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
     quote: 'The first judicial district shall be composed of the counties of Gilpin and Jefferson.'
     citation: 'C.R.S. 13-5-102(1)'
+  - id: 'co-judicial-district-2'
+    name: '2nd Judicial District'
+    counties:
+      - '08031'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The second judicial district shall be composed of the city and county of Denver.'
+    citation: 'C.R.S. 13-5-103(1)'
   - id: 'co-judicial-district-3'
     name: '3rd Judicial District'
     counties:
@@ -1798,5 +1805,119 @@ government_types:
         job_restrictions: []
         district:
           county_union: 'co-judicial-district-23'
+        wikidata_position: null
+        roster_url: null
+  - key: 'municipality'
+    offices:
+      - key: 'district-attorney-2'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Denver city$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 2nd Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-2'
+        wikidata_position: null
+        roster_url: null
+      - key: 'denver-clerk-and-recorder'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^Denver city$'
+          population_min: null
+          population_max: null
+        title: 'Denver Clerk and Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/operations-division/compliance/2025/2027_denver_municipal_candidate_information_packet_11.21.pdf'
+            quote: 'In 2027, a Municipal General Election will be held on April 6 for the purpose of electing the Mayor, Auditor, Clerk and Recorder, and thirteen City Council members'
+            citation: 'Denver Charter § 8.2.2, as stated by the Denver Elections Division'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/operations-division/compliance/2025/2027_denver_municipal_candidate_information_packet_11.21.pdf'
+          quote: 'In 2027, a Municipal General Election will be held on April 6 for the purpose of electing the Mayor, Auditor, Clerk and Recorder, and thirteen City Council members'
+          citation: 'Denver Charter § 8.2.2, as stated by the Denver Elections Division'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+          quote: 'The term of all elective offices shall commence on the third Monday of July following the election and the office-holders shall hold their respective office for a term of four (4) years or until their successors are duly qualified as in the Charter provided.'
+          citation: 'Denver Charter § 8.2.5'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+          quote: 'Elected officers shall serve no more than three consecutive four-year terms in their respective offices.'
+          citation: 'Denver Charter § 8.2.6'
+        schedule: 'co_county_denver'
+        track_set: 'co_county_denver'
+        partisan:
+          value: false
+          source_url: 'https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works'
+          quote: 'A non-partisan elected mayor, auditor, clerk and recorder, and 13-member city council govern Denver.'
+          citation: 'City and County of Denver, How City Government Works'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '25'
+            source_url: 'https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/operations-division/compliance/2025/2027_denver_municipal_candidate_information_packet_11.21.pdf'
+            quote: 'Clerk and Recorder: Must be a citizen of the United States, a resident of the City and County of Denver for the two (2) years immediately preceding the election, a qualified elector of the City and County of Denver, and at least twenty-five (25) years of age by the date of the election.'
+            citation: 'Denver Charter § 8.1.1, as stated by the Denver Elections Division'
+          - kind: 'residency'
+            value: 'resident of the City and County of Denver for the two years before the election'
+            source_url: 'https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/operations-division/compliance/2025/2027_denver_municipal_candidate_information_packet_11.21.pdf'
+            quote: 'Clerk and Recorder: Must be a citizen of the United States, a resident of the City and County of Denver for the two (2) years immediately preceding the election, a qualified elector of the City and County of Denver, and at least twenty-five (25) years of age by the date of the election.'
+            citation: 'Denver Charter § 8.1.1, as stated by the Denver Elections Division'
+        job_restrictions: []
+        district: null
         wikidata_position: null
         roster_url: null

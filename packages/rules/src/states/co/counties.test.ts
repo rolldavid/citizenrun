@@ -24,6 +24,7 @@ import type { ContestRef, OfficeRef, StateRules, TrackKind } from '../../types.t
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   CO_COUNTY_CATEGORY,
+  CO_COUNTY_DENVER,
   CO_COUNTY_PARTISAN,
   CO_COUNTY_RUN_PLAN_TYPES,
   coCountiesPart,
@@ -38,7 +39,13 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: CO_COUNTIES_FIXTURES,
   declaredRules: CO_COUNTIES_DECLARED_RULES,
-  officialHosts: ['coloradosos.gov', 'leg.colorado.gov', 'larimer.org', 'bouldercounty.gov'],
+  officialHosts: [
+    'coloradosos.gov',
+    'leg.colorado.gov',
+    'larimer.org',
+    'bouldercounty.gov',
+    'elbertcounty-co.gov',
+  ],
   partisanOfficeTypes: [...new Set(GILPIN_OFFICES.map((office) => office.officeTypeId))],
   partyPrimaryExempt: false,
 };
@@ -85,23 +92,16 @@ describe('Colorado counties family rules', () => {
     expect(CO_COUNTIES_STATE_TEST_CASES).toEqual([]);
   });
 
-  it('the party and unaffiliated rules hold three years; the write-in rule two', () => {
-    // The write-in affidavit's county-office dates are published for 2024 and 2026 only: the
-    // Secretary of State's 2022 calendar waits for a copy saved by hand.
-    const problems = checkThreeYearsAndRoll(suite);
-    expect(problems.map((p) => [p.where, p.detail])).toEqual([
-      [
-        'co.co_county_partisan.write_in',
-        'cases in 2 contest years (2024, 2026); at least three are needed',
-      ],
-    ]);
+  it('every declared rule holds three years', () => {
+    // The write-in affidavit's 2022 county-office dates come from the Elbert County packet.
+    expect(checkThreeYearsAndRoll(suite)).toEqual([]);
   });
 
   it('ids carry the family prefix', () => {
     // The pipeline's co.counties test checks that the fragment names each id.
     expect(coCountiesPart.family).toBe('counties');
-    expect(coCountiesPart.schedules).toEqual([CO_COUNTY_PARTISAN]);
-    expect(coCountiesPart.trackSets).toEqual([CO_COUNTY_PARTISAN]);
+    expect(coCountiesPart.schedules).toEqual([CO_COUNTY_PARTISAN, CO_COUNTY_DENVER]);
+    expect(coCountiesPart.trackSets).toEqual([CO_COUNTY_PARTISAN, CO_COUNTY_DENVER]);
     for (const id of [...coCountiesPart.schedules, ...coCountiesPart.trackSets]) {
       expect(id.startsWith('co_county_'), id).toBe(true);
     }
@@ -280,6 +280,44 @@ describe('Colorado counties family rules', () => {
     const general = rules.certificationDate({ office: clerk, contest: GENERAL_2026 });
     expect(general?.value).toBe('2026-11-25');
     expect(general?.citation.citation).toBe('C.R.S. 1-10-102(1)');
+  });
+
+  it("Denver's Clerk and Recorder follows the city's April election", () => {
+    // The Denver Elections Division's 2027 packet: "Tuesday, April 6, 2027 Municipal General
+    // Election", "Tuesday, June 1, 2027 Municipal Run-off Election", circulation from "Wednesday,
+    // December 16, 2026" and petitions due "Thursday, January 21, 2027".
+    const clerk = {
+      ...office(GILPIN_CLERK, 'denver'),
+      officeTypeId: 'county-clerk',
+      schedule: CO_COUNTY_DENVER,
+      trackSet: CO_COUNTY_DENVER,
+      partisan: false,
+    };
+    expect(rules.contests({ office: clerk, year: 2026 })).toEqual([]);
+    expect(rules.contests({ office: clerk, year: 2025 })).toEqual([]);
+    const contests = rules.contests({ office: clerk, year: 2027 });
+    expect(contests.map((c) => [c.date, c.kind, c.party, c.electsOutright])).toEqual([
+      ['2027-04-06', 'general', null, false],
+      ['2027-06-01', 'general_runoff', null, false],
+    ]);
+    expect(contests[0]?.dateCitation.citation).toContain('8.2.2');
+    expect(contests[1]?.dateCitation.citation).toBe('Denver Charter § 8.2.21');
+    const general: ContestRef = { date: '2027-04-06', kind: 'general', party: null };
+    const tracks = rules.filingTracks({ office: clerk, contest: general });
+    expect(tracks.map((t) => [t.track, t.opensOn?.value ?? null, t.closesOn.value])).toEqual([
+      ['nonpartisan', '2026-12-16', '2027-01-21'],
+      // D.R.M.C. 15-10: at least fifteen days before.
+      ['write_in', null, '2027-03-22'],
+    ]);
+    expect(tracks[0]?.signatures?.value).toEqual({ kind: 'fixed', count: 300 });
+    const runoff: ContestRef = { date: '2027-06-01', kind: 'general_runoff', party: null };
+    expect(rules.filingTracks({ office: clerk, contest: runoff })).toEqual([]);
+    expect(rules.certificationDate({ office: clerk, contest: general })).toBeNull();
+    // 2029: the first Tuesday in April is the 3rd.
+    expect(rules.contests({ office: clerk, year: 2029 }).map((c) => c.date)).toEqual([
+      '2029-04-03',
+      '2029-06-05',
+    ]);
   });
 
   it('county pay by category', () => {

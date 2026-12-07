@@ -12,6 +12,13 @@ export const LARIMER_GUIDE_2022: FixtureSource = {
   sha256: 'd5df79b87956f86681755eb64726186e29e8332ce2bd27e200696825f15f6b69',
 };
 
+export const ELBERT_PACKET_2022: FixtureSource = {
+  title: 'Elbert County Elections Office, 2022 Candidate Packet',
+  url: 'https://elbertcounty-co.gov/DocumentCenter/View/1723/2022-Elbert-County-Candidate-Packet-PDF',
+  retrievedOn: '2026-12-07',
+  sha256: '2439c5d96684cecf61dba2607468fc0239dac4dbc0eaa624a9713c1c8d00d91f',
+};
+
 export const BOULDER_GUIDE_2024: FixtureSource = {
   title: 'Boulder County Clerk & Recorder, County Candidate Information Guide (May 2024)',
   url: 'https://assets.bouldercounty.gov/wp-content/uploads/2024/06/Candidate-Guide-May-2024.pdf',

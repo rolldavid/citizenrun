@@ -29,6 +29,12 @@ import type {
 } from '../../types.ts';
 
 export const CO_COUNTY_PARTISAN = 'co_county_partisan';
+/**
+ * The city and county of Denver's charter county office (its Clerk and Recorder): the municipal
+ * general election in April of odd years with its June run-off, and the charter's nomination
+ * petition and write-in affidavit.
+ */
+export const CO_COUNTY_DENVER = 'co_county_denver';
 
 const STATE = 'CO';
 
@@ -38,6 +44,20 @@ const OLLS = 'https://content.leg.colorado.gov/sites/default/files/images/olls';
 const TITLE_1 = `${OLLS}/crs2024-title-01.pdf`;
 const TITLE_1_2023 = `${OLLS}/crs2023-title-01.pdf`;
 /** Legislative Council Staff's memorandum of the indexed county officer salaries (30-2-102(2.3)(b)). */
+/** The Charter of the City and County of Denver, as the city publishes it. */
+const DENVER_CHARTER =
+  'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf';
+/** The Denver Elections Division's 2027 municipal candidate information packet (revised 2025-11-21). */
+const DENVER_PACKET =
+  'https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/operations-division/compliance/2025/2027_denver_municipal_candidate_information_packet_11.21.pdf';
+/**
+ * The first year Denver's rules are given: the cycle the packet describes. The city's posted
+ * charter copy predates the move of the election to April, and the amendment's own date was not
+ * read, so no earlier cycle is answered.
+ */
+const DENVER_FIRST_YEAR = 2027;
+/** The packet's revision date, the day from which its statement of the charter is cited. */
+const DENVER_PACKET_FROM: IsoDate = '2025-11-21';
 const SALARY_MEMO =
   'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf';
 
@@ -87,7 +107,7 @@ function assertServed(year: number): void {
 }
 
 function assertKnown(id: string, kind: 'schedule' | 'track set'): void {
-  if (id !== CO_COUNTY_PARTISAN) {
+  if (id !== CO_COUNTY_PARTISAN && id !== CO_COUNTY_DENVER) {
     throw new RangeError(`co counties: unknown ${kind} ${id}`);
   }
 }
@@ -102,9 +122,58 @@ export function generalDate(year: number): IsoDate {
   return firstWeekdayAfter(nthWeekdayOfMonth(year, 11, MONDAY, 1), TUESDAY);
 }
 
+// Denver's municipal general election and its run-off (Denver Charter §§ 8.2.2, 8.2.21).
+const DENVER_GENERAL_DAY = law(
+  'Denver Charter § 8.2.2, as stated by the Denver Elections Division',
+  DENVER_PACKET,
+  'In the City and County of Denver, a Municipal General Election must be held on the first Tuesday in April of every odd-numbered year.',
+  DENVER_PACKET_FROM,
+);
+const DENVER_RUNOFF_DAY = law(
+  'Denver Charter § 8.2.21',
+  DENVER_CHARTER,
+  'If, at a general City and County election, no candidate receives a majority of the votes cast for Mayor, for Auditor, for Clerk and Recorder, or for district Councilmember in the respective districts, a run-off election shall be held on the first Tuesday in June following the general election.',
+  '2013-11-05',
+);
+
+/** The first Tuesday in April (Denver Charter § 8.2.2). */
+export function denverGeneralDate(year: number): IsoDate {
+  return nthWeekdayOfMonth(year, 4, TUESDAY, 1);
+}
+
+/** The first Tuesday in June after it (Denver Charter § 8.2.21). */
+export function denverRunoffDate(year: number): IsoDate {
+  return nthWeekdayOfMonth(year, 6, TUESDAY, 1);
+}
+
+function denverContests(year: number): readonly ContestOut[] {
+  if (year % 2 !== 1 || year < DENVER_FIRST_YEAR) {
+    return [];
+  }
+  return [
+    {
+      date: denverGeneralDate(year),
+      kind: 'general',
+      party: null,
+      dateCitation: DENVER_GENERAL_DAY,
+      electsOutright: false,
+    },
+    {
+      date: denverRunoffDate(year),
+      kind: 'general_runoff',
+      party: null,
+      dateCitation: DENVER_RUNOFF_DAY,
+      electsOutright: false,
+    },
+  ];
+}
+
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   assertKnown(office.schedule, 'schedule');
+  if (office.schedule === CO_COUNTY_DENVER) {
+    return denverContests(year);
+  }
   if (year % 2 !== 0) {
     return [];
   }
@@ -320,6 +389,67 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   });
 }
 
+// Denver's nomination petition (Denver Charter § 8.2.7, Clerk and Recorder rules 4.2.1 and
+// 4.3.3(A)): 300 signers, circulated from the 111th day before the election and filed by the 75th;
+// and the write-in affidavit, filed at least 15 days before (D.R.M.C. § 15-10). The run-off's
+// candidates are the general election's two highest (§ 8.2.21), so it has no track. Each day falls
+// on one weekday (a Wednesday, a Thursday and a Monday before the first Tuesday in April) that no
+// holiday reaches, so none is moved.
+const DENVER_PETITION_OPENS = law(
+  'Denver Clerk and Recorder Rule 4.3.3(A)',
+  DENVER_PACKET,
+  'Petitions of nomination must not be circulated prior to one hundred-eleven (111) days before the Municipal General Election',
+  DENVER_PACKET_FROM,
+);
+const DENVER_PETITION_DUE = law(
+  'Denver Charter § 8.2.7; Denver Clerk and Recorder Rule 4.2.1',
+  DENVER_PACKET,
+  'A nomination petition must be filed with the Denver Elections Division no later than seventy-five (75) days before the election date',
+  DENVER_PACKET_FROM,
+);
+const DENVER_SIGNERS = law(
+  'Denver Charter § 8.2.7',
+  DENVER_PACKET,
+  'The petition must be signed by at least three hundred (300) registered voters who reside within the City and County of Denver',
+  DENVER_PACKET_FROM,
+);
+const DENVER_WRITE_IN = law(
+  'D.R.M.C. § 15-10',
+  DENVER_PACKET,
+  'no write-in vote for any office will be counted unless the candidate has filed an affidavit of intent to accept the office with the Denver Elections Division at least fifteen (15) days before the day of the election',
+  DENVER_PACKET_FROM,
+);
+
+function denverTracks(contest: ContestRef): readonly TrackOut[] {
+  if (contest.kind !== 'general') {
+    return [];
+  }
+  const opens = computed(addDays(contest.date, -111), DENVER_PETITION_OPENS);
+  const due = computed(addDays(contest.date, -75), DENVER_PETITION_DUE);
+  return [
+    track({
+      track: 'nonpartisan',
+      opensOn: opens,
+      closesOn: due,
+      closesTime: null,
+      petitionOpens: opens,
+      petitionDue: due,
+      fee: null,
+      signatures: computed({ kind: 'fixed' as const, count: 300 }, DENVER_SIGNERS),
+    }),
+    track({
+      track: 'write_in',
+      opensOn: null,
+      closesOn: computed(addDays(contest.date, -15), DENVER_WRITE_IN),
+      closesTime: null,
+      petitionOpens: null,
+      petitionDue: null,
+      fee: null,
+      signatures: null,
+    }),
+  ];
+}
+
 function filingTracks(
   office: OfficeRef,
   contest: ContestRef,
@@ -327,6 +457,9 @@ function filingTracks(
 ): readonly TrackOut[] {
   assertKnown(office.trackSet, 'track set');
   assertServed(Number(contest.date.slice(0, 4)));
+  if (office.trackSet === CO_COUNTY_DENVER) {
+    return denverTracks(contest);
+  }
   if (contest.kind === 'primary') {
     return [partyTrack(contest, holidays), writeInTrack(contest, holidays)];
   }
@@ -344,7 +477,11 @@ const CANVASS = law(
   '2018-05-29',
 );
 
-function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
+  // Denver's charter election: no section read gives its canvass a day.
+  if (office.schedule === CO_COUNTY_DENVER) {
+    return null;
+  }
   if (contest.kind !== 'primary' && contest.kind !== 'general') {
     return null;
   }
@@ -804,12 +941,12 @@ function runPlan(
 
 export const coCountiesPart: StateRulesPart = {
   family: 'counties',
-  schedules: [CO_COUNTY_PARTISAN],
-  trackSets: [CO_COUNTY_PARTISAN],
+  schedules: [CO_COUNTY_PARTISAN, CO_COUNTY_DENVER],
+  trackSets: [CO_COUNTY_PARTISAN, CO_COUNTY_DENVER],
   runPlanOfficeTypes: CO_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  certificationDate: ({ contest }) => certificationDate(contest),
+  certificationDate: ({ office, contest }) => certificationDate(office, contest),
   runPlan,
   countyPay: ({ office, year }) => countyPay(office, year),
 };
