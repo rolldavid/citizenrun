@@ -1,0 +1,110 @@
+# Pennsylvania: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Election Code section 807 (25 P.S. 2837): each party's county committee members are elected at the
+# spring primary, or appointed, as the party's rules within the county provide; section 801(a)
+# (25 P.S. 2831(a)) elects the members of each party's State committee by a vote of the party electors
+# (D-318). Both are on the primary ballot. The number of members per election district, the number of
+# State committee members per county, the term and the year of the county committee election are each
+# party's rules, so both entries carry no count (validator rule 3's party-committee clause). The
+# State committee is elected every four years, at the general primary of the Governor's years (the
+# Department of State's 2018, 2022 and 2026 calendars name it; its 2024 calendar does not).
+schema_version: 1
+state: 'PA'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+    quote: 'There may be in each county a county committee for each political party within such county, the members of which shall be elected at the Spring primary, or appointed, as the rules of the respective parties within the county may provide.'
+    citation: 'Election Code § 807, 25 P.S. § 2837'
+  unit: 'precinct'
+  seats_rule:
+    value: 'the members each party elects in each election district, as the rules of the party within the county provide'
+    source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+    quote: 'Whenever two or more members of a political party shall be elected or appointed, as the rules of the party may provide, as members of a political committee to represent the members of such party in the respective election districts'
+    citation: 'Election Code § 812, 25 P.S. § 2842'
+  # The term is each party's rules (Election Code § 804 for the State committee, § 807 for the county
+  # committee): no term is written for the block.
+  term_years: null
+  # Pennsylvania's primaries are closed to the two parties whose voters elect these offices; the
+  # Department of State: "only registered Democrats and Republicans can vote for their party's
+  # nominees in the primary election".
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    # The county committee members of each election district, on the party's primary ballot in the
+    # year the county party's rules set (Election Code § 807); the schedule gives no year.
+    - key: 'county-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} County Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'pa_party_county_committee'
+      track_set: 'pa_party_county_committee'
+      partisan:
+        value: true
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+        quote: 'Candidates for other party offices, who receive a plurality of the votes of the party electors at a primary, shall be the party officers of their respective parties.'
+        citation: 'Election Code § 810, 25 P.S. § 2840'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'registered and enrolled as a member of the party'
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'No person who is not registered and enrolled as a member of a political party shall be entitled to vote at any primary of such party or to be elected or serve as a party officer, or a member or officer of any party committee, or delegate or alternate delegate to any party convention.'
+          citation: 'Election Code § 802, 25 P.S. § 2832'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # The members of the party's State committee elected in the county (Election Code §§ 801(a), 904).
+    - key: 'state-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} Member of State Committee'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://beavercountypa.gov/getmedia/c494ea72-a501-4383-8494-7f0c701009be/2026-General-Primary-Sample-Ballots.pdf'
+        quote: 'MEMBER OF REPUBLICAN STATE COMMITTEE Four Year Term'
+        citation: 'Beaver County Board of Elections, 2026 General Primary sample ballots (the Democratic ballots print the same term); Election Code § 804, 25 P.S. § 2834'
+      term_limit_terms: null
+      schedule: 'pa_party_state_committee'
+      track_set: 'pa_party_state_committee'
+      partisan:
+        value: true
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+        quote: 'State committee members, and also such party officers, including members of the National committee, as its rules provide, shall be elected by a vote of the party electors'
+        citation: 'Election Code § 801(a), 25 P.S. § 2831(a)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'registered and enrolled as a member of the party'
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'No person who is not registered and enrolled as a member of a political party shall be entitled to vote at any primary of such party or to be elected or serve as a party officer, or a member or officer of any party committee, or delegate or alternate delegate to any party convention.'
+          citation: 'Election Code § 802, 25 P.S. § 2832'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
