@@ -117,6 +117,12 @@ export function useAvatarPhoto(): AvatarPhoto {
         upload.release([first]);
         return;
       }
+      // The avatar picker asks for images only: anything else is let go and fails.
+      if (first.kind !== 'photo') {
+        upload.release([first]);
+        failWith('prepare_failed');
+        return;
+      }
       await prepareAndKeep(first);
     });
   };
