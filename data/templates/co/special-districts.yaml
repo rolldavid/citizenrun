@@ -679,6 +679,23 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+  - key: 'power-authority'
+    enabling_statute:
+      value: 'C.R.S. 29-1-204: power authorities'
+      source_url: 'https://olls.info/crs/crs2026-title-29.htm'
+      quote: 'Any combination of cities and towns of this state which are authorized to own and operate electric systems may, by contract with each other or with cities and towns of any adjoining state, establish a separate governmental entity, to be known as a power authority, to be used by such contracting municipalities to effect the development of electric energy resources or production and transmission of electric energy in whole or in part for the benefit of the inhabitants of such contracting municipalities.'
+      citation: 'C.R.S. 29-1-204(1)'
+    elected:
+      value: false
+      source_url: 'https://olls.info/crs/crs2026-title-29.htm'
+      quote: 'The number of directors, their manner of appointment, their terms of office, their compensation if any, and the procedure for filling vacancies on the board;'
+      citation: 'C.R.S. 29-1-204(2)(b)(I)'
+    classifier:
+      function_names:
+        - '92 - ELECTRIC POWER UTILITY'
+      name_patterns:
+        - '^(?!.*\bwater\b).*\bpower authority$'
+    offices: []
   - key: 'regional-transportation-district'
     enabling_statute:
       value: 'C.R.S. 32-9 (Regional Transportation District Act)'
