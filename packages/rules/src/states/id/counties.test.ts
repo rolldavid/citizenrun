@@ -78,7 +78,7 @@ const declaredRules: readonly RuleDeclaration[] = [
       never: true,
       fields: ['closesOn'],
       reason:
-        'Idaho Code 34-702A fixes the declaration of intent on a Friday: the eighth (March 16 to 22) and, from 2023 Idaho Sess. Laws ch. 249, the ninth (March 9 to 15) Friday before the primary, and the eighth (September 10 to 16) or ninth (September 3 to 9) Friday before the general. No holiday of Idaho Code 73-108 or of the federal list falls on a Friday in those ranges.',
+        'Idaho Code 34-702A fixes the declaration of intent on a Friday: the eighth (March 23 to 29) and, from 2023 Idaho Sess. Laws ch. 249, the ninth (March 16 to 22) Friday before the primary, and the eighth (September 10 to 16) or ninth (September 3 to 9) Friday before the general. No holiday of Idaho Code 73-108 or of the federal list falls on a Friday in those ranges.',
     },
   },
 ];
