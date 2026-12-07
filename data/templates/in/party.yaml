@@ -1,0 +1,104 @@
+# Indiana: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Each major party elects its precinct committeemen on its own primary ballot, in different years: the
+# Democratic Party in 2022 and 2026, the Republican Party in 2024 and 2028 (IC 3-10-1-4.5, IC 3-10-1-4.6, as
+# the Election Division's calendars and candidate guide state them). One entry per party, narrowed to that
+# party's county jurisdictions by name, carries its own schedule (D-318). The number of committeemen in a
+# precinct is not stated in the publications read, so each entry is a placeholder entry with no count.
+# The state convention delegates, also elected at each primary, are not committee seats: recorded, not modelled.
+schema_version: 1
+state: 'IN'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
+    quote: 'Each county election board prepares all primary election ballots with the names of all candidates for major political party nominations, the names of the candidates for election to party offices such as precinct committeeman and delegates to the state political party conventions, and any other offices or elections on a public question held at the same time as the primary election.'
+    citation: 'IC 3-10-1-4.6; IC 3-10-1-5'
+  unit: 'precinct'
+  seats_rule:
+    value: 'the precinct committeemen of each major party, elected on that party''s primary ballot: the Democratic Party''s in 2026 and the Republican Party''s in 2028'
+    source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+    quote: 'Democratic Party precinct committeemen will be on the primary election ballot in 2026; Republican Party precinct committeemen will be on the primary election ballot in 2028.'
+    citation: 'IC 3-10-1-4.5; IC 3-10-1-4.6'
+  term_years: null
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    # The Democratic Party's precinct committeemen: elected at the 2022 and 2026 primaries.
+    - key: 'democratic-precinct-committeeman'
+      office_type: 'party-precinct-committee'
+      applies_to:
+        name_pattern: '^.* Democratic Party$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Precinct Committeeman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'in_party_democratic_precinct_committee'
+      track_set: 'in_party_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: 'The Democratic Party will elect its precinct committeemen at the May 5, 2026, primary election.'
+        citation: 'IC 3-10-1-4.6'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'meets every candidate requirement the Democratic state party''s rules set'
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'of a political party in the state whose nominee received at least ten percent (10%) of the total vote cast for secretary of state at the last election must comply with any candidate requirement set by state party rules.'
+          citation: 'IC 3-8-1-32'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # The Republican Party's precinct committeemen: elected at the 2024 and 2028 primaries.
+    - key: 'republican-precinct-committeeman'
+      office_type: 'party-precinct-committee'
+      applies_to:
+        name_pattern: '^.* Republican Party$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Precinct Committeeman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'in_party_republican_precinct_committee'
+      track_set: 'in_party_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: 'The Republican Party will not elect its precinct committeemen until the May 2028 primary election.'
+        citation: 'IC 3-10-1-4.5'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'meets every candidate requirement the Republican state party''s rules set'
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'of a political party in the state whose nominee received at least ten percent (10%) of the total vote cast for secretary of state at the last election must comply with any candidate requirement set by state party rules.'
+          citation: 'IC 3-8-1-32'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
