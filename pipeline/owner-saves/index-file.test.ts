@@ -2,7 +2,7 @@ import type { OwnerSaveEntry } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { FIXTURE_NOW, fixtureContext } from './__fixtures__/fixtures.ts';
+import { FIXTURE_NOW, fixtureContext } from './__fixtures__/zz-fixtures.ts';
 import { buildOwnerSavesIndex, readOwnerSavesIndex, writeOwnerSavesIndex } from './index-file.ts';
 
 function entry(folder: string, hex: string): OwnerSaveEntry {

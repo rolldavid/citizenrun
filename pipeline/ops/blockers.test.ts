@@ -2,7 +2,7 @@ import { BlockerSchema } from '@citizenrun/shared';
 import type { Blocker } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { CrawlReport } from '../crawl/report.ts';
-import { fixtureItem } from '../owner-saves/__fixtures__/fixtures.ts';
+import { fixtureItem } from '../owner-saves/__fixtures__/zz-fixtures.ts';
 import { buildBlockers } from './blockers.ts';
 import type { BlockerCoverage } from './blockers.ts';
 import {
@@ -12,7 +12,7 @@ import {
   registryEntry,
   snapshotSource,
   sourceRow,
-} from './__fixtures__/inputs.ts';
+} from './__fixtures__/zz-inputs.ts';
 
 function crawlReport(day: string, held: readonly string[]): CrawlReport {
   return {

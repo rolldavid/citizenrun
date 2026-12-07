@@ -8,7 +8,7 @@ import type { DataBucket } from '../lib/bucket.ts';
 import { bucketKeys, createDataBucket } from '../lib/bucket.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
-import { FIXTURE_NOW, fixtureContext } from './__fixtures__/fixtures.ts';
+import { FIXTURE_NOW, fixtureContext } from './__fixtures__/zz-fixtures.ts';
 import { scanOwnerFolder } from './scan.ts';
 import type { ScannedFile } from './scan.ts';
 import { listBucketSaves, storeBudget, storeLocalSave } from './store.ts';

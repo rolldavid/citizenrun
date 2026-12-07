@@ -11,7 +11,7 @@ import { FetchQueueSchema } from '../../lib/fetch/hosts.ts';
 import { FreshnessReportSchema } from '../../lib/freshness.ts';
 import type { FreshnessReport } from '../../lib/freshness.ts';
 import { encodeNdjsonGz } from '../../lib/ndjson.ts';
-import { ownerSave } from './inputs.ts';
+import { ownerSave } from './zz-inputs.ts';
 
 export const DOWN_HOST = 'down.example.gov';
 export const QUEUED_HOST = 'queued.example.gov';

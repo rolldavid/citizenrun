@@ -8,14 +8,14 @@ import { bucketKeys } from '../lib/bucket.ts';
 import type { BucketConfig, DataBucket } from '../lib/bucket.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { resetRunCounts } from '../lib/run-record.ts';
-import { fixtureContext } from '../owner-saves/__fixtures__/fixtures.ts';
+import { fixtureContext } from '../owner-saves/__fixtures__/zz-fixtures.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import {
   WATCHED_PATH,
   writeCoverageAndSaves,
   writeCrawlAndFreshness,
-} from './__fixtures__/home.ts';
+} from './__fixtures__/zz-home.ts';
 import { runOpsSnapshot } from './snapshot.ts';
 
 let printed: string[];

@@ -1,15 +1,15 @@
 import { OpsSnapshotSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../lib/paths.ts';
-import { fixtureContext } from '../owner-saves/__fixtures__/fixtures.ts';
+import { fixtureContext } from '../owner-saves/__fixtures__/zz-fixtures.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   DOWN_HOST,
   QUEUED_HOST,
   WATCHED_PATH,
   writeCrawlAndFreshness,
-} from './__fixtures__/home.ts';
-import { NEXT_CRAWL, NOW } from './__fixtures__/inputs.ts';
+} from './__fixtures__/zz-home.ts';
+import { NEXT_CRAWL, NOW } from './__fixtures__/zz-inputs.ts';
 import { buildOpsSnapshot, opsStamp, snapshotLines } from './snapshot.ts';
 
 describe('the ops snapshot', () => {

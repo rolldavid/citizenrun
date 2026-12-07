@@ -12,7 +12,7 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { resetRunCounts, runCounts } from '../lib/run-record.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
-import { fixtureContext, fixtureItem } from './__fixtures__/fixtures.ts';
+import { fixtureContext, fixtureItem } from './__fixtures__/zz-fixtures.ts';
 import { listLines, runOwnerSavesLoad } from './load.ts';
 
 let root: string;

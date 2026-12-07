@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fixtureItem } from './__fixtures__/fixtures.ts';
+import { fixtureItem } from './__fixtures__/zz-fixtures.ts';
 import { contentTypeOf, extOf, matchSave, saveIdOf } from './match.ts';
 
 const RETENTION = fixtureItem({

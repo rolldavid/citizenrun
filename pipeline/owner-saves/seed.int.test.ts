@@ -8,7 +8,7 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
-import { FIXTURE_NOW, fixtureContext, fixtureItem } from './__fixtures__/fixtures.ts';
+import { FIXTURE_NOW, fixtureContext, fixtureItem } from './__fixtures__/zz-fixtures.ts';
 import { defaultSeedDeps, seedFileName, seedSave } from './seed.ts';
 import type { SeedDeps } from './seed.ts';
 import type { BucketSave } from './store.ts';
