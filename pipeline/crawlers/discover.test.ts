@@ -184,7 +184,7 @@ describe('discovery', () => {
 
   it('a forbidden host is refused like a blocked host, not thrown', async () => {
     const h = harness({}, CRAWL_NOW);
-    const fetcher = h.fetcher as { fetch: (req: { url: string }) => Promise<unknown> };
+    const fetcher = h.fetcher as unknown as { fetch: (req: { url: string }) => Promise<unknown> };
     fetcher.fetch = (req) => Promise.reject(new ForbiddenHostError(new URL(req.url).hostname));
     const found = await discoverSite(h.ctx, site, new Map());
     expect(found).toEqual({ pages: [], requests: 1, stopped: 'blocked' });
