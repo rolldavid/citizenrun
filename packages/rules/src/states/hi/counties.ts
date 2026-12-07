@@ -1,8 +1,8 @@
 // Hawaii's counties family part (D-950): the nonpartisan county contests held with the state's
 // primary and general elections, the nomination-paper track every county candidate files, and the
 // run plan of that filer. One schedule per county carries what its charter says the primary does:
-// in the County of Hawaii a majority at the primary elects (D-329); in Maui and Kauai the primary
-// only narrows the field. Which even years an office is elected in follows from its template's
+// in the County of Hawaii and the City and County of Honolulu a majority at the primary elects
+// (D-329); in Maui and Kauai the primary only narrows the field. Which even years an office is elected in follows from its template's
 // stagger group (PIPE-expand step 8). No write-in track: Hawaii counts no write-in vote.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
@@ -33,6 +33,11 @@ export const HI_COUNTY_HAWAII = 'hi_county_hawaii';
 export const HI_COUNTY_MAUI = 'hi_county_maui';
 /** The County of Kauai: the primary narrows the field; a sole candidate is elected there. */
 export const HI_COUNTY_KAUAI = 'hi_county_kauai';
+/**
+ * The City and County of Honolulu's prosecuting attorney, the one office of this family on the
+ * municipal family's government type: a majority at the first special election elects.
+ */
+export const HI_COUNTY_HONOLULU = 'hi_county_honolulu';
 /** The nomination paper every county candidate files with the county clerk. */
 export const HI_COUNTY_NONPARTISAN = 'hi_county_nonpartisan';
 
@@ -41,6 +46,8 @@ const HRS = 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/';
 const HRS_2021 = 'https://data.capitol.hawaii.gov/hrsarchive/hrs2021/Vol01_Ch0001-0042F/';
 const CONSTITUTION = 'https://lrb.hawaii.gov/constitution/';
 const MANUAL_2026 = 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf';
+const HONOLULU_CHARTER =
+  'https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf';
 
 /** The first year the part serves: the earliest published calendar its fixtures reproduce. */
 const FIRST_SERVED_YEAR = 2022;
@@ -104,6 +111,11 @@ const HAWAII_MAJORITY = cite(
   MANUAL_2026,
   'A candidate who receives a majority of the votes cast, excluding blank and overvotes, or is unopposed for a seat at the Primary Election, is deemed elected and the contest will not appear on the General Election ballot.',
 );
+const HONOLULU_MAJORITY = cite(
+  'Revised Charter of the City and County of Honolulu § 13-116(2)(c)',
+  HONOLULU_CHARTER,
+  'If any candidate receives a majority of votes cast in the first special election for that office, that candidate shall be deemed elected.',
+);
 /**
  * Each county's schedule, to the charter text that makes its primary elect a majority winner, or
  * null where the primary only narrows the field: Maui County Charter §§ 3-2(2) to (4) and 7-2(2)
@@ -114,6 +126,7 @@ const ELECTS_AT_PRIMARY: ReadonlyMap<string, Citation | null> = new Map([
   [HI_COUNTY_HAWAII, HAWAII_MAJORITY],
   [HI_COUNTY_MAUI, null],
   [HI_COUNTY_KAUAI, null],
+  [HI_COUNTY_HONOLULU, HONOLULU_MAJORITY],
 ]);
 
 function assertServed(year: number): void {
@@ -430,7 +443,7 @@ function runPlan(
 
 export const hiCountiesPart: StateRulesPart = {
   family: 'counties',
-  schedules: [HI_COUNTY_HAWAII, HI_COUNTY_MAUI, HI_COUNTY_KAUAI],
+  schedules: [HI_COUNTY_HAWAII, HI_COUNTY_MAUI, HI_COUNTY_KAUAI, HI_COUNTY_HONOLULU],
   trackSets: [HI_COUNTY_NONPARTISAN],
   runPlanOfficeTypes: HI_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),

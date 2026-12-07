@@ -7,6 +7,7 @@ import {
 import {
   COUNTY_OFFICES,
   HAWAII_COUNCIL,
+  HONOLULU_PROSECUTOR,
   KAUAI_COUNCIL,
   MAUI_COUNCIL_EAST_MAUI,
   MAUI_MAYOR,
@@ -29,6 +30,7 @@ import type { ContestRef, OfficeRef, RulesFixture } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   HI_COUNTY_HAWAII,
+  HI_COUNTY_HONOLULU,
   HI_COUNTY_KAUAI,
   HI_COUNTY_MAUI,
   HI_COUNTY_NONPARTISAN,
@@ -119,7 +121,12 @@ describe('Hawaii counties family rules', () => {
 
   it('ids carry the family prefix', () => {
     expect(hiCountiesPart.family).toBe('counties');
-    expect(hiCountiesPart.schedules).toEqual([HI_COUNTY_HAWAII, HI_COUNTY_MAUI, HI_COUNTY_KAUAI]);
+    expect(hiCountiesPart.schedules).toEqual([
+      HI_COUNTY_HAWAII,
+      HI_COUNTY_MAUI,
+      HI_COUNTY_KAUAI,
+      HI_COUNTY_HONOLULU,
+    ]);
     expect(hiCountiesPart.trackSets).toEqual([HI_COUNTY_NONPARTISAN]);
     // The pipeline's hi.counties test checks that the fragment names each id.
     for (const id of [...hiCountiesPart.schedules, ...hiCountiesPart.trackSets]) {
@@ -152,6 +159,16 @@ describe('Hawaii counties family rules', () => {
     expect(hawaii[0]?.dateCitation.citation).toContain('Hawaii County Charter art. XIII, § 13-27');
     expect(hawaii[0]?.dateCitation.quote).toContain('receives a majority of the votes cast');
     expect(hawaii[1]?.dateCitation.citation).toBe('Haw. Const. art. II, § 8');
+    // The City and County of Honolulu's prosecuting attorney: a majority at the first special
+    // election elects (Revised Charter § 13-116(2)(c)).
+    const honolulu = rules.contests({ office: office(HONOLULU_PROSECUTOR, 'hnl'), year: 2024 });
+    expect(honolulu.map((c) => [c.date, c.kind, c.electsOutright])).toEqual([
+      ['2024-08-10', 'primary', true],
+      ['2024-11-05', 'general', false],
+    ]);
+    expect(honolulu[0]?.dateCitation.citation).toBe(
+      'Revised Charter of the City and County of Honolulu § 13-116(2)(c)',
+    );
     // Maui and Kauai: the primary narrows the field and elects no majority winner.
     for (const fixture of [MAUI_MAYOR, MAUI_COUNCIL_EAST_MAUI, KAUAI_COUNCIL]) {
       const contests = rules.contests({ office: office(fixture, 'narrow'), year: 2026 });

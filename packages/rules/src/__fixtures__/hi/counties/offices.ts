@@ -1,5 +1,5 @@
 // The county offices the counties family's fixtures run the rules on, with every OfficeRef key the
-// part reads. County GEOIDs: Hawaii 15001, Kauai 15007, Maui 15009.
+// part reads. County GEOIDs: Hawaii 15001, Honolulu 15003, Kauai 15007, Maui 15009.
 import type { RulesFixture } from '../../../types.ts';
 
 export type FixtureOffice = RulesFixture['contests'][number]['office'];
@@ -93,8 +93,22 @@ export const KAUAI_COUNCIL = countyOffice(
   null,
 );
 
+/** On the municipal family's government type: the City and County of Honolulu is a `city` unit. */
+export const HONOLULU_PROSECUTOR: FixtureOffice = {
+  ...countyOffice(
+    'honolulu-prosecuting-attorney',
+    'district-attorney',
+    'hi_county_honolulu',
+    '15003',
+    4,
+    'A',
+  ),
+  jurisdictionKind: 'city',
+};
+
 /** One office of each county office type and each county schedule of the fragment. */
 export const COUNTY_OFFICES: readonly FixtureOffice[] = [
+  HONOLULU_PROSECUTOR,
   HAWAII_MAYOR,
   HAWAII_PROSECUTOR,
   HAWAII_COUNCIL,

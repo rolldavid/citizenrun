@@ -1,7 +1,13 @@
 // The county candidates' nomination papers for the August 10, 2024 primary, as the Office of
 // Elections' 2024 candidate's manual publishes their dates (PIPE-rules-fixtures).
 import type { RulesFixture } from '../../../types.ts';
-import { HAWAII_MAYOR, HAWAII_PROSECUTOR, KAUAI_PROSECUTOR, MAUI_COUNCIL_EAST_MAUI } from './offices.ts';
+import {
+  HAWAII_MAYOR,
+  HAWAII_PROSECUTOR,
+  HONOLULU_PROSECUTOR,
+  KAUAI_PROSECUTOR,
+  MAUI_COUNCIL_EAST_MAUI,
+} from './offices.ts';
 import { MANUAL_2024 } from './sources.ts';
 
 const PRIMARY = { date: '2024-08-10', kind: 'primary', party: null } as const;
@@ -39,6 +45,13 @@ export const fixture: RulesFixture = {
     {
       id: 'hi-2024-primary-maui-county-council',
       office: MAUI_COUNCIL_EAST_MAUI,
+      contest: PRIMARY,
+      expect: FILING,
+      quote: QUOTE,
+    },
+    {
+      id: 'hi-2024-primary-honolulu-prosecuting-attorney',
+      office: HONOLULU_PROSECUTOR,
       contest: PRIMARY,
       expect: FILING,
       quote: QUOTE,

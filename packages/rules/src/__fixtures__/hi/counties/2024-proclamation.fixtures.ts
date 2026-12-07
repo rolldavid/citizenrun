@@ -5,6 +5,7 @@ import {
   HAWAII_COUNCIL,
   HAWAII_MAYOR,
   HAWAII_PROSECUTOR,
+  HONOLULU_PROSECUTOR,
   KAUAI_COUNCIL,
   KAUAI_PROSECUTOR,
   MAUI_COUNCIL_EAST_MAUI,
@@ -21,6 +22,13 @@ export const fixture: RulesFixture = {
   state: 'HI',
   source: PROCLAMATION_2024,
   contests: [
+    {
+      id: 'hi-2024-honolulu-prosecuting-attorney-contests',
+      office: HONOLULU_PROSECUTOR,
+      year: 2024,
+      expect: ELECTED,
+      quote: `${DAYS} … One Mayor, one Prosecuting Attorney, and five Councilmembers for the City and County of Honolulu.`,
+    },
     {
       id: 'hi-2024-hawaii-county-mayor-contests',
       office: HAWAII_MAYOR,

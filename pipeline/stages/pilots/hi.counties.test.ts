@@ -8,6 +8,7 @@ import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import {
   HI_COUNTY_HAWAII,
+  HI_COUNTY_HONOLULU,
   HI_COUNTY_KAUAI,
   HI_COUNTY_MAUI,
   HI_COUNTY_NONPARTISAN,
@@ -64,7 +65,9 @@ let rules: StateRules;
 
 beforeAll(async () => {
   fragmentText = await readFile(FRAGMENT, 'utf8');
-  const whole = await fragmentTemplateForTest(FRAGMENT);
+  // The municipal family writes the full `municipality` entry (kind `city`) that this fragment's
+  // extension entry adds the Honolulu prosecuting attorney to.
+  const whole = await fragmentTemplateForTest(FRAGMENT, { stubKinds: { municipality: 'city' } });
   template = whole.template;
   text = whole.text;
   rules = withStubbedIds(template);
@@ -72,6 +75,13 @@ beforeAll(async () => {
 
 function countyOffices(): readonly OfficeEntry[] {
   return template.government_types.filter((t) => t.kind === 'county').flatMap((t) => t.offices);
+}
+
+/** This family's offices on the municipal family's `municipality` type. */
+function municipalityOffices(): readonly OfficeEntry[] {
+  return template.government_types
+    .filter((t) => t.key === 'municipality')
+    .flatMap((t) => t.offices);
 }
 
 /** The offices of one county unit's name: [key, office type, title, arrangement, seats]. */
@@ -116,14 +126,11 @@ describe('Hawaii counties fragment', () => {
   });
 
   it("the fragment names every id of the part, and only the part's", () => {
-    const offices = countyOffices();
-    expect([...new Set(offices.map((o) => o.schedule))]).toEqual([
-      HI_COUNTY_HAWAII,
-      HI_COUNTY_MAUI,
-      HI_COUNTY_KAUAI,
-    ]);
+    const offices = [...countyOffices(), ...municipalityOffices()];
+    const schedules = [HI_COUNTY_HAWAII, HI_COUNTY_MAUI, HI_COUNTY_KAUAI, HI_COUNTY_HONOLULU];
+    expect([...new Set(offices.map((o) => o.schedule))]).toEqual(schedules);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([HI_COUNTY_NONPARTISAN]);
-    expect(hiCountiesPart.schedules).toEqual([HI_COUNTY_HAWAII, HI_COUNTY_MAUI, HI_COUNTY_KAUAI]);
+    expect(hiCountiesPart.schedules).toEqual(schedules);
     expect(hiCountiesPart.trackSets).toEqual([HI_COUNTY_NONPARTISAN]);
     // Each county's salary commission sets its officers' pay, so the part gives no countyPay.
     expect(template.county_pay).toBe('local');
@@ -221,8 +228,41 @@ describe('Hawaii counties fragment', () => {
     expect(cycle('kauai-county-mayor')).toEqual([[4, 2022]]);
   });
 
+  it("Honolulu's prosecuting attorney is added to the municipal type", () => {
+    // The fragment carries the entry as an extension of `municipality`, never a full entry of it.
+    expect(
+      [...fragmentText.matchAll(/^ {2}- key: '([a-z-]+)'\n {4}offices:/gm)].map((m) => m[1]),
+    ).toEqual(['municipality']);
+    expect(
+      municipalityOffices().map((o) => [
+        o.key,
+        o.office_type,
+        o.title,
+        o.applies_to,
+        o.seats.count?.value,
+        o.term_years?.value,
+        o.term_limit_terms?.value,
+        o.stagger.map((g) => [g.every, g.first]),
+        o.schedule,
+      ]),
+    ).toEqual([
+      [
+        'honolulu-prosecuting-attorney',
+        'district-attorney',
+        'Prosecuting Attorney of the City and County of Honolulu',
+        null,
+        1,
+        4,
+        2,
+        // Elected with the mayor "every fourth year following the 1992 election" (§ 13-116(1)).
+        [[4, 2024]],
+        HI_COUNTY_HONOLULU,
+      ],
+    ]);
+  });
+
   it('every county office is nonpartisan', () => {
-    for (const office of countyOffices()) {
+    for (const office of [...countyOffices(), ...municipalityOffices()]) {
       expect(office.partisan?.value, office.key).toBe(false);
     }
   });
