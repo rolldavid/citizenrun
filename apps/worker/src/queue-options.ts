@@ -418,6 +418,40 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-notify.deadlines
     },
   },
+  'moderate.photo': {
+    queue: {
+      policy: JOB_POLICIES['moderate.photo'], // J-moderate.photo
+      retryLimit: 2, // D-238
+      retryDelay: 10, // J-moderate.photo
+      retryBackoff: true, // D-238
+      retryDelayMax: 300, // J-moderate.photo
+      expireInSeconds: 120, // J-moderate.photo
+      heartbeatSeconds: null, // J-moderate.photo
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 2, // J-moderate.photo
+      pollingIntervalSeconds: 1, // J-moderate.photo
+    },
+  },
+  'legal.hold': {
+    queue: {
+      policy: JOB_POLICIES['legal.hold'], // J-legal.hold
+      retryLimit: 2, // D-238
+      retryDelay: 60, // J-legal.hold
+      retryBackoff: true, // D-238
+      retryDelayMax: 1800, // J-legal.hold
+      expireInSeconds: 1800, // J-legal.hold
+      heartbeatSeconds: 60, // J-legal.hold
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-legal.hold
+      pollingIntervalSeconds: 5, // J-legal.hold
+    },
+  },
   'reports.sla': {
     queue: {
       policy: JOB_POLICIES['reports.sla'], // J-reports.sla

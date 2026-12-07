@@ -55,6 +55,9 @@ function testLogger(): ReturnType<typeof createLogger> {
   return createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink });
 }
 
+// sent by the media jobs; J-moderate.photo and J-legal.hold register them
+const AWAITING_HANDLER: readonly JobName[] = ['moderate.photo', 'legal.hold'];
+
 // A worker-shaped boss on this worker's database, stopped after the test. Supervision and the cron
 // pass stay off: every behaviour under test runs inside fetch, fail and complete.
 async function startBoss(options: { max?: number } = {}): Promise<PgBoss> {
@@ -220,6 +223,8 @@ describe('the queue registry', () => {
       'notify.push': ['standard', 30, 900, 300, null],
       'notify.push-receipts': ['standard', 300, 1800, 300, null],
       'notify.deadlines': ['stately', 300, 3600, 3600, 60],
+      'moderate.photo': ['standard', 10, 300, 120, null],
+      'legal.hold': ['standard', 60, 1800, 1800, 60],
       'reports.sla': ['stately', 120, 1800, 300, null],
       'money.poll': ['singleton', 60, 900, 300, null],
       'money.load': ['singleton', 300, 3600, 14400, 60],
@@ -609,8 +614,16 @@ describe('the queue registry', () => {
 
   it('every job name has a registry entry and every entry is a job name', () => {
     expect(QUEUE_REGISTRY.map((definition) => definition.name).sort()).toEqual(
-      [...JOB_NAMES].sort(),
+      JOB_NAMES.filter((name) => !AWAITING_HANDLER.includes(name)).sort(),
     );
+  });
+
+  it('a name awaiting its handler has none', () => {
+    const registered = new Set<string>(QUEUE_REGISTRY.map((definition) => definition.name));
+    for (const name of AWAITING_HANDLER) {
+      expect(JOB_NAMES, name).toContain(name);
+      expect(registered.has(name), name).toBe(false);
+    }
   });
 
   it('every schedule exists after boot with its cron, key and missed value', async () => {

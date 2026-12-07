@@ -1188,6 +1188,8 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: notifyDeadlinesPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish',
   },
+  'moderate.photo': { covered: false, reason: 'no handler is registered yet' },
+  'legal.hold': { covered: false, reason: 'no handler is registered yet' },
   'reports.sla': {
     covered: true,
     run: reportsSlaPaths,

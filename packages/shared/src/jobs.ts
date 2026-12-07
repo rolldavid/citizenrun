@@ -32,6 +32,9 @@ export const JOB_NAMES = [
   'notify.push',
   'notify.push-receipts',
   'notify.deadlines',
+  // m5: sent by the media jobs before their handlers exist
+  'moderate.photo',
+  'legal.hold',
   // m5, built early with the dispute clock (D-976)
   'reports.sla',
   // m14
@@ -75,6 +78,8 @@ export const JOB_POLICIES = {
   'notify.push': 'standard',
   'notify.push-receipts': 'standard',
   'notify.deadlines': 'stately',
+  'moderate.photo': 'standard',
+  'legal.hold': 'standard',
   'reports.sla': 'stately',
   'money.poll': 'singleton',
   'money.load': 'singleton',
@@ -174,6 +179,18 @@ export type DeadlineChangeField = DeadlineChange['field'];
 
 /** The events a `notify.event` job turns into notifications (D-432). */
 export const NotifyEventSchema = z.discriminatedUnion('event', [
+  z.object({ event: z.literal('like'), postId: Id, actorId: Id }).strict(),
+  z.object({ event: z.literal('comment_live'), commentId: Id }).strict(),
+  z.object({ event: z.literal('repost'), repostId: Id }).strict(),
+  z
+    .object({
+      event: z.literal('follow'),
+      followerId: Id,
+      targetType: z.enum(['user', 'person']),
+      targetId: Id,
+    })
+    .strict(),
+  z.object({ event: z.literal('post_live'), postId: Id }).strict(),
   z.object({ event: z.literal('public_declaration'), declarationId: Id }).strict(),
   z
     .object({
@@ -186,6 +203,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       changes: z.array(DeadlineChangeSchema).min(1).max(20),
     })
     .strict(),
+  z.object({ event: z.literal('report_decided'), reportId: Id }).strict(),
   z
     .object({
       event: z.literal('account_notice'),
@@ -373,6 +391,8 @@ export const JOB_PAYLOADS = {
     })
     .strict(),
   'notify.deadlines': Empty,
+  'moderate.photo': ModeratePhotoPayloadSchema,
+  'legal.hold': LegalHoldPayloadSchema,
   'reports.sla': z.object({ scope: z.enum(['hourly', 'digest']) }).strict(),
   'money.poll': Empty,
   'money.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),

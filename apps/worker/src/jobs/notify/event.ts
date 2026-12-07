@@ -473,6 +473,15 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
         return accountNotice(payload, ctx, now);
       case 'admin_alert':
         return adminAlert(payload, ctx, now);
+      case 'like':
+      case 'comment_live':
+      case 'repost':
+      case 'follow':
+      case 'post_live':
+      case 'report_decided':
+        // Sent before their notification steps are built; each step replaces its arm.
+        ctx.log.warn('notify.event.unsupported', { notifyEvent: payload.event });
+        return;
       default:
         return assertNever(payload);
     }

@@ -134,6 +134,14 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
   'notify.deadlines': {},
+  'moderate.photo': { target: 'post_media', mediaId: SAMPLE_ID },
+  'legal.hold': {
+    holdId: SAMPLE_ID,
+    reason: 'ncmec_report',
+    targetType: 'post_media',
+    targetId: SAMPLE_ID,
+    adminId: null,
+  },
   'reports.sla': { scope: 'digest' },
   'money.poll': {},
   'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
@@ -463,6 +471,51 @@ describe('the job list', () => {
     ]);
   });
 
+  it('the names the media jobs send before their handlers take ids only', () => {
+    // In the job list's order: moderate.photo, then legal.hold, before the dispute clock's reports.sla.
+    expect(JOB_NAMES.slice(JOB_NAMES.indexOf('notify.deadlines'))).toEqual([
+      'notify.deadlines',
+      'moderate.photo',
+      'legal.hold',
+      'reports.sla',
+      'money.poll',
+      'money.load',
+      'record-reports.export',
+      'record-overrides.export',
+      'record-reports.sla',
+    ]);
+    expect(JOB_POLICIES['moderate.photo']).toBe('standard');
+    expect(JOB_POLICIES['legal.hold']).toBe('standard');
+    expect(JOB_PAYLOADS['moderate.photo']).toBe(ModeratePhotoPayloadSchema);
+    expect(JOB_PAYLOADS['legal.hold']).toBe(LegalHoldPayloadSchema);
+    const photos: JobPayload<'moderate.photo'>[] = [
+      { target: 'post_media', mediaId: SAMPLE_ID },
+      { target: 'avatar', userId: SAMPLE_ID, uploadId: SAMPLE_ID },
+      { target: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID },
+    ];
+    for (const photo of photos) {
+      expect(JOB_PAYLOADS['moderate.photo'].parse(photo), photo.target).toEqual(photo);
+    }
+    expect(
+      JOB_PAYLOADS['moderate.photo'].safeParse({ target: 'message', messageId: SAMPLE_ID }).success,
+    ).toBe(false);
+    const hold: JobPayload<'legal.hold'> = {
+      holdId: SAMPLE_ID,
+      reason: 'ncmec_report',
+      targetType: 'user',
+      targetId: SAMPLE_ID,
+      adminId: null,
+    };
+    expect(JOB_PAYLOADS['legal.hold'].parse(hold)).toEqual(hold);
+    expect(JOB_PAYLOADS['legal.hold'].safeParse({ ...hold, adminId: undefined }).success).toBe(
+      false,
+    );
+    expect(JOB_PAYLOADS['legal.hold'].safeParse({ ...hold, note: 'x' }).success).toBe(false);
+    for (const name of ['moderate.photo', 'legal.hold'] as const) {
+      expect(walkSchema(name, JOB_PAYLOADS[name]).violations, name).toEqual([]);
+    }
+  });
+
   it('reports.sla takes its scope and nothing else', () => {
     const schema = JOB_PAYLOADS['reports.sla'];
     expect(JOB_POLICIES['reports.sla']).toBe('stately');
@@ -632,8 +685,51 @@ describe('the notification vocabularies', () => {
     expect(NotifyEventSchema.safeParse(notice).success).toBe(true);
     expect(NotifyEventSchema.safeParse({ ...notice, kind: 'links_decided' }).success).toBe(false);
     expect(
-      NotifyEventSchema.safeParse({ event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID }).success,
+      NotifyEventSchema.safeParse({
+        event: 'help_offer',
+        userId: SAMPLE_ID,
+        candidateUserId: SAMPLE_ID,
+      }).success,
     ).toBe(false);
+    expect(
+      NotifyEventSchema.safeParse({ event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID, x: 1 })
+        .success,
+    ).toBe(false);
+  });
+
+  it('the social events of this milestone parse with ids only', () => {
+    const events = [
+      { event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID },
+      { event: 'comment_live', commentId: SAMPLE_ID },
+      { event: 'repost', repostId: SAMPLE_ID },
+      { event: 'follow', followerId: SAMPLE_ID, targetType: 'user', targetId: SAMPLE_ID },
+      { event: 'follow', followerId: SAMPLE_ID, targetType: 'person', targetId: SAMPLE_ID },
+      { event: 'post_live', postId: SAMPLE_ID },
+      { event: 'report_decided', reportId: SAMPLE_ID },
+    ];
+    for (const event of events) {
+      expect(NotifyEventSchema.parse(event), event.event).toEqual(event);
+    }
+    expect(
+      NotifyEventSchema.safeParse({
+        event: 'follow',
+        followerId: SAMPLE_ID,
+        targetType: 'office',
+        targetId: SAMPLE_ID,
+      }).success,
+    ).toBe(false);
+    expect(NotifyEventSchema.options.map((option) => option.shape.event.value)).toEqual([
+      'like',
+      'comment_live',
+      'repost',
+      'follow',
+      'post_live',
+      'public_declaration',
+      'deadline_changed',
+      'report_decided',
+      'account_notice',
+      'admin_alert',
+    ]);
   });
 
   it('a push names a notification or a group of one type, for up to ten sessions', () => {
@@ -745,14 +841,13 @@ describe('the moderation and compliance payloads', () => {
     ]);
   });
 
-  it('no new queue name is listed yet, and reports.sla keeps its row', () => {
+  it('a name is listed only once its sender or handler is built, and reports.sla keeps its row', () => {
+    // moderate.photo and legal.hold arrive with the media jobs that send them.
     for (const name of [
       'media.process.video',
       'moderate.text',
       'moderate.release',
-      'moderate.photo',
       'moderate.sweep',
-      'legal.hold',
       'legal.destroy',
       'ai.ledger-sync',
       'replay.log',
