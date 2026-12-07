@@ -168,3 +168,9 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
   quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
   citation: 49 CFR 71.6
+- state: MT
+  default: America/Denver
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-9.html
+  quote: From the junction of the Idaho-Montana boundary with the boundary between the United States and Canada southerly along the Idaho-Montana boundary to the boundary line between Idaho County, Idaho, and Lemhi County, Idaho;
+  citation: 49 CFR 71.9(a)
