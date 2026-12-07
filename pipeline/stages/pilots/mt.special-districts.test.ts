@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { mtSpecialDistrictsPart } from '@citizenrun/rules/states/mt/special-districts';
 import { describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { SidecarSchema } from '../../testing/saved-sample.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { matchUnit } from '../expand/match.ts';
@@ -187,16 +188,14 @@ describe('Montana special districts', () => {
   });
 
   it('the listing fixture carries its sidecar', async () => {
-    const meta = JSON.parse(await readFile(join(FIXTURE, 'listing.meta.json'), 'utf8')) as {
-      readonly url: string;
-      readonly rows: number;
-      readonly sha256: string;
-    };
+    const meta = SidecarSchema.parse(
+      JSON.parse(await readFile(join(FIXTURE, 'listing.json.meta.json'), 'utf8')),
+    );
     const text = await readFile(join(FIXTURE, 'listing.json'), 'utf8');
     expect(meta.url).toBe(
       'https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip',
     );
-    expect(meta.rows).toBe((await listing()).length);
+    expect(meta.transformations?.join(' ')).toContain('740 rows');
     expect(createHash('sha256').update(text).digest('hex')).toBe(meta.sha256);
   });
 });
