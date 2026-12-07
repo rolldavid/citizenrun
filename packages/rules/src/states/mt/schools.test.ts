@@ -50,6 +50,16 @@ const DECLARATION_WINDOW = {
   validTo: null,
 } as const;
 
+const PETITION_STATUTE = {
+  citation: 'MCA 13-10-503(2)',
+  sourceUrl:
+    'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0050/section_0030/0130-0100-0050-0030.html',
+  quote:
+    'each petition for nomination must be filed before the scheduled primary election or the filing deadline for the special or general election if a primary election is not scheduled.',
+  validFrom: '2026-01-01',
+  validTo: null,
+} as const;
+
 /** One declaration per (track set, track) pair the fixtures exercise (PIPE-rules-fixtures rule 5). */
 const declaredRules: readonly RuleDeclaration[] = [
   {
@@ -95,6 +105,27 @@ const declaredRules: readonly RuleDeclaration[] = [
         'The 105-to-90-day window of 13-10-201(7) as 2025 HB 207 left it first applies to the 2026 primary; 2026 is its only published year.',
     },
   },
+  {
+    // The petitions' week-before day is the last Monday in May, Memorial Day (1-1-216), so
+    // 1-1-307 always moves it to the Tuesday; the 2026 calendar marks the move.
+    id: 'mt.mt_school_partisan.independent',
+    trackSet: MT_SCHOOL_PARTISAN,
+    track: 'independent',
+    rolled: {
+      caseId: 'mt-2026-general-county-superintendent-independent',
+      field: 'petitionDue',
+      unrolled: '2026-05-25',
+      direction: 'next_business_day',
+    },
+    years: {
+      newRegime: true,
+      since: '2026-01-01',
+      statute: PETITION_STATUTE,
+      fields: ['closesOn'],
+      reason:
+        'The part serves the county superintendent from the 2026 cycle (13-10-503 as 2025 HB 207 left it); the 2026 general is its only published year.',
+    },
+  },
 ];
 
 const suite: StateSuiteInput = {
@@ -112,11 +143,8 @@ const suite: StateSuiteInput = {
     'beaverheadcountymt.gov',
     'yellowstonecountymt.gov',
   ],
-  // School elections are nonpartisan. The county superintendent of schools is partisan, and its
-  // independent filer case waits for a published 2026 calendar that states the independent
-  // petition's dates (the Secretary of State's calendar host refused): the type is listed in the
-  // family record for the state test, not here.
-  partisanOfficeTypes: [],
+  // School elections are nonpartisan; the county superintendent of schools is partisan.
+  partisanOfficeTypes: ['school-superintendent'],
   partyPrimaryExempt: false,
 };
 
@@ -271,14 +299,16 @@ describe('MT school and education rules', () => {
       office: superintendent,
       contest: general('2026-11-03'),
     });
-    // The declaration of intent in the window of 13-10-201(7), the petition filed before the
-    // primary (13-10-503(2)), signed by 4% of the last winner's vote (13-10-502(2)(b)).
+    // The declaration of intent and the petition filed before the primary (13-10-503(2)): by
+    // Monday 1 June; the signatures a week earlier, Monday 25 May, Memorial Day, so Tuesday 26 May
+    // (1-1-307), as the Secretary of State's 2026 calendar publishes them; signed by 4% of the last
+    // winner's vote (13-10-502(2)(b)).
     expect([
       independent?.track,
-      independent?.opensOn?.value,
+      independent?.opensOn,
       independent?.closesOn.value,
       independent?.petitionDue?.value,
-    ]).toEqual(['independent', '2026-02-17', '2026-03-04', '2026-06-01']);
+    ]).toEqual(['independent', null, '2026-06-01', '2026-05-26']);
     expect(independent?.signatures?.value).toEqual({
       kind: 'percent_of_votes',
       percent: 4,
@@ -288,6 +318,37 @@ describe('MT school and education rules', () => {
     expect([generalWriteIn?.track, generalWriteIn?.closesOn.value]).toEqual([
       'write_in',
       '2026-08-05',
+    ]);
+  });
+
+  it('a community college trustee files with the county election administrator', () => {
+    // 20-15-221(4): in the period of 20-3-305(2), with the county election administrator.
+    const college = {
+      ...trustee,
+      templateKey: 'community-college-trustees',
+      officeTypeId: 'community-college-board',
+    };
+    const [declaration, writeIn] = rules.filingTracks({
+      office: college,
+      contest: general('2026-05-05'),
+    });
+    expect([
+      declaration?.track,
+      declaration?.opensOn?.value,
+      declaration?.closesOn.value,
+      declaration?.whereToFile?.value,
+      declaration?.whereToFile?.citation.citation,
+    ]).toEqual([
+      'nonpartisan',
+      '2025-12-11',
+      '2026-02-09',
+      'the county election administrator',
+      'MCA 20-15-221(4)',
+    ]);
+    expect([writeIn?.track, writeIn?.closesOn.value, writeIn?.whereToFile]).toEqual([
+      'write_in',
+      '2026-03-02',
+      null,
     ]);
   });
 
