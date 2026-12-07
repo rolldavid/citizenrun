@@ -1,0 +1,493 @@
+schema_version: 1
+state: 'WV'
+calendar_pages:
+  - url: 'https://sos.wv.gov/elections/election-administrators/manuals-training-and-guidance'
+    scope: 'state'
+    notes: 'Secretary of State: the County Clerk Election Calendar and the Running for Office guide of the current cycle'
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of West Virginia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+        citation: 'W. Va. Const. art. VII, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'A person who has been elected or who has served as governor during all or any part of two consecutive terms shall be ineligible for the office of governor during any part of the term immediately following the second of the two consecutive terms.'
+      citation: 'W. Va. Const. art. VII, § 4'
+    schedule: 'wv_state_officers'
+    track_set: 'wv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+      quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
+      citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office; but the governor and judges must have attained the age of thirty, and the attorney general and senators the age of twenty-five years, at the beginning of their respective terms of service; and must have been citizens of the state for five years next preceding their election or appointment, or be citizens at the time this constitution goes into operation.'
+        citation: 'W. Va. Const. art. IV, § 4'
+      - kind: 'residency'
+        value: 'citizen of West Virginia for the five years before the election'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office; but the governor and judges must have attained the age of thirty, and the attorney general and senators the age of twenty-five years, at the beginning of their respective terms of service; and must have been citizens of the state for five years next preceding their election or appointment, or be citizens at the time this constitution goes into operation.'
+        citation: 'W. Va. Const. art. IV, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other office during the term'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'None of the executive officers mentioned in this article shall hold any other office during the term of his service.'
+        citation: 'W. Va. Const. art. VII, § 4'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'West Virginia Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+        citation: 'W. Va. Const. art. VII, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    term_limit_terms: null
+    schedule: 'wv_state_officers'
+    track_set: 'wv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+      quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
+      citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+        quote: 'SECRETARY OF STATE Term: 4 years Minimum Age: 18 years'
+        citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other office during the term'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'None of the executive officers mentioned in this article shall hold any other office during the term of his service.'
+        citation: 'W. Va. Const. art. VII, § 4'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of West Virginia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+        citation: 'W. Va. Const. art. VII, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    term_limit_terms: null
+    schedule: 'wv_state_officers'
+    track_set: 'wv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+      quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
+      citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office; but the governor and judges must have attained the age of thirty, and the attorney general and senators the age of twenty-five years, at the beginning of their respective terms of service; and must have been citizens of the state for five years next preceding their election or appointment, or be citizens at the time this constitution goes into operation.'
+        citation: 'W. Va. Const. art. IV, § 4'
+      - kind: 'residency'
+        value: 'citizen of West Virginia for the five years before the election'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office; but the governor and judges must have attained the age of thirty, and the attorney general and senators the age of twenty-five years, at the beginning of their respective terms of service; and must have been citizens of the state for five years next preceding their election or appointment, or be citizens at the time this constitution goes into operation.'
+        citation: 'W. Va. Const. art. IV, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other office during the term'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'None of the executive officers mentioned in this article shall hold any other office during the term of his service.'
+        citation: 'W. Va. Const. art. VII, § 4'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'West Virginia State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+        citation: 'W. Va. Const. art. VII, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    term_limit_terms: null
+    schedule: 'wv_state_officers'
+    track_set: 'wv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+      quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
+      citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+        quote: 'STATE TREASURER Term: 4 years Minimum Age: 18 years'
+        citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other office during the term'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'None of the executive officers mentioned in this article shall hold any other office during the term of his service.'
+        citation: 'W. Va. Const. art. VII, § 4'
+    district: null
+    wikidata_position: 'Q108807600'
+    roster_url: 'https://wvtreasury.gov/About/Meet-the-Treasurer'
+  - key: 'state-auditor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'West Virginia State Auditor'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+        citation: 'W. Va. Const. art. VII, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    term_limit_terms: null
+    schedule: 'wv_state_officers'
+    track_set: 'wv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+      quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
+      citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+        quote: 'STATE AUDITOR Term: 4 years Minimum Age: 18 years'
+        citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other office during the term'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'None of the executive officers mentioned in this article shall hold any other office during the term of his service.'
+        citation: 'W. Va. Const. art. VII, § 4'
+    district: null
+    wikidata_position: 'Q108838172'
+    roster_url: 'https://www.wvsao.gov/About'
+  - key: 'commissioner-of-agriculture'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'West Virginia Commissioner of Agriculture'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://code.wvlegislature.gov/19-1-2/'
+        quote: 'The commissioner of agriculture shall be elected by the qualified voters of the state at the same time and in the same manner as other state officers are elected, and shall hold office for a term of four years and until his or her successor is elected and qualified.'
+        citation: 'W. Va. Code § 19-1-2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://code.wvlegislature.gov/19-1-2/'
+      quote: 'The commissioner of agriculture shall be elected by the qualified voters of the state at the same time and in the same manner as other state officers are elected, and shall hold office for a term of four years and until his or her successor is elected and qualified.'
+      citation: 'W. Va. Code § 19-1-2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The executive department shall consist of a governor, secretary of state, auditor, treasurer, commissioner of agriculture and attorney general, who shall be ex officio reporter of the court of appeals. Their terms of office shall be four years, and shall commence on the first Monday after the second Wednesday of January next after their election.'
+      citation: 'W. Va. Const. art. VII, § 1'
+    term_limit_terms: null
+    schedule: 'wv_state_officers'
+    track_set: 'wv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+      quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
+      citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+        quote: 'COMMISSIONER OF AGRICULTURE Term: 4 years Minimum Age: 18 years'
+        citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other office during the term'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'None of the executive officers mentioned in this article shall hold any other office during the term of his service.'
+        citation: 'W. Va. Const. art. VII, § 4'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://agriculture.wv.gov/'
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district:
+      count:
+        value: 2
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'Every district shall elect two senators, but, where the district is composed of more than one county, both shall not be chosen from the same county.'
+        citation: 'W. Va. Const. art. VI, § 4'
+      arrangement: 'together'
+      position_label_pattern: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+        seats_up: 1
+    term_years:
+      value: 4
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'Senators shall be elected for the term of four years, and delegates for the term of two years.'
+      citation: 'W. Va. Const. art. VI, § 3'
+    term_limit_terms: null
+    term_start:
+      value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The terms of such officers, not elected, or appointed to fill a vacancy, shall, unless herein otherwise provided, begin on the first day of January; and of the members of the Legislature, on the first day of December next succeeding their election.'
+      citation: 'W. Va. Const. art. IV, § 7'
+    partisan:
+      value: true
+      source_url: 'https://sos.wv.gov/media/468/download?inline'
+      quote: 'Candidates for the following offices will be nominated in the 2026 Primary Election: • U.S. Senate • U.S. House of Representatives • State Senator • State Senator Unexpired Term (Districts 3 and 17) • House of Delegates'
+      citation: '2026 Running for Office Guide (West Virginia Secretary of State)'
+    pay:
+      kind: 'salary'
+      amount_cents: 2400000
+      period: 'year'
+      source_url: 'https://sos.wv.gov/media/468/download?inline'
+      quote: 'STATE SENATE Term: 4 years Minimum Age: 25 years Salary: $24,000'
+      citation: 'W. Va. Code § 4-2A-2; 2026 Running for Office Guide (West Virginia Secretary of State)'
+    schedule: 'wv_senate'
+    track_set: 'wv_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office; but the governor and judges must have attained the age of thirty, and the attorney general and senators the age of twenty-five years, at the beginning of their respective terms of service; and must have been citizens of the state for five years next preceding their election or appointment, or be citizens at the time this constitution goes into operation.'
+        citation: 'W. Va. Const. art. IV, § 4'
+      - kind: 'residency'
+        value: 'citizen of West Virginia for the five years before the election'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office; but the governor and judges must have attained the age of thirty, and the attorney general and senators the age of twenty-five years, at the beginning of their respective terms of service; and must have been citizens of the state for five years next preceding their election or appointment, or be citizens at the time this constitution goes into operation.'
+        citation: 'W. Va. Const. art. IV, § 4'
+      - kind: 'residency'
+        value: 'resident of the district or county for the year before the election'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person shall be a senator or delegate who has not for one year next preceding his election, been a resident within the district or county from which he is elected'
+        citation: 'W. Va. Const. art. VI, § 12'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other lucrative office or employment under the state or the United States, and may not be a member of Congress, a sheriff, a constable or a clerk of a court of record'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person holding any other lucrative office or employment under this state, the United States, or any foreign government; no member of Congress; and no person who is sheriff, constable, or clerk of any court of record, shall be eligible to a seat in the Legislature.'
+        citation: 'W. Va. Const. art. VI, § 13'
+  - office_type: 'state-house'
+    title: 'Member of the House of Delegates, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'Senators shall be elected for the term of four years, and delegates for the term of two years.'
+      citation: 'W. Va. Const. art. VI, § 3'
+    term_limit_terms: null
+    term_start:
+      value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The terms of such officers, not elected, or appointed to fill a vacancy, shall, unless herein otherwise provided, begin on the first day of January; and of the members of the Legislature, on the first day of December next succeeding their election.'
+      citation: 'W. Va. Const. art. IV, § 7'
+    partisan:
+      value: true
+      source_url: 'https://sos.wv.gov/media/468/download?inline'
+      quote: 'Candidates for the following offices will be nominated in the 2026 Primary Election: • U.S. Senate • U.S. House of Representatives • State Senator • State Senator Unexpired Term (Districts 3 and 17) • House of Delegates'
+      citation: '2026 Running for Office Guide (West Virginia Secretary of State)'
+    pay:
+      kind: 'salary'
+      amount_cents: 2400000
+      period: 'year'
+      source_url: 'https://sos.wv.gov/media/468/download?inline'
+      quote: 'HOUSE OF DELEGATES Term: 2 years Minimum Age: 18 years Salary: $24,000'
+      citation: 'W. Va. Code § 4-2A-2; 2026 Running for Office Guide (West Virginia Secretary of State)'
+    schedule: 'wv_general'
+    track_set: 'wv_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sos.wv.gov/media/468/download?inline'
+        quote: 'HOUSE OF DELEGATES Term: 2 years Minimum Age: 18 years'
+        citation: '2026 Running for Office Guide (West Virginia Secretary of State)'
+      - kind: 'residency'
+        value: 'resident of the district or county for the year before the election'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person shall be a senator or delegate who has not for one year next preceding his election, been a resident within the district or county from which he is elected'
+        citation: 'W. Va. Const. art. VI, § 12'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other lucrative office or employment under the state or the United States, and may not be a member of Congress, a sheriff, a constable or a clerk of a court of record'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person holding any other lucrative office or employment under this state, the United States, or any foreign government; no member of Congress; and no person who is sheriff, constable, or clerk of any court of record, shall be eligible to a seat in the Legislature.'
+        citation: 'W. Va. Const. art. VI, § 13'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://sos.wv.gov/media/468/download?inline'
+      quote: 'Candidates for the following offices will be nominated in the 2026 Primary Election: • U.S. Senate • U.S. House of Representatives • State Senator • State Senator Unexpired Term (Districts 3 and 17) • House of Delegates'
+      citation: '2026 Running for Office Guide (West Virginia Secretary of State)'
+    schedule: 'wv_general'
+    track_set: 'wv_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://sos.wv.gov/media/468/download?inline'
+      quote: 'Candidates for the following offices will be nominated in the 2026 Primary Election: • U.S. Senate • U.S. House of Representatives • State Senator • State Senator Unexpired Term (Districts 3 and 17) • House of Delegates'
+      citation: '2026 Running for Office Guide (West Virginia Secretary of State)'
+    schedule: 'wv_general'
+    track_set: 'wv_partisan'
+eligibility_common:
+  - kind: 'other'
+    value: 'a citizen entitled to vote'
+    source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+    quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office; but the governor and judges must have attained the age of thirty, and the attorney general and senators the age of twenty-five years, at the beginning of their respective terms of service; and must have been citizens of the state for five years next preceding their election or appointment, or be citizens at the time this constitution goes into operation.'
+    citation: 'W. Va. Const. art. IV, § 4'
