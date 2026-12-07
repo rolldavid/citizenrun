@@ -285,28 +285,62 @@ describe('the job list', () => {
     expect(schema.safeParse({ exportId: SAMPLE_ID, userId: SAMPLE_ID }).success).toBe(false);
   });
 
-  it('a media.process.image payload names an avatar upload by its ids', () => {
+  it('a media.process.image payload names an avatar upload or a post medium by its ids', () => {
     const schema = JOB_PAYLOADS['media.process.image'];
     const avatar = { target: 'avatar', userId: SAMPLE_ID, uploadId: SAMPLE_ID };
     expect(schema.safeParse(avatar).success).toBe(true);
     expect(schema.safeParse({ ...avatar, uploadId: 'not-a-uuid' }).success).toBe(false);
     expect(schema.safeParse({ ...avatar, key: 'incoming/x.jpg' }).success).toBe(false);
-    // The other targets arrive with their paths in later milestones.
-    expect(schema.safeParse({ target: 'post_media', mediaId: SAMPLE_ID }).success).toBe(false);
+    const postMedia = { target: 'post_media', mediaId: SAMPLE_ID };
+    expect(schema.parse(postMedia)).toEqual(postMedia);
+    expect(schema.safeParse({ ...postMedia, mediaId: 'not-a-uuid' }).success).toBe(false);
+    expect(schema.safeParse({ ...postMedia, postId: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ target: 'post_media' }).success).toBe(false);
+    // Message photos and person photos arrive with their paths in later milestones.
     expect(schema.safeParse({ target: 'message', messageId: SAMPLE_ID }).success).toBe(false);
+    expect(
+      schema.safeParse({ target: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID })
+        .success,
+    ).toBe(false);
+    expect(walkSchema('media.process.image', schema).violations).toEqual([]);
   });
 
-  it('an uploads.cleanup payload names an avatar upload by its ids', () => {
+  it('an uploads.cleanup payload names a post, an avatar upload or an upload by its ids', () => {
     const schema = JOB_PAYLOADS['uploads.cleanup'];
     const avatar = { scope: 'avatar', userId: SAMPLE_ID, uploadId: SAMPLE_ID };
     expect(schema.safeParse(avatar).success).toBe(true);
     expect(schema.safeParse({ scope: 'avatar', userId: SAMPLE_ID }).success).toBe(false);
     expect(schema.safeParse({ ...avatar, prefix: 'avatars/' }).success).toBe(false);
-    // The other scopes arrive with their paths in later milestones.
-    expect(schema.safeParse({ scope: 'upload', uploadId: SAMPLE_ID }).success).toBe(false);
+    const post = { scope: 'post', postId: SAMPLE_ID, uploadIds: [SAMPLE_ID] };
+    expect(schema.parse(post)).toEqual(post);
+    expect(schema.parse({ ...post, uploadIds: [] })).toEqual({ ...post, uploadIds: [] });
+    expect(schema.safeParse({ scope: 'post', postId: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ ...post, uploadIds: ['not-a-uuid'] }).success).toBe(false);
+    expect(schema.safeParse({ ...post, prefix: 'posts/' }).success).toBe(false);
+    const upload = { scope: 'upload', uploadId: SAMPLE_ID };
+    expect(schema.parse(upload)).toEqual(upload);
+    expect(schema.safeParse({ ...upload, userId: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'upload' }).success).toBe(false);
+    // Person photos arrive with their path in a later milestone.
     expect(
-      schema.safeParse({ scope: 'post', postId: SAMPLE_ID, uploadIds: [SAMPLE_ID] }).success,
+      schema.safeParse({ scope: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID }).success,
     ).toBe(false);
+    expect(walkSchema('uploads.cleanup', schema).violations).toEqual([]);
+  });
+
+  it('a post cleanup names at most ten uploads', () => {
+    const schema = JOB_PAYLOADS['uploads.cleanup'];
+    const ids = (count: number): string[] =>
+      Array.from(
+        { length: count },
+        (_, index) => `0195d2c4-7a10-7c3e-9a51-${index.toString(16).padStart(12, '0')}`,
+      );
+    expect(schema.safeParse({ scope: 'post', postId: SAMPLE_ID, uploadIds: ids(10) }).success).toBe(
+      true,
+    );
+    expect(schema.safeParse({ scope: 'post', postId: SAMPLE_ID, uploadIds: ids(11) }).success).toBe(
+      false,
+    );
   });
 
   it('a cleanup.retention payload names its scope only', () => {

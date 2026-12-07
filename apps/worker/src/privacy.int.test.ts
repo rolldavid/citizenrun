@@ -27,17 +27,21 @@ import {
   insertJurisdiction,
   insertNotification,
   insertOffice,
+  insertPost,
+  insertPostMedia,
   insertPushToken,
   insertRecordOverride,
   insertRecordReport,
   insertUpload,
   insertUser,
   listTestKeys,
+  putTestObject,
   writeFixtureBundle,
   zzBundle,
   zzGeometry,
 } from '@citizenrun/db/testing';
 import { JOB_NAMES, newId } from '@citizenrun/shared';
+import { postMediaKeys } from '@citizenrun/shared/storage';
 import type * as Shared from '@citizenrun/shared';
 import type { JobName } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
@@ -354,9 +358,93 @@ function expectNoMediaValueLogged(
   expect(anyLineHolds('example.test')).toBe(false);
   expect(anyLineHolds('incoming/')).toBe(false);
   expect(anyLineHolds('avatars/')).toBe(false);
+  expect(anyLineHolds('posts/')).toBe(false);
   for (const key of keys) {
     expect(anyLineHolds(key)).toBe(false);
   }
+}
+
+/**
+ * A photo of a processing post by `author`, whose caption carries the marker: the post upload's
+ * original under its key and an unfinished medium holding the keys the route writes.
+ */
+async function postPhotoOf(
+  clock: FakeClock,
+  author: { id: string },
+  bytes: Uint8Array,
+): Promise<{ postId: string; uploadId: string; keys: string[]; mediaId: string }> {
+  const post = await insertPost(getTestDb(), {
+    authorId: author.id,
+    status: 'processing',
+    caption: `Fixture caption ${marker()}`,
+  });
+  const upload = await insertUpload(getTestDb(), {
+    userId: author.id,
+    purpose: 'post',
+    kind: 'photo',
+    declaredBytes: bytes.byteLength,
+    consumedAt: clock.now(),
+  });
+  await putTestObject('media', upload.key, bytes, 'image/jpeg');
+  const mediaId = newId();
+  const keys = postMediaKeys(post.id, mediaId, 'image');
+  await insertPostMedia(getTestDb(), {
+    id: mediaId,
+    postId: post.id,
+    uploadId: upload.id,
+    unfinished: true,
+    objectKey: keys.object,
+    thumbKey: keys.thumb,
+    posterKey: keys.poster,
+  });
+  return {
+    postId: post.id,
+    uploadId: upload.id,
+    mediaId,
+    keys: [upload.key, keys.object, keys.thumb],
+  };
+}
+
+// Post photos: the author's email and the post's caption carry the marker.
+async function postPhotoPaths(clock: FakeClock, user: { id: string }): Promise<string[]> {
+  // Success: the photo passes and the post goes live.
+  const passed = await postPhotoOf(clock, user, await solidJpeg(800, 600));
+  const done = await runJob(
+    mediaProcessImage,
+    { target: 'post_media', mediaId: passed.mediaId },
+    {
+      clock,
+    },
+  );
+  expect(done.outcome).toBe('completed');
+  expect(captureLogs().lines.some((line) => line.parsed.event === 'media.done')).toBe(true);
+
+  // Retry: the bucket is unreachable, so the job throws.
+  const waiting = await postPhotoOf(clock, user, await solidJpeg(800, 600));
+  const retried = await runJob(
+    mediaProcessImage,
+    { target: 'post_media', mediaId: waiting.mediaId },
+    { clock, media: await missingMediaBucket() },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  // Permanent: a truncated JPEG is refused for good and the post fails.
+  const broken = await postPhotoOf(clock, user, truncated(await solidJpeg(800, 600)));
+  const refused = await runJob(
+    mediaProcessImage,
+    { target: 'post_media', mediaId: broken.mediaId },
+    { clock },
+  );
+  expect(refused.outcome).toBe('completed');
+  expect(
+    captureLogs().lines.some(
+      (line) =>
+        line.parsed.event === 'media.failed' &&
+        line.parsed.target === 'post_media' &&
+        line.parsed.reason === 'undecodable',
+    ),
+  ).toBe(true);
+  return [passed, waiting, broken].flatMap((photo) => [...photo.keys, photo.uploadId]);
 }
 
 async function mediaProcessImagePaths(): Promise<void> {
@@ -392,10 +480,12 @@ async function mediaProcessImagePaths(): Promise<void> {
     ),
   ).toBe(true);
 
-  expectNoMediaValueLogged(
-    user,
-    [passed, waiting, broken].flatMap((fixture) => [fixture.upload.key, fixture.keys.small]),
-  );
+  const postKeys = await postPhotoPaths(clock, user);
+
+  expectNoMediaValueLogged(user, [
+    ...[passed, waiting, broken].flatMap((fixture) => [fixture.upload.key, fixture.keys.small]),
+    ...postKeys,
+  ]);
 }
 
 async function uploadsCleanupPaths(): Promise<void> {
@@ -421,7 +511,27 @@ async function uploadsCleanupPaths(): Promise<void> {
     true,
   );
 
-  expectNoMediaValueLogged(user, [old.upload.key, current.keys.small]);
+  // Success, scope `post`: a failed post's derivatives and original go.
+  const failed = await postPhotoOf(clock, user, await solidJpeg(80, 60));
+  await getTestDb().execute(
+    sql`update posts set status = 'failed' where id = ${failed.postId}::uuid`,
+  );
+  for (const key of failed.keys.slice(1)) {
+    await putTestObject('media', key, await solidJpeg(20, 20), 'image/jpeg');
+  }
+  const post = await runJob(
+    uploadsCleanup,
+    { scope: 'post', postId: failed.postId, uploadIds: [failed.uploadId] },
+    { clock },
+  );
+  expect(post.outcome).toBe('completed');
+  expect(
+    captureLogs().lines.some(
+      (line) => line.parsed.event === 'uploads.cleanup.done' && line.parsed.scope === 'post',
+    ),
+  ).toBe(true);
+
+  expectNoMediaValueLogged(user, [old.upload.key, current.keys.small, ...failed.keys]);
 }
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -1256,7 +1366,7 @@ describe('worker privacy', () => {
     await runCovered('account.export');
   });
 
-  it('avatar processing never logs the user or an object key', async () => {
+  it('photo processing never logs the user, a caption or an object key', async () => {
     await runCovered('media.process.image');
   });
 

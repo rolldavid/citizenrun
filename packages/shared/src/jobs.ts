@@ -317,8 +317,10 @@ export const ReplayLogPayloadSchema = z
   })
   .strict();
 
-// The item a `media.process.image` job re-encodes. Milestone 1 has avatars only.
+// The item a `media.process.image` job re-encodes. Message photos and person photos arrive with
+// their paths.
 const MediaTargetSchema = z.discriminatedUnion('target', [
+  z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
   z.object({ target: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
 ]);
 
@@ -344,7 +346,9 @@ export const JOB_PAYLOADS = {
   'account.export': z.object({ exportId: Id }).strict(),
   'cleanup.retention': z.object({ scope: z.enum(['hourly', 'nightly']) }).strict(),
   'uploads.cleanup': z.discriminatedUnion('scope', [
+    z.object({ scope: z.literal('post'), postId: Id, uploadIds: z.array(Id).max(10) }).strict(),
     z.object({ scope: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
+    z.object({ scope: z.literal('upload'), uploadId: Id }).strict(),
   ]),
   'media.process.image': MediaTargetSchema,
   'notify.email': z.discriminatedUnion('template', [
