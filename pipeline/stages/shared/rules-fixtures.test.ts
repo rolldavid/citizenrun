@@ -35,6 +35,28 @@ describe('rulesFixtureInfo', () => {
     });
   });
 
+  it('counts the fixtures of the family folders too (D-950)', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'rules-fixtures-'));
+    temps.push(root);
+    const dir = join(root, 'packages', 'rules', 'src', '__fixtures__', 'zz');
+    await mkdir(join(dir, 'statewide'), { recursive: true });
+    await mkdir(join(dir, 'counties'), { recursive: true });
+    await writeFile(join(dir, 'index.ts'), 'export const ZZ_FIXTURES = [];\n');
+    await writeFile(
+      join(dir, 'statewide', '2026-general.fixtures.ts'),
+      "source: { retrievedOn: '2026-11-15' }\n",
+    );
+    await writeFile(
+      join(dir, 'counties', '2024-primary.fixtures.ts'),
+      "source: { retrievedOn: '2026-12-02' }\n",
+    );
+    await writeFile(join(dir, 'counties', 'offices.ts'), "// retrievedOn: '2027-01-01'\n");
+    expect(await rulesFixtureInfo(root, 'ZZ')).toEqual({
+      files: 2,
+      newestRetrievedOn: '2026-12-02',
+    });
+  });
+
   it('a missing folder has no fixtures', async () => {
     const root = await mkdtemp(join(tmpdir(), 'rules-fixtures-'));
     temps.push(root);

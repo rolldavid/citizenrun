@@ -777,10 +777,16 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
 
     it('item 3: the fixtures are listed and present', async () => {
       const dir = join(repoRoot(), 'packages', 'rules', 'src', '__fixtures__', st);
-      const files = (await readdir(dir)).filter((name) => name.endsWith('.fixtures.ts'));
-      const index = await readFile(join(dir, 'index.ts'), 'utf8');
-      const imports = [...index.matchAll(/from '\.\/([^']+\.fixtures)\.ts'/g)];
-      expect(imports.length).toBe(files.length);
+      // A state built by office family keeps each family's fixtures and index in a folder (D-950).
+      const entries = await readdir(dir, { recursive: true });
+      const files = entries.filter((name) => name.endsWith('.fixtures.ts'));
+      const indexes = entries.filter((name) => name === 'index.ts' || name.endsWith('/index.ts'));
+      let imports = 0;
+      for (const name of indexes) {
+        const index = await readFile(join(dir, name), 'utf8');
+        imports += [...index.matchAll(/from '\.\/([^'/]+\.fixtures)\.ts'/g)].length;
+      }
+      expect(imports).toBe(files.length);
       expect(files.length).toBeGreaterThanOrEqual(3);
       await expect(
         access(join(repoRoot(), 'packages', 'rules', 'src', 'states', `${st}.test.ts`)),
