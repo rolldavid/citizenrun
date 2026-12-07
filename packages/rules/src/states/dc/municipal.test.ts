@@ -100,16 +100,10 @@ describe('District of Columbia municipal family', () => {
       });
     }
     it('three years per rule, one with a roll', async () => {
-      // Only the 2024 and 2026 general election calendars were found on the Board's host; the
-      // third published year is still to be fixtured, and until then this is the one problem.
+      // The 2022, 2024 and 2026 general election calendars (2022 from a Wayback Machine copy of
+      // the Board's own file, D-955); no date moved, so the rule is declared never to roll.
       await eachZone(() => {
-        expect(checkThreeYearsAndRoll(suite)).toEqual([
-          {
-            check: 'three_years_and_roll',
-            where: 'dc.dc_muni_anc_petition.nonpartisan',
-            detail: 'cases in 2 contest years (2024, 2026); at least three are needed',
-          },
-        ]);
+        expect(checkThreeYearsAndRoll(suite)).toEqual([]);
         // The never-roll proof itself holds on the module through NEVER_ROLLS_LAST_YEAR.
         const [decl] = declaredRules;
         if (decl === undefined || !('never' in decl.rolled)) throw new Error('no never-roll rule');
@@ -229,7 +223,31 @@ describe('District of Columbia municipal family', () => {
   it('a contest other than the regular general election gives no papers', () => {
     expect(tracksOf(ANC_1A, { ...GENERAL_2026, date: '2026-11-04' })).toEqual([]);
     expect(tracksOf(ANC_1A, { ...GENERAL_2026, kind: 'special' })).toEqual([]);
-    expect(tracksOf(ANC_1A, { date: '2022-11-08', kind: 'general', party: null })).toEqual([]);
+    // Before D.C. Law 19-137 set the 90th-day deadline (5 June 2012), no rule is cited.
+    expect(tracksOf(ANC_1A, { date: '2010-11-02', kind: 'general', party: null })).toEqual([]);
+  });
+
+  it('before 2024 the petition has no cited hour and is presented to the Board', () => {
+    // Tuesday 8 November 2022 less 90 days is Wednesday 10 August 2022. The regulation that sets
+    // 5:00 p.m. was amended in December 2023 and April 2024, and its 2022 text was not read.
+    const [petition] = tracksOf(ANC_1A, { date: '2022-11-08', kind: 'general', party: null });
+    expect([
+      petition?.track,
+      petition?.closesOn.value,
+      petition?.petitionDue?.value,
+      petition?.closesTime,
+      petition?.whereToFile?.value,
+      petition?.whereToFile?.citation.citation,
+      petition?.signatures?.value,
+    ]).toEqual([
+      'nonpartisan',
+      '2022-08-10',
+      '2022-08-10',
+      null,
+      'District of Columbia Board of Elections',
+      'D.C. Code § 1-309.05(b)(1)(A)',
+      { kind: 'fixed', count: 25 },
+    ]);
   });
 
   it('certification has no date read in an official text', () => {
