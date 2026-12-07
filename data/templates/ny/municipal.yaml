@@ -1,0 +1,481 @@
+# New York: cities, villages and towns (the municipal fragment, D-950). New York City's own offices
+# sit on the city type by name; a village takes the Village Law's officers; every other city takes
+# the placeholder mayor and council, its charter unread; a town takes its supervisor, clerk and
+# superintendent of highways, and the placeholder council (its size turns on the town's class).
+schema_version: 1
+state: NY
+calendar_pages:
+  - url: https://citizenparticipation.westchestergov.com/election-dates/overview
+    scope: city
+    notes: "The Westchester County Board of Elections' election dates: the village election calendar and the political calendar."
+  - url: https://citizenparticipation.westchestergov.com/election-dates/overview
+    scope: township
+    notes: "The Westchester County Board of Elections' election dates: the political calendar's petition dates for town offices."
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.nysenate.gov/legislation/laws/CNS/A9S1
+      quote: Every local government, except a county wholly included within a city, shall have a legislative body elective by the people thereof.
+      citation: N.Y. Const. art. IX, § 1(a)
+    offices:
+      - key: nyc-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^New York city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+            quote: The mayor shall be elected at the general election in the year nineteen hundred sixty-five and every fourth year thereafter.
+            citation: New York City Charter § 4
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+          quote: The mayor shall hold office for a term of four years commencing on the first day of January after each such election.
+          citation: New York City Charter § 4
+        term_limit_terms: null
+        schedule: ny_muni_nyc
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nyc-public-advocate
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^New York city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Public Advocate'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+            quote: The public advocate shall be elected by the electors of the city at the same time and for the same term as in this charter prescribed for the mayor.
+            citation: New York City Charter § 24(a)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+          quote: The public advocate shall be elected by the electors of the city at the same time and for the same term as in this charter prescribed for the mayor.
+          citation: New York City Charter §§ 4, 24(a)
+        term_limit_terms: null
+        schedule: ny_muni_nyc
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nyc-comptroller
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^New York city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Comptroller'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+            quote: The comptroller shall be elected by the electors of the city at the same time and for the same terms as in this charter prescribed for the mayor.
+            citation: New York City Charter § 91
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+          quote: The comptroller shall be elected by the electors of the city at the same time and for the same terms as in this charter prescribed for the mayor.
+          citation: New York City Charter §§ 4, 91
+        term_limit_terms: null
+        schedule: ny_muni_nyc
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nyc-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ^New York city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 51
+            source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+            quote: The council shall consist of the public advocate and of fifty-one other members termed council members.
+            citation: New York City Charter § 22(a)
+          label_pattern: District {n}
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+          quote: the term of office of each council member shall commence on the first day of January after the elections and shall continue for four years thereafter
+          citation: New York City Charter § 25(a)
+        term_limit_terms: null
+        schedule: ny_muni_nyc
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: village-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nysenate.gov/legislation/laws/VIL/3-301
+            quote: The mayor, trustees and village justices shall be elective officers.
+            citation: N.Y. Village Law § 3-301(3)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.nysenate.gov/legislation/laws/VIL/3-302
+          quote: Except as is otherwise provided herein or in this chapter, the term of office of mayor, each trustee, treasurer and clerk shall be two official years
+          citation: N.Y. Village Law § 3-302(3)
+        term_limit_terms: null
+        schedule: ny_muni_village
+        track_set: ny_muni_village
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/15-108
+          quote: Party nominations of candidates for village offices in any county shall be made at a party caucus
+          citation: N.Y. Election Law § 15-108(2)(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: village-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Trustee'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.nysenate.gov/legislation/laws/VIL/3-301
+            quote: four trustees, except that the board of trustees of a village may change the number of trustees
+            citation: N.Y. Village Law § 3-301(1)(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://www.nysenate.gov/legislation/laws/VIL/3-301
+          quote: four trustees, except that the board of trustees of a village may change the number of trustees
+          citation: N.Y. Village Law § 3-301(1)(b)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.nysenate.gov/legislation/laws/VIL/3-302
+          quote: Except as is otherwise provided herein or in this chapter, the term of office of mayor, each trustee, treasurer and clerk shall be two official years
+          citation: N.Y. Village Law § 3-302(3)
+        term_limit_terms: null
+        schedule: ny_muni_village
+        track_set: ny_muni_village
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/15-108
+          quote: Party nominations of candidates for village offices in any county shall be made at a party caucus
+          citation: N.Y. Election Law § 15-108(2)(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-mayor
+        office_type: mayor
+        applies_to: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ny_muni_city
+        track_set: ny_muni_city
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ny_muni_city
+        track_set: ny_muni_city
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: township
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.nysenate.gov/legislation/laws/CNS/A9S1
+      quote: Every local government, except a county wholly included within a city, shall have a legislative body elective by the people thereof.
+      citation: N.Y. Const. art. IX, § 1(a)
+    offices:
+      - key: town-supervisor
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nysenate.gov/legislation/laws/TWN/60
+            quote: In every town the supervisor and the town council members shall constitute the town board
+            citation: N.Y. Town Law § 60(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
+          citation: N.Y. Town Law § 24
+        term_limit_terms: null
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-clerk
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nysenate.gov/legislation/laws/TWN/20
+            quote: The supervisor, justices of the peace, town council members, town clerk, town superintendent of highways, assessors and collector in every such town shall be elected.
+            citation: N.Y. Town Law § 20(1)(a), (b)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
+          citation: N.Y. Town Law § 24
+        term_limit_terms: null
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-highway-superintendent
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Superintendent of Highways'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nysenate.gov/legislation/laws/TWN/20
+            quote: The supervisor, justices of the peace, town council members, town clerk, town superintendent of highways, assessors and collector in every such town shall be elected.
+            citation: N.Y. Town Law § 20(1)(a), (b)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
+          citation: N.Y. Town Law § 24
+        term_limit_terms: null
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
