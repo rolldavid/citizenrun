@@ -5898,7 +5898,7 @@
   attribution: 'Tennessee General Assembly'
   robots_checked_on: '2026-12-04'
   ci_status: unknown
-  notes: "Serves the bills, adopted amendments, public chapters and Code Commission reenactment volumes that the Tennessee template and rules module cite. robots.txt (200 on 2026-12-04) allows named search and archive crawlers and then reads User-agent: * Disallow: /, so the fetcher's robots check refuses the pipeline and the quotes cited here stay ungrounded until a page is seeded (OI-local-fetches). Terms page not read."
+  notes: 'Serves the bills, adopted amendments, public chapters and Code Commission reenactment volumes that the Tennessee template and rules module cite. robots.txt (200 on 2026-12-04) allows named search and archive crawlers and then reads User-agent: * Disallow: /; robots.txt alone forbids no fetch (D-982), and the templates run of 2026-12-07 read the cited pages with 200. Terms page not read.'
   hosts: [www.capitol.tn.gov, capitol.tn.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -5947,7 +5947,7 @@
   attribution: 'Tennessee Administrative Office of the Courts'
   robots_checked_on: '2026-12-04'
   ci_status: unknown
-  notes: 'Serves the court pages and rosters the Tennessee courts template cites. robots.txt answered 200 with a JavaScript challenge body on 2026-12-04, so the host is stopped and the quotes cited here stay ungrounded (OI-local-fetches). Terms page not read.'
+  notes: 'Serves the court pages and rosters the Tennessee courts template cites. robots.txt answered 200 with a JavaScript challenge body on 2026-12-04; the templates run of 2026-12-07 read the cited pages with 200. Terms page not read.'
   hosts: [www.tncourts.gov, tncourts.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
