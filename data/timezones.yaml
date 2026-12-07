@@ -168,3 +168,10 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
   quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
   citation: 49 CFR 71.6
+
+- state: HI
+  default: Pacific/Honolulu
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-12.html
+  quote: The seventh zone, the Hawaii-Aleutian standard time zone, includes the entire State of Hawaii and, in the State of Alaska, that part of the Aleutian Islands that is west of 169 degrees 30 minutes west longitude.
+  citation: 49 CFR 71.12

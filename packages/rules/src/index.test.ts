@@ -2,6 +2,13 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import * as entry from './index.ts';
 import { STATE_MODULES } from './states/index.ts';
+import { hiCountiesPart } from './states/hi/counties.ts';
+import { hiCourtsPart } from './states/hi/courts.ts';
+import { hiMunicipalPart } from './states/hi/municipal.ts';
+import { hiPartyPart } from './states/hi/party.ts';
+import { hiSchoolsPart } from './states/hi/schools.ts';
+import { hiSpecialDistrictsPart } from './states/hi/special-districts.ts';
+import { hiStatewidePart } from './states/hi/statewide.ts';
 import { meCountiesPart } from './states/me/counties.ts';
 import { meCourtsPart } from './states/me/courts.ts';
 import { meMunicipalPart } from './states/me/municipal.ts';
@@ -62,7 +69,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(15);
+      expect(STATE_MODULES.size).toBe(16);
     });
   });
 
@@ -78,6 +85,7 @@ describe('@citizenrun/rules', () => {
       }
       expect([...STATE_MODULES.keys()]).toEqual([
         'CA',
+        'HI',
         'IL',
         'LA',
         'ME',
@@ -303,6 +311,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ut_legislature');
       expect(rules?.trackSets).toContain('ut_qpp');
+    });
+  });
+
+  it('rulesFor returns HI', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('HI');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('HI');
+      expect(STATE_MODULES.get('HI')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...hiStatewidePart.schedules,
+        ...hiCountiesPart.schedules,
+        ...hiMunicipalPart.schedules,
+        ...hiSchoolsPart.schedules,
+        ...hiSpecialDistrictsPart.schedules,
+        ...hiCourtsPart.schedules,
+        ...hiPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...hiStatewidePart.trackSets,
+        ...hiCountiesPart.trackSets,
+        ...hiMunicipalPart.trackSets,
+        ...hiSchoolsPart.trackSets,
+        ...hiSpecialDistrictsPart.trackSets,
+        ...hiCourtsPart.trackSets,
+        ...hiPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('hi_senate');
+      expect(rules?.trackSets).toContain('hi_partisan');
     });
   });
 
