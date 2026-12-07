@@ -1,0 +1,24 @@
+{
+  "state": "WV",
+  "counties": [
+    "54039",
+    "54105"
+  ],
+  "captured_at": "2026-12-07T15:53:09.199Z",
+  "stage1_finished_at": "2026-12-06T18:20:30.564Z",
+  "stage2_finished_at": "2026-12-04T11:39:32.394Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 2,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 2 units chosen by PID6 in the counties 54039, 54105.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the school board offices read none."
+  ]
+}
