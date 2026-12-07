@@ -2,9 +2,37 @@
 // file by every stage that creates offices. It carries the office identity (PIPE-slugs) and the
 // inputs of the rules' OfficeRef. It is never a bundle file.
 import type { OfficeRef } from '@citizenrun/rules';
-import { PartySchema, RefIdSchema, SlugSchema, SourceKeySchema } from '@citizenrun/shared';
+import {
+  IsoDateSchema,
+  IsoInstantSchema,
+  PartySchema,
+  RefIdSchema,
+  SafeUrlSchema,
+  SlugSchema,
+  SourceKeySchema,
+} from '@citizenrun/shared';
 import { z } from 'zod';
 import { StaggerGroupSchema } from '../../templates/schema.ts';
+
+/**
+ * The cycle a certified regular general result gives an office (D-923, D-942 O-A): elected in the
+ * years `first + k × every`, `citation` the result in the rules' Citation shape. `result_key` is
+ * that result's source key, the derived mark's input, and `checked_at` its `checked_at`.
+ */
+export const DerivedCycleRowSchema = z.strictObject({
+  first: z.int().min(1789).max(2200),
+  every: z.int().min(1).max(15),
+  citation: z.strictObject({
+    citation: z.string().min(1).max(300),
+    sourceUrl: SafeUrlSchema,
+    quote: z.string().min(1).max(2000),
+    validFrom: IsoDateSchema,
+    validTo: IsoDateSchema.nullable(),
+  }),
+  result_key: SourceKeySchema,
+  checked_at: IsoInstantSchema.nullable(),
+});
+export type DerivedCycleRow = z.infer<typeof DerivedCycleRowSchema>;
 
 export const OfficeRefRowSchema = z.strictObject({
   slug: SlugSchema,
@@ -54,6 +82,9 @@ export const OfficeRefRowSchema = z.strictObject({
   pay_range: z.strictObject({ min_cents: z.int().min(0), max_cents: z.int().min(0) }).nullable(),
   template_seats: z.int().min(1).nullable(), // a grounded template seat count, for the plausibility rule on seat counts
   population: z.int().min(0).nullable(),
+  // Set by stage 4 from stage 7's results (D-942 O-A); absent in a row written before it or by
+  // another stage, which reads as null.
+  derived_cycle: DerivedCycleRowSchema.nullable().optional(),
 });
 export type OfficeRefRow = z.infer<typeof OfficeRefRowSchema>;
 
@@ -90,6 +121,13 @@ export function toRulesOfficeRef(row: OfficeRefRow, state: string): OfficeRef {
     termYears: row.term_years,
     payAnnualCents: row.pay_annual_cents,
     population: row.population,
-    derivedCycle: null,
+    derivedCycle:
+      row.derived_cycle === null || row.derived_cycle === undefined
+        ? null
+        : {
+            first: row.derived_cycle.first,
+            every: row.derived_cycle.every,
+            citation: row.derived_cycle.citation,
+          },
   };
 }
