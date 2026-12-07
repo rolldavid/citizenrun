@@ -548,4 +548,22 @@ describe('IconButton', () => {
     fireEvent.blur(target);
     expect(screen.queryByText('Bookmark')).toBeNull();
   });
+
+  it('reports focus changes', async () => {
+    const onFocusChange = vi.fn();
+    const { target } = draw({ label: 'Next', onFocusChange });
+    expect(onFocusChange).not.toHaveBeenCalled();
+    act(() => {
+      target.focus();
+    });
+    // The page says where the button is on the next turn, for the tooltip that names it.
+    await act(async () => {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+    expect(onFocusChange.mock.calls).toEqual([[true]]);
+    fireEvent.blur(target);
+    expect(onFocusChange.mock.calls).toEqual([[true], [false]]);
+  });
 });

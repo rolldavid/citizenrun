@@ -98,6 +98,8 @@ export type { ProgressRingProps } from './progress-ring';
 export { ProgressCard } from './progress-card';
 export type { ProgressCardProps } from './progress-card';
 export * from './office-card';
+export * from './media-carousel';
+export * from './video-player';
 // C-MediaGrid's file also exports its layout rule for its own test; `@/ui` takes the grid alone.
 export { MediaGrid } from './media-grid';
 export type { MediaGridProps } from './media-grid';
@@ -114,6 +116,7 @@ export * from './checklist-step';
 export * from './eligibility-row';
 export * from './petition-tracker';
 export * from './calendar-list';
+export * from './held-media';
 export * from './funding-section';
 export * from './funding-period';
 export * from './money-group-heading';

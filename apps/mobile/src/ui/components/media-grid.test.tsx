@@ -6,7 +6,7 @@ import { act, cleanup, screen, within } from '@testing-library/react';
 import { createElement, isValidElement } from 'react';
 import type { ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -66,6 +66,16 @@ vi.mock('react-native', async (importOriginal) => {
   };
 });
 
+// The image library draws nothing in jsdom. The stand-in keeps the props each photo is drawn with.
+const images = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
+
+vi.mock('expo-image', () => ({
+  Image: (props: Record<string, unknown>): ReactElement => {
+    images.props.push({ ...props });
+    return createElement('div', { 'data-photo': props['recyclingKey'] });
+  },
+}));
+
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
 vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
@@ -90,6 +100,12 @@ const STATE_NAMES = [
   'moreFailed',
   'empty',
   'allUnknown',
+  'photosThree',
+  'photosTwo',
+  'photosExpanded',
+  'mixedNarrow',
+  'photoNoBlurhash',
+  'photosLoading',
 ] as const;
 
 const ALL: Readonly<Record<StateName, MediaGridProps>> = STATES;
@@ -129,6 +145,7 @@ function draw(
   cleanup();
   views.props = [];
   flash.props = [];
+  images.props = [];
   const grid = <MediaGrid {...props} />;
   renderWithProviders(
     preview === undefined ? grid : <InteractionPreview state={preview}>{grid}</InteractionPreview>,
@@ -192,6 +209,40 @@ function spans(): (number | undefined)[] {
   });
 }
 
+/** A length the page wrote in points, as a number: the page rounds a third of a point. */
+function pointsOf(written: string): number {
+  expect(written.endsWith('px'), written).toBe(true);
+  return Number.parseFloat(written);
+}
+
+/** The props the photo under `key` was drawn with last. */
+function photo(key: string): Record<string, unknown> {
+  const found = images.props.findLast((each) => each['recyclingKey'] === key);
+  if (found === undefined) {
+    throw new Error(`no photo ${key} is drawn`);
+  }
+  return found;
+}
+
+/** The box of a photo cell: the 4:5 ground inside its link, which holds the photo. */
+function photoBoxOf(cell: HTMLElement): HTMLElement {
+  const box = cell.querySelector<HTMLElement>('[data-photo]')?.parentElement?.parentElement;
+  if (!(box instanceof HTMLElement)) {
+    throw new Error(`the cell ${cell.getAttribute('data-testid') ?? ''} draws no photo`);
+  }
+  return box;
+}
+
+// The image library is taken in when the first photo cell is drawn. It loads here before any
+// case, so every case draws its photos at once.
+beforeAll(async () => {
+  draw(STATES.photosTwo, 360);
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
+  cleanup();
+});
+
 describe('MediaGrid', () => {
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
@@ -224,7 +275,7 @@ describe('MediaGrid', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the nine states', () => {
+  it('the fixtures hold the fifteen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.media-grid-${kebab(state)}`);
@@ -246,11 +297,47 @@ describe('MediaGrid', () => {
     expect(STATES.moreFailed.status).toBe('moreFailed');
     expect(STATES.empty.cells).toHaveLength(0);
     expect(STATES.allUnknown.cells).toHaveLength(2);
-    // Each cell's row card carries the cell's own id.
+    // Each canvas cell's row card carries the cell's own id.
     for (const state of STATE_NAMES) {
       for (const cell of ALL[state].cells) {
-        expect(cell.row.testID, `${state} ${cell.id}`).toBe(`${ALL[state].testID}-${cell.id}`);
+        if (cell.kind === 'canvas') {
+          expect(cell.row.testID, `${state} ${cell.id}`).toBe(`${ALL[state].testID}-${cell.id}`);
+        }
       }
+    }
+    // The photo states: a profile's three columns, Explore's two, and the results column's.
+    expect(STATES.photosThree).toMatchObject({ columns: 3, gap: 'pip', status: 'ready' });
+    expect(STATES.photosThree.cells).toHaveLength(9);
+    expect(STATES.photosTwo).toMatchObject({ columns: 2, gap: 'pip' });
+    expect(STATES.photosTwo.cells).toHaveLength(6);
+    expect(STATES.photosExpanded).toMatchObject({ columns: 2, gap: 'x2' });
+    expect(STATES.mixedNarrow.columns).toBe(3);
+    expect(STATES.mixedNarrow.cells.map((cell) => cell.kind)).toEqual([
+      'canvas',
+      'photo',
+      'photo',
+      'photo',
+      'canvas',
+      'photo',
+      'photo',
+    ]);
+    expect(STATES.photoNoBlurhash.cells.map((cell) => cell.image.blurhash)).toEqual([null, null]);
+    expect(STATES.photosLoading).toMatchObject({ columns: 3, status: 'loading' });
+    for (const state of [
+      'photosThree',
+      'photosTwo',
+      'photosExpanded',
+      'photoNoBlurhash',
+    ] as const) {
+      for (const cell of STATES[state].cells) {
+        expect(cell.kind, state).toBe('photo');
+        expect(cell.href, state).toBe(`/p/${cell.id}`);
+      }
+    }
+    // Every cell of a grid has an id of its own.
+    for (const state of STATE_NAMES) {
+      const ids = ALL[state].cells.map((cell) => cell.id);
+      expect(new Set(ids).size, state).toBe(ids.length);
     }
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -283,8 +370,8 @@ describe('MediaGrid', () => {
       const grid = draw(props, 360);
       expect(props.testID, state).toMatch(TEST_ID);
       expect(grid.getAttribute('data-testid'), state).toBe(props.testID);
-      // Each cell's press target: `<testID>-<id>`.
-      for (const cell of props.cells) {
+      // Each cell's press target: `<testID>-<id>`. A grid that is loading draws none.
+      for (const cell of props.status === 'loading' ? [] : props.cells) {
         const id = `${props.testID}-${cell.id}`;
         expect(id, state).toMatch(TEST_ID);
         expect(within(grid).getByTestId(id).getAttribute('role'), state).toBe('link');
@@ -308,6 +395,24 @@ describe('MediaGrid', () => {
         }
       }
     }
+    // A photo cell moves its content the same way, and not at all under reduced motion.
+    const photos = draw(STATES.photosTwo, 360, {}, { pressed: true });
+    for (const cell of cellsOf(photos, STATES.photosTwo)) {
+      expect(photoBoxOf(cell).parentElement?.style.transform).toBe(
+        `scale(${String(motion.scale.press)})`,
+      );
+    }
+    const still = draw(STATES.photosTwo, 360, { reducedMotion: true }, { pressed: true });
+    for (const cell of cellsOf(still, STATES.photosTwo)) {
+      for (const part of [cell, ...cell.querySelectorAll<HTMLElement>('*')]) {
+        expect(AT_REST).toContain(part.style.transform);
+      }
+    }
+    // A photo fades in over its flat color; under reduced motion the fade is the short one.
+    draw(STATES.photosTwo, 360);
+    expect(photo('fixture-post-1-photo')['transition']).toBe(motion.duration.photoFade);
+    draw(STATES.photosTwo, 360, { reducedMotion: true });
+    expect(photo('fixture-post-1-photo')['transition']).toBe(motion.duration.fade);
     // Loading pulses as one skeleton per block group, never a shimmer; under reduced motion the
     // skeletons stand still.
     const loading = draw(STATES.loading, 360, { reducedMotion: true });
@@ -429,6 +534,21 @@ describe('MediaGrid', () => {
     // An idle cell draws no outline.
     const idle = draw(STATES.explore, 360);
     expect(outlinesIn(idle)).toHaveLength(0);
+    // A photo cell: the same rule, inside its own box, over the photo and under nothing.
+    for (const preview of [{ hovered: true }, { focused: true }] as const) {
+      const grid = draw(STATES.photosThree, 360, {}, preview);
+      for (const cell of cellsOf(grid, STATES.photosThree)) {
+        const outlines = outlinesIn(cell);
+        expect(outlines, JSON.stringify(preview)).toHaveLength(1);
+        const [outline] = outlines as [HTMLElement];
+        expect(outline.style.borderTopColor).toBe(written(color.light.rule));
+        expect(outline.style.pointerEvents).toBe('none');
+        expect(outline.parentElement).toBe(photoBoxOf(cell));
+        // It comes after the photo, so it is drawn over it, and moves nothing.
+        expect(photoBoxOf(cell).lastElementChild).toBe(outline);
+      }
+    }
+    expect(outlinesIn(draw(STATES.photosThree, 360))).toHaveLength(0);
   });
 
   it('the link over the canvas', () => {
@@ -487,6 +607,130 @@ describe('MediaGrid', () => {
         expect(drawn).toHaveLength(preview === undefined ? 1 : 2);
         expect(outlinesIn(cell)).toHaveLength(preview === undefined ? 0 : 1);
       }
+    }
+  });
+
+  it('photo cells are links', () => {
+    const grid = draw(STATES.photosThree, 360);
+    const { cellWidth } = mediaGridLayout({ width: 360, columns: 3, gap: space.pip });
+    const links = within(grid).getAllByRole('link');
+    expect(links).toHaveLength(9);
+    const cells = cellsOf(grid, STATES.photosThree);
+    expect(cells).toEqual(links);
+    cells.forEach((cell, index) => {
+      const given = STATES.photosThree.cells[index];
+      if (given === undefined) {
+        throw new Error(`no cell ${String(index)}`);
+      }
+      expect(cell.getAttribute('data-testid')).toBe(`gallery.media-grid-photos-three-${given.id}`);
+      expect(cell.tagName).toBe('A');
+      expect(cell.getAttribute('href')).toBe(given.href);
+      expect(cell.getAttribute('aria-label')).toBe(given.alt);
+      // A 4:5 cell of the grid's cell width, cropped to it, with the cell's own corners.
+      const box = photoBoxOf(cell);
+      expect(pointsOf(box.style.width)).toBeCloseTo(cellWidth, 2);
+      expect(['0.8', '0.8 / 1']).toContain(box.style.aspectRatio);
+      expect(box.style.overflow).toBe('hidden');
+      expect(photo(given.image.key)).toMatchObject({
+        source: { uri: given.image.url },
+        contentFit: 'cover',
+        alt: '',
+        accessibilityLabel: '',
+      });
+      // No blurred placeholder is ever handed to the image library.
+      expect(photo(given.image.key)['placeholder']).toBeUndefined();
+      // The photo itself reaches no screen reader: the cell says its alt text.
+      expect(cell.querySelector('[data-photo]')?.parentElement?.getAttribute('aria-hidden')).toBe(
+        'true',
+      );
+    });
+    // The ground is the photo's own flat color, and the well where it has none.
+    expect(cells.slice(0, 4).map((cell) => photoBoxOf(cell).style.backgroundColor)).toEqual([
+      written('#979695'),
+      written('#ddd9d5'),
+      written('#837e98'),
+      written(color.light.well),
+    ]);
+    for (const theme of ['light', 'dark'] as const) {
+      const bare = draw(STATES.photoNoBlurhash, 360, { theme });
+      for (const cell of cellsOf(bare, STATES.photoNoBlurhash)) {
+        expect(photoBoxOf(cell).style.backgroundColor).toBe(written(color[theme].well));
+      }
+    }
+    // A photo takes one column at every width, and no canvas is drawn for it.
+    draw(STATES.photosThree, 360);
+    expect(spans()).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1]);
+    expect(thumbnailsIn(screen.getByTestId(STATES.photosThree.testID))).toHaveLength(0);
+    // In the results column, 8 apart: 240.
+    const results = draw(STATES.photosExpanded, 488);
+    for (const cell of cellsOf(results, STATES.photosExpanded)) {
+      expect(photoBoxOf(cell).style.width).toBe('240px');
+    }
+  });
+
+  it('nothing over a photo cell', () => {
+    for (const preview of [undefined, { hovered: true }] as const) {
+      const grid = draw(STATES.photosThree, 360, {}, preview);
+      for (const cell of cellsOf(grid, STATES.photosThree)) {
+        // No word, no badge, no count, no icon: boxes alone, and the photo.
+        expect(cell.textContent).toBe('');
+        expect(cell.querySelector('svg')).toBeNull();
+        const box = photoBoxOf(cell);
+        // In the box: the photo's holder, and the outline alone when hovered.
+        expect(box.childElementCount).toBe(preview === undefined ? 1 : 2);
+        expect(box.querySelectorAll('[data-photo]')).toHaveLength(1);
+        expect(outlinesIn(cell)).toHaveLength(preview === undefined ? 0 : 1);
+      }
+      expect(grid.textContent).toBe('');
+    }
+  });
+
+  it('photos stay cells beside row cards', () => {
+    // Three columns in the results column: every cell is under 179.
+    const grid = draw(STATES.mixedNarrow, 488);
+    const { cellWidth, narrow } = mediaGridLayout({ width: 488, columns: 3, gap: space.pip });
+    expect(narrow).toBe(true);
+    expect(thumbnailsIn(grid)).toHaveLength(0);
+    cellsOf(grid, STATES.mixedNarrow).forEach((cell, index) => {
+      const given = STATES.mixedNarrow.cells[index];
+      if (given === undefined) {
+        throw new Error(`no cell ${String(index)}`);
+      }
+      expect(cell.getAttribute('role'), given.id).toBe('link');
+      if (given.kind === 'canvas') {
+        // C-SharedItemCard: a link named by its title and lines, with no photo.
+        expect(cell.getAttribute('aria-label'), given.id).toBe(
+          [given.row.title, ...given.row.lines].join('. '),
+        );
+        expect(cell.querySelector('[data-photo]'), given.id).toBeNull();
+      } else {
+        expect(cell.getAttribute('aria-label'), given.id).toBe(given.alt);
+        expect(pointsOf(photoBoxOf(cell).style.width), given.id).toBeCloseTo(cellWidth, 2);
+      }
+    });
+    // A row card takes a line of its own; a photo takes one column.
+    expect(spans()).toEqual([3, 1, 1, 1, 3, 1, 1]);
+    // Where the cells are wide enough the offices are canvases again.
+    expect(thumbnailsIn(draw(STATES.mixedNarrow, 541))).toHaveLength(2);
+    expect(spans()).toEqual([1, 1, 1, 1, 1, 1, 1]);
+    // A grid of photos alone is cells at every width.
+    draw(STATES.photosThree, 320);
+    expect(spans()).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1]);
+  });
+
+  it('loading cells', () => {
+    for (const width of [360, 488]) {
+      const grid = draw(STATES.photosLoading, width);
+      const { cellWidth, narrow } = mediaGridLayout({ width, columns: 3, gap: space.pip });
+      // Narrow as they are, the cells of a grid of photos wait as cells: three lines of three.
+      expect(narrow).toBe(true);
+      const skeletons = within(grid).getAllByRole('progressbar');
+      expect(skeletons).toHaveLength(9);
+      for (const skeleton of skeletons) {
+        expect(pointsOf(skeleton.style.width)).toBeCloseTo(cellWidth, 2);
+      }
+      expect(within(grid).queryByRole('link')).toBeNull();
+      expect(grid.querySelector('[data-photo]')).toBeNull();
     }
   });
 

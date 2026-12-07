@@ -162,6 +162,9 @@ export const common = {
       outputFailed: "We couldn't open the form. Try again.",
       rememberFailed: "We couldn't save your details on this device.",
     },
+    video: {
+      failed: "This video can't play right now.",
+    },
   },
   geo: {
     creditGeoapify: 'Powered by Geoapify',
@@ -391,5 +394,11 @@ export const common = {
       signatures_other: 'signatures',
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
+    carousel: { previous: 'Previous', next: 'Next' },
+    media: {
+      counter: '{{current}} / {{total}}',
+      photoOf: 'Photo {{current}} of {{total}}',
+    },
+    video: { mute: 'Mute', unmute: 'Unmute', play: 'Play video' },
   },
 } as const;

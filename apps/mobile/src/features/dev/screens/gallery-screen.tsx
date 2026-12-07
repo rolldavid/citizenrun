@@ -1,8 +1,16 @@
-import { cloneElement, isValidElement, useEffect, useRef, useState } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { ComponentType, JSX, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { HostInstance, TextInstance, ViewStyle } from 'react-native';
 
+import { video } from '@/platform/video';
 import { ActionRow } from '@/ui/components/action-row';
 import { AddressField } from '@/ui/components/address-field';
 import { Avatar } from '@/ui/components/avatar';
@@ -45,6 +53,7 @@ import { FundingSection } from '@/ui/components/funding-section';
 import { GradientSurface } from '@/ui/components/gradient-surface';
 import { GroupCard } from '@/ui/components/group-card';
 import { HandleField } from '@/ui/components/handle-field';
+import { HeldMedia } from '@/ui/components/held-media';
 import { Hero } from '@/ui/components/hero';
 import { Icon } from '@/ui/components/icon';
 import { IconButton } from '@/ui/components/icon-button';
@@ -56,6 +65,7 @@ import { LabelChangeRow } from '@/ui/components/label-change-row';
 import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
 import { ListRow } from '@/ui/components/list-row';
+import { MediaCarousel } from '@/ui/components/media-carousel';
 import { MediaGrid } from '@/ui/components/media-grid';
 import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
@@ -107,6 +117,7 @@ import { TextField } from '@/ui/components/text-field';
 import { showToast, ToastOutlet } from '@/ui/components/toast';
 import { Tooltip } from '@/ui/components/tooltip';
 import { UnderReview } from '@/ui/components/under-review';
+import { VideoPlayer } from '@/ui/components/video-player';
 import { Wordmark } from '@/ui/components/wordmark';
 import { useElevation } from '@/ui/elevation';
 import { CompactShell } from '@/ui/shells/compact-shell';
@@ -131,12 +142,14 @@ import type {
   FollowButtonProps,
   GradientSurfaceProps,
   HandleFieldProps,
+  HeldMediaProps,
   InteractionPreviewState,
   IssueChipProps,
   IssueGridProps,
   IssueTileProps,
   ListProps,
   MapSheetProps,
+  MediaCarouselProps,
   MediaGridProps,
   MoneyRowDetailProps,
   MoneyRowProps,
@@ -158,6 +171,7 @@ import type {
   SwitchProps,
   TabsProps,
   TextFieldProps,
+  VideoPlayerProps,
 } from '@/ui';
 import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
@@ -200,6 +214,7 @@ import * as fundingSectionFixtures from '@/ui/components/funding-section.fixture
 import * as gradientSurfaceFixtures from '@/ui/components/gradient-surface.fixtures';
 import * as groupCardFixtures from '@/ui/components/group-card.fixtures';
 import * as handleFieldFixtures from '@/ui/components/handle-field.fixtures';
+import * as heldMediaFixtures from '@/ui/components/held-media.fixtures';
 import * as heroFixtures from '@/ui/components/hero.fixtures';
 import * as iconButtonFixtures from '@/ui/components/icon-button.fixtures';
 import * as iconFixtures from '@/ui/components/icon.fixtures';
@@ -216,6 +231,7 @@ import * as methodSectionFixtures from '@/ui/components/method-section.fixtures'
 import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
+import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
@@ -264,6 +280,7 @@ import * as textFixtures from '@/ui/components/text.fixtures';
 import * as toastFixtures from '@/ui/components/toast.fixtures';
 import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
+import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import { motion, ReducedMotionOverride } from '@/ui/motion';
 import { AppBar, AppBarInset } from '@/ui/shells/app-bar';
@@ -1126,6 +1143,12 @@ const IN_RESULTS_COLUMN: ReadonlySet<string> = new Set([
   'results',
   'threeColumns',
   'loadingNarrow',
+  'photosThree',
+  'photosTwo',
+  'photosExpanded',
+  'mixedNarrow',
+  'photoNoBlurhash',
+  'photosLoading',
 ]);
 const RESULTS_COLUMN: ViewStyle = { width: size.exploreResults, maxWidth: '100%' };
 const GRID_SPECIMEN: ViewStyle = { alignSelf: 'stretch' };
@@ -1144,20 +1167,38 @@ function gridSpecimenHeight(fixture: MediaGridProps, width: number, textScale: n
   const gap = fixture.gap === 'pip' ? space.pip : space.x2;
   const cellWidth = (width - gap * (fixture.columns - 1)) / fixture.columns;
   const narrow = cellWidth < size.canvasMinCell;
+  // Where cells are narrow a canvas cell is its row card; a grid of photos alone keeps its cells.
+  const rows =
+    narrow && (fixture.cells.length === 0 || fixture.cells.some((cell) => cell.kind === 'canvas'));
   const rowCard = ROW_CARD_ROOM * textScale + gap;
   const canvasRow = cellWidth * CELL_HEIGHT_SHARE + gap;
   if (fixture.status === 'loading') {
-    return narrow ? (size.listRowMin + gap) * 3 : canvasRow * 3;
+    return rows ? (size.listRowMin + gap) * 3 : canvasRow * 3;
   }
   if (fixture.cells.length === 0) {
     return FOOTER_ROOM * textScale;
   }
-  const cells = narrow
-    ? fixture.cells.length * rowCard
-    : Math.ceil(fixture.cells.length / fixture.columns) * canvasRow;
+  // A row card takes a line of its own; cells stand `columns` to a line.
+  let cells = 0;
+  let inLine = 0;
+  for (const cell of fixture.cells) {
+    if (narrow && cell.kind === 'canvas') {
+      cells += (inLine > 0 ? canvasRow : 0) + rowCard;
+      inLine = 0;
+    } else {
+      inLine += 1;
+      if (inLine === fixture.columns) {
+        cells += canvasRow;
+        inLine = 0;
+      }
+    }
+  }
+  if (inLine > 0) {
+    cells += canvasRow;
+  }
   const more =
     fixture.status === 'loadingMore'
-      ? narrow
+      ? rows
         ? rowCard * 2
         : canvasRow
       : fixture.status === 'moreFailed'
@@ -1217,6 +1258,90 @@ function mediaGridSection(): GallerySection {
       return fixture === undefined ? null : <MediaGridSpecimen state={state} fixture={fixture} />;
     },
   };
+}
+
+/** The room a pager button takes beside a carousel: the button and the gap between it and the box. */
+const CAROUSEL_PAGER_ROOM = size.buttonSmall + space.x2;
+const CAROUSEL_SPECIMEN: ViewStyle = { alignSelf: 'stretch' };
+const CAROUSEL_GUTTERS: ViewStyle = { paddingHorizontal: CAROUSEL_PAGER_ROOM };
+
+/**
+ * One state of C-MediaCarousel as a post holds it: edge to edge on a phone, and from the medium
+ * shell up between the gutters its pager buttons stand in, outside the box.
+ */
+function MediaCarouselSpecimen({ fixture }: { fixture: MediaCarouselProps }): JSX.Element {
+  const layout = useBreakpoint();
+  return (
+    <View style={[CAROUSEL_SPECIMEN, layout.breakpoint === 'compact' ? null : CAROUSEL_GUTTERS]}>
+      <MediaCarousel {...fixture} />
+    </View>
+  );
+}
+
+/**
+ * The one video specimen whose player may mount, as one cell of a list is the active one. It is
+ * the gallery's alone, and every video specimen reads it.
+ */
+const activeVideo = (() => {
+  let state = 'activeAutoplay';
+  const listeners = new Set<() => void>();
+  return {
+    get: (): string => state,
+    set: (next: string): void => {
+      state = next;
+      for (const listener of listeners) {
+        listener();
+      }
+    },
+    subscribe: (listener: () => void): (() => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+})();
+
+const VIDEO_SPECIMEN: ViewStyle = { alignSelf: 'stretch', gap: space.x2 };
+
+/**
+ * One state of C-VideoPlayer as a screen's view layer holds it: the sound is the app's one mute
+ * state, and one specimen at a time is the active cell. "Activate" makes this one the active cell
+ * and sets the sound as its fixture has it; a press is what lets a browser play with sound.
+ */
+function VideoPlayerSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: VideoPlayerProps;
+}): JSX.Element {
+  const sound = video.useMuted();
+  const activeState = useSyncExternalStore(activeVideo.subscribe, activeVideo.get, activeVideo.get);
+  return (
+    <View style={VIDEO_SPECIMEN}>
+      <View style={ANCHOR_START}>
+        <Button
+          variant="quiet"
+          size="sm"
+          label="Activate"
+          onPress={() => {
+            sound.setMuted(fixture.muted);
+            activeVideo.set(state);
+          }}
+          testID={`${fixture.testID}-activate`}
+        />
+      </View>
+      <VideoPlayer
+        {...fixture}
+        active={fixture.active && activeState === state}
+        muted={sound.muted}
+        onToggleMute={() => {
+          sound.setMuted(!sound.muted);
+        }}
+      />
+    </View>
+  );
 }
 
 /** C-MapSheet: every state in a frame as high as the feed column is wide, on the well. */
@@ -1791,6 +1916,21 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     officeCardFixtures,
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
   ),
+  // The pictures and the clip are in the web app's public folder: a phone shows the flat colors.
+  fixtureSection<MediaCarouselProps>(
+    'C-MediaCarousel',
+    'media-carousel',
+    'wide',
+    mediaCarouselFixtures,
+    (fixture) => <MediaCarouselSpecimen fixture={fixture} />,
+  ),
+  fixtureSection<VideoPlayerProps>(
+    'C-VideoPlayer',
+    'video-player',
+    'wide',
+    videoPlayerFixtures,
+    (fixture, state) => <VideoPlayerSpecimen state={state} fixture={fixture} />,
+  ),
   mediaGridSection(),
   section('C-AvatarStack', 'avatar-stack', 'narrow', AvatarStack, avatarStackFixtures),
   section(
@@ -1820,6 +1960,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     petitionTrackerFixtures,
   ),
   section('C-CalendarList', 'calendar-list', 'wide', CalendarList, calendarListFixtures),
+  section<HeldMediaProps>('C-HeldMedia', 'held-media', 'wide', HeldMedia, heldMediaFixtures),
   section('C-Pill', 'pill', 'narrow', Pill, pillFixtures),
   // A hero and a featured card stand on the page's ground, never inside a card.
   section('C-Hero', 'hero', 'full', Hero, heroFixtures),

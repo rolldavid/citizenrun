@@ -36,6 +36,8 @@ export type IconButtonProps = {
   onPress?: () => void;
   href?: string;
   haptic?: HapticName;
+  /** Called with true when the button gains focus and false when it loses it. */
+  onFocusChange?: (focused: boolean) => void;
   testID: string;
 };
 
@@ -81,6 +83,7 @@ export function IconButton({
   onPress,
   href,
   haptic,
+  onFocusChange,
   testID,
 }: IconButtonProps): JSX.Element {
   const theme = useTheme();
@@ -136,6 +139,7 @@ export function IconButton({
           {...(onPress === undefined ? {} : { onPress })}
           {...(href === undefined ? {} : { href })}
           {...(haptic === undefined ? {} : { haptic })}
+          {...(onFocusChange === undefined ? {} : { onFocusChange })}
         >
           {({ pressed, hovered, swapsFill }) => {
             const fill = fillFor(pressed, hovered, swapsFill);

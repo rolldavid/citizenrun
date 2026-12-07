@@ -961,6 +961,16 @@ export function useDialogEnter(shown: boolean): AnimatedStyle {
   };
 }
 
+/** MO-carousel: whether a pager button's jump scrolls with the platform's animation (false under reduced motion). */
+export function useCarouselJumpAnimated(): boolean {
+  return !useReducedMotion();
+}
+
+/** Whether a video may start by itself: never when the system asks for reduced motion (D-177). */
+export function useVideoAutoplayAllowed(): boolean {
+  return !useReducedMotion();
+}
+
 type OnceKind = 'meters' | 'ring' | 'number' | 'done' | 'enter' | 'fill';
 
 // Kept outside any list cell, so an item scrolled away and back does not replay (D-178).
