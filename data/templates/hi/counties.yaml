@@ -1,0 +1,1050 @@
+schema_version: 1
+state: 'HI'
+county_pay: 'local'
+county_sets: []
+calendar_pages:
+  - url: 'https://mauicountyvotes.gov/'
+    scope: 'county'
+    notes: 'County of Maui, Office of the County Clerk, Elections Division: the county contests, filing and election notices'
+  - url: 'https://www.kauai.gov/Government/Council/Office-of-the-County-Clerk/Elections-Division'
+    scope: 'county'
+    notes: 'County of Kauai, Office of the County Clerk, Elections Division: the county contests, filing and election notices'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0012/HRS_0012-0005.htm'
+      quote: 'Nomination papers for candidates for either branch of the legislature and for county office shall be signed by not less than fifteen registered voters of the district or county or subdivision thereof for which the person nominated is a candidate.'
+      citation: 'HRS § 12-5(b)'
+    offices:
+      # County of Hawaii. The charter's own host refused every request, so each value is cited to the
+      # Office of Elections' candidate's manual, which names the charter (D-331).
+      - key: 'hawaii-county-mayor'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Hawaii County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+            quote: '1 of 1, nonpartisan, County of Hawaii'
+            citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Mayor"
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+          quote: '1 of 1, nonpartisan, County of Hawaii'
+          citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Mayor"
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+          quote: '4 years, December 2024 to November 2028'
+          citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Mayor"
+        term_limit_terms: null
+        schedule: 'hi_county_hawaii'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+          quote: 'The Office of Hawaiian Affairs and County offices are nonpartisan special contests. All candidates for these contests run as nonpartisan candidates.'
+          citation: "Office of Elections, Candidate's Manual, 2026 Elections: Become a Candidate"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified voter of the County of Hawaii for at least one year before the election'
+            source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+            quote: 'Qualified voter of the County of Hawaii for at least 1 year prior to election'
+            citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Mayor"
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'hawaii-county-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Hawaii County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+            quote: '1 of 1, nonpartisan, County of Hawaii'
+            citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Prosecuting Attorney"
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+          quote: '1 of 1, nonpartisan, County of Hawaii'
+          citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Prosecuting Attorney"
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+          quote: '4 years, December 2024 to November 2028'
+          citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Prosecuting Attorney"
+        term_limit_terms: null
+        schedule: 'hi_county_hawaii'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+          quote: 'The Office of Hawaiian Affairs and County offices are nonpartisan special contests. All candidates for these contests run as nonpartisan candidates.'
+          citation: "Office of Elections, Candidate's Manual, 2026 Elections: Become a Candidate"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified voter of the County of Hawaii for at least one year before the election'
+            source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+            quote: 'Qualified voter of the County of Hawaii for at least 1 year prior to election'
+            citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Prosecuting Attorney"
+          - kind: 'other'
+            value: 'licensed attorney in good standing before the Supreme Court of the State of Hawaii'
+            source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+            quote: 'Licensed attorney in good standing before the Supreme Court of the State of Hawaii'
+            citation: "Office of Elections, Candidate's Manual, 2024 Elections: County of Hawaii Office, Prosecuting Attorney"
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'hawaii-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Hawaii County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+            quote: '9 of 9 nonpartisan seats; Council districts 1 - 9'
+            citation: "Office of Elections, Candidate's Manual, 2026 Elections: County of Hawaii Office, Councilmember"
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+          quote: '9 of 9 nonpartisan seats; Council districts 1 - 9'
+          citation: "Office of Elections, Candidate's Manual, 2026 Elections: County of Hawaii Office, Councilmember"
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+          quote: '2 years, December 2026 to November 2028'
+          citation: "Office of Elections, Candidate's Manual, 2026 Elections: County of Hawaii Office, Councilmember"
+        term_limit_terms: null
+        schedule: 'hi_county_hawaii'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+          quote: 'The Office of Hawaiian Affairs and County offices are nonpartisan special contests. All candidates for these contests run as nonpartisan candidates.'
+          citation: "Office of Elections, Candidate's Manual, 2026 Elections: Become a Candidate"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of the council district for at least 90 days before the primary election'
+            source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+            quote: 'Resident and registered voter of the council district for at least 90 days prior to the Primary Election'
+            citation: "Office of Elections, Candidate's Manual, 2026 Elections: County of Hawaii Office, Councilmember"
+          - kind: 'registered_voter'
+            value: 'qualified voter of the County of Hawaii for at least one year before the election'
+            source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+            quote: 'Qualified voter of the County of Hawaii for at least 1 year prior to election'
+            citation: "Office of Elections, Candidate's Manual, 2026 Elections: County of Hawaii Office, Councilmember"
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # County of Maui (Charter of the County of Maui, January 1, 2025 edition). The prosecuting
+      # attorney is appointed (Charter § 8-3.2). Each residency seat is its own contest (§ 3-1).
+      - key: 'maui-county-mayor'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Maui County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'The voters of the County shall elect a mayor whose term of office shall be four years beginning at twelve o’clock meridian on the second day of January following the mayor’s election.'
+            citation: 'Maui County Charter § 7-2(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The voters of the County shall elect a mayor whose term of office shall be four years beginning at twelve o’clock meridian on the second day of January following the mayor’s election.'
+          citation: 'Maui County Charter § 7-2(5)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The voters of the County shall elect a mayor whose term of office shall be four years beginning at twelve o’clock meridian on the second day of January following the mayor’s election.'
+          citation: 'Maui County Charter § 7-2(5)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'A mayor shall not serve more than two full terms of office.'
+          citation: 'Maui County Charter § 7-2(5)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The voters of the County shall elect a mayor whose term of office shall be four years beginning at twelve o’clock meridian on the second day of January following the mayor’s election.'
+          citation: 'Maui County Charter § 7-2(5)'
+        schedule: 'hi_county_maui'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The mayor shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every four years.'
+          citation: 'Maui County Charter § 7-2(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'voter of the County of Maui and resident of the County for at least one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Any citizen of the United States who is a voter of the County and a resident of the County for a period of at least one year next preceding the filing of nomination papers shall be eligible to be mayor.'
+            citation: 'Maui County Charter § 7-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'maui-county-council-lanai'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Maui County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Lanai Residency Seat'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Of the nine members elected to the council, one shall be a resident of the Island of Lānaʻi, one a resident of the Island of Molokaʻi, one a resident of the residency area of East Maui, one a resident of the residency area of West Maui'
+            citation: 'Maui County Charter § 3-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The council is composed of nine members elected-at large.'
+          citation: 'Maui County Charter § 3-1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_limit_terms:
+          value: 5
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'No councilmember shall serve more than five full terms of office.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        schedule: 'hi_county_maui'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
+          citation: 'Maui County Charter § 3-2(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Island of Lanai for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'one shall be a resident of the Island of Lānaʻi'
+            citation: 'Maui County Charter § 3-1'
+          - kind: 'registered_voter'
+            value: 'voter in the County of Maui, resident in the residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To be eligible for election or appointment to the council, a person must be a citizen of the United States, a voter in the County, and be a resident in the area of the County from which the person seeks to be elected for a period of one year before the filing of nomination papers.'
+            citation: 'Maui County Charter § 3-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'maui-county-council-molokai'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Maui County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Molokai Residency Seat'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Of the nine members elected to the council, one shall be a resident of the Island of Lānaʻi, one a resident of the Island of Molokaʻi, one a resident of the residency area of East Maui, one a resident of the residency area of West Maui'
+            citation: 'Maui County Charter § 3-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The council is composed of nine members elected-at large.'
+          citation: 'Maui County Charter § 3-1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_limit_terms:
+          value: 5
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'No councilmember shall serve more than five full terms of office.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        schedule: 'hi_county_maui'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
+          citation: 'Maui County Charter § 3-2(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Island of Molokai for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'one a resident of the Island of Molokaʻi'
+            citation: 'Maui County Charter § 3-1'
+          - kind: 'registered_voter'
+            value: 'voter in the County of Maui, resident in the residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To be eligible for election or appointment to the council, a person must be a citizen of the United States, a voter in the County, and be a resident in the area of the County from which the person seeks to be elected for a period of one year before the filing of nomination papers.'
+            citation: 'Maui County Charter § 3-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'maui-county-council-east-maui'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Maui County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, East Maui Residency Seat'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Of the nine members elected to the council, one shall be a resident of the Island of Lānaʻi, one a resident of the Island of Molokaʻi, one a resident of the residency area of East Maui, one a resident of the residency area of West Maui'
+            citation: 'Maui County Charter § 3-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The council is composed of nine members elected-at large.'
+          citation: 'Maui County Charter § 3-1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_limit_terms:
+          value: 5
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'No councilmember shall serve more than five full terms of office.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        schedule: 'hi_county_maui'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
+          citation: 'Maui County Charter § 3-2(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the East Maui residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'one a resident of the residency area of East Maui'
+            citation: 'Maui County Charter § 3-1'
+          - kind: 'registered_voter'
+            value: 'voter in the County of Maui, resident in the residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To be eligible for election or appointment to the council, a person must be a citizen of the United States, a voter in the County, and be a resident in the area of the County from which the person seeks to be elected for a period of one year before the filing of nomination papers.'
+            citation: 'Maui County Charter § 3-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'maui-county-council-west-maui'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Maui County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, West Maui Residency Seat'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Of the nine members elected to the council, one shall be a resident of the Island of Lānaʻi, one a resident of the Island of Molokaʻi, one a resident of the residency area of East Maui, one a resident of the residency area of West Maui'
+            citation: 'Maui County Charter § 3-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The council is composed of nine members elected-at large.'
+          citation: 'Maui County Charter § 3-1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_limit_terms:
+          value: 5
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'No councilmember shall serve more than five full terms of office.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        schedule: 'hi_county_maui'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
+          citation: 'Maui County Charter § 3-2(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the West Maui residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'one a resident of the residency area of West Maui'
+            citation: 'Maui County Charter § 3-1'
+          - kind: 'registered_voter'
+            value: 'voter in the County of Maui, resident in the residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To be eligible for election or appointment to the council, a person must be a citizen of the United States, a voter in the County, and be a resident in the area of the County from which the person seeks to be elected for a period of one year before the filing of nomination papers.'
+            citation: 'Maui County Charter § 3-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'maui-county-council-makawao-haiku-paia'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Maui County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Makawao-Haiku-Paia Residency Seat'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Of the nine members elected to the council, one shall be a resident of the Island of Lānaʻi, one a resident of the Island of Molokaʻi, one a resident of the residency area of East Maui, one a resident of the residency area of West Maui'
+            citation: 'Maui County Charter § 3-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The council is composed of nine members elected-at large.'
+          citation: 'Maui County Charter § 3-1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_limit_terms:
+          value: 5
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'No councilmember shall serve more than five full terms of office.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        schedule: 'hi_county_maui'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
+          citation: 'Maui County Charter § 3-2(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Makawao-Haiku-Paia residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'one a resident of the residency area of Makawao-Haʻikū-Pāʻia'
+            citation: 'Maui County Charter § 3-1'
+          - kind: 'registered_voter'
+            value: 'voter in the County of Maui, resident in the residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To be eligible for election or appointment to the council, a person must be a citizen of the United States, a voter in the County, and be a resident in the area of the County from which the person seeks to be elected for a period of one year before the filing of nomination papers.'
+            citation: 'Maui County Charter § 3-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'maui-county-council-upcountry'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Maui County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Upcountry Residency Seat'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Of the nine members elected to the council, one shall be a resident of the Island of Lānaʻi, one a resident of the Island of Molokaʻi, one a resident of the residency area of East Maui, one a resident of the residency area of West Maui'
+            citation: 'Maui County Charter § 3-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The council is composed of nine members elected-at large.'
+          citation: 'Maui County Charter § 3-1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_limit_terms:
+          value: 5
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'No councilmember shall serve more than five full terms of office.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        schedule: 'hi_county_maui'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
+          citation: 'Maui County Charter § 3-2(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Upcountry residency area (Pukalani-Kula-Ulupalakua) for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'one a resident of the residency area of “Upcountry” comprising Pukalani-Kula-'
+            citation: 'Maui County Charter § 3-1'
+          - kind: 'registered_voter'
+            value: 'voter in the County of Maui, resident in the residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To be eligible for election or appointment to the council, a person must be a citizen of the United States, a voter in the County, and be a resident in the area of the County from which the person seeks to be elected for a period of one year before the filing of nomination papers.'
+            citation: 'Maui County Charter § 3-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'maui-county-council-south-maui'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Maui County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, South Maui Residency Seat'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Of the nine members elected to the council, one shall be a resident of the Island of Lānaʻi, one a resident of the Island of Molokaʻi, one a resident of the residency area of East Maui, one a resident of the residency area of West Maui'
+            citation: 'Maui County Charter § 3-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The council is composed of nine members elected-at large.'
+          citation: 'Maui County Charter § 3-1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_limit_terms:
+          value: 5
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'No councilmember shall serve more than five full terms of office.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        schedule: 'hi_county_maui'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
+          citation: 'Maui County Charter § 3-2(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the South Maui residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'one a resident of the residency area of South Maui'
+            citation: 'Maui County Charter § 3-1'
+          - kind: 'registered_voter'
+            value: 'voter in the County of Maui, resident in the residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To be eligible for election or appointment to the council, a person must be a citizen of the United States, a voter in the County, and be a resident in the area of the County from which the person seeks to be elected for a period of one year before the filing of nomination papers.'
+            citation: 'Maui County Charter § 3-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'maui-county-council-kahului'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Maui County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Kahului Residency Seat'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Of the nine members elected to the council, one shall be a resident of the Island of Lānaʻi, one a resident of the Island of Molokaʻi, one a resident of the residency area of East Maui, one a resident of the residency area of West Maui'
+            citation: 'Maui County Charter § 3-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The council is composed of nine members elected-at large.'
+          citation: 'Maui County Charter § 3-1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_limit_terms:
+          value: 5
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'No councilmember shall serve more than five full terms of office.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        schedule: 'hi_county_maui'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
+          citation: 'Maui County Charter § 3-2(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Kahului residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'one a resident of the residency area of Kahului'
+            citation: 'Maui County Charter § 3-1'
+          - kind: 'registered_voter'
+            value: 'voter in the County of Maui, resident in the residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To be eligible for election or appointment to the council, a person must be a citizen of the United States, a voter in the County, and be a resident in the area of the County from which the person seeks to be elected for a period of one year before the filing of nomination papers.'
+            citation: 'Maui County Charter § 3-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'maui-county-council-wailuku-waihee-waikapu'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Maui County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Wailuku-Waihee-Waikapu Residency Seat'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Of the nine members elected to the council, one shall be a resident of the Island of Lānaʻi, one a resident of the Island of Molokaʻi, one a resident of the residency area of East Maui, one a resident of the residency area of West Maui'
+            citation: 'Maui County Charter § 3-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The council is composed of nine members elected-at large.'
+          citation: 'Maui County Charter § 3-1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_limit_terms:
+          value: 5
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'No councilmember shall serve more than five full terms of office.'
+          citation: 'Maui County Charter § 3-2(5)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'The term of office of councilmembers shall be for two years, beginning at twelve o’clock meridian on the second day of January following their election.'
+          citation: 'Maui County Charter § 3-2(5)'
+        schedule: 'hi_county_maui'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+          quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
+          citation: 'Maui County Charter § 3-2(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the Wailuku-Waihee-Waikapu residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'one a resident of the residency area of Wailuku-Waiheʻe-Waikapū'
+            citation: 'Maui County Charter § 3-1'
+          - kind: 'registered_voter'
+            value: 'voter in the County of Maui, resident in the residency area for one year before filing nomination papers'
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To be eligible for election or appointment to the council, a person must be a citizen of the United States, a voter in the County, and be a resident in the area of the County from which the person seeks to be elected for a period of one year before the filing of nomination papers.'
+            citation: 'Maui County Charter § 3-3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # County of Kauai (The Charter of the County of Kauai, 2022 codified version).
+      - key: 'kauai-county-mayor'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Kauai County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'The electors of the county shall elect a mayor whose term of office shall be four years beginning at twelve o’clock meridian on the first working day of December following the election of the mayor.'
+            citation: 'Kauai County Charter § 7.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'The electors of the county shall elect a mayor whose term of office shall be four years beginning at twelve o’clock meridian on the first working day of December following the election of the mayor.'
+          citation: 'Kauai County Charter § 7.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'The electors of the county shall elect a mayor whose term of office shall be four years beginning at twelve o’clock meridian on the first working day of December following the election of the mayor.'
+          citation: 'Kauai County Charter § 7.01'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'No person shall serve as mayor for more than two consecutive full terms.'
+          citation: 'Kauai County Charter § 7.01'
+        schedule: 'hi_county_kauai'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'County elections shall be conducted in accordance with the state election laws insofar as applicable, but all elective county officers shall be elected by nonpartisan elections.'
+          citation: 'Kauai County Charter § 1.03(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'Any citizen of the United States not less than thirty years of age who has been a duly qualified resident elector of the county for at least three years immediately prior to the citizen’s election shall be eligible for election to the office of mayor.'
+            citation: 'Kauai County Charter § 7.02'
+          - kind: 'residency'
+            value: 'qualified resident elector of the County of Kauai for at least three years before the election'
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'Any citizen of the United States not less than thirty years of age who has been a duly qualified resident elector of the county for at least three years immediately prior to the citizen’s election shall be eligible for election to the office of mayor.'
+            citation: 'Kauai County Charter § 7.02'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kauai-county-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Kauai County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'The electors of the county shall elect a prosecuting attorney, whose term of office shall be four years beginning at twelve o’clock meridian on the first working day of December following the election.'
+            citation: 'Kauai County Charter § 9A.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'The electors of the county shall elect a prosecuting attorney, whose term of office shall be four years beginning at twelve o’clock meridian on the first working day of December following the election.'
+          citation: 'Kauai County Charter § 9A.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'The electors of the county shall elect a prosecuting attorney, whose term of office shall be four years beginning at twelve o’clock meridian on the first working day of December following the election.'
+          citation: 'Kauai County Charter § 9A.01'
+        term_limit_terms: null
+        schedule: 'hi_county_kauai'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'County elections shall be conducted in accordance with the state election laws insofar as applicable, but all elective county officers shall be elected by nonpartisan elections.'
+          citation: 'Kauai County Charter § 1.03(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'attorney licensed and in good standing before the Hawaii Supreme Court, with at least three years of law practice in the state'
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'The prosecuting attorney shall be an attorney licensed to practice and in good standing before the Supreme Court of the State of Hawai‘i and shall have engaged in the practice of law in the state for at least three years.'
+            citation: 'Kauai County Charter § 9A.02'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the County of Kauai for at least one year before the election'
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'The prosecuting attorney shall also have been a duly qualified elector of the county for at least one year immediately preceding the election of the prosecuting attorney.'
+            citation: 'Kauai County Charter § 9A.02'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kauai-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Kauai County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'There shall be a council of seven members elected at-large.'
+            citation: 'Kauai County Charter § 3.02'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'There shall be a council of seven members elected at-large.'
+          citation: 'Kauai County Charter § 3.02'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'The terms of office of councilmembers shall be for two years beginning at twelve o’clock meridian on the first working day of December following their election.'
+          citation: 'Kauai County Charter § 3.03'
+        term_limit_terms:
+          value: 4
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'No person shall be elected to the office of councilmember for more than four consecutive two year terms.'
+          citation: 'Kauai County Charter § 3.03'
+        schedule: 'hi_county_kauai'
+        track_set: 'hi_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'County elections shall be conducted in accordance with the state election laws insofar as applicable, but all elective county officers shall be elected by nonpartisan elections.'
+          citation: 'Kauai County Charter § 1.03(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the County of Kauai for at least two years before the election'
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'To be eligible for the council, a person must be a citizen of the United States and must have been a duly qualified elector of the county for at least two years immediately preceding such person’s election or appointment.'
+            citation: 'Kauai County Charter § 3.04(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
