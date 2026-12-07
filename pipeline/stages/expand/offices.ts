@@ -238,7 +238,9 @@ function isGrounded(ctx: OfficeContext, path: string): boolean {
 
 /**
  * The offices one entry gives a target: one at-large office, one office per district label, or
- * both (`mixed`). A party committee's entries are always at large.
+ * both (`mixed`). A party committee's entries are always at large. A party block's
+ * `placeholder: true` entry (its seat count set by each party) keeps the flag: its office has no
+ * act-on value, no powers and no seats up next, as PIPE-expand step 2 makes a placeholder.
  */
 export function entryOffices(
   template: StateTemplate,
@@ -267,7 +269,8 @@ export function entryOffices(
     entry.benefits === null
       ? null
       : citedEvidence(ctx.out, `${path}.benefits`, entry.benefits, entry.benefits.value);
-  const powers = powerRows(ctx, entry, path);
+  const placeholder = entry.placeholder === true;
+  const powers = placeholder ? [] : powerRows(ctx, entry, path);
 
   const union =
     entry.district === null ? null : `county_union:${ctx.state}:${entry.district.county_union}`;
@@ -326,7 +329,7 @@ export function entryOffices(
         population,
         office_type_id: entry.office_type,
         title: variant.title,
-        placeholder: false,
+        placeholder,
       },
       template: pay === null || pay === 'county_pay' ? [] : [pay],
       templateBenefits,
@@ -350,7 +353,7 @@ export function entryOffices(
         district_key: variant.districtKey,
         office_type_id: entry.office_type,
         title: variant.title,
-        placeholder: false,
+        placeholder,
         seats: variant.seats,
         body_size: ref.body_size,
         term_years: ref.term_years,
@@ -381,7 +384,7 @@ export function entryOffices(
       seatsMeta: count === null ? null : citedMeta(ctx.out, `${path}.seats.count`, count),
       stagger: entry.stagger,
       templateSeats: count !== null && isGrounded(ctx, `${path}.seats.count`) ? count.value : null,
-      seatsUpNext: 'contests',
+      seatsUpNext: placeholder ? 'none' : 'contests',
     });
   }
   const districtCount = entry.seats.district_count;

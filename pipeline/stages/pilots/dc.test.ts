@@ -256,11 +256,17 @@ describe('District of Columbia, the merged template', () => {
     // The District's whole stage 1 output: the state unit, the city, the public schools, the
     // University and the transit authority. The city holds 345 + 8 offices, the state unit 5 and
     // the two party jurisdictions 1 each; the school units and the transit authority are of types
-    // and a block that are not elected, so they get no office and no placeholder.
+    // and a block that are not elected, so they get no office and no placeholder. The only
+    // placeholders are the party committees, whose seats each party's plan sets.
     const placeholders = FAMILIES.flatMap((name) =>
       family(name).expand.offices.filter((o) => o.placeholder),
     );
-    expect(placeholders).toEqual([]);
+    expect([
+      ...new Set(placeholders.map((o) => `${o.jurisdiction_key} ${o.office_type_id}`)),
+    ]).toEqual([
+      'party:DC:11001:democratic party-committee',
+      'party:DC:11001:republican party-committee',
+    ]);
     expect(officesOf(family('statewide'), STATE)).toHaveLength(5);
     expect(officesOf(family('municipal'), CITY)).toHaveLength(SMD_TOTAL + 8);
     for (const name of FAMILIES) {

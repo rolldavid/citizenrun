@@ -858,6 +858,63 @@ describe('expandState', () => {
     }
   });
 
+  it("a party block's placeholder entry keeps its flag, its party and its elections", async () => {
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          const member = t.party_committee.offices[0];
+          if (member === undefined) {
+            throw new Error('the ZZ party block has an entry');
+          }
+          t.party_committee.offices.push({
+            ...structuredClone(member),
+            key: 'county-committee-member',
+            office_type: 'party-committee',
+            title: '{jurisdiction} County Committee Member',
+            seats: {
+              arrangement: 'at_large',
+              count: null,
+              district_count: null,
+              label_pattern: null,
+            },
+            body_size: null,
+            stagger: [],
+            placeholder: true,
+          });
+        },
+      }),
+    );
+    const members = out.offices.filter((o) => o.office_type_id === 'party-committee');
+    expect(members.map((o) => [o.jurisdiction_key, o.title, o.placeholder, o.seats])).toEqual(
+      PARTY_COUNTIES.flatMap(([geoid, county]) =>
+        PARTIES.map(([party, label]) => [
+          `party:ZZ:${geoid}:${party}`,
+          `${county} ${label} Party County Committee Member`,
+          true,
+          1,
+        ]),
+      ),
+    );
+    for (const o of members) {
+      expect(o.party_selection).toBe('primary_ballot');
+      expect(o.field_meta['seats']).toBeUndefined();
+      expect(o.field_meta['party_selection']).toMatchObject({
+        rule_citation: 'ZZ Fixture Code 24',
+      });
+      const ref = out.officeRefs.find((r) => r.slug === o.slug);
+      expect(ref?.party).toBe(o.jurisdiction_key.split(':')[3]);
+      expect(ref?.party_selection).toBe('primary_ballot');
+      const elections = out.elections.filter((e) => e.office_key === o.slug);
+      expect(elections.map((e) => [e.kind, e.party])).toEqual([
+        ['primary', ref?.party],
+        ['primary', ref?.party],
+      ]);
+    }
+    expect(out.officePowers.filter((p) => members.some((o) => o.slug === p.office_key))).toEqual(
+      [],
+    );
+  });
+
   it('caucus selection makes offices without elections', async () => {
     const out = await expandState(
       await input({
