@@ -7,17 +7,24 @@ export const OUTBOUND_HOSTS = {
   resend: 'api.resend.com',
   apple: 'appleid.apple.com',
   expo: 'exp.host',
+  anthropic: 'api.anthropic.com', // CTL-37: the screening client
 } as const;
 /** Every outbound call settles or is abandoned within its host's time (CTL-37). */
 export const OUTBOUND_TIMEOUT_MS = {
   resend: 10_000,
   apple: 5_000, // CTL-37
   expo: 10_000, // CTL-37
+  anthropic: 10_000, // CTL-37, D-288
   bucket: 30_000,
 } as const;
 
 // CTL-37: `<slug>-worker/<version>`.
 const USER_AGENT = `${BRAND.slug}-worker/0.0.0`;
+
+/** The `User-Agent` every outbound request of the worker sends, the vendor SDK wrappers' too (CTL-37). */
+export function workerUserAgent(): string {
+  return USER_AGENT;
+}
 
 /** A request to a host outside the worker's list; thrown before any connection opens. */
 export class OutboundHostNotAllowedError extends Error {
@@ -31,7 +38,7 @@ export class OutboundHostNotAllowedError extends Error {
 /** The one way a worker job calls an outside host: a fixed host and a path starting with `/`. */
 export type OutboundFetch = (host: string, path: string, init?: RequestInit) => Promise<Response>;
 
-/** OUTBOUND_HOSTS plus the host of every bucket the worker holds keys for (`BACKUPS_*`, `MEDIA_*`). */
+/** OUTBOUND_HOSTS plus the host of every bucket the worker holds keys for (`BACKUPS_*`, `MEDIA_*`, `LEGAL_*`). */
 export function allowedHosts(env: WorkerEnv): ReadonlySet<string> {
   return new Set<string>([
     ...Object.values(OUTBOUND_HOSTS),
@@ -45,6 +52,11 @@ export function allowedHosts(env: WorkerEnv): ReadonlySet<string> {
       endpoint: env.MEDIA_ENDPOINT,
       forcePathStyle: env.S3_FORCE_PATH_STYLE,
     }),
+    bucketHost({
+      bucket: env.LEGAL_BUCKET,
+      endpoint: env.LEGAL_ENDPOINT,
+      forcePathStyle: env.S3_FORCE_PATH_STYLE,
+    }),
   ]);
 }
 
@@ -56,6 +68,8 @@ function timeoutFor(host: string): number {
       return OUTBOUND_TIMEOUT_MS.apple;
     case OUTBOUND_HOSTS.expo:
       return OUTBOUND_TIMEOUT_MS.expo;
+    case OUTBOUND_HOSTS.anthropic:
+      return OUTBOUND_TIMEOUT_MS.anthropic;
     default:
       return OUTBOUND_TIMEOUT_MS.bucket;
   }
@@ -81,7 +95,7 @@ export function createOutboundFetch(
       throw new TypeError('An outbound path must start with a slash.');
     }
     const headers = new Headers(init.headers);
-    headers.set('User-Agent', USER_AGENT);
+    headers.set('User-Agent', workerUserAgent());
     const timeout = AbortSignal.timeout(timeoutFor(host));
     const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
     // `redirect` after the spread, so no caller can turn following back on (D-851).
