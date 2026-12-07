@@ -1,28 +1,106 @@
-// Pennsylvania's school and education boards fragment (D-950, D-951): checked alone and merged into
-// the fragment test template with the family's rules part. Every expected value below is written by
-// hand from the fragment and the cited sections, never computed by the code under test. Only this
+// Pennsylvania's school and education boards fragment (D-950, D-951): checked alone, merged into
+// the fragment test template and expanded over six saved school district units with the family's
+// rules part on the federal holiday list. Every expected value below is written by hand from the
+// fragment, the saved units and the cited sections, never computed by the code under test. Only this
 // family's offices are asserted on.
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { paSchoolsPart } from '@citizenrun/rules/states/pa/schools';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'pa', 'schools.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'pa', 'schools');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+/** The saved units: a level-03 district, the two first class districts, a community college, an
+ * elementary-only district and a non-operating district. */
+const QUAKER_VALLEY = 'census:112740';
+const PITTSBURGH = 'census:118423';
+const PHILADELPHIA = 'census:118545';
+const COMMUNITY_COLLEGE = 'census:134374';
+const ST_CLAIR = 'census:182675';
+const BRYN_ATHYN = 'census:182653';
 
 /** This family's office keys. */
 const OWN_KEYS: ReadonlySet<string> = new Set(['school-directors']);
 
 let fragment: FragmentTemplate;
+let run: PilotRun;
+let dir: string;
+
+/** The part on the federal holiday list, with the fixture template's other ids stubbed. */
+function rulesFor(template: FragmentTemplate['template']): StateRules {
+  const offices = templateOfficeEntries(template).map(({ entry }) => entry);
+  const all: { schedule: string; track_set: string }[] = [
+    ...offices,
+    ...template.legislature,
+    ...Object.values(template.federal),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed-sections',
+    schedules: [...new Set(all.map((o) => o.schedule))].filter(
+      (id) => !paSchoolsPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(all.map((o) => o.track_set))].filter(
+      (id) => !paSchoolsPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({
+    state: 'PA',
+    holidays: (year) => ({ state: 'PA', year, holidays: federalHolidays(year) }),
+    parts: [paSchoolsPart, stubs],
+  });
+}
 
 beforeAll(async () => {
   fragment = await fragmentTemplateForTest(FRAGMENT);
+  dir = await mkdtemp(join(tmpdir(), 'pa-schools-'));
+  const templatePath = join(dir, 'pa.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules: rulesFor(fragment.template),
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
 }, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function boardOf(key: string) {
+  return officesOf(run, key).map((o) => [
+    o.title,
+    o.office_type_id,
+    o.seats,
+    o.district_key,
+    o.placeholder,
+    o.seats_up_next,
+  ]);
+}
+
+const dates = (key: string): readonly string[] =>
+  electionsOf(run, officesOf(run, key)[0]?.slug ?? '').map(
+    (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+  );
 
 function ownEntries() {
   return templateOfficeEntries(fragment.template)
@@ -57,7 +135,12 @@ describe('PA school and education boards', () => {
         .filter((type) => type.kind === 'school_district')
         .map((type) => [type.key, type.elected.value, type.school_levels, type.offices.length]),
     ).toEqual([
-      ['school-district', true, ['03 - ELEMENTARY AND SECONDARY'], 1],
+      [
+        'school-district',
+        true,
+        ['01 - ELEMENTARY ONLY', '03 - ELEMENTARY AND SECONDARY', '06 - NON-OPERATING'],
+        1,
+      ],
       ['community-college', false, ['04 - POST-SECONDARY'], 0],
       ['career-technical-school', false, ['05 - SPECIAL OR VOCATIONAL EDUCATION'], 0],
     ]);
@@ -84,10 +167,110 @@ describe('PA school and education boards', () => {
     // Pittsburgh's board is elected by districts whose number its apportionment plan sets (24 P.S.
     // § 3-302.1) and Philadelphia's is not elected at large under § 3-303: the default entry does
     // not apply to either, so each gets PIPE-expand step 3's placeholder.
+    // The pattern names the two units by their exact listing names.
     const pattern = new RegExp(ownEntries()[0]?.applies_to?.name_pattern ?? '');
     expect(pattern.test('Pittsburgh School District')).toBe(false);
     expect(pattern.test('Philadelphia City School District')).toBe(false);
     expect(pattern.test('Abington School District')).toBe(true);
     expect(pattern.test('North Pittsburgh School District')).toBe(true);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // § 3-303(a) gives every school district of the second, third and fourth class a board of nine
+    // directors, whatever grades it runs: the elementary-only and the non-operating districts take
+    // the default entry too. Four seats were elected in 2025 and five are up next, in 2027.
+    expect(boardOf(QUAKER_VALLEY)).toEqual([
+      [
+        'Quaker Valley School District Board of School Directors',
+        'school-board',
+        9,
+        'tiger:unsd:4219860',
+        false,
+        5,
+      ],
+    ]);
+    expect(boardOf(ST_CLAIR)).toEqual([
+      [
+        'St. Clair Area School District Board of School Directors',
+        'school-board',
+        9,
+        'tiger:unsd:4222710',
+        false,
+        5,
+      ],
+    ]);
+    expect(boardOf(BRYN_ATHYN)).toEqual([
+      [
+        'Bryn Athyn School District Board of School Directors',
+        'school-board',
+        9,
+        'tiger:unsd:4204090',
+        false,
+        5,
+      ],
+    ]);
+  });
+
+  it('a unit no entry applies to gets its placeholder', () => {
+    // Pittsburgh and Philadelphia: one school-board placeholder titled with the unit's name, every
+    // act-on field null, and no election (PIPE-expand step 3).
+    expect(boardOf(PITTSBURGH)).toEqual([
+      ['Pittsburgh School District', 'school-board', 1, 'tiger:unsd:4219170', true, null],
+    ]);
+    expect(boardOf(PHILADELPHIA)).toEqual([
+      ['Philadelphia City School District', 'school-board', 1, 'tiger:unsd:4218990', true, null],
+    ]);
+    for (const key of [PITTSBURGH, PHILADELPHIA]) {
+      const [only] = officesOf(run, key);
+      expect([only?.term_years, only?.pay_annual_cents], key).toEqual([null, null]);
+      expect(dates(key), key).toEqual([]);
+    }
+  });
+
+  it('a community college gets no office', async () => {
+    // § 19-1904-A(a): the trustees are chosen by the sponsors' governing bodies (elected: false).
+    const saved = await loadPilotUnits(UNITS);
+    expect(
+      saved.listing.find((row) => `census:${row.pid6}` === COMMUNITY_COLLEGE)
+        ?.school_level_description,
+    ).toBe('04 - POST-SECONDARY');
+    expect(officesOf(run, COMMUNITY_COLLEGE)).toEqual([]);
+  });
+
+  it('elections follow the schedules', () => {
+    // Odd years only: the municipal primary on the third Tuesday of May per party (2027: 18 May;
+    // 2029: 15 May) and the municipal election (2025: 4 November; 2027: 2 November; 2029:
+    // 6 November), within the window from 2 November 2025 to 6 December 2029.
+    expect(dates(QUAKER_VALLEY)).toEqual([
+      '2025-11-04 general',
+      '2027-05-18 primary democratic',
+      '2027-05-18 primary republican',
+      '2027-11-02 general',
+      '2029-05-15 primary democratic',
+      '2029-05-15 primary republican',
+      '2029-11-06 general',
+    ]);
+  });
+
+  it('the 2027 directors cross-file in each primary', () => {
+    // A petition in each party's primary from 16 February to 9 March 2027 (§§ 2868, 2873(d)); the
+    // papers from 10 March to 1 August, a Sunday, moved to 2 August (1 Pa.C.S. § 1908).
+    const elections = electionsOf(run, officesOf(run, QUAKER_VALLEY)[0]?.slug ?? '');
+    for (const party of ['democratic', 'republican']) {
+      const primary = elections.find((e) => e.kind === 'primary' && e.party === party);
+      expect(
+        tracksOf(run, primary?.source_key ?? '').map((t) => [
+          t.track,
+          t.petition_opens,
+          t.closes_on,
+          t.signatures,
+        ]),
+        party,
+      ).toEqual([['party_primary', '2027-02-16', '2027-03-09', 10]]);
+    }
+    const general = elections.find((e) => e.election_date === '2027-11-02');
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
+    ).toEqual([['independent', '2027-03-10', '2027-08-02']]);
   });
 });

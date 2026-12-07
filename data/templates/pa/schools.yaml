@@ -6,7 +6,9 @@ government_types:
     kind: 'school_district'
     unit_type_codes: null
     school_levels:
+      - '01 - ELEMENTARY ONLY'
       - '03 - ELEMENTARY AND SECONDARY'
+      - '06 - NON-OPERATING'
     elected:
       value: true
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
@@ -16,7 +18,7 @@ government_types:
       - key: 'school-directors'
         office_type: 'school-board'
         applies_to:
-          name_pattern: '^(?!(Pittsburgh|Philadelphia)\b).*$'
+          name_pattern: '^(?!(Pittsburgh School District|Philadelphia City School District)$).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of School Directors'
