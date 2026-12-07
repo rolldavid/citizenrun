@@ -106,6 +106,10 @@ function byTitle(a: Row, b: Row): number {
   return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
 }
 
+function sorted(rows: readonly Row[]): Row[] {
+  return [...rows].sort(byTitle);
+}
+
 /** The unit's offices of this family as [title, office type, seats, district key], by title. */
 function unitOffices(key: string): Row[] {
   return officesOf(run, key)
@@ -221,12 +225,12 @@ describe('Maryland counties fragment', () => {
   it('a charter county takes its executive and council', () => {
     const own = 'tiger:county:24031';
     expect(unitOffices(MONTGOMERY)).toEqual(
-      [
+      sorted([
         ['Montgomery County Council, At Large', 'county-commission', 4, own],
         ...districts('Montgomery County Council', MONTGOMERY, ['1', '2', '3', '4', '5', '6', '7']),
         ['Montgomery County Executive', 'county-executive', 1, own],
         ...rowOffices('Montgomery County', own),
-      ].sort(byTitle),
+      ]),
     );
     const atLarge = officeByTitle(MONTGOMERY, 'Montgomery County Council, At Large');
     expect([atLarge.body_size, atLarge.term_years, atLarge.partisan]).toEqual([11, 4, true]);
@@ -235,24 +239,24 @@ describe('Maryland counties fragment', () => {
   it('a charter council with lettered districts and a president at large', () => {
     const own = 'tiger:county:24025';
     expect(unitOffices(HARFORD)).toEqual(
-      [
+      sorted([
         ['President of the Harford County Council', 'county-commission', 1, own],
         ...districts('Harford County Council', HARFORD, ['A', 'B', 'C', 'D', 'E', 'F']),
         ['Harford County Executive', 'county-executive', 1, own],
         ...rowOffices('Harford County', own),
-      ].sort(byTitle),
+      ]),
     );
   });
 
   it('a commission county takes its commissioners and its treasurer', () => {
     const own = 'tiger:county:24009';
     expect(unitOffices(CALVERT)).toEqual(
-      [
+      sorted([
         ['Calvert County Board of County Commissioners, At Large', 'county-commission', 2, own],
         ...districts('Calvert County Board of County Commissioners', CALVERT, ['1', '2', '3']),
         ['Calvert County Treasurer', 'county-treasurer', 1, own],
         ...rowOffices('Calvert County', own),
-      ].sort(byTitle),
+      ]),
     );
   });
 
