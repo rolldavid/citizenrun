@@ -99,24 +99,29 @@ export async function storeLocalSave(
   return { status: 'stored', sidecar };
 }
 
-const SIDECAR_SUFFIX = '.json';
+/** A sidecar's key ends so; a saved file's extension never reaches it (PIPE-bucket-layout). */
+const SIDECAR_SUFFIX = '.meta.json';
 
-/** `<folder>/<save id>` and the extension of a key under `owner-saves/`, or null. */
+/**
+ * `<folder>/<save id>` of a key under `owner-saves/`, and whether it is the sidecar
+ * (`<save id>.meta.json`) or the saved file (`<save id>.<ext>`); null for any other key.
+ */
 function keyParts(
   key: string,
   prefix: string,
-): { group: string; folder: string; saveId: string; ext: string } | null {
+): { group: string; folder: string; saveId: string; sidecar: boolean } | null {
   const rest = key.slice(prefix.length).split('/');
   if (rest.length !== 2) {
     return null;
   }
   const [folder = '', file = ''] = rest;
-  const dot = file.lastIndexOf('.');
-  if (dot <= 0) {
+  const sidecar = file.endsWith(SIDECAR_SUFFIX);
+  const end = sidecar ? file.length - SIDECAR_SUFFIX.length : file.lastIndexOf('.');
+  if (end <= 0) {
     return null;
   }
-  const saveId = file.slice(0, dot);
-  return { group: `${folder}/${saveId}`, folder, saveId, ext: file.slice(dot + 1) };
+  const saveId = file.slice(0, end);
+  return { group: `${folder}/${saveId}`, folder, saveId, sidecar };
 }
 
 /**
@@ -132,8 +137,13 @@ export async function listBucketSaves(ctx: RunContext): Promise<BucketSave[]> {
     if (parts === null) {
       continue;
     }
-    if (info.key.endsWith(SIDECAR_SUFFIX)) {
-      sidecars.push({ key: info.key, ...parts });
+    if (parts.sidecar) {
+      sidecars.push({
+        key: info.key,
+        folder: parts.folder,
+        saveId: parts.saveId,
+        group: parts.group,
+      });
     } else {
       objects.set(parts.group, info.key);
     }

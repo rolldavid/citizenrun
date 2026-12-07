@@ -4,8 +4,6 @@ import type { OwnerSaveItem } from '../lib/data-files-owner-saves.ts';
 const SAVE_EXT = /^[a-z0-9]{1,8}$/;
 /** The extension of a stored file whose own extension is not of the key's form. */
 export const FALLBACK_EXT = 'bin';
-/** The sidecar's extension, which a saved file's key never takes. */
-const SIDECAR_EXT = 'json';
 
 const patterns = new WeakMap<OwnerSaveItem, RegExp | null>();
 
@@ -60,7 +58,7 @@ export function saveIdOf(sha256: string): string {
 
 /**
  * The extension of a saved file's key: the lower-case extension of its trimmed name when it is
- * one to eight letters and digits, else `bin`. `json` is the sidecar's and also gives `bin`.
+ * one to eight letters and digits, else `bin`. A sidecar ends `.meta.json`, so `json` is kept.
  */
 export function extOf(name: string): string {
   const base = name.trim().split('/').pop() ?? '';
@@ -69,7 +67,7 @@ export function extOf(name: string): string {
     return FALLBACK_EXT;
   }
   const ext = base.slice(dot + 1).toLowerCase();
-  return SAVE_EXT.test(ext) && ext !== SIDECAR_EXT ? ext : FALLBACK_EXT;
+  return SAVE_EXT.test(ext) ? ext : FALLBACK_EXT;
 }
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {

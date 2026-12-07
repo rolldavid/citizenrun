@@ -82,7 +82,7 @@ describe('storeLocalSave', () => {
     expect(copy.status).toBe('present');
     expect(budget.used).toBe(Buffer.byteLength(body));
     expect(await keys(bucket)).toEqual([
-      `owner-saves/tn-courts/${id}.json`,
+      `owner-saves/tn-courts/${id}.meta.json`,
       `owner-saves/tn-courts/${id}.pdf`,
     ]);
     const sidecar = await bucket.getJson(
@@ -119,7 +119,7 @@ describe('storeLocalSave', () => {
     expect(budget.used).toBe(10);
   });
 
-  it('a saved name of any form keeps its save-id key; json takes bin', async () => {
+  it('a saved name of any form keeps its save-id key; json keeps its extension', async () => {
     const { bucket } = await getTestBucket('data');
     const ctx = fixtureContext(bucket);
     await put('tx/tx/civix-elections.json', '{"fixture":true}');
@@ -134,7 +134,9 @@ describe('storeLocalSave', () => {
     expect(json.status === 'stored' && json.sidecar.content_type).toBe('application/json');
     expect(spaced.status === 'stored' && spaced.sidecar.name).toBe('me-guide-2026.pdf ');
     const stored = await keys(bucket);
-    expect(stored).toContain(`owner-saves/tx/f-${sha('{"fixture":true}').slice(0, 24)}.bin`);
+    const jsonId = `f-${sha('{"fixture":true}').slice(0, 24)}`;
+    expect(stored).toContain(`owner-saves/tx/${jsonId}.json`);
+    expect(stored).toContain(`owner-saves/tx/${jsonId}.meta.json`);
     expect(stored).toContain(`owner-saves/me/f-${sha('a guide fixture').slice(0, 24)}.pdf`);
     expect(stored.every((key) => !key.includes('civix') && !key.includes('guide'))).toBe(true);
   });

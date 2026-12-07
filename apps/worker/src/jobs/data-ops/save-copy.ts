@@ -23,7 +23,10 @@ export function saveExtension(fileName: string): string {
   return EXTENSION.test(extension) ? extension : 'bin';
 }
 
-/** The save id of an upload, and the data keys of its copy and its sidecar. */
+/**
+ * The save id of an upload, and the data keys of its copy and its sidecar (`<save id>.meta.json`,
+ * so a saved `.json` file keeps its own extension; PIPE-bucket-layout).
+ */
 export function uploadSaveKeys(upload: { id: string; folder: string; fileName: string }): {
   saveId: string;
   file: string;
@@ -31,7 +34,11 @@ export function uploadSaveKeys(upload: { id: string; folder: string; fileName: s
 } {
   const saveId = `u-${upload.id}`;
   const base = `${OWNER_SAVES_PREFIX}${upload.folder}/${saveId}`;
-  return { saveId, file: `${base}.${saveExtension(upload.fileName)}`, sidecar: `${base}.json` };
+  return {
+    saveId,
+    file: `${base}.${saveExtension(upload.fileName)}`,
+    sidecar: `${base}.meta.json`,
+  };
 }
 
 async function fail(

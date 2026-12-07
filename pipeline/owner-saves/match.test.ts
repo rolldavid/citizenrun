@@ -70,8 +70,8 @@ describe('keys', () => {
     expect(extOf('.hidden')).toBe('bin');
     expect(extOf('odd.toolongext')).toBe('bin');
     expect(extOf('odd.p-f')).toBe('bin');
-    // A saved JSON file never takes the sidecar's extension.
-    expect(extOf('elections-2026.json')).toBe('bin');
+    // A sidecar ends `.meta.json`, so a saved JSON file keeps its extension.
+    expect(extOf('elections-2026.json')).toBe('json');
   });
 
   it('a content type follows the extension', () => {

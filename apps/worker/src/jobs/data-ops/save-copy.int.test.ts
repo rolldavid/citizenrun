@@ -68,7 +68,7 @@ describe('J-data-ops.save-copy', () => {
     expect(result.outcome).toBe('completed');
 
     const fileKey = `owner-saves/zz-courts/u-${upload.id}.pdf`;
-    const sidecarKey = `owner-saves/zz-courts/u-${upload.id}.json`;
+    const sidecarKey = `owner-saves/zz-courts/u-${upload.id}.meta.json`;
     expect(await listTestKeys('data', 'owner-saves/')).toEqual([sidecarKey, fileKey].sort());
     expect(await getTestObject('data', fileKey)).toEqual(BODY);
     const sha256 = createHash('sha256').update(BODY).digest('hex');
@@ -184,7 +184,13 @@ describe('J-data-ops.save-copy', () => {
     expect(uploadSaveKeys({ id: 'x', folder: 'zz', fileName: 'a.CSV' })).toEqual({
       saveId: 'u-x',
       file: 'owner-saves/zz/u-x.csv',
-      sidecar: 'owner-saves/zz/u-x.json',
+      sidecar: 'owner-saves/zz/u-x.meta.json',
+    });
+    // A saved JSON file keeps its extension and never takes its sidecar's key.
+    expect(uploadSaveKeys({ id: 'x', folder: 'zz', fileName: 'answers.json' })).toEqual({
+      saveId: 'u-x',
+      file: 'owner-saves/zz/u-x.json',
+      sidecar: 'owner-saves/zz/u-x.meta.json',
     });
   });
 });

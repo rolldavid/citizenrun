@@ -242,7 +242,7 @@ describe('the data operations key builders', () => {
     );
     expect(bucketKeys.ownerSave('tn', UPLOAD_ID, 'bin')).toBe(`owner-saves/tn/${UPLOAD_ID}.bin`);
     expect(bucketKeys.ownerSaveSidecar('tn-courts', FILE_ID)).toBe(
-      `owner-saves/tn-courts/${FILE_ID}.json`,
+      `owner-saves/tn-courts/${FILE_ID}.meta.json`,
     );
     expect(bucketKeys.ownerSavesPrefix()).toBe('owner-saves/');
     expect(bucketKeys.ownerSavesIndex()).toBe('pipeline-state/owner-saves/index.json');
@@ -257,11 +257,17 @@ describe('the data operations key builders', () => {
     expect(() => bucketKeys.ownerSave('tn', `f-${'0'.repeat(23)}`, 'pdf')).toThrow(BucketKeyError);
   });
 
-  it('an extension of more than eight characters, an upper-case one or json is refused', () => {
+  it('an extension of more than eight characters, an upper-case one or meta.json is refused', () => {
     expect(() => bucketKeys.ownerSave('tn', FILE_ID, 'PDF')).toThrow(BucketKeyError);
     expect(() => bucketKeys.ownerSave('tn', FILE_ID, 'abcdefghi')).toThrow(BucketKeyError);
-    // A saved file under `json` would take its own sidecar's key.
-    expect(() => bucketKeys.ownerSave('tn', FILE_ID, 'json')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.ownerSave('tn', FILE_ID, 'meta.json')).toThrow(BucketKeyError);
+  });
+
+  it('a saved json file keeps its extension and never takes its sidecar key', () => {
+    expect(bucketKeys.ownerSave('tn', FILE_ID, 'json')).toBe(`owner-saves/tn/${FILE_ID}.json`);
+    expect(bucketKeys.ownerSave('tn', FILE_ID, 'json')).not.toBe(
+      bucketKeys.ownerSaveSidecar('tn', FILE_ID),
+    );
   });
 
   it('a record id that is not a lower-case uuid, a bad day or a bad stamp is refused', () => {

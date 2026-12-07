@@ -213,8 +213,6 @@ const RECORD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 const OPS_STAMP = /^\d{8}T\d{6}Z$/;
 const SAVE_ID = /^(u-[0-9a-f-]{36}|f-[0-9a-f]{24})$/;
 const SAVE_EXT = /^[a-z0-9]{1,8}$/;
-/** A sidecar is `<save id>.json`, so a saved file never takes that extension (PIPE-bucket-layout). */
-const SIDECAR_EXT = 'json';
 
 function check(value: string, pattern: RegExp, what: string): string {
   if (!pattern.test(value)) {
@@ -299,13 +297,9 @@ const ownerFolder = (value: string): string =>
   check(value, OWNER_SAVE_FOLDER, 'owner-saves folder');
 const saveId = (value: string): string => check(value, SAVE_ID, 'save id');
 
-function saveExt(value: string): string {
-  check(value, SAVE_EXT, 'extension');
-  if (value === SIDECAR_EXT) {
-    throw new BucketKeyError('a saved file never takes the sidecar extension');
-  }
-  return value;
-}
+// A sidecar is `<save id>.meta.json`, which no extension of SAVE_EXT can reach, so a saved
+// `.json` file keeps its own extension (PIPE-bucket-layout).
+const saveExt = (value: string): string => check(value, SAVE_EXT, 'extension');
 
 function filingName(hhmmss: string, part: string | undefined): string {
   check(hhmmss, HHMMSS, 'time');
@@ -435,7 +429,7 @@ export const bucketKeys = Object.freeze({
     `owner-saves/${ownerFolder(folder)}/${saveId(id)}.${saveExt(extension)}`,
   /** The sidecar of an owner-saved file (OwnerSaveSidecarSchema). */
   ownerSaveSidecar: (folder: string, id: string) =>
-    `owner-saves/${ownerFolder(folder)}/${saveId(id)}.json`,
+    `owner-saves/${ownerFolder(folder)}/${saveId(id)}.meta.json`,
   ownerSavesIndex: () => 'pipeline-state/owner-saves/index.json',
 
   // Listing prefixes.
