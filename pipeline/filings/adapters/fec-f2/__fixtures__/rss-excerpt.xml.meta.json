@@ -1,0 +1,11 @@
+{
+  "url": "https://efilingapps.fec.gov/rss/generate?preDefinedFilingType=ALL",
+  "fetchedAt": "2026-11-30T20:01:00.000Z",
+  "sha256": "fd59edaf0189b27f49f750104167b11e0c76025ba0a865619a772fb80edb575f",
+  "contentType": "application/rss+xml;charset=ISO-8859-1",
+  "originalSha256": "1d31c4dcd48c199ebc2dbd9dc26d73ae67a486a9bb22e34845279c4b9c874c88",
+  "transformations": [
+    "the feed's CRLF line endings stored as LF",
+    "kept the channel header and 6 of 1,907 items, in feed order: four Forms 2, a Form 3X and a Form 24"
+  ]
+}
