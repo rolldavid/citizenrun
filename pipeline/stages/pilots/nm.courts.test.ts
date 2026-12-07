@@ -1,9 +1,12 @@
 // New Mexico's courts family (D-950): its fragment checked alone, merged with the fixture
-// template's other sections, validated with the family's rules part and expanded over three saved
-// county units (Bernalillo, the Second Judicial District and the Metropolitan Court; Lea, of the
-// Fifth, with magistrates elected by division; Catron, of the Seventh). Every expected value is
-// written by hand from data/templates/nm/courts.yaml, the sections it cites (NMSA 1978,
-// §§ 1-26-5, 1-26-6, 34-6-1 to 34-6-16, 34-8A-8, 35-1-2 to 35-1-35), the saved units and the part.
+// template's other sections, validated with the family's rules part and expanded over saved units:
+// three counties (Bernalillo, the Second Judicial District and the Metropolitan Court; Lea, of the
+// Fifth, with magistrates elected by division; Los Alamos, of the First, with its municipal judge)
+// and six municipalities (Albuquerque, which has no municipal court; Los Ranchos de Albuquerque,
+// Corrales, Rio Rancho, Bernalillo and Cuba, one of each municipal judge entry kind). Every expected
+// value is written by hand from data/templates/nm/courts.yaml, the sections it cites (NMSA 1978,
+// §§ 1-26-5, 1-26-6, 34-6-1 to 34-6-16, 34-8A-8, 35-1-2 to 35-1-35, 35-14-1, 35-14-4), the saved
+// units and the part.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -25,7 +28,13 @@ const FRAGMENT = join(repoRoot(), 'data', 'templates', 'nm', 'courts.yaml');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'nm', 'courts');
 const BERNALILLO = 'census:208788';
 const LEA = 'census:193756';
-const CATRON = 'census:170363';
+const LOS_ALAMOS = 'census:170369';
+const ALBUQUERQUE = 'census:170378';
+const LOS_RANCHOS = 'census:170379';
+const RIO_RANCHO = 'census:170404';
+const CUBA = 'census:190925';
+const BERNALILLO_TOWN = 'census:202185';
+const CORRALES = 'census:208797';
 
 /** New Mexico's 33 counties by GEOID; Bernalillo has no magistrate district (§ 35-1-2). */
 const COUNTY_GEOIDS = [
@@ -105,7 +114,7 @@ let run: PilotRun;
 let dir: string;
 
 beforeAll(async () => {
-  fragment = await fragmentTemplateForTest(FRAGMENT);
+  fragment = await fragmentTemplateForTest(FRAGMENT, { stubKinds: { municipality: 'city' } });
   rules = composeStateRules({
     state: 'NM',
     holidays: federalOrNone,
@@ -197,6 +206,7 @@ describe('New Mexico courts family', () => {
         'eligibility_common',
         'federal',
         'government_types:county',
+        'government_types:municipality',
         'legislature',
         'parties_with_primaries',
         'party_committee',
@@ -208,8 +218,9 @@ describe('New Mexico courts family', () => {
   it('every schedule and track set of the fragment is the part own, and each is named', () => {
     const entries = courtEntries();
     // Two appellate courts, thirteen district courts, the Metropolitan Court, thirty-two
-    // magistrate districts and the probate judge.
-    expect(entries).toHaveLength(49);
+    // magistrate districts, the probate judge, Los Alamos County's municipal judge and the
+    // twenty-three municipal judge entries of the municipality type.
+    expect(entries).toHaveLength(73);
     const named = new Set(entries.flatMap((e) => [e.schedule, e.track_set]));
     expect([...named].sort()).toEqual(
       [...new Set([...nmCourtsPart.schedules, ...nmCourtsPart.trackSets])].sort(),
@@ -361,19 +372,76 @@ describe('New Mexico courts family', () => {
       expect([e.retention?.threshold_pct.value, e.retention?.comparison]).toEqual([57, 'at_least']);
       expect(e.retention?.threshold_pct.citation).toBe('N.M. Const. art. VI, § 33(A)');
     }
-    expect(entries.every((e) => e.partisan?.value === true)).toBe(true);
+    // Every judge is nominated at a party primary, but a municipality's, elected at a nonpartisan
+    // regular local or municipal officer election (§§ 1-22-3(B), 1-22-3.1(E)(1)).
+    const municipal = new Set(
+      fragment.template.government_types
+        .filter((t) => t.key === 'municipality')
+        .flatMap((t) => t.offices.map((e) => e.key)),
+    );
+    expect(municipal.size).toBe(23);
+    for (const e of entries) {
+      expect(e.partisan?.value, e.key).toBe(!municipal.has(e.key));
+    }
+  });
+
+  it('municipal judges: one per municipality, by its election, none in Albuquerque or Tijeras', () => {
+    const municipal = fragment.template.government_types
+      .filter((t) => t.key === 'municipality')
+      .flatMap((t) => t.offices);
+    expect(municipal).toHaveLength(23);
+    expect(municipal.every((e) => e.office_type === 'trial-judge')).toBe(true);
+    // A fixed entry holds one judge in a municipality under 30,000 (§ 35-14-4(B)); its placeholder
+    // twin, on the same names, serves a larger one, whose governing body sets the count.
+    const fixed = municipal.filter((e) => e.placeholder !== true);
+    const placeholders = municipal.filter((e) => e.placeholder === true);
+    expect([fixed.length, placeholders.length]).toEqual([11, 12]);
+    for (const e of fixed) {
+      expect([e.seats.count?.value, e.applies_to?.population_max, e.term_years?.value]).toEqual([
+        1, 29999, 4,
+      ]);
+      expect(e.seats.count?.citation).toBe('NMSA 1978, § 35-14-4(B)');
+      expect(e.partisan?.value).toBe(false);
+    }
+    const named = (entries: typeof municipal) =>
+      entries
+        .flatMap(
+          (e) => /^\^\((.+)\)\$$/.exec(e.applies_to?.name_pattern ?? '')?.[1]?.split('|') ?? [],
+        )
+        .sort();
+    // Every municipality of the listing but Albuquerque (more than 5,000 people) and Tijeras (fewer
+    // than 2,500) in Bernalillo County (§ 35-14-1(A)) is named once by each kind; Las Cruces, whose
+    // court has several judges elected in turn, only by a placeholder.
+    expect(named(fixed)).toHaveLength(102);
+    expect(named(placeholders)).toHaveLength(103);
+    expect(new Set(named(placeholders)).size).toBe(103);
+    expect(named(placeholders).filter((n) => !named(fixed).includes(n))).toEqual([
+      'Las Cruces city',
+    ]);
+    for (const name of ['Albuquerque city', 'Tijeras village']) {
+      expect(named(placeholders)).not.toContain(name);
+    }
+    for (const e of municipal) {
+      expect(e.applies_to?.name_pattern?.length ?? 0).toBeLessThanOrEqual(200);
+    }
+    const losAlamos = countyEntry('municipal-judge-los-alamos');
+    expect([
+      losAlamos.applies_to?.name_pattern,
+      losAlamos.schedule,
+      losAlamos.partisan?.value,
+    ]).toEqual(['^Los Alamos County$', 'nm_court_county_municipal', true]);
   });
 
   it('each saved unit expands to its offices', () => {
     // The state: the two appellate courts (§§ 34-2-1, 34-5-1: 5 and 10) on the state's district,
     // and the district courts of the captured multi-county districts on their county unions
-    // (§ 34-6-1: the Fifth holds Lea, the Seventh Catron; §§ 34-6-8, 34-6-10: 12 and 3 judges).
+    // (§ 34-6-1: the Fifth holds Lea, the First Los Alamos; §§ 34-6-8, 34-6-4: 12 and 11 judges).
     // The harness keeps only the captured counties' sets.
     expect(courtOffices('state:NM')).toEqual([
       ['Judge of the New Mexico Court of Appeals', 'state-appellate-judge', 10, 'tiger:state:35', false],
       ['Justice of the New Mexico Supreme Court', 'state-appellate-judge', 5, 'tiger:state:35', false],
       ['Judge of the Fifth Judicial District Court', 'trial-judge', 12, 'county_union:NM:court-district-5', false],
-      ['Judge of the Seventh Judicial District Court', 'trial-judge', 3, 'county_union:NM:court-district-7', false],
+      ['Judge of the First Judicial District Court', 'trial-judge', 11, 'county_union:NM:court-district-1', false],
     ]); // prettier-ignore
     // Bernalillo: the Second Judicial District (31), its probate judge and the Metropolitan Court
     // (19); no magistrate district (§ 35-1-2).
@@ -394,10 +462,26 @@ describe('New Mexico courts family', () => {
       ]),
       ['Lea County Probate Judge', 'trial-judge', 1, 'tiger:county:35025', false],
     ]);
-    expect(courtOffices(CATRON)).toEqual([
-      ['Catron County Magistrate Judge', 'trial-judge', 1, 'tiger:county:35003', false],
-      ['Catron County Probate Judge', 'trial-judge', 1, 'tiger:county:35003', false],
+    // Los Alamos, an H class county: its magistrate (§ 35-1-15), its municipal judge
+    // (§§ 35-14-1(A), 35-14-4) and its probate judge.
+    expect(courtOffices(LOS_ALAMOS)).toEqual([
+      ['Los Alamos County Magistrate Judge', 'trial-judge', 1, 'tiger:county:35028', false],
+      ['Los Alamos County Municipal Judge', 'trial-judge', 1, 'tiger:county:35028', false],
+      ['Los Alamos County Probate Judge', 'trial-judge', 1, 'tiger:county:35028', false],
     ]);
+    // The municipalities: one judge each under 30,000 people; Rio Rancho's (more than 30,000) is
+    // its entry's placeholder; Albuquerque has no municipal court (§ 35-14-1(A)).
+    expect(courtOffices(ALBUQUERQUE)).toEqual([]);
+    const judge = (key: string, name: string, place: string, placeholder: boolean) => {
+      expect(courtOffices(key)).toEqual([
+        [`${name} Municipal Judge`, 'trial-judge', 1, `tiger:place:${place}`, placeholder],
+      ]);
+    };
+    judge(LOS_RANCHOS, 'Los Ranchos de Albuquerque village', '3543930', false);
+    judge(CORRALES, 'Corrales village', '3517960', false);
+    judge(RIO_RANCHO, 'Rio Rancho city', '3563460', true);
+    judge(BERNALILLO_TOWN, 'Bernalillo town', '3506970', false);
+    judge(CUBA, 'Cuba village', '3519150', false);
   });
 
   it('the saved units take the elections of their schedules', () => {
@@ -418,43 +502,75 @@ describe('New Mexico courts family', () => {
       'Judge of the New Mexico Court of Appeals',
       'Justice of the New Mexico Supreme Court',
       'Judge of the Fifth Judicial District Court',
-      'Judge of the Seventh Judicial District Court',
+      'Judge of the First Judicial District Court',
     ]) {
       expect(dates(officeTitled('state:NM', title).slug), title).toEqual(judicial);
     }
     expect(
       dates(officeTitled(BERNALILLO, 'Judge of the Bernalillo County Metropolitan Court').slug),
     ).toEqual(judicial);
-    // Magistrates and probate judges: 2026 only, the governor's year in the window.
+    // Magistrates, probate judges and Los Alamos's municipal judge: 2026 only, the governor's year
+    // in the window.
     const county = [
       '2026-06-02 primary democratic',
       '2026-06-02 primary republican',
       '2026-11-03 general',
     ];
-    expect(dates(officeTitled(CATRON, 'Catron County Magistrate Judge').slug)).toEqual(county);
+    for (const title of [
+      'Los Alamos County Magistrate Judge',
+      'Los Alamos County Municipal Judge',
+      'Los Alamos County Probate Judge',
+    ]) {
+      expect(dates(officeTitled(LOS_ALAMOS, title).slug), title).toEqual(county);
+    }
     expect(dates(officeTitled(LEA, 'Lea County Probate Judge').slug)).toEqual(county);
     // The district courts' 2028 seats follow § 1-26-5(B): divisions 2, 5, 8 … (the Fifth: 2, 5, 8,
-    // 11; the Seventh: 2; the Second: 2, 5 … 29); the Metropolitan Court's, § 1-26-6(B): the odd
-    // divisions 1 to 19. The appellate courts state no split (§§ 1-26-3(B), 1-26-4(B)).
+    // 11; the First: 2, 5, 8, 11; the Second: 2, 5 … 29); the Metropolitan Court's, § 1-26-6(B): the
+    // odd divisions 1 to 19. The appellate courts state no split (§§ 1-26-3(B), 1-26-4(B)).
     const next = (key: string, title: string) => officeTitled(key, title).seats_up_next;
     expect([
       next('state:NM', 'Judge of the Fifth Judicial District Court'),
-      next('state:NM', 'Judge of the Seventh Judicial District Court'),
+      next('state:NM', 'Judge of the First Judicial District Court'),
       next(BERNALILLO, 'Judge of the Second Judicial District Court'),
       next(BERNALILLO, 'Judge of the Bernalillo County Metropolitan Court'),
       next('state:NM', 'Justice of the New Mexico Supreme Court'),
-    ]).toEqual([4, 1, 10, 10, null]);
-    // The 2026 primary of Catron's magistrate: the declaration and petition on the second Tuesday
-    // of March, the write-in declaration on the third (§§ 1-8-26(B), 1-8-36.1(C)).
+    ]).toEqual([4, 4, 10, 10, null]);
+    // Municipal judges: Los Ranchos at the regular local elections of 2025 and 2029, Corrales at
+    // 2027's (the 2025 and 2023 proclamations), Rio Rancho at the municipal officer election of
+    // 2026 (the 2026 proclamation); Bernalillo and Cuba, on no proclamation read, at none.
+    const muni = (key: string, name: string) =>
+      dates(officeTitled(key, `${name} Municipal Judge`).slug);
+    expect(muni(LOS_RANCHOS, 'Los Ranchos de Albuquerque village')).toEqual([
+      '2025-11-04 general',
+      '2029-11-06 general',
+    ]);
+    expect(muni(CORRALES, 'Corrales village')).toEqual(['2027-11-02 general']);
+    expect(muni(RIO_RANCHO, 'Rio Rancho city')).toEqual(['2026-03-03 general']);
+    expect(muni(BERNALILLO_TOWN, 'Bernalillo town')).toEqual([]);
+    expect(muni(CUBA, 'Cuba village')).toEqual([]);
+    // The 2026 primary of Los Alamos's magistrate: the declaration and petition on the second
+    // Tuesday of March, the write-in declaration on the third (§§ 1-8-26(B), 1-8-36.1(C)).
     const primary = electionsOf(
       run,
-      officeTitled(CATRON, 'Catron County Magistrate Judge').slug,
+      officeTitled(LOS_ALAMOS, 'Los Alamos County Magistrate Judge').slug,
     ).find((e) => e.kind === 'primary' && e.party === 'democratic');
     expect(
       tracksOf(run, primary?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([
       ['party_primary', '2026-03-10', '2026-03-10'],
       ['write_in', '2026-03-17', '2026-03-17'],
+    ]);
+    // Corrales's 2027 election: the declaration on the seventieth day before it and the write-in
+    // declaration on the sixty-third (§§ 1-22-7(A), 1-22-8.1(C)).
+    const local = electionsOf(
+      run,
+      officeTitled(CORRALES, 'Corrales village Municipal Judge').slug,
+    )[0];
+    expect(
+      tracksOf(run, local?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
+    ).toEqual([
+      ['nonpartisan', '2027-08-24', '2027-08-24'],
+      ['write_in', '2027-08-31', '2027-08-31'],
     ]);
   });
 });
