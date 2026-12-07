@@ -65,8 +65,10 @@ import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as groupCardFixtures from '@/ui/components/group-card.fixtures';
+import * as heldMediaFixtures from '@/ui/components/held-media.fixtures';
 import * as heroFixtures from '@/ui/components/hero.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
+import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
@@ -115,6 +117,7 @@ import * as textFixtures from '@/ui/components/text.fixtures';
 import * as toastFixtures from '@/ui/components/toast.fixtures';
 import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
+import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import * as appBarFixtures from '@/ui/shells/app-bar.fixtures';
 import * as appShellFixtures from '@/ui/shells/app-shell.fixtures';
@@ -291,6 +294,12 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-ActionRow', slug: 'action-row', states: Object.keys(actionRowFixtures.STATES) },
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
+  {
+    id: 'C-MediaCarousel',
+    slug: 'media-carousel',
+    states: Object.keys(mediaCarouselFixtures.STATES),
+  },
+  { id: 'C-VideoPlayer', slug: 'video-player', states: Object.keys(videoPlayerFixtures.STATES) },
   { id: 'C-MediaGrid', slug: 'media-grid', states: Object.keys(mediaGridFixtures.STATES) },
   { id: 'C-AvatarStack', slug: 'avatar-stack', states: Object.keys(avatarStackFixtures.STATES) },
   {
@@ -322,6 +331,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(petitionTrackerFixtures.STATES),
   },
   { id: 'C-CalendarList', slug: 'calendar-list', states: Object.keys(calendarListFixtures.STATES) },
+  { id: 'C-HeldMedia', slug: 'held-media', states: Object.keys(heldMediaFixtures.STATES) },
   { id: 'C-Pill', slug: 'pill', states: Object.keys(pillFixtures.STATES) },
   { id: 'C-Hero', slug: 'hero', states: Object.keys(heroFixtures.STATES) },
   { id: 'C-FeaturedCard', slug: 'featured-card', states: Object.keys(featuredCardFixtures.STATES) },
@@ -610,6 +620,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ActionRow',
       'C-FollowButton',
       'C-OfficeCard',
+      'C-MediaCarousel',
+      'C-VideoPlayer',
       'C-MediaGrid',
       'C-AvatarStack',
       'C-NotificationRow',
@@ -621,6 +633,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-EligibilityRow',
       'C-PetitionTracker',
       'C-CalendarList',
+      'C-HeldMedia',
       'C-Pill',
       'C-Hero',
       'C-FeaturedCard',
