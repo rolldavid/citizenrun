@@ -1,0 +1,289 @@
+// Missouri's special-district fragment checked alone and expanded in process over saved special
+// districts (one per block, and four no block classifies) with the family's own rules part, before
+// the folder is the state (D-950, D-951). Every expected value below is worked by hand from the
+// fragment, the saved listing rows and the part; the test asserts on this family's offices only.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { moSpecialDistrictsPart } from '@citizenrun/rules/states/mo/special-districts';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-11-16';
+const NOW = new Date('2026-11-16T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mo', 'special-districts.yaml');
+const FIXTURE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'mo',
+  'special-districts',
+);
+
+// One saved unit per block of the fragment (two for water supply and for drainage).
+const CLAY_WATER_8 = 'census:150444';
+const RAY_CONSOLIDATED_WATER_2 = 'census:150898';
+const NEW_LIBERTY_HOSPITAL = 'census:150454';
+const CLAY_SOIL_AND_WATER = 'census:218896';
+const LIBERTY_SPECIAL_ROAD_5 = 'census:129761';
+const BIRMINGHAM_DRAINAGE = 'census:107851';
+const CROOKED_RIVER_DRAINAGE = 'census:204855';
+const LIBERTY_HOUSING = 'census:107850';
+const EASTERN_CLAY_AMBULANCE = 'census:218899';
+const MID_CONTINENT_LIBRARY = 'census:150455';
+const NORTH_KANSAS_CITY_LEVEE = 'census:150449';
+const WILLIAMS_CREEK_WATERSHED = 'census:218897';
+const RAY_NURSING_HOME = 'census:150897';
+// And four that no block classifies.
+const KEARNEY_FIRE = 'census:129759';
+const HIGHWAY_210_TDD = 'census:216376';
+const LIBERTY_HILLS_SEWER = 'census:252917';
+const EXCELSIOR_ROAD_10 = 'census:150447';
+
+const tmpDirs: string[] = [];
+let run: PilotRun;
+
+/**
+ * The family's part on the federal holiday list, with the ids of the stubbed sections (the fixture
+ * template's government types, chambers, federal block and party committee) declared to answer
+ * nothing, so the lone fragment validates.
+ */
+function rulesWithStubs(named: readonly { schedule: string; track_set: string }[]): StateRules {
+  const schedules = new Set(moSpecialDistrictsPart.schedules);
+  const trackSets = new Set(moSpecialDistrictsPart.trackSets);
+  const stub: StateRulesPart = {
+    family: 'stubbed-sections',
+    schedules: [...new Set(named.map((e) => e.schedule))].filter((id) => !schedules.has(id)),
+    trackSets: [...new Set(named.map((e) => e.track_set))].filter((id) => !trackSets.has(id)),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({
+    state: 'MO',
+    holidays: (year) => ({ state: 'MO', year, holidays: federalHolidays(year) }),
+    parts: [moSpecialDistrictsPart, stub],
+  });
+}
+
+beforeAll(async () => {
+  const { text, template } = await fragmentTemplateForTest(FRAGMENT);
+  const dir = await mkdtemp(join(tmpdir(), 'mo-special-districts-'));
+  tmpDirs.push(dir);
+  const path = join(dir, 'mo.yaml');
+  await writeFile(path, text);
+  const named = [
+    ...template.government_types.flatMap((t) => t.offices),
+    ...template.statewide,
+    ...template.legislature,
+    template.federal.us_house,
+    template.federal.us_senate,
+    ...template.party_committee.offices,
+  ];
+  run = await runPilotExpansion({
+    templatePath: path,
+    rules: rulesWithStubs(named),
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await Promise.all(tmpDirs.map((dir) => rm(dir, { recursive: true, force: true })));
+});
+
+type Row = [string, string, number, boolean, string];
+
+function offices(jurisdictionKey: string): Row[] {
+  return officesOf(run, jurisdictionKey).map((o): Row => [
+    o.title,
+    o.office_type_id,
+    o.seats,
+    o.placeholder,
+    o.district_key,
+  ]);
+}
+
+function elections(jurisdictionKey: string): [string, string, string | null][] {
+  return officesOf(run, jurisdictionKey).flatMap((o) =>
+    electionsOf(run, o.slug).map((e): [string, string, string | null] => [
+      e.election_date,
+      e.kind,
+      e.party,
+    ]),
+  );
+}
+
+/** The April elections from 400 days before TODAY to 1,095 days after it (115.121.3). */
+const APRILS: [string, string, string | null][] = [
+  ['2026-04-07', 'general', null],
+  ['2027-04-06', 'general', null],
+  ['2028-04-04', 'general', null],
+  ['2029-04-03', 'general', null],
+];
+
+describe('Missouri special districts', () => {
+  it('the fragment checks alone', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const result = checkFragment(text, 'special-districts', { officeTypeIds }, { state: 'MO' });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it('names exactly the schedules and track sets the part exports', async () => {
+    const { template } = await fragmentTemplateForTest(FRAGMENT);
+    const entries = template.special_districts.flatMap((b) => b.offices);
+    const schedules = new Set(entries.map((o) => o.schedule));
+    const trackSets = new Set(entries.map((o) => o.track_set));
+    expect([...schedules].sort()).toEqual([...moSpecialDistrictsPart.schedules].sort());
+    expect([...trackSets].sort()).toEqual([...moSpecialDistrictsPart.trackSets].sort());
+  });
+
+  it('blocks keep the order of D-321, then the other kinds by unit count', async () => {
+    const { template } = await fragmentTemplateForTest(FRAGMENT);
+    expect(template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
+      ['public-water-supply-district', true],
+      ['hospital-district', true],
+      ['soil-and-water-conservation-district', false],
+      ['special-road-district', true],
+      ['housing-authority', false],
+      ['ambulance-district', true],
+      ['drainage-district', false],
+      ['library-district', false],
+      ['levee-district', false],
+      ['watershed-district', false],
+      ['nursing-home-district', true],
+    ]);
+  });
+
+  it('a special district of each block gets its board', () => {
+    const board = (key: string, title: string, type: string, seats: number): Row[] => [
+      [title, type, seats, false, `county_approx:${key}`],
+    ];
+    // 247.060: five directors; a consolidated district keeps the board (247.217).
+    expect(offices(CLAY_WATER_8)).toEqual(
+      board(
+        CLAY_WATER_8,
+        'Clay County Public Water Supply District 8 Board of Directors',
+        'water-district-board',
+        5,
+      ),
+    );
+    expect(offices(RAY_CONSOLIDATED_WATER_2)).toEqual(
+      board(
+        RAY_CONSOLIDATED_WATER_2,
+        'Ray County Consolidated Water Supply District 2 Board of Directors',
+        'water-district-board',
+        5,
+      ),
+    );
+    // 206.090: six directors.
+    expect(offices(NEW_LIBERTY_HOSPITAL)).toEqual(
+      board(
+        NEW_LIBERTY_HOSPITAL,
+        'New Liberty Hospital District Board of Directors',
+        'hospital-district-board',
+        6,
+      ),
+    );
+    // 233.330: three commissioners.
+    expect(offices(LIBERTY_SPECIAL_ROAD_5)).toEqual(
+      board(
+        LIBERTY_SPECIAL_ROAD_5,
+        'Liberty Special Road District 5 Board of Commissioners',
+        'special-district-other',
+        3,
+      ),
+    );
+    // 190.050: six directors.
+    expect(offices(EASTERN_CLAY_AMBULANCE)).toEqual(
+      board(
+        EASTERN_CLAY_AMBULANCE,
+        'Eastern Clay County Ambulance District Board of Directors',
+        'special-district-other',
+        6,
+      ),
+    );
+    // 198.280: six directors.
+    expect(offices(RAY_NURSING_HOME)).toEqual(
+      board(
+        RAY_NURSING_HOME,
+        'Ray County Senior Citizens Nursing Home District Board of Directors',
+        'special-district-other',
+        6,
+      ),
+    );
+  });
+
+  it('a landowner or appointed district gets no office', () => {
+    // Land representatives (278.110), landowners by the acre (242.150, 245.060), landowners
+    // (278.240), or the mayor or county commission (99.050, 182.050) choose these boards.
+    for (const key of [
+      CLAY_SOIL_AND_WATER,
+      BIRMINGHAM_DRAINAGE,
+      CROOKED_RIVER_DRAINAGE,
+      LIBERTY_HOUSING,
+      MID_CONTINENT_LIBRARY,
+      NORTH_KANSAS_CITY_LEVEE,
+      WILLIAMS_CREEK_WATERSHED,
+    ]) {
+      expect(offices(key), key).toEqual([]);
+    }
+  });
+
+  it('an unclassified special district gets a placeholder', () => {
+    // Fire protection districts elect three or five directors as their decree sets (321.120);
+    // a transportation development district's electorate turns on residents (238.220); a common
+    // sewer district's trustees are appointed or elected as its decree provides (204.610); a road
+    // district that is not a special road district has no block.
+    const placeholder = (key: string, title: string): Row[] => [
+      [title, 'special-district-other', 1, true, `county_approx:${key}`],
+    ];
+    expect(offices(KEARNEY_FIRE)).toEqual(
+      placeholder(KEARNEY_FIRE, 'Kearney Fire and Rescue Protection District'),
+    );
+    expect(offices(HIGHWAY_210_TDD)).toEqual(
+      placeholder(HIGHWAY_210_TDD, 'The 210 Highway Transportation Development District'),
+    );
+    expect(offices(LIBERTY_HILLS_SEWER)).toEqual(
+      placeholder(LIBERTY_HILLS_SEWER, 'Liberty Hills Reorganization Common Sewer District'),
+    );
+    expect(offices(EXCELSIOR_ROAD_10)).toEqual(
+      placeholder(EXCELSIOR_ROAD_10, 'Excelsior Road District 10'),
+    );
+  });
+
+  it('elections follow the schedules: every April, part of the board', () => {
+    // Water, hospital, road and ambulance boards elect part of the board each April with no
+    // source giving a district's turn (D-993 item 1): every April election, seats up unknown.
+    for (const key of [
+      CLAY_WATER_8,
+      RAY_CONSOLIDATED_WATER_2,
+      NEW_LIBERTY_HOSPITAL,
+      LIBERTY_SPECIAL_ROAD_5,
+      EASTERN_CLAY_AMBULANCE,
+    ]) {
+      expect(elections(key), key).toEqual(APRILS);
+      for (const office of officesOf(run, key)) {
+        expect(office.seats_up_next, key).toBeNull();
+      }
+    }
+    // The nursing home board's term and cycle are not stated, and the placeholders have no
+    // schedule: no election.
+    for (const key of [RAY_NURSING_HOME, KEARNEY_FIRE, HIGHWAY_210_TDD, LIBERTY_HILLS_SEWER]) {
+      expect(elections(key), key).toEqual([]);
+    }
+  });
+});

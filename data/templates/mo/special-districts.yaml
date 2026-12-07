@@ -1,0 +1,494 @@
+schema_version: 1
+state: 'MO'
+special_districts:
+  # Fire protection districts (RSMo chapter 321) have no block: the decree of incorporation sets a
+  # board of three or five directors (321.120), so no default count exists and each district gets
+  # the placeholder office.
+  - key: 'public-water-supply-district'
+    enabling_statute:
+      value: 'RSMo 247.010 to 247.220 (public water supply districts)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.010'
+      quote: 'Sections 247.010 to 247.220 are intended to make possible, through public corporations, conveniences in the use of water, ample in quantity for all needful purposes and pure and wholesome in quality, furnished from common sources of supply to many inhabitants of our state now denied such privileges; and thereby promote public health and sanitation, make available conveniences not otherwise possible, and for the general public welfare.'
+      citation: 'RSMo 247.010'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.180'
+      quote: 'Regular elections and elections held for the purposes of section 247.130 shall be called annually by the board of directors on the first Tuesday after the first Monday in April.'
+      citation: 'RSMo 247.180'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '80 - SEWERAGE'
+      name_patterns:
+        - 'public waters? supp'
+        - 'public water district'
+        - '^pwsd '
+        - 'consolidated water supply district'
+    offices:
+      - key: 'public-water-supply-district-directors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.060'
+            quote: 'It shall be composed of five members, each of whom shall be a voter of the district and shall have resided in said district one whole year immediately prior to his or her election.'
+            citation: 'RSMo 247.060.1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.060'
+          quote: 'It shall be composed of five members, each of whom shall be a voter of the district and shall have resided in said district one whole year immediately prior to his or her election.'
+          citation: 'RSMo 247.060.1'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.060'
+          quote: 'Except as provided in subsection 2 of this section, the term of office of a member of the board shall be three years.'
+          citation: 'RSMo 247.060.1'
+        term_limit_terms: null
+        schedule: 'mo_district_april'
+        track_set: 'mo_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers: []
+        # 247.060.5: an attendance fee of at most one hundred dollars a meeting, set by the board.
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '25'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.060'
+            quote: 'A member shall be at least twenty-five years of age and shall not be delinquent in the payment of taxes at the time of his election.'
+            citation: 'RSMo 247.060.1'
+          - kind: 'residency'
+            value: 'resident of the district for one whole year before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.060'
+            quote: 'It shall be composed of five members, each of whom shall be a voter of the district and shall have resided in said district one whole year immediately prior to his or her election.'
+            citation: 'RSMo 247.060.1'
+          - kind: 'registered_voter'
+            value: 'voter of the district'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.060'
+            quote: 'It shall be composed of five members, each of whom shall be a voter of the district and shall have resided in said district one whole year immediately prior to his or her election.'
+            citation: 'RSMo 247.060.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # One, two and two directors are elected in turn each April, and no source gives a
+        # district's turn (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.060'
+          quote: 'The initial members of the board shall be appointed by the circuit court and one shall serve until the immediately following first Tuesday after the first Monday in April, two shall serve until the first Tuesday after the first Monday in April on the second year following their appointment and the remaining appointees shall serve until the first Tuesday after the first Monday in April on the third year following their appointment.'
+          citation: 'RSMo 247.060.3'
+  - key: 'hospital-district'
+    enabling_statute:
+      value: 'RSMo chapter 206 (hospital districts)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.010'
+      quote: 'A hospital district may be created, incorporated and managed as provided in this chapter and may exercise the powers herein granted or necessarily implied.'
+      citation: 'RSMo 206.010.1'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.090'
+      quote: 'Each voter shall vote for six directors, one from each district, except in any county of the third classification without a township form of government and with more than ten thousand six hundred but fewer than ten thousand seven hundred inhabitants, each voter shall vote for one director from the hospital election district in which the voter resides.'
+      citation: 'RSMo 206.090.1'
+    classifier:
+      function_names: ['40 - HOSPITALS']
+      name_patterns: ['hospital district']
+    offices:
+      - key: 'hospital-district-directors'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.090'
+            quote: 'Each voter shall vote for six directors, one from each district, except in any county of the third classification without a township form of government and with more than ten thousand six hundred but fewer than ten thousand seven hundred inhabitants, each voter shall vote for one director from the hospital election district in which the voter resides.'
+            citation: 'RSMo 206.090.1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.090'
+          quote: 'After the hospital district has been declared organized, the declaring county commission shall divide the district into six election districts as equal in population as possible, and shall by lot number the districts from one to six inclusive.'
+          citation: 'RSMo 206.090.1'
+        stagger: []
+        # Six years unless the county commission sets a shorter term (recorded as a local option).
+        term_years:
+          value: 6
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.090'
+          quote: 'Directors shall serve a term of six years or a lesser term of years as may be established by the county commission.'
+          citation: 'RSMo 206.090.1'
+        term_limit_terms: null
+        schedule: 'mo_district_april'
+        track_set: 'mo_district_hospital'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.100'
+          quote: 'Each director of any district shall devote such time to the duties of the office as the faithful discharge thereof may require and shall serve without compensation.'
+          citation: 'RSMo 206.100.2'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.090'
+            quote: 'Candidates for director of the hospital district shall be citizens of the United States, voters of the hospital district who have resided within the state for one year next preceding the election and who are at least thirty years of age.'
+            citation: 'RSMo 206.090.2'
+          - kind: 'residency'
+            value: 'resident of the state for one year before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.090'
+            quote: 'Candidates for director of the hospital district shall be citizens of the United States, voters of the hospital district who have resided within the state for one year next preceding the election and who are at least thirty years of age.'
+            citation: 'RSMo 206.090.2'
+          - kind: 'registered_voter'
+            value: 'voter of the hospital district'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.090'
+            quote: 'Candidates for director of the hospital district shall be citizens of the United States, voters of the hospital district who have resided within the state for one year next preceding the election and who are at least thirty years of age.'
+            citation: 'RSMo 206.090.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # One director a year under the six-year terms, and no source gives a district's turn
+        # (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.090'
+          quote: 'If directors are to serve a term of six years, the initial term of the director elected from district number one shall serve a term of one year, the director elected from district number two shall serve a term of two years, the director elected from district number three shall serve a term of three years, the director elected from district number four shall serve a term of four years, the director elected from district number five shall serve a term of five years, and the director elected from district number six shall serve a term of six years; thereafter, the terms of all directors shall be six years.'
+          citation: 'RSMo 206.090.1'
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'RSMo 278.060 to 278.300 (soil and water conservation districts)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=278.110'
+      quote: 'This board shall consist of five members, as follows: Ex officio, the county agricultural extension agent; and four land representatives, resident taxpaying citizens within that soil and water district for a period of two years next preceding such election and elected by the majority vote of land representatives under rules and procedures formulated by the soil and water commission, but the date of this election shall not fall upon the date of any regular political election held in that county.'
+      citation: 'RSMo 278.110.1'
+    elected:
+      value: false
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=278.110'
+      quote: 'four land representatives, resident taxpaying citizens within that soil and water district for a period of two years next preceding such election and elected by the majority vote of land representatives under rules and procedures formulated by the soil and water commission'
+      citation: 'RSMo 278.110.1'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION']
+      name_patterns: []
+    offices: []
+  - key: 'special-road-district'
+    enabling_statute:
+      value: 'RSMo chapter 233 (special road districts: 233.010 to 233.165, 233.170 to 233.315 and 233.320 to 233.445)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.180'
+      quote: 'The voters of the district shall elect three commissioners of the special road district, one of whom shall serve one year, one for two years and one for three years, and on municipal election days each year thereafter they shall elect a commissioner of the special road district to take the place of the one whose term is about to expire, who shall serve three years.'
+      citation: 'RSMo 233.180.1'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.040'
+      quote: 'All subsequent commissioners shall be elected at the appropriate election held on the first Tuesday in April for three-year terms.'
+      citation: 'RSMo 233.040.1'
+    classifier:
+      function_names: ['44 - HIGHWAYS']
+      name_patterns: ['special r(oa)?d\.? dist']
+    offices:
+      - key: 'special-road-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.330'
+            quote: 'The voters of the district, at an hour and place to be fixed by said commissioners, shall elect three special road district commissioners, one of whom shall serve one year, one for two years, and one for three years, and on municipal election days each year thereafter they shall elect a special road district commissioner to take the place of the one whose term is about to expire, who shall serve three years.'
+            citation: 'RSMo 233.330.1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.180'
+          quote: 'The voters of the district shall elect three commissioners of the special road district, one of whom shall serve one year, one for two years and one for three years, and on municipal election days each year thereafter they shall elect a commissioner of the special road district to take the place of the one whose term is about to expire, who shall serve three years.'
+          citation: 'RSMo 233.180.1'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.040'
+          quote: 'All subsequent commissioners shall be elected at the appropriate election held on the first Tuesday in April for three-year terms.'
+          citation: 'RSMo 233.040.1'
+        term_limit_terms: null
+        schedule: 'mo_district_april'
+        track_set: 'mo_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.040'
+          quote: 'The nominations and elections shall be governed by the provisions of law relating to the nomination and election of persons on a nonpartisan basis at such elections.'
+          citation: 'RSMo 233.040.1'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'voter of the district'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.330'
+            quote: 'No person shall be elected or appointed commissioner who is not a voter of the district.'
+            citation: 'RSMo 233.330.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # One commissioner each April, and no source gives a district's turn (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.330'
+          quote: 'The voters of the district, at an hour and place to be fixed by said commissioners, shall elect three special road district commissioners, one of whom shall serve one year, one for two years, and one for three years, and on municipal election days each year thereafter they shall elect a special road district commissioner to take the place of the one whose term is about to expire, who shall serve three years.'
+          citation: 'RSMo 233.330.1'
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'RSMo 99.010 to 99.230 (housing authorities)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=99.050'
+      quote: 'When the governing body of a city adopts a resolution or other declaration as aforesaid, it shall promptly notify the mayor of such adoption.'
+      citation: 'RSMo 99.050'
+    elected:
+      value: false
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=99.050'
+      quote: 'Upon receiving such notice, the mayor shall appoint five persons who shall be taxpayers who have resided in said city for one year prior to such appointment as commissioners of the authority created for said city.'
+      citation: 'RSMo 99.050'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['housing']
+    offices: []
+  - key: 'ambulance-district'
+    enabling_statute:
+      value: 'RSMo 190.001 to 190.090 (ambulance districts)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.010'
+      quote: 'The territory contained within the corporate limits of a proposed ambulance district shall not be required to be contiguous.'
+      citation: 'RSMo 190.010.1'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.050'
+      quote: 'After the ambulance district has been declared organized, the declaring county commission shall divide the district into six election districts as equal in population as possible or provide for the election of six directors elected at large from within the district.'
+      citation: 'RSMo 190.050.1(1)'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns: ['ambulance dist']
+    offices:
+      - key: 'ambulance-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          # Six unless the voters approve seven, five or three (190.051; a local option).
+          count:
+            value: 6
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.050'
+            quote: 'After the ambulance district has been declared organized, the declaring county commission shall divide the district into six election districts as equal in population as possible or provide for the election of six directors elected at large from within the district.'
+            citation: 'RSMo 190.050.1(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.050'
+          quote: 'After the ambulance district has been declared organized, the declaring county commission shall divide the district into six election districts as equal in population as possible or provide for the election of six directors elected at large from within the district.'
+          citation: 'RSMo 190.050.1(1)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.050'
+          quote: 'The directors elected from districts one and four shall serve for a term of one year, the directors elected from districts two and five shall serve for a term of two years, and the directors from districts three and six shall serve for a term of three years; thereafter, the terms of all directors shall be three years.'
+          citation: 'RSMo 190.050.1(2)'
+        term_limit_terms: null
+        schedule: 'mo_district_april'
+        track_set: 'mo_district_ambulance'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers: []
+        # 190.055.4: an attendance fee of at most one hundred dollars a meeting, set by the board.
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.050'
+            quote: 'A candidate for director of the ambulance district shall, at the time of filing, be a citizen of the United States, a resident of the district for two years next preceding the election, and shall be at least twenty-four years of age.'
+            citation: 'RSMo 190.050.2'
+          - kind: 'residency'
+            value: 'resident of the district for two years before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.050'
+            quote: 'A candidate for director of the ambulance district shall, at the time of filing, be a citizen of the United States, a resident of the district for two years next preceding the election, and shall be at least twenty-four years of age.'
+            citation: 'RSMo 190.050.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Two directors each April under the three-year terms, and no source gives a district's
+        # turn (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.050'
+          quote: 'The directors elected from districts one and four shall serve for a term of one year, the directors elected from districts two and five shall serve for a term of two years, and the directors from districts three and six shall serve for a term of three years; thereafter, the terms of all directors shall be three years.'
+          citation: 'RSMo 190.050.1(2)'
+  - key: 'drainage-district'
+    enabling_statute:
+      value: 'RSMo chapters 242 and 243 (drainage districts)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=242.150'
+      quote: 'Within thirty days after any drainage district shall have been organized and incorporated under the provisions of section 242.040 the circuit clerk of the county in which the articles of association have been filed shall, upon giving notice by causing publication to be made once a week for two consecutive weeks in some newspaper published in each county in which lands of the district are situate, the last insertion to be at least ten days before the day of such meeting, call a meeting of the owners of real estate or other property situate in said district'
+      citation: 'RSMo 242.150'
+    elected:
+      value: false
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=242.150'
+      quote: 'at such election each and every acre of land in the district shall represent one share, and each owner shall be entitled to one vote in person or by proxy for every acre of land owned by him in such district'
+      citation: 'RSMo 242.150'
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+        - '63 - FLOOD CONTROL'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['drainage']
+    offices: []
+  - key: 'library-district'
+    enabling_statute:
+      value: 'RSMo 182.010 to 182.120 (county library districts) and 182.610 to 182.670 (consolidated public library districts)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=182.640'
+      quote: 'A consolidated public library district created under the provisions of sections 182.610 to 182.670 shall be governed by a board of trustees which shall consist of not less than eight trustees to be appointed by the county commission or county executive officers of the counties participating in the consolidated public library district.'
+      citation: 'RSMo 182.640.1'
+    elected:
+      value: false
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=182.050'
+      quote: 'The members shall be appointed by the county commission for terms of four years each, except that as to the members of the first board, two shall be appointed for one year, and one each shall be appointed for two years, three years, and four years, respectively, from the first day of July following their appointment; and annually thereafter before the first day of July the county commission shall appoint successors.'
+      citation: 'RSMo 182.050'
+    classifier:
+      function_names: ['52 - LIBRARIES']
+      name_patterns: ['library district$']
+    offices: []
+  - key: 'levee-district'
+    enabling_statute:
+      value: 'RSMo chapter 245 (levee districts)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=245.070'
+      quote: 'In the same month of each year after the election of the first board of supervisors, the board of supervisors shall call a meeting of the owners of land and other property herein described in the district'
+      citation: 'RSMo 245.070'
+    elected:
+      value: false
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=245.060'
+      quote: 'at such election each and every acre of land and each and every mile of right-of-way of every corporation owning a franchise in the district shall represent one share, and each owner shall be entitled to one vote in person or by proxy for every acre of land or mile of right-of-way owned by him or her in such district'
+      citation: 'RSMo 245.060'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+        - '51 - DRAINAGE'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['levee']
+    offices: []
+  - key: 'watershed-district'
+    enabling_statute:
+      value: 'RSMo 278.160 to 278.300 (watershed districts and subdistricts)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=278.240'
+      quote: 'Five landowners within the watershed district shall be elected to serve as trustees of the watershed district.'
+      citation: 'RSMo 278.240.2'
+    elected:
+      value: false
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=278.240'
+      quote: 'The trustees shall be elected by a vote of landowners participating in the referendum for the establishment of the watershed district, but the date of the election shall not fall upon the date of any regular political election held in the county.'
+      citation: 'RSMo 278.240.2'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+        - '63 - FLOOD CONTROL'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['watershed', 'subdistrict$']
+    offices: []
+  - key: 'nursing-home-district'
+    enabling_statute:
+      value: 'RSMo 198.200 to 198.350 (nursing home districts)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=198.200'
+      quote: 'A nursing home district may be created, incorporated and managed as provided in sections 198.200 to 198.350 and may exercise the powers herein granted or necessarily implied.'
+      citation: 'RSMo 198.200.1'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=198.280'
+      quote: 'Cause an election to be held in the nursing home district within ninety days after the order establishing the nursing home district to elect six at-large nursing home district directors.'
+      citation: 'RSMo 198.280.1(2)'
+    classifier:
+      function_names: ['77 - PUBLIC WELFARE INSTITUTIONS']
+      name_patterns: ['nursing home (health )?district']
+    offices:
+      - key: 'nursing-home-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=198.280'
+            quote: 'Cause an election to be held in the nursing home district within ninety days after the order establishing the nursing home district to elect six at-large nursing home district directors.'
+            citation: 'RSMo 198.280.1(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=198.280'
+          quote: 'Divide the district into six election districts as equal in population as possible, and shall by lot number the districts from one to six, inclusive.'
+          citation: 'RSMo 198.280.1(1)'
+        stagger: []
+        # 198.280 states no term and no cycle of regular elections: the years read "not known yet".
+        term_years: null
+        term_limit_terms: null
+        schedule: 'mo_district_years_unstated'
+        track_set: 'mo_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=198.290'
+          quote: 'Each director of any district shall devote such time to the duties of the office as the faithful discharge thereof may require and shall serve without compensation.'
+          citation: 'RSMo 198.290.2'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=198.280'
+            quote: 'Candidates for director of the nursing home district shall be citizens of the United States, resident taxpayers of the nursing home district who have resided within the state for one year next preceding the election and who are at least twenty-four years of age.'
+            citation: 'RSMo 198.280.3'
+          - kind: 'residency'
+            value: 'resident taxpayer of the district, resident of the state for one year before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=198.280'
+            quote: 'Candidates for director of the nursing home district shall be citizens of the United States, resident taxpayers of the nursing home district who have resided within the state for one year next preceding the election and who are at least twenty-four years of age.'
+            citation: 'RSMo 198.280.3'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
