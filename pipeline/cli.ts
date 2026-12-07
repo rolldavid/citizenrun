@@ -655,8 +655,13 @@ function formsCommand(module: StageModule): Command {
 }
 
 const FORMS_SEED_USAGE =
-  'forms seed --file <path> --source-url <url> --state <ST> [--archive-url <web archive capture>]';
-const FORMS_SEED_FLAGS: ReadonlySet<string> = new Set(['file', 'source-url', 'archive-url']);
+  'forms seed --file <path> --source-url <url> --state <ST> [--archive-url <web archive capture> | --fetched-at <instant saved>]';
+const FORMS_SEED_FLAGS: ReadonlySet<string> = new Set([
+  'file',
+  'source-url',
+  'archive-url',
+  'fetched-at',
+]);
 
 /** The one state of `--state`, or null when it names none, several, all or US. */
 function oneState(args: ParsedArgs): string | null {
@@ -669,7 +674,8 @@ function oneState(args: ParsedArgs): string | null {
 
 /**
  * `forms seed`: a form the owner saved by hand (OI-local-fetches); a refused file exits 2 with its
- * code. `--archive-url` names the web archive capture the copy came from, of the same URL.
+ * code. `--archive-url` names the web archive capture the copy came from, of the same URL;
+ * `--fetched-at` the instant the owner saved a live copy. Either is the copy's as-of date.
  */
 const formsSeedCommand: Command = {
   name: 'forms seed',
@@ -679,6 +685,7 @@ const formsSeedCommand: Command = {
     const file = args.flags.get('file');
     const sourceUrl = args.flags.get('source-url');
     const archiveUrl = args.flags.get('archive-url');
+    const fetchedAt = args.flags.get('fetched-at');
     const state = oneState(args);
     if (
       [...args.flags.keys()].some((flag) => !FORMS_SEED_FLAGS.has(flag)) ||
@@ -698,6 +705,7 @@ const formsSeedCommand: Command = {
           sourceUrl,
           state,
           ...(archiveUrl === undefined ? {} : { archiveUrl }),
+          ...(fetchedAt === undefined ? {} : { fetchedAt }),
         },
         () => loadFormsLibrary(state),
       );

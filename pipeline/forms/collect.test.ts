@@ -252,6 +252,38 @@ describe('forms seed with an archive capture', () => {
     expect(seed === null ? null : seedAsOf(seed)).toBe(NOW);
   });
 
+  it('a live copy is as of the instant the owner saved it', async () => {
+    const bucket = memoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const saved = '2026-04-20T10:00:00.000Z';
+    const { sha256 } = await seedForm(
+      ctx,
+      { file: pdfFile(), sourceUrl: URL, state: 'ZZ', fetchedAt: saved },
+      load,
+    );
+    const seed = await bucket.getJson(
+      bucketKeys.formsManual('ZZ', sha256, 'json'),
+      ManualSeedSchema,
+    );
+    expect(seed?.archive_url).toBeUndefined();
+    expect(seed === null ? null : seedAsOf(seed)).toBe(saved);
+  });
+
+  it('refuses a save instant that is not one, is after the run, or comes with a capture', async () => {
+    const bucket = memoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    for (const input of [
+      { fetchedAt: 'yesterday' },
+      { fetchedAt: '2027-01-01T00:00:00.000Z' },
+      { fetchedAt: '2026-04-20T10:00:00.000Z', archiveUrl: CAPTURE },
+    ]) {
+      await expect(
+        seedForm(ctx, { file: pdfFile(), sourceUrl: URL, state: 'ZZ', ...input }, load),
+      ).rejects.toMatchObject({ name: 'FormsSeedError', code: 'forms_seed.bad_fetched_at' });
+    }
+    expect(bucket.keys()).toEqual([]);
+  });
+
   it('refuses a capture of another URL, or one with no real instant, and writes nothing', async () => {
     const bucket = memoryBucket();
     const ctx = filingsRunContext({ bucket, now: NOW });

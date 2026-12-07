@@ -1,0 +1,78 @@
+# Nebraska's official candidate forms (PIPE-forms, D-334): the Secretary of State's filing forms, at the
+# addresses its Information for Candidates page links. The site's policy forbids automated copying, so
+# the pipeline never requests them: each file is the owner's saved copy of 2026-12-06, stored with
+# pnpm run pipeline forms seed (D-989). Every entry is link only until a field map is written.
+- id: ne-partisan-primary-filing
+  kind: declaration
+  title: Candidate Filing Form, partisan primary
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Partisan_Primary.pdf
+  field_map: null
+- id: ne-nonpartisan-primary-filing
+  kind: declaration
+  title: Candidate Filing Form, nonpartisan primary
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Nonpartisan_Primary.pdf
+  field_map: null
+- id: ne-nonpartisan-general-filing
+  kind: declaration
+  title: Candidate Filing Form, nonpartisan office on the general election ballot only
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Nonpartisan_General.pdf
+  field_map: null
+- id: ne-judicial-retention
+  kind: declaration
+  title: Retention Application (judges standing for retention)
+  office_types:
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Judicial_Retention.pdf
+  field_map: null
+- id: ne-partisan-write-in
+  kind: declaration
+  title: Partisan Write-In Affidavit (Neb. Rev. Stat. 32-615)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Partisan_Write-In_Affidavit.pdf
+  field_map: null
+- id: ne-nonpartisan-write-in
+  kind: declaration
+  title: Nonpartisan Write-In Affidavit (Neb. Rev. Stat. 32-615)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Nonpartisan_Write-In_Affidavit.pdf
+  field_map: null
+- id: ne-pauper-affidavit
+  kind: other
+  title: Pauper affidavit, to file without the filing fee (Neb. Rev. Stat. 32-608)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Pauper_Form.pdf
+  field_map: null
+- id: ne-filing-withdrawal
+  kind: other
+  title: Withdrawal of Candidate Filing Form (Neb. Rev. Stat. 32-622)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Candidate_Filing_Withdrawal.pdf
+  field_map: null
+- id: ne-declination-of-nomination
+  kind: other
+  title: Declination of Candidate Nomination (Neb. Rev. Stat. 32-623)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Declination_of_Nomination.pdf
+  field_map: null

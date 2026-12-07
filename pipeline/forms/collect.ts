@@ -373,7 +373,8 @@ export type FormsSeedCode =
   | 'forms_seed.unknown_url'
   | 'forms_seed.not_pdf'
   | 'forms_seed.too_large'
-  | 'forms_seed.archive_mismatch';
+  | 'forms_seed.archive_mismatch'
+  | 'forms_seed.bad_fetched_at';
 
 /** A seed the command refuses before anything is written. */
 export class FormsSeedError extends Error {
@@ -392,7 +393,14 @@ export class FormsSeedError extends Error {
  */
 export async function seedForm(
   ctx: RunContext,
-  input: { file: string; sourceUrl: string; state: string; archiveUrl?: string },
+  input: {
+    file: string;
+    sourceUrl: string;
+    state: string;
+    archiveUrl?: string;
+    /** The instant the owner saved a live copy (not an archive capture). */
+    fetchedAt?: string;
+  },
   load: () => Promise<FormsLibrary>,
 ): Promise<{ sha256: string }> {
   const library = await load();
@@ -405,6 +413,15 @@ export async function seedForm(
     input.archiveUrl === undefined ? null : archiveCapture(input.archiveUrl, entry.source_url);
   if (input.archiveUrl !== undefined && (fetchedAt === null || fetchedAt > ctx.now.toISOString())) {
     throw new FormsSeedError('forms_seed.archive_mismatch');
+  }
+  // A live copy's save instant is its as-of date: a real instant, not after the run, never with a capture.
+  if (
+    input.fetchedAt !== undefined &&
+    (input.archiveUrl !== undefined ||
+      !IsoInstantSchema.safeParse(input.fetchedAt).success ||
+      input.fetchedAt > ctx.now.toISOString())
+  ) {
+    throw new FormsSeedError('forms_seed.bad_fetched_at');
   }
   if ((await stat(input.file)).size > FORM_MAX_BYTES) {
     throw new FormsSeedError('forms_seed.too_large');
@@ -426,6 +443,7 @@ export async function seedForm(
     ...(fetchedAt === null || input.archiveUrl === undefined
       ? {}
       : { fetched_at: fetchedAt, archive_url: input.archiveUrl }),
+    ...(input.fetchedAt === undefined ? {} : { fetched_at: input.fetchedAt }),
   };
   await ctx.bucket.putBytes(bucketKeys.formsManual(input.state, sha256, 'pdf'), bytes, PDF_TYPE);
   await ctx.bucket.putJson(
