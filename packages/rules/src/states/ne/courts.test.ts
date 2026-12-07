@@ -223,6 +223,7 @@ describe('Nebraska courts part', () => {
       termYears: 4,
       payAnnualCents: null,
       population: null,
+      derivedCycle: null,
     };
     expect(() =>
       neCourtsPart.filingTracks({ office: other, contest: GENERAL_2026 }, holidays),

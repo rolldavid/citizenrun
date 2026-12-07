@@ -17,6 +17,7 @@ function office(payAnnualCents: number | null): OfficeRef {
     termYears: null,
     payAnnualCents,
     population: null,
+    derivedCycle: null,
   };
 }
 

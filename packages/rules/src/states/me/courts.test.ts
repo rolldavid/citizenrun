@@ -88,6 +88,7 @@ const officeOf = (office: RulesFixture['cases'][number]['office']): OfficeRef =>
   jurisdictionKind: 'county',
   partisan: null,
   population: null,
+  derivedCycle: null,
   ...office,
 });
 const york = officeOf(YORK_PROBATE);

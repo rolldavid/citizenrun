@@ -24,6 +24,7 @@ const EXECUTIVE: OfficeRef = {
   termYears: 4,
   payAnnualCents: null,
   population: 9757179,
+  derivedCycle: null,
 };
 
 const part = partRulesForTest('CA', caCountiesPart, (year) => caBaseRules.holidays(year));

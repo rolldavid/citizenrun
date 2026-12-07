@@ -46,6 +46,12 @@ import { MS_SCHOOL_COUNTY_BOARD, MS_SCHOOL_TRUSTEE, msSchoolsPart } from './ms/s
 import { msSpecialDistrictsPart } from './ms/special-districts.ts';
 import { MS_PARTISAN, msStatewidePart } from './ms/statewide.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const PARTS = [
   msStatewidePart,
@@ -223,6 +229,7 @@ const congress: OfficeRef = {
   termYears: 2,
   payAnnualCents: null,
   population: null,
+  derivedCycle: null,
   ...US_REPRESENTATIVE,
 };
 
@@ -486,5 +493,21 @@ describe('Mississippi composed rules', () => {
         /20(2[8-9]|[3-9]\d)-\d\d-\d\d/,
       );
     }
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle changes no contest: every office has cited years or its schedule years', async () => {
+    await eachZone(() => {
+      const years = [2024, 2025, 2026, 2027, 2028];
+      for (const office of [congress, sheriff('derived cycle'), supervisors('derived cycle')]) {
+        expect(generalYears(msRules, office, years).length).toBeGreaterThan(0);
+        for (const cycle of PROBE_CYCLES) {
+          expect(contestsByYear(msRules, withDerivedCycle(office, cycle), years)).toEqual(
+            contestsByYear(msRules, office, years),
+          );
+        }
+      }
+    });
   });
 });

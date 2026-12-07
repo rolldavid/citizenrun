@@ -54,6 +54,7 @@ const office = (over: Partial<OfficeRef>): OfficeRef => ({
   termYears: 8,
   payAnnualCents: null,
   population: null,
+  derivedCycle: null,
   ...over,
 });
 const appeals = office({});

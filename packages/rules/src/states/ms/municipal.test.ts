@@ -93,6 +93,7 @@ function office(overrides: Partial<OfficeRef>): OfficeRef {
     termYears: 4,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...overrides,
   };
 }

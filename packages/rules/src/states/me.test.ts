@@ -21,6 +21,14 @@ import { meSchoolsPart } from './me/schools.ts';
 import { meSpecialDistrictsPart } from './me/special-districts.ts';
 import { meStatewidePart } from './me/statewide.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const PARTS = [
   meStatewidePart,
@@ -114,6 +122,7 @@ function stateOffice(officeTypeId: string): OfficeRef {
     termYears: officeTypeId === 'governor' ? 4 : 2,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
   };
 }
 
@@ -352,5 +361,66 @@ describe('Maine composed rules', () => {
         /20(2[7-9]|[3-9]\d)-\d\d-\d\d/,
       );
     }
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('ME', {
+        templateKey: 'fixture-commissioner-district-1',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        countyGeoid: '23005',
+        partisan: true,
+        schedule: 'me_county_commission',
+        trackSet: 'me_county_partisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(meRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(meRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of meRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('ME', {
+        templateKey: 'york-commissioner-district-1',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        countyGeoid: '23031',
+        partisan: true,
+        schedule: 'me_county_commission',
+        trackSet: 'me_county_partisan',
+        termYears: 4,
+      });
+      const years = [2024, 2026, 2028, 2030];
+      expect(generalYears(meRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(meRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(meRules, cited, years),
+        );
+      }
+    });
+  });
+});
+
+describe('result-derived cycles in the other uncited branches (D-942)', () => {
+  it('a county office with no cited years is elected in its derived cycle', async () => {
+    await eachZone(() => {
+      const office = fixtureRef('ME', {
+        templateKey: 'fixture-register-of-probate',
+        officeTypeId: 'county-row-other',
+        jurisdictionKind: 'county',
+        countyGeoid: '23005',
+        partisan: true,
+        schedule: 'me_county_term',
+        trackSet: 'me_county_partisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(office, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(meRules, office, [2026, 2028])).toEqual([]);
+      expect(generalYears(meRules, derived, [2026, 2028])).toEqual([2028]);
+    });
   });
 });
