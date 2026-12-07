@@ -16,7 +16,7 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
-import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'wv', 'schools.yaml');
@@ -172,18 +172,40 @@ describe('WV school and education boards', () => {
     }
   });
 
-  it('a board elected in turn with no cited split has no election years', () => {
+  it('a board elected in turn with no cited split is elected at each regular primary, seats up unknown', () => {
     // Each board elects some of its five members at every regular primary (W. Va. Code 18-5-1b),
     // with four-year terms, but the Code gives no county's split, so the entry has no stagger
-    // group. A schedule electing every two years for a four-year term then does not say which of
-    // its years are the office's, and no year or seat count is guessed (D-923): no election, no
-    // filing track, and the seats up next read "not known yet". The part's own test asserts the
-    // primary-day contests and the 2026 window from the published calendars.
+    // group and is marked elected in part (D-993 item 1): each regular primary in the window is
+    // the board's election, on the second Tuesday of May (12 May 2026, 9 May 2028; § 3-5-1), and
+    // the seats up next read "not known yet".
     for (const title of [KANAWHA_TITLE, WIRT_TITLE]) {
       const office = officeTitled(title);
-      expect(electionsOf(run, office.slug), title).toEqual([]);
+      const elections = electionsOf(run, office.slug);
+      expect(
+        elections.map((e) => [e.election_date, e.kind, e.party]),
+        title,
+      ).toEqual([
+        ['2026-05-12', 'general', null],
+        ['2028-05-09', 'general', null],
+      ]);
       expect(office.seats_up_next, title).toBeNull();
+      // The certificate of announcement from the second Monday in January to the last Saturday in
+      // January (§ 3-5-7), and the write-in certificate by the 49th day before the election.
+      expect(
+        elections.map((e) =>
+          tracksOf(run, e.source_key).map((t) => [t.track, t.opens_on, t.closes_on]),
+        ),
+        title,
+      ).toEqual([
+        [
+          ['nonpartisan', '2026-01-12', '2026-01-31'],
+          ['write_in', null, '2026-03-24'],
+        ],
+        [
+          ['nonpartisan', '2028-01-10', '2028-01-29'],
+          ['write_in', null, '2028-03-21'],
+        ],
+      ]);
     }
-    expect(run.deadlines.tracks).toEqual([]);
   });
 });

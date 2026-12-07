@@ -90,3 +90,10 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        # Members are elected as terms expire at each regular primary, and the Code states no
+        # county's split (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://code.wvlegislature.gov/18-5-1b/'
+          quote: 'As the terms of county school board members who presently hold office expire, members shall be elected for four-year terms at the time of each regular primary election commencing with the year one thousand nine hundred ninety.'
+          citation: 'W. Va. Code § 18-5-1b'

@@ -112,10 +112,12 @@ export type ApproxDistrict = {
 };
 
 /**
- * The stand-in district of each unit with no exact district: a special district, and a school unit
- * with no NCES match or no matched feature, stands in through its county (`county_approx`); a
- * dependent school system whose parent has an exact district stands in through the parent's
- * (`parent_fallback`). A unit whose county is not in the county layer is unplaced.
+ * The stand-in district of each unit with no exact district: a special district, a school unit
+ * with no NCES match or no matched feature, and a municipality or township the listing has but
+ * whose PLACE, CONCITY or COUSUB feature the year's TIGER layers lack, stands in through its county
+ * (`county_approx`); a dependent school system whose parent has an exact district stands in
+ * through the parent's (`parent_fallback`). A unit whose county is not in the county layer is
+ * unplaced. A county unit joins its county feature or is unplaced.
  */
 export function planApproxDistricts(input: {
   readonly units: readonly ApproxUnit[];
@@ -128,7 +130,7 @@ export function planApproxDistricts(input: {
   const unplaced: string[] = [];
   for (const unit of input.units) {
     if (input.exactByPid6.has(unit.pid6)) continue;
-    if (unit.kind !== 'special_district' && unit.kind !== 'school_district') continue;
+    if (unit.kind === 'county') continue;
     const jurisdictionKey = unitKey(unit.pid6);
     if (unit.tab === 'DEP School Dist' && unit.parent_pid6 !== null) {
       const parentDistrict = input.exactByPid6.get(unit.parent_pid6);
@@ -159,6 +161,22 @@ export function planApproxDistricts(input: {
     });
   }
   return { approx, unplaced };
+}
+
+/**
+ * The county districts no unit and no stand-in uses, by key in GEOID order: every county of the
+ * layer is drawn, owned by the state, so a county with no government in the listing (and no unit
+ * standing in through it) still has the district its party committees stand in through (PIPE-expand
+ * step 6).
+ */
+export function undrawnCounties(
+  countyGeoids: ReadonlySet<string>,
+  drawn: ReadonlySet<string>,
+): string[] {
+  return [...countyGeoids]
+    .sort()
+    .map((geoid) => districtKey('county', geoid))
+    .filter((key) => !drawn.has(key));
 }
 
 /** An approximate or fallback district's row: no population of its own ("not known yet"). */

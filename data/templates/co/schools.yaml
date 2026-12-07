@@ -95,7 +95,7 @@ government_types:
           quote: 'Directors elected from each of the five director districts shall be voted on by the eligible electors residing within the director district only, but the two directors elected at large shall be voted on by the electors of the entire district. Directors shall be elected for four-year terms.'
           citation: 'C.R.S. 22-31-131(1.5)(b)(I)'
         term_limit_terms: null
-        schedule: 'co_school_director_seat'
+        schedule: 'co_school_board'
         track_set: 'co_school_director'
         partisan:
           value: false

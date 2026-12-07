@@ -37,10 +37,7 @@ export const DC_COUNCIL_WARD = 'dc_council_ward';
 export const DC_COUNCIL_AT_LARGE = 'dc_council_at_large';
 /** The Chairman of the Council: every fourth year from 2022. */
 export const DC_COUNCIL_CHAIR = 'dc_council_chair';
-/**
- * The Mayor: every fourth year from 2022. The municipal family's `mayor` entry names it; it is held
- * until a fragment may carry a `statewide` entry of that type (08 section 5.6 rule 11).
- */
+/** The Mayor: every fourth year from 2022 (its `statewide` entry, 08 section 5.6 rule 11). */
 export const DC_MAYOR = 'dc_mayor';
 /** The Attorney General: every fourth year from 2022. */
 export const DC_ATTORNEY_GENERAL = 'dc_attorney_general';

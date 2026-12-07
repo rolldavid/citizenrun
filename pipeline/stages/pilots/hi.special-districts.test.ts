@@ -3,8 +3,8 @@
 // Hawaiian Affairs) classified against it with the expand stage's own matcher (PIPE-expand steps
 // 1 and 3), before the folder is the state (D-950). The units are built from the listing rows'
 // PID6, UNIT_NAME, FUNCTION_NAME and county; the classifier reads only the kind, the name and the
-// function. Two saved units (one of the block, one no block classifies) are then expanded. Every
-// expected value below is worked by hand from the fragment and those rows.
+// function. Two saved units (one of each block) are then expanded. Every expected value below is
+// worked by hand from the fragment and those rows.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,7 +17,6 @@ import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { titleCaseUnitName } from '../base/listing.ts';
 import { matchUnit } from '../expand/match.ts';
-import { placeholderOffice } from '../expand/offices.ts';
 import type { ExpandUnit } from '../expand/units.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -94,16 +93,19 @@ async function fragment(): Promise<StateTemplate> {
   return (await fragmentTemplateForTest(FRAGMENT)).template;
 }
 
-/** What PIPE-expand gives a unit: no office for a board the template marks not elected, the
- * placeholder for a unit no block classifies. */
+/** What PIPE-expand gives a unit: no office for a board the template marks not elected, none for
+ * a board whose seats are statewide entries, the placeholder for a unit no block classifies. */
 function outcome(template: StateTemplate, u: ExpandUnit): string {
   const match = matchUnit(u, template);
   if (match.kind !== 'special_district') {
     return 'placeholder';
   }
   const block = template.special_districts[match.index];
-  return block?.elected.value === false
-    ? `not elected: ${block.key}`
+  if (block?.elected.value === false) {
+    return `not elected: ${block.key}`;
+  }
+  return block?.statewide_seats !== undefined
+    ? `statewide seats: ${block.key}`
     : `block: ${String(block?.key)}`;
 }
 
@@ -126,6 +128,7 @@ describe('Hawaii special districts', () => {
     ]);
     expect(template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
       ['soil-and-water-conservation-district', false],
+      ['office-of-hawaiian-affairs', true],
     ]);
   });
 
@@ -147,40 +150,37 @@ describe('Hawaii special districts', () => {
     );
   });
 
-  it('an unclassified special district gets a placeholder', async () => {
-    // No block classifies `99 - OTHER MULTI-FUNCTION DISTRICTS`: the Office of Hawaiian Affairs'
-    // trustees are statewide offices of another family, so the listing unit gets PIPE-expand step
-    // 3's placeholder office.
+  it("the Office of Hawaiian Affairs gets no placeholder beside its trustees' statewide seats", async () => {
+    // Haw. Const. art. XII, § 5: the board of trustees is elected; its nine seats are the statewide
+    // family's entries, which the block names (D-993 item 4). The listing unit is classified by its
+    // name, and gets no office of its own.
     const template = await fragment();
     const oha = UNITS.find((u) => u.functionName === OTHER);
     expect(oha?.name).toBe('Office of Hawaiian Affairs');
     if (oha === undefined) {
       return;
     }
-    expect(outcome(template, oha)).toBe('placeholder');
-    const office = placeholderOffice(oha).office;
-    expect([
-      office.title,
-      office.office_type_id,
-      office.seats,
-      office.placeholder,
-      office.district_key,
-      office.term_years,
-      office.pay_annual_cents,
-    ]).toEqual([
-      'Office of Hawaiian Affairs',
-      'special-district-other',
-      1,
-      true,
-      'county_approx:census:137838',
-      null,
-      null,
+    expect(outcome(template, oha)).toBe('statewide seats: office-of-hawaiian-affairs');
+    const block = template.special_districts.find((b) => b.key === 'office-of-hawaiian-affairs');
+    expect(block?.statewide_seats).toEqual([
+      'oha-trustee-hawaii-resident',
+      'oha-trustee-kauai-resident',
+      'oha-trustee-maui-resident',
+      'oha-trustee-molokai-resident',
+      'oha-trustee-oahu-resident',
+      'oha-trustee-at-large',
+      'oha-trustee-at-large-2024',
     ]);
+    // Another multi-function district of the same code would still be unclassified.
+    expect(outcome(template, { ...oha, name: 'Fixture Multi-function District' })).toBe(
+      'placeholder',
+    );
   });
 
   it("the family's share of the full-state check: every listed special district is classified or a placeholder", async () => {
-    // 17 special districts: 16 classified by the one block (not elected), 1 placeholder; no
-    // active unit of a kind not `elected: false` is left without an office.
+    // 17 special districts: 16 classified by the soil and water block (not elected), and the Office
+    // of Hawaiian Affairs, whose seats are statewide entries; no placeholder, and no active unit of
+    // a kind not `elected: false` is left without an office.
     const template = await fragment();
     const tally = new Map<string, number>();
     for (const u of UNITS) {
@@ -189,7 +189,7 @@ describe('Hawaii special districts', () => {
     }
     expect(Object.fromEntries(tally)).toEqual({
       'not elected: soil-and-water-conservation-district': 16,
-      placeholder: 1,
+      'statewide seats: office-of-hawaiian-affairs': 1,
     });
   });
 });
@@ -251,18 +251,8 @@ describe('Hawaii special districts on saved units', () => {
     expect(officesOf(run, KONA_SWCD)).toEqual([]);
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    expect(
-      officesOf(run, OHA).map((o) => [
-        o.title,
-        o.office_type_id,
-        o.seats,
-        o.placeholder,
-        o.district_key,
-      ]),
-    ).toEqual([
-      ['Office of Hawaiian Affairs', 'special-district-other', 1, true, `county_approx:${OHA}`],
-    ]);
+  it('the Office of Hawaiian Affairs gets no office beside its statewide trustees', () => {
+    expect(officesOf(run, OHA)).toEqual([]);
   });
 
   it('elections follow the schedules: no special district has a contest', () => {

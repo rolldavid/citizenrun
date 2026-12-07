@@ -40,6 +40,10 @@ export const JOB_NAMES = [
   'record-reports.export',
   'record-overrides.export',
   'record-reports.sla',
+  // D-986
+  'data-ops.ingest',
+  'data-ops.save-copy',
+  'data-ops.digest',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -81,6 +85,9 @@ export const JOB_POLICIES = {
   'record-reports.export': 'stately',
   'record-overrides.export': 'stately',
   'record-reports.sla': 'stately',
+  'data-ops.ingest': 'stately',
+  'data-ops.save-copy': 'standard',
+  'data-ops.digest': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -95,6 +102,7 @@ export const OpsAlertKindSchema = z.enum([
   'push_credentials',
   'cost_projection',
   'moderation_digest',
+  'data_digest',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 
@@ -379,6 +387,10 @@ export const JOB_PAYLOADS = {
   'record-reports.export': Empty,
   'record-overrides.export': Empty,
   'record-reports.sla': Empty,
+  'data-ops.ingest': Empty,
+  // An owner upload that E-ADM-67 completed, by its id.
+  'data-ops.save-copy': z.object({ uploadId: Id }).strict(),
+  'data-ops.digest': Empty,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

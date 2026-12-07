@@ -195,7 +195,7 @@ describe('CO school and education boards', () => {
         null,
         7,
         4,
-        'co_school_director_seat',
+        'co_school_board',
         false,
       ],
       ['board-of-education', null, 'at_large', null, null, null, null, 4, 'co_school_board', true],
@@ -316,7 +316,9 @@ describe('CO school and education boards', () => {
       ]);
     }
     // Denver's seats: four-year terms with no cited text giving which odd year each is up, so no
-    // election until a cycle is derived from results (D-923).
+    // election until a cycle is derived from results (D-923). The at-large office is on the board's
+    // biennial schedule, which dates Denver's election with its own section (22-31-131(1)); that
+    // citation alone gives it no years of its own.
     for (const office of officesOf(run, DENVER)) {
       expect(generals(office.slug), office.title).toEqual([]);
     }

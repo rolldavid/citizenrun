@@ -12,6 +12,7 @@ import {
   FRAGMENT_ORDER,
   FULL_GOVERNMENT_KINDS,
   LOCAL_OFFICE_TYPES_ANY_FAMILY,
+  STATEWIDE_ENTRY_OFFICE_TYPES_BY_STATE,
   TEMPLATE_FAMILIES,
   familyOfOfficeType,
 } from './families.ts';
@@ -248,7 +249,9 @@ function ownerOfKind(kind: string): TemplateFamily | null {
 /**
  * The family rules of one fragment (D-951): a full government type only
  * in the family owning its kind, and every office type in the fragment's family (or, for a
- * `statewide` entry on a county union, in the family's `COUNTY_UNION_OFFICE_TYPES`). With
+ * `statewide` entry on a county union, in the family's `COUNTY_UNION_OFFICE_TYPES`; for the
+ * statewide fragment's own `statewide` entries, in its state's
+ * `STATEWIDE_ENTRY_OFFICE_TYPES_BY_STATE`). With
  * `officeTypeIds`, a type `data/office-types.yaml` lacks is an unknown office type.
  */
 function familyErrors(
@@ -280,10 +283,14 @@ function familyErrors(
       continue;
     }
     const onCountyUnion = path.startsWith('statewide.') && entry.district !== null;
+    const stateWide = path.startsWith('statewide.') && entry.district === null;
     const allowed =
       FAMILY_OFFICE_TYPES[id].includes(type) ||
       (inGovernmentType && LOCAL_OFFICE_TYPES_ANY_FAMILY.includes(type)) ||
-      (onCountyUnion && (COUNTY_UNION_OFFICE_TYPES[id] ?? []).includes(type));
+      (onCountyUnion && (COUNTY_UNION_OFFICE_TYPES[id] ?? []).includes(type)) ||
+      (stateWide &&
+        id === 'statewide' &&
+        (STATEWIDE_ENTRY_OFFICE_TYPES_BY_STATE[data.state] ?? []).includes(type));
     if (!allowed) {
       const family = familyOfOfficeType(type);
       errors.push({
@@ -350,6 +357,9 @@ function uniquenessErrors(
     });
   }
   if (extensions) {
+    const statewideKeys = new Set(
+      fragments.flatMap(({ data }) => (data.statewide ?? []).map((entry) => entry.key)),
+    );
     for (const { file, data } of fragments) {
       (data.government_types ?? []).forEach((type, i) => {
         if (!isFull(type) && !fullKeys.has(type.key)) {
@@ -358,6 +368,16 @@ function uniquenessErrors(
             message: 'no full government type has this key',
           });
         }
+      });
+      (data.special_districts ?? []).forEach((block, i) => {
+        (block.statewide_seats ?? []).forEach((key, j) => {
+          if (!statewideKeys.has(key)) {
+            errors.push({
+              path: at(file, `special_districts.${String(i)}.statewide_seats.${String(j)}`),
+              message: 'no statewide entry has this key',
+            });
+          }
+        });
       });
     }
   }

@@ -31,6 +31,7 @@ import {
   loadScreenKeywords,
 } from './data-files-records.ts';
 import { validateFundingDir } from './data-files-funding.ts';
+import { loadOwnerSaves } from './data-files-owner-saves.ts';
 import { API_KEY_VARIABLES } from './fetch/hosts.ts';
 import type { SourceHostRules } from './fetch/hosts.ts';
 import type { FetchClass } from './fetch/types.ts';
@@ -1355,6 +1356,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     fecMappingSource: loadFecMappingSource,
     // The ten funding files of DATA-funding-* under data/funding/.
     funding: validateFundingDir,
+    // PIPE-owner-saves: the files the owner saves by hand.
+    ownerSaves: loadOwnerSaves,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

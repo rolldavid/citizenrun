@@ -238,7 +238,9 @@ function isGrounded(ctx: OfficeContext, path: string): boolean {
 
 /**
  * The offices one entry gives a target: one at-large office, one office per district label, or
- * both (`mixed`). A party committee's entries are always at large.
+ * both (`mixed`). A party committee's entries are always at large. A party block's
+ * `placeholder: true` entry (its seat count set by each party) keeps the flag: its office has no
+ * act-on value, no powers and no seats up next, as PIPE-expand step 2 makes a placeholder.
  */
 export function entryOffices(
   template: StateTemplate,
@@ -267,7 +269,8 @@ export function entryOffices(
     entry.benefits === null
       ? null
       : citedEvidence(ctx.out, `${path}.benefits`, entry.benefits, entry.benefits.value);
-  const powers = powerRows(ctx, entry, path);
+  const placeholder = entry.placeholder === true;
+  const powers = placeholder ? [] : powerRows(ctx, entry, path);
 
   const union =
     entry.district === null ? null : `county_union:${ctx.state}:${entry.district.county_union}`;
@@ -315,6 +318,7 @@ export function entryOffices(
           : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
       template_seats: variant.templateSeats,
       population,
+      ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
     };
     const joined = officePay({
       office: {
@@ -326,7 +330,7 @@ export function entryOffices(
         population,
         office_type_id: entry.office_type,
         title: variant.title,
-        placeholder: false,
+        placeholder,
       },
       template: pay === null || pay === 'county_pay' ? [] : [pay],
       templateBenefits,
@@ -350,7 +354,7 @@ export function entryOffices(
         district_key: variant.districtKey,
         office_type_id: entry.office_type,
         title: variant.title,
-        placeholder: false,
+        placeholder,
         seats: variant.seats,
         body_size: ref.body_size,
         term_years: ref.term_years,
@@ -381,7 +385,7 @@ export function entryOffices(
       seatsMeta: count === null ? null : citedMeta(ctx.out, `${path}.seats.count`, count),
       stagger: entry.stagger,
       templateSeats: count !== null && isGrounded(ctx, `${path}.seats.count`) ? count.value : null,
-      seatsUpNext: 'contests',
+      seatsUpNext: placeholder ? 'none' : 'contests',
     });
   }
   const districtCount = entry.seats.district_count;
@@ -559,12 +563,14 @@ export function placeholderEntryOffice(
 }
 
 export type UnitOffices = EntryOffices & {
-  readonly outcome: 'offices' | 'placeholder' | 'not_elected' | 'inactive';
+  readonly outcome: 'offices' | 'placeholder' | 'not_elected' | 'inactive' | 'statewide_seats';
 };
 
 /**
- * The offices of one unit: none for an inactive unit or a body the template marks appointed; the
- * applicable entries of its government type or special-district block; else one placeholder.
+ * The offices of one unit: none for an inactive unit or a body the template marks appointed; none
+ * for a special district whose block's seats are `statewide` entries (D-993 item 4: no placeholder
+ * beside enumerated seats); the applicable entries of its government type or special-district
+ * block; else one placeholder.
  */
 export function unitOffices(
   unit: ExpandUnit,
@@ -600,6 +606,9 @@ export function unitOffices(
       const block = template.special_districts[match.index];
       if (block === undefined) {
         return placeholder();
+      }
+      if (block.elected.value && block.statewide_seats !== undefined) {
+        return { ...none, outcome: 'statewide_seats' };
       }
       owner = { elected: block.elected.value, offices: block.offices };
       prefix = `special_districts.${String(match.index)}.offices`;

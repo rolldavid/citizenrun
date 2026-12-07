@@ -170,9 +170,8 @@ describe('California party family', () => {
     );
     // Each holds the committee member's office. The count is computed per supervisor or Assembly
     // district from the last gubernatorial vote (Elections Code §§ 7200 to 7203), so the entry
-    // states none and the office carries no proof of a seat count. The party path of the expand
-    // stage makes the entry's office as an ordinary one, so its placeholder flag and its one seat
-    // are not asserted here.
+    // states none: the entry's office is a placeholder of one seat with no proof of a seat count
+    // (PIPE-expand step 2, as the party block gives it).
     for (const [geoid, county] of COUNTIES) {
       for (const [party, label] of PARTIES) {
         const key = `party:CA:${geoid}:${party}`;
@@ -186,6 +185,8 @@ describe('California party family', () => {
             o.partisan,
             o.party_selection,
             o.district_key,
+            o.placeholder,
+            o.seats,
           ]),
           key,
         ).toEqual([
@@ -197,6 +198,8 @@ describe('California party family', () => {
             true,
             'primary_ballot',
             `county_approx:${key}`,
+            true,
+            1,
           ],
         ]);
         expect(Object.keys(only(offices).field_meta), key).not.toContain('seats');

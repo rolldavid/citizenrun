@@ -50,6 +50,12 @@ const FINANCE_NOT_LISTED: Readonly<Record<string, string>> = {
   TN: 'challenge',
 };
 
+/** The host of each finance agency named `terms_forbid` above, refused in the terms decisions. */
+const FINANCE_TERMS_FORBID_HOSTS: Readonly<Record<string, string>> = {
+  CO: 'www.coloradosos.gov',
+  NE: 'nadc.nebraska.gov',
+};
+
 /** Every string value of an entry, nested ones included. */
 function strings(value: unknown): string[] {
   if (typeof value === 'string') {
@@ -141,9 +147,14 @@ describe('the party, campaign-finance and other-public registries', () => {
     }
   });
 
-  it('start the terms decisions as an empty list', async () => {
-    expect(await readYamlFile(join(DIR, TERMS_DECISIONS_FILE), TermsDecisionsFileSchema)).toEqual(
-      [],
+  it('refuse the hosts of the finance agencies whose terms forbid automated collection', async () => {
+    const rows = await readYamlFile(join(DIR, TERMS_DECISIONS_FILE), TermsDecisionsFileSchema);
+    const refused = new Set(
+      rows.filter((row) => row.decision === 'refuse').map((row) => row.host),
     );
+    for (const [state, host] of Object.entries(FINANCE_TERMS_FORBID_HOSTS)) {
+      expect(FINANCE_NOT_LISTED[state], state).toBe('terms_forbid');
+      expect(refused.has(host), `${state} ${host}`).toBe(true);
+    }
   });
 });

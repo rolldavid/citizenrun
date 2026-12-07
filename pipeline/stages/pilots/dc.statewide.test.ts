@@ -59,11 +59,10 @@ const rules: StateRules = composeStateRules({
 
 /**
  * The schedules the part exports for held `statewide` entries: the shadow delegation, held under
- * 08 section 5.6 rule 4 (Wikidata has no position item for it or its body), and the Mayor, whose
- * type no fragment may carry as a `statewide` entry; the held entries in the family records name
- * them.
+ * 08 section 5.6 rule 4 (Wikidata has no position item for it or its body); the held entries in the
+ * family records name them.
  */
-const HELD_SCHEDULES = ['dc_mayor', 'dc_shadow', 'dc_shadow_representative'];
+const HELD_SCHEDULES = ['dc_shadow', 'dc_shadow_representative'];
 
 let fragment: FragmentTemplate;
 let run: PilotRun;
@@ -96,6 +95,7 @@ function office(title: string) {
 const CHAIR = 'Chairman of the Council of the District of Columbia';
 const AT_LARGE = 'At-large Member of the Council of the District of Columbia';
 const ATTORNEY_GENERAL = 'Attorney General for the District of Columbia';
+const MAYOR = 'Mayor of the District of Columbia';
 const TRUSTEES =
   'District of Columbia Retirement Board, trustees elected by the police, fire and teachers plans';
 
@@ -142,15 +142,16 @@ describe('DC statewide family', () => {
       ),
     );
     expect([...wards].sort()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
-    // The Chairman and the at-large members (state-senate), the Attorney General and the Retirement
-    // Board's member-elected trustees. The Mayor is the municipal family's office type, the
-    // at-large State Board of Education member the schools family's.
+    // The Chairman and the at-large members (state-senate), the Mayor (`mayor`, 08 section 5.6 rule
+    // 11), the Attorney General and the Retirement Board's member-elected trustees. The at-large
+    // State Board of Education member is the schools family's.
     const statewide = StateTemplateSchema.shape.statewide.parse(own['statewide']);
     expect(
       statewide.map((entry) => [entry.key, entry.office_type, entry.seats.count?.value]),
     ).toEqual([
       ['council-chair', 'state-senate', 1],
       ['council-at-large', 'state-senate', 4],
+      ['dc-mayor', 'mayor', 1],
       ['attorney-general', 'attorney-general', 1],
       ['retirement-board-elected-trustees', 'pension-board', 6],
     ]);
@@ -207,7 +208,7 @@ describe('DC statewide family', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // The saved state unit: the four statewide entries, each on the District's own district.
+    // The saved state unit: the five statewide entries, each on the District's own district.
     expect(units.jurisdictions.map((j) => [j.source_key, j.kind])).toEqual([[STATE, 'state']]);
     expect(
       officesOf(run, STATE).map((o) => [o.title, o.office_type_id, o.seats, o.district_key]),
@@ -216,6 +217,7 @@ describe('DC statewide family', () => {
         [AT_LARGE, 'state-senate', 4, STATE_DISTRICT],
         [ATTORNEY_GENERAL, 'attorney-general', 1, STATE_DISTRICT],
         [CHAIR, 'state-senate', 1, STATE_DISTRICT],
+        [MAYOR, 'mayor', 1, STATE_DISTRICT],
         [TRUSTEES, 'pension-board', 6, STATE_DISTRICT],
       ].sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
     );
@@ -234,9 +236,10 @@ describe('DC statewide family', () => {
     expect(office(AT_LARGE).seats_up_next).toBe(2);
     expect(office(CHAIR).seats_up_next).toBe(1);
     expect(office(ATTORNEY_GENERAL).seats_up_next).toBe(1);
+    expect(office(MAYOR).seats_up_next).toBe(1);
     // D.C. Code § 1-711(b): the Retirement Board runs the trustees' elections on dates it sets.
     expect(office(TRUSTEES).seats_up_next).toBeNull();
-    for (const title of [AT_LARGE, CHAIR, ATTORNEY_GENERAL, TRUSTEES]) {
+    for (const title of [AT_LARGE, CHAIR, MAYOR, ATTORNEY_GENERAL, TRUSTEES]) {
       expect(office(title).placeholder, title).toBe(false);
     }
   });
@@ -252,8 +255,10 @@ describe('DC statewide family', () => {
       `${year}-${primary} primary republican`,
       `${year}-${general} general`,
     ];
-    // The Chairman and the Attorney General are elected every 4 years from 2022: 2026 only.
+    // The Chairman, the Mayor and the Attorney General are elected every 4 years from 2022 (D.C.
+    // Code § 1-1001.10(a)(3)(C)): 2026 only.
     expect(dates(office(CHAIR).slug)).toEqual(partisan('2026', '06-16', '11-03'));
+    expect(dates(office(MAYOR).slug)).toEqual(partisan('2026', '06-16', '11-03'));
     expect(dates(office(ATTORNEY_GENERAL).slug)).toEqual(partisan('2026', '06-16', '11-03'));
     // Two at-large seats in 2026 (group B) and two in 2028 (group A).
     expect(dates(office(AT_LARGE).slug)).toEqual([

@@ -2,6 +2,9 @@ import {
   authChallenges,
   bundleChanges,
   dataExports,
+  dataOpsRuns,
+  dataOpsSnapshots,
+  dataOwnerUploads,
   fieldReports,
   emailCodes,
   notifications,
@@ -90,6 +93,9 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N32: 'N32 record holds a year after their release',
   N33: 'N33 record overrides a year after their retirement',
   N34: 'N34 record-report exports after ninety days',
+  H10: 'H10 owner uploads never completed are abandoned after a day, with their objects',
+  N36: 'N36 pipeline run records after 400 days',
+  N37: 'N37 ops snapshots after thirty days',
 };
 
 type Classification =
@@ -179,6 +185,11 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   record_overrides: { rules: ['N33'] },
   label_changes: 'permanent',
   record_notices: 'permanent',
+  // The data operations tables.
+  data_ops_runs: { rules: ['N36'] },
+  data_ops_snapshots: { rules: ['N37'] },
+  data_blockers: { none: 'one row per blocker key, kept with its status after it clears' },
+  data_owner_uploads: { rules: ['H10'] },
   // The social, moderation and compliance tables.
   media_hash_blocklist: 'permanent',
   copyright_strikes: 'until_account_deleted',
@@ -295,6 +306,78 @@ function yearsBefore(at: Date, years: number): Date {
   const shifted = new Date(at);
   shifted.setUTCFullYear(shifted.getUTCFullYear() - years);
   return shifted;
+}
+
+// A pipeline run record that started at `startedAt`.
+async function insertDataOpsRun(startedAt: Date): Promise<string> {
+  const id = newId();
+  await getTestDb()
+    .insert(dataOpsRuns)
+    .values({
+      id,
+      recordId: newId(),
+      runId: 'fixture-run',
+      workflow: 'pipeline-crawl.yml',
+      job: 'crawl',
+      trigger: 'schedule',
+      command: 'crawl daily',
+      startedAt,
+      finishedAt: shift(startedAt, MINUTE_MS),
+      outcome: 'success',
+      exitCode: 0,
+    });
+  return id;
+}
+
+// An empty ops snapshot generated at `generatedAt`.
+async function insertDataOpsSnapshot(generatedAt: Date): Promise<string> {
+  const id = newId();
+  await getTestDb()
+    .insert(dataOpsSnapshots)
+    .values({
+      id,
+      generatedAt,
+      body: {
+        version: 1,
+        generated_at: generatedAt.toISOString(),
+        git_sha: null,
+        schedules: [],
+        sources: null,
+        blockers: [],
+        coverage: null,
+        owner_saves: null,
+      },
+    });
+  return id;
+}
+
+// An owner upload made at `createdAt`, its media object written, completed or copied when asked.
+async function insertOwnerUploadRow(
+  createdAt: Date,
+  state: { completedAt?: Date; copiedAt?: Date } = {},
+): Promise<{ id: string; mediaKey: string }> {
+  const id = newId();
+  const mediaKey = `owner-saves/u-${id}.pdf`;
+  await getTestDb()
+    .insert(dataOwnerUploads)
+    .values({
+      id,
+      folder: 'zz',
+      fileName: 'fixture.pdf',
+      contentType: 'application/pdf',
+      declaredBytes: 14,
+      mediaKey,
+      createdAt,
+      completedAt: state.completedAt ?? null,
+      copiedAt: state.copiedAt ?? null,
+    });
+  await putTestObject(
+    'media',
+    mediaKey,
+    new TextEncoder().encode('fixture object'),
+    'application/pdf',
+  );
+  return { id, mediaKey };
 }
 
 async function runScope(scope: 'hourly' | 'nightly', clock: FakeClock): Promise<void> {
@@ -1298,6 +1381,99 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['N17']).toBe(1);
   });
 
+  it(RULE_CASES.H10, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const stale = await insertOwnerUploadRow(shift(now, -DAY_MS - MINUTE_MS));
+    const fresh = await insertOwnerUploadRow(shift(now, -DAY_MS + MINUTE_MS));
+    const completed = await insertOwnerUploadRow(shift(now, -2 * DAY_MS), {
+      completedAt: shift(now, -2 * DAY_MS + MINUTE_MS),
+    });
+    const copied = await insertOwnerUploadRow(shift(now, -2 * DAY_MS), {
+      completedAt: shift(now, -2 * DAY_MS + MINUTE_MS),
+      copiedAt: shift(now, -2 * DAY_MS + 2 * MINUTE_MS),
+    });
+    await runScope('hourly', clock);
+    const rows = await getTestDb()
+      .select({ id: dataOwnerUploads.id, failedReason: dataOwnerUploads.failedReason })
+      .from(dataOwnerUploads);
+    const reason = new Map(rows.map((row) => [row.id, row.failedReason]));
+    const state = async (upload: { id: string; mediaKey: string }) => ({
+      object: await objectExists(upload.mediaKey),
+      failedReason: reason.get(upload.id),
+    });
+    expect({
+      stale: await state(stale),
+      fresh: await state(fresh),
+      completed: await state(completed),
+      copied: await state(copied),
+    }).toEqual({
+      stale: { object: false, failedReason: 'abandoned' },
+      fresh: { object: true, failedReason: null },
+      completed: { object: true, failedReason: null },
+      copied: { object: true, failedReason: null },
+    });
+    expect(ruleRows()['H10']).toBe(1);
+  });
+
+  it(RULE_CASES.N36, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertDataOpsRun(shift(now, -400 * DAY_MS - MINUTE_MS));
+    const kept = await insertDataOpsRun(shift(now, -400 * DAY_MS + HOUR_MS));
+    await runScope('nightly', clock);
+    const ids = (await getTestDb().select({ id: dataOpsRuns.id }).from(dataOpsRuns)).map(
+      (row) => row.id,
+    );
+    expect(ids).toEqual([kept]);
+    expect(ids).not.toContain(gone);
+    expect(ruleRows()['N36']).toBe(1);
+  });
+
+  it(RULE_CASES.N37, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertDataOpsSnapshot(shift(now, -30 * DAY_MS - MINUTE_MS));
+    const kept = await insertDataOpsSnapshot(shift(now, -30 * DAY_MS + HOUR_MS));
+    await runScope('nightly', clock);
+    const ids = (await getTestDb().select({ id: dataOpsSnapshots.id }).from(dataOpsSnapshots)).map(
+      (row) => row.id,
+    );
+    expect(ids).toEqual([kept]);
+    expect(ids).not.toContain(gone);
+    expect(ruleRows()['N37']).toBe(1);
+  });
+
+  it('data ops retention', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const run = await insertDataOpsRun(shift(now, -401 * DAY_MS));
+    const snapshot = await insertDataOpsSnapshot(shift(now, -31 * DAY_MS));
+    const unfinished = await insertOwnerUploadRow(shift(now, -25 * HOUR_MS));
+    const copied = await insertOwnerUploadRow(shift(now, -25 * HOUR_MS), {
+      completedAt: shift(now, -25 * HOUR_MS),
+      copiedAt: shift(now, -24 * HOUR_MS),
+    });
+    await runScope('hourly', clock);
+    await runScope('nightly', clock);
+    expect(await getTestDb().select().from(dataOpsRuns).where(eq(dataOpsRuns.id, run))).toEqual([]);
+    expect(
+      await getTestDb().select().from(dataOpsSnapshots).where(eq(dataOpsSnapshots.id, snapshot)),
+    ).toEqual([]);
+    expect(await objectExists(unfinished.mediaKey)).toBe(false);
+    const [abandoned] = await getTestDb()
+      .select({ failedReason: dataOwnerUploads.failedReason })
+      .from(dataOwnerUploads)
+      .where(eq(dataOwnerUploads.id, unfinished.id));
+    expect(abandoned).toEqual({ failedReason: 'abandoned' });
+    expect(await objectExists(copied.mediaKey)).toBe(true);
+    const [kept] = await getTestDb()
+      .select({ failedReason: dataOwnerUploads.failedReason, copiedAt: dataOwnerUploads.copiedAt })
+      .from(dataOwnerUploads)
+      .where(eq(dataOwnerUploads.id, copied.id));
+    expect(kept).toEqual({ failedReason: null, copiedAt: shift(now, -24 * HOUR_MS) });
+  });
+
   it('is idempotent', async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -1409,6 +1585,12 @@ describe('J-cleanup.retention', () => {
     await insertRecordOverride(getTestDb(), { targetKey: fixture('override') });
     await putDataObject(`record-reports/${isoDay(shift(now, -100 * DAY_MS))}/x.ndjson.gz`);
     await putDataObject(`record-reports/${isoDay(now)}/x.ndjson.gz`);
+    await insertOwnerUploadRow(shift(now, -2 * DAY_MS));
+    await insertOwnerUploadRow(now);
+    await insertDataOpsRun(shift(now, -401 * DAY_MS));
+    await insertDataOpsRun(now);
+    await insertDataOpsSnapshot(shift(now, -31 * DAY_MS));
+    await insertDataOpsSnapshot(now);
 
     const tables = Object.keys(RETENTION_CLASSIFICATION).filter(
       (table) => table !== 'spatial_ref_sys',
@@ -1446,7 +1628,7 @@ describe('J-cleanup.retention', () => {
   it('runs only the rules of its scope', async () => {
     const clock = new FakeClock();
     await runScope('hourly', clock);
-    expect(Object.keys(ruleRows())).toEqual(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H9']);
+    expect(Object.keys(ruleRows())).toEqual(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H9', 'H10']);
     captureLogs().clear();
     await runScope('nightly', clock);
     expect(Object.keys(ruleRows())).toEqual([
@@ -1470,6 +1652,8 @@ describe('J-cleanup.retention', () => {
       'N32',
       'N33',
       'N34',
+      'N36',
+      'N37',
     ]);
   });
 

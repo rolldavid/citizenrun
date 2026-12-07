@@ -128,6 +128,15 @@ export const COUNTY_UNION_OFFICE_TYPES: Readonly<
   courts: ['district-attorney', 'county-row-other'],
 };
 
+/**
+ * Office types a state's statewide family gives as `statewide` entries (no county union) although
+ * another family owns them, by state: the District of Columbia's Mayor is elected District-wide and
+ * is a `statewide` entry of type `mayor` (08 section 5.6 rule 11, D-671 item 2).
+ */
+export const STATEWIDE_ENTRY_OFFICE_TYPES_BY_STATE: Readonly<Record<string, readonly string[]>> = {
+  DC: ['mayor'],
+};
+
 /** The prefix of a family's schedule and track-set ids, after `<st>_`. */
 export const SCHEDULE_PREFIX: Readonly<Record<TemplateFamily, string>> = {
   statewide: '',

@@ -94,6 +94,7 @@ import {
   isUndefinedDistrict,
   levelFor,
   planApproxDistricts,
+  undrawnCounties,
   readNameLayer,
 } from './base/districts.ts';
 import type { ApproxUnit, Level } from './base/districts.ts';
@@ -682,6 +683,20 @@ export async function runState(
     viaOnly += 1;
   }
   if (viaOnly > 0) ctx.log.info('districts.via_only_counties', { state, count: viaOnly });
+  // Every other county of the layer, as Kalawao County, which has no government in the listing and
+  // no unit standing in through it: its party committees still stand in through it.
+  const undrawn = undrawnCounties(countyGeoids, new Set(exact.keys()));
+  for (const key of undrawn) {
+    exact.set(key, {
+      key,
+      layer: 'county',
+      geoid: key.slice('tiger:county:'.length),
+      jurisdictionKey: stateKey(state),
+      level: 'county',
+    });
+  }
+  if (undrawn.length > 0)
+    ctx.log.info('districts.unused_counties', { state, count: undrawn.length });
 
   // Geometry of the exact districts (PIPE-geometry steps 3 to 8).
   const wanted = new Map<string, { layer: LayerId; geoid: string }>();
