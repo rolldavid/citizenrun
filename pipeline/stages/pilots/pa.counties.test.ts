@@ -301,7 +301,7 @@ describe('Pennsylvania counties fragment', () => {
       .filter((t) => t.kind === 'county' || t.key === 'city')
       .flatMap((t) => t.offices)
       .filter((o) => o.schedule.startsWith('pa_county_'));
-    expect(offices).toHaveLength(27);
+    expect(offices).toHaveLength(28);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([PA_COUNTY_MUNICIPAL]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([PA_COUNTY_PARTISAN]);
     expect(paCountiesPart.schedules).toEqual([PA_COUNTY_MUNICIPAL]);
@@ -371,6 +371,48 @@ describe('Pennsylvania counties fragment', () => {
       expect(patternMatches(pattern, 'Philadelphia city'), entry.key).toBe(true);
       expect(patternMatches(pattern, 'Pittsburgh city'), entry.key).toBe(false);
     }
+  });
+
+  it('each borough, city and township takes a constable placeholder, and Philadelphia none', () => {
+    // 44 Pa.C.S. § 7113: a borough elects one constable, or one in each ward and a high constable;
+    // § 7114(a): every township one, a township of the first class another. The counts per unit
+    // are not given, so one placeholder entry on each type, term six years (§ 7111), applying where
+    // no other county-row-other entry does (PIPE-expand step 2).
+    for (const key of ['city', 'township']) {
+      const entries = template.government_types
+        .filter((t) => t.key === key)
+        .flatMap((t) => t.offices)
+        .filter((o) => o.key.endsWith('constable'));
+      expect(
+        entries.map((o) => [
+          o.key,
+          o.office_type,
+          o.placeholder,
+          o.applies_to,
+          o.seats.count,
+          o.term_years?.value,
+          o.term_years?.citation,
+        ]),
+        key,
+      ).toEqual([
+        [`${key}-constable`, 'county-row-other', true, null, null, 6, '44 Pa.C.S. § 7111'],
+      ]);
+    }
+    // Philadelphia's register of wills and city commissioners are county-row-other entries that
+    // apply to it, so the constable placeholder entry does not.
+    const philadelphiaRowOffices = template.government_types
+      .filter((t) => t.key === 'city')
+      .flatMap((t) => t.offices)
+      .filter(
+        (o) =>
+          o.office_type === 'county-row-other' &&
+          o.placeholder !== true &&
+          patternMatches(o.applies_to?.name_pattern ?? '', 'Philadelphia city'),
+      );
+    expect(philadelphiaRowOffices.map((o) => o.key)).toEqual([
+      'philadelphia-register-of-wills',
+      'philadelphia-city-commissioners',
+    ]);
   });
 
   it('county offices are elected at the municipal elections', () => {
