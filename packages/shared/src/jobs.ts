@@ -32,6 +32,8 @@ export const JOB_NAMES = [
   'notify.push',
   'notify.push-receipts',
   'notify.deadlines',
+  // m5
+  'media.process.video',
   // m5: sent by the media jobs before their handlers exist
   'moderate.photo',
   'legal.hold',
@@ -78,6 +80,7 @@ export const JOB_POLICIES = {
   'notify.push': 'standard',
   'notify.push-receipts': 'standard',
   'notify.deadlines': 'stately',
+  'media.process.video': 'standard',
   'moderate.photo': 'standard',
   'legal.hold': 'standard',
   'reports.sla': 'stately',
@@ -395,6 +398,7 @@ export const JOB_PAYLOADS = {
     })
     .strict(),
   'notify.deadlines': Empty,
+  'media.process.video': MediaProcessVideoPayloadSchema,
   'moderate.photo': ModeratePhotoPayloadSchema,
   'legal.hold': LegalHoldPayloadSchema,
   'reports.sla': z.object({ scope: z.enum(['hourly', 'digest']) }).strict(),

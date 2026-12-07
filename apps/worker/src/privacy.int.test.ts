@@ -1,4 +1,4 @@
-import { generateKeyPairSync } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import {
   dataExports,
@@ -59,6 +59,7 @@ import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
 import { createDbSizeCheckJob } from './jobs/db/size-check.ts';
 import { avatarUpload, setAvatarColumns } from './lib/media/testing/avatar-upload.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
+import { mediaProcessVideo } from './jobs/media/process-video.ts';
 import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
 import { notifyEvent } from './jobs/notify/event.ts';
@@ -117,7 +118,7 @@ beforeEach(() => {
 });
 
 type QueuePrivacy =
-  | { covered: true; run: () => Promise<void>; noPermanentPath?: string }
+  | { covered: true; run: () => Promise<void>; noPermanentPath?: string; noSuccessPath?: string }
   | { covered: false; reason: string };
 
 const EMPTY_PAYLOAD = 'reads no row and no object that carries user text; its payload is empty';
@@ -485,6 +486,90 @@ async function mediaProcessImagePaths(): Promise<void> {
   expectNoMediaValueLogged(user, [
     ...[passed, waiting, broken].flatMap((fixture) => [fixture.upload.key, fixture.keys.small]),
     ...postKeys,
+  ]);
+}
+
+/**
+ * A video of a processing post by `author`, whose caption carries the marker: the post upload's
+ * original under its key, declared video/mp4, and an unfinished medium holding the route's keys.
+ */
+async function postVideoOf(
+  clock: FakeClock,
+  author: { id: string },
+  bytes: Uint8Array,
+): Promise<{ uploadId: string; keys: string[]; mediaId: string }> {
+  const post = await insertPost(getTestDb(), {
+    authorId: author.id,
+    status: 'processing',
+    caption: `Fixture caption ${marker()}`,
+  });
+  const upload = await insertUpload(getTestDb(), {
+    userId: author.id,
+    purpose: 'post',
+    kind: 'video',
+    contentType: 'video/mp4',
+    declaredBytes: bytes.byteLength,
+    consumedAt: clock.now(),
+  });
+  await putTestObject('media', upload.key, bytes, 'video/mp4');
+  const mediaId = newId();
+  const keys = postMediaKeys(post.id, mediaId, 'video');
+  await insertPostMedia(getTestDb(), {
+    id: mediaId,
+    postId: post.id,
+    uploadId: upload.id,
+    kind: 'video',
+    unfinished: true,
+    objectKey: keys.object,
+    thumbKey: keys.thumb,
+    posterKey: keys.poster,
+  });
+  return {
+    uploadId: upload.id,
+    mediaId,
+    keys: [upload.key, keys.object, keys.thumb, ...(keys.poster === null ? [] : [keys.poster])],
+  };
+}
+
+// Post videos: the author's email and the post's caption carry the marker. The success path needs
+// the image's ffmpeg; process-video.media.test.ts covers it.
+async function mediaProcessVideoPaths(): Promise<void> {
+  const clock = new FakeClock();
+  const user = await insertUser(getTestDb());
+  expect(user.email).toContain(marker());
+  // Bytes with no video magic number: neither 'ftyp' at byte 4 nor the EBML header at byte 0.
+  const noise = new Uint8Array(randomBytes(4096));
+  noise[0] = 0;
+  noise[4] = 0;
+
+  // Retry: the bucket is unreachable, so the job throws.
+  const waiting = await postVideoOf(clock, user, noise);
+  const retried = await runJob(
+    mediaProcessVideo,
+    { target: 'post_media', mediaId: waiting.mediaId },
+    { clock, media: await missingMediaBucket() },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  // Permanent: random bytes declared video/mp4 are refused before any tool runs.
+  const refusedVideo = await postVideoOf(clock, user, noise);
+  const refused = await runJob(
+    mediaProcessVideo,
+    { target: 'post_media', mediaId: refusedVideo.mediaId },
+    { clock },
+  );
+  expect(refused.outcome).toBe('completed');
+  expect(
+    captureLogs().lines.some(
+      (line) =>
+        line.parsed.event === 'media.failed' &&
+        line.parsed.target === 'post_media' &&
+        line.parsed.reason === 'bad_type',
+    ),
+  ).toBe(true);
+
+  expectNoMediaValueLogged(user, [
+    ...[waiting, refusedVideo].flatMap((video) => [...video.keys, video.uploadId]),
   ]);
 }
 
@@ -1298,6 +1383,12 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: notifyDeadlinesPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish',
   },
+  'media.process.video': {
+    covered: true,
+    run: mediaProcessVideoPaths,
+    noSuccessPath:
+      "the success path needs the image's ffmpeg and runs in process-video.media.test.ts, whose case `no marker reaches the logs` covers it",
+  },
   'moderate.photo': { covered: false, reason: 'no handler is registered yet' },
   'legal.hold': { covered: false, reason: 'no handler is registered yet' },
   'reports.sla': {
@@ -1340,8 +1431,12 @@ describe('worker privacy', () => {
     for (const row of Object.values(QUEUE_PRIVACY)) {
       if (!row.covered) {
         expect(row.reason.trim().length).toBeGreaterThan(0);
-      } else if (row.noPermanentPath !== undefined) {
-        expect(row.noPermanentPath.trim().length).toBeGreaterThan(0);
+      } else {
+        for (const note of [row.noPermanentPath, row.noSuccessPath]) {
+          if (note !== undefined) {
+            expect(note.trim().length).toBeGreaterThan(0);
+          }
+        }
       }
     }
   });
@@ -1368,6 +1463,10 @@ describe('worker privacy', () => {
 
   it('photo processing never logs the user, a caption or an object key', async () => {
     await runCovered('media.process.image');
+  });
+
+  it('video processing never logs the user, a caption or an object key', async () => {
+    await runCovered('media.process.video');
   });
 
   it('upload cleanup never logs the user or an object key', async () => {

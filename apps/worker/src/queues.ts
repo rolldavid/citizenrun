@@ -15,6 +15,7 @@ import { cleanupRetention } from './jobs/cleanup/retention.ts';
 import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
 import { dbSizeCheck } from './jobs/db/size-check.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
+import { mediaProcessVideo } from './jobs/media/process-video.ts';
 import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
 import { notifyEvent } from './jobs/notify/event.ts';
@@ -75,6 +76,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   notifyPush,
   notifyPushReceipts,
   notifyDeadlines,
+  mediaProcessVideo,
   reportsSla,
   moneyPoll,
   moneyLoad,

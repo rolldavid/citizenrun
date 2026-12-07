@@ -223,6 +223,7 @@ describe('the queue registry', () => {
       'notify.push': ['standard', 30, 900, 300, null],
       'notify.push-receipts': ['standard', 300, 1800, 300, null],
       'notify.deadlines': ['stately', 300, 3600, 3600, 60],
+      'media.process.video': ['standard', 30, 300, 600, 60],
       'moderate.photo': ['standard', 10, 300, 120, null],
       'legal.hold': ['standard', 60, 1800, 1800, 60],
       'reports.sla': ['stately', 120, 1800, 300, null],
@@ -1613,6 +1614,56 @@ describe('the notification queues and schedule', () => {
         await boss.unschedule(entry.queue, entry.key);
       }
     }
+  });
+});
+
+describe('the video queue', () => {
+  it('the video queue is created with its options', async () => {
+    const registry = QUEUE_REGISTRY.filter(
+      (definition) => definition.name === 'media.process.video',
+    );
+    expect(registry).toHaveLength(1);
+
+    const boss = await startBoss();
+    await boss.deleteQueue('media.process.video');
+    const workOptions = new Map<string, unknown>();
+    vi.spyOn(boss, 'work').mockImplementation((name: string, options: unknown) => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    });
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    const queue = await boss.getQueue('media.process.video');
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here (D-238).
+    expect({
+      policy: queue?.policy,
+      retryLimit: queue?.retryLimit,
+      retryBackoff: queue?.retryBackoff,
+      retryDelay: queue?.retryDelay,
+      retryDelayMax: queue?.retryDelayMax,
+      expireInSeconds: queue?.expireInSeconds,
+      heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+      deleteAfterSeconds: queue?.deleteAfterSeconds,
+      deadLetter: queue?.deadLetter,
+    }).toEqual({
+      policy: 'standard',
+      retryLimit: 2,
+      retryBackoff: true,
+      retryDelay: 30,
+      retryDelayMax: 300,
+      expireInSeconds: 600,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400,
+      deadLetter: 'ops.dead',
+    });
+    expect(workOptions.get('media.process.video')).toEqual({
+      batchSize: 1,
+      includeMetadata: true,
+      localConcurrency: 1,
+      pollingIntervalSeconds: 1,
+    });
+    // Photos run on their own queue, two at a time, never behind a video.
+    expect(QUEUE_OPTIONS['media.process.image'].work.localConcurrency).toBe(2);
   });
 });
 

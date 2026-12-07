@@ -418,6 +418,23 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-notify.deadlines
     },
   },
+  'media.process.video': {
+    queue: {
+      policy: JOB_POLICIES['media.process.video'], // J-media.process
+      retryLimit: 2, // D-238
+      retryDelay: 30, // J-media.process
+      retryBackoff: true, // D-238
+      retryDelayMax: 300, // J-media.process
+      expireInSeconds: 600, // D-238: the video queue's expiry
+      heartbeatSeconds: 60, // D-238: the video queue's heartbeat
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // D-238: one video at a time
+      pollingIntervalSeconds: 1, // J-media.process
+    },
+  },
   'moderate.photo': {
     queue: {
       policy: JOB_POLICIES['moderate.photo'], // J-moderate.photo

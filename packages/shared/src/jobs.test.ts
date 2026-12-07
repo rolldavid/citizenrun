@@ -134,6 +134,7 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
   'notify.deadlines': {},
+  'media.process.video': { target: 'post_media', mediaId: SAMPLE_ID },
   'moderate.photo': { target: 'post_media', mediaId: SAMPLE_ID },
   'legal.hold': {
     holdId: SAMPLE_ID,
@@ -509,6 +510,7 @@ describe('the job list', () => {
     // In the job list's order: moderate.photo, then legal.hold, before the dispute clock's reports.sla.
     expect(JOB_NAMES.slice(JOB_NAMES.indexOf('notify.deadlines'))).toEqual([
       'notify.deadlines',
+      'media.process.video',
       'moderate.photo',
       'legal.hold',
       'reports.sla',
@@ -876,9 +878,9 @@ describe('the moderation and compliance payloads', () => {
   });
 
   it('a name is listed only once its sender or handler is built, and reports.sla keeps its row', () => {
-    // moderate.photo and legal.hold arrive with the media jobs that send them.
+    // moderate.photo and legal.hold arrive with the media jobs that send them, media.process.video
+    // with its handler.
     for (const name of [
-      'media.process.video',
       'moderate.text',
       'moderate.release',
       'moderate.sweep',
@@ -901,6 +903,23 @@ describe('the moderation and compliance payloads', () => {
         JOB_PAYLOADS['reports.sla'].safeParse(sample).success,
       );
     }
+  });
+
+  it('media.process.video names a post medium by its id, with its handler', () => {
+    expect(JOB_NAMES.indexOf('media.process.video')).toBe(
+      JOB_NAMES.indexOf('notify.deadlines') + 1,
+    );
+    expect(JOB_POLICIES['media.process.video']).toBe('standard');
+    expect(JOB_PAYLOADS['media.process.video']).toBe(MediaProcessVideoPayloadSchema);
+    const schema = JOB_PAYLOADS['media.process.video'];
+    const video: JobPayload<'media.process.video'> = { target: 'post_media', mediaId: SAMPLE_ID };
+    expect(schema.parse(video)).toEqual(video);
+    expect(schema.safeParse({ ...video, mediaId: 'not-a-uuid' }).success).toBe(false);
+    expect(schema.safeParse({ ...video, key: 'incoming/x.mp4' }).success).toBe(false);
+    expect(
+      schema.safeParse({ target: 'avatar', userId: SAMPLE_ID, uploadId: SAMPLE_ID }).success,
+    ).toBe(false);
+    expect(walkSchema('media.process.video', schema).violations).toEqual([]);
   });
 
   it('payloads are strict and exact', () => {
