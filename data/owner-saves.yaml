@@ -63,6 +63,59 @@
     kind: none
   consumer: null
   closed: false
+- id: co-sos-candidate-lists
+  state: CO
+  title: 'Colorado Secretary of State: the 2026 candidate lists'
+  url: https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html
+  folder: co
+  save_as: '2026_general_candidate_list.html'
+  also_named:
+    - '2026_primary_candidate_list.html'
+    - '2026GeneralCandidateListOfficial.xlsx'
+    - '2026PrimaryCandidateListOfficial.xlsx'
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: co-sos-ballot-pages
+  state: CO
+  title: 'Colorado Secretary of State: the offices up for election, the ballot order and the party drawing'
+  url: https://www.coloradosos.gov/pubs/elections/vote/officeUpForElection.html
+  folder: co
+  save_as: '2026_offices_up_for_election.html'
+  also_named:
+    - '2026_general_ballot_order.html'
+    - '20260728MajorMinorPartyDrawing.xlsx'
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: co-sos-election-calendars
+  state: CO
+  title: 'Colorado Secretary of State: the election calendars, 2025 to 2027'
+  url: https://www.coloradosos.gov/pubs/elections/Resources/ElectionCalendars.html
+  folder: co
+  save_as: 'ElectionCalendars_index.html'
+  also_named: []
+  name_pattern: '^20[0-9]{2}ElectionCalendar\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: co-tracer-bulk-finance
+  state: CO
+  title: 'Colorado TRACER: the yearly campaign finance files'
+  url: https://tracer.sos.colorado.gov/PublicSite/Resources/DownloadDataFileKey.pdf
+  folder: co
+  save_as: 'DownloadDataFileKey.pdf'
+  also_named: []
+  name_pattern: '^20[0-9]{2}_(Contribution|Expenditure|Loan)Data\.csv\.zip$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: il-sbe-forms
   state: IL
   title: 'Illinois State Board of Elections: the candidate forms'
@@ -82,6 +135,19 @@
   folder: il
   save_as: il-sbe-statement-of-organization.pdf
   also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: me-sos-candidate-guide
+  state: ME
+  title: "Maine Secretary of State: the 2026 Candidate's Guide to Ballot Access"
+  url: https://www1.maine.gov/sos/sites/maine.gov.sos/files/inline-files/2026%20Candidates%20Guide%20to%20Ballot%20Access%20Final.pdf
+  folder: me
+  save_as: 'me-guide-2026.pdf'
+  also_named:
+    - 'me-guide-2026.pdf .pdf'
   name_pattern: null
   seed:
     kind: none
@@ -111,6 +177,35 @@
     kind: none
   consumer: null
   closed: true
+- id: nh-sos-candidate-lists
+  state: NH
+  title: 'New Hampshire Secretary of State: the 2026 candidate lists'
+  url: https://mm.nh.gov/files/uploads/sos/docs/2026-ge-candidate-list.pdf
+  folder: nh
+  save_as: '2026-ge-candidate-list.pdf'
+  also_named:
+    - 'declarations-of-intent-list-2026-qualified.pdf'
+    - '2026-sp-winners-democratic.pdf'
+    - '2026-sp-winners-republican.pdf'
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: nh-sos-election-documents
+  state: NH
+  title: 'New Hampshire Secretary of State: the filing period, the order of names and the ballot questions'
+  url: https://mm.nh.gov/files/uploads/sos/docs/2026-2028-order-of-names-on-ballots-pursuant-to-rsa-656.pdf
+  folder: nh
+  save_as: '2026-2028-order-of-names-on-ballots-rsa-656.pdf'
+  also_named:
+    - '2026-05-04-sos-filing-period-announcement.pdf'
+    - 'questions-on-general-election-ballot-2026.pdf'
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: oh-sos-candidate-lists
   state: OH
   title: 'Ohio Secretary of State: the certified candidate lists'
@@ -289,6 +384,66 @@
     kind: none
   consumer: null
   closed: false
+- id: tn-sos-general-candidate-lists
+  state: TN
+  title: 'Tennessee Secretary of State: the November 2026 candidate lists'
+  url: https://sos.tn.gov/elections/2026-candidate-lists
+  folder: tn-sos
+  save_as: 'Governor_Nov2026.xlsx'
+  also_named: []
+  name_pattern: '^((governor|ussenate|ushouse|tnsenate|tnhouse)_nov2026\.(xlsx|pdf)|2026-candidate-lists-page(_[0-9-]+)?\.html)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: tn-sos-primary-candidate-lists
+  state: TN
+  title: 'Tennessee Secretary of State: the August 2026 primary candidate lists'
+  url: https://sos.tn.gov/elections/2026-candidate-lists
+  folder: tn-sos
+  save_as: 'Governor_Filed_2026-03-24.pdf'
+  also_named: []
+  name_pattern: '^((governor|ussenate|ushouse|tnsenate|tnhouse|tndpsec|tngopsec)_filed_2026-03-24|(governor|ussenate|tnsenate|tnhouse)_2026|ushousecandidates_2026)\.(pdf|xlsx)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: tn-county-candidate-lists
+  state: TN
+  title: 'Tennessee county election commissions: the 2026 county candidate lists'
+  url: https://www.electionsshelbytn.gov/upcoming-elections/
+  folder: tn-sos
+  save_as: 'shelby_Candidates-Certified-August-6-2026.pdf'
+  also_named: []
+  name_pattern: '^(county-lists/)?(anderson|davidson|montgomery|rutherford|shelby|sumner)_[a-z0-9_.-]+\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: tn-sos-calendar-and-qualifying
+  state: TN
+  title: 'Tennessee Secretary of State: the elections calendar and the qualifying procedures'
+  url: https://sos.tn.gov/elections/calendar
+  folder: tn-sos
+  save_as: 'elections-calendar-page.html'
+  also_named: []
+  name_pattern: '^(elections-calendar-page|qualifying-procedures-page)(_[0-9-]+)?\.html$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: tn-sos-write-in-form
+  state: TN
+  title: 'Tennessee Secretary of State: the write-in candidacy certificate'
+  url: https://sos.tn.gov/elections/forms
+  folder: tn-sos
+  save_as: 'SS-3072_Write-In_Certificate.pdf'
+  also_named: []
+  name_pattern: '^elections-forms-page(_[0-9-]+)?\.html$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: tx-sos-candidate-lists
   state: TX
   title: 'Texas Secretary of State: the candidate lists'
@@ -297,6 +452,18 @@
   save_as: civix-candidates-2026-general.xlsx
   also_named: []
   name_pattern: ^(tx/)?(civix-[a-z0-9-]+|elections-20[0-9]{2})\.(json|xlsx)$
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: tx-tec-campaign-finance-export
+  state: TX
+  title: 'Texas Ethics Commission: the campaign finance export'
+  url: https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip
+  folder: tx
+  save_as: 'TEC_CF_CSV.zip'
+  also_named: []
+  name_pattern: null
   seed:
     kind: none
   consumer: null
@@ -313,6 +480,21 @@
     kind: none
   consumer: null
   closed: true
+- id: wa-sos-certifications
+  state: WA
+  title: 'Washington Secretary of State: the 2026 certifications of candidates, measures and returns'
+  url: https://www.sos.wa.gov/sites/default/files/2026-08/2026%20Certification%20of%20Candidates%20to%20General%20Election.pdf
+  folder: wa
+  save_as: '2026-certification-of-candidates-to-general-election.pdf'
+  also_named:
+    - '2026-certification-of-measures-to-general-election.pdf'
+    - '2026-official-canvass-of-returns-primary.pdf'
+    - '2026-official-canvass-of-returns-general.pdf'
+  name_pattern: '^20[0-9]{2}-(certification-of-(candidates|measures)-to-general-election|official-canvass-of-returns-(primary|general))\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: wv-county-classes
   state: WV
   title: "West Virginia State Auditor: each county's class"
