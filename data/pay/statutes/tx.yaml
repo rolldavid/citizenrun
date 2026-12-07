@@ -1,0 +1,47 @@
+# Statute pay file for Texas (PIPE-pay, D-942). Each entry is read on its official page and its
+# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: TX
+entries:
+  - key: water-district-director-fees-annual-limit
+    office_types:
+      - water-district-board
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: null
+      name_pattern: ^(?!.*\bauthority\b)
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 720000
+      period: year
+      annual_cap_cents: 720000
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+      quote: (a-1) A district, by resolution of the board, shall set a limit on the fees of office that a director may receive in a year. Except for a district that is a special water authority engaged in the distribution and sale of electric energy to the public, a district may not set the annual limit at an amount greater than $7,200.
+      citation: Tex. Water Code sec. 49.060(a-1)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Units named as authorities are left out: sec. 49.060(a-1) excepts special water authorities that sell electric energy and (a-2) sets another limit for authorities created by special law. The daily fee limit follows the legislature per diem the Texas Ethics Commission sets and is not written.'
+  - key: school-trustee-unpaid
+    office_types:
+      - school-board
+    applies_to:
+      jurisdiction_kind: school_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+      quote: (d) The trustees serve without compensation.
+      citation: Tex. Educ. Code sec. 11.061(d)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

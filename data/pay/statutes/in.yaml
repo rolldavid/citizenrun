@@ -1,0 +1,5 @@
+# Statute pay file for Indiana (PIPE-pay, D-942). Each entry is read on its official page and its
+# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: IN
+entries: []

@@ -76,6 +76,26 @@ export const BDistrictFallbackSchema = z.strictObject({
 });
 export type BDistrictFallback = z.infer<typeof BDistrictFallbackSchema>;
 
+/** Registered voters of one district on one date from one basis (B-district_registrations, D-942): a full bundle only. */
+export const BDistrictRegistrationSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // '<district key>|<as_of>|<basis>'
+    district_key: SourceKeySchema,
+    as_of: IsoDateSchema,
+    registered: z.int().min(0),
+    active: z.int().min(0).nullable(),
+    basis: z.enum(['state_statistics', 'eavs']),
+    source_url: SafeUrlSchema,
+    quote: text(500).nullable(),
+    checked_at: IsoInstantSchema,
+  })
+  .refine((r) => r.active === null || r.active <= r.registered, 'active above registered') // district_registrations_counts_check
+  .refine(
+    (r) => r.source_key === `${r.district_key}|${r.as_of}|${r.basis}`,
+    'source_key is <district key>|<as_of>|<basis>',
+  );
+export type BDistrictRegistration = z.infer<typeof BDistrictRegistrationSchema>;
+
 export const BGeometrySchema = z.strictObject({
   source_key: SourceKeySchema, // the district key
   lookup_wkb: z
@@ -148,6 +168,10 @@ export const BOfficeSchema = z
     pay_amount_cents: z.int().min(0).nullable(),
     pay_period: z.enum(['year', 'month', 'meeting']).nullable(),
     pay_change_note: text(500).nullable(),
+    // D-942 O-C: a statutory maximum, never pay. Defaulted so a row of an earlier revision still parses.
+    pay_max_cents: z.int().min(0).nullable().default(null),
+    pay_max_period: z.enum(['meeting', 'day', 'month', 'year']).nullable().default(null),
+    pay_max_annual_cents: z.int().min(0).nullable().default(null),
     benefits: z
       .array(z.enum(['health', 'retirement', 'other']))
       .max(3)
@@ -185,7 +209,17 @@ export const BOfficeSchema = z
         o.filing_fee_cents === null &&
         o.signatures_required === null &&
         o.where_to_file === null),
-  ); // a placeholder office has no pay, fee, signatures or where-to-file
+  ) // a placeholder office has no pay, fee, signatures or where-to-file
+  .refine(
+    (o) =>
+      (o.pay_max_cents === null && o.pay_max_period === null && o.pay_max_annual_cents === null) ||
+      (o.pay_max_cents !== null && o.pay_max_period !== null),
+  ) // D-942 O-C: no maximum, or an amount with its period
+  .refine(
+    (o) =>
+      !o.placeholder ||
+      (o.pay_max_cents === null && o.pay_max_period === null && o.pay_max_annual_cents === null),
+  ); // a placeholder office has no pay maximum
 export type BOffice = z.infer<typeof BOfficeSchema>;
 
 export const BOfficePowerSchema = z
@@ -472,8 +506,8 @@ export const BPersonAliasSchema = z.strictObject({
 });
 export type BPersonAlias = z.infer<typeof BPersonAliasSchema>;
 
-/** The officeholder columns whose proof `field_meta` holds. */
-const OFFICEHOLDER_META_KEYS: ReadonlySet<string> = new Set(['since', 'term_end']);
+/** The officeholder proofs `field_meta` holds: who holds the seat, `since` and `term_end`. */
+const OFFICEHOLDER_META_KEYS: ReadonlySet<string> = new Set(['person', 'since', 'term_end']);
 
 export const BOfficeholderSchema = z.strictObject({
   source_key: SourceKeySchema,
@@ -490,10 +524,10 @@ export const BOfficeholderSchema = z.strictObject({
   cash_on_hand_cents: z.int().min(0).nullable(),
   cash_as_of: IsoDateSchema.nullable(),
   cash_source_url: SafeUrlSchema.nullable(),
-  // The proof of since and term_end only (D-944); defaulted like term_end.
+  // The proof of the holder, since and term_end only (D-944, D-945); defaulted like term_end.
   field_meta: FieldMetaMapSchema.refine(
     (m) => Object.keys(m).every((key) => OFFICEHOLDER_META_KEYS.has(key)),
-    'officeholder field_meta holds since and term_end only',
+    'officeholder field_meta holds person, since and term_end only',
   ).default({}),
 });
 export type BOfficeholder = z.infer<typeof BOfficeholderSchema>;

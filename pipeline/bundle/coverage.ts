@@ -73,6 +73,39 @@ const ByOfficeTypeSchema = z.strictObject({
   where_known: n,
   results_source: z.enum(['state_export', 'medsl', 'estimate', 'mixed']),
   confidence: z.strictObject({ high: n, medium: n, low: n }),
+  // D-942: written by every bundle from the data lane; absent in a report written before it.
+  pay_max_known: n.optional(),
+  benefits_known: n.optional(),
+  full_time_known: n.optional(),
+  /** Offices whose pay proof is High. */
+  pay_high: n.optional(),
+});
+
+/**
+ * The budgets of the state's local units (PIPE-coverage-stats, D-942 O-H): `units` counts the
+ * jurisdictions of a local kind (county, city, township, school and special districts), and of
+ * those, `with_budget` the ones with a budget, `computed` the ones whose budget is the total
+ * computed from the Census item codes (its proof cites the manual), `school_file` the ones whose
+ * budget is a school finance file's figure, and `conflicts` the ones whose proof keeps a second
+ * figure that differs.
+ */
+const BudgetCoverageSchema = z.strictObject({
+  units: n,
+  with_budget: n,
+  computed: n,
+  school_file: n,
+  conflicts: n,
+});
+
+/**
+ * The registered voters (PIPE-coverage-stats, D-942 O-G): the districts with a registration row,
+ * the rows of each basis, and the registration stage's conflict count.
+ */
+const RegistrationCoverageSchema = z.strictObject({
+  districts: n,
+  eavs: n,
+  state_statistics: n,
+  conflicts: n,
 });
 
 const StateStatsSchema = z.strictObject({
@@ -128,6 +161,10 @@ const StateStatsSchema = z.strictObject({
   conflicts: n,
   /** The daily crawl's counts, present when the writer read them (`crawlCoverage`). */
   crawl: CrawlCoverageSchema.optional(),
+  /** The local units' budgets (PIPE-budgets); always written, absent from older reports. */
+  budgets: BudgetCoverageSchema.optional(),
+  /** The districts' registered voters (PIPE-registration); always written, absent from older reports. */
+  registration: RegistrationCoverageSchema.optional(),
 });
 
 /** PIPE-coverage-stats, with each state's `filing_adapters` and `results_export`. */
@@ -626,6 +663,49 @@ export function partyCounts(
   return counts;
 }
 
+/** The jurisdiction kinds whose budget PIPE-budgets computes: the local units of the listing. */
+const LOCAL_KINDS: ReadonlySet<string> = new Set([
+  'county',
+  'city',
+  'township',
+  'school_district',
+  'special_district',
+]);
+
+/** The `budgets` block of a state's rows. */
+export function budgetCounts(
+  rows: Pick<AssembledRows, 'jurisdictions'>,
+): z.infer<typeof BudgetCoverageSchema> {
+  const counts = { units: 0, with_budget: 0, computed: 0, school_file: 0, conflicts: 0 };
+  for (const row of rows.jurisdictions) {
+    if (!LOCAL_KINDS.has(row.kind)) continue;
+    counts.units += 1;
+    if (row.budget_cents === null) continue;
+    counts.with_budget += 1;
+    const proof = row.field_meta['budget_cents'];
+    if (proof?.rule_citation !== undefined) counts.computed += 1;
+    else counts.school_file += 1;
+    if ((proof?.conflict?.length ?? 0) > 0) counts.conflicts += 1;
+  }
+  return counts;
+}
+
+const REGISTRATION_CONFLICT = 'registration_conflict';
+
+/** The `registration` block of a state's rows and its registration stage's counters. */
+export function registrationCounts(
+  rows: Pick<AssembledRows, 'district_registrations'>,
+  coverage: readonly { readonly name: string; readonly value: number }[],
+): z.infer<typeof RegistrationCoverageSchema> {
+  const list = rows.district_registrations ?? [];
+  return {
+    districts: new Set(list.map((row) => row.district_key)).size,
+    eavs: list.filter((row) => row.basis === 'eavs').length,
+    state_statistics: list.filter((row) => row.basis === 'state_statistics').length,
+    conflicts: coverage.find((row) => row.name === REGISTRATION_CONFLICT)?.value ?? 0,
+  };
+}
+
 function templateStatus(input: StateInputs, hasFile: boolean): StateStats['template'] {
   if (!hasFile) return 'none';
   const { meta, failure, output } = input.templates;
@@ -683,9 +763,19 @@ function stateStats(
       where_known: 0,
       results_source: 'estimate',
       confidence: { high: 0, medium: 0, low: 0 },
+      pay_max_known: 0,
+      benefits_known: 0,
+      full_time_known: 0,
+      pay_high: 0,
     });
     entry.offices += 1;
     if (office.pay_annual_cents !== null || office.pay_amount_cents !== null) entry.pay_known += 1;
+    if (office.pay_max_cents !== null) entry.pay_max_known = (entry.pay_max_known ?? 0) + 1;
+    if (office.benefits !== null) entry.benefits_known = (entry.benefits_known ?? 0) + 1;
+    if (office.full_time !== null) entry.full_time_known = (entry.full_time_known ?? 0) + 1;
+    if (office.field_meta['pay_amount_cents']?.confidence === 'high') {
+      entry.pay_high = (entry.pay_high ?? 0) + 1;
+    }
     if (deadlineOffices.has(office.source_key)) entry.deadline_known += 1;
     if (office.filing_fee_cents !== null) entry.fee_known += 1;
     if (office.signatures_required !== null) entry.signatures_known += 1;
@@ -720,6 +810,7 @@ function stateStats(
     input.results?.meta ?? null,
     input.money?.meta ?? null,
     input.lean?.meta ?? null,
+    input.registration?.meta ?? null,
   ]) {
     reportChecks(reported, meta, ctx.blockingChecks);
   }
@@ -763,6 +854,8 @@ function stateStats(
     freshness: freshnessCounts(input.state, rows, ctx),
     conflicts: ctx.conflicts?.get(input.state) ?? 0,
     ...(ctx.crawl === undefined ? {} : { crawl: ctx.crawl.get(input.state) ?? CRAWL_NOT_KNOWN }),
+    budgets: budgetCounts(rows),
+    registration: registrationCounts(rows, input.registration?.coverage ?? []),
   };
 }
 

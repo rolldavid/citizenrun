@@ -1,0 +1,6 @@
+{
+  "url": "https://data.macoupincountyil.gov/resource/mvgg-3mfu.json?$select=position_title%2Csalary%2Cyear&$where=position_title%20in(%27Circuit%20Clerk%27%2C%20%27Coroner%27%2C%20%27County%20Clerk%27%2C%20%27County%20Treasurer%27%2C%20%27Sheriff%27%2C%20%27State%27%27s%20Attorney%27)%20and%20year%3A%3Atext%20%3D%20%272026%27&$limit=5000",
+  "fetchedAt": "2026-12-06T18:38:27.000Z",
+  "sha256": "3df10178d9e55d715cf416fe2eee22dc30c512469288a87d27b79f4ce7cb79f0",
+  "contentType": "application/json;charset=utf-8"
+}

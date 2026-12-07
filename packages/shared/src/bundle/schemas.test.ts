@@ -4,6 +4,7 @@ import { looksPersonal } from './personal-data.ts';
 import { RETENTION_RESULT_FIXTURE, ROW_FIXTURES } from './rows.fixtures.ts';
 import {
   BDistrictFallbackSchema,
+  BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
   BElectorContestSchema,
@@ -48,6 +49,7 @@ const SCHEMAS: Record<FileKind, z.ZodType> = {
   field_report_resolutions: BFieldReportResolutionSchema,
   parties: BPartySchema,
   elector_contests: BElectorContestSchema,
+  district_registrations: BDistrictRegistrationSchema,
 };
 
 const KINDS = Object.keys(SCHEMAS) as FileKind[]; // Object.keys widens to string[]
@@ -108,11 +110,12 @@ const URL_FIELDS: readonly [FileKind, readonly (string | number)[]][] = [
   ['elector_contests', ['source_url']],
   ['elector_contests', ['field_meta', 'electoral_votes', 'source_url']],
   ['elector_contests', ['ballot_tracks', 0, 'source_url']],
+  ['district_registrations', ['source_url']],
 ];
 
 describe('bundle row schemas', () => {
   it('accepts a valid row of every file kind', () => {
-    expect(KINDS).toHaveLength(19);
+    expect(KINDS).toHaveLength(20);
     for (const kind of KINDS) {
       const result = SCHEMAS[kind].safeParse(ROW_FIXTURES[kind]);
       expect(result.success, kind).toBe(true);
@@ -435,7 +438,27 @@ describe('bundle row schemas', () => {
     );
   });
 
-  it('an officeholder field_meta holds since and term_end only', () => {
+  it('an officeholder field_meta with person parses and one with party is refused', () => {
+    const person = {
+      source_url: 'https://webapi.legistar.com/v1/fixtureville/Bodies/1/OfficeRecords',
+      quote: 'Fixture Member 1, Councilmember, 2024-01-02 to 2027-12-31',
+      confidence: 'high',
+      checked_at: '2026-11-16T03:00:00.000Z',
+      second_source_url: 'https://www.wikidata.org/wiki/Q1',
+    };
+    const withPerson = { ...ROW_FIXTURES.officeholders.field_meta, person };
+    expect(passes('officeholders', rowWith('officeholders', ['field_meta'], withPerson))).toBe(
+      true,
+    );
+    const parsed = BOfficeholderSchema.parse(rowWith('officeholders', ['field_meta'], withPerson));
+    expect(parsed.field_meta.person?.second_source_url).toBe('https://www.wikidata.org/wiki/Q1');
+    const party = { ...person, confidence: 'medium', quote: 'Fixture party' };
+    expect(
+      passes('officeholders', rowWith('officeholders', ['field_meta'], { ...withPerson, party })),
+    ).toBe(false);
+  });
+
+  it('an officeholder field_meta holds person, since and term_end only', () => {
     const party = {
       source_url: 'https://example.test/fixture-party',
       quote: 'Fixture party',
@@ -516,9 +539,151 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 9 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(9);
-    expect(LOADER_SCHEMA_REVISION).toBe(9);
+  it('the schema revision is 12 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(12);
+    expect(LOADER_SCHEMA_REVISION).toBe(12);
+  });
+
+  it('an office with a per-meeting maximum and an annual cap parses', () => {
+    const row = {
+      ...ROW_FIXTURES.offices,
+      pay_max_cents: 10_000,
+      pay_max_period: 'meeting',
+      pay_max_annual_cents: 240_000,
+    };
+    const parsed = BOfficeSchema.parse(row);
+    expect(parsed.pay_max_cents).toBe(10_000);
+    expect(parsed.pay_max_period).toBe('meeting');
+    expect(parsed.pay_max_annual_cents).toBe(240_000);
+    // The maximum never touches the pay columns.
+    expect(parsed.pay_amount_cents).toBe(ROW_FIXTURES.offices.pay_amount_cents);
+    expect(parsed.pay_annual_cents).toBe(ROW_FIXTURES.offices.pay_annual_cents);
+    for (const period of ['meeting', 'day', 'month', 'year']) {
+      expect(passes('offices', { ...row, pay_max_period: period }), period).toBe(true);
+    }
+    // A per-meeting or per-day maximum with no annual cap is not annualised.
+    expect(passes('offices', { ...row, pay_max_annual_cents: null })).toBe(true);
+  });
+
+  it('a pay maximum needs its amount and its period', () => {
+    const office = ROW_FIXTURES.offices;
+    expect(passes('offices', { ...office, pay_max_cents: 10_000 })).toBe(false);
+    expect(passes('offices', { ...office, pay_max_period: 'month' })).toBe(false);
+    expect(passes('offices', { ...office, pay_max_annual_cents: 240_000 })).toBe(false);
+    expect(
+      passes('offices', { ...office, pay_max_cents: 10_000, pay_max_annual_cents: 240_000 }),
+    ).toBe(false);
+    const full = { ...office, pay_max_cents: 10_000, pay_max_period: 'month' };
+    expect(passes('offices', full)).toBe(true);
+    expect(passes('offices', { ...full, pay_max_period: 'week' })).toBe(false);
+    expect(passes('offices', { ...full, pay_max_cents: -1 })).toBe(false);
+    expect(passes('offices', { ...full, pay_max_cents: 1.5 })).toBe(false);
+    expect(passes('offices', { ...full, pay_max_annual_cents: -1 })).toBe(false);
+  });
+
+  it('a placeholder with a pay maximum is refused', () => {
+    const placeholder = {
+      ...ROW_FIXTURES.offices,
+      placeholder: true,
+      pay_annual_cents: null,
+      filing_fee_cents: null,
+      signatures_required: null,
+      where_to_file: null,
+    };
+    expect(passes('offices', placeholder)).toBe(true);
+    const maximum = {
+      pay_max_cents: 10_000,
+      pay_max_period: 'meeting',
+      pay_max_annual_cents: null,
+    };
+    expect(passes('offices', { ...placeholder, ...maximum })).toBe(false);
+    expect(passes('offices', { ...placeholder, ...maximum, placeholder: false })).toBe(true);
+  });
+
+  it('an office of an earlier revision parses with no maximum', () => {
+    const earlier: Record<string, unknown> = { ...ROW_FIXTURES.offices };
+    delete earlier.pay_max_cents;
+    delete earlier.pay_max_period;
+    delete earlier.pay_max_annual_cents;
+    const parsed = BOfficeSchema.parse(earlier);
+    expect(parsed.pay_max_cents).toBeNull();
+    expect(parsed.pay_max_period).toBeNull();
+    expect(parsed.pay_max_annual_cents).toBeNull();
+  });
+
+  it('a registration row counts no more active than registered voters', () => {
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['active'], 9000)),
+    ).toBe(true);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['active'], 9001)),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['active'], null)),
+    ).toBe(true);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['active'], -1)),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['registered'], -1)),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['registered'], 10.5)),
+    ).toBe(false);
+  });
+
+  it('a registration row links over https only', () => {
+    for (const bad of ['http://example.test/fixture-registration', 'ftp://example.test/x']) {
+      expect(
+        passes('district_registrations', rowWith('district_registrations', ['source_url'], bad)),
+        bad,
+      ).toBe(false);
+    }
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['source_url'], null)),
+    ).toBe(false);
+  });
+
+  it('a registration row is keyed by its district, date and basis', () => {
+    const row = BDistrictRegistrationSchema.parse(ROW_FIXTURES.district_registrations);
+    expect(row.source_key).toBe(`${row.district_key}|${row.as_of}|${row.basis}`);
+    expect(
+      passes('district_registrations', {
+        ...ROW_FIXTURES.district_registrations,
+        basis: 'state_statistics',
+      }),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', {
+        ...ROW_FIXTURES.district_registrations,
+        source_key: `${row.district_key}|${row.as_of}|state_statistics`,
+        basis: 'state_statistics',
+      }),
+    ).toBe(true);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['basis'], 'survey')),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['as_of'], '2026-11')),
+    ).toBe(false);
+    expect(
+      passes(
+        'district_registrations',
+        rowWith('district_registrations', ['quote'], 'x'.repeat(501)),
+      ),
+    ).toBe(false);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['quote'], null)),
+    ).toBe(true);
+    expect(
+      passes('district_registrations', rowWith('district_registrations', ['checked_at'], null)),
+    ).toBe(false);
+  });
+
+  it('the registrations file first appears in revision 11', () => {
+    expect(FILE_FIRST_REVISION.district_registrations).toBe(11);
+    expect(filesOfRevision(11)).toContain('district_registrations');
+    expect(filesOfRevision(10)).not.toContain('district_registrations');
   });
 
   it('a person carries the proof of party', () => {

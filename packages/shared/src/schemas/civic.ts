@@ -69,6 +69,13 @@ export const PayPeriodSchema = z.enum(['year', 'month', 'meeting']).meta({ id: '
 
 export type PayPeriod = z.infer<typeof PayPeriodSchema>;
 
+/** `offices.pay_max_period`: the period a statutory pay maximum is stated per (D-942). */
+export const PayMaxPeriodSchema = z
+  .enum(['meeting', 'day', 'month', 'year'])
+  .meta({ id: 'PayMaxPeriod' });
+
+export type PayMaxPeriod = z.infer<typeof PayMaxPeriodSchema>;
+
 /** One value of `offices.benefits`. */
 export const BenefitSchema = z.enum(['health', 'retirement', 'other']).meta({ id: 'Benefit' });
 
@@ -331,6 +338,26 @@ export const OfficeLastResultSchema = z
     certified: z.boolean(),
     sourceUrl: nullableText,
     checkedAt: InstantSchema.nullable(),
+    /** 100 x totalVotes / turnoutDenominator to one decimal (L-rounding); null when either is null or the denominator is 0. */
+    turnoutRate: z.number().nullable(),
+    /** registered: a district_registrations row; adults: districts.population_18 (D-942). */
+    turnoutBasis: z.enum(['registered', 'adults']).nullable(),
+    turnoutDenominator: nullableInt,
+    /** The registration row's as_of; null for adults. */
+    turnoutAsOf: nullableDate,
+    /** field_meta.population_18.population_year for adults; null for registered. */
+    turnoutPopulationYear: nullableInt,
+    /** The registration row's source_url, or field_meta.population_18.source_url for adults. */
+    turnoutSourceUrl: nullableText,
+    /** A second registration count of another basis within 7 days that differs by more than 2% (D-944). */
+    turnoutConflict: z
+      .object({
+        registered: z.number().int(),
+        basis: z.enum(['state_statistics', 'eavs']),
+        asOf: IsoDateSchema,
+        sourceUrl: z.string(),
+      })
+      .nullable(),
   })
   .meta({ id: 'OfficeLastResult' });
 
@@ -392,6 +419,11 @@ export const OfficeSummarySchema = z
     payKind: PayKindSchema.nullable(),
     payAmountCents: nullableInt,
     payPeriod: PayPeriodSchema.nullable(),
+    /** offices.pay_max_cents: the most a statute lets the body pay, shown "up to"; never pay (D-942). */
+    payMaxCents: nullableInt,
+    payMaxPeriod: PayMaxPeriodSchema.nullable(),
+    /** offices.pay_max_annual_cents: the statute's yearly cap, or the monthly maximum times 12. */
+    payMaxAnnualCents: nullableInt,
     hoursPerWeek: z.number().nullable(),
     fitsDayJob: FitsDayJobSchema.nullable(),
     fullTime: z.boolean().nullable(),
@@ -433,6 +465,7 @@ export const OfficeSummarySchema = z
     fieldMeta: z.object({
       payAnnualCents: FieldMetaSchema.optional(),
       payAmountCents: FieldMetaSchema.optional(),
+      payMaxCents: FieldMetaSchema.optional(),
       hoursPerWeek: FieldMetaSchema.optional(),
       filingFeeCents: FieldMetaSchema.optional(),
       filingDeadline: FieldMetaSchema.optional(),
@@ -770,6 +803,9 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     payKind: FieldMetaSchema.optional(),
     payAmountCents: FieldMetaSchema.optional(),
     payPeriod: FieldMetaSchema.optional(),
+    payMaxCents: FieldMetaSchema.optional(),
+    payMaxPeriod: FieldMetaSchema.optional(),
+    payMaxAnnualCents: FieldMetaSchema.optional(),
     benefits: FieldMetaSchema.optional(),
     hoursPerWeek: FieldMetaSchema.optional(),
     fullTime: FieldMetaSchema.optional(),

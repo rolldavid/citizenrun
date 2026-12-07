@@ -1,5 +1,6 @@
-// When a results host may be asked (PIPE-results-state; D-331): never on election
-// night, never before 06:00 local on the day after, and only for elections 1 to 45 days past.
+// When a results host may be asked (PIPE-results-state; D-331 as D-945 amends it): never on
+// election night, never before 06:00 local on the day after, and only for elections 1 to 45 days
+// past; a host whose terms allow reading live returns also from its state's poll-closing hour.
 import { addDays, toDayNumber } from '@citizenrun/rules';
 
 /** The first local minute a results host may be asked on the day after an election. */
@@ -46,19 +47,37 @@ export function localDateTime(
   };
 }
 
-/** Dates d with 1 <= (local today - d) <= 45 days, except d = local today - 1 while local time is before 06:00. */
+/** `HH:MM` as minutes since midnight; null when it is not a time of day. */
+function minutesOf(time: string | null | undefined): number | null {
+  const match =
+    time === null || time === undefined ? null : /^([01]\d|2[0-3]):([0-5]\d)$/u.exec(time);
+  return match === null ? null : Number(match[1]) * 60 + Number(match[2]);
+}
+
+/**
+ * Dates d with 1 <= (local today - d) <= 45 days, except d = local today - 1 while local time is
+ * before 06:00. With `electionNight` (the source's `election_night_reads`, D-945) the election
+ * date itself is due from `pollsCloseLocal` on, through the night.
+ */
 export function dueElectionDates(input: {
   readonly electionDates: readonly string[];
   readonly now: Date;
   readonly zone: string;
+  readonly electionNight?: boolean;
+  readonly pollsCloseLocal?: string | null;
 }): readonly string[] {
   const local = localDateTime(input.now, input.zone);
   const today = toDayNumber(local.date);
+  const close = input.electionNight === true ? minutesOf(input.pollsCloseLocal) : null;
   const due = new Set<string>();
   for (const date of input.electionDates) {
     const age = today - toDayNumber(date);
+    if (age === 0 && close !== null && local.minutes >= close) {
+      due.add(date);
+      continue;
+    }
     if (age < 1 || age > DUE_DAYS) continue;
-    if (age === 1 && local.minutes < MORNING_MINUTES) continue;
+    if (age === 1 && local.minutes < MORNING_MINUTES && close === null) continue;
     due.add(date);
   }
   return [...due].sort();

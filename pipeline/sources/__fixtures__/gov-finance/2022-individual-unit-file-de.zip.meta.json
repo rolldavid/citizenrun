@@ -1,0 +1,12 @@
+{
+  "url": "https://www2.census.gov/programs-surveys/gov-finances/tables/2022/2022_Individual_Unit_File.zip",
+  "fetchedAt": "2026-11-26T19:39:49.000Z",
+  "sha256": "75d2f110d21ccfc54701f5d049537423bb5e532cf1a7c223b7ef12d3bdc5b98f",
+  "contentType": "application/zip",
+  "originalSha256": "c8de889f6b3320d3be347e3880607346d6440eda82705b26db2fa410fe6e83a5",
+  "transformations": [
+    "kept the data file lines of IDs 101001124143, 102001101812, 104001101829 and 105001101855, and the E27, M21, M27 and T01 lines of 100000227523 (Delaware)",
+    "kept the unit list lines of those five IDs; the other entries dropped",
+    "rewritten as a stored (uncompressed) zip with the original entry names and CR LF line ends"
+  ]
+}

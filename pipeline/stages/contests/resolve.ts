@@ -1,0 +1,404 @@
+// One resolver for the contest inventory (PIPE-contest-inventory steps 2 to 4, D-942 O-B): a
+// contest's office text, district and place to a rule, a unit and a seat label, and from there to
+// the inventory key and the office slug. Used by the inventory stage and by the state results
+// sources that have no filing contest map. Nothing here is decided by judgement: a contest the
+// published rules do not place is returned with its reason.
+import { kebab } from '@citizenrun/shared';
+import type { BJurisdiction } from '@citizenrun/shared';
+import type { ParsedListingRow } from '../../sources/census-gus.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import type { ContestGroup, Unplaced } from './inventory.ts';
+import { compileOfficePattern } from './rules.ts';
+import type { InventoryUnitKind, LocalContestRule } from './rules.ts';
+
+export type UnitIndexEntry = {
+  readonly key: string; // census:<PID6>
+  readonly kind: InventoryUnitKind;
+  readonly name: string; // the unit's Census name, for the inventory row's title
+  readonly folded: string; // foldUnitName(name, [])
+  readonly countyGeoids: readonly string[]; // the listing's FIPS_STATE + FIPS_COUNTY; [] when not known
+  readonly active: boolean;
+};
+
+/** The fields of a contest the resolver reads; every ContestGroup has them. */
+export type PlaceableGroup = Pick<
+  ContestGroup,
+  'source' | 'officeText' | 'districtText' | 'jurisdictionText' | 'countyFips'
+>;
+
+/**
+ * What the slug lookup reads of an office: its stage output reference (office_refs), and the title
+ * when the caller has it (a template seat whose district is the unit's own carries its label there).
+ */
+export type InventoryOfficeRef = Pick<
+  OfficeRefRow,
+  'slug' | 'identity' | 'jurisdiction_key' | 'office_type_id' | 'district_key'
+> & { readonly title?: string | null };
+
+export type PlacedContest = {
+  readonly key: string;
+  readonly rule: LocalContestRule;
+  readonly unitKey: string;
+  readonly label: string | null; // null: the whole unit (`all`)
+};
+
+/** The seat label forms a rule may read (PIPE-contest-inventory step 4). */
+const LABEL_NUMBER = /^\d{1,3}$/;
+const LABEL_WORD = /^(WARD|DISTRICT|POSITION|SEAT|ZONE|AREA)\s+[0-9A-Z]{1,4}$/;
+/** The kind words a seat label may start with; a template district label is compared without it. */
+const SEAT_WORDS: ReadonlySet<string> = new Set([
+  'ward',
+  'district',
+  'position',
+  'seat',
+  'zone',
+  'area',
+]);
+const INVENTORY_KINDS: ReadonlySet<string> = new Set([
+  'county',
+  'city',
+  'township',
+  'school_district',
+  'special_district',
+]);
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function foldTokens(name: string): readonly string[] {
+  return kebab(name)
+    .split('-')
+    .filter((token) => token !== '');
+}
+
+function startsWithTokens(tokens: readonly string[], word: readonly string[]): boolean {
+  return word.every((token, i) => tokens[i] === token);
+}
+
+function endsWithTokens(tokens: readonly string[], word: readonly string[]): boolean {
+  const offset = tokens.length - word.length;
+  return word.every((token, i) => tokens[offset + i] === token);
+}
+
+/** The tokens with one leading and one trailing strip word removed, the longest word first; never all of them. */
+function stripTokens(
+  tokens: readonly string[],
+  stripWords: readonly (readonly string[])[],
+): readonly string[] {
+  let out = tokens;
+  for (const word of stripWords) {
+    if (word.length < out.length && startsWithTokens(out, word)) {
+      out = out.slice(word.length);
+      break;
+    }
+  }
+  for (const word of stripWords) {
+    if (word.length < out.length && endsWithTokens(out, word)) {
+      out = out.slice(0, out.length - word.length);
+      break;
+    }
+  }
+  return out;
+}
+
+function foldedWords(stripWords: readonly string[]): readonly (readonly string[])[] {
+  return stripWords
+    .map((word) => foldTokens(word))
+    .filter((word) => word.length > 0)
+    .sort((a, b) => b.length - a.length);
+}
+
+/**
+ * A unit name folded as PIPE-slugs folds names (`kebab`: accents and punctuation removed, lower
+ * case), its words joined by single spaces, with a leading and a trailing kind word of
+ * `stripWords` removed.
+ */
+export function foldUnitName(name: string, stripWords: readonly string[]): string {
+  return stripTokens(foldTokens(name), foldedWords(stripWords)).join(' ');
+}
+
+/**
+ * The state's county, city, township, school and special district units, sorted by key. `listing`
+ * (the parsed Census listing by PID6, as stage 4 reads it) gives each unit its county; without it
+ * no unit has a county.
+ */
+export function unitIndex(
+  jurisdictions: readonly BJurisdiction[],
+  listing: ReadonlyMap<string, Pick<ParsedListingRow, 'fips_state' | 'fips_county'>> = new Map(),
+): readonly UnitIndexEntry[] {
+  const units: UnitIndexEntry[] = [];
+  for (const row of jurisdictions) {
+    if (!INVENTORY_KINDS.has(row.kind)) continue;
+    const listed = listing.get(row.census_id ?? row.source_key.slice('census:'.length));
+    const county =
+      listed === undefined || listed.fips_county === null
+        ? null
+        : `${listed.fips_state}${listed.fips_county}`;
+    units.push({
+      key: row.source_key,
+      kind: row.kind as InventoryUnitKind, // narrowed by INVENTORY_KINDS above
+      name: row.name,
+      folded: foldUnitName(row.name, []),
+      countyGeoids: county === null ? [] : [county],
+      active: row.census_active !== false,
+    });
+  }
+  return units.sort((a, b) => byteOrder(a.key, b.key));
+}
+
+const patterns = new WeakMap<LocalContestRule, RegExp | null>();
+
+function patternOf(rule: LocalContestRule): RegExp | null {
+  let pattern = patterns.get(rule);
+  if (pattern === undefined) {
+    pattern = compileOfficePattern(rule.office_pattern);
+    patterns.set(rule, pattern);
+  }
+  return pattern;
+}
+
+/** Per unit list and rule: the active units of the rule's kind by their stripped folded name. */
+const byName = new WeakMap<
+  readonly UnitIndexEntry[],
+  WeakMap<LocalContestRule, ReadonlyMap<string, readonly UnitIndexEntry[]>>
+>();
+
+function unitsNamed(
+  units: readonly UnitIndexEntry[],
+  rule: LocalContestRule,
+): ReadonlyMap<string, readonly UnitIndexEntry[]> {
+  let perRule = byName.get(units);
+  if (perRule === undefined) {
+    perRule = new WeakMap();
+    byName.set(units, perRule);
+  }
+  let index = perRule.get(rule);
+  if (index === undefined) {
+    const words = foldedWords(rule.strip_words);
+    const built = new Map<string, UnitIndexEntry[]>();
+    for (const unit of units) {
+      if (!unit.active || unit.kind !== rule.unit_kind) continue;
+      const folded = stripTokens(
+        unit.folded.split(' ').filter((t) => t !== ''),
+        words,
+      ).join(' ');
+      const list = built.get(folded) ?? [];
+      list.push(unit);
+      built.set(folded, list);
+    }
+    index = built;
+    perRule.set(rule, index);
+  }
+  return index;
+}
+
+function collapse(value: string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const text = value.trim().replace(/\s+/g, ' ');
+  return text === '' ? null : text;
+}
+
+/** The unit a placed rule names, or why there is none. */
+function findUnit(
+  group: PlaceableGroup,
+  rule: LocalContestRule,
+  match: RegExpExecArray,
+  units: readonly UnitIndexEntry[],
+): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
+  if (rule.unit_key !== undefined) {
+    const unit = units.find((u) => u.key === rule.unit_key);
+    return unit !== undefined && unit.active && unit.kind === rule.unit_kind
+      ? unit
+      : 'unit_not_found';
+  }
+  if (rule.unit_from === 'county') {
+    // The county the row's county code names.
+    const fips = group.countyFips;
+    const found =
+      fips === null
+        ? []
+        : units.filter((u) => u.active && u.kind === 'county' && u.countyGeoids.includes(fips));
+    const [only] = found;
+    if (only === undefined) return 'unit_not_found';
+    return found.length === 1 ? only : 'unit_ambiguous';
+  }
+  const raw =
+    rule.unit_from === 'district'
+      ? group.districtText
+      : rule.unit_from === 'jurisdiction_name'
+        ? group.jurisdictionText
+        : match.groups?.[rule.unit_from];
+  const name = collapse(raw);
+  if (name === null) return 'unit_not_found';
+  const folded = foldUnitName(name, rule.strip_words);
+  const named = folded === '' ? [] : (unitsNamed(units, rule).get(folded) ?? []);
+  const [first] = named;
+  if (first === undefined) return 'unit_not_found';
+  if (named.length === 1) return first;
+  // Several units share the name: the row's county tells them apart.
+  const fips = group.countyFips;
+  const inCounty = fips === null ? [] : named.filter((u) => u.countyGeoids.includes(fips));
+  const [only] = inCounty;
+  return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';
+}
+
+/** The seat label of a placed contest: null for the whole unit, or why it cannot be read. */
+function readLabel(
+  group: PlaceableGroup,
+  rule: LocalContestRule,
+  match: RegExpExecArray,
+): { readonly label: string | null } | 'label_unreadable' {
+  if (rule.district_from === 'none') return { label: null };
+  const raw =
+    rule.district_from === 'district' ? group.districtText : match.groups?.[rule.district_from];
+  const label = collapse(raw);
+  if (label === null) return { label: null };
+  return LABEL_NUMBER.test(label) || LABEL_WORD.test(label) ? { label } : 'label_unreadable';
+}
+
+/** The kebab form of a seat label, `all` for the whole unit. */
+export function labelKey(label: string | null): string {
+  return label === null ? 'all' : kebab(label);
+}
+
+/** `<ST>|<jurisdiction key>|<office_type_id>|<kebab(label) or all>` */
+export function inventoryKey(
+  state: string,
+  unitKey: string,
+  officeTypeId: string,
+  label: string | null,
+): string {
+  return `${state}|${unitKey}|${officeTypeId}|${labelKey(label)}`;
+}
+
+/** The parts of an inventory key; null when it is not one. */
+export function parseInventoryKey(
+  key: string,
+): { state: string; unitKey: string; officeTypeId: string; label: string } | null {
+  const parts = key.split('|');
+  const [state, unitKey, officeTypeId, label] = parts;
+  if (
+    parts.length !== 4 ||
+    state === undefined ||
+    unitKey === undefined ||
+    officeTypeId === undefined ||
+    label === undefined
+  ) {
+    return null;
+  }
+  return { state, unitKey, officeTypeId, label };
+}
+
+/**
+ * Places one contest (PIPE-contest-inventory steps 2 to 4): the first rule of the state and source
+ * whose anchored pattern matches the office text, the unit it names, and the seat label.
+ */
+export function placeGroup<G extends PlaceableGroup>(
+  group: G,
+  rules: readonly LocalContestRule[],
+  units: readonly UnitIndexEntry[],
+  state: string,
+): PlacedContest | Unplaced<G> {
+  let rule: LocalContestRule | undefined;
+  let match: RegExpExecArray | null = null;
+  for (const candidate of rules) {
+    if (candidate.state !== state || candidate.source !== group.source) continue;
+    match = patternOf(candidate)?.exec(group.officeText) ?? null;
+    if (match !== null) {
+      rule = candidate;
+      break;
+    }
+  }
+  if (rule === undefined || match === null) {
+    return { group, reason: 'no_rule' };
+  }
+  const unit = findUnit(group, rule, match, units);
+  if (typeof unit === 'string') {
+    return { group, reason: unit };
+  }
+  const read = readLabel(group, rule, match);
+  if (read === 'label_unreadable') {
+    return { group, reason: read };
+  }
+  return {
+    key: inventoryKey(state, unit.key, rule.office_type_id, read.label),
+    rule,
+    unitKey: unit.key,
+    label: read.label,
+  };
+}
+
+/** A label compared without its kind word and leading zeros: `001`, `DISTRICT 1` and `district-1` are one seat. */
+function seatToken(key: string): string {
+  const tokens = key.split('-').filter((token) => token !== '');
+  const [first] = tokens;
+  const rest =
+    tokens.length > 1 && first !== undefined && SEAT_WORDS.has(first) ? tokens.slice(1) : tokens;
+  const joined = rest.join('-');
+  return /^\d+$/.test(joined) ? String(Number(joined)) : joined;
+}
+
+/** A title's label part: its text after the last comma, when that is a seat label. */
+const TITLE_LABEL = /,\s*((?:ward|district|position|seat|zone|area)\s+[0-9a-z]{1,4}|\d{1,3})$/iu;
+
+/**
+ * The seat label key of an office: the label of a by-district seat's district, else its title's
+ * label part, else `all`.
+ */
+function officeLabel(office: InventoryOfficeRef): string {
+  const fallback = `parent_fallback:${office.jurisdiction_key}:`;
+  if (office.district_key.startsWith(fallback)) {
+    return office.district_key.slice(fallback.length);
+  }
+  const ward = /^ward:\d+:(.+)$/.exec(office.district_key);
+  if (ward?.[1] !== undefined) return ward[1];
+  const titled =
+    office.title === undefined || office.title === null ? null : TITLE_LABEL.exec(office.title);
+  return titled?.[1] === undefined ? 'all' : kebab(titled[1]);
+}
+
+/**
+ * The office slug an inventory key resolves to in a state's offices: the stage 4 office made for
+ * the key (identity contest:<key>), else the one template office of the same unit, type and seat
+ * label (its district's label, or its title's label part); null when there is none or several.
+ */
+export function inventoryOfficeSlug(
+  key: string,
+  offices: readonly InventoryOfficeRef[],
+): string | null {
+  const own = offices.find((office) => office.identity === `contest:${key}`);
+  if (own !== undefined) return own.slug;
+  const parts = parseInventoryKey(key);
+  if (parts === null) return null;
+  const seat = seatToken(parts.label);
+  const matches = offices.filter(
+    (office) =>
+      office.jurisdiction_key === parts.unitKey &&
+      office.office_type_id === parts.officeTypeId &&
+      !office.identity.startsWith('contest:') &&
+      office.identity.split('|')[1] !== 'placeholder' &&
+      seatToken(officeLabel(office)) === seat,
+  );
+  const [only] = matches;
+  return only !== undefined && matches.length === 1 ? only.slug : null;
+}
+
+/** A contest of a results source to its inventory key and office slug, or why it has none. */
+export function resolveInventoryContest<G extends PlaceableGroup>(
+  group: G,
+  ctx: {
+    readonly rules: readonly LocalContestRule[];
+    readonly units: readonly UnitIndexEntry[];
+    readonly offices: readonly InventoryOfficeRef[];
+    readonly state: string;
+  },
+):
+  | { readonly officeSlug: string; readonly key: string }
+  | Unplaced<G>
+  | { readonly reason: 'no_office' } {
+  const placed = placeGroup(group, ctx.rules, ctx.units, ctx.state);
+  if ('reason' in placed) return placed;
+  const officeSlug = inventoryOfficeSlug(placed.key, ctx.offices);
+  return officeSlug === null ? { reason: 'no_office' } : { officeSlug, key: placed.key };
+}

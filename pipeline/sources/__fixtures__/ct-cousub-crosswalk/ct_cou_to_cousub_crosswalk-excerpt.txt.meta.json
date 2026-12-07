@@ -1,0 +1,10 @@
+{
+  "url": "https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt",
+  "fetchedAt": "2026-12-06T19:10:00.000Z",
+  "sha256": "782501735859d2b210477718d3918f9daff90e7883c467585853c1d932bce7ee",
+  "contentType": "text/plain",
+  "originalSha256": "13ad002564e30e6dcd1df112fdaa985f2cd0cdb908f7f3017cd2723db294cff8",
+  "transformations": [
+    "kept the header, the Bridgeport, Easton and Windham town rows, the two Fairfield County rows of undefined county subdivisions and the glossary; the other 169 rows dropped"
+  ]
+}
