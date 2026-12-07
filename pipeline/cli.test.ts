@@ -218,6 +218,7 @@ describe('the command line', () => {
         'freshness',
         'contests-measure',
         'filings',
+        'filings publish',
         'filings replay',
         'filings seed',
         'money-bulk',

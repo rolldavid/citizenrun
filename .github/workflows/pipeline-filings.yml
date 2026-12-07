@@ -2,11 +2,11 @@ name: pipeline-filings
 
 on:
   schedule:
-    - cron: '29 * * * *'
+    - cron: '29 * * * *' # hourly; the plan job picks the sources due this hour (PIPE-wf-filings)
   workflow_dispatch:
     inputs:
       states:
-        description: 'Comma-separated state codes, or all'
+        description: 'Comma-separated state codes (US for the national sources), or all'
         required: false
         default: 'all'
 
@@ -17,15 +17,16 @@ concurrency:
   group: pipeline-filings
   cancel-in-progress: false
 
+# Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
+# Logs print counts only, and no job uploads an artifact: the lists stay in the home (D-116).
+# The state jobs write their stage outputs and records only; the publish job alone writes the
+# filings pointer, once per run, after every state job (J-filings.poll step 2).
 jobs:
-  filings:
-    # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
+  plan:
     if: vars.RAILWAY_STAGING_READY == 'true'
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 90
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+    timeout-minutes: 15
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -33,12 +34,93 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       S3_FORCE_PATH_STYLE: 'false'
-      FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-      # The dispatch input reaches the command only through this variable, never inside run.
-      STATES: ${{ inputs.states || 'all' }}
+    outputs:
+      states: ${{ steps.plan.outputs.states }}
+      local: ${{ steps.plan.outputs.local }}
+      national: ${{ steps.plan.outputs.national }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # Logs print counts only; the run uploads no artifact (D-116).
-      - run: pnpm run pipeline filings --state "$STATES"
+      # The schedule plans the sources due this hour; a dispatch runs every source of the states it
+      # names. The input reaches the script only through env.
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          STATES: ${{ inputs.states || 'all' }}
+        run: |
+          if [ "$EVENT" = "schedule" ]; then pnpm run pipeline filings --state all --due --plan-out "$RUNNER_TEMP/plan.json"; else pnpm run pipeline filings --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"; fi
+          echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+          echo "local=$(jq -c '[.states[] | select(. != "US")]' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+          echo "national=$(jq -c '.states | index("US") != null' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+
+  filings:
+    needs: plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.local != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 50
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    strategy:
+      matrix:
+        state: ${{ fromJSON(needs.plan.outputs.local) }}
+      max-parallel: 6
+      fail-fast: false
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      S3_FORCE_PATH_STYLE: 'false'
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      STATE: ${{ matrix.state }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline filings --state "$STATE" --no-publish
+      # The state's lists with no adapter are archived even when one of its adapters failed (PIPE-snapshot-archiver).
+      - if: ${{ !cancelled() }}
+        run: pnpm run pipeline snapshots --state "$STATE" --hourly
+
+  # The national sources (the FEC) write a file into every state's stage output, so they run after
+  # the state jobs, never beside them.
+  national:
+    needs: [plan, filings]
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.plan.result == 'success' && needs.plan.outputs.national == 'true' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 50
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      S3_FORCE_PATH_STYLE: 'false'
+      # The OpenFEC cross-check's key travels in a header only (D-981).
+      FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline filings --state US --no-publish
+
+  publish:
+    needs: [plan, filings, national]
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.plan.result == 'success' && needs.plan.outputs.states != '[]' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      S3_FORCE_PATH_STYLE: 'false'
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline filings publish --run "$PIPELINE_RUN_ID"

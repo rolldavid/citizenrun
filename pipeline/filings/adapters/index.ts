@@ -1,33 +1,121 @@
 // The registered filing adapters, sorted by id in byte order. A source is registered once its
-// adapter has been built and tested on a real list; a source left with no list is not.
-import { txTecRegistrationsAdapter } from '../../sources/tx-tec.ts';
+// adapter has been built and tested on a real list; a source left with no list is not. A list
+// with a reviewed configuration under data/filings/table-adapters/ is registered by that file
+// alone (the configured table adapter), through `loadFilingRegistry`.
+import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { FilingAdapter } from '../types.ts';
 import { caSos } from './ca-sos/adapter.ts';
 import { coSos } from './co-sos/adapter.ts';
 import { fecAdapter } from './fec/adapter.ts';
+import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { neSos } from './ne-sos/adapter.ts';
+import { makeTableAdapter } from './table/adapter.ts';
+import { loadTableAdapterConfigs } from './table/config.ts';
+import type { TableAdapterConfig } from './table/config.ts';
 import { tnSos } from './tn-sos/adapter.ts';
+import { txFinance } from './tx-finance/adapter.ts';
 import { txSos } from './tx-sos/adapter.ts';
 import { vaElections } from './va-elections/adapter.ts';
+import { waFinance } from './wa-finance/adapter.ts';
 import { waSos } from './wa-sos/adapter.ts';
 
+/** The adapters with code of their own. */
 export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   caSos,
   coSos,
   fecAdapter,
+  fecF2Adapter,
   laSos,
   ncSbe,
   neSos,
   tnSos,
+  txFinance,
   txSos,
-  txTecRegistrationsAdapter,
   vaElections,
+  waFinance,
   waSos,
 ];
+
+/** The adapters that read a campaign-finance agency's candidate registrations (`finance_registration`). */
+export const FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set(['tx-finance', 'wa-finance']);
 
 /** The registered adapter with this id, or null. */
 export function adapterById(id: string): FilingAdapter | null {
   return FILING_ADAPTERS.find((adapter) => adapter.id === id) ?? null;
+}
+
+/** Every adapter of a run: the coded ones and one per table configuration. */
+export type FilingRegistry = {
+  /** Sorted by id in byte order; ids are unique. */
+  readonly adapters: readonly FilingAdapter[];
+  /**
+   * The jurisdiction of each county or city adapter: a table configuration's `jurisdiction_key`
+   * when it is not the state's own. A statewide or national adapter has no entry.
+   */
+  readonly jurisdictions: ReadonlyMap<string, string>;
+  /** The ids registered by a table configuration. */
+  readonly tableIds: ReadonlySet<string>;
+};
+
+/** Two adapters with one id: a configuration named after a coded adapter, or two configurations of one source. */
+export class DuplicateAdapterError extends Error {
+  override readonly name = 'DuplicateAdapterError';
+  readonly ids: readonly string[];
+
+  constructor(ids: readonly string[]) {
+    super(`filing adapter ids registered twice: ${ids.join(', ')}`);
+    this.ids = ids;
+  }
+}
+
+function byteOrder(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a), Buffer.from(b));
+}
+
+/**
+ * The registry of the coded adapters and one adapter per table configuration. Throws
+ * DuplicateAdapterError when an id is registered twice.
+ */
+export function buildFilingRegistry(
+  configs: readonly TableAdapterConfig[],
+  deps: { readonly base?: readonly FilingAdapter[]; readonly fetcher?: Fetcher | null } = {},
+): FilingRegistry {
+  const base = deps.base ?? FILING_ADAPTERS;
+  const tables = configs.map((config) =>
+    makeTableAdapter(config, { fetcher: deps.fetcher ?? null }),
+  );
+  const adapters = [...base, ...tables].sort((a, b) => byteOrder(a.id, b.id));
+  const seen = new Set<string>();
+  const twice = new Set<string>();
+  for (const adapter of adapters) {
+    if (seen.has(adapter.id)) twice.add(adapter.id);
+    seen.add(adapter.id);
+  }
+  if (twice.size > 0) {
+    throw new DuplicateAdapterError([...twice].sort(byteOrder));
+  }
+  const jurisdictions = new Map<string, string>();
+  for (const config of configs) {
+    const key = config.jurisdiction_key;
+    if (key !== null && key !== `state:${config.state}`) {
+      jurisdictions.set(config.source, key);
+    }
+  }
+  return {
+    adapters,
+    jurisdictions,
+    tableIds: new Set(configs.map((config) => config.source)),
+  };
+}
+
+/** The registry with every configuration under data/filings/table-adapters/ (or `dir`'s). */
+export async function loadFilingRegistry(dir?: string): Promise<FilingRegistry> {
+  return buildFilingRegistry(await loadTableAdapterConfigs(dir));
+}
+
+/** The registry of `adapters` alone, with no table configuration: for a caller that names its adapters. */
+export function registryOf(adapters: readonly FilingAdapter[]): FilingRegistry {
+  return buildFilingRegistry([], { base: adapters });
 }

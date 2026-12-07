@@ -15,10 +15,26 @@ import {
   memoryBucket,
   writeStageOutput,
 } from '../testing/filings.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { SnapshotSource } from '../lib/data-files.ts';
+import type { StageId } from '../lib/runner.ts';
 import { FILING_ADAPTERS } from './adapters/index.ts';
-import { NATIONAL_ROW_STATES, buildFilingRows, dueReason, runFilings } from './run.ts';
+import {
+  NATIONAL_ROW_STATES,
+  RunStateRecordSchema,
+  buildFilingRows,
+  dueReason,
+  planFilings,
+  readRunRecord,
+  runFilings,
+  runStateKey,
+} from './run.ts';
 import { filingKey } from './filing-key.ts';
-import { putRawSnapshot } from './raw-snapshot.ts';
+import { firstSeenKey, readFirstSeen } from './first-seen.ts';
+import { openWindows } from './windows.ts';
+import type { OpenWindows } from './windows.ts';
+import { FilingSidecarSchema, putRawSnapshot } from './raw-snapshot.ts';
 import {
   SourceFailureSchema,
   SourceSnapshotSchema,
@@ -30,28 +46,13 @@ import {
   writePublished,
 } from './state-files.ts';
 import { FilingFetchError, FilingFormatError } from './types.ts';
-import type { AdapterClass, FilingAdapter, ParseContext, ParseResult } from './types.ts';
+import type { AdapterClass, FilingAdapter, ParseResult } from './types.ts';
 
 // 2027-05-03 is a Monday; the fixture window runs 2027-05-03 to 2027-05-07.
-const ELECTION = 'zz-fixture-office|2027-11-02|general|';
+const OFFICE = 'zz-fixture-office';
+const ELECTION = `${OFFICE}|2027-11-02|general|`;
 const IN_WINDOW = '2027-05-04';
 const NOW = `${IN_WINDOW}T09:29:00.000Z`;
-
-function context(withWindow: boolean): ParseContext {
-  return {
-    state: 'ZZ',
-    today: IN_WINDOW,
-    checkedAt: NOW,
-    jurisdictions: [],
-    districts: [],
-    offices: [],
-    elections: [],
-    tracks: withWindow
-      ? [{ electionKey: ELECTION, opensOn: '2027-05-03', closesOn: '2027-05-07' }]
-      : [],
-    officeholders: [],
-  };
-}
 
 /** A body of one name per line; a line `ERROR` is a row the parser could not read. */
 function body(names: readonly string[]): Uint8Array {
@@ -98,9 +99,31 @@ function adapter(
 
 const RUN = { sources: null, states: null, fromArchive: false, dryRun: false } as const;
 
-/** A memory bucket with the fixture window in its stage 5 output. */
+/** A memory bucket with the fixture window in its stage 5 output, for a statewide office of ZZ. */
 async function windowBucket(): Promise<ReturnType<typeof memoryBucket>> {
   const bucket = memoryBucket();
+  await writeStageOutput(bucket, 's04-expand', 'ZZ', {
+    offices: [
+      {
+        slug: OFFICE,
+        title: 'Fixture Office',
+        jurisdiction_key: 'state:ZZ',
+        district_key: 'tiger:state:99',
+        office_type_id: 'state-senate',
+        seats: 1,
+        placeholder: false,
+      },
+    ],
+    elections: [
+      {
+        source_key: ELECTION,
+        office_key: OFFICE,
+        election_date: '2027-11-02',
+        kind: 'general',
+        party: null,
+      },
+    ],
+  });
   await writeStageOutput(bucket, 's05-deadlines', 'ZZ', {
     filing_tracks: [{ election_key: ELECTION, opens_on: '2027-05-03', closes_on: '2027-05-07' }],
   });
@@ -135,61 +158,65 @@ async function rowsOf(bucket: DataBucket, source: string) {
     .map((line) => BFilingSchema.parse(JSON.parse(line)));
 }
 
+const NO_WINDOW: OpenWindows = { states: new Set(), jurisdictions: new Set() };
+const ZZ_OPEN: OpenWindows = { states: new Set(['ZZ']), jurisdictions: new Set() };
+
 describe('due rules', () => {
   const due = (
-    a: FilingAdapter,
+    a: Pick<FilingAdapter, 'id' | 'state'>,
     now: string,
-    last: string | null,
-    window: boolean,
-    forced = false,
+    open: OpenWindows,
+    opts: { forced?: boolean; planned?: ReadonlySet<string>; jurisdiction?: string } = {},
   ) =>
     dueReason({
       adapter: a,
-      parse: context(window),
+      jurisdictionKey: opts.jurisdiction ?? null,
+      open,
       now: new Date(now),
-      lastAttemptAt: last,
-      forced,
+      forced: opts.forced ?? false,
+      planned: opts.planned ?? null,
     });
   const conditional = adapter('zz-alpha', []);
   const form = adapter('zz-beta', [], { class: 'form_driven', conditional: false });
 
-  it('runs a conditional single-file source every hour in a window', () => {
-    expect(due(conditional, `${IN_WINDOW}T03:29:00.000Z`, null, true)).toBe('hourly');
-    expect(due(conditional, `${IN_WINDOW}T04:29:00.000Z`, `${IN_WINDOW}T03:29:00.000Z`, true)).toBe(
-      'hourly',
-    );
-  });
-
-  it('runs any other source once a day, on the first run at or after 09:00 UTC', () => {
-    expect(due(form, `${IN_WINDOW}T08:29:00.000Z`, null, true)).toBeNull();
-    expect(due(form, `${IN_WINDOW}T09:29:00.000Z`, '2027-05-03T09:29:00.000Z', true)).toBe('daily');
-    expect(due(form, `${IN_WINDOW}T10:29:00.000Z`, `${IN_WINDOW}T09:29:00.000Z`, true)).toBeNull();
-    // The 09:29 run did not happen: the 10:29 run is the day's.
-    expect(due(form, `${IN_WINDOW}T10:29:00.000Z`, '2027-05-03T09:29:00.000Z', true)).toBe('daily');
-  });
-
-  it('runs every source once a week on Monday with no window', () => {
-    const monday = '2027-06-07T09:29:00.000Z';
-    const tuesday = '2027-06-08T09:29:00.000Z';
+  it('runs every adapter of a state with an open window on every hourly run', () => {
     for (const a of [conditional, form]) {
-      expect(due(a, monday, '2027-05-31T09:29:00.000Z', false)).toBe('weekly');
-      expect(due(a, '2027-06-07T08:29:00.000Z', null, false)).toBeNull();
-      expect(due(a, tuesday, monday, false)).toBeNull();
-      expect(due(a, tuesday, null, false)).toBeNull();
-      expect(due(a, '2027-06-07T10:29:00.000Z', monday, false)).toBeNull();
+      for (const hour of ['03', '04', '14', '23']) {
+        expect(due(a, `${IN_WINDOW}T${hour}:29:00.000Z`, ZZ_OPEN)).toBe('window');
+      }
     }
   });
 
-  it('runs the FEC weekly even in a window', () => {
-    const fec = adapter('fec', [], { conditional: true });
-    expect(due(fec, `${IN_WINDOW}T09:29:00.000Z`, null, true)).toBeNull();
-    expect(due(fec, '2027-05-03T09:29:00.000Z', null, true)).toBe('weekly');
+  it('runs every adapter once a day at 09:29 UTC with no window, and not on another hour', () => {
+    for (const a of [conditional, form]) {
+      expect(due(a, '2027-06-08T09:29:00.000Z', NO_WINDOW)).toBe('daily');
+      expect(due(a, '2027-06-08T08:29:00.000Z', NO_WINDOW)).toBeNull();
+      expect(due(a, '2027-06-08T10:29:00.000Z', NO_WINDOW)).toBeNull();
+    }
   });
 
-  it('forces a source named in --source', () => {
-    expect(due(form, `${IN_WINDOW}T03:29:00.000Z`, `${IN_WINDOW}T02:00:00.000Z`, false, true)).toBe(
-      'forced',
+  it('a county or city adapter follows its own jurisdiction, not its state', () => {
+    const county = { id: 'zz-county', state: 'ZZ' };
+    const countyOpen: OpenWindows = { states: new Set(), jurisdictions: new Set(['census:1']) };
+    expect(due(county, '2027-06-08T14:29:00.000Z', countyOpen, { jurisdiction: 'census:1' })).toBe(
+      'window',
     );
+    expect(
+      due(county, '2027-06-08T14:29:00.000Z', ZZ_OPEN, { jurisdiction: 'census:1' }),
+    ).toBeNull();
+  });
+
+  it('runs a national source only on the 09:29 UTC run, window or not', () => {
+    const fec = { id: 'fec', state: 'US' };
+    expect(due(fec, '2027-06-08T09:29:00.000Z', ZZ_OPEN)).toBe('daily');
+    expect(due(fec, '2027-06-08T14:29:00.000Z', ZZ_OPEN)).toBeNull();
+  });
+
+  it('forces a source named in --source, and with a plan runs exactly its sources', () => {
+    expect(due(form, '2027-06-08T03:29:00.000Z', NO_WINDOW, { forced: true })).toBe('forced');
+    const planned = new Set(['zz-beta']);
+    expect(due(form, '2027-06-08T03:29:00.000Z', NO_WINDOW, { planned })).toBe('planned');
+    expect(due(conditional, '2027-06-08T09:29:00.000Z', ZZ_OPEN, { planned })).toBeNull();
   });
 
   it('a run skips a source that is not due and writes nothing', async () => {
@@ -211,9 +238,253 @@ describe('due rules', () => {
     expect(form2.fetches()).toBe(0);
     expect(bucket.keys()).toEqual(before);
   });
+
+  it('an open window in the stage 5 output makes the run hourly', async () => {
+    const bucket = await windowBucket();
+    const result = await runFilings(
+      filingsRunContext({ bucket, now: '2027-05-04T14:29:00.000Z' }),
+      {
+        ...RUN,
+        adapters: [adapter('zz-beta', [body(['Fixture Person'])], { class: 'form_driven' })],
+      },
+    );
+    expect(result.outcomes.map((o) => o.outcome)).toEqual(['full']);
+  });
+});
+
+/** The NC and WA fixture windows of the window tests: NC's statewide window 2027-01-13 to 2027-02-12. */
+async function stateWindowBucket(): Promise<ReturnType<typeof memoryBucket>> {
+  const bucket = memoryBucket();
+  const dir = join(import.meta.dirname, '__fixtures__', 'windows');
+  for (const state of ['nc', 'wa']) {
+    const files = JSON.parse(readFileSync(join(dir, `${state}.json`), 'utf8')) as Record<
+      string,
+      Record<string, Record<string, unknown>[]>
+    >;
+    for (const [stage, rows] of Object.entries(files)) {
+      await writeStageOutput(bucket, stage as StageId, state.toUpperCase(), rows);
+    }
+  }
+  return bucket;
+}
+
+/** A registered-like adapter of any state, for the plan. */
+function stateAdapter(id: string, state: string): FilingAdapter {
+  return { ...adapter(id, []), state };
+}
+
+function snapshotEntry(source: string, state: string, blocked = false): SnapshotSource {
+  return {
+    source,
+    state,
+    always: true,
+    ...(blocked ? { blocked: true } : {}),
+    recipe: { kind: 'get', url: `https://lists.example.test/${source}.csv` },
+  };
+}
+
+describe('the plan', () => {
+  const ADAPTERS = [
+    stateAdapter('fec', 'US'),
+    stateAdapter('nc-sbe', 'NC'),
+    stateAdapter('nc-finance-fixture', 'NC'),
+    stateAdapter('va-elections', 'VA'),
+    stateAdapter('wa-sos', 'WA'),
+  ];
+  const SNAPSHOTS = [
+    snapshotEntry('nc-sbe', 'NC'),
+    snapshotEntry('nc-list-fixture', 'NC'),
+    snapshotEntry('va-list-fixture', 'VA'),
+    snapshotEntry('wa-blocked-fixture', 'WA', true),
+  ];
+
+  async function planAt(at: string, due = true, states: readonly string[] | null = null) {
+    const bucket = await stateWindowBucket();
+    const now = new Date(at);
+    const ctx = filingsRunContext({ bucket, now });
+    const zones: Readonly<Record<string, string>> = {
+      NC: 'America/New_York',
+      VA: 'America/New_York',
+      WA: 'America/Los_Angeles',
+    };
+    return planFilings({
+      runId: 'plan-run',
+      now,
+      today: ctx.today,
+      adapters: ADAPTERS,
+      jurisdictions: new Map(),
+      snapshots: SNAPSHOTS,
+      open: await openWindows(ctx, now, { zoneOf: (state) => zones[state] ?? null }),
+      states,
+      due,
+    });
+  }
+
+  it("at 14:29 UTC with NC's window open, NC's adapters are planned and VA's are not", async () => {
+    const plan = await planAt('2027-01-20T14:29:00.000Z');
+    expect(plan.states).toEqual(['NC', 'WA']);
+    expect(plan.sources).toEqual({
+      NC: ['nc-finance-fixture', 'nc-sbe'],
+      WA: ['wa-sos'],
+    });
+    // A list an adapter reads is never archived as snapshot-only; a blocked one is not planned.
+    expect(plan.snapshot_sources).toEqual({ NC: ['nc-list-fixture'] });
+    expect(plan.sources['VA']).toBeUndefined();
+  });
+
+  it('at 09:29 every state with an adapter and US are planned', async () => {
+    const plan = await planAt('2027-06-08T09:29:00.000Z');
+    expect(plan.states).toEqual(['NC', 'US', 'VA', 'WA']);
+    expect(plan.sources).toEqual({
+      NC: ['nc-finance-fixture', 'nc-sbe'],
+      US: ['fec'],
+      VA: ['va-elections'],
+      WA: ['wa-sos'],
+    });
+    expect(plan.snapshot_sources).toEqual({ NC: ['nc-list-fixture'], VA: ['va-list-fixture'] });
+  });
+
+  it('outside every window and the 09:29 run nothing is planned', async () => {
+    const plan = await planAt('2027-06-08T14:29:00.000Z');
+    expect(plan.states).toEqual([]);
+    expect(plan.sources).toEqual({});
+  });
+
+  it('a dispatch plans every source of the states it names', async () => {
+    const plan = await planAt('2027-06-08T14:29:00.000Z', false, ['VA', 'US']);
+    expect(plan.states).toEqual(['US', 'VA']);
+    expect(plan.sources).toEqual({ US: ['fec'], VA: ['va-elections'] });
+    expect(plan.snapshot_sources).toEqual({ VA: ['va-list-fixture'] });
+  });
+
+  it('a state job with the plan runs exactly its planned sources', async () => {
+    const bucket = await windowBucket();
+    const alpha = adapter('zz-alpha', [body(['Alpha Fixture'])]);
+    const beta = adapter('zz-beta', [body(['Beta Fixture'])]);
+    const plan = {
+      run_id: 'fixture-run',
+      planned_at: '2027-06-08T09:29:00.000Z',
+      due: true,
+      states: ['ZZ'],
+      sources: { ZZ: ['zz-beta'] },
+      snapshot_sources: {},
+    };
+    // An hour after the plan the window rules would run neither; the plan still runs zz-beta.
+    const result = await runFilings(
+      filingsRunContext({ bucket, now: '2027-06-08T10:31:00.000Z' }),
+      { ...RUN, adapters: [alpha, beta], plan, publish: false },
+    );
+    expect(result.outcomes.map((o) => [o.source, o.outcome])).toEqual([
+      ['zz-alpha', 'skipped'],
+      ['zz-beta', 'full'],
+    ]);
+    expect(alpha.fetches()).toBe(0);
+  });
+});
+
+describe('--no-publish', () => {
+  it('writes the stage outputs, the first-seen keys and the run record, and no pointer', async () => {
+    const bucket = await windowBucket();
+    await bucket.putJson(
+      bucketKeys.loaderInfo(),
+      { schema_version: 1, schema_revision: 3, updated_at: '2027-05-01T00:00:00.000Z' },
+      LoaderInfoSchema,
+    );
+    const result = await runFilings(filingsRunContext({ bucket, now: NOW, runId: 'run-a' }), {
+      ...RUN,
+      writerRevision: 3,
+      publish: false,
+      adapters: [adapter('zz-alpha', [body(names('Alpha', 2))])],
+    });
+    expect(result.outcomes[0]).toMatchObject({ outcome: 'full', changed: true, newKeys: 2 });
+    expect(result.publication).toEqual({ status: 'none' });
+    expect(bucket.keys().filter((key) => key.startsWith('bundles/index/'))).toEqual([
+      bucketKeys.loaderInfo(),
+    ]);
+    expect(bucket.keys().some((key) => key.startsWith('bundles/2'))).toBe(false);
+    expect(bucket.keys()).not.toContain(bucketKeys.filingsPublished());
+    expect(await bucket.getBytes(sourceFileKey('ZZ', 'zz-alpha', 'rows'))).not.toBeNull();
+    expect(bucket.keys()).toContain(firstSeenKey('zz-alpha'));
+    const record = await readRunRecord(bucket, 'run-a', 'ZZ');
+    expect(RunStateRecordSchema.parse(record)).toMatchObject({
+      run_id: 'run-a',
+      state: 'ZZ',
+      registration_list_changed: [],
+      checks: null,
+    });
+    expect(record?.sources).toEqual([
+      {
+        source: 'zz-alpha',
+        state: 'ZZ',
+        outcome: 'full',
+        reason: null,
+        rows: 2,
+        errors: 0,
+        changed: true,
+        new_keys: 2,
+        attempted_at: NOW,
+        fetched_at: NOW,
+        last_modified: null,
+      },
+    ]);
+    expect(bucket.keys()).toContain(runStateKey('run-a', 'ZZ'));
+  });
+
+  it('a key seen again keeps its first time, and only new keys count', async () => {
+    const bucket = await windowBucket();
+    await runFilings(filingsRunContext({ bucket, now: NOW, runId: 'run-a' }), {
+      ...RUN,
+      publish: false,
+      adapters: [adapter('zz-alpha', [body(['Alpha One'])])],
+    });
+    const later = '2027-05-04T10:29:00.000Z';
+    const second = await runFilings(filingsRunContext({ bucket, now: later, runId: 'run-b' }), {
+      ...RUN,
+      publish: false,
+      adapters: [adapter('zz-alpha', [body(['Alpha One', 'Alpha Two'])])],
+    });
+    expect(second.outcomes[0]).toMatchObject({ outcome: 'full', newKeys: 1 });
+    const seen = await readFirstSeen(bucket, 'zz-alpha');
+    expect(Object.values(seen.keys).sort()).toEqual([NOW, later]);
+  });
 });
 
 describe('runFilings', () => {
+  it('a body equal to the last full snapshot is not modified: its copy goes, an unchanged sidecar stays', async () => {
+    const bucket = await windowBucket();
+    const lines = names('Fixture', 2);
+    await runFilings(filingsRunContext({ bucket, now: NOW, runId: 'run-one' }), {
+      ...RUN,
+      adapters: [adapter('zz-alpha', [body(lines)], { conditional: false })],
+    });
+    const record = await bucket.getJson(
+      sourceFileKey('ZZ', 'zz-alpha', 'snapshot'),
+      SourceSnapshotSchema,
+    );
+    const later = '2027-05-04T10:29:00.000Z';
+    const result = await runFilings(filingsRunContext({ bucket, now: later, runId: 'run-two' }), {
+      ...RUN,
+      adapters: [adapter('zz-alpha', [body(lines)], { conditional: false })],
+    });
+    expect(result.outcomes[0]).toMatchObject({ outcome: 'not_modified', changed: false });
+    const raw = bucket
+      .keys()
+      .filter((key) => key.startsWith('raw/filings/ZZ/2027-05-04/zz-alpha/'));
+    expect(raw).toEqual([
+      'raw/filings/ZZ/2027-05-04/zz-alpha/092900Z.csv',
+      'raw/filings/ZZ/2027-05-04/zz-alpha/092900Z.json',
+      'raw/filings/ZZ/2027-05-04/zz-alpha/102900Z.json',
+    ]);
+    expect(
+      await bucket.getJson('raw/filings/ZZ/2027-05-04/zz-alpha/102900Z.json', FilingSidecarSchema),
+    ).toMatchObject({ unchanged: true, fetched_at: later });
+    // The stage output keeps the last full snapshot.
+    expect(
+      await bucket.getJson(sourceFileKey('ZZ', 'zz-alpha', 'snapshot'), SourceSnapshotSchema),
+    ).toEqual(record);
+    expect((await readAttempts(bucket))['zz-alpha']).toMatchObject({ outcome: 'not_modified' });
+  });
+
   it('not modified writes nothing under stage-out and records the attempt', async () => {
     const bucket = await windowBucket();
     const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
@@ -741,14 +1012,16 @@ describe('publishing', () => {
     expect(deferred.map((line) => line.parsed)).toEqual([
       expect.objectContaining({ level: 'info', revision: 2, changedSources: 2 }),
     ]);
-    // The rows wait in the stage output, and the next run still finds them changed.
+    // The rows wait in the stage output; the next run's body is the same, so the list is not
+    // modified, and the rows still differ from their last publication.
     expect(await rowsOf(bucket, 'zz-alpha')).toHaveLength(2);
     const next = await runFilings(filingsRunContext({ bucket, now: '2027-05-04T10:29:00.000Z' }), {
       ...RUN,
       writerRevision: 2,
       adapters: [adapter('zz-alpha', [body(names('Alpha', 2))])],
     });
-    expect(next.changedSources).toEqual(['zz-alpha']);
+    expect(next.outcomes[0]).toMatchObject({ outcome: 'not_modified' });
+    expect(next.changedSources).toEqual([]);
     expect(next.publication).toEqual({ status: 'deferred' });
   });
 });
@@ -922,13 +1195,20 @@ describe('a national source', () => {
     NATIONAL_TIMEOUT_MS,
   );
 
-  it('the FEC is due on Mondays', () => {
+  it('the FEC is due on the 09:29 run every day', () => {
     const fec = national(() => stateRows());
-    const parse = { ...context(false), state: 'US' };
     const due = (now: string) =>
-      dueReason({ adapter: fec, parse, now: new Date(now), lastAttemptAt: null, forced: false });
-    expect(due('2027-06-07T09:29:00.000Z')).toBe('weekly');
-    expect(due('2027-06-08T09:29:00.000Z')).toBeNull();
+      dueReason({
+        adapter: fec,
+        jurisdictionKey: null,
+        open: NO_WINDOW,
+        now: new Date(now),
+        forced: false,
+        planned: null,
+      });
+    expect(due('2027-06-07T09:29:00.000Z')).toBe('daily');
+    expect(due('2027-06-08T09:29:00.000Z')).toBe('daily');
+    expect(due('2027-06-08T10:29:00.000Z')).toBeNull();
   });
 
   it(
