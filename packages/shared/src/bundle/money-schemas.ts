@@ -3,6 +3,7 @@ import {
   FieldMetaMapSchema,
   IsoDateSchema,
   IsoInstantSchema,
+  PartySchema,
   SafeUrlSchema,
   SourceKeySchema,
   text,
@@ -20,10 +21,12 @@ import {
   FileNumbersSchema,
   GroupKeySchema,
   HostPatternSchema,
+  IssueIdSchema,
   MoneyScopeSchema,
   NonNegCentsSchema,
   OfficeKeySchema,
   PersonKeySchema,
+  RubricVersionSchema,
   Sha256Schema,
   WindowYearSchema,
   hostMatchesPattern,
@@ -1039,6 +1042,83 @@ export const BMoneyComparisonSchema = z
     );
   });
 
+/** A committee's place on an issue's list: by its name, its own words or its connected organisation's. */
+export const BEntityTopicLinkSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // <entity key>|<issue id>
+    entity_key: EntityKeySchema,
+    issue_id: IssueIdSchema,
+    basis: z.enum(['name', 'own_statement', 'connected_org_statement']), // described_by is not built
+    term: text(100).nullable(),
+    quote: CommitteeQuoteSchema.nullable(),
+    quote_url: SafeUrlSchema.nullable(),
+    quote_read_on: IsoDateSchema.nullable(),
+    saved_copy_sha256: Sha256Schema.nullable(),
+    connected_org_name: text(300).nullable(),
+    connected_org_source: z.enum(['bulk_cm', 'form1', 'api']).nullable(),
+    status: z.enum(['listed', 'withdrawn']), // queued and rejected never travel
+    method: z.enum(['term_scan', 'registration_queue', 'owner']), // model_draft is not built
+    reviewed_on: IsoDateSchema,
+  })
+  .superRefine((l, ctx) => {
+    check(
+      ctx,
+      l.source_key === `${l.entity_key}|${l.issue_id}`,
+      'source_key must be the topic link key',
+    );
+    const quoted =
+      l.term === null &&
+      l.quote !== null &&
+      l.quote_url !== null &&
+      l.quote_read_on !== null &&
+      l.saved_copy_sha256 !== null;
+    const connected = l.connected_org_name !== null && l.connected_org_source !== null;
+    const noConnected = l.connected_org_name === null && l.connected_org_source === null;
+    check(
+      ctx,
+      (l.basis === 'name' &&
+        l.term !== null &&
+        l.quote === null &&
+        l.quote_url === null &&
+        l.quote_read_on === null &&
+        l.saved_copy_sha256 === null &&
+        noConnected) ||
+        (l.basis === 'own_statement' && quoted && noConnected) ||
+        (l.basis === 'connected_org_statement' && quoted && connected),
+      'entity_topic_links_basis_shape_check',
+    );
+  });
+
+/** The published per-topic aggregates of the equal-treatment check. */
+export const EqualTreatmentSchema = z.strictObject({
+  committees_listed: z.int().min(0),
+  people_named: z.record(z.union([PartySchema, z.literal('none')]), z.int().min(0)),
+  as_of: IsoDateSchema,
+});
+
+/** An issue's money subject, scan terms, exclusions and queue counts. */
+export const BIssueMoneyListSchema = z
+  .strictObject({
+    source_key: IssueIdSchema,
+    issue_id: IssueIdSchema,
+    subject: text(300),
+    scan_terms: z
+      .array(z.string().regex(/^[A-Z0-9][A-Z0-9 '&.-]{0,59}$/))
+      .min(1)
+      .max(100), // whole words, upper case
+    exclusions: z.array(text(300)).max(50),
+    queued_count: z.int().min(0),
+    listed_count: z.int().min(0),
+    rejected_count: z.int().min(0),
+    equal_treatment: EqualTreatmentSchema.nullable(),
+    approved_on: IsoDateSchema.nullable(), // null while the issue's money block is a draft
+    rubric_version: RubricVersionSchema,
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((l, ctx) => {
+    check(ctx, l.source_key === l.issue_id, 'issue_money_lists_key_check');
+  });
+
 /** The files of a revision 6 money bundle, in load order (B-kind-manifest). */
 export const MONEY_FILES_R6 = [
   'entity_groups',
@@ -1057,8 +1137,28 @@ export const MONEY_FILES_R6 = [
   'record_report_resolutions',
 ] as const;
 export type MoneyFileName = (typeof MONEY_FILES_R6)[number];
+/** The files of a revision 7 money bundle, in load order (B-kind-manifest): revision 6 and the topic lists. */
+export const MONEY_FILES_R7 = [
+  'entity_groups',
+  'donor_entities',
+  'donor_entity_names',
+  'entity_links',
+  'money_scopes',
+  'money_filers',
+  'money_filings',
+  'finance_filer_links',
+  'money_receipts',
+  'money_person_cycles',
+  'money_comparisons',
+  'entity_topic_links',
+  'issue_money_lists',
+  'label_changes',
+  'override_resolutions',
+  'record_report_resolutions',
+] as const;
+export type MoneyFileNameR7 = (typeof MONEY_FILES_R7)[number];
 /** The strict row schema of each money file. */
-export const MONEY_ROW_SCHEMAS: { readonly [F in MoneyFileName]: z.ZodType } = {
+export const MONEY_ROW_SCHEMAS: { readonly [F in MoneyFileNameR7]: z.ZodType } = {
   entity_groups: BEntityGroupSchema,
   donor_entities: BDonorEntitySchema,
   donor_entity_names: BDonorEntityNameSchema,
@@ -1070,6 +1170,8 @@ export const MONEY_ROW_SCHEMAS: { readonly [F in MoneyFileName]: z.ZodType } = {
   money_receipts: BMoneyReceiptSchema,
   money_person_cycles: BMoneyPersonCycleSchema,
   money_comparisons: BMoneyComparisonSchema,
+  entity_topic_links: BEntityTopicLinkSchema,
+  issue_money_lists: BIssueMoneyListSchema,
   label_changes: BLabelChangeSchema,
   override_resolutions: BOverrideResolutionSchema,
   record_report_resolutions: BRecordReportResolutionSchema,

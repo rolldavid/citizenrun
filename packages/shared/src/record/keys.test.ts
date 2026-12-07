@@ -1,19 +1,40 @@
 import { describe, expect, it } from 'vitest';
+import { civicId } from '../bundle/civic-id.ts';
+import type { CivicTable } from '../bundle/civic-id.ts';
 import {
   bodyKey,
+  bodyMemberKey,
+  claimEvidenceKey,
+  claimKey,
   congressMeasureKey,
   congressMeasureTypeOf,
   familyKey,
+  measureLabelKey,
+  measureSlug,
+  measureSponsorKey,
   measureVersionKey,
+  memberVoteKey,
   openStatesMeasureKey,
   parseBodyKey,
+  parseBodyMemberKey,
+  parseClaimEvidenceKey,
+  parseClaimKey,
   parseFamilyKey,
   parseMeasureKey,
+  parseMeasureLabelKey,
+  parseMeasureSponsorKey,
   parseMeasureVersionKey,
+  parseMemberVoteKey,
+  parsePersonQuoteKey,
   parseRollCallKey,
+  parseSplitClaimsTargetKey,
+  personQuoteKey,
+  quoteHash16,
   rollCallKey,
+  splitClaimsTargetKey,
   textVersionCode,
 } from './keys.ts';
+import type { ClaimKind } from './vocab.ts';
 
 const BILL = 'ocd-bill/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b';
 const VOTE = 'ocd-vote/a1b2c3d4-e5f6-4a1b-9c2d-3e4f5a6b7c8d';
@@ -36,12 +57,12 @@ describe('body keys', () => {
   });
 
   it('refuses what is not a body key', () => {
-    expect(parseBodyKey('zz-house')).toBeNull();
+    expect(parseBodyKey('xx-house')).toBeNull();
     expect(parseBodyKey('wa-council')).toBeNull();
     expect(parseBodyKey('legistar:seattle')).toBeNull();
     expect(parseBodyKey('us-assembly')).toBeNull();
     expect(parseBodyKey('WA-house')).toBeNull();
-    expect(() => bodyKey({ scope: 'ZZ', chamber: 'house' })).toThrow(RangeError);
+    expect(() => bodyKey({ scope: 'XX', chamber: 'house' })).toThrow(RangeError);
     expect(() => bodyKey({ scope: 'wa', chamber: 'house' })).toThrow(RangeError);
     expect(() => bodyKey({ scope: 'US', chamber: 'assembly' })).toThrow(RangeError);
   });
@@ -185,5 +206,267 @@ describe('congressMeasureTypeOf', () => {
     ['sres', 'resolution'],
   ] as const)('maps %s to %s', (type, expected) => {
     expect(congressMeasureTypeOf(type)).toBe(expected);
+  });
+});
+
+describe('fixture body keys', () => {
+  it('the fixture state round-trips and other codes stay refused', () => {
+    for (const key of ['zz-house', 'zz-senate']) {
+      const parsed = parseBodyKey(key);
+      expect(parsed).not.toBeNull();
+      expect(parsed === null ? null : bodyKey(parsed)).toBe(key);
+    }
+    expect(parseBodyKey('zz-house')).toEqual({ scope: 'ZZ', chamber: 'house' });
+    expect(parseBodyKey('xx-house')).toBeNull();
+    expect(parseBodyKey('wa-council')).toBeNull();
+  });
+});
+
+describe('civic id vectors', () => {
+  const VECTORS: [CivicTable, string, string][] = [
+    ['record_bodies', 'us-house', '4ed94abb-a35d-5bdd-8ab0-2a95d2210506'],
+    ['record_bodies', 'tx-house', '2a598a5c-52e5-5494-b01a-829ff3ac3959'],
+    ['measures', 'congress:119:hr:2102', '13863141-1fae-5b4d-8906-5f2ff3ab15b4'],
+    ['measure_versions', 'congress:119:hr:2102@eh', '93c6699e-0e0a-5a25-84f3-07cad8cefbab'],
+    ['roll_calls', 'house:119:2:323', '1dea14aa-bc1c-5ade-b0a9-f95c4b2278d0'],
+    ['issue_families', 'rent-housing.limit-rent-increases', '8521f85f-bd5b-5ae2-aa83-439506e7687e'],
+  ];
+
+  it.each(VECTORS)('%s %s', (table, key, id) => {
+    expect(civicId(table, key)).toBe(id);
+  });
+});
+
+describe('measure slug vector', () => {
+  it('reproduces the published vector', () => {
+    expect(measureSlug('US', '119', 'H.R. 2102', 'congress:119:hr:2102')).toBe(
+      'us-119-h-r-2102-084a3040',
+    );
+  });
+
+  it('a long identifier is cut at a hyphen and ends in the hash', () => {
+    const identifier = Array.from({ length: 40 }, (_, i) => `part${String(i)}`)
+      .join(' ')
+      .slice(0, 200);
+    expect(identifier).toHaveLength(200);
+    const slug = measureSlug('WA', '2025', identifier, 'openstates:ocd-bill/fixture');
+    expect(slug.length).toBeLessThanOrEqual(120);
+    expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{8}$/);
+    const head = slug.slice(0, -9);
+    const full = `wa-2025-${identifier.replace(/ /g, '-')}`;
+    expect(full.startsWith(head)).toBe(true);
+    expect(full[head.length]).toBe('-');
+  });
+
+  it('a long identifier with no hyphen is cut at the last hyphen before it', () => {
+    const slug = measureSlug('US', '119', 'x'.repeat(200), 'congress:119:hr:1');
+    expect(slug).toMatch(/^us-119-[0-9a-f]{8}$/);
+  });
+
+  it('a kebab with no hyphen at all is cut at 111 characters', () => {
+    const slug = measureSlug('', '', 'x'.repeat(200), 'congress:119:hr:1');
+    expect(slug).toHaveLength(120);
+    expect(slug.slice(0, 112)).toBe(`${'x'.repeat(111)}-`);
+    expect(() => measureSlug('', '', '...', 'congress:119:hr:1')).toThrow(RangeError);
+  });
+});
+
+const VERSION = 'congress:119:hr:2102@eh';
+const FAMILY = 'rent-housing.limit-rent-increases';
+const PIPE_PERSON =
+  'filing:NC|nc-sbe|2028-03-07|nc house of representatives district 012|Jane Q. Doe';
+
+describe('round trips', () => {
+  it('a label key parses, with and without a family', () => {
+    const key = measureLabelKey({ versionKey: VERSION, issueId: 'rent-housing', familyId: FAMILY });
+    expect(key).toBe(`${VERSION}|rent-housing|${FAMILY}`);
+    expect(parseMeasureLabelKey(key)).toEqual({
+      versionKey: VERSION,
+      issueId: 'rent-housing',
+      familyId: FAMILY,
+    });
+    const bare = measureLabelKey({ versionKey: VERSION, issueId: 'rent-housing', familyId: null });
+    expect(bare.endsWith('|')).toBe(true);
+    expect(parseMeasureLabelKey(bare)).toEqual({
+      versionKey: VERSION,
+      issueId: 'rent-housing',
+      familyId: null,
+    });
+  });
+
+  it('every new builder round-trips through its parser', () => {
+    const sponsor = measureSponsorKey({
+      measureKey: 'congress:119:hr:2102',
+      personKey: 'bioguide:X000001',
+    });
+    expect(
+      measureSponsorKey(parseMeasureSponsorKey(sponsor) ?? { measureKey: '', personKey: '' }),
+    ).toBe(sponsor);
+    const vote = memberVoteKey({ rollCallKey: 'house:119:2:323', personKey: 'bioguide:X000001' });
+    expect(vote).toBe('house:119:2:323|bioguide:X000001');
+    expect(parseMemberVoteKey(vote)).toEqual({
+      rollCallKey: 'house:119:2:323',
+      personKey: 'bioguide:X000001',
+    });
+    const member = bodyMemberKey({ bodyKey: 'tx-house', personKey: 'bioguide:X000001' });
+    expect(parseBodyMemberKey(member)).toEqual({
+      bodyKey: 'tx-house',
+      personKey: 'bioguide:X000001',
+    });
+    const claim = claimKey({
+      personKey: 'bioguide:X000001',
+      bodyKey: 'us-house',
+      familyId: FAMILY,
+      kind: 'votes',
+    });
+    expect(claim).toBe(`bioguide:X000001|us-house|${FAMILY}|votes`);
+    expect(parseClaimKey(claim)).toEqual({
+      personKey: 'bioguide:X000001',
+      bodyKey: 'us-house',
+      familyId: FAMILY,
+      kind: 'votes',
+    });
+    const evidence = claimEvidenceKey({ claimKey: claim, ordinal: 12 });
+    expect(evidence).toBe(`${claim}#12`);
+    expect(parseClaimEvidenceKey(evidence)).toEqual({ claimKey: claim, ordinal: 12 });
+    const quote = personQuoteKey({
+      personKey: 'bioguide:X000001',
+      issueId: 'climate',
+      quote: 'A fixture quote.',
+    });
+    expect(parsePersonQuoteKey(quote)).toEqual({
+      personKey: 'bioguide:X000001',
+      issueId: 'climate',
+      quoteHash: quoteHash16('A fixture quote.'),
+    });
+    expect(splitClaimsTargetKey('bioguide:X000001')).toBe('bioguide:X000001|*');
+    expect(parseSplitClaimsTargetKey('bioguide:X000001|*')).toEqual({
+      personKey: 'bioguide:X000001',
+    });
+  });
+});
+
+describe('person keys with pipes', () => {
+  it('every key that holds a person key round-trips a filing key', () => {
+    const vote = memberVoteKey({ rollCallKey: 'house:119:2:323', personKey: PIPE_PERSON });
+    expect(parseMemberVoteKey(vote)).toEqual({
+      rollCallKey: 'house:119:2:323',
+      personKey: PIPE_PERSON,
+    });
+    const member = bodyMemberKey({ bodyKey: 'nc-house', personKey: PIPE_PERSON });
+    expect(parseBodyMemberKey(member)).toEqual({ bodyKey: 'nc-house', personKey: PIPE_PERSON });
+    const sponsor = measureSponsorKey({
+      measureKey: 'congress:119:hr:2102',
+      personKey: PIPE_PERSON,
+    });
+    expect(parseMeasureSponsorKey(sponsor)).toEqual({
+      measureKey: 'congress:119:hr:2102',
+      personKey: PIPE_PERSON,
+    });
+    for (const kind of [
+      'votes',
+      'prior_office_votes',
+      'sponsorship',
+    ] as const satisfies readonly ClaimKind[]) {
+      const claim = claimKey({
+        personKey: PIPE_PERSON,
+        bodyKey: 'nc-house',
+        familyId: FAMILY,
+        kind,
+      });
+      expect(parseClaimKey(claim)).toEqual({
+        personKey: PIPE_PERSON,
+        bodyKey: 'nc-house',
+        familyId: FAMILY,
+        kind,
+      });
+      const evidence = claimEvidenceKey({ claimKey: claim, ordinal: 1 });
+      expect(parseClaimEvidenceKey(evidence)).toEqual({ claimKey: claim, ordinal: 1 });
+    }
+    const quote = personQuoteKey({ personKey: PIPE_PERSON, issueId: 'rent-housing', quote: 'Q' });
+    expect(parsePersonQuoteKey(quote)?.personKey).toBe(PIPE_PERSON);
+    const split = splitClaimsTargetKey(PIPE_PERSON);
+    expect(parseSplitClaimsTargetKey(split)).toEqual({ personKey: PIPE_PERSON });
+  });
+});
+
+describe('quote hash', () => {
+  it('normalises to NFC before hashing and gives 16 lower-case hex characters', () => {
+    const composed = 'Caf\u00e9 prices';
+    const decomposed = 'Cafe\u0301 prices';
+    expect(composed).not.toBe(decomposed);
+    expect(quoteHash16(composed)).toBe(quoteHash16(decomposed));
+    expect(quoteHash16(composed)).toMatch(/^[0-9a-f]{16}$/);
+  });
+});
+
+describe('malformed parts', () => {
+  const claim = claimKey({
+    personKey: 'bioguide:X000001',
+    bodyKey: 'us-house',
+    familyId: FAMILY,
+    kind: 'votes',
+  });
+
+  it('each builder throws RangeError on an empty or wrong part', () => {
+    expect(() =>
+      measureLabelKey({ versionKey: '', issueId: 'rent-housing', familyId: null }),
+    ).toThrow(RangeError);
+    expect(() =>
+      measureLabelKey({ versionKey: VERSION, issueId: 'climate', familyId: FAMILY }),
+    ).toThrow(RangeError);
+    expect(() => measureSponsorKey({ measureKey: 'congress:119:hr:2102', personKey: '' })).toThrow(
+      RangeError,
+    );
+    expect(() => memberVoteKey({ rollCallKey: '', personKey: 'bioguide:X000001' })).toThrow(
+      RangeError,
+    );
+    expect(() => bodyMemberKey({ bodyKey: 'xx-house', personKey: 'bioguide:X000001' })).toThrow(
+      RangeError,
+    );
+    expect(() =>
+      claimKey({
+        personKey: 'bioguide:X000001',
+        bodyKey: 'us-house',
+        familyId: FAMILY,
+        kind: 'money' as ClaimKind,
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
+      claimKey({ personKey: '', bodyKey: 'us-house', familyId: FAMILY, kind: 'votes' }),
+    ).toThrow(RangeError);
+    expect(() => claimEvidenceKey({ claimKey: claim, ordinal: 0 })).toThrow(RangeError);
+    expect(() => claimEvidenceKey({ claimKey: claim, ordinal: 1.5 })).toThrow(RangeError);
+    expect(() =>
+      personQuoteKey({ personKey: 'bioguide:X000001', issueId: 'climate', quote: '' }),
+    ).toThrow(RangeError);
+    expect(() => splitClaimsTargetKey('')).toThrow(RangeError);
+    expect(() =>
+      memberVoteKey({ rollCallKey: 'house:119:2:323', personKey: 'p'.repeat(600) }),
+    ).toThrow(RangeError);
+  });
+
+  it('each parser returns null for a truncated key', () => {
+    expect(parseMeasureLabelKey(`${VERSION}|rent-housing`)).toBeNull();
+    expect(parseMeasureLabelKey(`${VERSION}|rent-housing|${FAMILY}|x`)).toBeNull();
+    expect(parseMeasureLabelKey(`${VERSION}|climate|${FAMILY}`)).toBeNull();
+    expect(parseMeasureSponsorKey('congress:119:hr:2102')).toBeNull();
+    expect(parseMeasureSponsorKey('congress:119:hr:2102|')).toBeNull();
+    expect(parseMemberVoteKey('house:119:2:323')).toBeNull();
+    expect(parseBodyMemberKey('tx-house|')).toBeNull();
+    expect(parseClaimKey(`bioguide:X000001|us-house|${FAMILY}`)).toBeNull();
+    expect(parseClaimKey(`us-house|${FAMILY}|votes`)).toBeNull();
+    expect(parseClaimEvidenceKey(claim)).toBeNull();
+    expect(parseClaimEvidenceKey(`${claim}#0`)).toBeNull();
+    expect(parseClaimEvidenceKey(`${claim}#`)).toBeNull();
+    expect(parsePersonQuoteKey('bioguide:X000001|climate|0123')).toBeNull();
+    expect(parsePersonQuoteKey('bioguide:X000001|climate|0123456789ABCDEF')).toBeNull();
+    expect(parseSplitClaimsTargetKey('|*')).toBeNull();
+    expect(parseSplitClaimsTargetKey('bioguide:X000001')).toBeNull();
+  });
+
+  it('a split-claims target key is not a claim key', () => {
+    expect(parseClaimKey('bioguide:X000001|*')).toBeNull();
+    expect(parseClaimKey(`${PIPE_PERSON}|*`)).toBeNull();
   });
 });

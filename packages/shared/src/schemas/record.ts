@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { RecordTargetTypeSchema } from '../bundle/kinds-common.ts';
 import { FUNDING_TEMPLATE_IDS, RECORD_TEMPLATE_IDS } from '../record/templates.ts';
+import { MEMBER_VOTE_OPTIONS, YES_MEANS } from '../record/vocab.ts';
 import { pageSchema } from './common.ts';
 
 // The dispute and correction shapes of the records and funding feature (REC), the line every
@@ -181,6 +182,27 @@ export const OverrideValueSchema = z
       action: z.literal('set_platform'),
     }),
     z.strictObject({ targetType: z.literal('finance_link'), action: z.literal('withdraw') }),
+    z.strictObject({ targetType: z.literal('measure_label'), action: z.literal('withdraw') }),
+    z.strictObject({
+      targetType: z.literal('measure_label'),
+      action: z.literal('set'),
+      yesMeans: z.enum(YES_MEANS).nullable(),
+      familyId: z
+        .string()
+        .max(120)
+        .regex(/^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+(-[a-z0-9]+)*$/)
+        .nullable(),
+      clean: z.enum(['clean', 'mixed']),
+    }),
+    z.strictObject({
+      targetType: z.literal('member_vote'),
+      action: z.literal('set'),
+      option: z.enum(MEMBER_VOTE_OPTIONS),
+    }),
+    z.strictObject({ targetType: z.literal('member_vote'), action: z.literal('withdraw') }),
+    z.strictObject({ targetType: z.literal('person_quote'), action: z.literal('withdraw') }),
+    z.strictObject({ targetType: z.literal('topic_line'), action: z.literal('under_review') }),
+    z.strictObject({ targetType: z.literal('entity_topic_link'), action: z.literal('withdraw') }),
   ])
   .meta({ id: 'OverrideValue' });
 export type OverrideValue = z.infer<typeof OverrideValueSchema>;

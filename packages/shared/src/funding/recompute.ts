@@ -72,6 +72,12 @@ export function buildMoneyChanges(
       case 'funding_none':
         noneLineOverrides.add(o.targetKey);
         break;
+      case 'topic_line':
+      case 'entity_topic_link':
+      case 'measure_label':
+      case 'member_vote':
+      case 'person_quote':
+        break;
       default:
         return assertNever(v);
     }

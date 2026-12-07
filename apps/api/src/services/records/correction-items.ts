@@ -1,8 +1,8 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { activeOverridesFor } from '@citizenrun/db/records';
 import type { ActiveOverrideRow } from '@citizenrun/db/records';
-import { LabelChangeReasonSchema } from '@citizenrun/shared';
-import type { CorrectionItem, LabelChangeReason } from '@citizenrun/shared';
+import { LabelChangeReasonSchema, MONEY_TARGET_TYPES } from '@citizenrun/shared';
+import type { CorrectionItem, LabelChangeReason, MoneyTargetType } from '@citizenrun/shared';
 import {
   correctionInForceLine,
   fundingShown,
@@ -133,6 +133,10 @@ function safeItemUrl(target: Parameters<typeof itemUrl>[0]): string | null {
   }
 }
 
+function isMoneyTarget(targetType: string): targetType is MoneyTargetType {
+  return (MONEY_TARGET_TYPES as readonly string[]).includes(targetType);
+}
+
 function utcDate(at: Date): string {
   return at.toISOString().slice(0, 10);
 }
@@ -242,6 +246,9 @@ function correctionSubject(
   },
 ): Subject | null {
   const targetType = row.value.targetType;
+  if (!isMoneyTarget(targetType)) {
+    return null;
+  }
   const target = { targetType, targetKey: row.targetKey };
   if (PERSON_TARGETS.has(targetType)) {
     const rowSubject = found.rowSubjects.get(row.targetKey);

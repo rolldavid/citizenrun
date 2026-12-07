@@ -19,7 +19,10 @@ import {
   BMoneyPersonCycleSchema,
   BMoneyReceiptSchema,
   BMoneyScopeSchema,
+  BEntityTopicLinkSchema,
+  BIssueMoneyListSchema,
   MONEY_FILES_R6,
+  MONEY_FILES_R7,
   MONEY_ROW_SCHEMAS,
 } from './money-schemas.ts';
 import { RecordOverrideExportRowSchema } from './record-override-export.ts';
@@ -431,6 +434,63 @@ const VALID: Record<(typeof MONEY_FILES_R6)[number], unknown> = {
   record_report_resolutions: REPORT_RESOLUTION,
 };
 
+const TOPIC_LINK = {
+  source_key: 'fec:C99999901|defund-israel',
+  entity_key: 'fec:C99999901',
+  issue_id: 'defund-israel',
+  basis: 'name',
+  term: 'FIXTURE',
+  quote: null,
+  quote_url: null,
+  quote_read_on: null,
+  saved_copy_sha256: null,
+  connected_org_name: null,
+  connected_org_source: null,
+  status: 'listed',
+  method: 'term_scan',
+  reviewed_on: DAY,
+};
+const OWN_STATEMENT = {
+  ...TOPIC_LINK,
+  basis: 'own_statement',
+  term: null,
+  quote: 'A fixture committee statement of purpose.',
+  quote_url: 'https://fixture.example.test/about',
+  quote_read_on: DAY,
+  saved_copy_sha256: 'a'.repeat(64),
+  method: 'owner',
+};
+const CONNECTED_ORG = {
+  ...OWN_STATEMENT,
+  basis: 'connected_org_statement',
+  connected_org_name: 'FIXTURE CORP',
+  connected_org_source: 'form1',
+};
+const MONEY_LIST = {
+  source_key: 'defund-israel',
+  issue_id: 'defund-israel',
+  subject: 'A fixture subject',
+  scan_terms: ['FIXTURE', "FIXTURE'S & CO."],
+  exclusions: [],
+  queued_count: 2,
+  listed_count: 1,
+  rejected_count: 0,
+  equal_treatment: {
+    committees_listed: 1,
+    people_named: { democratic: 3, republican: 2, none: 0 },
+    as_of: DAY,
+  },
+  approved_on: null,
+  rubric_version: '2026.1',
+  checked_at: AT,
+};
+
+const VALID_R7: Record<(typeof MONEY_FILES_R7)[number], unknown> = {
+  ...VALID,
+  entity_topic_links: TOPIC_LINK,
+  issue_money_lists: MONEY_LIST,
+};
+
 /** The issue messages of a failed parse; [] when it passes. */
 function messages(schema: z.ZodType, row: unknown): string[] {
   const result = schema.safeParse(row);
@@ -710,6 +770,51 @@ describe('key sets equal the columns', () => {
   it.each(COLUMNS)('%s', (_table, schema, columns) => {
     expect(Object.keys(schema.shape).sort()).toEqual([...columns].sort());
   });
+
+  const TOPIC_COLUMNS: [string, { shape: object }, string[]][] = [
+    [
+      'entity_topic_links',
+      BEntityTopicLinkSchema,
+      [
+        'source_key',
+        'entity_key',
+        'issue_id',
+        'basis',
+        'term',
+        'quote',
+        'quote_url',
+        'quote_read_on',
+        'saved_copy_sha256',
+        'connected_org_name',
+        'connected_org_source',
+        'status',
+        'method',
+        'reviewed_on',
+      ],
+    ],
+    [
+      'issue_money_lists',
+      BIssueMoneyListSchema,
+      [
+        'source_key',
+        'issue_id',
+        'subject',
+        'scan_terms',
+        'exclusions',
+        'queued_count',
+        'listed_count',
+        'rejected_count',
+        'equal_treatment',
+        'approved_on',
+        'rubric_version',
+        'checked_at',
+      ],
+    ],
+  ];
+
+  it.each(TOPIC_COLUMNS)('%s', (_table, schema, columns) => {
+    expect(Object.keys(schema.shape).sort()).toEqual([...columns].sort());
+  });
 });
 
 describe('no private field exists', () => {
@@ -771,8 +876,8 @@ describe('no private field exists', () => {
 });
 
 describe('one valid row per schema parses', () => {
-  it.each(MONEY_FILES_R6.map((file) => [file]))('%s', (file) => {
-    expect(messages(MONEY_ROW_SCHEMAS[file], VALID[file])).toEqual([]);
+  it.each(MONEY_FILES_R7.map((file) => [file]))('%s', (file) => {
+    expect(messages(MONEY_ROW_SCHEMAS[file], VALID_R7[file])).toEqual([]);
   });
 
   it('the other valid forms parse', () => {
@@ -786,9 +891,9 @@ describe('one valid row per schema parses', () => {
   });
 
   it('MONEY_ROW_SCHEMAS has one strict schema per file', () => {
-    expect(Object.keys(MONEY_ROW_SCHEMAS)).toEqual([...MONEY_FILES_R6]);
-    for (const file of MONEY_FILES_R6) {
-      const row = VALID[file] as Record<string, unknown>;
+    expect(Object.keys(MONEY_ROW_SCHEMAS)).toEqual([...MONEY_FILES_R7]);
+    for (const file of MONEY_FILES_R7) {
+      const row = VALID_R7[file] as Record<string, unknown>;
       expect(MONEY_ROW_SCHEMAS[file].safeParse({ ...row, extra: 1 }).success).toBe(false);
     }
   });
@@ -1237,5 +1342,82 @@ describe('resolution and label rows of the money file list', () => {
     expect(BOverrideResolutionSchema.safeParse(OVERRIDE_RESOLUTION).success).toBe(true);
     expect(BRecordReportResolutionSchema.safeParse(REPORT_RESOLUTION).success).toBe(true);
     expect(BLabelChangeSchema.safeParse(LABEL_CHANGE).success).toBe(true);
+  });
+});
+
+describe('topic list refinements', () => {
+  it('a listed topic link of each basis parses', () => {
+    expect(messages(BEntityTopicLinkSchema, TOPIC_LINK)).toEqual([]);
+    expect(messages(BEntityTopicLinkSchema, OWN_STATEMENT)).toEqual([]);
+    expect(messages(BEntityTopicLinkSchema, CONNECTED_ORG)).toEqual([]);
+    expect(messages(BEntityTopicLinkSchema, { ...OWN_STATEMENT, status: 'withdrawn' })).toEqual([]);
+  });
+
+  failsWith([
+    [
+      'entity_topic_links_basis_shape_check',
+      BEntityTopicLinkSchema,
+      { ...TOPIC_LINK, quote: 'A fixture committee statement of purpose.' },
+    ],
+    [
+      'entity_topic_links_basis_shape_check',
+      BEntityTopicLinkSchema,
+      { ...OWN_STATEMENT, connected_org_name: 'FIXTURE CORP' },
+    ],
+    [
+      'entity_topic_links_basis_shape_check',
+      BEntityTopicLinkSchema,
+      { ...CONNECTED_ORG, connected_org_source: null },
+    ],
+    [
+      'source_key must be the topic link key',
+      BEntityTopicLinkSchema,
+      { ...TOPIC_LINK, source_key: 'fec:C99999901|climate' },
+    ],
+    [
+      'issue_money_lists_key_check',
+      BIssueMoneyListSchema,
+      { ...MONEY_LIST, source_key: 'climate' },
+    ],
+  ]);
+
+  it('status queued, basis described_by and a lower-case scan term fail', () => {
+    expect(BEntityTopicLinkSchema.safeParse({ ...TOPIC_LINK, status: 'queued' }).success).toBe(
+      false,
+    );
+    expect(BEntityTopicLinkSchema.safeParse({ ...TOPIC_LINK, basis: 'described_by' }).success).toBe(
+      false,
+    );
+    expect(BIssueMoneyListSchema.safeParse({ ...MONEY_LIST, scan_terms: ['israel'] }).success).toBe(
+      false,
+    );
+    expect(BIssueMoneyListSchema.safeParse({ ...MONEY_LIST, scan_terms: [] }).success).toBe(false);
+  });
+});
+
+describe('money file lists', () => {
+  it('MONEY_FILES_R7 has 16 names in load order and MONEY_FILES_R6 is unchanged', () => {
+    expect([...MONEY_FILES_R7]).toEqual([
+      'entity_groups',
+      'donor_entities',
+      'donor_entity_names',
+      'entity_links',
+      'money_scopes',
+      'money_filers',
+      'money_filings',
+      'finance_filer_links',
+      'money_receipts',
+      'money_person_cycles',
+      'money_comparisons',
+      'entity_topic_links',
+      'issue_money_lists',
+      'label_changes',
+      'override_resolutions',
+      'record_report_resolutions',
+    ]);
+    expect([...MONEY_FILES_R6]).toEqual(
+      MONEY_FILES_R7.filter((f) => f !== 'entity_topic_links' && f !== 'issue_money_lists'),
+    );
+    expect(MONEY_FILES_R6).toHaveLength(14);
   });
 });
