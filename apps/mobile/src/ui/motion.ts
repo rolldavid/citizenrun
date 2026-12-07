@@ -1088,6 +1088,56 @@ export function useVideoAutoplayAllowed(): boolean {
   return !useReducedMotion();
 }
 
+/**
+ * C-SwipeRow: a horizontal offset that follows a gesture and settles open or closed on the snap
+ * spring (a jump under reduced motion).
+ *
+ * `offset` is 0 while the row is closed and `-openWidth` while it is open; a gesture writes it on
+ * the UI thread. `settle` is a worklet, the same function for the life of the component: it springs
+ * `offset` to its end on motion.spring.snap, or sets it there at once under reduced motion, where a
+ * slide has no fade to become. A worklet calls it directly; the JS thread calls it through
+ * scheduleOnUI.
+ */
+export function useSwipeReveal(openWidth: number): {
+  offset: SharedValue<number>;
+  style: AnimatedStyle;
+  settle: (open: boolean) => void;
+} {
+  const reduced = useReducedMotion();
+  const offset = useSharedValue(0);
+  // The setting and the width as a worklet can read them.
+  const still = useSharedValue(reduced);
+  const width = useSharedValue(openWidth);
+
+  useEffect(() => {
+    still.set(reduced);
+  }, [reduced, still]);
+  useEffect(() => {
+    width.set(openWidth);
+  }, [openWidth, width]);
+
+  const settle = useCallback(
+    (open: boolean): void => {
+      'worklet';
+      const to = open ? -width.get() : 0;
+      if (still.get()) {
+        cancelAnimation(offset);
+        offset.set(to);
+        return;
+      }
+      offset.set(withSpring(to, SNAP_SPRING));
+    },
+    [offset, still, width],
+  );
+
+  const style = useWorkletStyle(() => {
+    'worklet';
+    return { transform: [{ translateX: offset.get() }] };
+  }, [offset]);
+
+  return { offset, style, settle };
+}
+
 type OnceKind = 'meters' | 'ring' | 'number' | 'done' | 'enter' | 'fill';
 
 // Kept outside any list cell, so an item scrolled away and back does not replay (D-178).

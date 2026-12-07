@@ -14,6 +14,7 @@ import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
 import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
+import * as bannerFixtures from '@/ui/components/banner.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
 import * as calendarListFixtures from '@/ui/components/calendar-list.fixtures';
@@ -23,6 +24,7 @@ import * as checklistStepFixtures from '@/ui/components/checklist-step.fixtures'
 import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
+import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
@@ -98,6 +100,7 @@ import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
 import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
+import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
 import * as searchFieldFixtures from '@/ui/components/search-field.fixtures';
@@ -109,7 +112,9 @@ import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
 import * as sourcesSheetFixtures from '@/ui/components/sources-sheet.fixtures';
+import * as statRowFixtures from '@/ui/components/stat-row.fixtures';
 import * as stickyFooterFixtures from '@/ui/components/sticky-footer.fixtures';
+import * as swipeRowFixtures from '@/ui/components/swipe-row.fixtures';
 import * as switchFixtures from '@/ui/components/switch.fixtures';
 import * as systemScreenFixtures from '@/ui/components/system-screen.fixtures';
 import * as tableFixtures from '@/ui/components/table.fixtures';
@@ -278,6 +283,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-SourcesSheet', slug: 'sources-sheet', states: Object.keys(sourcesSheetFixtures.STATES) },
   { id: 'C-Prose', slug: 'prose', states: Object.keys(proseFixtures.STATES) },
   { id: 'C-PhotoCredit', slug: 'photo-credit', states: Object.keys(photoCreditFixtures.STATES) },
+  { id: 'C-StatRow', slug: 'stat-row', states: Object.keys(statRowFixtures.STATES) },
   { id: 'C-BigNumber', slug: 'big-number', states: Object.keys(bigNumberFixtures.STATES) },
   { id: 'C-DealLine', slug: 'deal-line', states: Object.keys(dealLineFixtures.STATES) },
   { id: 'C-Meter', slug: 'meter', states: Object.keys(meterFixtures.STATES) },
@@ -327,6 +333,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     slug: 'post-state-block',
     states: Object.keys(postStateBlockFixtures.STATES),
   },
+  { id: 'C-CommentRow', slug: 'comment-row', states: Object.keys(commentRowFixtures.STATES) },
   { id: 'C-AvatarStack', slug: 'avatar-stack', states: Object.keys(avatarStackFixtures.STATES) },
   {
     id: 'C-NotificationRow',
@@ -338,6 +345,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     slug: 'shared-item-card',
     states: Object.keys(sharedItemCardFixtures.STATES),
   },
+  { id: 'C-ReportSheet', slug: 'report-sheet', states: Object.keys(reportSheetFixtures.STATES) },
   { id: 'C-MapSheet', slug: 'map-sheet', states: Object.keys(mapSheetFixtures.STATES) },
   { id: 'C-FilterSheet', slug: 'filter-sheet', states: Object.keys(filterSheetFixtures.STATES) },
   { id: 'MiniMapStill', slug: 'mini-map-still', states: Object.keys(miniMapStillFixtures.STATES) },
@@ -357,7 +365,9 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(petitionTrackerFixtures.STATES),
   },
   { id: 'C-CalendarList', slug: 'calendar-list', states: Object.keys(calendarListFixtures.STATES) },
+  { id: 'C-Banner', slug: 'banner', states: Object.keys(bannerFixtures.STATES) },
   { id: 'C-HeldMedia', slug: 'held-media', states: Object.keys(heldMediaFixtures.STATES) },
+  { id: 'C-SwipeRow', slug: 'swipe-row', states: Object.keys(swipeRowFixtures.STATES) },
   { id: 'C-Pill', slug: 'pill', states: Object.keys(pillFixtures.STATES) },
   { id: 'C-Hero', slug: 'hero', states: Object.keys(heroFixtures.STATES) },
   { id: 'C-FeaturedCard', slug: 'featured-card', states: Object.keys(featuredCardFixtures.STATES) },
@@ -629,6 +639,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-SourcesSheet',
       'C-Prose',
       'C-PhotoCredit',
+      'C-StatRow',
       'C-BigNumber',
       'C-DealLine',
       'C-Meter',
@@ -652,9 +663,11 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-VideoPlayer',
       'C-MediaGrid',
       'C-PostStateBlock',
+      'C-CommentRow',
       'C-AvatarStack',
       'C-NotificationRow',
       'C-SharedItemCard',
+      'C-ReportSheet',
       'C-MapSheet',
       'C-FilterSheet',
       'MiniMapStill',
@@ -662,7 +675,9 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-EligibilityRow',
       'C-PetitionTracker',
       'C-CalendarList',
+      'C-Banner',
       'C-HeldMedia',
+      'C-SwipeRow',
       'C-Pill',
       'C-Hero',
       'C-FeaturedCard',

@@ -15,6 +15,7 @@ import { ActionRow } from '@/ui/components/action-row';
 import { AddressField } from '@/ui/components/address-field';
 import { Avatar } from '@/ui/components/avatar';
 import { AvatarStack } from '@/ui/components/avatar-stack';
+import { Banner } from '@/ui/components/banner';
 import { BigNumber } from '@/ui/components/big-number';
 import { Button } from '@/ui/components/button';
 import { CalendarList } from '@/ui/components/calendar-list';
@@ -24,6 +25,7 @@ import { ChecklistStep } from '@/ui/components/checklist-step';
 import { Chip } from '@/ui/components/chip';
 import { ChipRow } from '@/ui/components/chip-row';
 import { CodeField } from '@/ui/components/code-field';
+import { CommentRow } from '@/ui/components/comment-row';
 import { ConfidenceBadge } from '@/ui/components/confidence-badge';
 import { CommitteeFacts } from '@/ui/components/committee-facts';
 import { CommitteeHeader } from '@/ui/components/committee-header';
@@ -98,6 +100,7 @@ import { Radio } from '@/ui/components/radio';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { ReceiptLinks } from '@/ui/components/receipt-links';
 import { RecordReportSheet } from '@/ui/components/record-report-sheet';
+import { ReportSheet } from '@/ui/components/report-sheet';
 import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
 import { SearchField } from '@/ui/components/search-field';
@@ -109,7 +112,9 @@ import { Sheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
 import { SourceLink } from '@/ui/components/source-link';
 import { SourcesSheet } from '@/ui/components/sources-sheet';
+import { StatRow } from '@/ui/components/stat-row';
 import { StickyFooter } from '@/ui/components/sticky-footer';
+import { SwipeRow } from '@/ui/components/swipe-row';
 import { Switch } from '@/ui/components/switch';
 import { SystemScreen } from '@/ui/components/system-screen';
 import { Table } from '@/ui/components/table';
@@ -165,6 +170,7 @@ import type {
   RadioGroupProps,
   RadioProps,
   RecordReportSheetProps,
+  ReportSheetProps,
   RightColumnProps,
   SearchFieldProps,
   SegmentedControlProps,
@@ -182,6 +188,7 @@ import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
 import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
+import * as bannerFixtures from '@/ui/components/banner.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
 import * as calendarListFixtures from '@/ui/components/calendar-list.fixtures';
@@ -191,6 +198,7 @@ import * as checklistStepFixtures from '@/ui/components/checklist-step.fixtures'
 import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
+import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
@@ -266,6 +274,7 @@ import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
 import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
+import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
 import * as searchFieldFixtures from '@/ui/components/search-field.fixtures';
@@ -277,7 +286,9 @@ import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
 import * as sourcesSheetFixtures from '@/ui/components/sources-sheet.fixtures';
+import * as statRowFixtures from '@/ui/components/stat-row.fixtures';
 import * as stickyFooterFixtures from '@/ui/components/sticky-footer.fixtures';
+import * as swipeRowFixtures from '@/ui/components/swipe-row.fixtures';
 import * as switchFixtures from '@/ui/components/switch.fixtures';
 import * as systemScreenFixtures from '@/ui/components/system-screen.fixtures';
 import * as tableFixtures from '@/ui/components/table.fixtures';
@@ -1575,6 +1586,48 @@ function RecordReportSheetSpecimen({
 }
 
 /**
+ * One state of C-ReportSheet: the button that opens it, and the sheet, closed until then. The
+ * specimen holds what is chosen and typed, from the state's own values, so the form can be used;
+ * nothing is sent, and closing the sheet puts the state's values back.
+ */
+function ReportSheetSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: ReportSheetProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState(fixture.reason);
+  const [detail, setDetail] = useState(fixture.detail);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.open-report-sheet-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <ReportSheet
+        {...fixture}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          setReason(fixture.reason);
+          setDetail(fixture.detail);
+        }}
+        reason={reason}
+        onReasonChange={setReason}
+        detail={detail}
+        onDetailChange={setDetail}
+      />
+    </>
+  );
+}
+
+/**
  * A frame that stands in for a window `width` points wide: outlined, with the gutters such a
  * window has. In a gallery narrower than the frame the gallery's own column is the window, so the
  * frame takes the column, with no outline and no gutters of its own.
@@ -1937,6 +1990,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   }),
   section('C-Prose', 'prose', 'full', Prose, proseFixtures),
   section('C-PhotoCredit', 'photo-credit', 'narrow', PhotoCredit, photoCreditFixtures),
+  section('C-StatRow', 'stat-row', 'wide', StatRow, statRowFixtures),
   section('C-BigNumber', 'big-number', 'wide', BigNumber, bigNumberFixtures),
   section('C-DealLine', 'deal-line', 'wide', DealLine, dealLineFixtures),
   section('C-Meter', 'meter', 'wide', Meter, meterFixtures),
@@ -2041,6 +2095,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   ),
   mediaGridSection(),
   section('C-PostStateBlock', 'post-state-block', 'wide', PostStateBlock, postStateBlockFixtures),
+  section('C-CommentRow', 'comment-row', 'wide', CommentRow, commentRowFixtures),
   section('C-AvatarStack', 'avatar-stack', 'narrow', AvatarStack, avatarStackFixtures),
   section(
     'C-NotificationRow',
@@ -2050,6 +2105,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     notificationRowFixtures,
   ),
   section('C-SharedItemCard', 'shared-item-card', 'wide', SharedItemCard, sharedItemCardFixtures),
+  fixtureSection<ReportSheetProps>(
+    'C-ReportSheet',
+    'report-sheet',
+    'wide',
+    reportSheetFixtures,
+    (fixture, state) => <ReportSheetSpecimen state={state} fixture={fixture} />,
+  ),
   mapSheetSection(),
   fixtureSection<FilterSheetProps>(
     'C-FilterSheet',
@@ -2069,7 +2131,10 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     petitionTrackerFixtures,
   ),
   section('C-CalendarList', 'calendar-list', 'wide', CalendarList, calendarListFixtures),
+  // A banner runs from edge to edge of what holds it.
+  section('C-Banner', 'banner', 'full', Banner, bannerFixtures),
   section<HeldMediaProps>('C-HeldMedia', 'held-media', 'wide', HeldMedia, heldMediaFixtures),
+  section('C-SwipeRow', 'swipe-row', 'wide', SwipeRow, swipeRowFixtures),
   section('C-Pill', 'pill', 'narrow', Pill, pillFixtures),
   // A hero and a featured card stand on the page's ground, never inside a card.
   section('C-Hero', 'hero', 'full', Hero, heroFixtures),

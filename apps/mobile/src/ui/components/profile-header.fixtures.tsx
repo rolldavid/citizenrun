@@ -1,6 +1,7 @@
 import type { ColorToken } from '@/ui/tokens';
 
 import { AVATAR_PHOTO_FIXTURE } from './__fixtures__/avatar-photo';
+import { FIXTURE_PHOTO_1X1 } from './__fixtures__/media';
 import { Button } from './button';
 import { FollowButton } from './follow-button';
 import type { InteractionPreviewState } from './pressable';
@@ -39,6 +40,35 @@ function edit(testID: string): ProfileHeaderProps['actions'] {
       variant="secondary"
       label="Edit profile"
       onPress={() => undefined}
+      testID={testID}
+    />,
+  ];
+}
+
+/** Another person's account: the handle, a bio with a link in it, the link and the counts. */
+const USER = {
+  ...PERSON,
+  name: 'Renee Castillo',
+  handle: 'renee.castillo',
+  lines: [],
+  bio: 'Riverbend. Water board meetings, every one. https://example.test/riverbend',
+  link: { href: 'https://example.test/', domain: 'example.test' },
+  stats: [
+    { id: 'posts', text: '4 posts' },
+    { id: 'followers', text: '31 followers', href: '/u/renee.castillo/followers' },
+    { id: 'following', text: '58 following', href: '/u/renee.castillo/following' },
+  ],
+} as const;
+
+/** The account's follow button; it does nothing here. */
+function follow(following: boolean, testID: string): ProfileHeaderProps['actions'] {
+  return [
+    <FollowButton
+      key="follow"
+      following={following}
+      onToggle={() => undefined}
+      subject="Renee Castillo"
+      itemKey="fixture-user"
       testID={testID}
     />,
   ];
@@ -145,6 +175,62 @@ export const STATES = {
     },
     actions: edit('gallery.profile-header-own-profile-long-text-edit'),
     testID: 'gallery.profile-header-own-profile-long-text',
+  },
+  // Another person's account, as someone who does not follow it sees it.
+  user: {
+    ...USER,
+    actions: follow(false, 'gallery.profile-header-user-follow'),
+    testID: 'gallery.profile-header-user',
+  },
+  userFollowing: {
+    ...USER,
+    actions: follow(true, 'gallery.profile-header-user-following-follow'),
+    testID: 'gallery.profile-header-user-following',
+  },
+  // Nobody has set a name: the handle stands as the heading.
+  userNoName: {
+    ...USER,
+    name: null,
+    actions: follow(false, 'gallery.profile-header-user-no-name-follow'),
+    testID: 'gallery.profile-header-user-no-name',
+  },
+  // With no session the counts are read and lead nowhere, and there is nothing to press.
+  userLoggedOut: {
+    ...USER,
+    stats: [
+      { id: 'posts', text: '4 posts' },
+      { id: 'followers', text: '31 followers' },
+      { id: 'following', text: '58 following' },
+    ],
+    testID: 'gallery.profile-header-user-logged-out',
+  },
+  // The sentence stands in for everything under the name, and the one way back stays.
+  userBlocked: {
+    ...USER,
+    notice: 'You blocked this account.',
+    actions: [
+      <Button
+        key="unblock"
+        variant="secondary"
+        label="Unblock"
+        onPress={() => undefined}
+        testID="gallery.profile-header-user-blocked-unblock"
+      />,
+    ],
+    testID: 'gallery.profile-header-user-blocked',
+  },
+  // A bio as long as one may be: 160 characters.
+  userLongBio: {
+    ...USER,
+    bio: 'Riverbend. Water board meetings, every one. I post each agenda the night before and what they decided the morning after. Notes at https://example.test/riverbend',
+    actions: follow(false, 'gallery.profile-header-user-long-bio-follow'),
+    testID: 'gallery.profile-header-user-long-bio',
+  },
+  userWithPhoto: {
+    ...USER,
+    image: FIXTURE_PHOTO_1X1,
+    actions: follow(false, 'gallery.profile-header-user-with-photo-follow'),
+    testID: 'gallery.profile-header-user-with-photo',
   },
 } as const satisfies Readonly<Record<string, ProfileHeaderProps>>;
 

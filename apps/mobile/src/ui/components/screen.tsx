@@ -45,6 +45,7 @@ import type { Layout } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { gutter, size, space, z } from '@/ui/tokens';
 
+import { BannerSlotContext } from './banner';
 import { Notice } from './notice';
 
 export type ScreenProps = {
@@ -487,13 +488,18 @@ export function Screen({
       />
     </View>
   ) : null;
+  // The shell's banner stands in its slot: a banner of the screen's own gives way to it (C-Banner).
+  const shellBanner =
+    shell.banner === null ? null : (
+      <BannerSlotContext.Provider value={true}>{shell.banner}</BannerSlotContext.Provider>
+    );
   // On a screen that does not scroll, what scrolls away is drawn by the list inside it. The list
   // stands in the screen's box, and the top runs the width of the column as it does above a box.
   const listTop =
     barScrolls && !scroll ? (
       <View style={outOf(frame.box)}>
         {bar}
-        {shell.banner}
+        {shellBanner}
         {offlineLine}
       </View>
     ) : null;
@@ -523,7 +529,7 @@ export function Screen({
                           scrollEventThrottle={SCROLL_EVENTS_MS}
                         >
                           {barScrolls ? bar : null}
-                          {shell.banner}
+                          {shellBanner}
                           {offlineLine}
                           <View style={[frame.box, GROW]}>
                             {/* The panes of a split screen fill their row, so they enter by themselves. */}
@@ -532,7 +538,7 @@ export function Screen({
                         </ScrollView>
                       ) : (
                         <View style={frame.column}>
-                          {listTop === null ? shell.banner : null}
+                          {listTop === null ? shellBanner : null}
                           {listTop === null ? offlineLine : null}
                           <View style={[frame.box, FILL]}>
                             <ScreenTopContext.Provider value={listTop}>
