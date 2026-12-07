@@ -55,7 +55,7 @@ const declaration: RuleDeclaration = {
     never: true,
     fields: ['opensOn', 'closesOn'],
     reason:
-      'The window opens 118 days before a primary on May 2 to 8, a Wednesday from January 4 to 10, and closes 88 days before it, a Friday from February 3 to 10; no legal holiday falls on those days, so the rollover rule never moves them.',
+      'The window opens 118 days before a primary on May 2 to 8, a Wednesday from January 4 to 11, and closes 88 days before it, a Friday from February 3 to 10; no legal holiday falls on those days, so the rollover rule never moves them.',
   },
 };
 

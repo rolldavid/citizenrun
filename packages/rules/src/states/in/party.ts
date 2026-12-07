@@ -150,7 +150,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 
 /** The declaration of candidacy: 118 days to noon 88 days before the primary, no petition. */
 function declarationTrack(primary: IsoDate): TrackOut {
-  // The window opens on a Wednesday from 4 to 10 January and closes on a Friday from 3 to 10
+  // The window opens on a Wednesday from 4 to 11 January and closes on a Friday from 3 to 10
   // February; no legal holiday can fall on those days, so the rollover rule never moves them.
   return {
     track: 'party_primary',
