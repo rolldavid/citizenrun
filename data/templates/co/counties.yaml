@@ -731,10 +731,18 @@ government_types:
         title: 'District Attorney, 1st Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -772,10 +780,18 @@ government_types:
         title: 'District Attorney, 3rd Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -813,10 +829,18 @@ government_types:
         title: 'District Attorney, 4th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -854,10 +878,18 @@ government_types:
         title: 'District Attorney, 5th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -895,10 +927,18 @@ government_types:
         title: 'District Attorney, 6th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -936,10 +976,18 @@ government_types:
         title: 'District Attorney, 7th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -977,10 +1025,18 @@ government_types:
         title: 'District Attorney, 8th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1018,10 +1074,18 @@ government_types:
         title: 'District Attorney, 9th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1059,10 +1123,18 @@ government_types:
         title: 'District Attorney, 10th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1100,10 +1172,18 @@ government_types:
         title: 'District Attorney, 11th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1141,10 +1221,18 @@ government_types:
         title: 'District Attorney, 12th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1182,10 +1270,18 @@ government_types:
         title: 'District Attorney, 13th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1223,10 +1319,18 @@ government_types:
         title: 'District Attorney, 14th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1264,10 +1368,18 @@ government_types:
         title: 'District Attorney, 15th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1305,10 +1417,18 @@ government_types:
         title: 'District Attorney, 16th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1346,10 +1466,18 @@ government_types:
         title: 'District Attorney, 17th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1387,10 +1515,18 @@ government_types:
         title: 'District Attorney, 18th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1428,10 +1564,18 @@ government_types:
         title: 'District Attorney, 19th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1469,10 +1613,18 @@ government_types:
         title: 'District Attorney, 20th Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1510,10 +1662,18 @@ government_types:
         title: 'District Attorney, 21st Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1551,10 +1711,18 @@ government_types:
         title: 'District Attorney, 22nd Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
@@ -1592,10 +1760,18 @@ government_types:
         title: 'District Attorney, 23rd Judicial District'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
         stagger:
           - group: 'A'
             seats: 1
