@@ -1,0 +1,2565 @@
+schema_version: 1
+state: DC
+calendar_pages:
+  - url: https://www.dcboe.org/candidates/anc-advisory-neighborhood-commissioners
+    scope: city
+    notes: 'The Board of Elections page for Advisory Neighborhood Commissioner candidates: the petition pick-up and filing dates of each election.'
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21
+      quote: 'There is established the Office of Mayor of the District of Columbia; and the Mayor shall be elected by the registered qualified electors of the District.'
+      citation: D.C. Code § 1-204.21(a)
+    offices:
+      - key: anc-1a
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-1a
+            quote: '1A09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 1A commissioners by single member district'
+          label_pattern: '1A0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-1a10
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://oanc.dc.gov/anc-profile/anc-1a
+            quote: '1A10'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 1A commissioners by single member district'
+          label_pattern: '1A10'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-1b
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-1b
+            quote: '1B09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 1B commissioners by single member district'
+          label_pattern: '1B0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-1c
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-1c
+            quote: '1C09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 1C commissioners by single member district'
+          label_pattern: '1C0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-1d
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-1d
+            quote: '1D07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 1D commissioners by single member district'
+          label_pattern: '1D0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-1e
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-1e
+            quote: '1E07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 1E commissioners by single member district'
+          label_pattern: '1E0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-2a
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-2a
+            quote: '2A09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 2A commissioners by single member district'
+          label_pattern: '2A0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-2b
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-2b
+            quote: '2B09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 2B commissioners by single member district'
+          label_pattern: '2B0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-2c
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://oanc.dc.gov/anc-profile/anc-2c
+            quote: '2C04'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 2C commissioners by single member district'
+          label_pattern: '2C0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-2d
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 2
+            source_url: https://oanc.dc.gov/anc-profile/anc-2d
+            quote: '2D02'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 2D commissioners by single member district'
+          label_pattern: '2D0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-2e
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://oanc.dc.gov/anc-profile/anc-2e
+            quote: '2E08'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 2E commissioners by single member district'
+          label_pattern: '2E0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-2f
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://oanc.dc.gov/anc-profile/anc-2f
+            quote: '2F08'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 2F commissioners by single member district'
+          label_pattern: '2F0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-2g
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://oanc.dc.gov/anc-profile/anc-2g
+            quote: '2G06'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 2G commissioners by single member district'
+          label_pattern: '2G0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-3a
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://oanc.dc.gov/anc-profile/anc-3a
+            quote: '3A05'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 3A commissioners by single member district'
+          label_pattern: '3A0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-3b
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://oanc.dc.gov/anc-profile/anc-3b
+            quote: '3B06'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 3B commissioners by single member district'
+          label_pattern: '3B0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-3c
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://oanc.dc.gov/anc-profile/anc-3c
+            quote: '3C08'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 3C commissioners by single member district'
+          label_pattern: '3C0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-3d
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-3d
+            quote: '3D07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 3D commissioners by single member district'
+          label_pattern: '3D0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-3e
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://oanc.dc.gov/anc-profile/anc-3e
+            quote: '3E08'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 3E commissioners by single member district'
+          label_pattern: '3E0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-3f
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://oanc.dc.gov/anc-profile/anc-3f
+            quote: '3F06'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 3F commissioners by single member district'
+          label_pattern: '3F0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-3g
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-34g
+            quote: '3G07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 3G commissioners by single member district'
+          label_pattern: '3G0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-4a
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-4a
+            quote: '4A07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 4A commissioners by single member district'
+          label_pattern: '4A0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-4b
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-4b
+            quote: '4B09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 4B commissioners by single member district'
+          label_pattern: '4B0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-4b10
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://oanc.dc.gov/anc-profile/anc-4b
+            quote: '4B10'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 4B commissioners by single member district'
+          label_pattern: '4B10'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-4c
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-4c
+            quote: '4C07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 4C commissioners by single member district'
+          label_pattern: '4C0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-4d
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://oanc.dc.gov/anc-profile/anc-4d
+            quote: '4D08'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 4D commissioners by single member district'
+          label_pattern: '4D0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-4e
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://oanc.dc.gov/anc-profile/anc-4e
+            quote: '4E06'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 4E commissioners by single member district'
+          label_pattern: '4E0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-5a
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-5a
+            quote: '5A09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 5A commissioners by single member district'
+          label_pattern: '5A0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-5b
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-5b
+            quote: '5B07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 5B commissioners by single member district'
+          label_pattern: '5B0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-5c
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-5c
+            quote: '5C07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 5C commissioners by single member district'
+          label_pattern: '5C0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-5d
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-5d
+            quote: '5D09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 5D commissioners by single member district'
+          label_pattern: '5D0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-5e
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://oanc.dc.gov/anc-profile/anc-5e
+            quote: '5E06'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 5E commissioners by single member district'
+          label_pattern: '5E0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-5f
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-5f
+            quote: '5F07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 5F commissioners by single member district'
+          label_pattern: '5F0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-6a
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-6a
+            quote: '6A07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 6A commissioners by single member district'
+          label_pattern: '6A0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-6b
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-6b
+            quote: '6B09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 6B commissioners by single member district'
+          label_pattern: '6B0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-6c
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-6c
+            quote: '6C07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 6C commissioners by single member district'
+          label_pattern: '6C0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-6d
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://oanc.dc.gov/anc-profile/anc-6d
+            quote: '6D08'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 6D commissioners by single member district'
+          label_pattern: '6D0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-6e
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-6e
+            quote: '6E09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 6E commissioners by single member district'
+          label_pattern: '6E0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-68f
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://oanc.dc.gov/anc-profile/anc-68f
+            quote: '6/8F05'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 6/8F commissioners by single member district'
+          label_pattern: '6/8F0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-7b
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-7b
+            quote: '7B09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 7B commissioners by single member district'
+          label_pattern: '7B0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-7c
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-7c
+            quote: '7C09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 7C commissioners by single member district'
+          label_pattern: '7C0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-7d
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-7d
+            quote: '7D09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 7D commissioners by single member district'
+          label_pattern: '7D0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-7d10
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://oanc.dc.gov/anc-profile/anc-7d
+            quote: '7D10'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 7D commissioners by single member district'
+          label_pattern: '7D10'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-7e
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-7e
+            quote: '7E07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 7E commissioners by single member district'
+          label_pattern: '7E0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-7f
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://oanc.dc.gov/anc-profile/anc-7f
+            quote: '7F08'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 7F commissioners by single member district'
+          label_pattern: '7F0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-8a
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-8a
+            quote: '8A07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 8A commissioners by single member district'
+          label_pattern: '8A0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-8b
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://oanc.dc.gov/anc-profile/anc-8b
+            quote: '8B07'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 8B commissioners by single member district'
+          label_pattern: '8B0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-8c
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://oanc.dc.gov/anc-profile/anc-8c
+            quote: '8C08'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 8C commissioners by single member district'
+          label_pattern: '8C0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-8d
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://oanc.dc.gov/anc-profile/anc-8d
+            quote: '8D08'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 8D commissioners by single member district'
+          label_pattern: '8D0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: anc-8e
+        office_type: city-council
+        applies_to: null
+        title: 'Advisory Neighborhood Commissioner, Single Member District {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://oanc.dc.gov/anc-profile/anc-8e
+            quote: '8E09'
+            citation: 'Office of Advisory Neighborhood Commissions, ANC 8E commissioners by single member district'
+          label_pattern: '8E0{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.06
+          quote: 'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which shall begin at noon on the 2nd day of January next following the date of election of such member, or at noon on the day after the date the Board certifies the election of such member, whichever is later.'
+          citation: D.C. Code § 1-309.06(b)(1)
+        term_limit_terms: null
+        schedule: dc_muni_anc
+        track_set: dc_muni_anc_petition
+        partisan:
+          value: false
+          source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.04
+          quote: 'the Council shall then establish by resolution a nonpartisan elected Advisory Neighborhood Commission for such area, with its members to be elected from the single-member districts established for such area.'
+          citation: D.C. Code § 1-309.04(b)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered qualified elector residing in the single-member district'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Is a registered qualified elector actually residing in the single-member district from which the person was elected;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(A)'
+          - kind: residency
+            value: 'resident of the single-member district for the 60 days before filing the nominating petition'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Has been residing in such district continuously for the 60 days immediately preceding the day on which the person files the nominating petitions as a candidate as such a member;'
+            citation: 'D.C. Code § 1-309.05(a)(1)(B)'
+          - kind: other
+            value: 'holds no other elected public office'
+            source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.05
+            quote: 'Holds no other elected public office; and'
+            citation: 'D.C. Code § 1-309.05(a)(1)(C)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
