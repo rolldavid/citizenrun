@@ -214,7 +214,7 @@ const FILING_2022: Computed<IsoDate> = {
 const WITHDRAWAL = cite(
   'Md. Code, Election Law §§ 5-502(a), 1-301(b)',
   LAW('gel', '5-502'),
-  '(a) Subject to § 5–402 of this title, an individual who has filed a certificate of candidacy may withdraw the candidacy by filing a certificate of withdrawal on the form prescribed by the State Board within 10 days after the filing date established under § 5–303 of this title. (b) If a computation of time would require an act to be performed on a Saturday, Sunday, or legal holiday, the act shall be performed on the next regular business day following that Saturday, Sunday, or legal holiday.',
+  '(a) Subject to § 5–402 of this title, an individual who has filed a certificate of candidacy may withdraw the candidacy by filing a certificate of withdrawal on the form prescribed by the State Board within 10 days after the filing date established under § 5–303 of this title.',
   WITHDRAWAL_RULE_FROM,
 );
 const FILE_WITH_STATE_BOARD = cite(
@@ -256,7 +256,7 @@ const PETITION_SIGNERS = cite(
 const WRITE_IN_DUE = cite(
   'Md. Code, Election Law §§ 5-303(c)(2), 10-301.1(c)(1)',
   LAW('gel', '5-303'),
-  '(c) Except as provided in subsection (d) of this section, the certificate of candidacy for the election of a write–in candidate shall be filed by the earlier of: (1) 7 days after a total expenditure of at least $51 is made to promote the candidacy by a campaign finance entity of the candidate; or (2) 5 p.m. on the 7th day preceding the start of early voting for which the certificate is filed. (c) Each early voting center shall be open for voting as follows: (1) beginning the second Thursday before a primary or general election through the Thursday before the election;',
+  '(c) Except as provided in subsection (d) of this section, the certificate of candidacy for the election of a write–in candidate shall be filed by the earlier of: (1) 7 days after a total expenditure of at least $51 is made to promote the candidacy by a campaign finance entity of the candidate; or (2) 5 p.m. on the 7th day preceding the start of early voting for which the certificate is filed.',
   RULES_FROM,
 );
 /** The 2020 general's early voting began on Monday 26 October; the calendar's write-in deadline. */

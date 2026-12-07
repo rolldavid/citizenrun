@@ -7,7 +7,9 @@ import { US_REPRESENTATIVE, primaryCases } from './offices.ts';
 const QUOTE_DATES =
   'Primary Election - June 2, 2020 (changed from April 28, 2020) General Election - November 3, 2020';
 const QUOTE_FILING =
-  'Friday, January 24, 2020 9 pm Certificate of Candidacy Deadline for candidates to file a Certificate of Candidacy . 95 days before the primary election. EL § 5-303(a)(2) Monday, February 3, 2020 Withdrawal of Candidacy Deadline to withdraw candidacy. Within 10 days after deadline for filing Certificate of Candidacy . EL § 5-502(a)';
+  'Friday, January 24, 2020 9 pm Certificate of Candidacy Deadline for candidates to file a Certificate of Candidacy . 95 days before the primary election. EL § 5-303(a)(2)';
+const QUOTE_WITHDRAWAL =
+  'Monday, February 3, 2020 Withdrawal of Candidacy Deadline to withdraw candidacy. Within 10 days after deadline for filing Certificate of Candidacy . EL § 5-502(a)';
 const OFFICES: readonly (readonly [string, Office])[] = [['us-house', US_REPRESENTATIVE]];
 
 export const fixture: RulesFixture = {
@@ -31,16 +33,20 @@ export const fixture: RulesFixture = {
       quote: QUOTE_DATES,
     },
   ],
-  cases: primaryCases(
-    2020,
-    '2020-06-02',
-    OFFICES,
-    {
-      track: 'party_primary',
-      closesOn: '2020-01-24',
-      closesTime: '21:00',
-      withdrawalDeadline: '2020-02-03',
-    },
-    QUOTE_FILING,
-  ),
+  cases: [
+    ...primaryCases(
+      2020,
+      '2020-06-02',
+      OFFICES,
+      { track: 'party_primary', closesOn: '2020-01-24', closesTime: '21:00' },
+      QUOTE_FILING,
+    ),
+    ...primaryCases(
+      2020,
+      '2020-06-02',
+      OFFICES,
+      { track: 'party_primary', withdrawalDeadline: '2020-02-03' },
+      QUOTE_WITHDRAWAL,
+    ).map((c) => ({ ...c, id: `${c.id}-withdrawal` })),
+  ],
 };
