@@ -19,7 +19,7 @@ import {
 } from '@citizenrun/db/testing';
 import type { UserOverrides } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
-import { postMediaKeys, postPrefix } from '@citizenrun/shared/storage';
+import { createS3Client, postMediaKeys, postPrefix } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
@@ -168,11 +168,21 @@ async function stored(key: string): Promise<Uint8Array> {
   return bytes;
 }
 
-// The test media bucket under a name no bucket can have: the local store creates a bucket on its
-// first write, so the underscore keeps every call failing.
-async function missingBucket(): Promise<Bucket> {
+// The test media bucket behind an endpoint nothing listens on, so every call fails in transport.
+// A missing bucket name does not model an outage: the local store answers HeadObject on it with a
+// bare 404, which reads as a missing upload and refuses the post for good.
+async function unreachableBucket(): Promise<Bucket> {
   const media = await getTestBucket('media');
-  return { client: media.client, bucket: `${media.bucket}_gone` };
+  return {
+    client: createS3Client({
+      endpoint: 'http://127.0.0.1:1',
+      region: 'us-east-1',
+      accessKeyId: 'unreachable',
+      secretAccessKey: 'unreachable',
+      forcePathStyle: true,
+    }),
+    bucket: media.bucket,
+  };
 }
 
 /** A PNG with an alpha channel, half transparent. */
@@ -937,7 +947,7 @@ describe('J-media.process for a post photo', () => {
   it('the third failure marks the post failed and deletes objects', async () => {
     const clock = new FakeClock();
     const fixture = await postPhoto(clock, await solidJpeg(1000, 700));
-    const media = await missingBucket();
+    const media = await unreachableBucket();
 
     const first = await run(fixture, { clock, media, retryCount: 0 });
     expect(first.outcome).toBe('failed');
@@ -977,7 +987,7 @@ describe('J-media.process for a post photo', () => {
   it('a live transition for a suspended author is refused', async () => {
     const clock = new FakeClock();
     const fixture = await postPhoto(clock, await solidJpeg(800, 600), {
-      authorOverrides: { status: 'suspended' },
+      authorOverrides: { status: 'suspended', suspendedAt: clock.now(), suspendedReason: 'spam' },
     });
 
     expect((await run(fixture, { clock })).outcome).toBe('completed');

@@ -19,7 +19,7 @@ import {
   resetStorage,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
-import { postPrefix } from '@citizenrun/shared/storage';
+import { createS3Client, postPrefix } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -121,10 +121,21 @@ async function outsideSeen(): Promise<boolean> {
   return row.enabled;
 }
 
-// The test media bucket under a name no bucket can have, so every call fails.
-async function missingBucket(): Promise<Bucket> {
+// The test media bucket behind an endpoint nothing listens on, so every call fails in transport.
+// A missing bucket name does not model an outage: the local store answers HeadObject on it with a
+// bare 404, which reads as a missing upload and refuses the post for good.
+async function unreachableBucket(): Promise<Bucket> {
   const media = await getTestBucket('media');
-  return { client: media.client, bucket: `${media.bucket}_gone` };
+  return {
+    client: createS3Client({
+      endpoint: 'http://127.0.0.1:1',
+      region: 'us-east-1',
+      accessKeyId: 'unreachable',
+      secretAccessKey: 'unreachable',
+      forcePathStyle: true,
+    }),
+    bucket: media.bucket,
+  };
 }
 
 /** The refusal outcome every permanent failure shares (photo step 13). */
@@ -413,7 +424,7 @@ describe('J-media.process for a post video, before any tool runs', () => {
     const clock = new FakeClock();
     const fixture = await insertPostVideo(clock, mp4Head(512));
 
-    const result = await run(fixture, { clock, media: await missingBucket(), retryCount: 0 });
+    const result = await run(fixture, { clock, media: await unreachableBucket(), retryCount: 0 });
 
     expect(result.outcome).toBe('failed');
     expect((await postRow(fixture.post.id)).status).toBe('processing');

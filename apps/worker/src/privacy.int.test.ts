@@ -43,7 +43,7 @@ import {
   zzGeometry,
 } from '@citizenrun/db/testing';
 import { JOB_NAMES, newId } from '@citizenrun/shared';
-import { postMediaKeys } from '@citizenrun/shared/storage';
+import { createS3Client, postMediaKeys } from '@citizenrun/shared/storage';
 import type * as Shared from '@citizenrun/shared';
 import type { JobName } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
@@ -354,6 +354,23 @@ async function missingMediaBucket(): Promise<Bucket> {
   return { client: media.client, bucket: `${media.bucket}_gone` };
 }
 
+// The test media bucket behind an endpoint nothing listens on, so every call fails in transport.
+// A missing bucket name does not model an outage: the local store answers HeadObject on it with a
+// bare 404, which reads as a missing upload and refuses the post for good.
+async function unreachableMediaBucket(): Promise<Bucket> {
+  const media = await getTestBucket('media');
+  return {
+    client: createS3Client({
+      endpoint: 'http://127.0.0.1:1',
+      region: 'us-east-1',
+      accessKeyId: 'unreachable',
+      secretAccessKey: 'unreachable',
+      forcePathStyle: true,
+    }),
+    bucket: media.bucket,
+  };
+}
+
 // No log line names an object key, the user or anything the factory marked.
 function expectNoMediaValueLogged(
   user: { id: string; email: string | null },
@@ -432,7 +449,7 @@ async function postPhotoPaths(clock: FakeClock, user: { id: string }): Promise<s
   const retried = await runJob(
     mediaProcessImage,
     { target: 'post_media', mediaId: waiting.mediaId },
-    { clock, media: await missingMediaBucket() },
+    { clock, media: await unreachableMediaBucket() },
   );
   expect(retried.outcome).toBe('failed');
 
@@ -554,7 +571,7 @@ async function mediaProcessVideoPaths(): Promise<void> {
   const retried = await runJob(
     mediaProcessVideo,
     { target: 'post_media', mediaId: waiting.mediaId },
-    { clock, media: await missingMediaBucket() },
+    { clock, media: await unreachableMediaBucket() },
   );
   expect(retried.outcome).toBe('failed');
 
