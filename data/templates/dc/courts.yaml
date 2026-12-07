@@ -1,0 +1,9 @@
+# District of Columbia: courts and judicial retention (a fragment of the folder data/templates/dc/,
+# D-950). The voters elect no judge of the District: the judicial power is vested in the Court of
+# Appeals and the Superior Court (D.C. Code § 1-204.31(a)), whose judges the President nominates and,
+# with the Senate's advice and consent, appoints (§ 1-204.33(a)); a further term follows the Tenure
+# Commission's evaluation, not a vote (§ 1-204.33(c)); and the Superior Court's magistrate judges are
+# appointed by its chief judge (§ 11-1732(a)). So this fragment carries no court office, county set or
+# calendar page.
+schema_version: 1
+state: 'DC'
