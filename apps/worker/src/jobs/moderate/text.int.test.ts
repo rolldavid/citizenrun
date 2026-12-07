@@ -528,6 +528,21 @@ describe('J-moderate.text', () => {
     expect(await userRow(bio.id)).toMatchObject({ bioHeld: false, bioAiScreenStatus: 'ok' });
   });
 
+  it('is idempotent', async () => {
+    const comment = await youngComment();
+    const ai = new FakeAi({ defaultOutcome: 'hold:harassment' });
+    const payload = { kind: 'comment', targetId: comment.id, reason: 'new_account' } as const;
+    expect((await screen(payload, { ai })).outcome).toBe('completed');
+    const row = await commentRow(comment.id);
+    const flags = await flagsOn(comment.id);
+    const spend = await spendRows();
+    expect((await screen(payload, { ai })).outcome).toBe('completed');
+    expect(ai.screenRequests).toHaveLength(1);
+    expect(await commentRow(comment.id)).toEqual(row);
+    expect(await flagsOn(comment.id)).toEqual(flags);
+    expect(await spendRows()).toEqual(spend);
+  });
+
   it('a reserved row is settled once on a retry', async () => {
     const comment = await youngComment();
     const ai = allowing();

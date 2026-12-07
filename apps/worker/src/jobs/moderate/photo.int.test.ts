@@ -224,6 +224,23 @@ describe('J-moderate.photo', () => {
     expect(await peekQueue('uploads.cleanup')).toHaveLength(1);
   });
 
+  it('is idempotent', async () => {
+    const held = await heldPhoto(MID_FLAG);
+    const ai = new FakeAi({ defaultOutcome: 'allow' });
+    expect((await look(held, { ai })).outcome).toBe('completed');
+    const flags = await flagsOn(held.mediaId);
+    const spend = await getTestDb().select().from(aiSpend);
+    const cleanup = await peekQueue('uploads.cleanup');
+    const notices = await peekQueue('notify.event');
+    expect((await look(held, { ai })).outcome).toBe('completed');
+    expect(ai.screenRequests).toHaveLength(1);
+    expect(await postStatus(held.post.id)).toBe('live');
+    expect(await flagsOn(held.mediaId)).toEqual(flags);
+    expect(await getTestDb().select().from(aiSpend)).toEqual(spend);
+    expect(await peekQueue('uploads.cleanup')).toHaveLength(cleanup.length);
+    expect(await peekQueue('notify.event')).toHaveLength(notices.length);
+  });
+
   it('hold and every failure leave it held', async () => {
     const cases: [FakeScreenOutcome, string[]][] = [
       ['hold:sexual', ['image', 'ai']],

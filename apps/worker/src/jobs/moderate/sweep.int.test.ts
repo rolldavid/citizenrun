@@ -213,6 +213,18 @@ describe('J-moderate.sweep', () => {
     expect(sweepCounts().map((counts) => counts.comments)).toEqual([20, 21]);
   });
 
+  it('is idempotent', async () => {
+    const clock = new FakeClock();
+    const comment = await pendingComment(clock, 3 * MINUTE_MS);
+    await sweep(clock);
+    const row = await commentRow(comment.id);
+    const notices = await peekQueue('notify.event');
+    await sweep(clock);
+    expect(row.status).toBe('live');
+    expect(await commentRow(comment.id)).toEqual(row);
+    expect(await peekQueue('notify.event')).toHaveLength(notices.length);
+  });
+
   it('a second run in a row does nothing', async () => {
     const clock = new FakeClock();
     const comment = await pendingComment(clock, 3 * MINUTE_MS);

@@ -114,6 +114,27 @@ describe('J-moderate.release', () => {
     expect(await peekQueue('notify.event')).toHaveLength(2);
   });
 
+  it('is idempotent', async () => {
+    const author = await insertUser(getTestDb(), { newAccount: true });
+    const post = await insertPost(getTestDb());
+    const comment = await insertComment(getTestDb(), {
+      postId: post.id,
+      authorId: author.id,
+      status: 'pending',
+    });
+    const payload = { kind: 'comment', targetId: comment.id } as const;
+    expect((await runJob(moderateRelease, payload)).outcome).toBe('completed');
+    const row = await commentRow(comment.id);
+    const target = await postRow(post.id);
+    const notices = await peekQueue('notify.event');
+    expect((await runJob(moderateRelease, payload)).outcome).toBe('completed');
+    expect(row).toMatchObject({ status: 'live' });
+    expect(await commentRow(comment.id)).toEqual(row);
+    expect(await postRow(post.id)).toEqual(target);
+    expect(await peekQueue('notify.event')).toHaveLength(notices.length);
+    expect(released()).toEqual(['comment']);
+  });
+
   it('keyword items are never released', async () => {
     const author = await insertUser(getTestDb(), {
       newAccount: true,
