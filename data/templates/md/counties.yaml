@@ -1,0 +1,2404 @@
+schema_version: 1
+state: 'MD'
+county_pay: 'mixed'
+calendar_pages:
+  - url: 'https://www.aacounty.org/boards-and-commissions/board-of-elections'
+    scope: 'county'
+    notes: 'Anne Arundel County Board of Elections: the current elections and candidate filing'
+  - url: 'https://www.howardcountymd.gov/board-elections/election-schedule'
+    scope: 'county'
+    notes: 'Howard County Board of Elections: election schedule'
+  - url: 'https://www.montgomerycountymd.gov/Elections/'
+    scope: 'county'
+    notes: 'Montgomery County Board of Elections: the current elections and candidate information'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=2&enactments=false'
+      quote: 'Except for a special election that may be authorized to fill a vacancy in a County Council or a vacancy in the office of chief executive officer or County Executive, under Article XI–A, Section 3 of the Constitution, elections by qualified voters for State and county officers shall be held on the Tuesday next after the first Monday of November, in the year nineteen hundred and twenty–six, and on the same day in every fourth year thereafter.'
+      citation: 'Md. Const. art. XVII, § 2'
+    offices:
+      - key: 'allegany-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Allegany County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/al/html/functions/allegislative.html'
+            quote: 'Today, the Board of County Commissioners consists of three members who are elected by the voters to four-year terms.'
+            citation: 'Maryland Manual, Allegany County, Legislative Branch'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/al/html/functions/allegislative.html'
+          quote: 'Today, the Board of County Commissioners consists of three members who are elected by the voters to four-year terms.'
+          citation: 'Maryland Manual, Allegany County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'anne-arundel-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Anne Arundel County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://www.aacounty.org/county-council/council-districts'
+            quote: 'The County Council is comprised of seven districts each having an elected councilmember as a representative.'
+            citation: 'Anne Arundel County Council, County Council Districts'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://www.aacounty.org/county-council/council-districts'
+          quote: 'The County Council is comprised of seven districts each having an elected councilmember as a representative.'
+          citation: 'Anne Arundel County Council, County Council Districts'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'baltimore-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Baltimore County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://countycouncil.baltimorecountymd.gov/redistricting/2025-redistricting-commission/'
+            quote: 'The Commission’s objective is to make recommendations and submit a final report to the County Council on the configuration of the nine Council districts for the 2026 election.'
+            citation: 'Baltimore County Council, 2025 Redistricting Commission'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://countycouncil.baltimorecountymd.gov/redistricting/2025-redistricting-commission/'
+          quote: 'The Commission’s objective is to make recommendations and submit a final report to the County Council on the configuration of the nine Council districts for the 2026 election.'
+          citation: 'Baltimore County Council, 2025 Redistricting Commission'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'calvert-commissioners-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Calvert County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/cal/html/functions/callegislative.html'
+            quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members, with one residing in each of the three County Commissioner Election Districts, and two members elected at large.'
+            citation: 'Maryland Manual, Calvert County, Legislative Branch'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/cal/html/functions/callegislative.html'
+          quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members, with one residing in each of the three County Commissioner Election Districts, and two members elected at large.'
+          citation: 'Maryland Manual, Calvert County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'calvert-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Calvert County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/cal/html/functions/callegislative.html'
+            quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members, with one residing in each of the three County Commissioner Election Districts, and two members elected at large.'
+            citation: 'Maryland Manual, Calvert County, Legislative Branch'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/cal/html/functions/callegislative.html'
+          quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members, with one residing in each of the three County Commissioner Election Districts, and two members elected at large.'
+          citation: 'Maryland Manual, Calvert County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'caroline-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Caroline County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/caro/html/functions/carolegislative.html'
+            quote: 'The Board''s three members are elected by the voters to four-year terms.'
+            citation: 'Maryland Manual, Caroline County, Legislative Branch'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/caro/html/functions/carolegislative.html'
+          quote: 'The Board''s three members are elected by the voters to four-year terms.'
+          citation: 'Maryland Manual, Caroline County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'carroll-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Carroll County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/carr/html/functions/carrlegislative.html'
+            quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members, with one residing in each of the five County Commissioner Election Districts.'
+            citation: 'Maryland Manual, Carroll County, Legislative Branch'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/carr/html/functions/carrlegislative.html'
+          quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members, with one residing in each of the five County Commissioner Election Districts.'
+          citation: 'Maryland Manual, Carroll County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'charles-commissioners-president'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Charles County$'
+          population_min: null
+          population_max: null
+        title: 'President of the {jurisdiction} County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ch/html/functions/chlegislative.html'
+            quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members. Four of whom are elected at large, with one residing in each of the four County Commissioner Election Districts. The fifth member who holds the position of President of the County Commissioners, may reside in any area of the County and is elected at large by the voters.'
+            citation: 'Maryland Manual, Charles County, Legislative Branch; Md. Code, Local Government §§ 9-401 to 9-406'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ch/html/functions/chlegislative.html'
+          quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members. Four of whom are elected at large, with one residing in each of the four County Commissioner Election Districts. The fifth member who holds the position of President of the County Commissioners, may reside in any area of the County and is elected at large by the voters.'
+          citation: 'Maryland Manual, Charles County, Legislative Branch; Md. Code, Local Government §§ 9-401 to 9-406'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'charles-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Charles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ch/html/functions/chlegislative.html'
+            quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members. Four of whom are elected at large, with one residing in each of the four County Commissioner Election Districts. The fifth member who holds the position of President of the County Commissioners, may reside in any area of the County and is elected at large by the voters.'
+            citation: 'Maryland Manual, Charles County, Legislative Branch; Md. Code, Local Government §§ 9-401 to 9-406'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ch/html/functions/chlegislative.html'
+          quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members. Four of whom are elected at large, with one residing in each of the four County Commissioner Election Districts. The fifth member who holds the position of President of the County Commissioners, may reside in any area of the County and is elected at large by the voters.'
+          citation: 'Maryland Manual, Charles County, Legislative Branch; Md. Code, Local Government §§ 9-401 to 9-406'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'dorchester-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Dorchester County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/do/html/functions/dolegislative.html'
+            quote: 'Elected by the voters to four-year terms, the County Council consists of five members (County Code, secs. 10-1 through 10-8.3).'
+            citation: 'Maryland Manual, Dorchester County, Legislative Branch'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/do/html/functions/dolegislative.html'
+          quote: 'Elected by the voters to four-year terms, the County Council consists of five members (County Code, secs. 10-1 through 10-8.3).'
+          citation: 'Maryland Manual, Dorchester County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'frederick-council-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Frederick County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/fr/html/functions/frlegislative.html'
+            quote: 'The County Council consists of seven members elected to four-year terms by the voters. Five members are elected by district, and two are elected at large (County Charter, secs. 201-214).'
+            citation: 'Maryland Manual, Frederick County, Legislative Branch; Frederick County Charter §§ 201-214'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/fr/html/functions/frlegislative.html'
+          quote: 'The County Council consists of seven members elected to four-year terms by the voters. Five members are elected by district, and two are elected at large (County Charter, secs. 201-214).'
+          citation: 'Maryland Manual, Frederick County, Legislative Branch; Frederick County Charter §§ 201-214'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'frederick-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Frederick County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/fr/html/functions/frlegislative.html'
+            quote: 'The County Council consists of seven members elected to four-year terms by the voters. Five members are elected by district, and two are elected at large (County Charter, secs. 201-214).'
+            citation: 'Maryland Manual, Frederick County, Legislative Branch; Frederick County Charter §§ 201-214'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/fr/html/functions/frlegislative.html'
+          quote: 'The County Council consists of seven members elected to four-year terms by the voters. Five members are elected by district, and two are elected at large (County Charter, secs. 201-214).'
+          citation: 'Maryland Manual, Frederick County, Legislative Branch; Frederick County Charter §§ 201-214'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'garrett-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Garrett County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ga/html/functions/galegislative.html'
+            quote: 'The Board of County Commissioners consists of three members who are elected to four-year terms by the voters (Code Local Government Article, secs. 9-401 through 9-406).'
+            citation: 'Maryland Manual, Garrett County, Legislative Branch'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ga/html/functions/galegislative.html'
+          quote: 'The Board of County Commissioners consists of three members who are elected to four-year terms by the voters (Code Local Government Article, secs. 9-401 through 9-406).'
+          citation: 'Maryland Manual, Garrett County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'harford-council-president'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Harford County$'
+          population_min: null
+          population_max: null
+        title: 'President of the {jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.harfordcountymd.gov/1142/History-of-Harford-County-Government'
+            quote: 'The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county''s six voting districts. The remaining council member is elected at large to serve as council president.'
+            citation: 'Harford County Government, History of Harford County Government'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.harfordcountymd.gov/1142/History-of-Harford-County-Government'
+          quote: 'The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county''s six voting districts. The remaining council member is elected at large to serve as council president.'
+          citation: 'Harford County Government, History of Harford County Government'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'harford-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Harford County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://www.harfordcountymd.gov/1142/History-of-Harford-County-Government'
+            quote: 'The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county''s six voting districts. The remaining council member is elected at large to serve as council president.'
+            citation: 'Harford County Government, History of Harford County Government'
+          label_pattern: 'District {letter}'
+        body_size:
+          value: 7
+          source_url: 'https://www.harfordcountymd.gov/1142/History-of-Harford-County-Government'
+          quote: 'The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county''s six voting districts. The remaining council member is elected at large to serve as council president.'
+          citation: 'Harford County Government, History of Harford County Government'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'howard-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Howard County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/how/html/functions/howlegislative.html'
+            quote: 'Elected by the Voters to four-year terms, the County Council consists of five members. Voters in each Councilmanic District elect one Council member.'
+            citation: 'Maryland Manual, Howard County, Legislative Branch; Howard County Charter §§ 201-203'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/how/html/functions/howlegislative.html'
+          quote: 'Elected by the Voters to four-year terms, the County Council consists of five members. Voters in each Councilmanic District elect one Council member.'
+          citation: 'Maryland Manual, Howard County, Legislative Branch; Howard County Charter §§ 201-203'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Kent County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ke/html/functions/kelegislative.html'
+            quote: 'The Board of County Commissioners consists of three members who are elected to four-year terms by the voters.'
+            citation: 'Maryland Manual, Kent County, Legislative Branch'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ke/html/functions/kelegislative.html'
+          quote: 'The Board of County Commissioners consists of three members who are elected to four-year terms by the voters.'
+          citation: 'Maryland Manual, Kent County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'montgomery-council-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Montgomery County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://www.montgomerycountymd.gov/COUNCIL/about/history.html'
+            quote: 'Seven members of the Council are elected by the voters of their respective council districts. Four members are elected at-large by all the voters of the County.'
+            citation: 'Montgomery County Council, About the Council'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: 'https://www.montgomerycountymd.gov/COUNCIL/about/history.html'
+          quote: 'Seven members of the Council are elected by the voters of their respective council districts. Four members are elected at-large by all the voters of the County.'
+          citation: 'Montgomery County Council, About the Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'montgomery-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Montgomery County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://www.montgomerycountymd.gov/COUNCIL/about/history.html'
+            quote: 'Seven members of the Council are elected by the voters of their respective council districts. Four members are elected at-large by all the voters of the County.'
+            citation: 'Montgomery County Council, About the Council'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 11
+          source_url: 'https://www.montgomerycountymd.gov/COUNCIL/about/history.html'
+          quote: 'Seven members of the Council are elected by the voters of their respective council districts. Four members are elected at-large by all the voters of the County.'
+          citation: 'Montgomery County Council, About the Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prince-georges-council-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Prince George''s County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/functions/pglegislative.html'
+            quote: 'The Council consists of eleven members: nine district members and two at-large members, who are elected to four-year terms.'
+            citation: 'Maryland Manual, Prince George''s County, Legislative Branch; Prince George''s County Charter art. III'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/functions/pglegislative.html'
+          quote: 'The Council consists of eleven members: nine district members and two at-large members, who are elected to four-year terms.'
+          citation: 'Maryland Manual, Prince George''s County, Legislative Branch; Prince George''s County Charter art. III'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prince-georges-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Prince George''s County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/functions/pglegislative.html'
+            quote: 'The Council consists of eleven members: nine district members and two at-large members, who are elected to four-year terms.'
+            citation: 'Maryland Manual, Prince George''s County, Legislative Branch; Prince George''s County Charter art. III'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 11
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/functions/pglegislative.html'
+          quote: 'The Council consists of eleven members: nine district members and two at-large members, who are elected to four-year terms.'
+          citation: 'Maryland Manual, Prince George''s County, Legislative Branch; Prince George''s County Charter art. III'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'queen-annes-commissioners-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Queen Anne''s County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/qa/html/functions/qalegislative.html'
+            quote: 'One of these members is elected by the voters to serve additionally as Council President for a one-year term.'
+            citation: 'Maryland Manual, Queen Anne''s County, Legislative Branch'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/qa/html/functions/qalegislative.html'
+          quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms by the voters.'
+          citation: 'Maryland Manual, Queen Anne''s County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'queen-annes-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Queen Anne''s County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/qa/html/functions/qalegislative.html'
+            quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms by the voters.'
+            citation: 'Maryland Manual, Queen Anne''s County, Legislative Branch'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/qa/html/functions/qalegislative.html'
+          quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms by the voters.'
+          citation: 'Maryland Manual, Queen Anne''s County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-marys-commissioners-president'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^St\. Mary''s County$'
+          population_min: null
+          population_max: null
+        title: 'President of the {jurisdiction} County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smlegislative.html'
+            quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms. The Council President is elected at large by voters of the entire County, while the remaining members are each elected by the voters in their respective commissioner districts.'
+            citation: 'Maryland Manual, St. Mary''s County, Legislative Branch'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smlegislative.html'
+          quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms. The Council President is elected at large by voters of the entire County, while the remaining members are each elected by the voters in their respective commissioner districts.'
+          citation: 'Maryland Manual, St. Mary''s County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-marys-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^St\. Mary''s County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smlegislative.html'
+            quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms. The Council President is elected at large by voters of the entire County, while the remaining members are each elected by the voters in their respective commissioner districts.'
+            citation: 'Maryland Manual, St. Mary''s County, Legislative Branch'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smlegislative.html'
+          quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms. The Council President is elected at large by voters of the entire County, while the remaining members are each elected by the voters in their respective commissioner districts.'
+          citation: 'Maryland Manual, St. Mary''s County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'somerset-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Somerset County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/so/html/functions/solegislative.html'
+            quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members, with one residing in each of the five County Commissioner Election Districts.'
+            citation: 'Maryland Manual, Somerset County, Legislative Branch'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/so/html/functions/solegislative.html'
+          quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members, with one residing in each of the five County Commissioner Election Districts.'
+          citation: 'Maryland Manual, Somerset County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'talbot-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Talbot County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.talbotcountymd.gov/county_council'
+            quote: 'The Talbot County Council is comprised of five members who serve at-large and are elected to a four-year term.'
+            citation: 'Talbot County Council'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.talbotcountymd.gov/county_council'
+          quote: 'The Talbot County Council is comprised of five members who serve at-large and are elected to a four-year term.'
+          citation: 'Talbot County Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'washington-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Washington County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/wa/html/functions/walegislative.html'
+            quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members.'
+            citation: 'Maryland Manual, Washington County, Legislative Branch'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/wa/html/functions/walegislative.html'
+          quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of five members.'
+          citation: 'Maryland Manual, Washington County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'wicomico-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Wicomico County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_all_counties_candidatelist.html'
+            quote: 'Councilmanic District 7'
+            citation: 'Maryland State Board of Elections, 2026 Gubernatorial General Election Local Candidates List, Wicomico County'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_all_counties_candidatelist.html'
+          quote: 'Councilmanic District 7'
+          citation: 'Maryland State Board of Elections, 2026 Gubernatorial General Election Local Candidates List, Wicomico County'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'worcester-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Worcester County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/wo/html/functions/wolegislative.html'
+            quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of seven members.'
+            citation: 'Maryland Manual, Worcester County, Legislative Branch'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/wo/html/functions/wolegislative.html'
+          quote: 'Elected to four-year terms by the voters, the Board of County Commissioners consists of seven members.'
+          citation: 'Maryland Manual, Worcester County, Legislative Branch'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cecil-council-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cecil County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, District 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/functions/celegislative.html'
+            quote: 'Elected at large by the voters to four-year terms, the County Council consists of five members. Every two years, the Council chooses the Chair and Vice-Chair (County Charter, Art. 2, sec. 201).'
+            citation: 'Maryland Manual, Cecil County, Legislative Branch; Cecil County Charter art. 2, § 201'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/functions/celegislative.html'
+          quote: 'Elected at large by the voters to four-year terms, the County Council consists of five members. Every two years, the Council chooses the Chair and Vice-Chair (County Charter, Art. 2, sec. 201).'
+          citation: 'Maryland Manual, Cecil County, Legislative Branch; Cecil County Charter art. 2, § 201'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_cecil_presidential'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cecil-council-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cecil County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, District 2'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/functions/celegislative.html'
+            quote: 'Elected at large by the voters to four-year terms, the County Council consists of five members. Every two years, the Council chooses the Chair and Vice-Chair (County Charter, Art. 2, sec. 201).'
+            citation: 'Maryland Manual, Cecil County, Legislative Branch; Cecil County Charter art. 2, § 201'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/functions/celegislative.html'
+          quote: 'Elected at large by the voters to four-year terms, the County Council consists of five members. Every two years, the Council chooses the Chair and Vice-Chair (County Charter, Art. 2, sec. 201).'
+          citation: 'Maryland Manual, Cecil County, Legislative Branch; Cecil County Charter art. 2, § 201'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cecil-council-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cecil County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, District 3'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/functions/celegislative.html'
+            quote: 'Elected at large by the voters to four-year terms, the County Council consists of five members. Every two years, the Council chooses the Chair and Vice-Chair (County Charter, Art. 2, sec. 201).'
+            citation: 'Maryland Manual, Cecil County, Legislative Branch; Cecil County Charter art. 2, § 201'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/functions/celegislative.html'
+          quote: 'Elected at large by the voters to four-year terms, the County Council consists of five members. Every two years, the Council chooses the Chair and Vice-Chair (County Charter, Art. 2, sec. 201).'
+          citation: 'Maryland Manual, Cecil County, Legislative Branch; Cecil County Charter art. 2, § 201'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cecil-council-district-4'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cecil County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, District 4'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/functions/celegislative.html'
+            quote: 'Elected at large by the voters to four-year terms, the County Council consists of five members. Every two years, the Council chooses the Chair and Vice-Chair (County Charter, Art. 2, sec. 201).'
+            citation: 'Maryland Manual, Cecil County, Legislative Branch; Cecil County Charter art. 2, § 201'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/functions/celegislative.html'
+          quote: 'Elected at large by the voters to four-year terms, the County Council consists of five members. Every two years, the Council chooses the Chair and Vice-Chair (County Charter, Art. 2, sec. 201).'
+          citation: 'Maryland Manual, Cecil County, Legislative Branch; Cecil County Charter art. 2, § 201'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cecil-council-district-5'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cecil County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, District 5'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/functions/celegislative.html'
+            quote: 'Elected at large by the voters to four-year terms, the County Council consists of five members. Every two years, the Council chooses the Chair and Vice-Chair (County Charter, Art. 2, sec. 201).'
+            citation: 'Maryland Manual, Cecil County, Legislative Branch; Cecil County Charter art. 2, § 201'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/functions/celegislative.html'
+          quote: 'Elected at large by the voters to four-year terms, the County Council consists of five members. Every two years, the Council chooses the Chair and Vice-Chair (County Charter, Art. 2, sec. 201).'
+          citation: 'Maryland Manual, Cecil County, Legislative Branch; Cecil County Charter art. 2, § 201'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c17&section=3&enactments=false'
+          quote: 'All State and county officers elected by qualified voters (except judges of the Circuit Courts, justices of the Supreme Court of Maryland and judges of any intermediate courts of appeal) shall hold office for terms of four years, and until their successors shall qualify.'
+          citation: 'Md. Const. art. XVII, § 3'
+        term_limit_terms: null
+        schedule: 'md_county_cecil_presidential'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'anne-arundel-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Anne Arundel County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/an/html/ane.html'
+            quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+            citation: 'Maryland Manual, Anne Arundel County, Executive Branch'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/an/html/ane.html'
+          quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+          citation: 'Maryland Manual, Anne Arundel County, Executive Branch'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'baltimore-county-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Baltimore County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/bco/html/bcoe.html'
+            quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+            citation: 'Maryland Manual, Baltimore County, Executive Branch'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/bco/html/bcoe.html'
+          quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+          citation: 'Maryland Manual, Baltimore County, Executive Branch'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'frederick-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Frederick County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/fr/html/fre.html'
+            quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+            citation: 'Maryland Manual, Frederick County, Executive Branch'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/fr/html/fre.html'
+          quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+          citation: 'Maryland Manual, Frederick County, Executive Branch'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'harford-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Harford County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ha/html/hae.html'
+            quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+            citation: 'Maryland Manual, Harford County, Executive Branch'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ha/html/hae.html'
+          quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+          citation: 'Maryland Manual, Harford County, Executive Branch'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'howard-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Howard County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/how/html/howe.html'
+            quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+            citation: 'Maryland Manual, Howard County, Executive Branch'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/how/html/howe.html'
+          quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+          citation: 'Maryland Manual, Howard County, Executive Branch'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'montgomery-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Montgomery County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/mo/html/moe.html'
+            quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+            citation: 'Maryland Manual, Montgomery County, Executive Branch'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/mo/html/moe.html'
+          quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+          citation: 'Maryland Manual, Montgomery County, Executive Branch'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prince-georges-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Prince George''s County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/pge.html'
+            quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+            citation: 'Maryland Manual, Prince George''s County, Executive Branch'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/pge.html'
+          quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+          citation: 'Maryland Manual, Prince George''s County, Executive Branch'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'wicomico-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Wicomico County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/wi/html/wie.html'
+            quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+            citation: 'Maryland Manual, Wicomico County, Executive Branch'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/wi/html/wie.html'
+          quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+          citation: 'Maryland Manual, Wicomico County, Executive Branch'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cecil-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Cecil County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/cee.html'
+            quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+            citation: 'Maryland Manual, Cecil County, Executive Branch'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/ce/html/cee.html'
+          quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
+          citation: 'Maryland Manual, Cecil County, Executive Branch'
+        term_limit_terms: null
+        schedule: 'md_county_cecil_presidential'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'calvert-county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Calvert County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/cal/html/cale.html'
+            quote: 'COUNTY TREASURER Elected by Voters to 4-year term:'
+            citation: 'Maryland Manual, Calvert County, Executive Branch'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/cal/html/cale.html'
+          quote: 'COUNTY TREASURER Elected by Voters to 4-year term:'
+          citation: 'Maryland Manual, Calvert County, Executive Branch'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-marys-county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^St\. Mary''s County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smadmin.html'
+            quote: 'In 1942, the office term was extended to four-years without term limits (County Code, secs. 139-1 through 139-4).'
+            citation: 'Maryland Manual, St. Mary''s County, Executive Branch; St. Mary''s County Code §§ 139-1 to 139-4'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smadmin.html'
+          quote: 'In 1942, the office term was extended to four-years without term limits (County Code, secs. 139-1 through 139-4).'
+          citation: 'Maryland Manual, St. Mary''s County, Executive Branch; St. Mary''s County Code §§ 139-1 to 139-4'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'washington-county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Washington County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/wa/html/functions/waadmin.html'
+            quote: 'Since 1934, the County Treasurer has been elected by the voters to a four-year term that begins the first day of January following the election (Chapter 555, Acts of 1933).'
+            citation: 'Maryland Manual, Washington County, Executive Branch; Chapter 555, Acts of 1933'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/wa/html/functions/waadmin.html'
+          quote: 'Since 1934, the County Treasurer has been elected by the voters to a four-year term that begins the first day of January following the election (Chapter 555, Acts of 1933).'
+          citation: 'Maryland Manual, Washington County, Executive Branch; Chapter 555, Acts of 1933'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: 'Sheriff of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=44&enactments=false'
+            quote: 'There shall be elected in each county and in Baltimore City one person, resident in said county or City, above the age of twenty-five years, and for at least five years preceding his election a citizen of the State, to the office of Sheriff. He shall hold office for four years, until his successor is duly elected and qualified, give such bond, exercise such powers and perform such duties as now are or may hereafter be fixed by law.'
+            citation: 'Md. Const. art. IV, § 44'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=44&enactments=false'
+          quote: 'There shall be elected in each county and in Baltimore City one person, resident in said county or City, above the age of twenty-five years, and for at least five years preceding his election a citizen of the State, to the office of Sheriff. He shall hold office for four years, until his successor is duly elected and qualified, give such bond, exercise such powers and perform such duties as now are or may hereafter be fixed by law.'
+          citation: 'Md. Const. art. IV, § 44'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: 'above the age of twenty-five years'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=44&enactments=false'
+            quote: 'There shall be elected in each county and in Baltimore City one person, resident in said county or City, above the age of twenty-five years, and for at least five years preceding his election a citizen of the State, to the office of Sheriff.'
+            citation: 'Md. Const. art. IV, § 44'
+          - kind: 'residency'
+            value: 'resident of the county or City; a citizen of the State for at least five years preceding the election'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=44&enactments=false'
+            quote: 'There shall be elected in each county and in Baltimore City one person, resident in said county or City, above the age of twenty-five years, and for at least five years preceding his election a citizen of the State, to the office of Sheriff.'
+            citation: 'Md. Const. art. IV, § 44'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-states-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: 'State''s Attorney for {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c5&section=7&enactments=false'
+            quote: 'There shall be an Attorney for the State in each county and the City of Baltimore, to be styled “The State’s Attorney”, who shall be elected by the voters thereof, respectively, and shall hold his office for four years from the first Monday in January next ensuing his election, and until his successor shall be elected and qualified;'
+            citation: 'Md. Const. art. V, § 7'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c5&section=7&enactments=false'
+          quote: 'There shall be an Attorney for the State in each county and the City of Baltimore, to be styled “The State’s Attorney”, who shall be elected by the voters thereof, respectively, and shall hold his office for four years from the first Monday in January next ensuing his election, and until his successor shall be elected and qualified;'
+          citation: 'Md. Const. art. V, § 7'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk-of-circuit-court'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: 'Clerk of the Circuit Court for {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=25&enactments=false'
+            quote: 'There shall be a Clerk of the Circuit Court for each County and Baltimore City, who shall be elected by a plurality of the qualified voters of said County or City, and shall hold his office for four years from the time of his election, and until his successor is elected and qualified, and be re-eligible,'
+            citation: 'Md. Const. art. IV, § 25'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=25&enactments=false'
+          quote: 'There shall be a Clerk of the Circuit Court for each County and Baltimore City, who shall be elected by a plurality of the qualified voters of said County or City, and shall hold his office for four years from the time of his election, and until his successor is elected and qualified, and be re-eligible,'
+          citation: 'Md. Const. art. IV, § 25'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-register-of-wills'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: 'Register of Wills for {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=41&enactments=false'
+            quote: 'There shall be a Register of Wills in each county of the State, and the City of Baltimore, to be elected by the legal and qualified voters of said counties and city, respectively, who shall hold his office for four years from the time of his election and until his successor is elected and qualified;'
+            citation: 'Md. Const. art. IV, § 41'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=41&enactments=false'
+          quote: 'There shall be a Register of Wills in each county of the State, and the City of Baltimore, to be elected by the legal and qualified voters of said counties and city, respectively, who shall hold his office for four years from the time of his election and until his successor is elected and qualified;'
+          citation: 'Md. Const. art. IV, § 41'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'municipality'
+    offices:
+      - key: 'baltimore-city-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Baltimore city$'
+          population_min: null
+          population_max: null
+        title: 'Sheriff of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=44&enactments=false'
+            quote: 'There shall be elected in each county and in Baltimore City one person, resident in said county or City, above the age of twenty-five years, and for at least five years preceding his election a citizen of the State, to the office of Sheriff. He shall hold office for four years, until his successor is duly elected and qualified, give such bond, exercise such powers and perform such duties as now are or may hereafter be fixed by law.'
+            citation: 'Md. Const. art. IV, § 44'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=44&enactments=false'
+          quote: 'There shall be elected in each county and in Baltimore City one person, resident in said county or City, above the age of twenty-five years, and for at least five years preceding his election a citizen of the State, to the office of Sheriff. He shall hold office for four years, until his successor is duly elected and qualified, give such bond, exercise such powers and perform such duties as now are or may hereafter be fixed by law.'
+          citation: 'Md. Const. art. IV, § 44'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: 'above the age of twenty-five years'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=44&enactments=false'
+            quote: 'There shall be elected in each county and in Baltimore City one person, resident in said county or City, above the age of twenty-five years, and for at least five years preceding his election a citizen of the State, to the office of Sheriff.'
+            citation: 'Md. Const. art. IV, § 44'
+          - kind: 'residency'
+            value: 'resident of the county or City; a citizen of the State for at least five years preceding the election'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=44&enactments=false'
+            quote: 'There shall be elected in each county and in Baltimore City one person, resident in said county or City, above the age of twenty-five years, and for at least five years preceding his election a citizen of the State, to the office of Sheriff.'
+            citation: 'Md. Const. art. IV, § 44'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'baltimore-city-states-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Baltimore city$'
+          population_min: null
+          population_max: null
+        title: 'State''s Attorney for {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c5&section=7&enactments=false'
+            quote: 'There shall be an Attorney for the State in each county and the City of Baltimore, to be styled “The State’s Attorney”, who shall be elected by the voters thereof, respectively, and shall hold his office for four years from the first Monday in January next ensuing his election, and until his successor shall be elected and qualified;'
+            citation: 'Md. Const. art. V, § 7'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c5&section=7&enactments=false'
+          quote: 'There shall be an Attorney for the State in each county and the City of Baltimore, to be styled “The State’s Attorney”, who shall be elected by the voters thereof, respectively, and shall hold his office for four years from the first Monday in January next ensuing his election, and until his successor shall be elected and qualified;'
+          citation: 'Md. Const. art. V, § 7'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'baltimore-city-clerk-of-circuit-court'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Baltimore city$'
+          population_min: null
+          population_max: null
+        title: 'Clerk of the Circuit Court for {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=25&enactments=false'
+            quote: 'There shall be a Clerk of the Circuit Court for each County and Baltimore City, who shall be elected by a plurality of the qualified voters of said County or City, and shall hold his office for four years from the time of his election, and until his successor is elected and qualified, and be re-eligible,'
+            citation: 'Md. Const. art. IV, § 25'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=25&enactments=false'
+          quote: 'There shall be a Clerk of the Circuit Court for each County and Baltimore City, who shall be elected by a plurality of the qualified voters of said County or City, and shall hold his office for four years from the time of his election, and until his successor is elected and qualified, and be re-eligible,'
+          citation: 'Md. Const. art. IV, § 25'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'baltimore-city-register-of-wills'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Baltimore city$'
+          population_min: null
+          population_max: null
+        title: 'Register of Wills for {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=41&enactments=false'
+            quote: 'There shall be a Register of Wills in each county of the State, and the City of Baltimore, to be elected by the legal and qualified voters of said counties and city, respectively, who shall hold his office for four years from the time of his election and until his successor is elected and qualified;'
+            citation: 'Md. Const. art. IV, § 41'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c4&section=41&enactments=false'
+          quote: 'There shall be a Register of Wills in each county of the State, and the City of Baltimore, to be elected by the legal and qualified voters of said counties and city, respectively, who shall hold his office for four years from the time of his election and until his successor is elected and qualified;'
+          citation: 'Md. Const. art. IV, § 41'
+        term_limit_terms: null
+        schedule: 'md_county_gubernatorial'
+        track_set: 'md_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+          quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+          citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
