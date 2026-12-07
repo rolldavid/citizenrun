@@ -13,7 +13,7 @@ import { NdjsonLineError, encodeNdjsonGz, readNdjsonGz } from '../../../lib/ndjs
 import type { RunContext } from '../../../lib/runner.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import { bulkLines } from './bulk-zip.ts';
-import { bulkZipUrl, downloadBulkZip, newestBulkCopy, storedBody } from './bulk-fetch.ts';
+import { downloadCycleZip, newestBulkCopy, storedBody } from './bulk-fetch.ts';
 import { kindOf } from './candidate-master.ts';
 import { byteOrder } from './row.ts';
 
@@ -213,14 +213,16 @@ export async function updateFecCommittees(
   try {
     const previousCcl = await newestBulkCopy(run.bucket, FEC_CCL_SOURCE);
     const previousCm = await newestBulkCopy(run.bucket, FEC_CM_SOURCE);
-    const ccl = await downloadBulkZip(run, {
+    const ccl = await downloadCycleZip(run, {
       source: FEC_CCL_SOURCE,
-      url: bulkZipUrl('ccl', cycle),
+      prefix: 'ccl',
+      cycle,
       previous: previousCcl,
     });
-    const cm = await downloadBulkZip(run, {
+    const cm = await downloadCycleZip(run, {
       source: FEC_CM_SOURCE,
-      url: bulkZipUrl('cm', cycle),
+      prefix: 'cm',
+      cycle,
       previous: previousCm,
     });
     const existing = await readCommittees(run);

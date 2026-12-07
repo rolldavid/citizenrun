@@ -368,6 +368,65 @@ describe('the candidate master fetch', () => {
     ]);
   });
 
+  it('reads the current period file while the cycle file is not posted, with its validators', async () => {
+    const CN26 = 'https://www.fec.gov/files/bulk-downloads/2026/cn26.zip';
+    const previous: PreviousSnapshot = {
+      url: CN26,
+      rawKey: 'raw/filings/US/2026-12-06/fec/092900Z.zip',
+      sha256: 'a'.repeat(64),
+      etag: '"fixture-etag"',
+      lastModified: null,
+      fetchedAt: '2026-12-06T09:29:00.000Z',
+    };
+    const zip = storedZip([{ name: 'cn.txt', data: await excerpt() }]);
+    const { ctx, fetcher } = scriptedRun(
+      (url) =>
+        url === CN26 ? { kind: 'body', contentType: 'application/zip', body: zip } : undefined,
+      NOW,
+    );
+    const snapshot = await fetchCandidateMaster({ run: ctx, parse: fecParseContext, previous });
+    expect(fetcher.requests.map((request) => request.url)).toEqual([CN28, CN26]);
+    expect(fetcher.requests[0]?.req.conditional).toBeUndefined();
+    expect(fetcher.requests[1]?.req.conditional).toEqual({
+      etag: '"fixture-etag"',
+      lastModified: null,
+    });
+    expect(snapshot).toMatchObject({ url: CN26 });
+  });
+
+  it('reads the cycle file once it is posted, never the previous period', async () => {
+    const { ctx, fetcher } = scriptedRun(
+      (url) =>
+        url === CN28
+          ? { kind: 'body', contentType: 'application/zip', body: storedZip([]) }
+          : undefined,
+      NOW,
+    );
+    const snapshot = await fetchCandidateMaster({
+      run: ctx,
+      parse: fecParseContext,
+      previous: null,
+    });
+    expect(fetcher.requests.map((request) => request.url)).toEqual([CN28]);
+    expect(snapshot).toMatchObject({ url: CN28 });
+  });
+
+  it('fails when neither period file is posted', async () => {
+    const { ctx, fetcher } = scriptedRun(() => undefined, NOW);
+    await expect(
+      fetchCandidateMaster({ run: ctx, parse: fecParseContext, previous: null }),
+    ).rejects.toMatchObject({ name: 'FilingFetchError', reason: 'fetch_failed' });
+    expect(fetcher.requests).toHaveLength(2);
+  });
+
+  it('a refusal of the cycle file is not a reason to read the previous period', async () => {
+    const { ctx, fetcher } = scriptedRun(() => ({ kind: 'challenge', status: 403 }), NOW);
+    await expect(
+      fetchCandidateMaster({ run: ctx, parse: fecParseContext, previous: null }),
+    ).rejects.toMatchObject({ name: 'FilingFetchError', reason: 'challenge' });
+    expect(fetcher.requests).toHaveLength(1);
+  });
+
   it('maps the fetch layer refusals', async () => {
     const answers = [
       [{ kind: 'disallowed', reason: 'blocked_host' }, 'disallowed'],

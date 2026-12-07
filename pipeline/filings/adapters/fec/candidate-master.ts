@@ -12,7 +12,7 @@ import type {
   RawSnapshot,
 } from '../../types.ts';
 import { bulkLines } from './bulk-zip.ts';
-import { bulkZipUrl, downloadBulkZip } from './bulk-fetch.ts';
+import { bulkZipUrl, downloadCycleZip } from './bulk-fetch.ts';
 import { parseCycle, runCycle } from './cycle.ts';
 import { LOADED_STATES, byteOrder, fecCandidateRow, sameCandidacy } from './row.ts';
 import { fecParty } from './status-map.ts';
@@ -200,11 +200,15 @@ export function candidateIndex(
   return index;
 }
 
-/** The fetch of the candidate master: the run's cycle file, downloaded with the stored validators. */
+/**
+ * The fetch of the candidate master: the run's cycle file, or the current period's while the
+ * cycle's is not posted, downloaded with the stored validators.
+ */
 export async function fetchCandidateMaster(ctx: AdapterContext): Promise<RawSnapshot | null> {
-  return downloadBulkZip(ctx.run, {
+  return downloadCycleZip(ctx.run, {
     source: FEC_SOURCE_ID,
-    url: candidateMasterUrl(runCycle(ctx.run.now)),
+    prefix: 'cn',
+    cycle: runCycle(ctx.run.now),
     previous: ctx.previous,
   });
 }

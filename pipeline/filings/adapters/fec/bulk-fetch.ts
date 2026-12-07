@@ -28,8 +28,18 @@ export type StoredValidators = {
   readonly lastModified: string | null;
 };
 
+/** A bulk file the FEC answers 404 for: not posted yet. */
+export class BulkNotPostedError extends FilingFetchError {
+  constructor() {
+    super('fetch_failed');
+  }
+}
+
 /** The FilingFetchError of a refused or failed download. */
 export function bulkFetchError(result: Exclude<FetchResult, { kind: 'ok' }>): FilingFetchError {
+  if (result.kind === 'error' && result.status === 404) {
+    return new BulkNotPostedError();
+  }
   switch (result.kind) {
     case 'disallowed':
       return new FilingFetchError('disallowed');
@@ -88,6 +98,39 @@ export async function downloadBulkZip(
     sha256: result.sha256,
     bytes: result.bytes,
   });
+}
+
+/**
+ * Downloads a cycle's bulk zip, or, while the FEC has not posted that period's file yet (a 404),
+ * the current period's file `cycle - 2`, whose rows of the election year `cycle` are the new
+ * cycle's registrations. The next period's file is asked for first on every run, so the adapter
+ * moves to it the day it appears.
+ */
+export async function downloadCycleZip(
+  run: RunContext,
+  input: {
+    source: string;
+    prefix: 'cn' | 'ccl' | 'cm';
+    cycle: number;
+    previous: StoredValidators | null;
+  },
+): Promise<RawSnapshot | null> {
+  const base = { source: input.source, previous: input.previous };
+  try {
+    return await downloadBulkZip(run, { ...base, url: bulkZipUrl(input.prefix, input.cycle) });
+  } catch (error) {
+    if (!(error instanceof BulkNotPostedError)) {
+      throw error;
+    }
+  }
+  try {
+    return await downloadBulkZip(run, {
+      ...base,
+      url: bulkZipUrl(input.prefix, input.cycle - 2),
+    });
+  } catch (error) {
+    throw error instanceof BulkNotPostedError ? new FilingFetchError('fetch_failed') : error;
+  }
 }
 
 /** The newest stored copy of a source under `raw/filings/US/`: its body key and validators, or null. */

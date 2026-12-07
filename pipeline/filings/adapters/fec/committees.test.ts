@@ -193,6 +193,35 @@ describe('the principal committees', () => {
     expect(third.find((row) => row.committee_id === 'C00794727')?.committee_type).toBe('H');
   });
 
+  it('reads the current period files while the next cycle files are not posted', async () => {
+    const ccl = await fixture('ccl26-excerpt.txt');
+    const cm = await fixture('cm26-excerpt.txt');
+    const answers: Record<string, Answer> = {
+      [CCL26]: {
+        kind: 'body',
+        contentType: 'application/zip',
+        body: storedZip([{ name: 'ccl.txt', data: ccl }]),
+      },
+      [CM26]: {
+        kind: 'body',
+        contentType: 'application/zip',
+        body: storedZip([{ name: 'cm.txt', data: cm }]),
+      },
+    };
+    const bucket = createMemoryBucket();
+    const day = dayOn(bucket, (url) => answers[url], '2026-12-07T09:29:00.000Z');
+    expect(await updateFecCommittees(day.ctx, 2028)).toMatchObject({
+      status: 'written',
+      committees: 14,
+    });
+    expect(day.fetcher.requests.map((request) => request.url)).toEqual([
+      'https://www.fec.gov/files/bulk-downloads/2028/ccl28.zip',
+      CCL26,
+      'https://www.fec.gov/files/bulk-downloads/2028/cm28.zip',
+      CM26,
+    ]);
+  });
+
   it('a refused file leaves the output as it was and says why', async () => {
     const { ctx, bucket } = scriptedRun(
       () => ({ kind: 'challenge', status: 403 }),
