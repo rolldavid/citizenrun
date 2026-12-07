@@ -1,0 +1,27 @@
+{
+  "state": "CO",
+  "counties": [
+    "08031",
+    "08055",
+    "08061",
+    "08109"
+  ],
+  "captured_at": "2026-12-07T15:50:06.444Z",
+  "stage1_finished_at": "2026-12-06T18:17:55.565Z",
+  "stage2_finished_at": "2026-12-04T11:37:51.006Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 15,
+    "districts": 19,
+    "district_fallbacks": 14,
+    "geometry": 19,
+    "listing": 14,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept fourteen special districts of the counties 08031, 08055, 08061, 08109 and the state jurisdiction and district.",
+    "The fourteen: one of each block, the Regional Transportation District and one district no block classifies.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "s04-expand": {
+    "offices": [
+      { "slug": "fixture-nc-auditor", "jurisdiction_key": "state:NC" },
+      { "slug": "fixture-nc-county-commission-district-1", "jurisdiction_key": "census:999001" }
+    ],
+    "elections": [
+      {
+        "source_key": "fixture-nc-auditor|2027-03-02|primary|",
+        "office_key": "fixture-nc-auditor",
+        "election_date": "2027-03-02"
+      },
+      {
+        "source_key": "fixture-nc-county-commission-district-1|2027-11-02|general|",
+        "office_key": "fixture-nc-county-commission-district-1",
+        "election_date": "2027-11-02"
+      }
+    ]
+  },
+  "s05-deadlines": {
+    "filing_tracks": [
+      {
+        "election_key": "fixture-nc-auditor|2027-03-02|primary|",
+        "opens_on": "2027-01-13",
+        "closes_on": "2027-02-12"
+      },
+      {
+        "election_key": "fixture-nc-county-commission-district-1|2027-11-02|general|",
+        "opens_on": "2027-07-05",
+        "closes_on": "2027-07-16"
+      }
+    ]
+  }
+}

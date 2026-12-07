@@ -3,9 +3,12 @@ import type { JSX } from 'react';
 import type { ColorToken } from '@/ui/tokens';
 
 import { FIXTURE_ALT_TEXT, FixtureRunAgainstCanvas } from './__fixtures__/fixture-canvas';
+import { FIXTURE_PHOTO_4X5 } from './__fixtures__/media';
 import { ActionRow } from './action-row';
 import { STATES as ACTION_ROW_STATES } from './action-row.fixtures';
+import { Avatar } from './avatar';
 import type { CardShellProps } from './card-shell';
+import { MediaCarousel } from './media-carousel';
 import { OfficeTile } from './office-tile';
 import type { InteractionPreviewState } from './pressable';
 import { Text } from './text';
@@ -40,6 +43,36 @@ const META = (
     <Text role="caption">$50 to file.</Text>
   </>
 );
+
+const POST_PAGE = '/p/fixture-1';
+
+// Dana Okafor is one of the invented people of the reference mockups.
+const POST_HEADER = {
+  leading: <Avatar size="sm" image={null} name="Dana Okafor" handle="dana.okafor" decorative />,
+  title: 'Dana Okafor',
+  subtitle: (
+    <Text role="caption" tone="secondary" numberOfLines={1}>
+      <Text role="meta">@dana.okafor</Text> · Running for City Council, Ward 3
+    </Text>
+  ),
+  onOpenMenu: null,
+} as const;
+
+const POST_META = (
+  <Text role="caption" tone="secondary">
+    2 h
+  </Text>
+);
+
+/** One 4:5 photo for a media box, under the id its state gives it. */
+function photo(testID: string): JSX.Element {
+  return (
+    <MediaCarousel
+      items={[{ ...FIXTURE_PHOTO_4X5, key: testID, alt: 'Photo by Dana Okafor' }]}
+      testID={testID}
+    />
+  );
+}
 
 export const STATES = {
   // A generated card: the reason it is shown, the 4:5 box as a link, the action row, two meta lines.
@@ -103,6 +136,26 @@ export const STATES = {
     meta: META,
     loading: true,
     testID: 'gallery.card-shell-loading',
+  },
+  // A post's box: media in place of a canvas. The media draw the one press target of the box,
+  // which opens the card's address on one press and likes on two.
+  mediaBox: {
+    header: POST_HEADER,
+    box: { kind: 'media', media: photo('gallery.card-shell-media-box-photos') },
+    href: POST_PAGE,
+    onDoubleTap: () => undefined,
+    actions: null,
+    meta: POST_META,
+    testID: 'gallery.card-shell-media-box',
+  },
+  // Nowhere to go: a double tap still likes.
+  mediaBoxNoLink: {
+    header: POST_HEADER,
+    box: { kind: 'media', media: photo('gallery.card-shell-media-box-no-link-photos') },
+    onDoubleTap: () => undefined,
+    actions: null,
+    meta: POST_META,
+    testID: 'gallery.card-shell-media-box-no-link',
   },
 } as const satisfies Readonly<Record<string, CardShellProps>>;
 

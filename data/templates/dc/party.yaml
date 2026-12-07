@@ -1,0 +1,122 @@
+# District of Columbia: party offices and precinct seats, one fragment of the state template
+# (PIPE-template-schema, D-950). The Board of Elections holds a party's election of its national
+# committee members and local committee members during a regular primary, at the party's request
+# (D.C. Code 1-1001.10(a)(1)); each party files the offices and the number of seats at large and by
+# ward in a plan 180 days before (1-1001.08(l)). The Democratic and Republican parties are the two
+# whose committees the Board's certified primary results and published 2026 party plans show elected
+# on the primary ballot. They elect in different years, so each has its own entry, narrowed to its
+# own party jurisdictions, with its own schedule (PIPE-expand step 6, D-318).
+schema_version: 1
+state: 'DC'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.10'
+    quote: 'The elections of the officials referred to in § 1-1001.01(1), (2), (3), or (4) shall be held, at the request of the party, during a primary election already scheduled for other purposes on the date requested; provided, that it does not interfere or conflict with applicable national party rules.'
+    citation: 'D.C. Code § 1-1001.10(a)(1)'
+  unit: 'ward'
+  seats_rule:
+    value: "the offices and the number of members elected at large and by ward that each party's plan, filed with the Board 180 days before the primary, designates"
+    source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+    quote: 'Designation of offices of local party committees to be filled by election pursuant to paragraph (4) of § 1-1001.01 shall be effected, in accordance with the provision of this subsection, by written communication signed by the chairperson of such committee and filed with the Board not later than 180 days before the date of such election.'
+    citation: 'D.C. Code § 1-1001.08(l)(1)'
+  # No section read states a term for a party committee member: the party's rules set it.
+  term_years: null
+  parties: ['democratic', 'republican']
+  offices:
+    # The DC Democratic Party's national committeeman and committeewoman, at-large committeemen and
+    # committeewomen and two members per ward, as its plan for each election designates (08 section
+    # 5.6 rule 2: the number changes with each plan, so no entry counts it).
+    - key: 'democratic-committee-member'
+      office_type: 'party-committee'
+      applies_to:
+        name_pattern: '^.* Democratic Party$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'dc_party_democratic_committee'
+      track_set: 'dc_party_primary'
+      partisan:
+        value: true
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+        quote: 'In such election of officials referred to in paragraph (1) of § 1-1001.01, and in each election of officials designated for election at large pursuant to paragraph (4) of § 1-1001.01, the Board shall arrange the ballot of each party to enable the registered voters of such party to vote separately or by slate for each official duly qualified and nominated for election to such office.'
+        citation: 'D.C. Code § 1-1001.08(c)(1)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'registered_voter'
+          value: 'a qualified elector registered in the District'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+          quote: 'Each candidate for election to the office of national committeeman or alternate, or national committeewoman or alternate, and for election as a member or official designated for election at large under paragraph (4) of § 1-1001.01, shall be a qualified elector registered under § 1-1001.07 who has been nominated for such office, or for election as such member or official, by a nominating petition'
+          citation: 'D.C. Code § 1-1001.08(a)(1)'
+        - kind: 'party_member'
+          value: 'registered as a Democrat in the District; a ward candidate registered in that ward'
+          source_url: 'https://dcboe.org/getmedia/9facfe16-4846-4842-bb82-d68ab2a8a76b/DEM-2026-PARTY-PLAN_WEBSITE-VERSION.pdf'
+          quote: 'Any duly registered elector registered as a Democrat in DC may be a candidate in an office elected At-Large. Any duly registered elector registered as a Democrat in the Ward they seek office may be a Ward candidate.'
+          citation: 'D.C. Code § 1-1001.08(l)(1); DC Democratic 2026 Party Plan for Committee Offices'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # The DC Republican Party's ward chairpersons, one per ward, and in presidential years its
+    # national committeeman and committeewoman, as its plan for each election designates.
+    - key: 'republican-committee-member'
+      office_type: 'party-committee'
+      applies_to:
+        name_pattern: '^.* Republican Party$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'dc_party_republican_committee'
+      track_set: 'dc_party_primary'
+      partisan:
+        value: true
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+        quote: 'In each election of officials designated, pursuant to paragraph (4) of § 1-1001.01, for election from a ward, the Board shall arrange the ballot of each party to enable the registered voters of such party, residing in such ward, to vote separately or by slate for each official duly qualified and nominated from such ward for election to such office from such ward.'
+        citation: 'D.C. Code § 1-1001.08(c)(2)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'registered_voter'
+          value: 'a qualified elector registered in the District'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+          quote: 'Each candidate for election to the office of national committeeman or alternate, or national committeewoman or alternate, and for election as a member or official designated for election at large under paragraph (4) of § 1-1001.01, shall be a qualified elector registered under § 1-1001.07 who has been nominated for such office, or for election as such member or official, by a nominating petition'
+          citation: 'D.C. Code § 1-1001.08(a)(1)'
+        - kind: 'party_member'
+          value: 'a registered Republican'
+          source_url: 'https://dcboe.org/getmedia/6b2fde21-0d9a-4039-b281-3bfe0d93fce6/REP-2026-PARTY-PLAN_WEBSITE-VERSION.pdf'
+          quote: 'Any candidate seeking to serve as a Republican Chairperson for any ward must be a registered Republican residing in the Ward of the District of Columbia they are seeking office at the time of election, continuously since filing of petitions.'
+          citation: 'D.C. Code § 1-1001.08(l)(1); DC Republican 2026 Party Plan for Committee Offices'
+        - kind: 'residency'
+          value: 'a ward chairperson resides in the ward, continuously since filing petitions'
+          source_url: 'https://dcboe.org/getmedia/6b2fde21-0d9a-4039-b281-3bfe0d93fce6/REP-2026-PARTY-PLAN_WEBSITE-VERSION.pdf'
+          quote: 'Any candidate seeking to serve as a Republican Chairperson for any ward must be a registered Republican residing in the Ward of the District of Columbia they are seeking office at the time of election, continuously since filing of petitions.'
+          citation: 'D.C. Code § 1-1001.08(l)(1); DC Republican 2026 Party Plan for Committee Offices'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

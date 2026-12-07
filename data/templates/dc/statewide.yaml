@@ -1,0 +1,425 @@
+schema_version: 1
+state: 'DC'
+calendar_pages:
+  - url: 'https://dcboe.org/candidates/candidate-ballot-access-information'
+    scope: 'state'
+    notes: "Board of Elections: candidate ballot access, the offices on each year's ballot, signature requirements and the current qualifying periods"
+  - url: 'https://dcboe.org/elections/2026-elections'
+    scope: 'state'
+    notes: "Board of Elections: the current year's elections page, with the primary, general and special election calendars of important dates and deadlines"
+# The parties eligible to hold the 2026 primary (D.C. Code § 1-1001.08(h)(2)): the Board of
+# Elections' June 16, 2026 Primary Election calendar
+# (https://dcboe.org/getmedia/3a7e75bc-4a1b-4aa6-9fc3-f30163beb2b5/2026-Primary-Election-Calendar-Version-01262026.pdf):
+# "The eligible parties are the Democrat, Republican, and DC Statehood Green parties."
+parties_with_primaries:
+  - 'd_c_statehood_green'
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'council-chair'
+    office_type: 'state-senate'
+    applies_to: null
+    title: 'Chairman of the Council of the District of Columbia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+        quote: 'The Chairman and 4 members shall be elected at large in the District, and 8 members shall be elected 1 each from the 8 election wards established, from time to time, under Chapter 10 of this title.'
+        citation: 'D.C. Code § 1-204.01(b)(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The Chairman and 4 members shall be elected at large in the District, and 8 members shall be elected 1 each from the 8 election wards established, from time to time, under Chapter 10 of this title.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The term of office of the members of the Council shall be 4 years, except as provided in paragraph (3) of this subsection, and shall begin at noon on January 2nd of the year following their election.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 2
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The term of office of the members of the Council shall be 4 years, except as provided in paragraph (3) of this subsection, and shall begin at noon on January 2nd of the year following their election.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    schedule: 'dc_council_chair'
+    track_set: 'dc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The Council established under subsection (a) of this section shall consist of 13 members elected on a partisan basis.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    powers: []
+    # D.C. Code § 1-204.03(d) pays the Chairman $10,000 less than the Mayor, whose $250,000 is in
+    # § 1-611.09(a-1): no one quoted text states the amount, so it is left null.
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector registered in the District'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+        quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+        citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+      - kind: 'residency'
+        value: 'resided and been domiciled in the District for 1 year before the election'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.02'
+        quote: 'has resided and been domiciled in the District for 1 year immediately preceding the day on which the general or special election for such office is to be held'
+        citation: 'D.C. Code § 1-204.02(3)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'the Chairman may hold no other paid employment or position'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03'
+        quote: 'The Chairman shall not engage in any employment (whether as an employee or as a self-employed individual) or hold any position (other than his position as Chairman), for which he is compensated in an amount in excess of his actual expenses in connection therewith.'
+        citation: 'D.C. Code § 1-204.03(c)'
+    district: null
+    wikidata_position: 'Q54855275'
+    roster_url: 'https://dccouncil.gov/councilmembers/'
+  - key: 'council-at-large'
+    office_type: 'state-senate'
+    applies_to: null
+    title: 'At-large Member of the Council of the District of Columbia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+        quote: 'The Chairman and 4 members shall be elected at large in the District, and 8 members shall be elected 1 each from the 8 election wards established, from time to time, under Chapter 10 of this title.'
+        citation: 'D.C. Code § 1-204.01(b)(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The Chairman and 4 members shall be elected at large in the District, and 8 members shall be elected 1 each from the 8 election wards established, from time to time, under Chapter 10 of this title.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 4
+        first: 2024
+      - group: 'B'
+        seats: 2
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The term of office of the members of the Council shall be 4 years, except as provided in paragraph (3) of this subsection, and shall begin at noon on January 2nd of the year following their election.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 2
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The term of office of the members of the Council shall be 4 years, except as provided in paragraph (3) of this subsection, and shall begin at noon on January 2nd of the year following their election.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    schedule: 'dc_council_at_large'
+    track_set: 'dc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The Council established under subsection (a) of this section shall consist of 13 members elected on a partisan basis.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    powers: []
+    # D.C. Code § 1-611.09(b)(1) sets $115,000 a year subject to yearly cost-of-living increases,
+    # so the statute does not state the current amount: left null.
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector registered in the District'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+        quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+        citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+      - kind: 'residency'
+        value: 'resided and been domiciled in the District for 1 year before the election'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.02'
+        quote: 'has resided and been domiciled in the District for 1 year immediately preceding the day on which the general or special election for such office is to be held'
+        citation: 'D.C. Code § 1-204.02(3)'
+      - kind: 'other'
+        value: 'no more than 3 members serving at large (the Chairman included) may be affiliated with the same party'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+        quote: 'Notwithstanding any other provision of this section, at no time shall there be more than 3 members (including the Chairman) serving at large on the Council who are affiliated with the same political party.'
+        citation: 'D.C. Code § 1-204.01(d)(3)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a member may hold no other public office paid beyond its expenses'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.02'
+        quote: 'holds no public office (other than his employment in and position as a member of the Council), for which he is compensated in an amount in excess of his actual expenses in connection therewith'
+        citation: 'D.C. Code § 1-204.02(5)'
+    district: null
+    wikidata_position: 'Q54855275'
+    roster_url: 'https://dccouncil.gov/councilmembers/'
+  - key: 'dc-mayor'
+    office_type: 'mayor'
+    applies_to: null
+    title: 'Mayor of the District of Columbia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+        quote: 'There is established the Office of Mayor of the District of Columbia; and the Mayor shall be elected by the registered qualified electors of the District.'
+        citation: 'D.C. Code § 1-204.21(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+      quote: 'The Mayor, established by subsection (a) of this section, shall be elected, on a partisan basis, for a term of 4 years beginning at noon on January 2nd of the year following his election.'
+      citation: 'D.C. Code § 1-204.21(b)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 2
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+      quote: 'The Mayor, established by subsection (a) of this section, shall be elected, on a partisan basis, for a term of 4 years beginning at noon on January 2nd of the year following his election.'
+      citation: 'D.C. Code § 1-204.21(b)'
+    schedule: 'dc_mayor'
+    track_set: 'dc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+      quote: 'The Mayor, established by subsection (a) of this section, shall be elected, on a partisan basis, for a term of 4 years beginning at noon on January 2nd of the year following his election.'
+      citation: 'D.C. Code § 1-204.21(b)'
+    powers: []
+    # D.C. Code § 1-204.21(d) ties the Mayor's pay to level III of the Executive Schedule, an amount
+    # the section does not state, so it is left null.
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident and domiciled in the District for 1 year before the election'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+        quote: 'has resided and been domiciled in the District for 1 year immediately preceding the day on which the general or special election for Mayor is to be held'
+        citation: 'D.C. Code § 1-204.21(c)(1)(B)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no other compensated employment, public office or position'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+        quote: 'is not engaged in any employment (whether as an employee or as a self-employed individual) and holds no public office or position (other than his employment in and position as Mayor), for which he is compensated in an amount in excess of his actual expenses in connection therewith'
+        citation: 'D.C. Code § 1-204.21(c)(1)(D)'
+    district: null
+    wikidata_position: 'Q5190572'
+    roster_url: 'https://mayor.dc.gov/'
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General for the District of Columbia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.35'
+        quote: 'The Attorney General for the District of Columbia shall be elected on a partisan basis by the registered qualified electors of the District.'
+        citation: 'D.C. Code § 1-204.35(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.35'
+      quote: 'The Attorney General for the District of Columbia shall be elected on a partisan basis by the registered qualified electors of the District.'
+      citation: 'D.C. Code § 1-204.35(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.35'
+      quote: 'The term of office for the Attorney General shall be 4 years and shall begin on noon on January 2nd of the year following his or her election.'
+      citation: 'D.C. Code § 1-204.35(c)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 2
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.35'
+      quote: 'The term of office for the Attorney General shall be 4 years and shall begin on noon on January 2nd of the year following his or her election.'
+      citation: 'D.C. Code § 1-204.35(c)'
+    schedule: 'dc_attorney_general'
+    track_set: 'dc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.35'
+      quote: 'The Attorney General for the District of Columbia shall be elected on a partisan basis by the registered qualified electors of the District.'
+      citation: 'D.C. Code § 1-204.35(a)'
+    powers: []
+    # D.C. Code § 1-611.09(b-1) pays the Attorney General as the Chairman, whose pay is the Mayor's
+    # less $10,000 (§ 1-204.03(d)): no one quoted text states the amount, so it is left null.
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a registered qualified elector'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-301.83'
+        quote: 'Is a registered qualified elector as defined in § 1-1001.02(20);'
+        citation: 'D.C. Code § 1-301.83(a)(1)'
+      - kind: 'residency'
+        value: 'a bona fide resident of the District, continuously for the 90 days before the election'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+        quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+        citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+      - kind: 'other'
+        value: 'a member in good standing of the District of Columbia bar for at least 5 years before taking office'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-301.83'
+        quote: 'Has been a member in good standing of the bar of the District of Columbia for at least 5 years prior to assuming the position of Attorney General; and'
+        citation: 'D.C. Code § 1-301.83(a)(4)'
+      - kind: 'other'
+        value: 'engaged for at least 5 of the 10 years before taking office in law practice, on the bench or teaching law in the District, or as an attorney employed in the District by the United States or the District'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-301.83'
+        quote: 'Has been actively engaged, for at least 5 of the 10 years immediately preceding the assumption of the position of Attorney General, as:'
+        citation: 'D.C. Code § 1-301.83(a)(5)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'full time in office, with no private practice of law'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-301.83'
+        quote: 'The Attorney General shall devote full-time to the duties of the office and shall not engage in the private practice of law and shall not perform any other duties while in office that are inconsistent with the duties and responsibilities of Attorney General.'
+        citation: 'D.C. Code § 1-301.83(b)'
+    district: null
+    wikidata_position: 'Q4818659'
+    roster_url: 'https://oag.dc.gov/about-oag/our-structure-divisions/about-attorney-general'
+  - key: 'retirement-board-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'District of Columbia Retirement Board, trustees elected by the police, fire and teachers plans'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-711'
+        quote: 'The 1st election of the Board members described in sub-subparagraphs (i) through (vi) of subparagraph (A) of paragraph (1) of this subsection shall be conducted within 6 months after the date of the enactment of this chapter in accordance with regulations which the Mayor shall promulgate. Thereafter, elections shall be conducted by the Board.'
+        citation: 'D.C. Code § 1-711(b)(1)(A)(i)-(vi), (b)(2)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 12
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-711'
+      quote: 'The Board shall consist of 12 members selected as follows:'
+      citation: 'D.C. Code § 1-711(b)(1)(A)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-711'
+      quote: 'Members of the Board shall each serve a term of 4 years, except that a member selected to fill a vacancy occurring prior to the end of the term for which his predecessor was selected shall only serve until the end of such term.'
+      citation: 'D.C. Code § 1-711(b)(3)(A)'
+    term_limit_terms: null
+    schedule: 'dc_pension_board'
+    track_set: 'dc_none'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a trustee may not hold or be a candidate for an elective office of the District'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-711'
+        quote: 'No member of the Board may hold or be a candidate for any elective office in the District of Columbia.'
+        citation: 'D.C. Code § 1-711(b)(6)'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://dcrb.dc.gov/page/dcrb-board-trustees'
+legislature:
+  - office_type: 'state-senate'
+    title: 'Council member, Ward {label}'
+    seats_per_district: null
+    # The Board of Elections' candidate ballot access page: "Councilmembers for Wards 2, 4, 7, and 8
+    # are elected to four year terms every presidential election year, and Councilmembers for Wards
+    # 1, 3, 5, and 6 are elected to four year terms every non-presidential election year."
+    district_groups:
+      - group: 'A'
+        districts: ['1', '3', '5', '6']
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts: ['2', '4', '7', '8']
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The term of office of the members of the Council shall be 4 years, except as provided in paragraph (3) of this subsection, and shall begin at noon on January 2nd of the year following their election.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 2
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The term of office of the members of the Council shall be 4 years, except as provided in paragraph (3) of this subsection, and shall begin at noon on January 2nd of the year following their election.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    partisan:
+      value: true
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.01'
+      quote: 'The Council established under subsection (a) of this section shall consist of 13 members elected on a partisan basis.'
+      citation: 'D.C. Code § 1-204.01(b)(1)'
+    # D.C. Code § 1-611.09(b)(1) sets $115,000 a year subject to yearly cost-of-living increases,
+    # so the statute does not state the current amount: left null.
+    pay: null
+    schedule: 'dc_council_ward'
+    track_set: 'dc_partisan'
+    powers: []
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector registered in the District'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+        quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+        citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+      - kind: 'residency'
+        value: 'domiciled in the District and resident in the ward, and resided and domiciled in the District for 1 year before the election'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.02'
+        quote: 'is domiciled in the District and if he is nominated for election from a particular ward, resides in the ward from which he is nominated; (3) has resided and been domiciled in the District for 1 year immediately preceding the day on which the general or special election for such office is to be held'
+        citation: 'D.C. Code § 1-204.02(2), (3)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a member may hold no other public office paid beyond its expenses'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.02'
+        quote: 'holds no public office (other than his employment in and position as a member of the Council), for which he is compensated in an amount in excess of his actual expenses in connection therewith'
+        citation: 'D.C. Code § 1-204.02(5)'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.10'
+      quote: 'primary elections of each political party for the office of Delegate to the House of Representatives shall be held on the 1st Tuesday in June in a presidential election year and on the 3rd Tuesday in June of each even-numbered non-presidential election year, and general elections for such office shall be held on the Tuesday next after the 1st Monday in November of each even-numbered year.'
+      citation: 'D.C. Code § 1-1001.10(a)(3)(A)'
+    schedule: 'dc_delegate'
+    track_set: 'dc_partisan'
+  # The District elects no member of the United States Senate: its schedule gives no contest and
+  # its track set no track.
+  us_senate:
+    partisan: null
+    schedule: 'dc_no_senate'
+    track_set: 'dc_none'
+eligibility_common: []

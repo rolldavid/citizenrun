@@ -1553,3 +1553,54 @@ describe('the schedules of data/sources.yaml', () => {
     );
   });
 });
+
+describe('pipeline-ops.yml', () => {
+  const OpsWorkflowSchema = z.looseObject({
+    name: z.string(),
+    on: z.looseObject({
+      schedule: z.array(z.strictObject({ cron: z.string() })),
+      workflow_dispatch: z.null(),
+    }),
+    permissions: z.unknown(),
+    concurrency: z.unknown(),
+    jobs: z.record(z.string(), JobSchema),
+  });
+
+  it('ops workflow', () => {
+    const body = text('pipeline-ops.yml');
+    const ops = OpsWorkflowSchema.parse(parse(body));
+    expect(ops.name).toBe('pipeline-ops');
+    expect(ops.on.schedule).toEqual([{ cron: '43 10 * * *' }]);
+    expect(Object.keys(ops.on)).toEqual(['schedule', 'workflow_dispatch']);
+    expect(ops.permissions).toEqual({ contents: 'read' });
+    expect(ops.concurrency).toEqual({ group: 'pipeline-ops', 'cancel-in-progress': false });
+    expect(Object.keys(ops.jobs)).toEqual(['ops']);
+    const entry = ops.jobs.ops;
+    expect(entry?.if).toBe("vars.RAILWAY_STAGING_READY == 'true'");
+    expect(entry?.environment).toBe('staging');
+    expect(entry?.['runs-on']).toBe('ubuntu-24.04');
+    expect(entry?.['timeout-minutes']).toBe(30);
+    expect(entry?.env).toEqual({
+      DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
+      S3_FORCE_PATH_STYLE: 'false',
+      PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
+    });
+    const steps = entry?.steps ?? [];
+    expect(steps.map((step) => step.uses ?? step.run)).toEqual([
+      'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      './.github/actions/setup',
+      'pnpm run pipeline owner-saves load --from bucket',
+      'pnpm run pipeline ops-snapshot',
+    ]);
+    for (const line of body.split('\n').filter((row) => /uses: (?!\.\/)/.test(row))) {
+      expect(line).toMatch(/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+    }
+    expect(body).not.toContain('upload-artifact');
+    for (const step of steps) expect(step.uses ?? '').not.toMatch(/artifact/);
+    expect(body).not.toContain('pull_request_target');
+  });
+});

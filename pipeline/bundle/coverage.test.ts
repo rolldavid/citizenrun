@@ -645,6 +645,9 @@ describe('coverageStats: filing adapters', () => {
         status: 'none',
         reason: 'pdf_only',
         county_geoid: '48998',
+        list: 'none',
+        window_open: null,
+        last_full_at: null,
       },
       {
         id: 'tx-zz-usable',
@@ -652,6 +655,9 @@ describe('coverageStats: filing adapters', () => {
         status: 'adapter',
         reason: null,
         county_geoid: '48999',
+        list: 'adapter',
+        window_open: null,
+        last_full_at: null,
       },
     ]);
     // The finance source is listed in Texas only.
@@ -661,6 +667,9 @@ describe('coverageStats: filing adapters', () => {
       status: 'adapter',
       reason: null,
       county_geoid: null,
+      list: 'adapter',
+      window_open: null,
+      last_full_at: null,
     });
   });
 
@@ -668,7 +677,16 @@ describe('coverageStats: filing adapters', () => {
     const stats = pilotStats(PILOTS.map((state) => pilot(state)));
     for (const state of PILOTS) {
       expect(stats[state]?.filing_adapters.filter((entry) => entry.scope === 'federal')).toEqual([
-        { id: 'fec', scope: 'federal', status: 'adapter', reason: null, county_geoid: null },
+        {
+          id: 'fec',
+          scope: 'federal',
+          status: 'adapter',
+          reason: null,
+          county_geoid: null,
+          list: 'adapter',
+          window_open: null,
+          last_full_at: null,
+        },
       ]);
       expect(
         stats[state]?.filing_adapters.some((entry) => entry.id === 'tx-tec'),
@@ -768,6 +786,9 @@ describe('coverageStats: filing adapters', () => {
       status: 'none',
       reason: 'no_adapter',
       county_geoid: null,
+      list: 'none',
+      window_open: null,
+      last_full_at: null,
     });
     // A source with no state of its own takes its registered adapter's.
     expect(stats['NC']?.filing_adapter).toEqual({ id: 'nc-sbe', status: 'adapter', reason: null });
@@ -776,6 +797,81 @@ describe('coverageStats: filing adapters', () => {
       status: 'none',
       reason: 'no_adapter',
     });
+  });
+});
+
+describe('coverageStats: how each list is read (PIPE-coverage-report)', () => {
+  const open = { states: new Set(['NC']), jurisdictions: new Set(['census:999001']) };
+  const withLists = register({
+    sources: [
+      ...register().sources,
+      sourceEntry('nc-zz-county', { state: 'NC' }),
+      sourceEntry('nc-zz-table-state', { state: 'NC' }),
+      sourceEntry('nc-zz-snapshot', { state: 'NC' }),
+      sourceEntry('va-zz-snapshot', { state: 'VA' }),
+    ],
+    snapshotSources: [
+      snapshotSource('nc-sbe', 'NC', 'https://nc.example.test/lists', false),
+      snapshotSource('nc-zz-snapshot', 'NC', 'https://nc.example.test/other', false),
+      snapshotSource('va-zz-snapshot', 'VA', 'https://va.example.test/other', false),
+    ],
+    adapters: [
+      ...register().adapters,
+      { id: 'nc-zz-county', state: 'NC' },
+      { id: 'nc-zz-table-state', state: 'NC' },
+    ],
+    tableIds: new Set(['nc-zz-county', 'nc-zz-table-state']),
+    jurisdictions: new Map([['nc-zz-county', 'census:999002']]),
+    open,
+  });
+
+  it('adapter, table adapter or snapshot only, its window and its last full snapshot', () => {
+    const stats = pilotStats(
+      [
+        pilot('NC', {
+          filings: filings([], [snapshot('nc-sbe', 'NC', '2026-12-04T10:00:00.000Z')]),
+        }),
+        pilot('VA'),
+      ],
+      withLists,
+    );
+    const nc = new Map(stats['NC']?.filing_adapters.map((entry) => [entry.id, entry]));
+    expect(nc.get('nc-sbe')).toMatchObject({
+      status: 'adapter',
+      list: 'adapter',
+      window_open: true,
+      last_full_at: '2026-12-04T10:00:00.000Z',
+    });
+    expect(nc.get('nc-zz-table-state')).toMatchObject({ list: 'table', window_open: true });
+    // A county table adapter follows its own jurisdiction's window, closed here.
+    expect(nc.get('nc-zz-county')).toMatchObject({ list: 'table', window_open: false });
+    expect(nc.get('nc-zz-snapshot')).toEqual({
+      id: 'nc-zz-snapshot',
+      scope: 'state',
+      status: 'none',
+      reason: 'snapshot_only',
+      county_geoid: null,
+      list: 'snapshot',
+      window_open: true,
+      last_full_at: null,
+    });
+    expect(nc.get('fec')).toMatchObject({ list: 'adapter', window_open: null });
+    const va = new Map(stats['VA']?.filing_adapters.map((entry) => [entry.id, entry]));
+    expect(va.get('va-zz-snapshot')).toMatchObject({ list: 'snapshot', window_open: false });
+    expect(va.has('nc-zz-snapshot')).toBe(false);
+  });
+
+  it('a report written before these fields still reads', () => {
+    const stats = pilotStats([pilot('NC')]);
+    const entry = stats['NC']?.filing_adapters[0];
+    const { list, window_open, last_full_at, ...older } = entry ?? {};
+    expect([list, window_open, last_full_at]).toEqual(['adapter', null, null]);
+    expect(
+      CoverageStatsSchema.parse({
+        ...coverageStats(input(bundleInputs([pilot('NC')]), { filingCoverage: register() })),
+        states: { NC: { ...stats['NC'], filing_adapters: [older] } },
+      }).states['NC']?.filing_adapters[0],
+    ).toEqual(older);
   });
 });
 

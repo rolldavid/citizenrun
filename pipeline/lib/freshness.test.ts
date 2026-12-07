@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { crawlIndexKey } from '../crawl/daily.ts';
+import { writeAttempts } from '../filings/state-files.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { DataBucket } from './bucket.ts';
@@ -327,6 +328,37 @@ describe('field families', () => {
       },
     );
     expect(await statusOf()).toEqual([['openstates-people', '2027-03-10T00:00:00.000Z', 'fresh']]);
+  });
+
+  it('a not-modified answer to a conditional request counts as the last fetch of a list', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: ['nc-sbe'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    // The last stored copy is four days old: stale for a list outside its filing window.
+    await bucket.putBytes(
+      `raw/filings/NC/${daysAgo(4).slice(0, 10)}/nc-sbe/080000Z.zip`,
+      new Uint8Array([1]),
+      'application/zip',
+    );
+    expect((await statusOf())[0]?.[2]).toBe('stale');
+    // Asked again an hour ago and answered 304: the attempt is the last fetch.
+    await writeAttempts(bucket, {
+      'nc-sbe': { state: 'NC', attempted_at: ago(1), outcome: 'not_modified' },
+    });
+    expect(await statusOf()).toEqual([['nc-sbe', ago(1), 'fresh']]);
+    // A failed attempt is no fetch.
+    await writeAttempts(bucket, {
+      'nc-sbe': { state: 'NC', attempted_at: ago(1), outcome: 'none' },
+    });
+    expect((await statusOf())[0]?.[2]).toBe('stale');
   });
 
   it("the local bodies stage's datasets count as the last fetch of legistar", async () => {

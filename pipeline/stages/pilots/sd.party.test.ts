@@ -194,9 +194,9 @@ describe('South Dakota party family', () => {
           `county_approx:${key}`,
         ],
       ]);
-      // The party block's placeholder entry only lets the count be null: its office is an ordinary
-      // office of the party jurisdiction, not a placeholder office (PIPE-expand step 6).
-      expect(officesOf(run, key).map((o) => o.placeholder)).toEqual([false, false]);
+      // The party block's placeholder entry (the delegates, whose number is the party's) keeps its
+      // flag; the committee seats' office is an ordinary one.
+      expect(officesOf(run, key).map((o) => o.placeholder)).toEqual([true, false]);
     }
     const district = run.expand.districts.find(
       (d) => d.source_key === 'county_approx:party:SD:46099:republican',

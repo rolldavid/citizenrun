@@ -48,6 +48,7 @@ import { deadlinesState, placeholderSlugs } from '../deadlines/deadlines-state.t
 import type { DeadlinesOutput } from '../deadlines/deadlines-state.ts';
 import { expandState } from '../expand/expand-state.ts';
 import type { ExpandOutput } from '../expand/expand-state.ts';
+import { countySetMemberKey } from '../expand/statewide.ts';
 import { unitsFor } from '../expand/units.ts';
 import { fallbackRow, unionRow } from '../shared/geometry-rows.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../shared/office-ref.ts';
@@ -448,17 +449,18 @@ export async function loadPilotUnits(dir: string): Promise<PilotUnits> {
 
 /**
  * The template narrowed to the captured counties. A capture holds two counties, PIPE-geometry
- * step 10 throws GeometryInputMissing for a listed county with no geometry row, and the pilot tests
- * read only the captured counties' offices: so each county set keeps only the counties whose
- * `tiger:county:<GEOID>` row the capture holds, and a set left with no county is removed together
- * with every statewide entry whose district is its county union.
+ * step 10 throws GeometryInputMissing for a listed member with no geometry row, and the pilot tests
+ * read only the captured counties' offices: so each county set keeps only the members whose stage 1
+ * row the capture holds (`tiger:county:<GEOID>` for a county, `tiger:cousub:<GEOID>` for a
+ * ten-digit county subdivision), and a set left with no member is removed together with every
+ * statewide entry whose district is its county union.
  */
 function narrowCountySets(template: StateTemplate, geometry: readonly BGeometry[]): StateTemplate {
   const captured = new Set(geometry.map((row) => row.source_key));
   const copy = structuredClone(template);
   const removed = new Set<string>();
   copy.county_sets = copy.county_sets.flatMap((set) => {
-    const counties = set.counties.filter((geoid) => captured.has(`tiger:county:${geoid}`));
+    const counties = set.counties.filter((geoid) => captured.has(countySetMemberKey(geoid)));
     if (counties.length === 0) {
       removed.add(set.id);
       return [];

@@ -1650,7 +1650,7 @@ export function presentActions(
   office: OfficeDetail,
   actions: OfficeReadyData['actions'],
   t: TFunction,
-): Omit<ActionRowProps, 'layout'> {
+): Omit<Extract<ActionRowProps, { kind: 'office' }>, 'layout'> {
   return {
     kind: 'office',
     run: presentRunSlot(actions, t),

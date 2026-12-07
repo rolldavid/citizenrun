@@ -17,8 +17,12 @@ import {
   readCrawlReports,
   siteUnreachable,
 } from '../crawl/report.ts';
+import { FINANCE_REGISTRATION_IDS } from '../filings/adapters/index.ts';
+import { loadTableAdapterConfigs } from '../filings/adapters/table/config.ts';
 import { FILINGS_STAGE, SourceFailureSchema } from '../filings/state-files.ts';
 import type { SourceFailure } from '../filings/state-files.ts';
+import { openWindows } from '../filings/windows.ts';
+import type { OpenWindows } from '../filings/windows.ts';
 import { readConflicts } from '../lib/conflicts.ts';
 import { loadSnapshotSources, loadSources, sourceHosts } from '../lib/data-files.ts';
 import type { SnapshotSource, SourceEntry } from '../lib/data-files.ts';
@@ -141,6 +145,15 @@ const StateStatsSchema = z.strictObject({
       status: z.enum(['adapter', 'none']),
       reason: z.string().nullable(),
       county_geoid: z.string().nullable(),
+      /**
+       * How the list is read (PIPE-coverage-report): its own adapter, a configured table adapter, archived only
+       * (`snapshot`), or not at all (`none`, with its reason). Absent from older reports.
+       */
+      list: z.enum(['adapter', 'table', 'snapshot', 'none']).optional(),
+      /** Whether the list's jurisdiction has an open filing window; null for a national source or when not known. */
+      window_open: z.boolean().nullable().optional(),
+      /** The fetch time of the list's last `full` snapshot; null when it has none. */
+      last_full_at: IsoInstantSchema.nullable().optional(),
     }),
   ),
   /** The state results export, from its `results_export:<ST>` check; null outside the export states. */
@@ -379,6 +392,12 @@ export type FilingCoverageInputs = {
   readonly financeIds: ReadonlySet<string>;
   /** The failure records of the national sources, under `stage-out/s08-filings/US/`. */
   readonly nationalFailures: readonly SourceFailure[];
+  /** The ids registered by a table configuration (PIPE-filings, D-945). */
+  readonly tableIds?: ReadonlySet<string>;
+  /** The jurisdiction of each county or city adapter (a table configuration's). */
+  readonly jurisdictions?: ReadonlyMap<string, string>;
+  /** The filing windows open at the bundle's build time; absent when not read. */
+  readonly open?: OpenWindows;
 };
 
 /** The state of a national source. */
@@ -415,13 +434,32 @@ export async function loadFilingCoverageInputs(
     const failure = await ctx.bucket.readIndexFile(key, SourceFailureSchema);
     if (failure !== null) nationalFailures.push(failure);
   }
+  // Each table configuration is an adapter too (PIPE-filings, PIPE-coverage-report).
+  const tables = await loadTableAdapterConfigs();
+  const listed = new Set(adapters.map((adapter) => adapter.id));
+  const jurisdictions = new Map<string, string>();
+  for (const config of tables) {
+    const key = config.jurisdiction_key;
+    if (key !== null && key !== `state:${config.state}`) jurisdictions.set(config.source, key);
+  }
   return {
     sources: await loadSources(),
     snapshotSources: await loadSnapshotSources(),
     blockedFromCi: new Set(registry.blockedHosts()),
-    adapters: adapters.map((adapter) => ({ id: adapter.id, state: adapter.state })),
-    financeIds: new Set(FINANCE_ADAPTERS.map((entry) => entry.adapter.id)),
+    adapters: [
+      ...adapters.map((adapter) => ({ id: adapter.id, state: adapter.state })),
+      ...tables
+        .filter((config) => !listed.has(config.source))
+        .map((config) => ({ id: config.source, state: config.state })),
+    ],
+    financeIds: new Set([
+      ...FINANCE_ADAPTERS.map((entry) => entry.adapter.id),
+      ...FINANCE_REGISTRATION_IDS,
+    ]),
     nationalFailures,
+    tableIds: new Set(tables.map((config) => config.source)),
+    jurisdictions,
+    open: await openWindows(ctx, ctx.now),
   };
 }
 
@@ -467,6 +505,19 @@ function filingCoverageOf(
 } {
   const state = input.state;
   const byId = new Map(register.sources.map((entry) => [entry.id, entry]));
+  const snapshotIds = new Set(
+    register.snapshotSources.filter((entry) => entry.state === state).map((e) => e.source),
+  );
+  // Whether the list's jurisdiction (a county or city adapter's, else the state's) has an
+  // open filing window; null for a national source or when the windows were not read.
+  const windowOpen = (id: string, national: boolean): boolean | null => {
+    if (national || register.open === undefined) return null;
+    const jurisdiction = register.jurisdictions?.get(id);
+    return jurisdiction === undefined
+      ? register.open.states.has(state)
+      : register.open.jurisdictions.has(jurisdiction);
+  };
+  const notRead = (id: string): 'snapshot' | 'none' => (snapshotIds.has(id) ? 'snapshot' : 'none');
   const stateOf = (entry: SourceEntry): string | null =>
     entry.state ?? register.adapters.find((adapter) => adapter.id === entry.id)?.state ?? null;
   const entries = new Map<string, FilingAdapterEntry>();
@@ -493,6 +544,9 @@ function filingCoverageOf(
       status: 'adapter',
       reason: newer ? newest.reason : null,
       county_geoid: county,
+      list: register.tableIds?.has(adapter.id) === true ? 'table' : 'adapter',
+      window_open: windowOpen(adapter.id, national),
+      last_full_at: snapshot?.fetched_at ?? null,
     });
   }
   for (const entry of register.sources) {
@@ -503,6 +557,9 @@ function filingCoverageOf(
       status: 'none',
       reason: entry.reason ?? null,
       county_geoid: entry.county_geoid ?? null,
+      list: notRead(entry.id),
+      window_open: windowOpen(entry.id, false),
+      last_full_at: null,
     });
   }
   const statewideId = STATEWIDE_LISTS[state];
@@ -513,6 +570,24 @@ function filingCoverageOf(
       status: 'none',
       reason: 'no_adapter',
       county_geoid: null,
+      list: notRead(statewideId),
+      window_open: windowOpen(statewideId, false),
+      last_full_at: null,
+    });
+  }
+  // A list archived by the snapshot archiver that no adapter reads (PIPE-snapshot-archiver, PIPE-coverage-report).
+  for (const id of snapshotIds) {
+    if (entries.has(id)) continue;
+    const county = byId.get(id)?.county_geoid ?? null;
+    entries.set(id, {
+      id,
+      scope: county === null ? 'state' : 'county',
+      status: 'none',
+      reason: 'snapshot_only',
+      county_geoid: county,
+      list: 'snapshot',
+      window_open: windowOpen(id, false),
+      last_full_at: null,
     });
   }
   const list = [...entries.values()].sort((a, b) => byteOrder(a.id, b.id));

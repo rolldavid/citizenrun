@@ -1,0 +1,350 @@
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { useRef } from 'react';
+import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { HostInstance } from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithProviders, setViewport } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+import { color, radius, size, space } from '@/ui/tokens';
+import { typography } from '@/ui/typography';
+
+import { Menu } from './menu';
+import type { MenuProps } from './menu';
+import { GROUND, PREVIEW, STATES } from './menu.fixtures';
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// An interface icon loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('an interface icon loads no asset');
+  },
+}));
+
+type StateName = keyof typeof STATES;
+
+const STATE_NAMES = ['otherPost', 'ownPost', 'noIcons', 'sevenItems', 'longLabel'] as const;
+
+const ALL: Readonly<Record<StateName, MenuProps>> = STATES;
+
+const COMPACT = [390, 844] as const;
+const EXPANDED = [1440, 900] as const;
+
+const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
+const ANCHOR = 'probe.anchor';
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  setViewport(...COMPACT);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+/** A color as the page writes it back, so a token and a rendered color compare. */
+function written(value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  return probe.style.color;
+}
+
+function kebab(name: string): string {
+  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+/** A menu and the control it stands by. */
+function Anchored({ props }: { props: MenuProps }): JSX.Element {
+  const anchor = useRef<HostInstance>(null);
+  return (
+    <>
+      <View ref={anchor} testID={ANCHOR} />
+      <Menu {...props} anchor={anchor} />
+    </>
+  );
+}
+
+/** Renders one menu, in place of whatever was drawn before, in a window of the given size. */
+function draw(
+  props: MenuProps,
+  at: readonly [number, number] = COMPACT,
+  options: RenderWithProvidersOptions = {},
+): HTMLElement {
+  cleanup();
+  setViewport(...at);
+  renderWithProviders(<Anchored props={props} />, options);
+  // An overlay arrives over its one short fade.
+  act(() => {
+    vi.advanceTimersByTime(500);
+  });
+  return screen.getByRole('menu');
+}
+
+/** The rows of the menu on the page, in order. */
+function rows(): HTMLElement[] {
+  return screen.getAllByRole('menuitem');
+}
+
+/** The box a row draws: its height, its padding, its gap. */
+function boxOf(row: HTMLElement): HTMLElement {
+  const box = row.querySelector<HTMLElement>('[style*="min-height"]');
+  if (box === null) {
+    throw new Error('the row draws no box');
+  }
+  return box;
+}
+
+describe('Menu', () => {
+  it('renders every state', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    for (const theme of ['light', 'dark'] as const) {
+      for (const at of [COMPACT, EXPANDED]) {
+        for (const state of STATE_NAMES) {
+          const props = ALL[state];
+          const menu = draw(props, at, { theme });
+          const name = `${state} ${theme} ${String(at[0])}`;
+          expect(menu.getAttribute('aria-label'), name).toBe('Post actions');
+          expect(
+            rows().map((row) => row.textContent),
+            name,
+          ).toEqual(props.items.map((item) => item.label));
+          for (const [index, item] of props.items.entries()) {
+            const row = rows()[index];
+            const label = row === undefined ? null : within(row).getByText(item.label);
+            // The label in `body`; a destructive row in the danger color, any other in the text color.
+            expect(label?.style.color, name).toBe(
+              written(item.destructive === true ? color[theme].danger : color[theme].text),
+            );
+            expect(parseFloat(label?.style.fontSize ?? ''), name).toBe(
+              typography.body.style.fontSize,
+            );
+            // An icon only where the action has one.
+            expect(row?.querySelector('svg') !== null, name).toBe(item.icon !== undefined);
+          }
+        }
+      }
+    }
+    cleanup();
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
+  });
+
+  it('the fixtures hold the five states', () => {
+    expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
+    expect(STATES.otherPost.items.map((item) => [item.id, item.label, item.icon])).toEqual([
+      ['share', 'Share', 'share'],
+      ['report', 'Report', 'report'],
+      ['block', 'Block', 'block'],
+    ]);
+    expect(STATES.otherPost.items[2].destructive).toBe(true);
+    expect(STATES.ownPost.items.map((item) => [item.label, item.icon])).toEqual([
+      ['Share', 'share'],
+      ['Delete', 'trash'],
+    ]);
+    expect(STATES.ownPost.items[1].destructive).toBe(true);
+    expect(STATES.noIcons.items.every((item) => !('icon' in item))).toBe(true);
+    expect(STATES.sevenItems.items).toHaveLength(7);
+    expect(STATES.longLabel.items[1].label).toHaveLength(60);
+    expect(PREVIEW).toEqual({});
+    expect(GROUND).toEqual({});
+  });
+
+  it('has a label and a role', () => {
+    for (const state of STATE_NAMES) {
+      const menu = draw(ALL[state]);
+      expect(screen.getByRole('menu', { name: 'Post actions' }), state).toBe(menu);
+      for (const [index, item] of ALL[state].items.entries()) {
+        expect(rows()[index]?.getAttribute('aria-label'), state).toBe(item.label);
+      }
+    }
+  });
+
+  it('has a testID', () => {
+    for (const state of STATE_NAMES) {
+      const props = ALL[state];
+      expect(props.testID, state).toMatch(TEST_ID);
+      expect(props.testID, state).toBe(`gallery.menu-${kebab(state)}`);
+      draw(props);
+      expect(screen.getByTestId(props.testID), state).toBeTruthy();
+      for (const item of props.items) {
+        expect(screen.getByTestId(`${props.testID}-${item.id}`), state).toBeTruthy();
+      }
+    }
+  });
+
+  it('respects reduced motion', () => {
+    for (const at of [COMPACT, EXPANDED]) {
+      const menu = draw(STATES.otherPost, at, { reducedMotion: true });
+      // The rows are there, and nothing in the menu is scaled, turned or moved.
+      expect(rows()).toHaveLength(3);
+      const moved = [...menu.querySelectorAll<HTMLElement>('*')]
+        .map((part) => part.style.transform)
+        .filter((transform) => transform !== '' && transform !== 'scale(1)');
+      expect(moved).toEqual([]);
+    }
+  });
+
+  it('a sheet on phones', () => {
+    const menu = draw(STATES.otherPost, COMPACT);
+    // The sheet's frame holds the menu, with no title of its own.
+    const sheet = screen.getByTestId('gallery.menu-other-post');
+    expect(sheet.contains(menu)).toBe(true);
+    expect(screen.getByTestId('gallery.menu-other-post-grabber')).toBeTruthy();
+    expect(within(sheet).queryByRole('heading')).toBeNull();
+    expect(screen.getByRole('menu', { name: 'Post actions' })).toBe(menu);
+    expect(rows().map((row) => row.getAttribute('data-testid'))).toEqual([
+      'gallery.menu-other-post-share',
+      'gallery.menu-other-post-report',
+      'gallery.menu-other-post-block',
+    ]);
+    // Rows as high as a list row, 16 at the sides, the icon 12 before the label.
+    for (const row of rows()) {
+      const box = boxOf(row);
+      expect(box.style.minHeight).toBe(`${String(size.listRowMin)}px`);
+      expect(box.style.paddingLeft).toBe(`${String(space.x4)}px`);
+      expect(box.style.paddingRight).toBe(`${String(space.x4)}px`);
+      expect(box.style.columnGap).toBe(`${String(space.x3)}px`);
+      expect(row.querySelector('svg')?.getAttribute('width')).toBe(String(size.icon.medium));
+      // No line is drawn between two rows.
+      expect(box.style.borderBottomWidth).toBe('');
+      expect(box.style.borderTopWidth).toBe('');
+    }
+  });
+
+  it('a popover on wider screens', () => {
+    const menu = draw(STATES.otherPost, EXPANDED);
+    // The popover's surface holds the menu and is named as it is; a list of rows takes the
+    // control radius, with no padding round it.
+    const surface = screen.getByTestId('gallery.menu-other-post');
+    expect(surface.getAttribute('role')).toBe('dialog');
+    expect(surface.getAttribute('aria-label')).toBe('Post actions');
+    expect(surface.contains(menu)).toBe(true);
+    expect(surface.style.borderRadius).toBe(`${String(radius.control)}px`);
+    expect(screen.queryByTestId('gallery.menu-other-post-grabber')).toBeNull();
+    expect(screen.getByTestId('gallery.menu-other-post-backdrop')).toBeTruthy();
+    // The same rows, at the compact height.
+    expect(rows().map((row) => row.getAttribute('data-testid'))).toEqual([
+      'gallery.menu-other-post-share',
+      'gallery.menu-other-post-report',
+      'gallery.menu-other-post-block',
+    ]);
+    for (const row of rows()) {
+      expect(boxOf(row).style.minHeight).toBe(`${String(size.listRowCompact)}px`);
+      expect(boxOf(row).style.paddingLeft).toBe(`${String(space.x4)}px`);
+    }
+  });
+
+  it('a closed menu draws nothing', () => {
+    for (const at of [COMPACT, EXPANDED]) {
+      cleanup();
+      setViewport(at[0], at[1]);
+      renderWithProviders(<Anchored props={{ ...STATES.otherPost, open: false }} />);
+      expect(screen.queryByRole('menu')).toBeNull();
+      expect(screen.queryAllByRole('menuitem')).toEqual([]);
+    }
+  });
+
+  it('select closes, then acts', () => {
+    for (const at of [COMPACT, EXPANDED]) {
+      const order: string[] = [];
+      const items = STATES.otherPost.items.map((item) => ({
+        ...item,
+        onSelect: () => {
+          order.push(`select ${item.id}`);
+        },
+      }));
+      draw(
+        {
+          ...STATES.otherPost,
+          items,
+          onClose: () => {
+            order.push('close');
+          },
+        },
+        at,
+      );
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Report' }));
+      expect(order).toEqual(['close', 'select report']);
+    }
+  });
+
+  it('destructive comes last in danger', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      draw(STATES.otherPost, COMPACT, { theme });
+      const last = rows().at(-1);
+      expect(last?.getAttribute('data-testid')).toBe('gallery.menu-other-post-block');
+      expect(last === undefined ? null : within(last).getByText('Block').style.color).toBe(
+        written(color[theme].danger),
+      );
+      // Its icon with it.
+      expect(last?.querySelector('path')?.getAttribute('stroke')).toBe(color[theme].danger);
+      // The rows before it are in the text color.
+      const first = rows()[0];
+      expect(first === undefined ? null : within(first).getByText('Share').style.color).toBe(
+        written(color[theme].text),
+      );
+    }
+  });
+
+  it('limits', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const select = (): void => undefined;
+    const eight = Array.from({ length: 8 }, (_, at) => ({
+      id: `action-${String(at)}`,
+      label: `Action ${String(at)}`,
+      onSelect: select,
+    }));
+    expect(() => draw({ ...STATES.otherPost, items: eight })).toThrow(/at most seven/);
+    // Seven are the most a menu holds.
+    expect(() => draw({ ...STATES.otherPost, items: eight.slice(0, 7) })).not.toThrow();
+    expect(() =>
+      draw({
+        ...STATES.otherPost,
+        items: [
+          { id: 'block', label: 'Block', destructive: true, onSelect: select },
+          { id: 'share', label: 'Share', onSelect: select },
+        ],
+      }),
+    ).toThrow(/comes last/);
+    errors.mockRestore();
+  });
+
+  it('one stop in the Tab order, moved through with the arrows', () => {
+    draw(STATES.otherPost, EXPANDED);
+    const focused = (): string | null =>
+      document.activeElement?.getAttribute('data-testid') ?? null;
+    const key = (name: string): boolean =>
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: name });
+    // The first row alone takes the Tab key.
+    expect(rows().map((row) => row.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
+    act(() => {
+      rows()[0]?.focus();
+    });
+    expect(key('ArrowDown')).toBe(false);
+    expect(focused()).toBe('gallery.menu-other-post-report');
+    expect(rows().map((row) => row.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
+    key('End');
+    expect(focused()).toBe('gallery.menu-other-post-block');
+    // Down on the last row stays: nothing wraps.
+    key('ArrowDown');
+    expect(focused()).toBe('gallery.menu-other-post-block');
+    key('Home');
+    expect(focused()).toBe('gallery.menu-other-post-share');
+    key('ArrowUp');
+    expect(focused()).toBe('gallery.menu-other-post-share');
+  });
+});

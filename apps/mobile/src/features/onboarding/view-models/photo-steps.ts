@@ -25,7 +25,11 @@ export function failureOfPick(
       return null;
     case 'denied':
       return outcome.state === 'blocked' ? 'photos_blocked' : null;
+    // The avatar picker asks for one photo and never the camera, so the last two cannot come
+    // back from it.
     case 'failed':
+    case 'invalid_selection':
+    case 'unsupported':
       return 'prepare_failed';
     default:
       return assertNever(outcome);
@@ -38,7 +42,10 @@ export function failureOfPrepare(
 ): PhotoFailure | null {
   switch (outcome.kind) {
     case 'rejected':
-      return outcome.reason;
+      // A photo is never refused as a video is.
+      return outcome.reason === 'video_too_long' || outcome.reason === 'video_too_large'
+        ? 'prepare_failed'
+        : outcome.reason;
     case 'cancelled':
       return null;
     case 'failed':

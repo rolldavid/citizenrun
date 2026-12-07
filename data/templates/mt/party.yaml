@@ -1,0 +1,130 @@
+# Montana: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# MCA 13-38-201 has each party appoint or elect one male and one female committee representative for each
+# election precinct, and lets a party that elects them do so in the primary (D-318). The selection is the
+# primary ballot, and the parties are those an election administrator's published list of precinct committee
+# candidates for the 2026 primary shows filing there. The primary election of a seat may not be held where the
+# candidates do not exceed the positions, and the filer is then declared elected by acclamation (13-38-201(4)).
+# The county central committee is the precinct committee representatives themselves (13-38-202(2)), so it has
+# no entry of its own.
+schema_version: 1
+state: 'MT'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+    quote: 'elect precinct committee representatives in a primary election, subject to 13-10-209 and subsection (4) of this section.'
+    citation: 'MCA 13-38-201(3)(b)'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one male and one female committee representative per election precinct for each party electing them at the primary; a seat with no more candidates than positions may go unheld, and its filer is declared elected by acclamation'
+    source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+    quote: "if the number of candidates nominated for a party's precinct male committee representative is less than or equal to the number of positions to be elected, the election administrator may give notice that a party's precinct male committee representative election may not be held in that precinct"
+    citation: 'MCA 13-38-201(4)(a)(i)'
+  term_years:
+    value: 2
+    source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0020/0130-0380-0020-0020.html'
+    quote: 'Each precinct committee representative serves a term of 2 years from the date of election or appointment'
+    citation: 'MCA 13-38-202(4)'
+  # The parties the Flathead County election office's final list of 2026 precinct committee candidates
+  # shows filing for the primary; a party that appoints its representatives or holds its own election
+  # (13-38-201(2), (3)(a)) is not listed.
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    # One male committee representative per election precinct (13-38-201(1)).
+    - key: 'precinct-committee-male'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committee Representative (Male)'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+          quote: 'Each political party shall appoint or elect at each primary election one person of each sex, as defined in 1-1-209, to serve as committee representatives for each election precinct.'
+          citation: 'MCA 13-38-201(1)'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0020/0130-0380-0020-0020.html'
+        quote: 'Each precinct committee representative serves a term of 2 years from the date of election or appointment'
+        citation: 'MCA 13-38-202(4)'
+      term_limit_terms: null
+      schedule: 'mt_party_primary'
+      track_set: 'mt_party_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+        quote: "if the number of candidates nominated for a party's precinct male committee representative is less than or equal to the number of positions to be elected, the election administrator may give notice that a party's precinct male committee representative election may not be held in that precinct"
+        citation: 'MCA 13-38-201(4)(a)(i)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'resident of the precinct'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+          quote: 'The committee representatives must be residents and registered voters of the precinct.'
+          citation: 'MCA 13-38-201(1)'
+        - kind: 'registered_voter'
+          value: 'registered voter of the precinct'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+          quote: 'The committee representatives must be residents and registered voters of the precinct.'
+          citation: 'MCA 13-38-201(1)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    # One female committee representative per election precinct (13-38-201(1)).
+    - key: 'precinct-committee-female'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committee Representative (Female)'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+          quote: 'Each political party shall appoint or elect at each primary election one person of each sex, as defined in 1-1-209, to serve as committee representatives for each election precinct.'
+          citation: 'MCA 13-38-201(1)'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0020/0130-0380-0020-0020.html'
+        quote: 'Each precinct committee representative serves a term of 2 years from the date of election or appointment'
+        citation: 'MCA 13-38-202(4)'
+      term_limit_terms: null
+      schedule: 'mt_party_primary'
+      track_set: 'mt_party_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+        quote: "if the number of candidates nominated for a party's precinct female committee representative is less than or equal to the number of positions to be elected, the election administrator may give notice that a party's precinct female committee representative election may not be held in that precinct"
+        citation: 'MCA 13-38-201(4)(a)(ii)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'resident of the precinct'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+          quote: 'The committee representatives must be residents and registered voters of the precinct.'
+          citation: 'MCA 13-38-201(1)'
+        - kind: 'registered_voter'
+          value: 'registered voter of the precinct'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+          quote: 'The committee representatives must be residents and registered voters of the precinct.'
+          citation: 'MCA 13-38-201(1)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null

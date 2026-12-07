@@ -1,10 +1,10 @@
-import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
+import { LINK_REL, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
 import { Link as RouterLink } from 'expo-router';
 import { useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text as NativeText, View } from 'react-native';
-import type { TextStyle } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 import { assertRouterPath } from '@/lib/router-path';
 import { focusRingStyle } from '@/ui/focus';
@@ -21,6 +21,11 @@ export type LinkProps = {
   external?: boolean;
   /** Default 'inline': underlined. 'bare': no underline, for wrapping a row or a card. */
   variant?: 'inline' | 'bare';
+  /**
+   * Default false. True on an outside link a person wrote (a caption, a comment, a bio, a profile's
+   * link): the web's anchor says so in its `rel` (L-links).
+   */
+  userContent?: boolean;
   /** The accessible name; without it the name is the link's own text. */
   label?: string;
   testID: string;
@@ -64,11 +69,17 @@ type WebRunStyle = {
  */
 const OUTSIDE = { target: '_blank', rel: 'noopener noreferrer nofollow' } as const;
 const OUTSIDE_ANCHOR = { hrefAttrs: OUTSIDE };
+/** The same for an outside link a person wrote (L-links). */
+const OUTSIDE_USER = { target: '_blank', rel: LINK_REL } as const;
+const OUTSIDE_USER_ANCHOR = { hrefAttrs: OUTSIDE_USER };
+
+const AS_WIDE_AS_WORDS: ViewStyle = { alignItems: 'flex-start' };
 
 type RunLinkProps = {
   /** An address the link has accepted. */
   href: string;
   external: boolean;
+  userContent: boolean;
   /** The accessible name; empty where the words are the name. */
   name: string;
   testID: string;
@@ -79,7 +90,14 @@ type RunLinkProps = {
  * The underlined link inside a line of text: text in that line, an anchor on the web, with the
  * underline as its text decoration. It wraps with the sentence and holds no box.
  */
-function RunLink({ href, external, name, testID, children }: RunLinkProps): JSX.Element {
+function RunLink({
+  href,
+  external,
+  userContent,
+  name,
+  testID,
+  children,
+}: RunLinkProps): JSX.Element {
   const theme = useTheme();
   const preview = useInteractionPreview();
   const [isHovered, setHovered] = useState(false);
@@ -109,11 +127,13 @@ function RunLink({ href, external, name, testID, children }: RunLinkProps): JSX.
       setFocused(false);
     },
   };
+  const outside = userContent ? OUTSIDE_USER : OUTSIDE;
+  const outsideAnchor = userContent ? OUTSIDE_USER_ANCHOR : OUTSIDE_ANCHOR;
   assertRouterPath(href); // the router's generated route types cannot name a path that arrives as a prop
   return (
-    <RouterLink href={href} asChild {...(external ? OUTSIDE : {})}>
+    <RouterLink href={href} asChild {...(external ? outside : {})}>
       <NativeText
-        {...(external ? OUTSIDE_ANCHOR : {})}
+        {...(external ? outsideAnchor : {})}
         aria-label={name === '' ? undefined : name}
         testID={testID}
         style={style}
@@ -129,12 +149,14 @@ function RunLink({ href, external, name, testID, children }: RunLinkProps): JSX.
  * C-Link: a link in running text, or a row that navigates; the web gets a real anchor. A refused
  * address draws the children as plain content and opens nothing. The underline is never a color
  * other than linkText. Inside a C-Text the underlined link is text in that line; anywhere else it
- * is a box as wide as its words.
+ * is a box as wide as its words. An outside link a person wrote carries the user-content `rel`
+ * on the web (L-links), and is always text.
  */
 export function Link({
   href,
   external = false,
   variant = 'inline',
+  userContent = false,
   label,
   testID,
   children,
@@ -142,6 +164,9 @@ export function Link({
   const theme = useTheme();
   const { t } = useTranslation('common');
   const inRun = useInTextRun() && variant === 'inline';
+  if (__DEV__ && external && userContent && variant === 'bare') {
+    throw new Error('A link a person wrote is an underlined link in text, never a bare one.');
+  }
   const words =
     typeof children === 'string' || typeof children === 'number' ? String(children) : null;
   // In a line of text, plain words take the type of that line.
@@ -160,13 +185,23 @@ export function Link({
   const name = label ?? words;
   const accessibleName =
     name === null ? '' : external ? t('ui.link.external', { label: name }) : name;
+  const written = external && userContent;
 
-  if (inRun) {
-    return (
-      <RunLink href={accepted} external={external} name={accessibleName} testID={testID}>
+  if (inRun || written) {
+    const run = (
+      <RunLink
+        href={accepted}
+        external={external}
+        userContent={written}
+        name={accessibleName}
+        testID={testID}
+      >
         {content}
       </RunLink>
     );
+    // A link a person wrote is text wherever it stands, so its anchor is this file's own and says
+    // so in its `rel`; outside a line it is as wide as its words, as every underlined link is.
+    return inRun ? run : <View style={AS_WIDE_AS_WORDS}>{run}</View>;
   }
 
   const anchor = (
@@ -203,5 +238,5 @@ export function Link({
 
   // An underlined link is as wide as its words, and so are its press target and its focus ring.
   // A bare link takes the width its container gives it: it wraps a row or a card.
-  return variant === 'bare' ? anchor : <View style={{ alignItems: 'flex-start' }}>{anchor}</View>;
+  return variant === 'bare' ? anchor : <View style={AS_WIDE_AS_WORDS}>{anchor}</View>;
 }

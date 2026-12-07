@@ -40,9 +40,12 @@ const LINE: ViewStyle = { flexShrink: 1 };
 // The handle takes the room the name leaves, and is cut short before the name is.
 const HANDLE: ViewStyle = { flex: 1, minWidth: 0 };
 
+/** A handle as it is written. */
+const AT = '@';
+
 /**
  * C-PersonRow: a person or an account as one row of C-ListRow. A round avatar, the name with the
- * handle after it, a caption line, and at the right the action, else the tag, else a chevron on a
+ * handle after it as it is written, or the handle alone for an account with no name, a caption line, and at the right the action, else the tag, else a chevron on a
  * link. With both a tag and an action the tag moves in front of the line. The line is never cut:
  * it wraps and the row grows with it, at any text size, and a tag at the right goes under the words
  * where the row cannot hold both. Every person gets the same row: no adjective, no party color, no
@@ -59,6 +62,7 @@ export function PersonRow({
   testID,
 }: PersonRowProps): JSX.Element {
   const mark = tag === null ? null : <Tag label={tag.label} variant={tag.variant} />;
+  const written = handle === null ? null : AT + handle;
   const tagInLine = mark !== null && action !== null;
 
   const subtitle: ReactNode = tagInLine ? (
@@ -85,8 +89,8 @@ export function PersonRow({
   // handle after a name, then the tag before the line when it shares the line, else after it.
   const label = tag === null ? null : tag.label;
   const said = [
-    name ?? handle,
-    name === null ? null : handle,
+    name ?? written,
+    name === null ? null : written,
     tagInLine ? label : null,
     line,
     tagInLine ? null : label,
@@ -109,14 +113,14 @@ export function PersonRow({
         form="floating"
         // The name is printed beside it.
         leading={<Avatar size="sm" image={image} name={name} handle={handle} decorative={true} />}
-        title={name ?? handle ?? ''}
-        {...(name === null || handle === null
+        title={name ?? written ?? ''}
+        {...(name === null || written === null
           ? {}
           : {
               titleSuffix: (
                 <View style={HANDLE}>
                   <Text role="meta" tone="secondary" numberOfLines={1}>
-                    {handle}
+                    {written}
                   </Text>
                 </View>
               ),

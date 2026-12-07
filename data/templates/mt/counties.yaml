@@ -1,0 +1,761 @@
+schema_version: 1
+state: 'MT'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+    scope: 'county'
+    notes: 'Yellowstone County Elections Office: election dates and filing for county offices, with the filing fees'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+      quote: '(1) There may be elected or appointed the following county officers, who shall possess the qualifications for suffrage prescribed by the Montana constitution and other qualifications as may be prescribed by law:'
+      citation: 'MCA 7-4-2203(1)'
+    offices:
+      - key: 'county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0010/0070-0040-0210-0010.html'
+            quote: 'Each county may have a board of county commissioners consisting of three members or any other number provided for under any of the forms of government allowed under Title 7, chapter 3.'
+            citation: 'MCA 7-4-2101'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0010/0070-0040-0210-0010.html'
+          quote: 'Each county may have a board of county commissioners consisting of three members or any other number provided for under any of the forms of government allowed under Title 7, chapter 3.'
+          citation: 'MCA 7-4-2101'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0050/0070-0040-0210-0050.html'
+          quote: 'The term of office of county commissioners is 6 years unless otherwise provided for under a plan of government provided for in a county adopting an optional or alternative form of government.'
+          citation: 'MCA 7-4-2105(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0050/0070-0040-0210-0050.html'
+          quote: 'A county commissioner takes office at 12:01 a.m. on January 1 succeeding the date of the election at which the county commissioner was elected.'
+          citation: 'MCA 7-4-2105(1)'
+        retention: null
+        schedule: 'mt_county_commission'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+          - kind: 'residency'
+            value: 'resided in the county and the commissioner district for at least 2 years before the general election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0040/0070-0040-0210-0040.html'
+            quote: 'A person may not be elected as a member of a board of county commissioners unless the person has resided in the county and the district for at least 2 years immediately preceding the general election.'
+            citation: 'MCA 7-4-2104(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(a) one county attorney;'
+            citation: 'MCA 7-4-2203(1)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(a) one county attorney;'
+          citation: 'MCA 7-4-2203(1)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-district-court'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of the District Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(b) one clerk of the district court;'
+            citation: 'MCA 7-4-2203(1)(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(b) one clerk of the district court;'
+          citation: 'MCA 7-4-2203(1)(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-and-recorder'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk and Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(c) one county clerk;'
+            citation: 'MCA 7-4-2203(1)(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(c) one county clerk;'
+          citation: 'MCA 7-4-2203(1)(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(d) one sheriff;'
+            citation: 'MCA 7-4-2203(1)(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(d) one sheriff;'
+          citation: 'MCA 7-4-2203(1)(d)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(e) one treasurer;'
+            citation: 'MCA 7-4-2203(1)(e)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(e) one treasurer;'
+          citation: 'MCA 7-4-2203(1)(e)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-auditor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: 15001
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0240/section_0010/0070-0060-0240-0010.html'
+            quote: '(1) The office of county auditor exists in all counties having a population in excess of 15,000.'
+            citation: 'MCA 7-6-2401(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0240/section_0010/0070-0060-0240-0010.html'
+          quote: '(1) The office of county auditor exists in all counties having a population in excess of 15,000.'
+          citation: 'MCA 7-6-2401(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-surveyor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(h) one county surveyor;'
+            citation: 'MCA 7-4-2203(1)(h)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(h) one county surveyor;'
+          citation: 'MCA 7-4-2203(1)(h)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(i) one assessor;'
+            citation: 'MCA 7-4-2203(1)(i)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(i) one assessor;'
+          citation: 'MCA 7-4-2203(1)(i)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(j) one coroner;'
+            citation: 'MCA 7-4-2203(1)(j)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(j) one coroner;'
+          citation: 'MCA 7-4-2203(1)(j)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'public-administrator'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Public Administrator'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+            quote: '(k) one public administrator; and'
+            citation: 'MCA 7-4-2203(1)(k)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0030/0070-0040-0220-0030.html'
+          quote: '(k) one public administrator; and'
+          citation: 'MCA 7-4-2203(1)(k)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'municipality'
+    offices:
+      - key: 'butte-silver-bow-chief-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Butte-Silver Bow$'
+          population_min: null
+          population_max: null
+        title: 'Butte-Silver Bow Chief Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.bsbmt.gov/'
+            quote: 'We are proud to be a consolidated city-county government, led by an elected Chief Executive and twelve Council of Commissioners who represent our districts.'
+            citation: 'Butte-Silver Bow, home page'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.bsbmt.gov/'
+          quote: 'We are proud to be a consolidated city-county government, led by an elected Chief Executive and twelve Council of Commissioners who represent our districts.'
+          citation: 'Butte-Silver Bow, home page'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'mt_county_charter'
+        track_set: 'mt_county_charter'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.bsbmt.gov/27/Government'
+      - key: 'butte-silver-bow-council-of-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Butte-Silver Bow$'
+          population_min: null
+          population_max: null
+        title: 'Butte-Silver Bow Council of Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 12
+            source_url: 'https://www.bsbmt.gov/'
+            quote: 'We are proud to be a consolidated city-county government, led by an elected Chief Executive and twelve Council of Commissioners who represent our districts.'
+            citation: 'Butte-Silver Bow, home page'
+          label_pattern: 'Butte-Silver Bow Commissioner District {n}'
+        body_size:
+          value: 12
+          source_url: 'https://www.bsbmt.gov/'
+          quote: 'We are proud to be a consolidated city-county government, led by an elected Chief Executive and twelve Council of Commissioners who represent our districts.'
+          citation: 'Butte-Silver Bow, home page'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'mt_county_charter'
+        track_set: 'mt_county_charter'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.bsbmt.gov/239/Council-of-Commissioners'

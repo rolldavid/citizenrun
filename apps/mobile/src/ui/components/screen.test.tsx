@@ -1,5 +1,6 @@
 import { motion } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { useContext } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -17,6 +18,7 @@ import { emitReselect } from '@/ui/shells/reselect';
 import { layoutFor, useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { color, gutter, size, space } from '@/ui/tokens';
 
+import { BannerSlotContext } from './banner';
 import { Hero } from './hero';
 import { InteractionPreview } from './pressable';
 import { Screen, ScreenVisit, useScreenTop } from './screen';
@@ -325,6 +327,50 @@ describe('Screen', () => {
     // No shell, no banner.
     drawState('screenAppBar');
     expect(screen.queryByText('Suspended')).toBeNull();
+  });
+
+  it('the shell banner is in its slot', () => {
+    setViewport(...COMPACT);
+    /** Says where it stands: in the slot of the shell's banner, or anywhere else. */
+    function Where(): JSX.Element {
+      return <Text role="body">{useContext(BannerSlotContext) ? 'In the slot' : 'Elsewhere'}</Text>;
+    }
+    const banner = <Where />;
+    const shown = (): void => {
+      // The shell's banner is drawn once, in its slot; what the screen holds is outside it.
+      expect(screen.getAllByText('In the slot')).toHaveLength(1);
+      expect(screen.getAllByText('Elsewhere')).toHaveLength(1);
+      expect(follows(screen.getByText('In the slot'), screen.getByText('Elsewhere'))).toBe(true);
+    };
+
+    // Under a bar that stays.
+    draw(inShell({ banner }, { ...STATES.screenAppBar, children: <Where /> }));
+    shown();
+    expect(
+      follows(
+        screen.getByRole('heading', { level: 1, name: 'Wren County' }),
+        screen.getByText('In the slot'),
+      ),
+    ).toBe(true);
+    // Under a bar that scrolls away, and at the top of the content where there is no bar.
+    draw(inShell({ banner }, { ...STATES.homeAppBar, children: <Where /> }));
+    shown();
+    expect(follows(screen.getByRole('img'), screen.getByText('In the slot'))).toBe(true);
+    draw(inShell({ banner }, { ...STATES.noAppBar, children: <Where /> }));
+    shown();
+    // On a screen that does not scroll, above the child.
+    draw(inShell({ banner }, { ...STATES.screenAppBar, scroll: false, children: <Where /> }));
+    shown();
+    // Handed to the list of a screen that does not scroll: still in its slot.
+    draw(inShell({ banner }, { ...STATES.homeAppBar, scroll: false, children: <ListProbe /> }));
+    expect(screen.getAllByText('In the slot')).toHaveLength(1);
+    expect(screen.getByTestId('probe.list').contains(screen.getByText('In the slot'))).toBe(true);
+    expect(follows(screen.getByText('In the slot'), screen.getByText('First office'))).toBe(true);
+
+    // With no banner in the shell there is no slot, and nothing says it is in one.
+    draw(inShell({}, { ...STATES.screenAppBar, children: <Where /> }));
+    expect(screen.queryByText('In the slot')).toBeNull();
+    expect(screen.getAllByText('Elsewhere')).toHaveLength(1);
   });
 
   it('shows the offline line with a retry', () => {

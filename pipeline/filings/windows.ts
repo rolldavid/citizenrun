@@ -1,0 +1,255 @@
+// Filing windows (D-945, the due table of PIPE-filings): which states and which counties or cities
+// have an open filing window at an instant, from stage 5's filing tracks of each state, and whether
+// a filings source is due on a run. A window is open from the day before a track opens to 7 days
+// after it closes, the day read in the state's default zone (PIPE-timezones). No line logs a key.
+import { addDays } from '@citizenrun/rules';
+import { IsoDateSchema, localDateTimeIn } from '@citizenrun/shared';
+import { z } from 'zod';
+import { BucketJsonError } from '../lib/bucket.ts';
+import type { RunContext, StageId } from '../lib/runner.ts';
+import { loadTimezoneRegister, zoneForState } from '../lib/timezones.ts';
+import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
+
+export type FilingWindow = {
+  readonly state: string;
+  readonly jurisdictionKey: string | null;
+  readonly opensOn: string;
+  readonly closesOn: string;
+  readonly electionDate: string;
+};
+
+/** A filing track joined to its election: the office it is for and the election's date. */
+export type WindowTrack = {
+  readonly officeSlug: string;
+  readonly electionDate: string;
+  readonly opensOn: string | null;
+  readonly closesOn: string | null;
+};
+
+/** The office of a track: its slug and the jurisdiction it belongs to. */
+export type WindowOffice = { readonly slug: string; readonly jurisdictionKey: string };
+
+/** The open windows at an instant: states with an open statewide window, and open county or city jurisdictions. */
+export type OpenWindows = { states: Set<string>; jurisdictions: Set<string> };
+
+/** A source whose due run is decided: a filing adapter, a finance registration source or a snapshot-only list. */
+export type DueSubject = {
+  readonly state: string;
+  /** Set for a county or city source (its data/sources.yaml `jurisdiction_key`); absent or null for a statewide one. */
+  readonly jurisdictionKey?: string | null;
+};
+
+/** The day before a track opens counts as open. */
+export const WINDOW_LEAD_DAYS = 1;
+/** Days after a track closes during which its window still counts as open, for withdrawals. */
+export const WINDOW_GRACE_DAYS = 7;
+/** The UTC hour of the daily run (09:29 UTC). */
+export const DAILY_HOUR_UTC = 9;
+/** The `state` of a national source (the FEC), due on the daily run only. */
+const NATIONAL_STATE = 'US';
+
+/** The key of a statewide office's jurisdiction. */
+function stateJurisdictionKey(state: string): string {
+  return `state:${state}`;
+}
+
+function byteOrder(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a), Buffer.from(b));
+}
+
+/**
+ * One window per distinct (jurisdiction of the track's office, opens_on, closes_on), with the
+ * earliest election date among its tracks. A statewide office's window has `jurisdictionKey` null.
+ * A track with `opens_on` or `closes_on` null, or whose office is not listed, gives no window.
+ * Pure; the windows are sorted by jurisdiction, then opening and closing dates.
+ */
+export function windowsFromTracks(
+  state: string,
+  tracks: readonly WindowTrack[],
+  offices: readonly WindowOffice[],
+): FilingWindow[] {
+  const jurisdictionOf = new Map(offices.map((office) => [office.slug, office.jurisdictionKey]));
+  const statewide = stateJurisdictionKey(state);
+  const windows = new Map<string, FilingWindow>();
+  for (const track of tracks) {
+    if (track.opensOn === null || track.closesOn === null) {
+      continue;
+    }
+    const jurisdiction = jurisdictionOf.get(track.officeSlug);
+    if (jurisdiction === undefined) {
+      continue;
+    }
+    const jurisdictionKey = jurisdiction === statewide ? null : jurisdiction;
+    const id = JSON.stringify([jurisdictionKey, track.opensOn, track.closesOn]);
+    const found = windows.get(id);
+    if (found === undefined || track.electionDate < found.electionDate) {
+      windows.set(id, {
+        state,
+        jurisdictionKey,
+        opensOn: track.opensOn,
+        closesOn: track.closesOn,
+        electionDate: track.electionDate,
+      });
+    }
+  }
+  return [...windows.values()].sort(
+    (a, b) =>
+      byteOrder(a.jurisdictionKey ?? '', b.jurisdictionKey ?? '') ||
+      byteOrder(a.opensOn, b.opensOn) ||
+      byteOrder(a.closesOn, b.closesOn),
+  );
+}
+
+/** Open when `opens_on - 1 day <= today <= closes_on + 7 days`; `today` is the local date in the state's zone. */
+export function isOpen(window: FilingWindow, today: string): boolean {
+  return (
+    addDays(window.opensOn, -WINDOW_LEAD_DAYS) <= today &&
+    today <= addDays(window.closesOn, WINDOW_GRACE_DAYS)
+  );
+}
+
+/** The local date at `now` in `zone`; the fallback zone (America/New_York) when the zone is null. */
+export function localDate(now: Date, zone: string | null): string {
+  return localDateTimeIn(zone, now).date;
+}
+
+/** The open windows among `windows` at `now`, each state's day read in its zone. Pure. */
+export function openAmong(
+  windows: readonly FilingWindow[],
+  now: Date,
+  zoneOf: (state: string) => string | null,
+): OpenWindows {
+  const states = new Set<string>();
+  const jurisdictions = new Set<string>();
+  const today = new Map<string, string>();
+  for (const window of windows) {
+    let day = today.get(window.state);
+    if (day === undefined) {
+      day = localDate(now, zoneOf(window.state));
+      today.set(window.state, day);
+    }
+    if (!isOpen(window, day)) {
+      continue;
+    }
+    if (window.jurisdictionKey === null) {
+      states.add(window.state);
+    } else {
+      jurisdictions.add(window.jurisdictionKey);
+    }
+  }
+  return { states, jurisdictions };
+}
+
+// The fields read from each stage row; z.object drops the rest of the row.
+const TrackFields = z.object({
+  election_key: z.string(),
+  opens_on: IsoDateSchema.nullable(),
+  closes_on: IsoDateSchema.nullable(),
+});
+const ElectionFields = z.object({
+  source_key: z.string(),
+  office_key: z.string(),
+  election_date: IsoDateSchema,
+});
+const OfficeFields = z.object({ slug: z.string(), jurisdiction_key: z.string() });
+
+/** The stages whose offices and elections stage 5 computes tracks for. */
+const OFFICE_STAGES: readonly StageId[] = ['s02-known', 's04-expand'];
+
+/** A file's rows, or none when the state's output is missing, does not list it, or does not match its `_meta.json`. */
+async function rowsOrNone<T>(
+  ctx: RunContext,
+  stage: StageId,
+  state: string,
+  name: string,
+  schema: z.ZodType<T>,
+): Promise<readonly T[]> {
+  try {
+    return (await loadStageRows(ctx, stage, state, name, schema)) ?? [];
+  } catch (error) {
+    if (error instanceof StageFileInvalid || error instanceof BucketJsonError) {
+      ctx.log.warn('filings.windows_incomplete', { stage, state, file: name });
+      return [];
+    }
+    throw error;
+  }
+}
+
+/** The windows of one state from its latest complete stage 5 tracks and the elections and offices they are for. */
+export async function stateWindows(ctx: RunContext, state: string): Promise<FilingWindow[]> {
+  const tracks = await rowsOrNone(ctx, 's05-deadlines', state, 'filing_tracks', TrackFields);
+  if (tracks.length === 0) {
+    return [];
+  }
+  const elections = new Map<string, { officeSlug: string; date: string }>();
+  const offices: WindowOffice[] = [];
+  for (const stage of OFFICE_STAGES) {
+    for (const row of await rowsOrNone(ctx, stage, state, 'elections', ElectionFields)) {
+      if (!elections.has(row.source_key)) {
+        elections.set(row.source_key, { officeSlug: row.office_key, date: row.election_date });
+      }
+    }
+    for (const row of await rowsOrNone(ctx, stage, state, 'offices', OfficeFields)) {
+      offices.push({ slug: row.slug, jurisdictionKey: row.jurisdiction_key });
+    }
+  }
+  const joined: WindowTrack[] = [];
+  for (const track of tracks) {
+    const election = elections.get(track.election_key);
+    if (election !== undefined) {
+      joined.push({
+        officeSlug: election.officeSlug,
+        electionDate: election.date,
+        opensOn: track.opens_on,
+        closesOn: track.closes_on,
+      });
+    }
+  }
+  return windowsFromTracks(state, joined, offices);
+}
+
+export type OpenWindowsDeps = {
+  /** The state's default zone, null when it has none; data/timezones.yaml when not given. */
+  readonly zoneOf?: (state: string) => string | null;
+};
+
+/**
+ * The open windows at `now` from every state's latest stage 5 output. A state with no stage 5
+ * output, or an incomplete one, has no open window.
+ */
+export async function openWindows(
+  ctx: RunContext,
+  now: Date,
+  deps: OpenWindowsDeps = {},
+): Promise<OpenWindows> {
+  let zoneOf = deps.zoneOf;
+  if (zoneOf === undefined) {
+    const register = await loadTimezoneRegister();
+    zoneOf = (state) => zoneForState(register, state);
+  }
+  const windows: FilingWindow[] = [];
+  for (const state of await listStageStates(ctx, 's05-deadlines')) {
+    if (state !== NATIONAL_STATE) {
+      windows.push(...(await stateWindows(ctx, state)));
+    }
+  }
+  return openAmong(windows, now, zoneOf);
+}
+
+/**
+ * Whether a source is due on the run at `now`: a national source only on the 09:29 UTC run; a
+ * county or city source every run while its jurisdiction's window is open; a statewide source
+ * every run while its state has an open statewide window; any other only on the 09:29 UTC run.
+ */
+export function dueThisRun(subject: DueSubject, open: OpenWindows, now: Date): boolean {
+  const daily = now.getUTCHours() === DAILY_HOUR_UTC;
+  if (subject.state === NATIONAL_STATE) {
+    return daily;
+  }
+  const jurisdictionKey = subject.jurisdictionKey ?? null;
+  const windowOpen =
+    jurisdictionKey === null
+      ? open.states.has(subject.state)
+      : open.jurisdictions.has(jurisdictionKey);
+  return windowOpen || daily;
+}

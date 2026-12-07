@@ -1,0 +1,128 @@
+# Pennsylvania: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/pa/).
+schema_version: 1
+state: 'PA'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+      - '06 - NON-OPERATING'
+    elected:
+      value: true
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'All judges of courts of record of the various judicial districts and counties, and all county, city, borough, township, ward, school district, poor district and election officers shall be elected at the municipal election.'
+      citation: '25 P.S. § 2752'
+    offices:
+      - key: 'school-directors'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(Pittsburgh School District|Philadelphia City School District)$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of School Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+            quote: 'in each school district of the second, third and fourth class, there shall be a board of nine (9) school directors, who, except as otherwise provided in this act, shall be elected at large'
+            citation: '24 P.S. § 3-303(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+          quote: 'in each school district of the second, third and fourth class, there shall be a board of nine (9) school directors, who, except as otherwise provided in this act, shall be elected at large'
+          citation: '24 P.S. § 3-303(a)'
+        # 24 P.S. § 3-303(a): four directors at the municipal election of 1985 and every four years
+        # after, five at that of 1987 and every four years after.
+        stagger:
+          - group: 'A'
+            seats: 4
+            every: 4
+            first: 2025
+          - group: 'B'
+            seats: 5
+            every: 4
+            first: 2027
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+          quote: 'Beginning with the terms to be filled at the municipal election held in 1979 and each odd numbered year thereafter, the terms of school directors so elected shall be four (4) years'
+          citation: '24 P.S. § 3-303(a)'
+        term_limit_terms: null
+        schedule: 'pa_school_municipal'
+        track_set: 'pa_school_cross_file'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'unless he is a candidate for judge of a court of common pleas, the Philadelphia Municipal Court or for the office of school director in a district where that office is elective or for the office of justice of the peace that he is not a candidate for nomination for the same office of any party other than the one designated in such petition'
+          citation: '25 P.S. § 2870(f)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+          quote: 'All persons elected or appointed as school directors shall serve without pay except as hereinafter provided.'
+          citation: '24 P.S. § 3-321'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+            quote: 'Any citizen of this Commonwealth, having a good moral character, being eighteen (18) years of age or upwards, and having been a resident of the district for at least one (1) year prior to the date of his election or appointment, shall be eligible to the office of school director therein'
+            citation: '24 P.S. § 3-322'
+          - kind: 'residency'
+            value: 'resident of the school district for at least one year before the election'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+            quote: 'Any citizen of this Commonwealth, having a good moral character, being eighteen (18) years of age or upwards, and having been a resident of the district for at least one (1) year prior to the date of his election or appointment, shall be eligible to the office of school director therein'
+            citation: '24 P.S. § 3-322'
+          - kind: 'other'
+            value: 'a citizen of the Commonwealth of good moral character'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+            quote: 'Any citizen of this Commonwealth, having a good moral character, being eighteen (18) years of age or upwards, and having been a resident of the district for at least one (1) year prior to the date of his election or appointment, shall be eligible to the office of school director therein'
+            citation: '24 P.S. § 3-322'
+          - kind: 'other'
+            value: 'never removed from an office of trust or profit for malfeasance'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+            quote: 'Any person who has held any office of trust or profit under the laws of the United States or of this Commonwealth, or in any county, city, borough, incorporated town, or township therein, and has been removed therefrom for any malfeasance in office, shall not be eligible to the office of school director.'
+            citation: '24 P.S. § 3-323'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not a teacher, principal, supervisor or employe of the school district, nor a holder of a municipal, county or tax office the section lists'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+            quote: 'any person holding any office or position of profit under the government of any city of the first class, or the office of mayor, chief burgess, county commissioner, district attorney, city, borough, or township treasurer, member of council in any municipality, township commissioner, township supervisor, tax collector, assessor, assistant assessor, any comptroller, auditor, constable, executive director or assistant executive director of an intermediate unit, supervisor, principal, teacher, or employe of any school district, shall not be eligible as a school director in this Commonwealth.'
+            citation: '24 P.S. § 3-322'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'community-college'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+      quote: 'The board of trustees of a community college shall be elected by the vote of a majority of the members of the governing body or governing bodies of the local sponsor'
+      citation: '24 P.S. § 19-1904-A(a)'
+    offices: []
+  - key: 'career-technical-school'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+      quote: 'Each participating board of school directors shall elect one or more of its members, as the case may be, to serve on the area career and technical committee.'
+      citation: '24 P.S. § 18-1850.3(c)'
+    offices: []
+calendar_pages:
+  - url: 'https://www.pa.gov/agencies/dos/programs/voting-and-elections/running-for-office/election-calendars'
+    scope: 'school_district'
+    notes: 'Department of State election calendars: the municipal primary and election, the nomination petition and nomination paper windows of school director candidates.'

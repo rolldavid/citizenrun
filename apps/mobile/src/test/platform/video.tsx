@@ -80,6 +80,8 @@ export const video: VideoModule = {
 
 export const videoFake = {
   calls: calls as readonly VideoFakeCall[],
+  /** The module's threshold, as a list hands it to FlashList. */
+  visibleThreshold: video.visibleThreshold,
   /** Calls the mounted surface's onFirstFrame for this item. */
   emitFirstFrame: (itemId: string): void => {
     surfaces.get(itemId)?.onFirstFrame?.();

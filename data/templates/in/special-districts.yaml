@@ -1,0 +1,225 @@
+schema_version: 1
+state: 'IN'
+special_districts:
+  - key: 'fire-protection-district'
+    enabling_statute:
+      value: 'IC 36-8-11 (fire protection districts)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'A county legislative body may establish fire protection districts for any of the following purposes:'
+      citation: 'IC 36-8-11-4(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'Within thirty (30) days after the ordinance or resolution establishing the district becomes final, the county legislative body shall appoint a board of fire trustees.'
+      citation: 'IC 36-8-11-12(b)'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['fire (protection )?district$']
+    offices: []
+  - key: 'conservancy-district'
+    enabling_statute:
+      value: 'IC 14-33 (conservancy districts)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/14'
+      quote: 'A conservancy district may be established for any of the following purposes:'
+      citation: 'IC 14-33-1-1(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/14'
+      quote: 'Except as provided in subsection (c), to be elected an individual must receive a plurality of the votes of the freeholders of the district who are:'
+      citation: 'IC 14-33-5-2(a)'
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '61 - PARKS AND RECREATION'
+        - '63 - FLOOD CONTROL'
+        - '64 - IRRIGATION'
+        - '80 - SEWERAGE'
+        - '81 - SOLID WASTE MANAGEMENT'
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '91 - WATER SUPPLY UTILITY'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['conservancy']
+    offices: []
+  - key: 'hospital-authority'
+    enabling_statute:
+      value: 'IC 5-1-4 (Indiana Hospital Authority Act)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/5'
+      quote: 'This chapter may be referred to and cited as the "Indiana Hospital Authority Act."'
+      citation: 'IC 5-1-4-2'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/5'
+      quote: 'the board of commissioners of the county or the executive of the city or town shall appoint five (5) residents of the county, city, or town, as the case may be, as directors of the authority.'
+      citation: 'IC 5-1-4-5(a)'
+    classifier:
+      function_names: ['40 - HOSPITALS']
+      name_patterns: ['hospital authority$']
+    offices: []
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'IC 14-32 (soil and water conservation districts)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/14'
+      quote: 'The governing body of a district consists of five (5) supervisors as follows:'
+      citation: 'IC 14-32-4-1(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/14'
+      quote: 'an election shall be conducted by the land occupiers present to elect one (1) supervisor to a three (3) year term of office beginning on the date of the meeting.'
+      citation: 'IC 14-32-4-6(b)(2)'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION']
+      name_patterns: []
+    offices: []
+  - key: 'public-library'
+    enabling_statute:
+      value: 'IC 36-12-2 (public library boards)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'A Class 1 public library is a municipal corporation, known as __________ Public Library.'
+      citation: 'IC 36-12-2-2(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'seven (7) members of a library board shall be appointed as follows:'
+      citation: 'IC 36-12-2-9'
+    classifier:
+      function_names: ['52 - LIBRARIES']
+      name_patterns: []
+    offices: []
+  - key: 'solid-waste-management-district'
+    enabling_statute:
+      value: 'IC 13-21-3 (solid waste management districts)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/13'
+      quote: 'After a county has been designated as a county district or has joined with at least one (1) other county in a joint district, a board of directors shall be appointed.'
+      citation: 'IC 13-21-3-4'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/13'
+      quote: 'Two (2) members appointed by the county executive from the membership of the county executive.'
+      citation: 'IC 13-21-3-5(a)(1)'
+    classifier:
+      function_names: ['81 - SOLID WASTE MANAGEMENT']
+      name_patterns: ['(solid waste|recycling)']
+    offices: []
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'IC 36-7-18 (housing authorities)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'A unit may establish a housing authority if the fiscal body of the unit, by resolution, declares that there is a need for an authority in the unit.'
+      citation: 'IC 36-7-18-4(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'After the fiscal body of a unit adopts a resolution under section 4 of this chapter, persons shall be appointed as commissioners of the housing authority in the following manner:'
+      citation: 'IC 36-7-18-5(a)'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['housing (authority|agency)$']
+    offices: []
+  - key: 'northwest-indiana-regional-development-authority'
+    enabling_statute:
+      value: 'IC 36-7.5 (Northwest Indiana Regional Development Authority)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'The development authority is governed by the development board appointed under this section.'
+      citation: 'IC 36-7.5-2-3(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'Two (2) members appointed by the governor.'
+      citation: 'IC 36-7.5-2-3(b)(1)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^northwest indiana regional development authority$']
+    offices: []
+  - key: 'regional-development-authority'
+    enabling_statute:
+      value: 'IC 36-7.6 (regional development authorities)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'A development authority is governed by a development board appointed under this section.'
+      citation: 'IC 36-7.6-2-7(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'A development board is composed of five (5) members appointed by written agreement of the executives of the members of the development authority.'
+      citation: 'IC 36-7.6-2-7(b)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['regional development authority$']
+    offices: []
+  - key: 'county-building-authority'
+    enabling_statute:
+      value: 'IC 36-9-13 (building authorities)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'A county may establish a separate municipal corporation to be known as the "__________ building authority" (including the name of the county seat and county) for the purpose of:'
+      citation: 'IC 36-9-13-4'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'Within sixty (60) days after the adoption of the concurrent resolution under section 5 of this chapter, a board of building authority trustees shall be appointed.'
+      citation: 'IC 36-9-13-6(a)'
+    classifier:
+      function_names: ['89 - OTHER SINGLE FUNCTION DISTRICTS']
+      name_patterns: ['building author']
+    offices: []
+  - key: 'commuter-transportation-district'
+    enabling_statute:
+      value: 'IC 8-5-15 (commuter transportation districts)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/8'
+      quote: 'The district is created and shall be composed solely of counties which are served by the system and through which the system passes.'
+      citation: 'IC 8-5-15-2(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/8'
+      quote: 'Four (4) members appointed by the governor, consisting of one (1) elected official from each county that is served by the system and through which the system passes, not more than two (2) of whom may be from the same political party.'
+      citation: 'IC 8-5-15-3(a)(2)'
+    classifier:
+      function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
+      name_patterns: ['commuter trans']
+    offices: []
+  - key: 'regional-transportation-authority'
+    enabling_statute:
+      value: 'IC 36-9-3 (regional transportation authorities)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'A fiscal body of a county or municipality may, by ordinance, establish a regional transportation authority'
+      citation: 'IC 36-9-3-2(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'two (2) members appointed by the executive of each county in the authority;'
+      citation: 'IC 36-9-3-5(a)(1)'
+    classifier:
+      function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
+      name_patterns: ['regional transportation authority$']
+    offices: []
+  - key: 'kankakee-yellow-river-basin-commission'
+    enabling_statute:
+      value: 'IC 14-13-9 (Kankakee River basin and Yellow River basin development commission)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/14'
+      quote: 'The Kankakee River basin and Yellow River basin development commission is established as a public body corporate and politic.'
+      citation: 'IC 14-13-9-6'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/14'
+      quote: 'One (1) representative appointed by the county executive of each county in the basin in Indiana, who is a voting member.'
+      citation: 'IC 14-13-9-9(a)(2)'
+    classifier:
+      function_names: ['59 - OTHER NATURAL RESOURCES']
+      name_patterns: ['kankakee river basin']
+    offices: []
+  - key: 'municipal-power-agency'
+    enabling_statute:
+      value: 'IC 8-1-2.2 (joint agencies for electric power)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/8'
+      quote: 'The governing bodies of two (2) or more municipalities may, by resolution or ordinance, determine that it is in their best interests to create a joint agency'
+      citation: 'IC 8-1-2.2-8(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/8'
+      quote: 'The governing body shall thereupon appoint in writing one (1) commissioner of the joint agency.'
+      citation: 'IC 8-1-2.2-8(b)'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['municipal power agency$']
+    offices: []

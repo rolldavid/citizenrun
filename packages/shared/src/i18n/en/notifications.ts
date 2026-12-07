@@ -170,5 +170,19 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] Moderation queue',
       body: 'Open reports: {{reports}}. Held media: {{heldMedia}}. Held text: {{heldText}}. Pending claims: {{claims}}. Unmatched filings: {{filings}}. Field reports: {{fieldReports}}. Removal requests: {{removals}}. Pending links: {{links}}. Record reports: {{recordReports}}. Overdue record reports: {{recordReportsOverdue}}. Active record holds: {{recordHolds}}.',
     },
+    dataDigest: {
+      subject: '[{{appName}} {{env}}] Data collection: the week since {{since}}',
+      intro: 'What the data pipeline ran since {{since}}, what broke, and what still waits on you.',
+      failures: 'Runs that failed or did not start: {{total}}',
+      newBlockers: 'New things the pipeline cannot collect on its own: {{total}}',
+      cleared: 'Things that cleared, such as sources that came back: {{total}}',
+      received: 'Files you saved that arrived: {{total}}',
+      ownerItems:
+        'Waiting on you: {{open}} open, {{emailed}} emailed and waiting for an answer, {{received}} received and not loaded yet',
+      line: '- {{line}}',
+      more: '- and {{more}} more',
+      none: 'Nothing new.',
+      link: 'Everything is on the Data page: {{link}}',
+    },
   },
 } as const;

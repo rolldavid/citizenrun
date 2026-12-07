@@ -1,0 +1,16 @@
+{
+  "url": "https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip",
+  "fetchedAt": "2026-12-04T10:34:00.000Z",
+  "sha256": "91b87f48ed3de33f6c0d68da250211f1bad9daa1b1c0f7afaa2d603c79ec3027",
+  "contentType": "text/csv",
+  "originalSha256": "3b44b0ab9227c4afd714c9827bf58e161b8ced3a52e1398cc6b7022e18ef33f4",
+  "transformations": [
+    "the zip's member filers.csv only",
+    "kept the header line and data rows 1, 8, 15, 16, 17, 29, 2499, 2917, 2977, 7137, 10586, 12813, 13165, 14604, 14650, 14769, 17808, 19792, 20180, 20791 of 20935, in file order",
+    "the address columns (lines 1 and 2, city, state, county, country, postal code, region) of the filer and the treasurer set to 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "the address columns (lines 1 and 2, city, state, county, country, postal code, region) of the assistant treasurer and the chair set to 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "every phone number column overwritten with 555-0100 and every phone extension column emptied in every kept row",
+    "every non-empty name column of the treasurer, assistant treasurer, chair and their appointors overwritten with FIXTURE, PERSON or Fixture Organization (short names, prefixes and suffixes emptied)",
+    "fields quoted only where needed"
+  ]
+}

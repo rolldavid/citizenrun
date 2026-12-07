@@ -11,12 +11,23 @@ export type PickedPhoto = {
   mimeType: string | null;
   fileSize: number | null; // bytes, when the picker reports it
 };
-export type PickedMedia = PickedPhoto;
+export type PickedVideo = {
+  kind: 'video';
+  previewUri: string;
+  width: number;
+  height: number;
+  durationMs: number | null; // asset.duration in milliseconds (D-176); null when the source does not report it
+  mimeType: string | null;
+  fileSize: number | null;
+};
+export type PickedMedia = PickedPhoto | PickedVideo;
 
 export type PickOutcome =
   | { kind: 'picked'; items: readonly PickedMedia[]; truncated: boolean } // truncated: more than 10 photos were chosen; the first 10 are kept (D-175)
+  | { kind: 'invalid_selection'; reason: 'mixed' | 'several_videos' } // PM-upload-post-media: up to 10 photos or one video
   | { kind: 'cancelled' }
   | { kind: 'denied'; state: PermissionState }
+  | { kind: 'unsupported' } // PM-upload-post-media: capture on the web
   | { kind: 'failed'; code: UploadErrorCode };
 
 /** A crop in source pixels, after orientation. */
@@ -24,7 +35,7 @@ export type CropRect = { originX: number; originY: number; width: number; height
 
 export type PreparedFile = {
   kind: 'photo' | 'video';
-  contentType: 'image/jpeg';
+  contentType: 'image/jpeg' | 'video/mp4' | 'video/quicktime' | 'video/webm';
   size: number; // bytes: the `size` the caller sends to E-UPL-01
   width: number;
   height: number;
@@ -34,7 +45,10 @@ export type PreparedFile = {
 
 export type PrepareOutcome =
   | { kind: 'ready'; file: PreparedFile }
-  | { kind: 'rejected'; reason: 'photo_too_large' | 'unsupported_format' }
+  | {
+      kind: 'rejected';
+      reason: 'video_too_long' | 'video_too_large' | 'photo_too_large' | 'unsupported_format';
+    }
   | { kind: 'cancelled' }
   | { kind: 'failed'; code: UploadErrorCode };
 
@@ -69,4 +83,24 @@ export interface UploadModule {
   ): Promise<SendOutcome>;
   /** Frees what picking and preparing made (cache files, blob URLs). Safe to call twice. */
   release(items: readonly (PickedMedia | PreparedFile)[]): void;
+
+  // PM-upload-post-media
+  readonly captureSupported: boolean; // phones true: camera capture is app-only
+  readonly dropSupported: boolean; // web true: drag-and-drop on desktop
+  readonly videoCompressionSupported: boolean; // phones true; the web sends video as it is
+  /** Up to 10 photos, or one video (D-175). */
+  pickPostMedia(): Promise<PickOutcome>;
+  /** The camera, for one photo or one video of at most 60 seconds. */
+  capture(mode: 'photo' | 'video'): Promise<PickOutcome>;
+  getCameraPermission(): Promise<PermissionState>;
+  requestCameraPermission(): Promise<PermissionState>;
+  /** Checks the 60-second limit and, on phones, compresses to 720p (D-176). */
+  prepareVideo(
+    item: PickedVideo,
+    opts: { onProgress: (fraction: number) => void; signal: AbortSignal },
+  ): Promise<PrepareOutcome>;
+  /** Web: files dropped anywhere on the page while `enabled`, classified like pickPostMedia. Phones: never calls. */
+  useFileDrop(opts: { enabled: boolean; onDrop: (outcome: PickOutcome) => void }): {
+    dragging: boolean;
+  };
 }

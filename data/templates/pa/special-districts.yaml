@@ -1,0 +1,174 @@
+schema_version: 1
+state: 'PA'
+special_districts:
+  - key: 'municipal-authority-water-sewer'
+    enabling_statute:
+      value: 'Municipality Authorities Act, 53 Pa.C.S. Ch. 56: authorities for waterworks, sewers, sewage treatment works and flood control projects (53 Pa.C.S. § 5607(a)(3), (5), (6) and (10))'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/53/00.056.007.000..HTM'
+      quote: 'Waterworks, water supply works, water distribution systems.'
+      citation: '53 Pa.C.S. § 5607(a)(10)'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/53/00.056.010.000..HTM'
+      quote: 'The governing body of the municipality shall appoint the members of the board, whose terms of office shall commence on the effective date of their appointment.'
+      citation: '53 Pa.C.S. § 5610(a)(1)'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+        - '80 - SEWERAGE'
+        - '91 - WATER SUPPLY UTILITY'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_patterns:
+        - '\bauth'
+    offices: []
+  - key: 'municipal-authority-hospital'
+    enabling_statute:
+      value: 'Municipality Authorities Act, 53 Pa.C.S. Ch. 56: authorities for hospitals and health centers (53 Pa.C.S. § 5607(a)(14))'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/53/00.056.007.000..HTM'
+      quote: 'Hospitals and health centers.'
+      citation: '53 Pa.C.S. § 5607(a)(14)'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/53/00.056.010.000..HTM'
+      quote: 'The governing body of the municipality shall appoint the members of the board, whose terms of office shall commence on the effective date of their appointment.'
+      citation: '53 Pa.C.S. § 5610(a)(1)'
+    classifier:
+      function_names:
+        - '40 - HOSPITALS'
+      name_patterns:
+        - '\bauth'
+    offices: []
+  - key: 'municipal-authority'
+    enabling_statute:
+      value: 'Municipality Authorities Act, 53 Pa.C.S. Ch. 56: authorities for airports, transportation, school and other public buildings, parks and recreation, refuse and the other projects of 53 Pa.C.S. § 5607(a)'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/53/00.056.001.000..HTM'
+      quote: 'This chapter shall be known and may be cited as the Municipality Authorities Act.'
+      citation: '53 Pa.C.S. § 5601'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/53/00.056.010.000..HTM'
+      quote: 'The governing body of the municipality shall appoint the members of the board, whose terms of office shall commence on the effective date of their appointment.'
+      citation: '53 Pa.C.S. § 5610(a)(1)'
+    classifier:
+      function_names:
+        - '01 - AIR TRANSPORTATION'
+        - '03 - MISCELLANEOUS COMMERCIAL ACTIVITIES'
+        - '09 - EDUCATION'
+        - '32 - HEALTH'
+        - '44 - HIGHWAYS'
+        - '52 - LIBRARIES'
+        - '60 - PARKING FACILITIES'
+        - '61 - PARKS AND RECREATION'
+        - '81 - SOLID WASTE MANAGEMENT'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '92 - ELECTRIC POWER UTILITY'
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^(?!.*(\bport auth|southeastern penn|parking|developm|industrial|economic|business|downtown|investment|revitaliz|gaming|land bank|convention|financ|progress|military)).*\bauth'
+    offices: []
+  - key: 'industrial-development-authority'
+    enabling_statute:
+      value: 'Economic Development Financing Law, Act of Aug. 23, 1967, P.L. 251, No. 102 (industrial and commercial development authorities)'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1967/0/0102..HTM'
+      quote: 'This act shall be known and may be cited as the "Economic Development Financing Law."'
+      citation: 'Act of Aug. 23, 1967, P.L. 251, No. 102, § 1'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1967/0/0102..HTM'
+      quote: 'Except in cities operating under a duly adopted charter, the governmental body of such municipality shall appoint the members of the board, whose terms of office shall commence on the date of appointment.'
+      citation: 'Act of Aug. 23, 1967, P.L. 251, No. 102, § 9(a)'
+    classifier:
+      function_names:
+        - '41 - INDUSTRIAL DEVELOPMENT'
+      name_patterns:
+        - '^(?!.*\bredevelopment\b).*\bauth'
+    offices: []
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'Housing Authorities Law, Act of May 28, 1937, P.L. 955, No. 265'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0265..HTM'
+      quote: 'This act may be referred to as the "Housing Authorities Law."'
+      citation: 'Act of May 28, 1937, P.L. 955, No. 265, § 1'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0265..HTM'
+      quote: 'shall appoint five citizens, residents of the county, to be members of the housing authority which is to operate within such county.'
+      citation: 'Act of May 28, 1937, P.L. 955, No. 265, § 5(a)'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - '\bhousing authority\b'
+    offices: []
+  - key: 'parking-authority'
+    enabling_statute:
+      value: '53 Pa.C.S. Ch. 55 (Parking Authorities)'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/53/00.055.001.000..HTM'
+      quote: 'This chapter deals with parking authorities.'
+      citation: '53 Pa.C.S. § 5501'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/53/00.055.008.000..HTM'
+      quote: 'The mayor of the city, the president of the borough council, the president of the board of township commissioners, as applicable, shall appoint the members of the board.'
+      citation: '53 Pa.C.S. § 5508(b)(2)'
+    classifier:
+      function_names:
+        - '60 - PARKING FACILITIES'
+      name_patterns:
+        - '^(?!philadelphia parking authority$).*\bparking authority\b'
+    offices: []
+  - key: 'redevelopment-authority'
+    enabling_statute:
+      value: 'Urban Redevelopment Law, Act of May 24, 1945, P.L. 991, No. 385'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0385..HTM'
+      quote: 'This act shall be known and may be cited as the "Urban Redevelopment Law."'
+      citation: 'Act of May 24, 1945, P.L. 991, No. 385, § 1'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0385..HTM'
+      quote: 'the governing body shall appoint, as members of the Authority, five citizens'
+      citation: 'Act of May 24, 1945, P.L. 991, No. 385, § 5'
+    classifier:
+      function_names:
+        - '41 - INDUSTRIAL DEVELOPMENT'
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bredevelopment authority\b'
+    offices: []
+  - key: 'philadelphia-parking-authority'
+    enabling_statute:
+      value: '53 Pa.C.S. Ch. 55 (Parking Authorities), with the special provisions for cities of the first class in 53 Pa.C.S. § 5508.1'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/53/00.055.008.001..HTM'
+      quote: 'This section applies only to cities of the first class.'
+      citation: '53 Pa.C.S. § 5508.1(a)'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/53/00.055.008.001..HTM'
+      quote: 'The Governor shall appoint six additional members of the board.'
+      citation: '53 Pa.C.S. § 5508.1(e)(1)'
+    classifier:
+      function_names:
+        - '60 - PARKING FACILITIES'
+      name_patterns:
+        - '^philadelphia parking authority$'
+    offices: []
+  - key: 'metropolitan-transportation-authority'
+    enabling_statute:
+      value: '74 Pa.C.S. Ch. 17, metropolitan transportation authorities (74 Pa.C.S. § 1711)'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/74/00.017.011.000..HTM'
+      quote: 'There is hereby authorized the creation of a separate body corporate and politic in each metropolitan area, to be known as the transportation authority of that metropolitan area'
+      citation: '74 Pa.C.S. § 1711(a)'
+    elected:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/74/00.017.013.000..HTM'
+      quote: 'The county commissioners or the county council in each county and, in any county of the first class containing a city of the first class, the mayor, with the approval of the city council, may appoint two persons from each county to serve as board members.'
+      citation: '74 Pa.C.S. § 1713(a)(3)'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns:
+        - '^southeastern pennsylvania transportation authority$'
+    offices: []

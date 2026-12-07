@@ -1,9 +1,20 @@
-import { existsSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { PIPELINE_STATES } from '../../lib/states.ts';
-import { FILING_ADAPTERS, adapterById } from './index.ts';
+import {
+  DuplicateAdapterError,
+  FILING_ADAPTERS,
+  FINANCE_REGISTRATION_IDS,
+  adapterById,
+  buildFilingRegistry,
+  loadFilingRegistry,
+} from './index.ts';
+import { parseTableAdapterConfig } from './table/config.ts';
 
 /** True when the source's folder holds an adapter: a source with no list has none (no registry entry). */
 function built(id: string): boolean {
@@ -45,15 +56,19 @@ describe('the filing adapter registry', () => {
       'ca-sos',
       'co-sos',
       'fec',
+      'fec-f2',
       ...(built('la-sos') ? ['la-sos'] : []),
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
       'ne-sos',
       ...(built('tn-sos') ? ['tn-sos'] : []),
       ...usableCounties,
+      // The Ethics Commission's filer index is read once, by tx-finance (two sources of one file
+      // would give each registration two rows).
+      'tx-finance',
       ...(built('tx-sos') ? ['tx-sos'] : []),
-      'tx-tec',
       ...(built('ut-ltgov') ? ['ut-ltgov'] : []),
       'va-elections',
+      'wa-finance',
       ...(built('wa-sos') ? ['wa-sos'] : []),
     ]);
     expect(new Set(ids)).toEqual(expected);
@@ -101,7 +116,9 @@ describe('the filing adapter registry', () => {
       'nc-sbe': 'single_file',
       'va-elections': 'single_file',
       fec: 'single_file',
-      'tx-tec': 'single_file',
+      'fec-f2': 'single_file',
+      'tx-finance': 'single_file',
+      'wa-finance': 'single_file',
       'wa-sos': 'form_driven',
       'la-sos': 'form_driven',
       'tx-sos': 'fragmented',
@@ -120,15 +137,87 @@ describe('the filing adapter registry', () => {
     expect(adapterById('ca-sos')?.coversLocalOffices).toBe(false);
   });
 
-  it('only the FEC spans states', () => {
+  it('only the FEC sources span states', () => {
     const codes = new Set(PIPELINE_STATES.map((state) => state.code));
     for (const adapter of FILING_ADAPTERS) {
-      if (adapter.id === 'fec') {
+      if (adapter.id === 'fec' || adapter.id === 'fec-f2') {
         expect(adapter.state).toBe('US');
       } else {
         expect(UNIT_STATES.has(adapter.state), adapter.id).toBe(true);
         expect(codes.has(adapter.state), adapter.id).toBe(true);
       }
     }
+  });
+});
+
+describe('the finance registration sources', () => {
+  it('are registered adapters of their states', () => {
+    expect([...FINANCE_REGISTRATION_IDS].sort()).toEqual(['tx-finance', 'wa-finance']);
+    for (const id of FINANCE_REGISTRATION_IDS) {
+      expect(adapterById(id)?.state, id).toBe(id.slice(0, 2).toUpperCase());
+    }
+  });
+});
+
+const TABLE_FIXTURES = join(import.meta.dirname, 'table', '__fixtures__');
+
+/** The fixture county configuration as a Washington county list with this id. */
+function countyConfigText(source: string): string {
+  return readFileSync(join(TABLE_FIXTURES, 'zz-fixture-county.yaml'), 'utf8')
+    .replace('source: zz-fixture-county', `source: ${source}`)
+    .replace('state: ZZ', 'state: WA');
+}
+
+describe('table configurations', () => {
+  let dir: string | null = null;
+
+  afterEach(async () => {
+    if (dir !== null) {
+      await rm(dir, { recursive: true, force: true });
+      dir = null;
+    }
+  });
+
+  it('a table config file registers one adapter, with its jurisdiction', async () => {
+    dir = await mkdtemp(join(tmpdir(), 'filing-registry-'));
+    const folder = join(dir, 'filings', 'table-adapters');
+    await mkdir(folder, { recursive: true });
+    await writeFile(
+      join(dir, 'office-types.yaml'),
+      ['county-commission', 'sheriff', 'school-board', 'county-row-other', 'city-council']
+        .map((id) => `- id: ${id}`)
+        .join('\n'),
+    );
+    await writeFile(join(folder, 'wa-fixture-county.yaml'), countyConfigText('wa-fixture-county'));
+    const registry = await loadFilingRegistry(dir);
+    const ids = registry.adapters.map((adapter) => adapter.id);
+    expect(ids.length).toBe(FILING_ADAPTERS.length + 1);
+    expect(ids).toEqual([...ids].sort());
+    const table = registry.adapters.find((adapter) => adapter.id === 'wa-fixture-county');
+    expect(table).toMatchObject({ state: 'WA', class: 'single_file', coversLocalOffices: true });
+    expect([...registry.tableIds]).toEqual(['wa-fixture-county']);
+    expect(registry.jurisdictions.get('wa-fixture-county')).toBe('census:000001');
+    // The repository's own folder registers what it holds, and the coded adapters stay.
+    const own = await loadFilingRegistry();
+    expect(own.adapters.length).toBe(FILING_ADAPTERS.length + own.tableIds.size);
+  });
+
+  it('two configs with one id fail, as does a config named after a coded adapter', () => {
+    const config = parseTableAdapterConfig(countyConfigText('wa-fixture-county'), 'fixture');
+    expect(() => buildFilingRegistry([config, config])).toThrow(DuplicateAdapterError);
+    const coded = parseTableAdapterConfig(countyConfigText('wa-sos'), 'fixture');
+    expect(() => buildFilingRegistry([coded])).toThrow(DuplicateAdapterError);
+    expect(buildFilingRegistry([config]).adapters).toHaveLength(FILING_ADAPTERS.length + 1);
+  });
+
+  it('a statewide configuration has no jurisdiction of its own', () => {
+    const statewide = parseTableAdapterConfig(
+      countyConfigText('wa-fixture-state').replace(
+        "jurisdiction_key: 'census:000001'",
+        "jurisdiction_key: 'state:WA'",
+      ),
+      'fixture',
+    );
+    expect(buildFilingRegistry([statewide]).jurisdictions.size).toBe(0);
   });
 });

@@ -3,7 +3,7 @@ import { PlatformError } from '@/platform/shared';
 import { createStorageCore } from './core';
 import { ruleFor, WEB_KEY_PREFIX } from './keys';
 import type { StorageScope } from './keys';
-import type { AppStorage, StorageKey } from './types';
+import type { AppStorage, StorageEntries, StorageKey } from './types';
 
 /** The part of the browser's Storage this module uses. */
 type WebArea = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>;
@@ -108,6 +108,12 @@ function load(): Promise<void> {
   return Promise.resolve();
 }
 
+/** The value as its key's rule writes it (a draft cut to its limit). */
+function normalized<K extends StorageKey>(key: K, value: StorageEntries[K]): StorageEntries[K] {
+  const rule = ruleFor(key);
+  return (rule === null ? value : rule.normalize(value)) as StorageEntries[K]; // a rule's normalize keeps the key's shape
+}
+
 export const storage: AppStorage = {
   hydrate: () => {
     hydrating ??= load();
@@ -121,8 +127,9 @@ export const storage: AppStorage = {
   },
   // The write happens in the same call: links.reloadOnce reloads the page right after set().
   set: (key, value) => {
-    core.set(key, value);
-    writeThrough(key, value);
+    const stored = normalized(key, value);
+    core.set(key, stored);
+    writeThrough(key, stored);
   },
   remove: (key) => {
     core.remove(key);

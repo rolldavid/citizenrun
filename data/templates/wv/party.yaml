@@ -1,0 +1,137 @@
+# West Virginia: party offices and precinct seats, one fragment of the state template
+# (PIPE-template-schema, D-950). Each party's county and state executive committee members are
+# elected in its primary every fourth year (W. Va. Code § 3-1-9). A county party elects as many
+# members as its county has executive committee districts, and votes on the state committee seats
+# of each senatorial district reaching into the county, numbers no entry can state, so each entry
+# is a placeholder (08 section 5.6 rule 2; PIPE-expand steps 2 and 6).
+schema_version: 1
+state: 'WV'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://code.wvlegislature.gov/3-1-9/'
+    quote: 'Every fourth year at the primary election, the voters of each political party in each state senatorial district shall elect four members consisting of two male members and two female members of the state executive committee of the party.'
+    citation: 'W. Va. Code § 3-1-9(a)'
+  unit: 'district'
+  seats_rule:
+    value: 'one man and one woman per magisterial or executive committee district per party, two of each where the county has three districts; two men and two women per senatorial district on the state committee'
+    source_url: 'https://code.wvlegislature.gov/3-1-9/'
+    quote: 'At the same time the voters of the county in each magisterial district or executive committee district, as the case may be, shall elect one male and one female member of the party’s county executive committee except that in counties having three executive committee districts, there shall be elected two male and two female members of the party’s executive committee from each magisterial or executive committee district.'
+    citation: 'W. Va. Code § 3-1-9(c)'
+  term_years:
+    value: 4
+    source_url: 'https://code.wvlegislature.gov/3-1-9/'
+    quote: 'The term of office of all members of executive committees elected at the primary election in the year 2010 will begin on July 1, following the primary election and continue for four years thereafter, except as provided in subsection (g) of this section.'
+    citation: 'W. Va. Code § 3-1-9(f)'
+  parties: ['democratic', 'republican']
+  offices:
+    # The county executive committee: its districts are set by the county commission, not fewer
+    # than the magisterial districts (§ 3-1-9(d)), so the count per county party is not stated.
+    - key: 'county-executive-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} Executive Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://code.wvlegislature.gov/3-1-9/'
+        quote: 'The term of office of all members of executive committees elected at the primary election in the year 2010 will begin on July 1, following the primary election and continue for four years thereafter, except as provided in subsection (g) of this section.'
+        citation: 'W. Va. Code § 3-1-9(f)'
+      term_limit_terms: null
+      term_start:
+        value:
+          month: 7
+          day: 1
+          nth_weekday: null
+          year_offset: 0
+        source_url: 'https://code.wvlegislature.gov/3-1-9/'
+        quote: 'The term of office of all members of executive committees elected at the primary election in the year 2010 will begin on July 1, following the primary election and continue for four years thereafter, except as provided in subsection (g) of this section.'
+        citation: 'W. Va. Code § 3-1-9(f)'
+      schedule: 'wv_party_committee'
+      track_set: 'wv_party_committee'
+      partisan:
+        value: true
+        source_url: 'https://code.wvlegislature.gov/3-1-9/'
+        quote: 'At the same time the voters of the county in each magisterial district or executive committee district, as the case may be, shall elect one male and one female member of the party’s county executive committee'
+        citation: 'W. Va. Code § 3-1-9(c)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'resides in the magisterial or executive committee district from which chosen'
+          source_url: 'https://code.wvlegislature.gov/3-1-9/'
+          quote: 'All members of executive committees, selected for each political division as herein provided, shall reside within the county or district from which chosen.'
+          citation: 'W. Va. Code § 3-1-9(f)'
+        - kind: 'other'
+          value: 'each district elects one man and one woman, or two men and two women in a county with three districts'
+          source_url: 'https://code.wvlegislature.gov/3-1-9/'
+          quote: 'At the same time the voters of the county in each magisterial district or executive committee district, as the case may be, shall elect one male and one female member of the party’s county executive committee except that in counties having three executive committee districts, there shall be elected two male and two female members of the party’s executive committee from each magisterial or executive committee district.'
+          citation: 'W. Va. Code § 3-1-9(c)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # The state executive committee: four members per senatorial district, so a county party votes
+    # on the seats of each senatorial district that reaches into the county.
+    - key: 'state-executive-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} State Executive Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://code.wvlegislature.gov/3-1-9/'
+        quote: 'The term of office of all members of executive committees elected at the primary election in the year 2010 will begin on July 1, following the primary election and continue for four years thereafter, except as provided in subsection (g) of this section.'
+        citation: 'W. Va. Code § 3-1-9(f)'
+      term_limit_terms: null
+      term_start:
+        value:
+          month: 7
+          day: 1
+          nth_weekday: null
+          year_offset: 0
+        source_url: 'https://code.wvlegislature.gov/3-1-9/'
+        quote: 'The term of office of all members of executive committees elected at the primary election in the year 2010 will begin on July 1, following the primary election and continue for four years thereafter, except as provided in subsection (g) of this section.'
+        citation: 'W. Va. Code § 3-1-9(f)'
+      schedule: 'wv_party_committee'
+      track_set: 'wv_party_committee'
+      partisan:
+        value: true
+        source_url: 'https://code.wvlegislature.gov/3-1-9/'
+        quote: 'Every fourth year at the primary election, the voters of each political party in each state senatorial district shall elect four members consisting of two male members and two female members of the state executive committee of the party.'
+        citation: 'W. Va. Code § 3-1-9(a)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'resides in the senatorial district from which chosen'
+          source_url: 'https://code.wvlegislature.gov/3-1-9/'
+          quote: 'All members of executive committees, selected for each political division as herein provided, shall reside within the county or district from which chosen.'
+          citation: 'W. Va. Code § 3-1-9(f)'
+        - kind: 'other'
+          value: 'each senatorial district elects two men and two women, at most two of them residents of one county'
+          source_url: 'https://code.wvlegislature.gov/3-1-9/'
+          quote: 'Every fourth year at the primary election, the voters of each political party in each state senatorial district shall elect four members consisting of two male members and two female members of the state executive committee of the party. In state senatorial districts containing two or more counties, not more than two elected committee members shall be residents of the same county'
+          citation: 'W. Va. Code § 3-1-9(a)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

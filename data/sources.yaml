@@ -2957,7 +2957,7 @@
   ci_status: unknown
   notes: 'Adapter class form_driven: one Export to CSV per election id of the page''s election list, CandidateList.aspx?e=<election id>. Robots, voter.votewa.gov: /robots.txt answers 404, so every path is allowed (RFC 9309, 4xx), CandidateList.aspx included; the host''s root redirects to a sign-in portal, and CandidateList.aspx is a public page. Terms, from the Secretary of State''s web sites privacy policy: "This is a public domain web site. It is governed by the Public Disclosure Act (RCW 42.56.040-130) which makes this information, and any information you submit to this site, freely available for public inspection and copying." and "Of course, it would be appropriate to give credit to the Office of the Secretary of State as the source of this information." The list, read 2026-12-06 from the exports of the 2026 primary (e=898, 1,108 rows) and general (e=899, 887 rows): the election select is #ddlElection; the Export to CSV control (title "Export to CSV") posts the page back and returns the whole list for every county and district type (federal, legislative, judicial, district court, countywide, city and town, county council and commission, port, fire, public utility), ignoring the table''s paging. Columns: District Type, District, Race, Term Type, Term Length, Name, Mailing Address, Email, Phone, Filing Date, Party Preference, Status, Election Status, Ballot Order. Personal-data columns: Mailing Address, Email, Phone (never read). Status labels: Active, Withdrawn; Election Status labels: In Primary, Advanced to General, Elected, In General, empty for a withdrawn candidate. A countywide row names its county only when the county wrote it in the District cell (most read "County"), so most county offices are not placed by the contest map. robots.txt still answers 404 and CandidateList.aspx?e=899 answered 200 to the pipeline''s fetcher on 2026-12-06.'
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: la-sos
   kind: adapter
@@ -3229,51 +3229,36 @@
 
 - id: fec
   kind: adapter
-  name: FEC all candidates file, read for candidates
+  name: FEC candidate master file, read for candidates
   publisher: Federal Election Commission
-  url: https://www.fec.gov/campaign-finance-data/all-candidates-file-description/
+  url: https://www.fec.gov/campaign-finance-data/candidate-master-file-description/
   terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
   terms_read_on: 2026-11-29
-  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; this file holds candidate summary totals and no contributor.
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; this file lists candidates who filed a Statement of Candidacy, not contributors.
   licence_spdx: LicenseRef-PD-USGov
   attribution: Federal Election Commission
   robots_checked_on: 2026-12-04
   ci_status: unknown
   state: US
-  url_template: https://www.fec.gov/files/bulk-downloads/{yyyy}/weball{yy}.zip
+  url_template: https://www.fec.gov/files/bulk-downloads/{yyyy}/cn{yy}.zip
   list_format: zip_csv
   fields:
     [
       CAND_ID,
       CAND_NAME,
-      CAND_ICI,
-      PTY_CD,
       CAND_PTY_AFFILIATION,
-      TTL_RECEIPTS,
-      TRANS_FROM_AUTH,
-      TTL_DISB,
-      TRANS_TO_AUTH,
-      COH_BOP,
-      COH_COP,
-      CAND_CONTRIB,
-      CAND_LOANS,
-      OTHER_LOANS,
-      CAND_LOAN_REPAY,
-      OTHER_LOAN_REPAY,
-      DEBTS_OWED_BY,
-      TTL_INDIV_CONTRIB,
+      CAND_ELECTION_YR,
       CAND_OFFICE_ST,
+      CAND_OFFICE,
       CAND_OFFICE_DISTRICT,
-      SPEC_ELECTION,
-      PRIM_ELECTION,
-      RUN_ELECTION,
-      GEN_ELECTION,
-      GEN_ELECTION_PRECENT,
-      OTHER_POL_CMTE_CONTRIB,
-      POL_PTY_CONTRIB,
-      CVG_END_DT,
-      INDIV_REFUNDS,
-      CMTE_REFUNDS,
+      CAND_ICI,
+      CAND_STATUS,
+      CAND_PCC,
+      CAND_ST1,
+      CAND_ST2,
+      CAND_CITY,
+      CAND_ST,
+      CAND_ZIP,
     ]
   robots_decisions:
     - {
@@ -3283,8 +3268,90 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
-  notes: "The file of fec-weball, read for its House and Senate candidates (status committee_registered). Pipe-delimited, no header, 30 fields as fields lists them; one member per zip (weball26.zip holds weball26.txt). It holds no address, phone or email. Robots, www.fec.gov (200): the User-agent * group disallows only search and data query paths, none matching /files/bulk-downloads/. On 2026-12-04 a HEAD request for weball26.zip redirected to the FEC bucket (cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, no robots.txt) and answered 200 with ETag and Last-Modified (Thu, 03 Dec 2026 06:39:14 GMT). No FEC API request is made. The FEC's party codes are read from https://www.fec.gov/campaign-finance-data/party-code-descriptions/ (read on 2026-12-04). On 2026-12-04 weball28.zip, the file of the 2027-2028 cycle the adapter reads after the 2026 general, answered 404, so the source ends none (fetch_failed) until the FEC publishes it."
+  notes: 'The file of fec-cn (the candidate master, every candidate who filed a Statement of Candidacy), read daily with conditional requests for its House and Senate candidates of the cycle (status committee_registered); the committee master cm<yy> and the candidate-committee linkage ccl<yy> are read on the same run for the principal campaign committees. Pipe-delimited, no header, 15 fields as fields lists them (columns checked against https://www.fec.gov/files/bulk-downloads/data_dictionaries/cn_header_file.csv). The address columns CAND_ST1, CAND_ST2, CAND_CITY, CAND_ST and CAND_ZIP are never read. Robots, www.fec.gov (200): the User-agent * group disallows only search and data query paths, none matching /files/bulk-downloads/. With FEC_API_KEY the OpenFEC candidates endpoint is read as a cross-check only and never written as a row.'
   cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: national, cron: '29 * * * *' }
+- id: fec-f2
+  kind: adapter
+  name: FEC Statements of Candidacy (Form 2) from the e-filing feed
+  publisher: Federal Election Commission
+  url: https://efilingapps.fec.gov/rss/generate?preDefinedFilingType=ALL
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-11-30
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The feed and a Form 2 name the candidate, the office sought and the principal campaign committee; the FEC's restriction applies only to information about individual contributors."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  state: US
+  hosts: [efilingapps.fec.gov, docquery.fec.gov]
+  notes: "The e-filing RSS feed of the last seven days (fec-rss), its items filtered to the Form 2 codes F2N and F2A, since the feed offers no predefined Form 2 type; each Form 2 not yet in the candidate master is read from its posted file https://docquery.fec.gov/dcdev/posted/<file number>.fec (fec-raw) and gives the F2 line's candidate fields only. Its agreement with the candidate master (office, state, district, party) is counted and a disagreement is a conflict in the run report, never resolved by choosing one. robots.txt of docquery.fec.gov asks for a crawl delay of 10 seconds and disallows no posted file."
+  fetch_class: adapter
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: national, cron: '29 * * * *' }
+
+- id: tx-finance
+  kind: adapter
+  name: Texas Ethics Commission filer index, read for candidate registrations
+  publisher: Texas Ethics Commission
+  url: https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip
+  terms_url: https://www.ethics.texas.gov/sitepolicies/
+  terms_read_on: 2026-12-04
+  basis: Reports filed with the Texas Ethics Commission, published by the Commission as public information; its site policies say all information it collects or maintains is subject to the Texas Public Information Act and state no reuse restriction.
+  licence_spdx: null
+  attribution: Texas Ethics Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  state: TX
+  hosts: [prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net]
+  robots_decisions:
+    - {
+        url: 'https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip',
+        decision: disallowed,
+        rule: 'Disallow: /public/cf/',
+        checked_on: 2026-12-04,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-07 }
+  notes: "The member filers.csv of the tx-tec download, read with byte ranges (the zip's central directory, then the one member); the whole zip is never requested. A candidate filer (types COH, JCOH, SCC) with an open campaign treasurer appointment that names the office sought is a committee_registered filing; one naming no office is counted, not written. The index holds filers' and treasurers' addresses and phones: it is kept only as the raw body under raw/filings/TX/ and never parsed past the allow-listed columns. robots.txt is recorded only (D-982)."
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: wa-finance
+  kind: adapter
+  name: Washington campaign finance summary, read for candidate registrations
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/d/3h9x-7bvm
+  terms_url: https://data.wa.gov/d/3h9x-7bvm
+  terms_read_on: 2026-12-07
+  basis: The dataset's licence in the portal's catalog metadata is Public Domain; its description carries the condition of release that the data may not be used for commercial purposes (RCW 42.56.070(9)), which a non-commercial service meets.
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov]
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-07 }
+  fields:
+    [
+      id,
+      filer_type,
+      filer_name,
+      office,
+      jurisdiction,
+      jurisdiction_type,
+      legislative_district,
+      position,
+      party,
+      registered,
+      election_year,
+      election_date,
+      candidate_committee_status,
+      url,
+    ]
+  notes: "SoQL CSV https://data.wa.gov/resource/3h9x-7bvm.csv naming only the allow-listed columns, filer_type CA and election years from the first whose November general is today or later. A registration that names an office is a committee_registered filing (withdrawn when its status says so); one naming no office is counted, not written. The committee's and treasurer's addresses, phones and emails are never requested. The endpoint sent ETag and Last-Modified but did not answer 304 on a repeat, so the body's SHA-256 decides whether it changed. robots.txt is recorded only (D-982)."
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: pa-dos

@@ -1,0 +1,5182 @@
+[
+ {
+  "pid6": "108128",
+  "unit_name": "BEAVERHEAD-JACKSON WATER & SEWER",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "108129",
+  "unit_name": "BEAVERHEAD COUNTY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "108130",
+  "unit_name": "BIG HORN COUNTY CEMETERY DISTRICT 1",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30003",
+  "active": true
+ },
+ {
+  "pid6": "108131",
+  "unit_name": "BIG HORN COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30003",
+  "active": true
+ },
+ {
+  "pid6": "108133",
+  "unit_name": "ALFALFA VALLEY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30005",
+  "active": true
+ },
+ {
+  "pid6": "108134",
+  "unit_name": "BLAINE COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30005",
+  "active": true
+ },
+ {
+  "pid6": "108135",
+  "unit_name": "ZURICH IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30005",
+  "active": true
+ },
+ {
+  "pid6": "108136",
+  "unit_name": "BLAINE COUNTY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30005",
+  "active": true
+ },
+ {
+  "pid6": "108137",
+  "unit_name": "CHINOOK TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30005",
+  "active": true
+ },
+ {
+  "pid6": "108138",
+  "unit_name": "BRIDGER CEMETERY DISTRICT 2",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "108139",
+  "unit_name": "BELFRY CEMETERY DISTRICT 4",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "108140",
+  "unit_name": "CARTER COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30011",
+  "active": true
+ },
+ {
+  "pid6": "108142",
+  "unit_name": "BELT RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "108143",
+  "unit_name": "HIGHWOOD RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "108145",
+  "unit_name": "DANIELS COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30019",
+  "active": true
+ },
+ {
+  "pid6": "108146",
+  "unit_name": "PLEVNA RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30025",
+  "active": true
+ },
+ {
+  "pid6": "108147",
+  "unit_name": "FERGUS COUNTY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "108148",
+  "unit_name": "COFFEE CREEK FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "108149",
+  "unit_name": "CORAM (FLATHEAD COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "108150",
+  "unit_name": "WHITEFISH COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "108151",
+  "unit_name": "WEST VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "108152",
+  "unit_name": "WHITEFISH CITY HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "108153",
+  "unit_name": "BIG MOUNTAIN (COUNTY) SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "108154",
+  "unit_name": "FAIRVIEW CEMETERY DISTRICCT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "108156",
+  "unit_name": "HEBGEN LAKE ESTATES COUNTY WATER & SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "108157",
+  "unit_name": "GALLATIN GATEWAY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "108158",
+  "unit_name": "WEST YELLOWSTONE TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "108159",
+  "unit_name": "WEST END CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30035",
+  "active": true
+ },
+ {
+  "pid6": "108160",
+  "unit_name": "LAVINA CEMETERY DISTRICT 2",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30037",
+  "active": true
+ },
+ {
+  "pid6": "108162",
+  "unit_name": "LOWER WILLOW CREEK DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30039",
+  "active": true
+ },
+ {
+  "pid6": "108163",
+  "unit_name": "DRUMMOND TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30039",
+  "active": true
+ },
+ {
+  "pid6": "108164",
+  "unit_name": "HILL COUNTY PUBLIC CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "108166",
+  "unit_name": "HINGHAM RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "108168",
+  "unit_name": "KREMLIN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "108169",
+  "unit_name": "INVERNESS RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "108170",
+  "unit_name": "JEFFERSON VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "108171",
+  "unit_name": "JUDITH BASIN COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30045",
+  "active": true
+ },
+ {
+  "pid6": "108172",
+  "unit_name": "FLATHEAD IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "108173",
+  "unit_name": "HELENA VALLEY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "108174",
+  "unit_name": "EAST GATE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "108175",
+  "unit_name": "CANYON CREEK FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "108176",
+  "unit_name": "AUGUSTA FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "108177",
+  "unit_name": "EUREKA CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "108178",
+  "unit_name": "FISHER RIVER FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "108181",
+  "unit_name": "MADISON VALLEY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "108182",
+  "unit_name": "MADISON VALLEY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "108183",
+  "unit_name": "MARTINSDALE FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30059",
+  "active": true
+ },
+ {
+  "pid6": "108187",
+  "unit_name": "SEELEY LAKE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "108188",
+  "unit_name": "EAST MISSOULA RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "108189",
+  "unit_name": "MUSSELSHELL CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30065",
+  "active": true
+ },
+ {
+  "pid6": "108190",
+  "unit_name": "WILSALL WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "108191",
+  "unit_name": "MALTA CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "108192",
+  "unit_name": "PONDERA COUNTY CEMETERY DISTRICT 1",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30073",
+  "active": true
+ },
+ {
+  "pid6": "108193",
+  "unit_name": "BELLE CREEK FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30075",
+  "active": true
+ },
+ {
+  "pid6": "108195",
+  "unit_name": "HELMVILLE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30077",
+  "active": true
+ },
+ {
+  "pid6": "108196",
+  "unit_name": "DEER LODGE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30077",
+  "active": true
+ },
+ {
+  "pid6": "108197",
+  "unit_name": "PRAIRIE COUNTY WATER AND SEWER DISTRICT 2",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30079",
+  "active": true
+ },
+ {
+  "pid6": "108198",
+  "unit_name": "HUMBLE DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "108199",
+  "unit_name": "CORVALLIS RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "108200",
+  "unit_name": "DARBY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "108201",
+  "unit_name": "TIFFIN IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "108202",
+  "unit_name": "LOWER YELLOWSTONE IRRIGATION DISTRICT 1",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "108203",
+  "unit_name": "SAVAGE IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "108204",
+  "unit_name": "ROOSEVELT COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30085",
+  "active": true
+ },
+ {
+  "pid6": "108205",
+  "unit_name": "ASHLAND RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "108206",
+  "unit_name": "DIXON REFUSE DISPOSAL DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "108207",
+  "unit_name": "HOT SPRINGS RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "108208",
+  "unit_name": "WHITEPINE CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "108209",
+  "unit_name": "SHERIDAN COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "108210",
+  "unit_name": "REDSTONE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "108211",
+  "unit_name": "MELROSE REFUSE DISPOSAL DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30093",
+  "active": true
+ },
+ {
+  "pid6": "108212",
+  "unit_name": "STILLWATER COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "108213",
+  "unit_name": "PARK CITY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "108214",
+  "unit_name": "TETON COUNTY JOINT AIRPORT COMMISSION",
+  "function_name": "01 - AIR TRANSPORTATION",
+  "county_geoid": "30099",
+  "active": true
+ },
+ {
+  "pid6": "108215",
+  "unit_name": "SOUTH TOOLE COUNTY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30101",
+  "active": true
+ },
+ {
+  "pid6": "108216",
+  "unit_name": "HYSHAM CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30103",
+  "active": true
+ },
+ {
+  "pid6": "108217",
+  "unit_name": "OPHEIM CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "108218",
+  "unit_name": "HINSDALE TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "108220",
+  "unit_name": "CUSTER CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "108221",
+  "unit_name": "HUNTLEY PUBLIC CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "108224",
+  "unit_name": "WORDEN FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "130026",
+  "unit_name": "BROADWATER COUNTY REFUSE DISPOSAL DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30007",
+  "active": true
+ },
+ {
+  "pid6": "130027",
+  "unit_name": "TOWNSEND COUNTY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30007",
+  "active": true
+ },
+ {
+  "pid6": "130028",
+  "unit_name": "ROBERTS-CARBON COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "130029",
+  "unit_name": "CLARKS FORK VALLEY FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "130031",
+  "unit_name": "TRI COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "130032",
+  "unit_name": "BLACK EAGLE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "130034",
+  "unit_name": "HOMESTEAD ACRES COUNTY WATER & SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "130035",
+  "unit_name": "BIG SANDY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "130036",
+  "unit_name": "LOMA COUNTY WATER & SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "130039",
+  "unit_name": "FORT BENTON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "130040",
+  "unit_name": "GERALDINE CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "130041",
+  "unit_name": "CUSTER COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30017",
+  "active": true
+ },
+ {
+  "pid6": "130042",
+  "unit_name": "PEERLESS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30019",
+  "active": true
+ },
+ {
+  "pid6": "130046",
+  "unit_name": "BAKER TELEVISION BOOSTER DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30025",
+  "active": true
+ },
+ {
+  "pid6": "130047",
+  "unit_name": "DENTON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "130048",
+  "unit_name": "FLATHEAD COUNTY (HAPPY VALLEY) WATER DISTRICT 8",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "130049",
+  "unit_name": "SOMERS (FLATHEAD COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "130050",
+  "unit_name": "WHITEFISH FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "130052",
+  "unit_name": "EVERGREEN FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "130053",
+  "unit_name": "FAIRVIEW CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "130054",
+  "unit_name": "SMITH VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "130055",
+  "unit_name": "CORAM-WEST GLACIER FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "130056",
+  "unit_name": "BIG FORK (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "130057",
+  "unit_name": "PANORAMIC MOUNTAIN RIVER HEIGHTS WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "130058",
+  "unit_name": "BLACKTAIL TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "130059",
+  "unit_name": "GALLATIN VALLEY SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "130061",
+  "unit_name": "FORT ELLIS FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "130062",
+  "unit_name": "WILLOW CREEK SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "130063",
+  "unit_name": "BIG SKY COUNTY WATER AND SEWER DISTRICT 363",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "130064",
+  "unit_name": "BRIDGER CANYON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "130067",
+  "unit_name": "REFUSE DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30033",
+  "active": true
+ },
+ {
+  "pid6": "130068",
+  "unit_name": "BOX ELDER RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "130069",
+  "unit_name": "BASIN FIRE DEPARTMENT DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "130070",
+  "unit_name": "MONTANA CITY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "130071",
+  "unit_name": "BASIN TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "130074",
+  "unit_name": "LEWIS AND CLARK CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "130075",
+  "unit_name": "BIRDSEYE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "130076",
+  "unit_name": "WEST HELENA VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "130077",
+  "unit_name": "LINCOLN REFUSE DISPOSAL DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "130078",
+  "unit_name": "LIBERTY COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30051",
+  "active": true
+ },
+ {
+  "pid6": "130079",
+  "unit_name": "LIBERTY COUNTY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30051",
+  "active": true
+ },
+ {
+  "pid6": "130080",
+  "unit_name": "GLEN LAKE IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "130081",
+  "unit_name": "LIBBY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "130082",
+  "unit_name": "EM-KAYAN VILLAGE WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "130083",
+  "unit_name": "FORTINE CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "130084",
+  "unit_name": "TROY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "130085",
+  "unit_name": "RUBY VALLEY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "130086",
+  "unit_name": "TWIN BRIDGES CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "130087",
+  "unit_name": "HARRISON-NORRIS-PONY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "130088",
+  "unit_name": "TWIN BRIDGES RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "130089",
+  "unit_name": "SUPERIOR PUBLIC CEMETERY DISTRICT 1",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "130090",
+  "unit_name": "SUPERIOR RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "130091",
+  "unit_name": "WEST END FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "130093",
+  "unit_name": "MISSOULA COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "130094",
+  "unit_name": "SEELEY LAKE CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "130095",
+  "unit_name": "ELK-MEADOWS RANCHETTE WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "130096",
+  "unit_name": "SEELEY LAKE WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "130097",
+  "unit_name": "ROUNDUP CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30065",
+  "active": true
+ },
+ {
+  "pid6": "130098",
+  "unit_name": "COOKE CITY-PARK COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "130099",
+  "unit_name": "PARADISE VALLEY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "130100",
+  "unit_name": "COOKE CITY-SILVER GATE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "130102",
+  "unit_name": "PHILLIPS COUNTY TELEVISION TRANSLATOR DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "130103",
+  "unit_name": "BRADY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30073",
+  "active": true
+ },
+ {
+  "pid6": "130104",
+  "unit_name": "CONRAD TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30073",
+  "active": true
+ },
+ {
+  "pid6": "130105",
+  "unit_name": "DEER LODGE REFUSE DISPOSAL DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30077",
+  "active": true
+ },
+ {
+  "pid6": "130107",
+  "unit_name": "TERRY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30079",
+  "active": true
+ },
+ {
+  "pid6": "130108",
+  "unit_name": "BITTERROOT IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "130109",
+  "unit_name": "LOMO IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "130110",
+  "unit_name": "HAMILTON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "130112",
+  "unit_name": "RICHLAND COUNTY HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "130114",
+  "unit_name": "INTAKE IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "130115",
+  "unit_name": "POPLAR HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30085",
+  "active": true
+ },
+ {
+  "pid6": "130117",
+  "unit_name": "ASHLAND (OF ROSEBUD COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "130118",
+  "unit_name": "SANDERS COUNTY WATER DISTRICT AT PARADISE",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "130119",
+  "unit_name": "DIXON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "130120",
+  "unit_name": "TROUT CREEK RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "130121",
+  "unit_name": "HERON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "130125",
+  "unit_name": "WESTBY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "130126",
+  "unit_name": "OUTLOOK RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "130127",
+  "unit_name": "BUTTE PUBLIC HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30093",
+  "active": true
+ },
+ {
+  "pid6": "130128",
+  "unit_name": "ROSEBUD CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "130131",
+  "unit_name": "GREENFIELDS IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30099",
+  "active": true
+ },
+ {
+  "pid6": "130132",
+  "unit_name": "POWER-TETON COUNTY SEWER AND WATER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30099",
+  "active": true
+ },
+ {
+  "pid6": "130133",
+  "unit_name": "TREASURE COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30103",
+  "active": true
+ },
+ {
+  "pid6": "130134",
+  "unit_name": "VALLEY COUNTY REFUSE DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "130135",
+  "unit_name": "NORTH VALLEY COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "130137",
+  "unit_name": "MAR-LO TELEVISION ASSOCIATION",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30107",
+  "active": true
+ },
+ {
+  "pid6": "130138",
+  "unit_name": "WIBAUX COUNTY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30109",
+  "active": true
+ },
+ {
+  "pid6": "130139",
+  "unit_name": "BIRELY DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "130140",
+  "unit_name": "MIDWAY DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "130141",
+  "unit_name": "WORDEN-BALLANTINE-YELLOWSTONE COUNTY WATER AND SEWER DT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "130142",
+  "unit_name": "MONTANA MUNICIPAL INTERLOCAL AUTHORITY",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "130143",
+  "unit_name": "SHEPHERD PUBLIC CEMETERY DISTRICT 626",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "138957",
+  "unit_name": "FROMBERG FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "138958",
+  "unit_name": "STOCKETT WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "138960",
+  "unit_name": "BAKER RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30025",
+  "active": true
+ },
+ {
+  "pid6": "138961",
+  "unit_name": "MARTIN CITY (FLATHEAD COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "138962",
+  "unit_name": "ESSEX COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "138965",
+  "unit_name": "WHITEHALL TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "138969",
+  "unit_name": "SAINT REGIS (MINERAL COUNTY) SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "138970",
+  "unit_name": "MISSOULA RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "138971",
+  "unit_name": "SEELEY LAKE-MISSOULA COUNTY SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "138972",
+  "unit_name": "FALLON FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30079",
+  "active": true
+ },
+ {
+  "pid6": "138974",
+  "unit_name": "NOXON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "138976",
+  "unit_name": "TOOLE COUNTY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30101",
+  "active": true
+ },
+ {
+  "pid6": "138977",
+  "unit_name": "FORT PECK RURAL COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "138978",
+  "unit_name": "BIG SKY ECONOMIC AUTHORITY",
+  "function_name": "41 - INDUSTRIAL DEVELOPMENT",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151084",
+  "unit_name": "EAST BENCH IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "151085",
+  "unit_name": "WEST BENCH IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "151086",
+  "unit_name": "BEAVERHEAD COUNTY REFUSE DISPOSAL DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "151087",
+  "unit_name": "BEAVERHEAD COUNTY FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "151088",
+  "unit_name": "BEAVERHEAD COUNTY FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "151090",
+  "unit_name": "BIG HORN COUNTY CEMETERY DISTRICT 2",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30003",
+  "active": true
+ },
+ {
+  "pid6": "151091",
+  "unit_name": "TWO LEGGINS DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30003",
+  "active": true
+ },
+ {
+  "pid6": "151092",
+  "unit_name": "VALLEY CENTER DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30003",
+  "active": true
+ },
+ {
+  "pid6": "151093",
+  "unit_name": "BIG HORN IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30003",
+  "active": true
+ },
+ {
+  "pid6": "151095",
+  "unit_name": "FORT BELKNAP IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30005",
+  "active": true
+ },
+ {
+  "pid6": "151096",
+  "unit_name": "HARLEM IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30005",
+  "active": true
+ },
+ {
+  "pid6": "151097",
+  "unit_name": "PARADISE VALLEY IRRIGATION DIST",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30005",
+  "active": true
+ },
+ {
+  "pid6": "151098",
+  "unit_name": "BLAINE COUNTY WATER AND SEWER DISTRICT 1",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30005",
+  "active": true
+ },
+ {
+  "pid6": "151103",
+  "unit_name": "BROADWATER COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30007",
+  "active": true
+ },
+ {
+  "pid6": "151104",
+  "unit_name": "TOSTON IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30007",
+  "active": true
+ },
+ {
+  "pid6": "151107",
+  "unit_name": "CARBON COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "151108",
+  "unit_name": "JOLIET CEMETERY DISTRICT 3",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "151109",
+  "unit_name": "ROCKVALE CEMETERY DISTRICT 1",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "151110",
+  "unit_name": "CLARKS FORK VALLEY TELEVISION DISTRICT 1",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "151111",
+  "unit_name": "JOLIET FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "151112",
+  "unit_name": "EDGAR FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "151113",
+  "unit_name": "ROBERTS FIRE DISTRICT 6",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "151114",
+  "unit_name": "BELFRY FIRE DISTRICT 9",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "151115",
+  "unit_name": "RED LODGE RURAL FIRE DISTRICT 7",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "151116",
+  "unit_name": "ROBERTS CEMETERY DISTRICT 6",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "151117",
+  "unit_name": "GREAT FALLS HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "151118",
+  "unit_name": "SUN RIVER CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "151120",
+  "unit_name": "FORT SHAW IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "151121",
+  "unit_name": "VAUGHN SMALL DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "151122",
+  "unit_name": "WEST GREAT FALLS FLOOD CONTROL AND DRAINAGE DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "151123",
+  "unit_name": "GREAT FALLS INTERNATIONAL REGIONAL AIRPORT AUTHORITY",
+  "function_name": "01 - AIR TRANSPORTATION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "151125",
+  "unit_name": "SUN PRAIRIE VILLAGE COUNTY WATER & SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "151126",
+  "unit_name": "CASCADE RURAL SOLID WASTE DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "151128",
+  "unit_name": "SIMMS SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "151129",
+  "unit_name": "GORE HILL COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "151130",
+  "unit_name": "CHOUTEAU COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "151131",
+  "unit_name": "CHOTEAU COUNTY WATER AND SEWER DISTRICT (HIGHWOOD)",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "151132",
+  "unit_name": "SOUTH CHOTEAU WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "151133",
+  "unit_name": "GERALDINE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "151134",
+  "unit_name": "CARTER (CHOUTEAU COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "151135",
+  "unit_name": "BIG SANDY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "151136",
+  "unit_name": "BIG SANDY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "151137",
+  "unit_name": "FORT BENTON CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "151139",
+  "unit_name": "TONGUE YELLOWSTONE RIVER IRRIATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30017",
+  "active": true
+ },
+ {
+  "pid6": "151140",
+  "unit_name": "CUSTER COUNTY WATER AND SEWER DISTRICT 2",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30017",
+  "active": true
+ },
+ {
+  "pid6": "151142",
+  "unit_name": "DANIELS COUNTY REFUSE DISPOSAL DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30019",
+  "active": true
+ },
+ {
+  "pid6": "151145",
+  "unit_name": "KLEAR-VU TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30019",
+  "active": true
+ },
+ {
+  "pid6": "151146",
+  "unit_name": "DAWSON COUNTY URBAN TRANSPORTATION DISTRICT",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "30021",
+  "active": true
+ },
+ {
+  "pid6": "151147",
+  "unit_name": "DAWSON COUNTY HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30021",
+  "active": true
+ },
+ {
+  "pid6": "151149",
+  "unit_name": "LITTLE BEAVER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30025",
+  "active": true
+ },
+ {
+  "pid6": "151150",
+  "unit_name": "FALLON COUNTY WATER AND SEWER DISTRICT STANHOPE AREA",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30025",
+  "active": true
+ },
+ {
+  "pid6": "151151",
+  "unit_name": "PLEVNA TELEVISION BOOSTER DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30025",
+  "active": true
+ },
+ {
+  "pid6": "151153",
+  "unit_name": "LEWISTOWN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "151154",
+  "unit_name": "ROY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "151155",
+  "unit_name": "DENTON TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "151158",
+  "unit_name": "HUNGRY HORSE (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151159",
+  "unit_name": "LAKE SHORE HEIGHTS COUNTY WATER DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151160",
+  "unit_name": "BLANKENSHIP FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151164",
+  "unit_name": "MEADOW LAKE (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151165",
+  "unit_name": "COLUMBIA FALLS CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151166",
+  "unit_name": "LAKESIDE (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151167",
+  "unit_name": "MARION FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151169",
+  "unit_name": "SOUTH KALISPELL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151170",
+  "unit_name": "EVERGREEN FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151172",
+  "unit_name": "HUNGRY HORSE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151173",
+  "unit_name": "BIGFORK FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151174",
+  "unit_name": "BAD ROCK RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151175",
+  "unit_name": "COLUMBIA FALLS RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151176",
+  "unit_name": "MARTIN CITY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151177",
+  "unit_name": "FLATHEAD COUNTY WATER & SEWER (EVERGREEN)",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151179",
+  "unit_name": "SWAN HILL TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "151181",
+  "unit_name": "MADISON DYKE DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151182",
+  "unit_name": "MEADOW VIEW CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151183",
+  "unit_name": "MOUNT GREEN PUBLIC CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151185",
+  "unit_name": "HYALITE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151187",
+  "unit_name": "YELLOWSTONE HOLIDAY COUNTY WATER AND SEWER DISTRICT 348",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151189",
+  "unit_name": "AMSTERDAM CHURCHILL SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151190",
+  "unit_name": "RIVERSIDE SEWER AND WATER MAINTENANCE DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151191",
+  "unit_name": "BIG SKY FIRE DEPARTMENT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151192",
+  "unit_name": "MANHATTAN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151193",
+  "unit_name": "SEDAN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151195",
+  "unit_name": "THREE FORKS RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151196",
+  "unit_name": "WILLOW CREEK RURAL FIRE DIST",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "151197",
+  "unit_name": "GARFIELD COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30033",
+  "active": true
+ },
+ {
+  "pid6": "151199",
+  "unit_name": "CUT BANK CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30035",
+  "active": true
+ },
+ {
+  "pid6": "151200",
+  "unit_name": "GLACIER COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30035",
+  "active": true
+ },
+ {
+  "pid6": "151201",
+  "unit_name": "CUT BANK-NORTH GLACIER COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30035",
+  "active": true
+ },
+ {
+  "pid6": "151202",
+  "unit_name": "NORTHERN MONTANA JOINT REFUSE DISPOSAL DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30035",
+  "active": true
+ },
+ {
+  "pid6": "151204",
+  "unit_name": "GOLDEN VALLEY COUNTY CEMETERY DISTRICT 1",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30037",
+  "active": true
+ },
+ {
+  "pid6": "151206",
+  "unit_name": "GRANITE CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30039",
+  "active": true
+ },
+ {
+  "pid6": "151208",
+  "unit_name": "PHILIPSBURG CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30039",
+  "active": true
+ },
+ {
+  "pid6": "151209",
+  "unit_name": "DRUMMOND CEMETERY DISTRICT #2",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30039",
+  "active": true
+ },
+ {
+  "pid6": "151210",
+  "unit_name": "PHILIPSBURG TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30039",
+  "active": true
+ },
+ {
+  "pid6": "151211",
+  "unit_name": "HILL COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "151212",
+  "unit_name": "BOX ELDER RURAL SEWER AND WATER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "151213",
+  "unit_name": "NORTH HAVRE COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "151214",
+  "unit_name": "WILDHORSE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "151215",
+  "unit_name": "SAINT JOE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "151216",
+  "unit_name": "SAGE CREEK COUNTY WATER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "151218",
+  "unit_name": "GILDFORD RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "151219",
+  "unit_name": "HILL COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "151220",
+  "unit_name": "CLANCY FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "151221",
+  "unit_name": "BASIN WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "151222",
+  "unit_name": "JEFFERSON VALLEY SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "151223",
+  "unit_name": "BOULDER RURAL VOLUNTEER FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "151225",
+  "unit_name": "HOBSON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30045",
+  "active": true
+ },
+ {
+  "pid6": "151226",
+  "unit_name": "JUDITH BASIN COUNTY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30045",
+  "active": true
+ },
+ {
+  "pid6": "151229",
+  "unit_name": "ARLEE (LAKE COUNTY) WATER & SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "151230",
+  "unit_name": "MISSION MT COUNTRY CLUB WATER AND SEWER DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "151233",
+  "unit_name": "ARLEE-JOCKO RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "151234",
+  "unit_name": "AUGUSTA COMMUNITY WATER AND SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "151235",
+  "unit_name": "BAXENDALE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "151238",
+  "unit_name": "HELENA HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "151240",
+  "unit_name": "EAST VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "151241",
+  "unit_name": "WESTSIDE FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "151244",
+  "unit_name": "AUGUSTA CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "151245",
+  "unit_name": "WEST LIBERTY COUNTY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30051",
+  "active": true
+ },
+ {
+  "pid6": "151246",
+  "unit_name": "JOPLIN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30051",
+  "active": true
+ },
+ {
+  "pid6": "151247",
+  "unit_name": "LINCOLN CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "151248",
+  "unit_name": "BULL LAKE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "151249",
+  "unit_name": "TREGO-FORTINE-STRYKER FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "151250",
+  "unit_name": "EUREKA FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "151251",
+  "unit_name": "MIDVALE WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30053",
+  "active": false
+ },
+ {
+  "pid6": "151252",
+  "unit_name": "MCCORMICK FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "151253",
+  "unit_name": "TROY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "151255",
+  "unit_name": "LAKE CREEK TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "151256",
+  "unit_name": "MCCONE COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30055",
+  "active": true
+ },
+ {
+  "pid6": "151257",
+  "unit_name": "MCCONE COUNTY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30055",
+  "active": true
+ },
+ {
+  "pid6": "151258",
+  "unit_name": "PIONEER CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "151259",
+  "unit_name": "RUBY VALLEY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "151260",
+  "unit_name": "SHERIDAN CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "151261",
+  "unit_name": "SOUTH BOULDER CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "151263",
+  "unit_name": "SHERIDAN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "151264",
+  "unit_name": "LAURIN CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "151265",
+  "unit_name": "TAYLOR CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "151266",
+  "unit_name": "MEAGHER COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30059",
+  "active": true
+ },
+ {
+  "pid6": "151271",
+  "unit_name": "MINERAL COUNTY SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "151272",
+  "unit_name": "SAINT REGIS PUBLIC CEMETERY DISTRICT 2",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "151273",
+  "unit_name": "WEST END PUBLIC CEMETERY DISTRICT 3",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "151275",
+  "unit_name": "SAINT REGIS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "151276",
+  "unit_name": "SAINT REGIS TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "151277",
+  "unit_name": "SUPERIOR TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "151278",
+  "unit_name": "CLINTON IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "151279",
+  "unit_name": "FRENCHTOWN IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "151280",
+  "unit_name": "JOCKO VALLEY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "151281",
+  "unit_name": "EAST MISSOULA SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "151282",
+  "unit_name": "GREENOUGH POTOMAC FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "151284",
+  "unit_name": "FRENCHTOWN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "151285",
+  "unit_name": "SHELBY ADDITION COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "151286",
+  "unit_name": "CARLTON CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "151287",
+  "unit_name": "MISSOULA HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "151288",
+  "unit_name": "SEELEY LAKE SWAN VALLEY PUBLIC HOSPITAL DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "151289",
+  "unit_name": "LOWER MUSSELSHELL COUNTY CONSERVATION DISTRICT",
+  "function_name": "97 - NATURAL RESOURCES AND WATER SUPPLY",
+  "county_geoid": "30065",
+  "active": true
+ },
+ {
+  "pid6": "151292",
+  "unit_name": "MILL CREEK WATER DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "151294",
+  "unit_name": "PARK COUNTY RURAL FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "151295",
+  "unit_name": "SHIELDS VALLEY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "151296",
+  "unit_name": "CLYDE PARK RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "151298",
+  "unit_name": "GARDINER-PARK COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "151299",
+  "unit_name": "DODSON IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "151300",
+  "unit_name": "MALTA IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "151301",
+  "unit_name": "GRANDVIEW CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "151302",
+  "unit_name": "DODSON HILLSIDE CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "151303",
+  "unit_name": "PONDERA COUNTY CEMETERY DISTRICT 2",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30073",
+  "active": true
+ },
+ {
+  "pid6": "151304",
+  "unit_name": "PONDERA COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30073",
+  "active": true
+ },
+ {
+  "pid6": "151305",
+  "unit_name": "TIBER COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30073",
+  "active": true
+ },
+ {
+  "pid6": "151309",
+  "unit_name": "POWDER RIVER COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30075",
+  "active": true
+ },
+ {
+  "pid6": "151310",
+  "unit_name": "DEER LODGE VALLEY NORTH POWELL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30077",
+  "active": true
+ },
+ {
+  "pid6": "151311",
+  "unit_name": "GARRISON FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30077",
+  "active": true
+ },
+ {
+  "pid6": "151312",
+  "unit_name": "OVANDO FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30077",
+  "active": true
+ },
+ {
+  "pid6": "151313",
+  "unit_name": "RACETRACK RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30077",
+  "active": true
+ },
+ {
+  "pid6": "151314",
+  "unit_name": "VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30077",
+  "active": true
+ },
+ {
+  "pid6": "151315",
+  "unit_name": "PRAIRIE COUNTY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30079",
+  "active": true
+ },
+ {
+  "pid6": "151317",
+  "unit_name": "FALLON SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30079",
+  "active": true
+ },
+ {
+  "pid6": "151318",
+  "unit_name": "PRAIRIE COUNTY HOSPITAL DISTRICT",
+  "function_name": "77 - PUBLIC WELFARE INSTITUTIONS",
+  "county_geoid": "30079",
+  "active": true
+ },
+ {
+  "pid6": "151321",
+  "unit_name": "BLODGETT CREEK IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151322",
+  "unit_name": "CANYON CREEK IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151323",
+  "unit_name": "MILL CREEK IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151324",
+  "unit_name": "WARD IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151325",
+  "unit_name": "VICTOR (RAVALLI COUNTY) SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151326",
+  "unit_name": "WEST FORK RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151327",
+  "unit_name": "VICTOR FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151328",
+  "unit_name": "FLORENCE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151329",
+  "unit_name": "SULA TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151330",
+  "unit_name": "DALY DITCHES IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151331",
+  "unit_name": "SUNSET IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151333",
+  "unit_name": "CORVALLIS COUNTY SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151334",
+  "unit_name": "STEVENSVILLE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "151335",
+  "unit_name": "RICHLAND COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "151339",
+  "unit_name": "LAMBERT WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "151340",
+  "unit_name": "CULBERTSON HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30085",
+  "active": true
+ },
+ {
+  "pid6": "151343",
+  "unit_name": "POPLAR TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30085",
+  "active": true
+ },
+ {
+  "pid6": "151344",
+  "unit_name": "WOLF POINT TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30085",
+  "active": true
+ },
+ {
+  "pid6": "151345",
+  "unit_name": "CARTERSVILLE IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "151346",
+  "unit_name": "ROSEBUD COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "151348",
+  "unit_name": "EASTERN SANDERS COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "151349",
+  "unit_name": "GREEN MOUNTAIN CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "151350",
+  "unit_name": "PLAINS CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "151352",
+  "unit_name": "THOMPSON FALLS RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "151353",
+  "unit_name": "PLAINS-PARADISE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "151354",
+  "unit_name": "SANDERS COUNTY WATER DISTRICT AT NOXON",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "151355",
+  "unit_name": "WOODSIDE PARK COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "151357",
+  "unit_name": "HOT SPRINGS REFUSE DISPOSAL DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "151360",
+  "unit_name": "HOT SPRINGS TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "151361",
+  "unit_name": "PLAINS-PARADISE TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "151363",
+  "unit_name": "OUTLOOK CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "151364",
+  "unit_name": "PLENTYWOOD CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "151365",
+  "unit_name": "RESERVE WATER & SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "151366",
+  "unit_name": "REDSTONE CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "151367",
+  "unit_name": "OUTLOOK COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "151368",
+  "unit_name": "PLENTYWOOD RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "151369",
+  "unit_name": "MEDICINE LAKE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "151370",
+  "unit_name": "MILE HIGH CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30093",
+  "active": true
+ },
+ {
+  "pid6": "151371",
+  "unit_name": "MELROSE SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30093",
+  "active": true
+ },
+ {
+  "pid6": "151372",
+  "unit_name": "PARK CITY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "151373",
+  "unit_name": "ABSAROKEE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "151374",
+  "unit_name": "COLUMBUS RURAL VOLUNTEER FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "151375",
+  "unit_name": "REED POINT WATER AND SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "151376",
+  "unit_name": "ABSAROKEE WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "151378",
+  "unit_name": "SWEET GRASS COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30097",
+  "active": true
+ },
+ {
+  "pid6": "151379",
+  "unit_name": "BYNUM IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30099",
+  "active": true
+ },
+ {
+  "pid6": "151380",
+  "unit_name": "TETON COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30099",
+  "active": true
+ },
+ {
+  "pid6": "151382",
+  "unit_name": "TETON COUNTY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30099",
+  "active": true
+ },
+ {
+  "pid6": "151383",
+  "unit_name": "TOOLE COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30101",
+  "active": true
+ },
+ {
+  "pid6": "151384",
+  "unit_name": "NORTH TOOLE COUNTY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30101",
+  "active": true
+ },
+ {
+  "pid6": "151386",
+  "unit_name": "OILMONT WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30101",
+  "active": true
+ },
+ {
+  "pid6": "151387",
+  "unit_name": "YELLOWSTONE IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30103",
+  "active": true
+ },
+ {
+  "pid6": "151388",
+  "unit_name": "TREASURE COUNTY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30103",
+  "active": true
+ },
+ {
+  "pid6": "151389",
+  "unit_name": "VALLEY COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "151390",
+  "unit_name": "GLASGOW IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "151391",
+  "unit_name": "HINSDALE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "151392",
+  "unit_name": "SAINT MARIE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "151393",
+  "unit_name": "VALLEY COUNTY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "151394",
+  "unit_name": "HINSDALE CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "151395",
+  "unit_name": "JUDITH GAP RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30107",
+  "active": true
+ },
+ {
+  "pid6": "151397",
+  "unit_name": "WIBAUX CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30109",
+  "active": true
+ },
+ {
+  "pid6": "151399",
+  "unit_name": "CANYON CREEK DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151400",
+  "unit_name": "CARROLL DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151401",
+  "unit_name": "DANFORD DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151402",
+  "unit_name": "DANFORD IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151403",
+  "unit_name": "HUNTLEY PROJECT IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151404",
+  "unit_name": "LOCKWOOD IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151407",
+  "unit_name": "HIDDEN LAKE-YELLOWSTONE COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151408",
+  "unit_name": "HUNTLEY (YELLOWSTONE COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151409",
+  "unit_name": "YELLOWSTONE CITY-COUNTY HEALTH DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151410",
+  "unit_name": "BILLINGS HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151412",
+  "unit_name": "LAUREL FIRE DISTRICT 5",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "151413",
+  "unit_name": "LAUREL FIRE DISTRICT 7",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "186343",
+  "unit_name": "LIMA FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "186345",
+  "unit_name": "LUTHER CEMETERY DISTRICT 7",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "186346",
+  "unit_name": "VAUGHN-CASCADE COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "186347",
+  "unit_name": "SOMERS RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "186349",
+  "unit_name": "CUT BANK AIRPORT AUTHORITY",
+  "function_name": "01 - AIR TRANSPORTATION",
+  "county_geoid": "30035",
+  "active": true
+ },
+ {
+  "pid6": "186350",
+  "unit_name": "RURAL FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "186351",
+  "unit_name": "HELENA REGIONAL AIRPORT AUTHORITY",
+  "function_name": "01 - AIR TRANSPORTATION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "186353",
+  "unit_name": "PETROLEUM COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30069",
+  "active": true
+ },
+ {
+  "pid6": "186354",
+  "unit_name": "BAINVILLE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30085",
+  "active": true
+ },
+ {
+  "pid6": "186356",
+  "unit_name": "TETON COUNTY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30099",
+  "active": true
+ },
+ {
+  "pid6": "186358",
+  "unit_name": "YELLOWSTONE COUNTY REFUSE DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "190759",
+  "unit_name": "BEAVERHEAD COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "190760",
+  "unit_name": "ROSCOE CEMETERY DISTRICT 5",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "190761",
+  "unit_name": "GREAT FALLS TRANSIT DISTRICT",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "190764",
+  "unit_name": "CRESTON FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "190766",
+  "unit_name": "RUYARD 'E' FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "190767",
+  "unit_name": "LAKE COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "190768",
+  "unit_name": "TREASURE STATE ACRES COUNTY SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "190770",
+  "unit_name": "MADISON VALLEY SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "190772",
+  "unit_name": "PHILLIPS COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "190773",
+  "unit_name": "CABIN CREEK FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30079",
+  "active": true
+ },
+ {
+  "pid6": "190775",
+  "unit_name": "HAMMOND IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "190776",
+  "unit_name": "HERON NOXON CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "190777",
+  "unit_name": "ROCKER COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30093",
+  "active": true
+ },
+ {
+  "pid6": "190778",
+  "unit_name": "GALATA WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30101",
+  "active": true
+ },
+ {
+  "pid6": "190779",
+  "unit_name": "HOLLING DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "190780",
+  "unit_name": "BROADVIEW FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "192717",
+  "unit_name": "DAWSON COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30021",
+  "active": true
+ },
+ {
+  "pid6": "192721",
+  "unit_name": "MISSION IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "192722",
+  "unit_name": "LINCOLN-LEWIS AND CLARK COUNTY SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "192725",
+  "unit_name": "PRAIRIE COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30079",
+  "active": true
+ },
+ {
+  "pid6": "192726",
+  "unit_name": "CHARLOS IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "192727",
+  "unit_name": "ANTELOPE (SHERIDAN COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "192728",
+  "unit_name": "RAPELJE PUBLIC CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "192729",
+  "unit_name": "SHEPHERD DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "192730",
+  "unit_name": "BILLINGS HEIGHTS COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "195037",
+  "unit_name": "PUBLIC HOSPITAL DISTRICT OF BEAVERHEAD COUNTY",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "198287",
+  "unit_name": "WHITEWATER WATER AND SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "198288",
+  "unit_name": "ZORTMAN WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "198289",
+  "unit_name": "GREEN TREE MEADOWS WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "202117",
+  "unit_name": "BROADWATER COUNTY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30007",
+  "active": true
+ },
+ {
+  "pid6": "202118",
+  "unit_name": "BLACK EAGLE WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "202119",
+  "unit_name": "CHOUTEAU COUNTY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30015",
+  "active": true
+ },
+ {
+  "pid6": "202120",
+  "unit_name": "DANIELS COUNTY PUBLIC HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30019",
+  "active": true
+ },
+ {
+  "pid6": "202121",
+  "unit_name": "FLATHEAD CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "202122",
+  "unit_name": "OLNEY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "202123",
+  "unit_name": "MISSOULA IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "202124",
+  "unit_name": "WILSALL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "204870",
+  "unit_name": "CASCADE COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "204872",
+  "unit_name": "PABLO (LAKE COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "204874",
+  "unit_name": "MARYSVILLE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "204875",
+  "unit_name": "POWDER RIVER TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30075",
+  "active": true
+ },
+ {
+  "pid6": "204876",
+  "unit_name": "WILLOW CREEK DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "204877",
+  "unit_name": "THREE MILE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "204878",
+  "unit_name": "RANCHER CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30103",
+  "active": true
+ },
+ {
+  "pid6": "204879",
+  "unit_name": "GLASGOW HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "204880",
+  "unit_name": "CUSTER DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "204881",
+  "unit_name": "VICTORY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "204882",
+  "unit_name": "LOCKWOOD AREA (YELLOWSTONE COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "206790",
+  "unit_name": "WEST GLENDIVE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30021",
+  "active": true
+ },
+ {
+  "pid6": "206791",
+  "unit_name": "ROY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "206793",
+  "unit_name": "CENTRAL VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "206794",
+  "unit_name": "GILDFORD COUNTY SEWER AND WATER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "206795",
+  "unit_name": "HAVRE-HILL COUNTY JOINT AIRPORT",
+  "function_name": "01 - AIR TRANSPORTATION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "206796",
+  "unit_name": "ELK PARK FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "206797",
+  "unit_name": "BOULDER TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "206798",
+  "unit_name": "MADISON VALLEY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "206799",
+  "unit_name": "ALDER RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "206800",
+  "unit_name": "CLINTON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "206801",
+  "unit_name": "MISSOULA URBAN TRANSPORTATION DISTRICT",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "206802",
+  "unit_name": "PARK COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "206803",
+  "unit_name": "GARDINER RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "206805",
+  "unit_name": "NORTHERN EXPRESS TRANSPORTATION AUTHORITY (NETA)",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30101",
+  "active": true
+ },
+ {
+  "pid6": "206806",
+  "unit_name": "UPPER MUSSELSHELL CONSERVATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30107",
+  "active": true
+ },
+ {
+  "pid6": "206807",
+  "unit_name": "BASELINE DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "206808",
+  "unit_name": "YELLOWSTONE COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "211378",
+  "unit_name": "ANACONDA CITY HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30023",
+  "active": true
+ },
+ {
+  "pid6": "211379",
+  "unit_name": "LAKE COUNTY CEMETERY DISTRICT 1",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "211380",
+  "unit_name": "VIRGINIA CITY CEMETERY DISTRICT 12",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "211381",
+  "unit_name": "BITTERROOT CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "211941",
+  "unit_name": "BROADWATER COUNTY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30007",
+  "active": true
+ },
+ {
+  "pid6": "214113",
+  "unit_name": "FORT SMITH WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30003",
+  "active": true
+ },
+ {
+  "pid6": "214132",
+  "unit_name": "DRY PRAIRIE RURAL WATER AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30085",
+  "active": true
+ },
+ {
+  "pid6": "214782",
+  "unit_name": "NORTH CENTRAL MONTANA REGIONAL WATER AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "216499",
+  "unit_name": "GREATER WOODS BAY SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "216501",
+  "unit_name": "ETHRIDGE (TOOLE COUNTY) WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30101",
+  "active": true
+ },
+ {
+  "pid6": "216797",
+  "unit_name": "POPLAR BLUFF HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30085",
+  "active": true
+ },
+ {
+  "pid6": "216798",
+  "unit_name": "BIG SKY TRANSPORTATION DISTRICT",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "216799",
+  "unit_name": "LOCKWOOD URBAN TRANSPORTATION DISTRICT",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "216800",
+  "unit_name": "BIG SKY RESORT AREA DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "216801",
+  "unit_name": "SAINT REGIS RESORT AREA DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "216802",
+  "unit_name": "BEARTOOTH PARK AND RECREATION DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "216803",
+  "unit_name": "COLSTRIP PARK AND RECREATION DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "216804",
+  "unit_name": "TROUT CREEK PARK DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "216805",
+  "unit_name": "TROY PARK DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "219117",
+  "unit_name": "GRASSHOPPER VALLEY RURAL FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "219118",
+  "unit_name": "BRISTON CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "219119",
+  "unit_name": "DEWEY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "219120",
+  "unit_name": "JACKSON CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "219121",
+  "unit_name": "WISDOM RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "219122",
+  "unit_name": "CENTENNIAL CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "219123",
+  "unit_name": "WISDOM CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "219124",
+  "unit_name": "RED ROCK RIVER (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "219125",
+  "unit_name": "WISDOM (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30001",
+  "active": true
+ },
+ {
+  "pid6": "219127",
+  "unit_name": "CHINOOK DIVISION IRRIGATION ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30005",
+  "active": true
+ },
+ {
+  "pid6": "219128",
+  "unit_name": "ROSCOE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "219129",
+  "unit_name": "WHITEHORSE RURAL FIRE DISTRICT 8",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "219130",
+  "unit_name": "BELFRY-CARBON COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "219131",
+  "unit_name": "EKALAKA TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30011",
+  "active": true
+ },
+ {
+  "pid6": "219132",
+  "unit_name": "UPPER AND LOWER RIVER ROAD COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "219133",
+  "unit_name": "VAUGHN FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "219134",
+  "unit_name": "DEARBORN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "219135",
+  "unit_name": "SUN PRAIRIE WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "219136",
+  "unit_name": "BLACK EAGLE FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "219137",
+  "unit_name": "CASCADE FIRE SERVICE BOARD",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "219138",
+  "unit_name": "GORE HILL FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "219139",
+  "unit_name": "SAND COULEE FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "219141",
+  "unit_name": "SIMMS FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "219142",
+  "unit_name": "ULM FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "219143",
+  "unit_name": "ISMAY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30017",
+  "active": true
+ },
+ {
+  "pid6": "219144",
+  "unit_name": "MILES CITY HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30017",
+  "active": true
+ },
+ {
+  "pid6": "219147",
+  "unit_name": "LOST CREEK ANTELOPE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30023",
+  "active": true
+ },
+ {
+  "pid6": "219148",
+  "unit_name": "OPPORTUNITY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30023",
+  "active": true
+ },
+ {
+  "pid6": "219149",
+  "unit_name": "WEST VALLEY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30023",
+  "active": true
+ },
+ {
+  "pid6": "219150",
+  "unit_name": "GEORGETOWN LAKE FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30023",
+  "active": true
+ },
+ {
+  "pid6": "219151",
+  "unit_name": "FALLON COUNTY NORTH BAKER WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30025",
+  "active": true
+ },
+ {
+  "pid6": "219152",
+  "unit_name": "BEAVER CREEK-COTTONWOOD CREEK RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "219153",
+  "unit_name": "CHEADLE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "219154",
+  "unit_name": "GRASS RANGE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "219155",
+  "unit_name": "SMITH LAKE VISTA COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "219156",
+  "unit_name": "BIG MOUNTAIN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "219157",
+  "unit_name": "STILLWATER ESTATES (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "219158",
+  "unit_name": "RANCH COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "219159",
+  "unit_name": "HAPPY VALLEY AREA B COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "219160",
+  "unit_name": "PLEASANT VIEW HOMESITES COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "219162",
+  "unit_name": "FLATHEAD COUNTY ECONOMIC DEVELOPMENT AUTHORITY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "219163",
+  "unit_name": "AMSTERDAM RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "219164",
+  "unit_name": "HEBGEN BASIN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "219165",
+  "unit_name": "RAE SUBDIVISION COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "219166",
+  "unit_name": "RIVER ROCK WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "219167",
+  "unit_name": "CLARKSTON FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "219169",
+  "unit_name": "THREE FORKS DYKE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "219170",
+  "unit_name": "RUDYARD COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "219171",
+  "unit_name": "JEFFERSON CITY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "219172",
+  "unit_name": "HEADWATERS COOPERATIVE RECYCLING PROJECT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "219173",
+  "unit_name": "STANFORD RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30045",
+  "active": true
+ },
+ {
+  "pid6": "219174",
+  "unit_name": "CHARLO-MOIESE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219175",
+  "unit_name": "FERNDALE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219176",
+  "unit_name": "POLSON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219177",
+  "unit_name": "ROLLINS RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219178",
+  "unit_name": "RONAN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219179",
+  "unit_name": "SAINT IGNATIUS RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219180",
+  "unit_name": "SWAN LAKE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219183",
+  "unit_name": "CHARLO (LAKE COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219185",
+  "unit_name": "PONDERILLA HILLS (LAKE COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219186",
+  "unit_name": "MONTECAHTO RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219187",
+  "unit_name": "RONAN HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "219188",
+  "unit_name": "YORK FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "219189",
+  "unit_name": "AUGUSTA FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "219190",
+  "unit_name": "LINCOLN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "219191",
+  "unit_name": "LA CASA GRANDE WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "219192",
+  "unit_name": "LEWIS AND CLARK COUNTY FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "219193",
+  "unit_name": "WOLF CREEK-CRAIG FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "219194",
+  "unit_name": "TRI LAKES FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "219195",
+  "unit_name": "MOUNT ROYAL TELEVISION DISTRICT (LIBERTY COUNTY)",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30051",
+  "active": true
+ },
+ {
+  "pid6": "219197",
+  "unit_name": "LINCOLN COUNTY PORT AUTHORITY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "219199",
+  "unit_name": "UPPER YAAK FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "219200",
+  "unit_name": "TROY AREA DISPATCH DISTRICT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "219201",
+  "unit_name": "EUREKA AREA DISPATCH DISTRICT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "219202",
+  "unit_name": "SHERIDAN CEMETERY DISTRICT 3",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30055",
+  "active": true
+ },
+ {
+  "pid6": "219203",
+  "unit_name": "HARRISON (MADISON COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30055",
+  "active": true
+ },
+ {
+  "pid6": "219204",
+  "unit_name": "ALDER (MADISON COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30055",
+  "active": true
+ },
+ {
+  "pid6": "219205",
+  "unit_name": "TWIN BRIDGES PARK DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30055",
+  "active": true
+ },
+ {
+  "pid6": "219206",
+  "unit_name": "CHECKERBOARD TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30059",
+  "active": true
+ },
+ {
+  "pid6": "219207",
+  "unit_name": "MARTINSDALE TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30059",
+  "active": true
+ },
+ {
+  "pid6": "219208",
+  "unit_name": "MEAGHER COUNTY PUBLIC TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30059",
+  "active": true
+ },
+ {
+  "pid6": "219209",
+  "unit_name": "CASTLE VALLEY MEADOWS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30059",
+  "active": true
+ },
+ {
+  "pid6": "219210",
+  "unit_name": "GRASSY MOUNTAIN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30059",
+  "active": true
+ },
+ {
+  "pid6": "219211",
+  "unit_name": "CIRCLE CABLE TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "219212",
+  "unit_name": "SPRING MEADOWS WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "219213",
+  "unit_name": "TARGET RANGE SEWER AND WATER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "219214",
+  "unit_name": "SWAN VALLEY FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "219215",
+  "unit_name": "ROUNDUP TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30065",
+  "active": true
+ },
+ {
+  "pid6": "219216",
+  "unit_name": "MUSSELSHELL HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30065",
+  "active": true
+ },
+ {
+  "pid6": "219217",
+  "unit_name": "PARADISE VALLEY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "219218",
+  "unit_name": "PETROLEUM COUNTY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30069",
+  "active": true
+ },
+ {
+  "pid6": "219219",
+  "unit_name": "PETROLIA IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30069",
+  "active": true
+ },
+ {
+  "pid6": "219220",
+  "unit_name": "PHILLIPS COUNTY REGIONAL AIRPORT AUTHORITY",
+  "function_name": "01 - AIR TRANSPORTATION",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "219221",
+  "unit_name": "PHILLIPS COUNTY GREEN MEADOW WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30071",
+  "active": true
+ },
+ {
+  "pid6": "219222",
+  "unit_name": "PONDERA COUNTY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30073",
+  "active": true
+ },
+ {
+  "pid6": "219224",
+  "unit_name": "BIDDLE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30075",
+  "active": true
+ },
+ {
+  "pid6": "219225",
+  "unit_name": "ELLISTON RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30077",
+  "active": true
+ },
+ {
+  "pid6": "219226",
+  "unit_name": "PAINTED ROCKS RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "219227",
+  "unit_name": "SULA RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "219229",
+  "unit_name": "TIN CUP WATER AND SEWER DISTRICT",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "219231",
+  "unit_name": "RAVALLI COUNTY PARK DISTRICT (LONE ROCK)",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "219232",
+  "unit_name": "RAVALLI COUNTY ECONOMIC DEVELOPMENT AUTHORITY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "219234",
+  "unit_name": "LOWER YELLOWSTONE IRRIGATION PROJECT - BOARD OF CONTROL",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "219235",
+  "unit_name": "LAMBERT RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "219236",
+  "unit_name": "SAVAGE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "219237",
+  "unit_name": "RICHLAND COUNTY CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "219240",
+  "unit_name": "ROOSEVELT COUNTY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30085",
+  "active": true
+ },
+ {
+  "pid6": "219241",
+  "unit_name": "COLSTRIP TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "219242",
+  "unit_name": "FORSYTH TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "219243",
+  "unit_name": "WEST ROSEBUD RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "219244",
+  "unit_name": "INGOMAR WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "219245",
+  "unit_name": "ROSEBUD SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "219246",
+  "unit_name": "COLSTRIP MEDICAL DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "30087",
+  "active": true
+ },
+ {
+  "pid6": "219247",
+  "unit_name": "PARADISE CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "219248",
+  "unit_name": "NOXON WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "219249",
+  "unit_name": "EASTERN SANDERS COUNTY HOSPITAL DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "219250",
+  "unit_name": "NOXON-HERON PUBLIC HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "219251",
+  "unit_name": "SHERIDAN COUNTY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30091",
+  "active": true
+ },
+ {
+  "pid6": "219252",
+  "unit_name": "PORT OF MONTANA - PORT AUTHORITY",
+  "function_name": "87 - SEA AND INLAND PORT FACILITIES",
+  "county_geoid": "30093",
+  "active": true
+ },
+ {
+  "pid6": "219253",
+  "unit_name": "MELROSE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30093",
+  "active": true
+ },
+ {
+  "pid6": "219254",
+  "unit_name": "RAMSAY COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30093",
+  "active": true
+ },
+ {
+  "pid6": "219255",
+  "unit_name": "PARK CITY COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "219256",
+  "unit_name": "TETON COUNTY REFUSE DISPOSAL DISTRICT 1",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "30099",
+  "active": true
+ },
+ {
+  "pid6": "219257",
+  "unit_name": "TETON COUNTY FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30099",
+  "active": true
+ },
+ {
+  "pid6": "219258",
+  "unit_name": "TRI CITY EQUIPMENT INTERLOCAL",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30101",
+  "active": true
+ },
+ {
+  "pid6": "219259",
+  "unit_name": "SWEETGRASS COMMUNITY COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30101",
+  "active": true
+ },
+ {
+  "pid6": "219260",
+  "unit_name": "HYSHAM IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30103",
+  "active": true
+ },
+ {
+  "pid6": "219261",
+  "unit_name": "HINSDALE WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "219262",
+  "unit_name": "PINES COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30105",
+  "active": true
+ },
+ {
+  "pid6": "219263",
+  "unit_name": "LOCKWOOD RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "219264",
+  "unit_name": "CUSTER AREA-YELLOWSTONE COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "219265",
+  "unit_name": "HUNTLEY FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "219266",
+  "unit_name": "SHEPHERD FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "219267",
+  "unit_name": "HARLAN DRAINAGE DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "220125",
+  "unit_name": "SIDNEY RICHLAND AIRPORT AUTHORITY",
+  "function_name": "01 - AIR TRANSPORTATION",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "220147",
+  "unit_name": "SHERIDAN PARK DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "220148",
+  "unit_name": "JUDITH BASIN WATER AND SEWER DISTRICT (GEYSER)",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30045",
+  "active": true
+ },
+ {
+  "pid6": "220151",
+  "unit_name": "FLORENCE PARK DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "220168",
+  "unit_name": "VICTOR PARKS DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "220169",
+  "unit_name": "PLAINS PUBLIC LIBRARY DISTRICT",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "220534",
+  "unit_name": "FOYS LAKESIDE (COUNTY) WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "220535",
+  "unit_name": "EAGLE RIDGE ESTATES (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "220536",
+  "unit_name": "GLACIER RANCH COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "220539",
+  "unit_name": "MEADOW HILLS (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "220540",
+  "unit_name": "WAPITI ACRES (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "220542",
+  "unit_name": "PINESDALE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "220546",
+  "unit_name": "EUREKA IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30053",
+  "active": true
+ },
+ {
+  "pid6": "220547",
+  "unit_name": "FERGUS COUNTY PORT AUTHORITY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "220548",
+  "unit_name": "GLACIER COUNTY REGIONAL PORT AUTHORITY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30035",
+  "active": true
+ },
+ {
+  "pid6": "220555",
+  "unit_name": "CENTRAL MONTANA REGIONAL WATER AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30045",
+  "active": true
+ },
+ {
+  "pid6": "220613",
+  "unit_name": "CRANE ACRES (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30075",
+  "active": true
+ },
+ {
+  "pid6": "220617",
+  "unit_name": "BRIDGER PINES (COUNTY) WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "220786",
+  "unit_name": "SIDNEY WATER USERS IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "221276",
+  "unit_name": "DRY-REDWATER REGIONAL WATER AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30055",
+  "active": true
+ },
+ {
+  "pid6": "224826",
+  "unit_name": "RAVALLI COUNTY PARK DISTRICT 2",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "225393",
+  "unit_name": "FORT SHAW FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "225394",
+  "unit_name": "FERGUS COUNTY PARK DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "225396",
+  "unit_name": "RIMINI COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "225397",
+  "unit_name": "MINERAL COUNTY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30061",
+  "active": true
+ },
+ {
+  "pid6": "236769",
+  "unit_name": "TWO RIVERS AUTHORITY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30003",
+  "active": true
+ },
+ {
+  "pid6": "236770",
+  "unit_name": "EMERALD HEIGHTS HOA CO WATER / SEWER DIST",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30029",
+  "active": true
+ },
+ {
+  "pid6": "236771",
+  "unit_name": "4 DOT MEADOWS COUNTY SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "236772",
+  "unit_name": "FOUR CORNERS WATER & SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "236773",
+  "unit_name": "GALLATIN GATEWAY CO WATER AND SEWER DIST",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "236774",
+  "unit_name": "VALLEY GROVE CO WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "236775",
+  "unit_name": "GARFIELD COUNTY TV DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30033",
+  "active": true
+ },
+ {
+  "pid6": "236776",
+  "unit_name": "CROWN HILL CEMETERY DISTRICT",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30035",
+  "active": true
+ },
+ {
+  "pid6": "236778",
+  "unit_name": "HILL COUNTY RURAL FIRE DISTRICT #1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30041",
+  "active": true
+ },
+ {
+  "pid6": "236779",
+  "unit_name": "BULL MOUNTAIN RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30043",
+  "active": true
+ },
+ {
+  "pid6": "236780",
+  "unit_name": "JETTE MEADOWS / LAKE CO WATER & SEWER DIST",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "236781",
+  "unit_name": "TIMBRSHOR/LAKE COUNTY WATER AND SEWER DIST",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30047",
+  "active": false
+ },
+ {
+  "pid6": "236782",
+  "unit_name": "NORTH LAKE COUNTY PUBLIC LIBRARY DISTRICT",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "236783",
+  "unit_name": "WOODS BAY WATER AND SEWER DISTICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "236784",
+  "unit_name": "CRAIG COUNTY WATER & SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "236785",
+  "unit_name": "EAST CANYON FERRY CO WATER & SEWER DIST",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "236786",
+  "unit_name": "TEN MILE CREEK ESTATES & PLEASANT VALLEY WATER AND SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "236787",
+  "unit_name": "WOLF CREEK WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "236788",
+  "unit_name": "SOUTH CHESTER COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30051",
+  "active": true
+ },
+ {
+  "pid6": "236789",
+  "unit_name": "MARTINSDALE WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30059",
+  "active": true
+ },
+ {
+  "pid6": "236790",
+  "unit_name": "SUNNY MEADOWS MISSOULA CO WATER&SEWER DIST",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "236791",
+  "unit_name": "GOODAN KEIL COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "236792",
+  "unit_name": "EAST FRENCHTOWN COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "236793",
+  "unit_name": "PONDERA REGIONAL PORT AUTHORITY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "30073",
+  "active": true
+ },
+ {
+  "pid6": "236794",
+  "unit_name": "NORTH VALLEY INDEPENDENT LIBRARY DISTRICT",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "30081",
+  "active": true
+ },
+ {
+  "pid6": "236795",
+  "unit_name": "RIDGELAWN COUNTY WATER & SEWER DIST",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30083",
+  "active": true
+ },
+ {
+  "pid6": "236796",
+  "unit_name": "HERON COUNTY PARK DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "236797",
+  "unit_name": "BYNUM / TETON COUNTY WATER & SEWER DIST",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30099",
+  "active": true
+ },
+ {
+  "pid6": "236798",
+  "unit_name": "LAUREL URBAN FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "240458",
+  "unit_name": "CONRAD COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30073",
+  "active": false
+ },
+ {
+  "pid6": "249452",
+  "unit_name": "WESTERN SANDERS COUNTY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "30089",
+  "active": true
+ },
+ {
+  "pid6": "249705",
+  "unit_name": "BIG SKY PASSENGER RAIL AUTHORITY",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "30063",
+  "active": true
+ },
+ {
+  "pid6": "250281",
+  "unit_name": "CHIEF CLIFF FIRE SERVICE AREA",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "250282",
+  "unit_name": "DAWSON COUNTY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30021",
+  "active": true
+ },
+ {
+  "pid6": "250283",
+  "unit_name": "GARDINER RESORT AREA DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "30067",
+  "active": true
+ },
+ {
+  "pid6": "250284",
+  "unit_name": "LINCOLN HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "250285",
+  "unit_name": "LITTLE HORN IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30003",
+  "active": true
+ },
+ {
+  "pid6": "250286",
+  "unit_name": "MISSION VALLEY AQUATICS RECREATION DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "250287",
+  "unit_name": "MOORE RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30027",
+  "active": true
+ },
+ {
+  "pid6": "250288",
+  "unit_name": "MUSSELSHELL COMMUNITY COUNTY WATER & SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30065",
+  "active": true
+ },
+ {
+  "pid6": "250289",
+  "unit_name": "SOUTH WIND WATER & SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30013",
+  "active": true
+ },
+ {
+  "pid6": "250290",
+  "unit_name": "VIRGINIA CITY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "250291",
+  "unit_name": "YELLOWSTONE BOYS & GIRLS RANCH CO WATER & SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30111",
+  "active": true
+ },
+ {
+  "pid6": "251316",
+  "unit_name": "LAKE COUNTY JOINT AIRPORT BOARD",
+  "function_name": "01 - AIR TRANSPORTATION",
+  "county_geoid": "30047",
+  "active": true
+ },
+ {
+  "pid6": "252617",
+  "unit_name": "YELLOWSTONE MOUNTAIN CLUB RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "30057",
+  "active": true
+ },
+ {
+  "pid6": "252741",
+  "unit_name": "STILLWATER COUNTY SANITARY DISTRICT 10 & 10M",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "30095",
+  "active": true
+ },
+ {
+  "pid6": "252778",
+  "unit_name": "CARBON COUNTY CEMETERY DISTRICT 8 (RED LODGE)",
+  "function_name": "02 - CEMETERIES",
+  "county_geoid": "30009",
+  "active": true
+ },
+ {
+  "pid6": "252779",
+  "unit_name": "RANCHVIEW COUNTY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "30049",
+  "active": true
+ },
+ {
+  "pid6": "252780",
+  "unit_name": "GALLATIN CANYON COUNTY WATER AND SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "30031",
+  "active": true
+ },
+ {
+  "pid6": "252781",
+  "unit_name": "KINSEY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "30017",
+  "active": true
+ },
+ {
+  "pid6": "252782",
+  "unit_name": "MILK RIVER JOINT BOARD OF CONTROL",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "30071",
+  "active": true
+ }
+]

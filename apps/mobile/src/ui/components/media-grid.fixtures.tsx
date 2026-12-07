@@ -11,6 +11,12 @@ import { useTheme } from '@/ui/theme';
 import { color, issue } from '@/ui/tokens';
 import type { ColorToken } from '@/ui/tokens';
 
+import {
+  FIXTURE_PHOTO_16X9,
+  FIXTURE_PHOTO_1X1,
+  FIXTURE_PHOTO_4X5,
+  FIXTURE_PHOTO_9X16,
+} from './__fixtures__/media';
 import { EmptyState } from './empty-state';
 import type { MediaGridProps } from './media-grid';
 import { OfficeTile } from './office-tile';
@@ -52,6 +58,8 @@ function dataOf(office: OfficeSummary): RunAgainstData {
 }
 
 type Cell = MediaGridProps['cells'][number];
+type CanvasCell = Extract<Cell, { kind: 'canvas' }>;
+type PhotoCell = Extract<Cell, { kind: 'photo' }>;
 
 /** What a cell's office is, written out: its alt text and the row card presentRowCard gives it. */
 type Written = { altText: string; title: string; lines: readonly [string, string] };
@@ -84,7 +92,7 @@ const WRITTEN: Readonly<Record<'known' | 'noDeadline' | 'estimate' | 'allUnknown
 };
 
 /** One canvas cell of a fixture office, under `id`, in the grid whose test id is `grid`. */
-function cellOf(name: keyof typeof WRITTEN, id: string, grid: string): Cell {
+function cellOf(name: keyof typeof WRITTEN, id: string, grid: string): CanvasCell {
   const office = OFFICE_FIXTURES[name];
   const written = WRITTEN[name];
   const href = `/office/${office.slug}`;
@@ -106,12 +114,41 @@ function cellOf(name: keyof typeof WRITTEN, id: string, grid: string): Cell {
 }
 
 /** The six cells of a grid: the three offices, then the three again. */
-function sixCells(grid: string): Cell[] {
+function sixCells(grid: string): CanvasCell[] {
   return (['a', 'b'] as const).flatMap((pass) =>
     (['known', 'noDeadline', 'estimate'] as const).map((name) =>
       cellOf(name, `${OFFICE_FIXTURES[name].id}-${pass}`, grid),
     ),
   );
+}
+
+/** The fixture pictures in the order a grid of photos draws them: three with a placeholder color, one without. */
+const PICTURES = [
+  FIXTURE_PHOTO_4X5,
+  FIXTURE_PHOTO_1X1,
+  FIXTURE_PHOTO_16X9,
+  FIXTURE_PHOTO_9X16,
+] as const;
+
+/** The photo cell of post `number`, under its own key: a link to the post, named as its caller names it. */
+function photoOf(number: number, picture: (typeof PICTURES)[number]): PhotoCell {
+  const id = `fixture-post-${String(number)}`;
+  return {
+    kind: 'photo',
+    id,
+    image: { key: `${id}-photo`, url: picture.url, blurhash: picture.blurhash },
+    // Dana Okafor is one of the invented people of the reference mockups.
+    alt: `Photo ${String(number)} by Dana Okafor`,
+    href: `/p/${id}`,
+  };
+}
+
+/** `count` photo cells, the pictures in turn. */
+function photoCells(count: number): PhotoCell[] {
+  return Array.from({ length: count }, (_, at) => {
+    const picture = PICTURES[at % PICTURES.length] ?? FIXTURE_PHOTO_4X5;
+    return photoOf(at + 1, picture);
+  });
 }
 
 const press = (): void => undefined;
@@ -189,6 +226,58 @@ export const STATES = {
     ],
     status: 'ready',
     testID: 'gallery.media-grid-all-unknown',
+  },
+  // A profile's posts: three columns of photos, 2 apart. A photo is a cell at every width.
+  photosThree: {
+    columns: 3,
+    gap: 'pip',
+    cells: photoCells(9),
+    status: 'ready',
+    testID: 'gallery.media-grid-photos-three',
+  },
+  photosTwo: {
+    columns: 2,
+    gap: 'pip',
+    cells: photoCells(6),
+    status: 'ready',
+    testID: 'gallery.media-grid-photos-two',
+  },
+  // Explore at expanded: two columns in the results column, 8 apart.
+  photosExpanded: {
+    columns: 2,
+    gap: 'x2',
+    cells: photoCells(4),
+    status: 'ready',
+    testID: 'gallery.media-grid-photos-expanded',
+  },
+  // Offices and posts where cells are narrow: each office is its row card, each photo keeps its cell.
+  mixedNarrow: {
+    columns: 3,
+    gap: 'pip',
+    cells: [
+      cellOf('known', `${OFFICE_FIXTURES.known.id}-a`, 'gallery.media-grid-mixed-narrow'),
+      ...photoCells(3),
+      cellOf('estimate', `${OFFICE_FIXTURES.estimate.id}-a`, 'gallery.media-grid-mixed-narrow'),
+      ...photoCells(5).slice(3),
+    ],
+    status: 'ready',
+    testID: 'gallery.media-grid-mixed-narrow',
+  },
+  // No BlurHash: each cell waits on the well.
+  photoNoBlurhash: {
+    columns: 2,
+    gap: 'pip',
+    cells: [photoOf(1, FIXTURE_PHOTO_9X16), photoOf(2, FIXTURE_PHOTO_9X16)],
+    status: 'ready',
+    testID: 'gallery.media-grid-photo-no-blurhash',
+  },
+  // A grid of photos that is fetched again waits in the shape of its cells.
+  photosLoading: {
+    columns: 3,
+    gap: 'pip',
+    cells: photoCells(9),
+    status: 'loading',
+    testID: 'gallery.media-grid-photos-loading',
   },
 } as const satisfies Readonly<Record<string, MediaGridProps>>;
 

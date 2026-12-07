@@ -6,22 +6,50 @@ import type { StorageKey } from './types';
 describe('storage keys', () => {
   it('the key union equals the allowed list', () => {
     expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
+      'draft:post',
       'reload.chunkReloaded',
       'reload.upgradeReloaded',
       'theme',
     ]);
     expectTypeOf<StorageKey>().toEqualTypeOf<
-      'theme' | 'reload.chunkReloaded' | 'reload.upgradeReloaded'
+      'theme' | 'reload.chunkReloaded' | 'reload.upgradeReloaded' | 'draft:post'
     >();
   });
 
-  it('each key has its scope and is not user data', () => {
+  it('each key has its scope, and only the draft is user data', () => {
     expect(STORAGE_KEY_RULES.theme.scope).toBe('persistent');
     expect(STORAGE_KEY_RULES['reload.chunkReloaded'].scope).toBe('visit');
     expect(STORAGE_KEY_RULES['reload.upgradeReloaded'].scope).toBe('visit');
-    for (const rule of Object.values(STORAGE_KEY_RULES)) {
-      expect(rule.userData).toBe(false);
+    expect(STORAGE_KEY_RULES['draft:post'].scope).toBe('persistent');
+    const userData = Object.entries(STORAGE_KEY_RULES)
+      .filter(([, rule]) => rule.userData)
+      .map(([key]) => key);
+    expect(userData).toEqual(['draft:post']);
+  });
+
+  it('a draft is an object with a text and a UTC instant', () => {
+    const draft = STORAGE_KEY_RULES['draft:post'];
+    expect(draft.isValid({ text: 'fixture caption', savedAt: '2027-03-10T12:00:00.000Z' })).toBe(
+      true,
+    );
+    expect(draft.isValid({ text: '', savedAt: '2027-03-10T12:00:00Z' })).toBe(true);
+    for (const value of [
+      { text: 'fixture caption' },
+      { text: 4, savedAt: '2027-03-10T12:00:00.000Z' },
+      { text: 'fixture caption', savedAt: '2027-03-10' },
+      { text: 'fixture caption', savedAt: '2027-03-10T12:00:00+01:00' },
+      { text: 'fixture caption', savedAt: '2027-13-40T12:00:00.000Z' },
+      'fixture caption',
+      null,
+    ]) {
+      expect(draft.isValid(value)).toBe(false);
     }
+  });
+
+  it('the other keys are written as they are', () => {
+    expect(STORAGE_KEY_RULES.theme.normalize('dark')).toBe('dark');
+    expect(STORAGE_KEY_RULES['reload.chunkReloaded'].normalize(true)).toBe(true);
+    expect(STORAGE_KEY_RULES['reload.upgradeReloaded'].normalize(true)).toBe(true);
   });
 
   it('values are checked', () => {
@@ -43,7 +71,8 @@ describe('storage keys', () => {
 
   it('unknown names have no rule', () => {
     expect(ruleFor('token')).toBeNull();
-    expect(ruleFor('draft:post')).toBeNull();
+    expect(ruleFor('draft:post')).toBe(STORAGE_KEY_RULES['draft:post']);
+    expect(ruleFor('draft:message:fixture')).toBeNull();
     expect(ruleFor('')).toBeNull();
     expect(ruleFor('toString')).toBeNull();
     expect(ruleFor('ageGate')).toBeNull();

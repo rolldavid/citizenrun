@@ -1,0 +1,24 @@
+{
+  "state": "HI",
+  "counties": [
+    "15001",
+    "15003"
+  ],
+  "captured_at": "2026-12-07T15:48:35.885Z",
+  "stage1_finished_at": "2026-12-06T18:18:08.665Z",
+  "stage2_finished_at": "2026-12-04T11:38:04.578Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 5,
+    "district_fallbacks": 2,
+    "geometry": 5,
+    "listing": 2,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept the state jurisdiction and district and the special districts census:102360, census:137838 of the counties 15001, 15003 (one per block of the fragment and one no block classifies).",
+    "Kept no stage 2 office ref: the special districts read none."
+  ]
+}

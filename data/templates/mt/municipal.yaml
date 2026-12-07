@@ -1,0 +1,110 @@
+# Montana: municipalities (the municipal fragment, D-950). Montana has no township government: its
+# municipalities are cities and towns (MCA 7-1-4111).
+schema_version: 1
+state: MT
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0410/section_0010/0070-0040-0410-0010.html
+      quote: officers listed in subsection (1) must be elected by the qualified electors of the city.
+      citation: MCA 7-4-4101(2)
+    offices:
+      - key: mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge County$|Butte-Silver Bow$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0030/part_0020/section_0010/0070-0030-0020-0010.html
+            quote: consists of an elected commission (which may be referred to as the council) and one elected executive (who may be referred to as the mayor) who is elected at large.
+            citation: MCA 7-3-201
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0430/section_0020/0070-0040-0430-0020.html
+          quote: The mayor shall hold office for a term of 4 years and until the qualification of a successor.
+          citation: MCA 7-4-4302
+        term_limit_terms: null
+        schedule: mt_muni_unanchored
+        track_set: mt_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0430/section_0010/0070-0040-0430-0010.html
+            quote: is at least 21 years old;
+            citation: MCA 7-4-4301(1)(a)
+          - kind: residency
+            value: resident of the state for at least 3 years
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0430/section_0010/0070-0040-0430-0010.html
+            quote: has been a resident of the state for at least 3 years; and
+            citation: MCA 7-4-4301(1)(b)
+          - kind: residency
+            value: resident of the city or town for at least 2 years preceding the election
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0430/section_0010/0070-0040-0430-0010.html
+            quote: has been a resident for at least 2 years preceding the election to office of the city or town or an area that has been annexed by the city or town.
+            citation: MCA 7-4-4301(1)(c)
+          - kind: other
+            value: a citizen of the United States
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0410/section_0040/0070-0040-0410-0040.html
+            quote: who is not a citizen of the United States; and
+            citation: MCA 7-4-4104(1)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge County$|Butte-Silver Bow$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0440/section_0020/0070-0040-0440-0020.html
+          quote: Except as provided in subsection (2), a city council member shall hold office for a term of 4 years and until the qualification of a successor.
+          citation: MCA 7-4-4402(1)
+        term_limit_terms: null
+        schedule: mt_muni_municipal
+        track_set: mt_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: https://flatheadcounty.gov/department-directory/election/candidate-filling
+    scope: city
+    notes: The Flathead County Election Department's candidate filing page, with each municipal election's filing and write-in dates.
