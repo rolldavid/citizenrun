@@ -1,0 +1,652 @@
+# New Mexico: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/nm/).
+schema_version: 1
+state: 'NM'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+      citation: 'NMSA 1978, § 22-5-8(A)'
+    offices:
+      # Five members at large (22-5-1); a board elects from single-member districts when its district has more than 16,000 people, or by choice (22-5-1.1).
+      - key: 'local-school-board-1'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(Albuquerque|Alamogordo|Artesia|Aztec|Belen|Bernalillo|Bloomfield|Carlsbad|Central Consolidated|Clovis|Cuba|Deming|Española|Farmington|Gadsden|Gallup-McKinley|Grants-Cibola) )[a-g]'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'A local school board shall be composed of five qualified electors of the state residing within the school district.'
+            citation: 'NMSA 1978, § 22-5-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'A local school board shall be composed of five qualified electors of the state residing within the school district.'
+          citation: 'NMSA 1978, § 22-5-1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+          citation: 'NMSA 1978, § 22-5-8(A)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: 'nm_school_local_election'
+        track_set: 'nm_school_local_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The members of a local school board shall serve without compensation.'
+          citation: 'NMSA 1978, § 22-5-5(A)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the school district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'A local school board shall be composed of five qualified electors of the state residing within the school district.'
+            citation: 'NMSA 1978, § 22-5-1'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed in any capacity by the school district the board governs during the term'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'No member of a local school board shall be employed in any capacity by a school district governed by that local school board during the term of office for which the member was elected or appointed.'
+            citation: 'NMSA 1978, § 22-5-5(B)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'the existing local school board at the first election at which the terms of three members expire shall by lot: (1) eliminate two positions if the next succeeding election is one at which the terms of two members expire;'
+          citation: 'NMSA 1978, § 22-5-3.1(B)'
+      # The same board for the at-large units whose names start with H to Z (the name pattern limit).
+      - key: 'local-school-board-2'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(Hobbs|Jemez Valley|Las Cruces|Los Alamos|Los Lunas|Moriarty|Portales|Rio Rancho|Roswell|Santa Fe Public|Silver City|Taos|Tucumcari) )[h-z]'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'A local school board shall be composed of five qualified electors of the state residing within the school district.'
+            citation: 'NMSA 1978, § 22-5-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'A local school board shall be composed of five qualified electors of the state residing within the school district.'
+          citation: 'NMSA 1978, § 22-5-1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+          citation: 'NMSA 1978, § 22-5-8(A)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: 'nm_school_local_election'
+        track_set: 'nm_school_local_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The members of a local school board shall serve without compensation.'
+          citation: 'NMSA 1978, § 22-5-5(A)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides within the school district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'A local school board shall be composed of five qualified electors of the state residing within the school district.'
+            citation: 'NMSA 1978, § 22-5-1'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed in any capacity by the school district the board governs during the term'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'No member of a local school board shall be employed in any capacity by a school district governed by that local school board during the term of office for which the member was elected or appointed.'
+            citation: 'NMSA 1978, § 22-5-5(B)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'the existing local school board at the first election at which the terms of three members expire shall by lot: (1) eliminate two positions if the next succeeding election is one at which the terms of two members expire;'
+          citation: 'NMSA 1978, § 22-5-3.1(B)'
+      # The boards the 2025 Regular Local Election Proclamation lists by district number (22-5-1.1), A to G.
+      - key: 'local-school-board-districts-1'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(Alamogordo|Artesia|Aztec|Belen|Bernalillo|Bloomfield|Carlsbad|Central Consolidated|Clovis|Cuba|Deming|Española|Farmington|Gadsden|Gallup-McKinley|Grants-Cibola) '
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'Members of local school boards in districts having a population in excess of sixteen thousand shall reside in and be elected from single-member districts. Once, following every federal decennial census, the local school board shall divide the school district into a number of election districts equal in number to the number of members on the school board.'
+            citation: 'NMSA 1978, § 22-5-1.1'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'A local school board shall be composed of five qualified electors of the state residing within the school district.'
+          citation: 'NMSA 1978, § 22-5-1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+          citation: 'NMSA 1978, § 22-5-8(A)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: 'nm_school_local_election'
+        track_set: 'nm_school_local_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The members of a local school board shall serve without compensation.'
+          citation: 'NMSA 1978, § 22-5-5(A)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the election district from which the member is elected'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'Members of local school boards in districts having a population in excess of sixteen thousand shall reside in and be elected from single-member districts.'
+            citation: 'NMSA 1978, § 22-5-1.1'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed in any capacity by the school district the board governs during the term'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'No member of a local school board shall be employed in any capacity by a school district governed by that local school board during the term of office for which the member was elected or appointed.'
+            citation: 'NMSA 1978, § 22-5-5(B)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The same, H to Z.
+      - key: 'local-school-board-districts-2'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(Hobbs|Jemez Valley|Las Cruces|Los Alamos|Los Lunas|Moriarty|Portales|Rio Rancho|Roswell|Santa Fe Public|Silver City|Taos|Tucumcari) '
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'Members of local school boards in districts having a population in excess of sixteen thousand shall reside in and be elected from single-member districts. Once, following every federal decennial census, the local school board shall divide the school district into a number of election districts equal in number to the number of members on the school board.'
+            citation: 'NMSA 1978, § 22-5-1.1'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'A local school board shall be composed of five qualified electors of the state residing within the school district.'
+          citation: 'NMSA 1978, § 22-5-1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+          citation: 'NMSA 1978, § 22-5-8(A)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: 'nm_school_local_election'
+        track_set: 'nm_school_local_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The members of a local school board shall serve without compensation.'
+          citation: 'NMSA 1978, § 22-5-5(A)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the election district from which the member is elected'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'Members of local school boards in districts having a population in excess of sixteen thousand shall reside in and be elected from single-member districts.'
+            citation: 'NMSA 1978, § 22-5-1.1'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed in any capacity by the school district the board governs during the term'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'No member of a local school board shall be employed in any capacity by a school district governed by that local school board during the term of office for which the member was elected or appointed.'
+            citation: 'NMSA 1978, § 22-5-5(B)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Seven members from seven districts (22-5-3; the 2025 proclamation lists District 6 and District 7).
+      - key: 'albuquerque-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Albuquerque Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'The local school board of any school district in this state may by resolution provide for the local board of that district to be composed of seven qualified electors of the state who reside within the district.'
+            citation: 'NMSA 1978, § 22-5-3(A)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The local school board of any school district in this state may by resolution provide for the local board of that district to be composed of seven qualified electors of the state who reside within the district.'
+          citation: 'NMSA 1978, § 22-5-3(A)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+          citation: 'NMSA 1978, § 22-5-8(A)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: 'nm_school_local_election'
+        track_set: 'nm_school_local_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+          quote: 'The members of a local school board shall serve without compensation.'
+          citation: 'NMSA 1978, § 22-5-5(A)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the election district from which the member is elected'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'Members of local school boards in districts having a population in excess of sixteen thousand shall reside in and be elected from single-member districts.'
+            citation: 'NMSA 1978, § 22-5-1.1'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed in any capacity by the school district the board governs during the term'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'No member of a local school board shall be employed in any capacity by a school district governed by that local school board during the term of office for which the member was elected or appointed.'
+            citation: 'NMSA 1978, § 22-5-5(B)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'community-college'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+      quote: 'Community college board members shall be elected for staggered terms of six years. Elections shall be held pursuant to the Local Election Act'
+      citation: 'NMSA 1978, § 21-13-8(B)'
+    # A board each college sets (five or seven members, 21-13-8.1, 21-16-5.1): the colleges whose district
+    # count is read get an entry; the others get the placeholder office (PIPE-expand step 3).
+    offices:
+      # Seven districts (the 2025 proclamation lists District 7); four-year terms (21-16-5.1).
+      - key: 'central-new-mexico-community-college-board'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^Central New Mexico Community College$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'A district board shall be composed of five or seven members elected for four-year terms who shall reside in and be elected from single-member districts as provided in this section.'
+            citation: 'NMSA 1978, § 21-16-5.1(A)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+          quote: 'A district board shall be composed of five or seven members elected for four-year terms who shall reside in and be elected from single-member districts as provided in this section.'
+          citation: 'NMSA 1978, § 21-16-5.1(A)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+          quote: 'A district board shall be composed of five or seven members elected for four-year terms who shall reside in and be elected from single-member districts as provided in this section.'
+          citation: 'NMSA 1978, § 21-16-5.1(A)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: 'nm_school_local_election'
+        track_set: 'nm_school_local_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the election district from which the member is elected'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'A district board shall be composed of five or seven members elected for four-year terms who shall reside in and be elected from single-member districts as provided in this section.'
+            citation: 'NMSA 1978, § 21-16-5.1(A)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Seven districts (the 2025 proclamation lists District 7); six-year terms (21-13-8).
+      - key: 'new-mexico-junior-college-board'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^New Mexico Junior College$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'The community college board of any community college organized pursuant to the Community College Act may, by adoption of a resolution to that effect, establish a governing board composed of five or seven members elected from single-member districts for staggered terms.'
+            citation: 'NMSA 1978, § 21-13-8.1'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+          quote: 'The community college board of any community college organized pursuant to the Community College Act may, by adoption of a resolution to that effect, establish a governing board composed of five or seven members elected from single-member districts for staggered terms.'
+          citation: 'NMSA 1978, § 21-13-8.1'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+          quote: 'Community college board members shall be elected for staggered terms of six years. Elections shall be held pursuant to the Local Election Act'
+          citation: 'NMSA 1978, § 21-13-8(B)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: 'nm_school_local_election'
+        track_set: 'nm_school_local_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector and resident of the community college district, and of the election district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'Community college board members shall be qualified electors and residents of the community college district.'
+            citation: 'NMSA 1978, § 21-13-8(A)'
+          - kind: 'residency'
+            value: 'resides in the election district from which the member is elected'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'Members shall be required to reside in the districts from which elected.'
+            citation: 'NMSA 1978, § 21-13-8.1'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Seven districts (the 2025 proclamation lists District 7); six-year terms (21-13-8).
+      - key: 'san-juan-college-board'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^San Juan College$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'The community college board of any community college organized pursuant to the Community College Act may, by adoption of a resolution to that effect, establish a governing board composed of five or seven members elected from single-member districts for staggered terms.'
+            citation: 'NMSA 1978, § 21-13-8.1'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+          quote: 'The community college board of any community college organized pursuant to the Community College Act may, by adoption of a resolution to that effect, establish a governing board composed of five or seven members elected from single-member districts for staggered terms.'
+          citation: 'NMSA 1978, § 21-13-8.1'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+          quote: 'Community college board members shall be elected for staggered terms of six years. Elections shall be held pursuant to the Local Election Act'
+          citation: 'NMSA 1978, § 21-13-8(B)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: 'nm_school_local_election'
+        track_set: 'nm_school_local_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector and resident of the community college district, and of the election district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'Community college board members shall be qualified electors and residents of the community college district.'
+            citation: 'NMSA 1978, § 21-13-8(A)'
+          - kind: 'residency'
+            value: 'resides in the election district from which the member is elected'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'Members shall be required to reside in the districts from which elected.'
+            citation: 'NMSA 1978, § 21-13-8.1'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Seven districts (the 2025 proclamation lists District 7); six-year terms (21-13-8).
+      - key: 'luna-community-college-board'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^Luna Community College$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'The community college board of any community college organized pursuant to the Community College Act may, by adoption of a resolution to that effect, establish a governing board composed of five or seven members elected from single-member districts for staggered terms.'
+            citation: 'NMSA 1978, § 21-13-8.1'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+          quote: 'The community college board of any community college organized pursuant to the Community College Act may, by adoption of a resolution to that effect, establish a governing board composed of five or seven members elected from single-member districts for staggered terms.'
+          citation: 'NMSA 1978, § 21-13-8.1'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+          quote: 'Community college board members shall be elected for staggered terms of six years. Elections shall be held pursuant to the Local Election Act'
+          citation: 'NMSA 1978, § 21-13-8(B)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: 'nm_school_local_election'
+        track_set: 'nm_school_local_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector and resident of the community college district, and of the election district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'Community college board members shall be qualified electors and residents of the community college district.'
+            citation: 'NMSA 1978, § 21-13-8(A)'
+          - kind: 'residency'
+            value: 'resides in the election district from which the member is elected'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'Members shall be required to reside in the districts from which elected.'
+            citation: 'NMSA 1978, § 21-13-8.1'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+calendar_pages:
+  - url: 'https://www.sos.nm.gov/voting-and-elections/local-election-act-information/'
+    scope: 'school_district'
+    notes: 'Secretary of State, Local Election Act information: the regular local election in November of odd years, its candidate guide and proclamation, for school boards, community college boards and the other local governments the Act covers.'
