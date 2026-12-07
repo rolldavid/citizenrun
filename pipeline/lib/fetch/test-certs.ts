@@ -46,9 +46,16 @@ function oid(dotted: string): Buffer {
   return tlv(0x06, Buffer.from(bytes));
 }
 
+/** A non-negative DER INTEGER from big-endian bytes, in its minimal encoding. */
 function integer(bytes: Buffer): Buffer {
-  const first = bytes[0] ?? 0;
-  return tlv(0x02, first >= 0x80 ? Buffer.concat([Buffer.from([0]), bytes]) : bytes);
+  // DER forbids a leading zero byte unless the next byte has its top bit set.
+  let start = 0;
+  while (start < bytes.length - 1 && bytes[start] === 0) {
+    start += 1;
+  }
+  const body = bytes.length === 0 ? Buffer.from([0]) : bytes.subarray(start);
+  const first = body[0] ?? 0;
+  return tlv(0x02, first >= 0x80 ? Buffer.concat([Buffer.from([0]), body]) : body);
 }
 
 const bool = (value: boolean): Buffer => tlv(0x01, Buffer.from([value ? 0xff : 0]));
