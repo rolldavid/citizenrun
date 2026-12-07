@@ -8,6 +8,7 @@ const FIXTURE_KEY = 're_fixture_0000000000';
 const FIXTURE_FROM = 'Fixture <alerts@mail.example.test>';
 const FIXTURE_ADMINS = 'admin@example.test';
 const FIXTURE_EXPO_TOKEN = 'fixture-expo-token-0001';
+const FIXTURE_AI_KEY = 'sk-ant-fixture-000000000000000000';
 // The local constant of the .env.example files: never a real secret.
 const LOCAL_APP_SECRET = '0'.repeat(64);
 const APPLE_VARIABLES = ['APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_PRIVATE_KEY'] as const;
@@ -25,11 +26,19 @@ const DATA_VARIABLES = [
   'DATA_ACCESS_KEY_ID',
   'DATA_SECRET_ACCESS_KEY',
 ] as const;
+const LEGAL_VARIABLES = [
+  'LEGAL_BUCKET',
+  'LEGAL_ENDPOINT',
+  'LEGAL_REGION',
+  'LEGAL_ACCESS_KEY_ID',
+  'LEGAL_SECRET_ACCESS_KEY',
+] as const;
 const APPLE_OWNER_INPUTS = APPLE_VARIABLES.map((variable) => ({
   variable,
   ownerInput: 'OI-apple-identifiers',
 }));
 const EXPO_OWNER_INPUT = { variable: 'EXPO_ACCESS_TOKEN', ownerInput: 'OI-expo-push' };
+const AI_OWNER_INPUT = { variable: 'ANTHROPIC_API_KEY', ownerInput: 'OI-anthropic-workspaces' };
 
 /** A PKCS#8 PEM made for the test, never a real key. */
 function fixturePem(): string {
@@ -65,6 +74,11 @@ function infra(appEnv: string, extra: Source = {}): Source {
     DATA_REGION: 'us-east-1',
     DATA_ACCESS_KEY_ID: 'osdev',
     DATA_SECRET_ACCESS_KEY: 'osdev-secret-key',
+    LEGAL_BUCKET: 'legal',
+    LEGAL_ENDPOINT: 'http://localhost:8333',
+    LEGAL_REGION: 'us-east-1',
+    LEGAL_ACCESS_KEY_ID: 'osdev',
+    LEGAL_SECRET_ACCESS_KEY: 'osdev-secret-key',
     APP_SECRET: LOCAL_APP_SECRET,
     ...extra,
   };
@@ -76,6 +90,8 @@ function deployed(appEnv: 'staging' | 'production', extra: Source = {}): Source 
     EMAIL_FROM: FIXTURE_FROM,
     ADMIN_EMAILS: FIXTURE_ADMINS,
     EXPO_ACCESS_TOKEN: FIXTURE_EXPO_TOKEN,
+    ANTHROPIC_API_KEY: FIXTURE_AI_KEY,
+    AI_BUDGET_USD: '8',
     ...extra,
   });
 }
@@ -129,16 +145,18 @@ describe('loadEnv', () => {
         { variable: 'ADMIN_EMAILS', ownerInput: 'OI-admin-emails' },
         ...APPLE_OWNER_INPUTS,
         EXPO_OWNER_INPUT,
+        AI_OWNER_INPUT,
       ]);
       const log = captured();
       logMissingOwnerInputs(env, log.logger);
-      expect(log.lines).toHaveLength(7);
+      expect(log.lines).toHaveLength(8);
       expect(log.lines.map((line) => line.variable)).toEqual([
         'RESEND_API_KEY',
         'EMAIL_FROM',
         'ADMIN_EMAILS',
         ...APPLE_VARIABLES,
         'EXPO_ACCESS_TOKEN',
+        'ANTHROPIC_API_KEY',
       ]);
       for (const line of log.lines) {
         expect(line.level).toBe('warn');
@@ -153,6 +171,7 @@ describe('loadEnv', () => {
         'OI-apple-identifiers',
         'OI-apple-identifiers',
         'OI-expo-push',
+        'OI-anthropic-workspaces',
       ]);
     }
   });
@@ -177,19 +196,21 @@ describe('loadEnv', () => {
       'ADMIN_EMAILS',
       ...APPLE_VARIABLES,
       'EXPO_ACCESS_TOKEN',
+      'ANTHROPIC_API_KEY',
     ]);
     // The worker reads neither client id (D-423), so neither is reported.
     expect(missing).not.toContain('APPLE_BUNDLE_ID');
     expect(missing).not.toContain('APPLE_SERVICES_ID');
   });
 
-  it('lists the seven owner inputs in report order', () => {
+  it('lists the eight owner inputs in report order', () => {
     expect(WORKER_OWNER_INPUTS.map((row) => row.variable)).toEqual([
       'RESEND_API_KEY',
       'EMAIL_FROM',
       'ADMIN_EMAILS',
       ...APPLE_VARIABLES,
       'EXPO_ACCESS_TOKEN',
+      'ANTHROPIC_API_KEY',
     ]);
   });
 
@@ -337,7 +358,14 @@ describe('loadEnv', () => {
       expect(env.ADMIN_EMAILS).toEqual(['admin@example.test']);
       // The Apple variables may be unset on a deployed worker (D-557).
       expect(missingOwnerInputs(env)).toEqual(APPLE_OWNER_INPUTS);
-      for (const name of ['RESEND_API_KEY', 'EMAIL_FROM', 'ADMIN_EMAILS', 'EXPO_ACCESS_TOKEN']) {
+      for (const name of [
+        'RESEND_API_KEY',
+        'EMAIL_FROM',
+        'ADMIN_EMAILS',
+        'EXPO_ACCESS_TOKEN',
+        'ANTHROPIC_API_KEY',
+        'AI_BUDGET_USD',
+      ]) {
         expect(refusal(deployed(appEnv, { [name]: undefined })).variables).toEqual([name]);
       }
     }
@@ -522,11 +550,16 @@ describe('loadEnv', () => {
 
   it('defaults the log level and the path style, and ignores unknown and later variables', () => {
     const env = loadEnv(
-      infra('local', { LEGAL_BUCKET: 'legal', MEDIA_BUCKET: 'media', SOMETHING_ELSE: 'x' }),
+      infra('local', {
+        CLAIMS_EMAIL: 'claims@example.test',
+        MEDIA_BUCKET: 'media',
+        SOMETHING_ELSE: 'x',
+      }),
     );
     expect(env.LOG_LEVEL).toBe('info');
     expect(env.S3_FORCE_PATH_STYLE).toBe(false);
-    expect(Object.keys(env)).not.toContain('LEGAL_BUCKET');
+    expect(Object.keys(env)).not.toContain('CLAIMS_EMAIL');
+    expect(Object.keys(env)).not.toContain('SOMETHING_ELSE');
     expect(Object.isFrozen(env)).toBe(true);
   });
 
@@ -584,6 +617,200 @@ describe('loadEnv', () => {
       expect(loadEnv(infra(appEnv, { PUBLIC_URL: 'http://localhost:8081' })).PUBLIC_URL).toBe(
         'http://localhost:8081',
       );
+    }
+  });
+
+  it('the screening key is optional in local and ci', () => {
+    for (const appEnv of ['local', 'ci']) {
+      const env = loadEnv(infra(appEnv));
+      expect(env.ANTHROPIC_API_KEY).toBeNull();
+      expect(env.AI_BUDGET_USD).toBeNull();
+      expect(env.aiBudgetMicroUsd).toBeNull();
+      expect(missingOwnerInputs(env)).toContainEqual(AI_OWNER_INPUT);
+      const log = captured();
+      logMissingOwnerInputs(env, log.logger);
+      const lines = log.lines.filter((line) => line.variable === 'ANTHROPIC_API_KEY');
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toMatchObject({
+        level: 'warn',
+        event: 'env.input_missing',
+        ownerInput: 'OI-anthropic-workspaces',
+      });
+      expect(Object.keys(lines[0] ?? {}).sort()).toEqual(
+        [...LOGGER_KEYS, 'ownerInput', 'variable'].sort(),
+      );
+    }
+    // The budget may be set without the key.
+    const budgetOnly = loadEnv(infra('ci', { AI_BUDGET_USD: '8' }));
+    expect(budgetOnly.ANTHROPIC_API_KEY).toBeNull();
+    expect(budgetOnly.aiBudgetMicroUsd).toBe(8_000_000);
+    // With both, the key is read and no line names it.
+    const both = loadEnv(infra('local', { ANTHROPIC_API_KEY: FIXTURE_AI_KEY, AI_BUDGET_USD: '8' }));
+    expect(both.ANTHROPIC_API_KEY).toBe(FIXTURE_AI_KEY);
+    expect(missingOwnerInputs(both)).not.toContainEqual(AI_OWNER_INPUT);
+    const log = captured();
+    logMissingOwnerInputs(both, log.logger);
+    expect(log.lines.some((line) => line.variable === 'ANTHROPIC_API_KEY')).toBe(false);
+    expect(log.raw.join('\n')).not.toContain(FIXTURE_AI_KEY);
+  });
+
+  it('a deployed worker needs the screening key and the budget', () => {
+    for (const appEnv of ['staging', 'production'] as const) {
+      const env = loadEnv(deployed(appEnv));
+      expect(env.ANTHROPIC_API_KEY).toBe(FIXTURE_AI_KEY);
+      expect(env.AI_BUDGET_USD).toBe(8);
+      expect(env.aiBudgetMicroUsd).toBe(8_000_000);
+      expect(missingOwnerInputs(env)).not.toContainEqual(AI_OWNER_INPUT);
+      for (const name of ['ANTHROPIC_API_KEY', 'AI_BUDGET_USD']) {
+        const error = refusal(deployed(appEnv, { [name]: undefined }));
+        expect(error.variables).toEqual([name]);
+        expect(error.message).toContain(name);
+        expect(error.message).not.toContain(FIXTURE_AI_KEY);
+      }
+      expect(
+        refusal(deployed(appEnv, { ANTHROPIC_API_KEY: undefined, AI_BUDGET_USD: undefined }))
+          .variables,
+      ).toEqual(['AI_BUDGET_USD', 'ANTHROPIC_API_KEY']);
+    }
+  });
+
+  it('a key without a budget stops the worker', () => {
+    for (const appEnv of ['local', 'ci']) {
+      const error = refusal(infra(appEnv, { ANTHROPIC_API_KEY: FIXTURE_AI_KEY }));
+      expect(error.variables).toEqual(['AI_BUDGET_USD']);
+      expect(error.message).toContain('AI_BUDGET_USD is required when ANTHROPIC_API_KEY is set');
+      expect(error.message).not.toContain(FIXTURE_AI_KEY);
+      expect(JSON.stringify(error)).not.toContain(FIXTURE_AI_KEY);
+    }
+  });
+
+  it('the budget is read in dollars', () => {
+    const eight = loadEnv(infra('ci', { AI_BUDGET_USD: '8' }));
+    expect(eight.AI_BUDGET_USD).toBe(8);
+    expect(eight.aiBudgetMicroUsd).toBe(8_000_000);
+    expect(loadEnv(infra('ci', { AI_BUDGET_USD: '1.25' })).aiBudgetMicroUsd).toBe(1_250_000);
+    expect(loadEnv(infra('ci', { AI_BUDGET_USD: '0.01' })).aiBudgetMicroUsd).toBe(10_000);
+    expect(loadEnv(infra('ci', { AI_BUDGET_USD: '9999.99' })).aiBudgetMicroUsd).toBe(9_999_990_000);
+    for (const value of ['0', '-1', '8.001', 'eight', '0.00', '10000', '08', '8.', ' 8']) {
+      expect(refusal(infra('ci', { AI_BUDGET_USD: value })).variables, value).toEqual([
+        'AI_BUDGET_USD',
+      ]);
+      expect(refusal(deployed('staging', { AI_BUDGET_USD: value })).variables, value).toEqual([
+        'AI_BUDGET_USD',
+      ]);
+    }
+  });
+
+  it('a malformed key in local is treated as unset', () => {
+    const value = marker();
+    const bad = `sk-ant-fixture has a space ${value}`;
+    for (const appEnv of ['local', 'ci']) {
+      const env = loadEnv(infra(appEnv, { ANTHROPIC_API_KEY: bad }));
+      expect(env.ANTHROPIC_API_KEY).toBeNull();
+      expect(env.ownerInputReport.invalid).toEqual([AI_OWNER_INPUT]);
+      expect(missingOwnerInputs(env)).not.toContainEqual(AI_OWNER_INPUT);
+      const log = captured();
+      logMissingOwnerInputs(env, log.logger);
+      const lines = log.lines.filter((line) => line.variable === 'ANTHROPIC_API_KEY');
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toMatchObject({
+        level: 'warn',
+        event: 'env.input_invalid',
+        ownerInput: 'OI-anthropic-workspaces',
+      });
+      expect(log.raw.join('\n')).not.toContain(value);
+    }
+    // Too short or too long is malformed too; twenty printable characters are a key.
+    for (const length of [19, 513]) {
+      const env = loadEnv(infra('local', { ANTHROPIC_API_KEY: 'k'.repeat(length) }));
+      expect(env.ANTHROPIC_API_KEY).toBeNull();
+      expect(env.ownerInputReport.invalid).toEqual([AI_OWNER_INPUT]);
+    }
+    const shortest = 'k'.repeat(20);
+    expect(
+      loadEnv(infra('local', { ANTHROPIC_API_KEY: shortest, AI_BUDGET_USD: '8' }))
+        .ANTHROPIC_API_KEY,
+    ).toBe(shortest);
+  });
+
+  it('a malformed key stops a deployed worker', () => {
+    const value = marker();
+    const bad = `sk-ant-fixture has a space ${value}`;
+    for (const appEnv of ['staging', 'production'] as const) {
+      const error = refusal(deployed(appEnv, { ANTHROPIC_API_KEY: bad }));
+      expect(error.variables).toEqual(['ANTHROPIC_API_KEY']);
+      expect(error.message).toContain('ANTHROPIC_API_KEY');
+      expect(String(error)).not.toContain(value);
+      expect(JSON.stringify(error)).not.toContain(value);
+      expect(String(error.stack)).not.toContain(value);
+    }
+  });
+
+  it('the legal bucket is required everywhere', () => {
+    const sources: Record<string, (extra: Source) => Source> = {
+      ci: (extra) => infra('ci', extra),
+      local: (extra) => infra('local', extra),
+      staging: (extra) => deployed('staging', extra),
+    };
+    for (const [appEnv, source] of Object.entries(sources)) {
+      for (const variable of ['LEGAL_SECRET_ACCESS_KEY', 'LEGAL_BUCKET']) {
+        const error = refusal(source({ [variable]: undefined }));
+        expect(error.variables, `${appEnv} ${variable}`).toEqual([variable]);
+        expect(error.message).not.toContain('osdev-secret-key');
+      }
+      const env = loadEnv(source({}));
+      expect(env.LEGAL_BUCKET).toBe('legal');
+      expect(env.LEGAL_ENDPOINT).toBe('http://localhost:8333');
+      expect(env.LEGAL_REGION).toBe('us-east-1');
+      expect(env.LEGAL_ACCESS_KEY_ID).toBe('osdev');
+      expect(env.LEGAL_SECRET_ACCESS_KEY).toBe('osdev-secret-key');
+      const log = captured();
+      logMissingOwnerInputs(env, log.logger);
+      expect(log.lines.some((line) => String(line.variable).startsWith('LEGAL_'))).toBe(false);
+      expect(log.raw.join('\n')).not.toContain('osdev-secret-key');
+    }
+    for (const variable of LEGAL_VARIABLES) {
+      expect(refusal(infra('ci', { [variable]: undefined })).variables).toEqual([variable]);
+    }
+    expect(refusal(infra('ci', { LEGAL_ENDPOINT: 'ftp://store.example.test' })).variables).toEqual([
+      'LEGAL_ENDPOINT',
+    ]);
+  });
+
+  it('the admin origin is required and checked', () => {
+    expect(refusal(infra('ci', { ADMIN_URL: undefined })).variables).toEqual(['ADMIN_URL']);
+    expect(loadEnv(infra('ci', { ADMIN_URL: 'http://localhost:8070' })).ADMIN_URL).toBe(
+      'http://localhost:8070',
+    );
+    for (const value of ['http://localhost:8070/', 'http://localhost:8070/admin']) {
+      expect(refusal(infra('ci', { ADMIN_URL: value })).variables, value).toEqual(['ADMIN_URL']);
+    }
+    expect(
+      refusal(deployed('staging', { ADMIN_URL: 'http://admin.example.test' })).variables,
+    ).toEqual(['ADMIN_URL']);
+    expect(
+      loadEnv(deployed('staging', { ADMIN_URL: 'https://admin.example.test' })).ADMIN_URL,
+    ).toBe('https://admin.example.test');
+    const log = captured();
+    logMissingOwnerInputs(loadEnv(infra('ci')), log.logger);
+    expect(log.lines.some((line) => line.variable === 'ADMIN_URL')).toBe(false);
+  });
+
+  it('the binary paths have defaults', () => {
+    const env = loadEnv(infra('ci'));
+    expect(env.FFMPEG_PATH).toBe('ffmpeg');
+    expect(env.FFPROBE_PATH).toBe('ffprobe');
+    expect(loadEnv(infra('ci', { FFMPEG_PATH: '/opt/homebrew/bin/ffmpeg' })).FFMPEG_PATH).toBe(
+      '/opt/homebrew/bin/ffmpeg',
+    );
+    // An absolute path with spaces is allowed (D-150).
+    const spaced = '/Applications/Media Tools/bin/ffprobe';
+    expect(loadEnv(infra('ci', { FFPROBE_PATH: spaced })).FFPROBE_PATH).toBe(spaced);
+    expect(refusal(infra('ci', { FFMPEG_PATH: '/usr/bin/ffmpeg\n-y' })).variables).toEqual([
+      'FFMPEG_PATH',
+    ]);
+    for (const value of ['ffprobe\r', 'ff\0probe', `/${'x'.repeat(1024)}`]) {
+      expect(refusal(infra('ci', { FFPROBE_PATH: value })).variables).toEqual(['FFPROBE_PATH']);
     }
   });
 });
