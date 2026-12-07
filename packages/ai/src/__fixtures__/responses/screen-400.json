@@ -1,0 +1,20 @@
+{
+  "origin": "reference",
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages"
+  },
+  "status": 400,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_fixture_screen_11"
+  },
+  "body": {
+    "type": "error",
+    "error": {
+      "type": "invalid_request_error",
+      "message": "messages.0.content.0.text: field required"
+    },
+    "request_id": "req_fixture_screen_11"
+  }
+}

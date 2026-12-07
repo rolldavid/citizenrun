@@ -1,0 +1,20 @@
+{
+  "origin": "reference",
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages"
+  },
+  "status": 400,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_fixture_screen_12"
+  },
+  "body": {
+    "type": "error",
+    "error": {
+      "type": "invalid_request_error",
+      "message": "You have reached your specified workspace API usage limits. You will regain access on 2027-02-01 at 00:00 UTC."
+    },
+    "request_id": "req_fixture_screen_12"
+  }
+}
