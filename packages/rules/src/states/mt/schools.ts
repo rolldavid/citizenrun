@@ -56,7 +56,6 @@ const PARTISAN_FROM: IsoDate = '2026-01-01';
 
 const OPI_2025 =
   'https://beaverheadcountymt.gov/wp-content/uploads/2025/03/OPI-School-District-Election-Calendar-2025.pdf';
-const HB_406 = 'https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0652.pdf';
 const YELLOWSTONE = 'https://www.yellowstonecountymt.gov/elections/candidates/';
 
 const URL_20_3_305 = `${MCA}title_0200/chapter_0030/part_0030/section_0050/0200-0030-0030-0050.html`;
@@ -198,24 +197,27 @@ const OLD_WINDOW = cite(
   SERVED_FROM,
   BEFORE_HB_406,
 );
+const URL_20_3_305_2023 =
+  'https://archive.legmt.gov/bills/2023/mca/title_0200/chapter_0030/part_0030/section_0050/0200-0030-0030-0050.html';
 const OLD_FORTY_DAYS = cite(
-  'MCA 20-3-305(2)(a) (struck by 2025 HB 406, ch. 652, § 2)',
-  HB_406,
-  'a declaration of intent to be a candidate must be submitted to the clerk of the district at least 40 days',
+  'MCA 20-3-305(2)(a) (2023)',
+  URL_20_3_305_2023,
+  'a declaration of intent to be a candidate must be submitted to the clerk of the district at least 40 days before the regular school election day at which the person is to be a candidate.',
   SERVED_FROM,
   BEFORE_HB_406,
 );
 const OLD_WRITE_IN = cite(
-  'MCA 20-3-305(2)(b) (before 2025 HB 406), Office of Public Instruction School Election Calendar 2025',
-  OPI_2025,
-  'Not later than 5pm the day before ballot certification',
+  'MCA 20-3-305(2)(b) (2023)',
+  URL_20_3_305_2023,
+  'A person seeking to become a write-in candidate for a trustee position shall file a declaration of intent no later than 5 p.m. on the day before the ballot certification deadline in',
   SERVED_FROM,
   BEFORE_HB_406,
 );
-const OLD_FILES_WITH_CLERK = cite(
-  'MCA 20-3-305 (before 2025 HB 406), Office of Public Instruction School Election Calendar 2025',
-  OPI_2025,
-  'A Declaration of Intent and Oath of Candidacy must be filed with district clerk (regardless of who is running the election).',
+const OLD_FILES_WITH_CLERK = OLD_FORTY_DAYS;
+const OLD_WITHDRAWAL = cite(
+  'MCA 20-3-305(3)(b) (2023)',
+  URL_20_3_305_2023,
+  'A candidate may not withdraw after 5 p.m. the day before the ballot certification deadline in',
   SERVED_FROM,
   BEFORE_HB_406,
 );
@@ -269,7 +271,7 @@ const TRUSTEE_RULES: readonly Versioned<TrusteeRule>[] = [
       // The ballot was certified not less than 30 days before the election, a Sunday, so on the
       // business day before it; the write-in and withdrawal deadline is the day before that.
       withdraws: (election, holidays) =>
-        computed(oldCertificationEve(election, holidays), OLD_WRITE_IN),
+        computed(oldCertificationEve(election, holidays), OLD_WITHDRAWAL),
       writeIn: (election, holidays) =>
         computed(oldCertificationEve(election, holidays), OLD_WRITE_IN),
       writeInTime: OLD_WRITE_IN,
@@ -314,7 +316,23 @@ function oldCertificationEve(election: IsoDate, holidays: StateHolidays): IsoDat
   return daysBefore(certification, 1);
 }
 
-function trusteeTracks(contest: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
+/**
+ * A community college district's trustee files the declaration of candidacy with the county
+ * election administrator, in the period of 20-3-305(2) (20-15-221(4)); where a write-in files is
+ * not stated in the sections read.
+ */
+const COLLEGE_FILES_WITH_ADMINISTRATOR = cite(
+  'MCA 20-15-221(4)',
+  `${MCA}title_0200/chapter_0150/part_0020/section_0210/0200-0150-0020-0210.html`,
+  '(4) Candidates for the office of trustee shall file their declarations of candidacy with the county election administrator within the time period specified in 20-3-305 (2).',
+  '2024-01-01',
+);
+
+function trusteeTracks(
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+): readonly TrackOut[] {
   const year = yearOf(contest.date);
   if (
     contest.kind !== 'general' ||
@@ -324,6 +342,7 @@ function trusteeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
     return [];
   }
   const rule = selectVersion(TRUSTEE_RULES, contest.date);
+  const college = office.officeTypeId === 'community-college-board';
   return [
     {
       track: 'nonpartisan',
@@ -336,7 +355,9 @@ function trusteeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
       fee: rule.fee,
       signatures: null,
       alternatives: [],
-      whereToFile: rule.whereToFile,
+      whereToFile: college
+        ? computed('the county election administrator', COLLEGE_FILES_WITH_ADMINISTRATOR)
+        : rule.whereToFile,
       withdrawalDeadline: rule.withdraws(contest.date, holidays),
     },
     {
@@ -349,7 +370,7 @@ function trusteeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
       fee: null,
       signatures: null,
       alternatives: [],
-      whereToFile: rule.writeInWhereToFile,
+      whereToFile: college ? null : rule.writeInWhereToFile,
       withdrawalDeadline: null,
     },
   ];
@@ -412,6 +433,12 @@ const PETITION_BEFORE_PRIMARY = cite(
   'each petition for nomination must be filed before the scheduled primary election or the filing deadline for the special or general election if a primary election is not scheduled.',
   PARTISAN_FROM,
 );
+const PETITIONS_A_WEEK_BEFORE = cite(
+  'MCA 13-10-503(1)(a)',
+  URL_13_10_503,
+  'Petitions must be submitted, at least 1 week before the deadline for filing, to the election administrator in the county where the signer resides for verification and certification by the procedures provided in 13-27-303 through 13-27-306 .',
+  PARTISAN_FROM,
+);
 const PARTISAN_WRITE_IN = cite(
   'MCA 13-10-211(1)',
   URL_13_10_211,
@@ -457,7 +484,11 @@ function writeInTrack(contest: ContestRef, level: Level): TrackOut {
   };
 }
 
-function partisanTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
+function partisanTracks(
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+): readonly TrackOut[] {
   const year = yearOf(contest.date);
   if (contest.date < PARTISAN_FROM || year % 2 !== 0) {
     return [];
@@ -486,15 +517,21 @@ function partisanTracks(office: OfficeRef, contest: ContestRef): readonly TrackO
     ];
   }
   if (contest.kind === 'general' && contest.date === novemberElectionDay(year)) {
+    // The declaration of intent and the petition are filed "before the scheduled primary
+    // election": by the day before it; the signatures go to the county a week before that day
+    // (13-10-503), each moved off a holiday or a Saturday to the next business day (1-1-307), as
+    // the Secretary of State's 2026 calendar publishes them (Monday June 1; Tuesday May 26 for
+    // Memorial Day, May 25).
+    const dayBefore = roll(daysBefore(primary, 1), 'next_business_day', holidays(year));
+    const petitions = roll(daysBefore(dayBefore, 7), 'next_business_day', holidays(year));
     return [
       {
         track: 'independent',
-        opensOn: computed(opens.value, INDEPENDENT),
-        closesOn: computed(closes.value, INDEPENDENT),
-        closesTime: computed(FIVE_PM, DECLARATION_WINDOW),
+        opensOn: null,
+        closesOn: computed(dayBefore, PETITION_BEFORE_PRIMARY),
+        closesTime: null,
         petitionOpens: null,
-        // Filed "before the scheduled primary election": by the day before it.
-        petitionDue: computed(daysBefore(primary, 1), PETITION_BEFORE_PRIMARY),
+        petitionDue: computed(petitions, PETITIONS_A_WEEK_BEFORE),
         fee: level.fee,
         signatures: computed(
           { kind: 'percent_of_votes', percent: 4, base: 'last_same_office' },
@@ -623,10 +660,10 @@ export const mtSchoolsPart: StateRulesPart = {
   },
   filingTracks: ({ office, contest }, holidays) => {
     if (office.trackSet === MT_SCHOOL_TRUSTEE) {
-      return trusteeTracks(contest, holidays);
+      return trusteeTracks(office, contest, holidays);
     }
     if (office.trackSet === MT_SCHOOL_PARTISAN) {
-      return partisanTracks(office, contest);
+      return partisanTracks(office, contest, holidays);
     }
     throw new RangeError(`mt schools: unknown track set ${office.trackSet}`);
   },

@@ -16,7 +16,10 @@ government_types:
     offices:
       - key: mayor
         office_type: mayor
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge County$|Butte-Silver Bow$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -70,7 +73,10 @@ government_types:
         roster_url: null
       - key: city-council
         office_type: city-council
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge County$|Butte-Silver Bow$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Council'
         seats:
           arrangement: at_large

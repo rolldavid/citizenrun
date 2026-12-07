@@ -2,12 +2,13 @@
 // fragment, before the state's folder has state.yaml. Every expected value below is written by hand
 // from data/templates/mt/party.yaml, MCA 13-1-107, 13-10-201, 13-38-201 and 13-38-202 and the
 // family's part.
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { mtPartyPart } from '@citizenrun/rules/states/mt/party';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { PartyCommittee } from '../../templates/schema.ts';
@@ -16,6 +17,12 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'mt', 'party');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mt', 'party.yaml');
 const SOURCE = 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/';
@@ -54,6 +61,8 @@ let fragmentText: string;
 let committee: PartyCommittee;
 let fragment: FragmentTemplate;
 let rules: StateRules;
+let run: PilotRun;
+let tmp: string;
 
 beforeAll(async () => {
   fragmentText = await readFile(FRAGMENT, 'utf8');
@@ -65,7 +74,21 @@ beforeAll(async () => {
     holidays: (year) => ({ state: 'MT', year, holidays: federalHolidays(year) }),
     parts: [mtPartyPart, stubPart(fragment)],
   });
+  tmp = await mkdtemp(join(tmpdir(), 'mt-party-'));
+  const templatePath = join(tmp, 'mt.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
 }, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
 
 describe('Montana party family', () => {
   it('the fragment checks alone', async () => {
@@ -153,6 +176,82 @@ describe('Montana party family', () => {
       [
         ['residency', 'MCA 13-38-201(1)'],
         ['registered_voter', 'MCA 13-38-201(1)'],
+      ],
+    ]);
+  });
+  it('each saved unit expands to its offices', () => {
+    // One party jurisdiction per county and listed party (PIPE-expand step 6), each with a male
+    // and a female representative's office (13-38-201(1)), chosen on the primary ballot.
+    for (const [geoid, county] of [
+      ['30029', 'Flathead County'],
+      ['30053', 'Lincoln County'],
+    ] as const) {
+      for (const [party, name] of [
+        ['democratic', 'Democratic'],
+        ['republican', 'Republican'],
+      ] as const) {
+        const key = `party:MT:${geoid}:${party}`;
+        expect(
+          officesOf(run, key).map((o) => [
+            o.title,
+            o.office_type_id,
+            o.seats,
+            o.placeholder,
+            o.party_selection,
+            o.district_key,
+          ]),
+        ).toEqual(
+          ['Female', 'Male'].map((sex) => [
+            `${county} ${name} Party Precinct Committee Representative (${sex})`,
+            'party-precinct-committee',
+            1,
+            false,
+            'primary_ballot',
+            `county_approx:${key}`,
+          ]),
+        );
+      }
+    }
+    expect(
+      run.expand.offices.filter((o) => o.office_type_id === 'party-precinct-committee'),
+    ).toHaveLength(8);
+  });
+
+  it('the seats are elected at each primary in the window, with their filing tracks', () => {
+    // The window runs from 2025-11-02 to 2029-12-06: the primaries of 2 June 2026 and 6 June 2028
+    // (13-1-107(1)), each the office's own party's. From Ch. 643, L. 2025, the declaration 105 to
+    // 90 days before the primary at 5 p.m. (13-10-201(7)) and the write-in by 5 p.m. on the 90th
+    // day (13-10-211(1)); the skip rule cancels the ballot line, never the contest.
+    const [office] = officesOf(run, 'party:MT:30053:republican');
+    if (office === undefined) {
+      throw new Error('no Lincoln County republican office');
+    }
+    expect(
+      electionsOf(run, office.slug).map((e) => [
+        e.election_date,
+        e.kind,
+        e.party,
+        ...tracksOf(run, e.source_key).map((t) => [
+          t.track,
+          t.opens_on,
+          t.closes_on,
+          t.closes_time,
+        ]),
+      ]),
+    ).toEqual([
+      [
+        '2026-06-02',
+        'primary',
+        'republican',
+        ['party_primary', '2026-02-17', '2026-03-04', '17:00'],
+        ['write_in', null, '2026-03-04', '17:00'],
+      ],
+      [
+        '2028-06-06',
+        'primary',
+        'republican',
+        ['party_primary', '2028-02-22', '2028-03-08', '17:00'],
+        ['write_in', null, '2028-03-08', '17:00'],
       ],
     ]);
   });

@@ -239,6 +239,59 @@ government_types:
       quote: 'Every trustee position prescribed by this title is subject to election.'
       citation: 'MCA 20-3-301(1)'
     offices: []
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0210/0200-0150-0020-0210.html'
+      quote: '(1) After organization, the registered electors of the community college district qualified to vote under the provisions of 20-20-301 shall annually vote for trustees on the regular school election day provided for in 20-20-105 (1).'
+      citation: 'MCA 20-15-221(1)'
+    offices:
+      - key: 'community-college-trustees'
+        office_type: 'community-college-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0040/0200-0150-0020-0040.html'
+            quote: '(3) Seven trustees must be elected at large, except that if there is in the proposed community college district one or more high school districts or part of a high school district within the community college district with more than 43% and not more than 50% of the total population of the proposed district, as determined by the last census, then each such district or part of district shall elect three trustees and the remaining trustees must be elected at large from the remainder of the proposed community college district.'
+            citation: 'MCA 20-15-204(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0040/0200-0150-0020-0040.html'
+          quote: '(3) Seven trustees must be elected at large, except that if there is in the proposed community college district one or more high school districts or part of a high school district within the community college district with more than 43% and not more than 50% of the total population of the proposed district, as determined by the last census, then each such district or part of district shall elect three trustees and the remaining trustees must be elected at large from the remainder of the proposed community college district.'
+          citation: 'MCA 20-15-204(3)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0040/0200-0150-0020-0040.html'
+          quote: 'Thereafter, all trustees elected shall serve for terms of 3 years each.'
+          citation: 'MCA 20-15-204(4)'
+        term_limit_terms: null
+        schedule: 'mt_school_trustee'
+        track_set: 'mt_school_trustee'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified to vote in the community college district'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0190/0200-0150-0020-0190.html'
+            quote: '(1) Any person who is qualified to vote in a community college district under the provisions of 20-20-301 is eligible for the office of community college trustee.'
+            citation: 'MCA 20-15-219(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: 'county'
     offices:
       - key: 'county-superintendent-of-schools'
@@ -305,3 +358,59 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+statewide:
+  - key: 'superintendent-of-public-instruction'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Superintendent of Public Instruction'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+        quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+        citation: 'Mont. Const. art. VI, § 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'The executive branch includes a governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, and auditor.'
+      citation: 'Mont. Const. art. VI, § 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2028
+    term_years:
+      value: 4
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
+    term_limit_terms: null
+    schedule: 'mt_school_partisan'
+    track_set: 'mt_school_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+      quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+      citation: 'MCA 13-10-201(5)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'No person shall be eligible to the office of governor, lieutenant governor, secretary of state, attorney general, superintendent of public instruction, or auditor unless he is 25 years of age or older at the time of his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+      - kind: 'residency'
+        value: 'United States citizen resident in Montana for the two years before the election'
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0030/0000-0060-0010-0030.html'
+        quote: 'In addition, each shall be a citizen of the United States who has resided within the state two years next preceding his election.'
+        citation: 'Mont. Const. art. VI, § 3(1)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://opi.mt.gov/Superintendent/Office/index'

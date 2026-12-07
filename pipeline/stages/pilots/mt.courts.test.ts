@@ -1,12 +1,15 @@
 // Montana's courts family (D-950): its fragment checked alone and validated, merged with the
-// fixture template's other sections, against the family's rules part. Every expected value is
-// written by hand from data/templates/mt/courts.yaml and the sections it cites.
-import { readFile } from 'node:fs/promises';
+// fixture template's other sections, against the family's rules part, and expanded over the
+// captured county units of Beaverhead (30001, the 5th district) and Yellowstone (30111, the 13th).
+// Every expected value is written by hand from data/templates/mt/courts.yaml and the sections it
+// cites.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { mtCourtsPart } from '@citizenrun/rules/states/mt/courts';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -14,6 +17,12 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'mt', 'courts');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mt', 'courts.yaml');
 
@@ -78,6 +87,8 @@ const COURT_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES.courts);
 
 let fragment: FragmentTemplate;
 let rules: StateRules;
+let run: PilotRun;
+let tmp: string;
 
 beforeAll(async () => {
   fragment = await fragmentTemplateForTest(FRAGMENT);
@@ -86,7 +97,41 @@ beforeAll(async () => {
     holidays: (year) => ({ state: 'MT', year, holidays: federalHolidays(year) }),
     parts: [mtCourtsPart, stubPart(fragment, PART_RULES)],
   });
+  tmp = await mkdtemp(join(tmpdir(), 'mt-courts-'));
+  const templatePath = join(tmp, 'mt.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
 }, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+function courtOffices(key: string) {
+  return officesOf(run, key)
+    .filter((o) => COURT_TYPES.has(o.office_type_id))
+    .map((o) => [o.title, o.office_type_id, o.seats, o.placeholder, o.district_key])
+    .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+}
+
+function datesOf(title: string) {
+  const [office] = officesOf(run, 'state:MT').filter((o) => o.title === title);
+  if (office === undefined) {
+    throw new Error(`no office ${title}`);
+  }
+  return electionsOf(run, office.slug).map((e) => [
+    e.election_date,
+    e.kind,
+    e.party,
+    ...tracksOf(run, e.source_key).map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time]),
+  ]);
+}
 
 function courtEntries() {
   return templateOfficeEntries(fragment.template)
@@ -233,5 +278,64 @@ describe('Montana courts family', () => {
         year: 2028,
       }),
     ).toEqual([]);
+  });
+  it('each saved unit expands to its offices', () => {
+    // The supreme court on the state's district; the district courts of the captured counties on
+    // their unions (the 5th district narrowed to Beaverhead, the 13th Yellowstone alone); no
+    // district judge on a county unit; one justice of the peace placeholder on each county.
+    const district = (n: number, dept: number) => [
+      `Montana District Court Judge, ${String(n)}th Judicial District, Department ${String(dept)}`,
+      'trial-judge',
+      1,
+      false,
+      `county_union:MT:court-district-${String(n)}`,
+    ];
+    const justice = (title: string) => [title, 'state-appellate-judge', 1, false, 'tiger:state:30'];
+    expect(courtOffices('state:MT')).toEqual(
+      [
+        justice('Chief Justice of the Montana Supreme Court'),
+        ...Array.from({ length: 10 }, (_, i) => district(13, i + 1)),
+        district(5, 1),
+        ...[1, 2, 3, 4, 5, 6].map((n) => justice(`Montana Supreme Court Justice No. ${String(n)}`)),
+      ].sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1)),
+    );
+    expect(courtOffices('census:169404')).toEqual([
+      ['Beaverhead County Justice of the Peace', 'trial-judge', 1, true, 'tiger:county:30001'],
+    ]);
+    expect(courtOffices('census:169433')).toEqual([
+      ['Yellowstone County Justice of the Peace', 'trial-judge', 1, true, 'tiger:county:30111'],
+    ]);
+  });
+
+  it('elections follow the cited years', () => {
+    // The window runs from 2025-11-02 to 2029-12-06. Justice No. 4 and the 13th district's
+    // departments 4, 5, 9 and 10 were elected in 2026 (the 2026 results): the nonpartisan primary
+    // on 2 June (13-14-111, 13-1-107) with the declaration 105 to 90 days before it, and the
+    // general on 3 November with the write-in by the 90th day (13-10-211(1)).
+    const elected2026 = [
+      [
+        '2026-06-02',
+        'primary',
+        null,
+        ['nonpartisan', '2026-02-17', '2026-03-04', '17:00'],
+        ['write_in', null, '2026-03-04', '17:00'],
+      ],
+      ['2026-11-03', 'general', null, ['write_in', null, '2026-08-05', '17:00']],
+    ];
+    expect(datesOf('Montana Supreme Court Justice No. 4')).toEqual(elected2026);
+    for (const dept of [4, 5, 9, 10]) {
+      expect(
+        datesOf(`Montana District Court Judge, 13th Judicial District, Department ${String(dept)}`),
+      ).toEqual(elected2026);
+    }
+    // The chief justice was elected in 2024 for eight years (art. VII, sec. 7): none in the window.
+    expect(datesOf('Chief Justice of the Montana Supreme Court')).toEqual([]);
+    // A seat no source dates has no contest until a result cycle gives one (D-923, D-942).
+    expect(datesOf('Montana Supreme Court Justice No. 1')).toEqual([]);
+    expect(datesOf('Montana District Court Judge, 5th Judicial District, Department 1')).toEqual(
+      [],
+    );
+    const placeholders = [...officesOf(run, 'census:169404'), ...officesOf(run, 'census:169433')];
+    expect(placeholders.flatMap((o) => electionsOf(run, o.slug))).toEqual([]);
   });
 });

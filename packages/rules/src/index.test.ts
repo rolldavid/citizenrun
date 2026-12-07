@@ -30,6 +30,13 @@ import { msPartyPart } from './states/ms/party.ts';
 import { msSchoolsPart } from './states/ms/schools.ts';
 import { msSpecialDistrictsPart } from './states/ms/special-districts.ts';
 import { msStatewidePart } from './states/ms/statewide.ts';
+import { mtCountiesPart } from './states/mt/counties.ts';
+import { mtCourtsPart } from './states/mt/courts.ts';
+import { mtMunicipalPart } from './states/mt/municipal.ts';
+import { mtPartyPart } from './states/mt/party.ts';
+import { mtSchoolsPart } from './states/mt/schools.ts';
+import { mtSpecialDistrictsPart } from './states/mt/special-districts.ts';
+import { mtStatewidePart } from './states/mt/statewide.ts';
 import { neCountiesPart } from './states/ne/counties.ts';
 import { neCourtsPart } from './states/ne/courts.ts';
 import { neMunicipalPart } from './states/ne/municipal.ts';
@@ -76,7 +83,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(17);
+      expect(STATE_MODULES.size).toBe(18);
     });
   });
 
@@ -98,6 +105,7 @@ describe('@citizenrun/rules', () => {
         'ME',
         'MN',
         'MS',
+        'MT',
         'NC',
         'NE',
         'OH',
@@ -199,6 +207,35 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('me_primary_general');
       expect(rules?.trackSets).toContain('me_nomination');
+    });
+  });
+
+  it('rulesFor returns MT', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('MT');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('MT');
+      expect(STATE_MODULES.get('MT')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...mtStatewidePart.schedules,
+        ...mtCountiesPart.schedules,
+        ...mtMunicipalPart.schedules,
+        ...mtSchoolsPart.schedules,
+        ...mtSpecialDistrictsPart.schedules,
+        ...mtCourtsPart.schedules,
+        ...mtPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...mtStatewidePart.trackSets,
+        ...mtCountiesPart.trackSets,
+        ...mtMunicipalPart.trackSets,
+        ...mtSchoolsPart.trackSets,
+        ...mtSpecialDistrictsPart.trackSets,
+        ...mtCourtsPart.trackSets,
+        ...mtPartyPart.trackSets,
+      ]);
+      expect(rules?.trackSets).toContain('mt_partisan');
     });
   });
 
