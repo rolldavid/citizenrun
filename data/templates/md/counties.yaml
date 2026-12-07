@@ -256,14 +256,14 @@ government_types:
           count:
             value: 3
             source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/caro/html/functions/carolegislative.html'
-            quote: 'The Board''s three members are elected by the voters to four-year terms.'
+            quote: "The Board's three members are elected by the voters to four-year terms."
             citation: 'Maryland Manual, Caroline County, Legislative Branch'
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/caro/html/functions/carolegislative.html'
-          quote: 'The Board''s three members are elected by the voters to four-year terms.'
+          quote: "The Board's three members are elected by the voters to four-year terms."
           citation: 'Maryland Manual, Caroline County, Legislative Branch'
         stagger: []
         term_years:
@@ -611,14 +611,14 @@ government_types:
           count:
             value: 1
             source_url: 'https://www.harfordcountymd.gov/1142/History-of-Harford-County-Government'
-            quote: 'The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county''s six voting districts. The remaining council member is elected at large to serve as council president.'
+            quote: "The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county's six voting districts. The remaining council member is elected at large to serve as council president."
             citation: 'Harford County Government, History of Harford County Government'
           district_count: null
           label_pattern: null
         body_size:
           value: 7
           source_url: 'https://www.harfordcountymd.gov/1142/History-of-Harford-County-Government'
-          quote: 'The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county''s six voting districts. The remaining council member is elected at large to serve as council president.'
+          quote: "The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county's six voting districts. The remaining council member is elected at large to serve as council president."
           citation: 'Harford County Government, History of Harford County Government'
         stagger: []
         term_years:
@@ -657,13 +657,13 @@ government_types:
           district_count:
             value: 6
             source_url: 'https://www.harfordcountymd.gov/1142/History-of-Harford-County-Government'
-            quote: 'The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county''s six voting districts. The remaining council member is elected at large to serve as council president.'
+            quote: "The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county's six voting districts. The remaining council member is elected at large to serve as council president."
             citation: 'Harford County Government, History of Harford County Government'
           label_pattern: 'District {letter}'
         body_size:
           value: 7
           source_url: 'https://www.harfordcountymd.gov/1142/History-of-Harford-County-Government'
-          quote: 'The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county''s six voting districts. The remaining council member is elected at large to serve as council president.'
+          quote: "The seven-member Harford County Council operates as the legislative branch. Every four years, six council members are elected, one from each of the county's six voting districts. The remaining council member is elected at large to serve as council president."
           citation: 'Harford County Government, History of Harford County Government'
         stagger: []
         term_years:
@@ -871,7 +871,7 @@ government_types:
       - key: 'prince-georges-council-at-large'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^Prince George''s County$'
+          name_pattern: "^Prince George's County$"
           population_min: null
           population_max: null
         title: '{jurisdiction} Council, At Large'
@@ -881,14 +881,14 @@ government_types:
             value: 2
             source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/functions/pglegislative.html'
             quote: 'The Council consists of eleven members: nine district members and two at-large members, who are elected to four-year terms.'
-            citation: 'Maryland Manual, Prince George''s County, Legislative Branch; Prince George''s County Charter art. III'
+            citation: "Maryland Manual, Prince George's County, Legislative Branch; Prince George's County Charter art. III"
           district_count: null
           label_pattern: null
         body_size:
           value: 11
           source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/functions/pglegislative.html'
           quote: 'The Council consists of eleven members: nine district members and two at-large members, who are elected to four-year terms.'
-          citation: 'Maryland Manual, Prince George''s County, Legislative Branch; Prince George''s County Charter art. III'
+          citation: "Maryland Manual, Prince George's County, Legislative Branch; Prince George's County Charter art. III"
         stagger: []
         term_years:
           value: 4
@@ -916,7 +916,7 @@ government_types:
       - key: 'prince-georges-council'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^Prince George''s County$'
+          name_pattern: "^Prince George's County$"
           population_min: null
           population_max: null
         title: '{jurisdiction} Council, {label}'
@@ -927,13 +927,13 @@ government_types:
             value: 9
             source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/functions/pglegislative.html'
             quote: 'The Council consists of eleven members: nine district members and two at-large members, who are elected to four-year terms.'
-            citation: 'Maryland Manual, Prince George''s County, Legislative Branch; Prince George''s County Charter art. III'
+            citation: "Maryland Manual, Prince George's County, Legislative Branch; Prince George's County Charter art. III"
           label_pattern: 'District {n}'
         body_size:
           value: 11
           source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/functions/pglegislative.html'
           quote: 'The Council consists of eleven members: nine district members and two at-large members, who are elected to four-year terms.'
-          citation: 'Maryland Manual, Prince George''s County, Legislative Branch; Prince George''s County Charter art. III'
+          citation: "Maryland Manual, Prince George's County, Legislative Branch; Prince George's County Charter art. III"
         stagger: []
         term_years:
           value: 4
@@ -961,7 +961,7 @@ government_types:
       - key: 'queen-annes-commissioners-at-large'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^Queen Anne''s County$'
+          name_pattern: "^Queen Anne's County$"
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of County Commissioners, At Large'
@@ -971,14 +971,14 @@ government_types:
             value: 1
             source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/qa/html/functions/qalegislative.html'
             quote: 'One of these members is elected by the voters to serve additionally as Council President for a one-year term.'
-            citation: 'Maryland Manual, Queen Anne''s County, Legislative Branch'
+            citation: "Maryland Manual, Queen Anne's County, Legislative Branch"
           district_count: null
           label_pattern: null
         body_size:
           value: 5
           source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/qa/html/functions/qalegislative.html'
           quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms by the voters.'
-          citation: 'Maryland Manual, Queen Anne''s County, Legislative Branch'
+          citation: "Maryland Manual, Queen Anne's County, Legislative Branch"
         stagger: []
         term_years:
           value: 4
@@ -1005,7 +1005,7 @@ government_types:
       - key: 'queen-annes-commissioners'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^Queen Anne''s County$'
+          name_pattern: "^Queen Anne's County$"
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of County Commissioners, {label}'
@@ -1016,13 +1016,13 @@ government_types:
             value: 4
             source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/qa/html/functions/qalegislative.html'
             quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms by the voters.'
-            citation: 'Maryland Manual, Queen Anne''s County, Legislative Branch'
+            citation: "Maryland Manual, Queen Anne's County, Legislative Branch"
           label_pattern: 'District {n}'
         body_size:
           value: 5
           source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/qa/html/functions/qalegislative.html'
           quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms by the voters.'
-          citation: 'Maryland Manual, Queen Anne''s County, Legislative Branch'
+          citation: "Maryland Manual, Queen Anne's County, Legislative Branch"
         stagger: []
         term_years:
           value: 4
@@ -1059,14 +1059,14 @@ government_types:
             value: 1
             source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smlegislative.html'
             quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms. The Council President is elected at large by voters of the entire County, while the remaining members are each elected by the voters in their respective commissioner districts.'
-            citation: 'Maryland Manual, St. Mary''s County, Legislative Branch'
+            citation: "Maryland Manual, St. Mary's County, Legislative Branch"
           district_count: null
           label_pattern: null
         body_size:
           value: 5
           source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smlegislative.html'
           quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms. The Council President is elected at large by voters of the entire County, while the remaining members are each elected by the voters in their respective commissioner districts.'
-          citation: 'Maryland Manual, St. Mary''s County, Legislative Branch'
+          citation: "Maryland Manual, St. Mary's County, Legislative Branch"
         stagger: []
         term_years:
           value: 4
@@ -1104,13 +1104,13 @@ government_types:
             value: 4
             source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smlegislative.html'
             quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms. The Council President is elected at large by voters of the entire County, while the remaining members are each elected by the voters in their respective commissioner districts.'
-            citation: 'Maryland Manual, St. Mary''s County, Legislative Branch'
+            citation: "Maryland Manual, St. Mary's County, Legislative Branch"
           label_pattern: 'District {n}'
         body_size:
           value: 5
           source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smlegislative.html'
           quote: 'The Board of County Commissioners consists of five members who are elected to four-year terms. The Council President is elected at large by voters of the entire County, while the remaining members are each elected by the voters in their respective commissioner districts.'
-          citation: 'Maryland Manual, St. Mary''s County, Legislative Branch'
+          citation: "Maryland Manual, St. Mary's County, Legislative Branch"
         stagger: []
         term_years:
           value: 4
@@ -1830,7 +1830,7 @@ government_types:
       - key: 'prince-georges-county-executive'
         office_type: 'county-executive'
         applies_to:
-          name_pattern: '^Prince George''s County$'
+          name_pattern: "^Prince George's County$"
           population_min: null
           population_max: null
         title: '{jurisdiction} Executive'
@@ -1840,7 +1840,7 @@ government_types:
             value: 1
             source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/pge.html'
             quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
-            citation: 'Maryland Manual, Prince George''s County, Executive Branch'
+            citation: "Maryland Manual, Prince George's County, Executive Branch"
           district_count: null
           label_pattern: null
         body_size: null
@@ -1849,7 +1849,7 @@ government_types:
           value: 4
           source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/pge.html'
           quote: 'COUNTY EXECUTIVE Elected by Voters to 4-year term:'
-          citation: 'Maryland Manual, Prince George''s County, Executive Branch'
+          citation: "Maryland Manual, Prince George's County, Executive Branch"
         term_limit_terms: null
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
@@ -2003,7 +2003,7 @@ government_types:
             value: 1
             source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smadmin.html'
             quote: 'In 1942, the office term was extended to four-years without term limits (County Code, secs. 139-1 through 139-4).'
-            citation: 'Maryland Manual, St. Mary''s County, Executive Branch; St. Mary''s County Code §§ 139-1 to 139-4'
+            citation: "Maryland Manual, St. Mary's County, Executive Branch; St. Mary's County Code §§ 139-1 to 139-4"
           district_count: null
           label_pattern: null
         body_size: null
@@ -2012,7 +2012,7 @@ government_types:
           value: 4
           source_url: 'https://msa.maryland.gov/msa/mdmanual/36loc/sm/html/functions/smadmin.html'
           quote: 'In 1942, the office term was extended to four-years without term limits (County Code, secs. 139-1 through 139-4).'
-          citation: 'Maryland Manual, St. Mary''s County, Executive Branch; St. Mary''s County Code §§ 139-1 to 139-4'
+          citation: "Maryland Manual, St. Mary's County, Executive Branch; St. Mary's County Code §§ 139-1 to 139-4"
         term_limit_terms: null
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
@@ -2121,7 +2121,7 @@ government_types:
       - key: 'county-states-attorney'
         office_type: 'district-attorney'
         applies_to: null
-        title: 'State''s Attorney for {jurisdiction}'
+        title: "State's Attorney for {jurisdiction}"
         seats:
           arrangement: 'at_large'
           count:
@@ -2237,7 +2237,7 @@ government_types:
           name_pattern: '^Baltimore city$'
           population_min: null
           population_max: null
-        title: 'Sheriff of {jurisdiction}'
+        title: 'Sheriff of Baltimore City'
         seats:
           arrangement: 'at_large'
           count:
@@ -2288,7 +2288,7 @@ government_types:
           name_pattern: '^Baltimore city$'
           population_min: null
           population_max: null
-        title: 'State''s Attorney for {jurisdiction}'
+        title: "State's Attorney for Baltimore City"
         seats:
           arrangement: 'at_large'
           count:
@@ -2328,7 +2328,7 @@ government_types:
           name_pattern: '^Baltimore city$'
           population_min: null
           population_max: null
-        title: 'Clerk of the Circuit Court for {jurisdiction}'
+        title: 'Clerk of the Circuit Court for Baltimore City'
         seats:
           arrangement: 'at_large'
           count:
@@ -2368,7 +2368,7 @@ government_types:
           name_pattern: '^Baltimore city$'
           population_min: null
           population_max: null
-        title: 'Register of Wills for {jurisdiction}'
+        title: 'Register of Wills for Baltimore City'
         seats:
           arrangement: 'at_large'
           count:

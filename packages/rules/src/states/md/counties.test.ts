@@ -46,7 +46,7 @@ const fixtures = MD_COUNTIES_FIXTURES.map((fixture) => ({
 }));
 
 const CERTIFICATE_NEVER_ROLLS =
-  'The certificate of candidacy is due on the last Tuesday in February of a gubernatorial year (February 22 to 29) or on the 95th day before a presidential primary held on the fourth Tuesday in April, a Friday from January 17 to 23; the 2022 order set Friday, April 15 and the 2024 primary of May 14 put it on Friday, February 9. No legal holiday falls on those days, so Election Law § 1-301(b) never moves the date.';
+  'The certificate of candidacy is due on the last Tuesday in February of a gubernatorial year (February 22 to 29) or on the 95th day before a presidential primary held on the fourth Tuesday in April, a Friday from January 17 to 24; the 2022 order set Friday, April 15 and the 2024 primary of May 14 put it on Friday, February 9. No legal holiday falls on those days, so Election Law § 1-301(b) never moves the date.';
 const PETITION_NEVER_ROLLS =
   'The petition and its certificate are due on the first Monday in August (August 1 to 7); no legal holiday falls on a Monday in that range, so Election Law § 1-301(b) never moves them.';
 const WRITE_IN_NEVER_ROLLS =
