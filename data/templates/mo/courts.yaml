@@ -7089,7 +7089,7 @@ county_sets:
       - '29199'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '1 Clark Eastern Yes Kahoka No Not Applicable 1 Schuyler Western No Not Applicable No Not Applicable 1 Scotland Eastern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-2'
     name: 'Circuit 2: Adair, Knox and Lewis counties'
     counties:
@@ -7098,7 +7098,7 @@ county_sets:
       - '29111'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '2 Adair Western Yes Kirksville No Not Applicable 2 Knox Eastern No Not Applicable No Not Applicable 2 Lewis Eastern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-3'
     name: 'Circuit 3: Grundy, Harrison, Mercer and Putnam counties'
     counties:
@@ -7108,7 +7108,7 @@ county_sets:
       - '29171'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '3 Grundy Western No Not Applicable No Not Applicable 3 Harrison Western No Not Applicable No Not Applicable 3 Mercer Western Yes Princeton No Not Applicable 3 Putnam Western No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-4'
     name: 'Circuit 4: Atchison, Gentry, Holt, Nodaway and Worth counties'
     counties:
@@ -7119,7 +7119,7 @@ county_sets:
       - '29227'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '4 Atchison Western Yes Rock Port No Not Applicable 4 Gentry Western No Not Applicable No Not Applicable 4 Holt Western No Not Applicable No Not Applicable 4 Nodaway Western No Not Applicable No Not Applicable 4 Worth Western No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-5'
     name: 'Circuit 5: Andrew and Buchanan counties'
     counties:
@@ -7134,7 +7134,7 @@ county_sets:
       - '29165'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '6 Platte Western Yes Platte City No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-7'
     name: 'Clay County (Circuit 7)'
     counties:
@@ -7149,7 +7149,7 @@ county_sets:
       - '29177'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '8 Carroll Western No Not Applicable No Not Applicable 8 Ray Western Yes Richmond No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-9'
     name: 'Circuit 9: Chariton, Linn and Sullivan counties'
     counties:
@@ -7158,7 +7158,7 @@ county_sets:
       - '29211'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '9 Chariton Western No Not Applicable No Not Applicable 9 Linn Western Yes Linneus No Not Applicable 9 Sullivan Western No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-10'
     name: 'Circuit 10: Marion, Monroe and Ralls counties'
     counties:
@@ -7167,14 +7167,14 @@ county_sets:
       - '29173'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '10 Marion Eastern Yes Hannibal & Palmyra No Not Applicable 10 Monroe Eastern No Not Applicable No Not Applicable 10 Ralls Eastern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-11'
     name: 'St. Charles County (Circuit 11)'
     counties:
       - '29183'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '11 St. Charles Eastern Yes St. Charles No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-12'
     name: 'Circuit 12: Audrain, Montgomery and Warren counties'
     counties:
@@ -7183,7 +7183,7 @@ county_sets:
       - '29219'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '12 Audrain Eastern No Not Applicable No Not Applicable 12 Montgomery Eastern No Not Applicable No Not Applicable 12 Warren Eastern Yes Warrenton No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-13'
     name: 'Circuit 13: Boone and Callaway counties'
     counties:
@@ -7191,7 +7191,7 @@ county_sets:
       - '29027'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '13 Boone Western Yes Columbia No Not Applicable 13 Callaway Western No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-14'
     name: 'Circuit 14: Howard and Randolph counties'
     counties:
@@ -7199,7 +7199,7 @@ county_sets:
       - '29175'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '14 Howard Western No Not Applicable No Not Applicable 14 Randolph Western Yes Huntsville No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-15'
     name: 'Circuit 15: Lafayette and Saline counties'
     counties:
@@ -7207,7 +7207,7 @@ county_sets:
       - '29195'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '15 Lafayette Western Yes Concordia No Not Applicable 15 Saline Western No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-16'
     name: 'Jackson County (Circuit 16)'
     counties:
@@ -7230,14 +7230,14 @@ county_sets:
       - '29159'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '18 Cooper Western No Not Applicable No Not Applicable 18 Pettis Western Yes Sedalia No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-19'
     name: 'Cole County (Circuit 19)'
     counties:
       - '29051'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '19 Cole Western Yes Jefferson City No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-20'
     name: 'Circuit 20: Franklin, Gasconade and Osage counties'
     counties:
@@ -7253,7 +7253,7 @@ county_sets:
       - '29189'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '21 St. Louis Eastern Yes Clayton No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-22'
     name: 'St. Louis City (Circuit 22)'
     counties:
@@ -7277,7 +7277,7 @@ county_sets:
       - '29221'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '24 Madison Eastern No Not Applicable No Not Applicable 24 St. Francois Eastern Yes Farmington No Not Applicable 24 Ste. Genevieve Eastern No Not Applicable No Not Applicable 24 Washington Eastern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-25'
     name: 'Circuit 25: Maries, Phelps, Pulaski and Texas counties'
     counties:
@@ -7287,7 +7287,7 @@ county_sets:
       - '29215'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '25 Maries Southern No Not Applicable No Not Applicable 25 Phelps Southern Yes Rolla No Not Applicable 25 Pulaski Southern No Not Applicable No Not Applicable 25 Texas Southern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-26'
     name: 'Circuit 26: Camden, Laclede, Miller, Moniteau and Morgan counties'
     counties:
@@ -7308,7 +7308,7 @@ county_sets:
       - '29185'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '27 Bates Western No Not Applicable No Not Applicable 27 Benton Western No Not Applicable No Not Applicable 27 Henry Western Yes Clinton No Not Applicable 27 St. Clair Southern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-28'
     name: 'Circuit 28: Barton, Cedar, Dade and Vernon counties'
     counties:
@@ -7318,7 +7318,7 @@ county_sets:
       - '29217'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '28 Barton Southern No Not Applicable No Not Applicable 28 Cedar Southern No Not Applicable No Not Applicable 28 Dade Southern No Not Applicable No Not Applicable 28 Vernon Western Yes Nevada No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-29'
     name: 'Jasper County (Circuit 29)'
     counties:
@@ -7335,14 +7335,14 @@ county_sets:
       - '29225'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '30 Dallas Southern No Not Applicable No Not Applicable 30 Hickory Southern No Not Applicable No Not Applicable 30 Polk Southern No Not Applicable No Not Applicable 30 Webster Southern Yes Marshfield No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-31'
     name: 'Greene County (Circuit 31)'
     counties:
       - '29077'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '31 Greene Southern Yes Springfield Yes Springfield'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-32'
     name: 'Circuit 32: Bollinger, Cape Girardeau and Perry counties'
     counties:
@@ -7351,7 +7351,7 @@ county_sets:
       - '29157'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '32 Bollinger Southern No Not Applicable No Not Applicable 32 Cape Girardeau Eastern Yes Jackson No Not Applicable 32 Perry Eastern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-33'
     name: 'Circuit 33: Mississippi and Scott counties'
     counties:
@@ -7359,7 +7359,7 @@ county_sets:
       - '29201'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '33 Mississippi Southern No Not Applicable No Not Applicable 33 Scott Southern Yes Benton No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-34'
     name: 'Circuit 34: New Madrid and Pemiscot counties'
     counties:
@@ -7367,7 +7367,7 @@ county_sets:
       - '29155'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '34 New Madrid Southern Yes New Madrid No Not Applicable 34 Pemiscot Southern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-35'
     name: 'Circuit 35: Dunklin and Stoddard counties'
     counties:
@@ -7375,7 +7375,7 @@ county_sets:
       - '29207'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '35 Dunklin Southern Yes Kennett No Not Applicable 35 Stoddard Southern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-36'
     name: 'Circuit 36: Butler, Carter and Ripley counties'
     counties:
@@ -7384,7 +7384,7 @@ county_sets:
       - '29181'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '36 Butler Southern Yes Poplar Bluff No Not Applicable 36 Carter Southern No Not Applicable No Not Applicable 36 Ripley Southern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-37'
     name: 'Circuit 37: Howell, Oregon and Shannon counties'
     counties:
@@ -7393,14 +7393,14 @@ county_sets:
       - '29203'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '37 Howell Southern Yes West Plains No Not Applicable 37 Oregon Southern No Not Applicable No Not Applicable 37 Shannon Southern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-38'
     name: 'Christian County (Circuit 38)'
     counties:
       - '29043'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '38 Christian Southern Yes Ozark No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-39'
     name: 'Circuit 39: Barry, Lawrence and Stone counties'
     counties:
@@ -7409,7 +7409,7 @@ county_sets:
       - '29209'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '39 Barry Southern Yes Cassville No Not Applicable 39 Lawrence Southern No Not Applicable No Not Applicable 39 Stone Southern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-40'
     name: 'Circuit 40: McDonald and Newton counties'
     counties:
@@ -7417,7 +7417,7 @@ county_sets:
       - '29145'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '40 McDonald Southern No Not Applicable No Not Applicable 40 Newton Southern Yes Neosho No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-41'
     name: 'Circuit 41: Macon and Shelby counties'
     counties:
@@ -7425,7 +7425,7 @@ county_sets:
       - '29205'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '41 Macon Western Yes Macon No Not Applicable 41 Shelby Eastern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-42'
     name: 'Circuit 42: Crawford, Dent, Iron, Reynolds and Wayne counties'
     counties:
@@ -7464,14 +7464,14 @@ county_sets:
       - '29163'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '45 Lincoln Eastern Yes Troy No Not Applicable 45 Pike Eastern No Not Applicable No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-46'
     name: 'Taney County (Circuit 46)'
     counties:
       - '29213'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
     quote: '46 Taney Southern Yes Forsyth No Not Applicable'
-    citation: 'Supreme Court of Missouri, Office of State Courts Administrator: Missouri''s 46 Judicial Circuits and 3 Appellate Districts (county list)'
+    citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-appeals-eastern'
     name: 'Eastern District of the Missouri Court of Appeals'
     counties:
