@@ -215,11 +215,18 @@ function countyType() {
 
 /** The titles PIPE-expand step 2 gives a county unit of this name, by the entries that apply. */
 function titlesFor(name: string): string[] {
-  return countyType()
-    .offices.filter((entry) => {
-      const pattern = entry.applies_to?.name_pattern ?? null;
-      return pattern === null || patternMatches(pattern, name);
-    })
+  const holds = (entry: { applies_to: { name_pattern: string | null } | null }) => {
+    const pattern = entry.applies_to?.name_pattern ?? null;
+    return pattern === null || patternMatches(pattern, name);
+  };
+  const ordinary = countyType().offices.filter((e) => e.placeholder !== true && holds(e));
+  const types = new Set(ordinary.map((e) => e.office_type));
+  // A placeholder entry applies only where no other entry of its office type does (PIPE-expand
+  // step 2).
+  const placeholders = countyType().offices.filter(
+    (e) => e.placeholder === true && holds(e) && !types.has(e.office_type),
+  );
+  return [...ordinary, ...placeholders]
     .map((entry) => entry.title.replace('{jurisdiction}', name))
     .sort();
 }
@@ -294,14 +301,18 @@ describe('Pennsylvania counties fragment', () => {
       .filter((t) => t.kind === 'county' || t.key === 'city')
       .flatMap((t) => t.offices)
       .filter((o) => o.schedule.startsWith('pa_county_'));
-    expect(offices).toHaveLength(26);
+    expect(offices).toHaveLength(27);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([PA_COUNTY_MUNICIPAL]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([PA_COUNTY_PARTISAN]);
     expect(paCountiesPart.schedules).toEqual([PA_COUNTY_MUNICIPAL]);
     expect(paCountiesPart.trackSets).toEqual([PA_COUNTY_PARTISAN]);
     // Every county officer's pay is fixed by the county commissioners (1971 Act 113 sec. 10.1).
     expect(template.county_pay).toBe('local');
-    expect(offices.every((o) => o.pay !== null && 'local' in o.pay)).toBe(true);
+    expect(
+      offices
+        .filter((o) => o.placeholder !== true)
+        .every((o) => o.pay !== null && 'local' in o.pay),
+    ).toBe(true);
     expect(paCountiesPart.countyPay).toBeUndefined();
   });
 
@@ -329,14 +340,16 @@ describe('Pennsylvania counties fragment', () => {
     for (const [cls, list] of Object.entries(COUNTIES_BY_CLASS)) {
       for (const short of list) {
         const name = `${short} County`;
-        const expected = HOME_RULE.has(short) ? [] : [...everyCounty(name), ...byClass(name, cls)];
+        const expected = HOME_RULE.has(short)
+          ? [`${name} Governing Body`]
+          : [...everyCounty(name), ...byClass(name, cls)];
         expect(titlesFor(name), name).toEqual(expected.sort());
       }
     }
-    // A home-rule county matches no entry of the type, so PIPE-expand step 3 gives it the
-    // county type's placeholder office (P5 item 12 (c1)).
-    expect(titlesFor('Allegheny County')).toEqual([]);
-    expect(titlesFor('Northampton County')).toEqual([]);
+    // A home-rule county matches no fixed entry of the type, so it takes the placeholder entry's
+    // office for its governing body (08 section 5.6 rule 2), and nothing else.
+    expect(titlesFor('Allegheny County')).toEqual(['Allegheny County Governing Body']);
+    expect(titlesFor('Northampton County')).toEqual(['Northampton County Governing Body']);
   });
 
   it("Philadelphia's county officers extend the municipal family's city type", () => {
@@ -450,14 +463,17 @@ describe('Pennsylvania counties fragment', () => {
     ]);
   });
 
-  it('a home-rule county gets the placeholder office', () => {
-    // Northampton's charter sets its offices; no entry of the type applies to it, so PIPE-expand
-    // step 3 gives it one placeholder of the county kind, with every act-on field null and no
-    // election (P5 item 12 (c1)).
+  it('a body each unit sets gets its placeholder entry', () => {
+    // Northampton's charter sets its governing body; no fixed entry applies to it, so it takes one
+    // office from the placeholder entry: placeholder true, one seat, every act-on field null, on
+    // the county's own district, and no election (its years are the charter's). Berks, on the
+    // commissioners' entry, takes nothing from the placeholder entry (PIPE-expand step 2).
     const offices = officesOf(run, NORTHAMPTON);
     expect(
       offices.map((o) => [o.title, o.office_type_id, o.seats, o.district_key, o.placeholder]),
-    ).toEqual([['Northampton County', 'county-commission', 1, 'tiger:county:42095', true]]);
+    ).toEqual([
+      ['Northampton County Governing Body', 'county-commission', 1, 'tiger:county:42095', true],
+    ]);
     const [only] = offices;
     expect([only?.term_years, only?.seats_up_next, only?.pay_annual_cents]).toEqual([
       null,
@@ -465,6 +481,11 @@ describe('Pennsylvania counties fragment', () => {
       null,
     ]);
     expect(electionsOf(run, only?.slug ?? '')).toEqual([]);
+    expect(
+      officesOf(run, BERKS)
+        .filter((o) => o.office_type_id === 'county-commission')
+        .map((o) => o.title),
+    ).toEqual(['Berks County Commissioners']);
   });
 
   it("Philadelphia takes its county officers on the city's own district", () => {

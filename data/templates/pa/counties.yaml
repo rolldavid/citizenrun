@@ -1511,6 +1511,40 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # The seven home-rule counties' charters set their governing bodies (Pa. Const. art. IX,
+      # sec. 4 exempts them from the section's county offices), and no charter is read here: each
+      # such county takes this entry's placeholder office, which no other county does, because the
+      # commissioners' entry applies to every other county (08 section 5.6 rule 2).
+      - key: 'home-rule-county-governing-body'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'city'
     offices:
       - key: 'philadelphia-district-attorney'
