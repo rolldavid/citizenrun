@@ -129,6 +129,9 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'record-reports.export': {},
   'record-overrides.export': {},
   'record-reports.sla': {},
+  'data-ops.ingest': {},
+  'data-ops.save-copy': { uploadId: SAMPLE_ID },
+  'data-ops.digest': {},
 };
 
 const LONG = 'a'.repeat(65);
@@ -218,7 +221,7 @@ describe('the job list', () => {
     const at = kinds.indexOf('push_credentials');
     expect(at).toBeGreaterThanOrEqual(0);
     expect(kinds[at + 1]).toBe('cost_projection');
-    expect(kinds.at(-1)).toBe('moderation_digest');
+    expect(kinds.slice(-2)).toEqual(['moderation_digest', 'data_digest']);
     expect(
       JOB_PAYLOADS['ops.alert'].safeParse({ kind: 'push_credentials', values: {} }).success,
     ).toBe(true);
@@ -444,12 +447,52 @@ describe('the job list', () => {
       expect(JOB_PAYLOADS[name].safeParse({ reportId: SAMPLE_ID }).success, name).toBe(false);
     }
     // The money load's names come first, then the two exports and the dispute clock.
-    expect(JOB_NAMES.slice(JOB_NAMES.indexOf('money.load'))).toEqual([
+    expect(
+      JOB_NAMES.slice(JOB_NAMES.indexOf('money.load'), JOB_NAMES.indexOf('money.load') + 4),
+    ).toEqual([
       'money.load',
       'record-reports.export',
       'record-overrides.export',
       'record-reports.sla',
     ]);
+  });
+
+  it('the data operations jobs, their payloads and policies', () => {
+    expect(JOB_NAMES.slice(JOB_NAMES.indexOf('record-reports.sla') + 1)).toEqual([
+      'data-ops.ingest',
+      'data-ops.save-copy',
+      'data-ops.digest',
+    ]);
+    expect(JOB_POLICIES['data-ops.ingest']).toBe('stately');
+    expect(JOB_POLICIES['data-ops.save-copy']).toBe('standard');
+    expect(JOB_POLICIES['data-ops.digest']).toBe('stately');
+    for (const name of ['data-ops.ingest', 'data-ops.digest'] as const) {
+      expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
+      expect(JOB_PAYLOADS[name].safeParse({ uploadId: SAMPLE_ID }).success, name).toBe(false);
+    }
+    const copy = JOB_PAYLOADS['data-ops.save-copy'];
+    expect(copy.safeParse({ uploadId: SAMPLE_ID }).success).toBe(true);
+    expect(copy.safeParse({}).success).toBe(false);
+    expect(copy.safeParse({ uploadId: 'owner-saves/zz/u-x.pdf' }).success).toBe(false);
+    expect(copy.safeParse({ uploadId: SAMPLE_ID, fileName: 'x.pdf' }).success).toBe(false);
+  });
+
+  it('the data digest alert takes flat short values', () => {
+    const schema = JOB_PAYLOADS['ops.alert'];
+    expect(OpsAlertKindSchema.options).toContain('data_digest');
+    const values = {
+      since: '2027-01-04',
+      failures: 2,
+      failure1: 'pipeline-crawl.yml · crawl: failure 2027-01-08',
+      owner1: 'ZZ · Fixture item',
+      ownerOpen: 7,
+      link: 'https://admin.example.test/admin/data',
+    };
+    expect(schema.safeParse({ kind: 'data_digest', values }).success).toBe(true);
+    expect(
+      schema.safeParse({ kind: 'data_digest', values: { ...values, owner1: 'x'.repeat(121) } })
+        .success,
+    ).toBe(false);
   });
 
   it('reports.sla takes its scope and nothing else', () => {
