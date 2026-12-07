@@ -198,6 +198,92 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'county-treasurer-1'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(Allegany|Cattaraugus|Cayuga|Chenango|Clinton|Columbia|Cortland|Delaware|Essex|Franklin|Fulton|Genesee|Greene|Hamilton|Jefferson|Lewis|Livingston|Madison) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+            quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
+            citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_even_year'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer-2'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(Niagara|Ontario|Orleans|Oswego|Otsego|St\. Lawrence|Saratoga|Schoharie|Schuyler|Seneca|Steuben|Tioga|Warren|Washington|Wayne|Wyoming|Yates) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+            quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
+            citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_even_year'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'county-executive'
         office_type: 'county-executive'
         applies_to:

@@ -434,6 +434,7 @@ export const NY_COUNTY_RUN_PLAN_TYPES = [
   'sheriff',
   'district-attorney',
   'county-clerk',
+  'county-treasurer',
 ] as const;
 
 const FILER_TRACKS: ReadonlySet<TrackKind> = new Set(['party_primary', 'independent']);

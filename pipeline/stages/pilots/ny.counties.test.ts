@@ -42,6 +42,7 @@ const FAMILY_TYPES = new Set([
   'county-commission',
   'county-executive',
   'county-clerk',
+  'county-treasurer',
   'district-attorney',
   'sheriff',
 ]);
@@ -155,6 +156,44 @@ const SUPERVISORS = new Set([
   'Washington',
   'Wayne',
   'Wyoming',
+]);
+/** The counties the Department of State's table lists with no charter, whose treasurer the County Law elects. */
+const NO_CHARTER = new Set([
+  'Allegany',
+  'Cattaraugus',
+  'Cayuga',
+  'Chenango',
+  'Clinton',
+  'Columbia',
+  'Cortland',
+  'Delaware',
+  'Essex',
+  'Franklin',
+  'Fulton',
+  'Genesee',
+  'Greene',
+  'Hamilton',
+  'Jefferson',
+  'Lewis',
+  'Livingston',
+  'Madison',
+  'Niagara',
+  'Ontario',
+  'Orleans',
+  'Oswego',
+  'Otsego',
+  'St. Lawrence',
+  'Saratoga',
+  'Schoharie',
+  'Schuyler',
+  'Seneca',
+  'Steuben',
+  'Tioga',
+  'Warren',
+  'Washington',
+  'Wayne',
+  'Wyoming',
+  'Yates',
 ]);
 /** The counties whose sheriff a charter makes appointive. */
 const APPOINTED_SHERIFF = new Set(['Nassau', 'Westchester']);
@@ -315,7 +354,7 @@ describe('New York counties fragment', () => {
       .filter((t) => t.kind === 'county' || t.key === 'city')
       .flatMap((t) => t.offices)
       .filter((o) => o.schedule.startsWith('ny_county_'));
-    expect(offices).toHaveLength(15);
+    expect(offices).toHaveLength(17);
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
       [NY_COUNTY_CONSTITUTIONAL, NY_COUNTY_EVEN_YEAR, NY_COUNTY_NYC].sort(),
     );
@@ -342,6 +381,8 @@ describe('New York counties fragment', () => {
       ['sheriff', 'sheriff', NY_COUNTY_CONSTITUTIONAL],
       ['county-clerk', 'county-clerk', NY_COUNTY_CONSTITUTIONAL],
       ['district-attorney', 'district-attorney', NY_COUNTY_CONSTITUTIONAL],
+      ['county-treasurer-1', 'county-treasurer', NY_COUNTY_EVEN_YEAR],
+      ['county-treasurer-2', 'county-treasurer', NY_COUNTY_EVEN_YEAR],
       ['county-executive', 'county-executive', NY_COUNTY_EVEN_YEAR],
       ['county-legislature', 'county-commission', NY_COUNTY_EVEN_YEAR],
     ]);
@@ -355,11 +396,15 @@ describe('New York counties fragment', () => {
 
   it('each county gets the offices its form of government gives', () => {
     expect(COUNTIES).toHaveLength(57);
+    expect(NO_CHARTER.size).toBe(35);
     for (const short of COUNTIES) {
       const name = `${short} County`;
       const expected = [`${name} Clerk`, `${name} District Attorney`];
       if (!APPOINTED_SHERIFF.has(short)) {
         expected.push(`${name} Sheriff`);
+      }
+      if (NO_CHARTER.has(short)) {
+        expected.push(`${name} Treasurer`);
       }
       if (EXECUTIVE.has(short)) {
         expected.push(`${name} Executive`);
@@ -388,6 +433,7 @@ describe('New York counties fragment', () => {
       ['Hamilton County Clerk', 'county-clerk', 1, hamilton, false],
       ['Hamilton County District Attorney', 'district-attorney', 1, hamilton, false],
       ['Hamilton County Sheriff', 'sheriff', 1, hamilton, false],
+      ['Hamilton County Treasurer', 'county-treasurer', 1, hamilton, false],
     ]);
     // Nassau's sheriff is appointed by the county executive (Nassau County Charter § 2001).
     const nassau = 'tiger:county:36059';
