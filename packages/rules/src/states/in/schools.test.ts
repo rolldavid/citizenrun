@@ -126,7 +126,9 @@ describe('IN school and education rules', () => {
     // The 2026 primary is Tuesday 5 May: the window opens 14 days later, Tuesday 19 May, and closes
     // at noon 30 days after that, Thursday 18 June; withdrawal closes at noon on 15 July.
     const out = tracks(SCHOOL_BOARD, GENERAL_2026);
-    expect(dates(out)).toEqual([['nonpartisan', '2026-05-19', '2026-06-18', '12:00', '2026-07-15']]);
+    expect(dates(out)).toEqual([
+      ['nonpartisan', '2026-05-19', '2026-06-18', '12:00', '2026-07-15'],
+    ]);
     const [track] = out;
     expect(track?.opensOn?.citation.citation).toBe('IC 3-8-2.5-4 (SEA 177, P.L. 34-2023)');
     expect(track?.closesTime?.citation.quote).toContain('end at noon');
