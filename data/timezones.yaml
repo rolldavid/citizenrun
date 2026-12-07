@@ -168,3 +168,22 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
   quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
   citation: 49 CFR 71.6
+
+- state: IN
+  default: America/Indiana/Indianapolis
+  county_overrides:
+    - { county_geoid: '18051', zone: America/Chicago }
+    - { county_geoid: '18073', zone: America/Chicago }
+    - { county_geoid: '18089', zone: America/Chicago }
+    - { county_geoid: '18091', zone: America/Chicago }
+    - { county_geoid: '18111', zone: America/Chicago }
+    - { county_geoid: '18123', zone: America/Chicago }
+    - { county_geoid: '18127', zone: America/Chicago }
+    - { county_geoid: '18129', zone: America/Chicago }
+    - { county_geoid: '18147', zone: America/Chicago }
+    - { county_geoid: '18149', zone: America/Chicago }
+    - { county_geoid: '18163', zone: America/Chicago }
+    - { county_geoid: '18173', zone: America/Chicago }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-5.html
+  quote: From the junction of the western boundary of the State of Michigan with the northern boundary of the State of Indiana easterly along the northern boundary of the State of Indiana to the east line of LaPorte County; thence southerly along the east line of LaPorte County to the north line of Starke County; thence east along the north line of Starke County to the west line of Marshall County; thence south along the west line of Marshall County; thence west along the north line of Pulaski County to the east line of Jasper County; thence south along the east line of Jasper County to the south line of Jasper County; thence west along the south lines of Jasper and Newton Counties to the western boundary of the State of Indiana; thence south along the western boundary of the State of Indiana to the north line of Gibson County; thence easterly and northerly along the north line of Gibson County to the west line of Pike County; thence south along the west line of Pike County to the north line of Warrick County; thence east along the north line of Warrick and Spencer Counties to the west line of Perry County; thence easterly and southerly along the north and east line of Perry County to the Indiana-Kentucky boundary.
+  citation: 49 CFR 71.5(b)

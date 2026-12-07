@@ -1,6 +1,7 @@
 import type { StateRules } from '../types.ts';
 import { caRules } from './ca.ts';
 import { ilRules } from './il.ts';
+import { inRules } from './in.ts';
 import { laRules } from './la.ts';
 import { meRules } from './me.ts';
 import { mnRules } from './mn.ts';
@@ -19,6 +20,7 @@ import { waRules } from './wa.ts';
 export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, StateRules>([
   ['CA', caRules],
   ['IL', ilRules],
+  ['IN', inRules],
   ['LA', laRules],
   ['ME', meRules],
   ['MN', mnRules],
