@@ -1,0 +1,692 @@
+# Maryland: municipalities (the municipal fragment, D-950). Maryland has no township governments.
+# Every municipality's structure is set by its own charter (Md. Const. Art. XI-E); Baltimore City's
+# by its Charter and the Election Law Article. Entries are written for Baltimore City and the five
+# most populous municipalities after it, whose charters were read; every other municipality takes
+# the legislative body's placeholder entry (08 section 5.6 rule 2).
+schema_version: 1
+state: MD
+calendar_pages:
+  - url: https://elections.maryland.gov/elections/municipal/index.html
+    scope: city
+    notes: The State Board of Elections' page of municipal elections by year; each municipality's own election day and filing deadlines are set by its charter.
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=4-304&enactments=false
+      quote: (a) (1) The legislative body of a municipality may initiate a proposed amendment to the municipal charter by a resolution that, except as otherwise provided in this subtitle, is adopted in the same manner as other resolutions in the municipality by a majority of all the individuals elected to the legislative body.
+      citation: Md. Code, Local Gov't § 4-304(a)(1)
+    offices:
+      - key: municipal-legislative-body
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Legislative Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: baltimore-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Baltimore city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/IV/index.full.html
+            quote: (1) The voters of Baltimore City shall elect a Mayor on the Tuesday next after the first Monday in November 2016, and on the same day and month in every succeeding fourth year.
+            citation: Baltimore City Charter, Art. IV, § 1(a)(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/IV/index.full.html
+          quote: The term of Mayor shall commence on the Tuesday next after the first Monday in December succeeding the election and continue for four years and until a successor shall have been elected and qualified.
+          citation: Baltimore City Charter, Art. IV, § 1(b)
+        term_limit_terms:
+          value: 2
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/IV/index.full.html
+          quote: A Mayor shall not hold office for more than 2 consecutive full terms of office and in no event shall hold the office for more than 8 years during any 12 year period.
+          citation: Baltimore City Charter, Art. IV, § 1(d)
+        schedule: md_muni_baltimore
+        track_set: md_muni_baltimore_filing
+        partisan:
+          value: true
+          source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-201&enactments=false
+          quote: (b) In Baltimore City, there shall be a primary election for municipal offices on the fourth Tuesday in April in the year in which the President of the United States is elected.
+          citation: Md. Code, Election Law § 8-201(b)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: over 25 years of age
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/IV/index.full.html
+            quote: The Mayor also shall be over 25 years of age, a citizen of the United States, and a resident of the City for at least 1 year next preceding the election and during the term of office.
+            citation: Baltimore City Charter, Art. IV, § 1(a)(2)
+          - kind: residency
+            value: resident of the City for at least 1 year next preceding the election and during the term of office
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/IV/index.full.html
+            quote: The Mayor also shall be over 25 years of age, a citizen of the United States, and a resident of the City for at least 1 year next preceding the election and during the term of office.
+            citation: Baltimore City Charter, Art. IV, § 1(a)(2)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: baltimore-comptroller
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Baltimore city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Comptroller'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/V/index.full.html
+            quote: (1) The voters of Baltimore City shall elect a Comptroller of the City on the Tuesday next after the first Monday in November 2016, and on the same day and month in every succeeding fourth year.
+            citation: Baltimore City Charter, Art. V, § 1(a)(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/V/index.full.html
+          quote: (3) The term of the Comptroller shall commence on the Tuesday next after the first Monday in December succeeding the election and shall continue for 4 years and until a successor has been elected and qualified.
+          citation: Baltimore City Charter, Art. V, § 1(a)(3)
+        term_limit_terms:
+          value: 2
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/V/index.full.html
+          quote: (5) A Comptroller shall not hold office for more than 2 consecutive full terms of office
+          citation: Baltimore City Charter, Art. V, § 1(a)(5)
+        schedule: md_muni_baltimore
+        track_set: md_muni_baltimore_filing
+        partisan:
+          value: true
+          source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-201&enactments=false
+          quote: (b) In Baltimore City, there shall be a primary election for municipal offices on the fourth Tuesday in April in the year in which the President of the United States is elected.
+          citation: Md. Code, Election Law § 8-201(b)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: the same qualifications as the Charter prescribes for the Mayor
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/V/index.full.html
+            quote: (2) The Comptroller shall possess the same qualifications as prescribed in this Charter for the Mayor.
+            citation: Baltimore City Charter, Art. V, § 1(a)(2)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: baltimore-council-president
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Baltimore city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council President'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+            quote: At the same time that they elect the members, the voters shall elect from Baltimore City at large, a person to be the President of the City Council, who shall possess the qualifications required for the Mayor of the City.
+            citation: Baltimore City Charter, Art. III, § 3(a)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms:
+          value: 2
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+          quote: The President of the City Council shall not hold office for more than 2 consecutive full terms of office and in no event shall hold the office for more than 8 years during any 12 year period.
+          citation: Baltimore City Charter, Art. III, § 3(c)
+        schedule: md_muni_baltimore
+        track_set: md_muni_baltimore_filing
+        partisan:
+          value: true
+          source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-201&enactments=false
+          quote: (b) In Baltimore City, there shall be a primary election for municipal offices on the fourth Tuesday in April in the year in which the President of the United States is elected.
+          citation: Md. Code, Election Law § 8-201(b)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: the qualifications required for the Mayor
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+            quote: At the same time that they elect the members, the voters shall elect from Baltimore City at large, a person to be the President of the City Council, who shall possess the qualifications required for the Mayor of the City.
+            citation: Baltimore City Charter, Art. III, § 3(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: baltimore-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Baltimore city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 14
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+            quote: The Council shall consist of fourteen members in addition to the President. There shall be fourteen districts with one member elected from each district.
+            citation: Baltimore City Charter, Art. III, § 2(b)
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+          quote: (2) Their term of office shall commence on the Thursday next after the first Monday in December succeeding their election and shall continue for 4 years.
+          citation: Baltimore City Charter, Art. III, § 2(a)(2)
+        term_limit_terms:
+          value: 2
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+          quote: A member of the City Council shall not hold office for more than 2 consecutive full terms of office and in no event shall hold the office for more than 8 years during any 12 year period.
+          citation: Baltimore City Charter, Art. III, § 2(e)
+        schedule: md_muni_baltimore
+        track_set: md_muni_baltimore_filing
+        partisan:
+          value: true
+          source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-201&enactments=false
+          quote: (b) In Baltimore City, there shall be a primary election for municipal offices on the fourth Tuesday in April in the year in which the President of the United States is elected.
+          citation: Md. Code, Election Law § 8-201(b)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+            quote: Members of the City Council, except the President whose qualifications are provided for in Section 3, shall be citizens of the United States, at least 18 years old, and registered voters of Baltimore City.
+            citation: Baltimore City Charter, Art. III, § 1(b)
+          - kind: registered_voter
+            value: registered voter of Baltimore City
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+            quote: Members of the City Council, except the President whose qualifications are provided for in Section 3, shall be citizens of the United States, at least 18 years old, and registered voters of Baltimore City.
+            citation: Baltimore City Charter, Art. III, § 1(b)
+          - kind: residency
+            value: resident of the council district for at least 1 year next preceding the election and during the term
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+            quote: They also shall be residents of the districts the members have been chosen to represent for at least 1 year next preceding their election, except as provided in Section 7(e), and during their term of office.
+            citation: Baltimore City Charter, Art. III, § 1(b)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: frederick-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Frederick city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+            quote: The City shall be governed by a Mayor and five Aldermen to be elected as provided in this Charter.
+            citation: Charter of the City of Frederick, Art. I, § 4
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+          quote: All executive powers of the City are vested in a Mayor, who will be elected as provided in this Charter and who shall hold office for a term of four years or until a successor is elected and
+          citation: Charter of the City of Frederick, Art. III, § 1
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan:
+          value: true
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+          quote: (a) Candidates for Mayor or Alderman affiliated with either of the two principal political parties, as defined by Maryland law, will be nominated by direct primary election.
+          citation: Charter of the City of Frederick, Art. V, § 6(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: frederick-aldermen
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Frederick city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+            quote: The legislative powers of the City are vested in a Board of Aldermen consisting of five Aldermen elected as provided in this Charter, who shall hold office for a term of four years or until their successors are elected and qualified.
+            citation: Charter of the City of Frederick, Art. II, § 1
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+          quote: The legislative powers of the City are vested in a Board of Aldermen consisting of five Aldermen elected as provided in this Charter, who shall hold office for a term of four years or until their successors are elected and qualified.
+          citation: Charter of the City of Frederick, Art. II, § 1
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan:
+          value: true
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+          quote: (a) Candidates for Mayor or Alderman affiliated with either of the two principal political parties, as defined by Maryland law, will be nominated by direct primary election.
+          citation: Charter of the City of Frederick, Art. V, § 6(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: gaithersburg-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Gaithersburg city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+            quote: On the first Tuesday after the first Monday in November 2001 and every fourth year thereafter the qualified voters of the City shall elect a Mayor and two (2) Council members.
+            citation: Gaithersburg City Charter, § 31
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+          quote: The mayor shall be elected as hereinafter provided and accept [except] as hereinafter provided shall hold office for a term of four years or until his successor shall take office.
+          citation: Gaithersburg City Charter, § 14
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan:
+          value: false
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+          quote: Candidates’ names shall appear in alphabetical order for the office sought on the ballots or on the voting machine labels, with no party designations of any kind.
+          citation: Gaithersburg City Charter, § 30(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: gaithersburg-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Gaithersburg city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+            quote: All legislative powers of the city shall be vested in a council consisting of five council members who shall be elected as hereinafter provided and who shall hold office for a term of four years or until their successors shall take office.
+            citation: Gaithersburg City Charter, § 3
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+          quote: All legislative powers of the city shall be vested in a council consisting of five council members who shall be elected as hereinafter provided and who shall hold office for a term of four years or until their successors shall take office.
+          citation: Gaithersburg City Charter, § 3
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2001
+          - group: B
+            seats: 3
+            every: 4
+            first: 2003
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+          quote: All legislative powers of the city shall be vested in a council consisting of five council members who shall be elected as hereinafter provided and who shall hold office for a term of four years or until their successors shall take office.
+          citation: Gaithersburg City Charter, § 3
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan:
+          value: false
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+          quote: Candidates’ names shall appear in alphabetical order for the office sought on the ballots or on the voting machine labels, with no party designations of any kind.
+          citation: Gaithersburg City Charter, § 30(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: rockville-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Rockville city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: On the next Tuesday after the first Monday in the month of November in every fourth year beginning in the year 2015, the qualified voters of the City shall elect one (1) person as Mayor and six (6) persons as Councilmembers to serve for terms of four (4) years.
+            citation: Charter of the City of Rockville, Art. III, § 4
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+          quote: On the next Tuesday after the first Monday in the month of November in every fourth year beginning in the year 2015, the qualified voters of the City shall elect one (1) person as Mayor and six (6) persons as Councilmembers to serve for terms of four (4) years.
+          citation: Charter of the City of Rockville, Art. III, § 4
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: b. The Mayor and Councilmembers must be registered voters and must have resided in the city for at least one year immediately preceding their election or appointment.
+            citation: Charter of the City of Rockville, Art. II, § 1(b)
+          - kind: residency
+            value: resided in the city for at least one year immediately preceding the election
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: b. The Mayor and Councilmembers must be registered voters and must have resided in the city for at least one year immediately preceding their election or appointment.
+            citation: Charter of the City of Rockville, Art. II, § 1(b)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: rockville-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Rockville city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: On the next Tuesday after the first Monday in the month of November in every fourth year beginning in the year 2015, the qualified voters of the City shall elect one (1) person as Mayor and six (6) persons as Councilmembers to serve for terms of four (4) years.
+            citation: Charter of the City of Rockville, Art. III, § 4
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+          quote: On the next Tuesday after the first Monday in the month of November in every fourth year beginning in the year 2015, the qualified voters of the City shall elect one (1) person as Mayor and six (6) persons as Councilmembers to serve for terms of four (4) years.
+          citation: Charter of the City of Rockville, Art. III, § 4
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: b. The Mayor and Councilmembers must be registered voters and must have resided in the city for at least one year immediately preceding their election or appointment.
+            citation: Charter of the City of Rockville, Art. II, § 1(b)
+          - kind: residency
+            value: resided in the city for at least one year immediately preceding the election
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: b. The Mayor and Councilmembers must be registered voters and must have resided in the city for at least one year immediately preceding their election or appointment.
+            citation: Charter of the City of Rockville, Art. II, § 1(b)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: bowie-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Bowie city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, one person shall be elected at large to serve as Mayor.
+            citation: Bowie City Charter, § 29
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+          quote: The Mayor shall be elected as provided in this Charter and beginning with the Mayor elected in 2015 shall hold office for a term of four years or until his successor is elected and sworn in, whichever is later.
+          citation: Bowie City Charter, § 14
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan:
+          value: false
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+          quote: All municipal elections in the City shall be conducted on a nonpartisan basis, and no ballot shall carry any party affiliation.
+          citation: Bowie City Charter, § 31A
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: bowie-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Bowie city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: mixed
+          count:
+            value: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, four persons respectively from Council Districts 1, 2, 3, and 4 shall be elected by the duly qualified and registered voters of said District and two persons from any Council District shall be elected at large.
+            citation: Bowie City Charter, § 30
+          district_count:
+            value: 4
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, four persons respectively from Council Districts 1, 2, 3, and 4 shall be elected by the duly qualified and registered voters of said District and two persons from any Council District shall be elected at large.
+            citation: Bowie City Charter, § 30
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+          quote: Such Councilmembers shall be elected as provided in this charter and, beginning with the officials elected in 2015, shall hold office for a term of four years or until Councilmembers elected to succeed them take office, whichever is later.
+          citation: Bowie City Charter, § 3
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan:
+          value: false
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+          quote: All municipal elections in the City shall be conducted on a nonpartisan basis, and no ballot shall carry any party affiliation.
+          citation: Bowie City Charter, § 31A
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: hagerstown-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Hagerstown city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+            quote: The qualified voters of the City shall elect five persons as Councilmembers, and one person for Mayor, to serve for the term of four years or until their successor or successors are duly elected and qualified.
+            citation: Charter of the City of Hagerstown, § 504
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+          quote: The qualified voters of the City shall elect five persons as Councilmembers, and one person for Mayor, to serve for the term of four years or until their successor or successors are duly elected and qualified.
+          citation: Charter of the City of Hagerstown, § 504
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan:
+          value: false
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+          quote: The two persons with the highest number of votes for Mayor in a non–partisan primary election shall become candidates for Mayor in a non–partisan general election.
+          citation: Charter of the City of Hagerstown, § 503
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: hagerstown-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Hagerstown city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+            quote: The qualified voters of the City shall elect five persons as Councilmembers, and one person for Mayor, to serve for the term of four years or until their successor or successors are duly elected and qualified.
+            citation: Charter of the City of Hagerstown, § 504
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+          quote: The qualified voters of the City shall elect five persons as Councilmembers, and one person for Mayor, to serve for the term of four years or until their successor or successors are duly elected and qualified.
+          citation: Charter of the City of Hagerstown, § 504
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan:
+          value: false
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+          quote: Beginning in 2016, the ten persons with the highest number of votes for City Council in a non–partisan primary election shall become candidates for City Council in a non–partisan general election.
+          citation: Charter of the City of Hagerstown, § 503
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
