@@ -5,12 +5,17 @@
 // judge of a court of record who has won a partisan election then stands for retention on a
 // nonpartisan ballot at the general election in the last year of each term (art. VI, § 33;
 // §§ 1-26-2 to 1-26-6). Magistrates and probate judges are elected at the general elections at
-// which the governor is elected (§§ 35-1-3, 34-7-2) and stand for no retention.
+// which the governor is elected (§§ 35-1-3, 34-7-2) and stand for no retention. Municipal judges
+// are elected for four years at a regular municipal election (§ 35-14-4(A)): the nonpartisan regular
+// local election of odd Novembers (§ 1-22-3(A)) or the municipal officer election of even Marches
+// (§ 1-22-3.1(A)), each with its declaration and write-in filing days; Los Alamos County, an
+// H class county, elects its municipal judge as a county office at the general election.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
   TUESDAY,
   addDays,
+  daysBefore,
   firstWeekdayAfter,
   isBusinessDay,
   novemberElectionDay,
@@ -39,6 +44,22 @@ export const NM_COURT_MAGISTRATE = 'nm_court_magistrate';
 export const NM_COURT_PROBATE = 'nm_court_probate';
 /** Every court office of the family: a party's primary, independent and write-in candidates. */
 export const NM_COURT_PARTISAN = 'nm_court_partisan';
+/** Los Alamos County's municipal judge, elected with its county offices (2026, 2030, ...). */
+export const NM_COURT_COUNTY_MUNICIPAL = 'nm_court_county_municipal';
+/** Every regular local election: a municipal court of several judges elected in turn. */
+export const NM_COURT_MUNI_LOCAL = 'nm_court_muni_local';
+/** The regular local elections of 2025, 2029, ...: judges elected in 2025 to a four-year term. */
+export const NM_COURT_MUNI_LOCAL_2025 = 'nm_court_muni_local_2025';
+/** The regular local elections of 2023, 2027, ...: judges elected in 2023 to a four-year term. */
+export const NM_COURT_MUNI_LOCAL_2027 = 'nm_court_muni_local_2027';
+/** The municipal officer elections of 2026, 2030, ...: judges elected in 2026 to a four-year term. */
+export const NM_COURT_MUNI_OFFICER_2026 = 'nm_court_muni_officer_2026';
+/** A municipal judge whose election year no published proclamation read gives: no contest. */
+export const NM_COURT_MUNI_UNANCHORED = 'nm_court_muni_unanchored';
+/** The declaration of candidacy and the write-in declaration of the regular local election. */
+export const NM_COURT_MUNI_LOCAL_FILING = 'nm_court_muni_local_filing';
+/** The declaration of candidacy and the write-in declaration of the municipal officer election. */
+export const NM_COURT_MUNI_OFFICER_FILING = 'nm_court_muni_officer_filing';
 
 /** The office types this part answers the run plan of. */
 export const NM_COURT_OFFICE_TYPES: readonly string[] = ['state-appellate-judge', 'trial-judge'];
@@ -93,7 +114,7 @@ function yearOf(d: IsoDate): number {
 
 // --- the offices ---
 
-type Court = 'appellate' | 'district' | 'metropolitan' | 'magistrate' | 'probate';
+type Court = 'appellate' | 'district' | 'metropolitan' | 'magistrate' | 'county_office';
 
 /** The court of a template key of data/templates/nm/courts.yaml. */
 function courtOf(office: OfficeRef): Court {
@@ -110,8 +131,10 @@ function courtOf(office: OfficeRef): Court {
   if (key.startsWith('magistrate-court-')) {
     return 'magistrate';
   }
-  if (key === 'probate-judge') {
-    return 'probate';
+  // A county office listed in the proclamation (§ 1-8-21(C)): the probate judge, and Los Alamos
+  // County's municipal judge (§ 35-14-1(A): "municipality" includes H class counties).
+  if (key === 'probate-judge' || key === 'municipal-judge-los-alamos') {
+    return 'county_office';
   }
   throw new RangeError(`NM courts: unknown office ${key}`);
 }
@@ -210,10 +233,14 @@ function contest(
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   const schedule = office.schedule;
+  if (MUNICIPAL_SCHEDULES.has(schedule)) {
+    return municipalContests(schedule, year);
+  }
   if (
     schedule !== NM_COURT_JUDICIAL &&
     schedule !== NM_COURT_MAGISTRATE &&
-    schedule !== NM_COURT_PROBATE
+    schedule !== NM_COURT_PROBATE &&
+    schedule !== NM_COURT_COUNTY_MUNICIPAL
   ) {
     throw new RangeError(`NM courts: unknown schedule ${schedule}`);
   }
@@ -232,11 +259,180 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     case NM_COURT_PROBATE:
       out.push(contest(election, 'general', null, PROBATE_CYCLE));
       return out;
+    case NM_COURT_COUNTY_MUNICIPAL:
+      out.push(contest(election, 'general', null, MUNICIPAL_TERM));
+      return out;
     case NM_COURT_JUDICIAL:
       out.push(contest(election, 'general', null, GENERAL_DAY));
       out.push(contest(election, 'retention', null, retentionDay(office)));
       return out;
   }
+}
+
+// --- the municipal courts (§§ 35-14-1, 35-14-4; the Local Election Act) ---
+
+const MUNICIPAL_TERM = cite(
+  'NMSA 1978, § 35-14-4(A)',
+  CH35,
+  'Municipal judges shall be elected, for terms of four years, at a regular municipal election.',
+);
+/** Laws 2019, ch. 212, the Local Election Act, signed on April 3, 2019. */
+const LOCAL_ELECTION_ACT: IsoDate = '2019-04-03';
+
+function lea(section: string, quote: string): Citation {
+  return cite(`NMSA 1978, § ${section}`, CH1, quote, LOCAL_ELECTION_ACT);
+}
+
+const LOCAL_ELECTION = lea(
+  '1-22-3(A)',
+  'A regular local election shall be held on the first Tuesday after the first Monday in November of each odd-numbered year.',
+);
+const OFFICER_ELECTION = lea(
+  '1-22-3.1(A)',
+  'All municipalities shall elect their municipal officers pursuant to this section on the municipal officer election day, which is the first Tuesday in March of even-numbered years, unless the municipality has opted in to the election of its municipal officers at the regular local election.',
+);
+
+const MUNICIPAL_SCHEDULES: ReadonlySet<string> = new Set([
+  NM_COURT_MUNI_LOCAL,
+  NM_COURT_MUNI_LOCAL_2025,
+  NM_COURT_MUNI_LOCAL_2027,
+  NM_COURT_MUNI_OFFICER_2026,
+  NM_COURT_MUNI_UNANCHORED,
+]);
+
+/** The first Tuesday after the first Monday in November of an odd year (§ 1-22-3(A)). */
+export function localElectionDay(year: number): IsoDate {
+  return novemberElectionDay(year);
+}
+
+/** The first Tuesday in March of an even year (§ 1-22-3.1(A)). */
+export function officerElectionDay(year: number): IsoDate {
+  return nthWeekdayOfMonth(year, 3, TUESDAY, 1);
+}
+
+/** True when `year` is a whole number of four-year terms from `anchor`. */
+function inFourYearCycle(year: number, anchor: number): boolean {
+  return (((year - anchor) % 4) + 4) % 4 === 0;
+}
+
+function municipalContests(schedule: string, year: number): readonly ContestOut[] {
+  const local = year % 2 === 1;
+  const localContest = (): readonly ContestOut[] => [
+    contest(localElectionDay(year), 'general', null, LOCAL_ELECTION),
+  ];
+  switch (schedule) {
+    case NM_COURT_MUNI_LOCAL:
+      return local ? localContest() : [];
+    case NM_COURT_MUNI_LOCAL_2025:
+      return local && inFourYearCycle(year, 2025) ? localContest() : [];
+    case NM_COURT_MUNI_LOCAL_2027:
+      return local && inFourYearCycle(year, 2027) ? localContest() : [];
+    case NM_COURT_MUNI_OFFICER_2026:
+      return !local && inFourYearCycle(year, 2026)
+        ? [contest(officerElectionDay(year), 'general', null, OFFICER_ELECTION)]
+        : [];
+    default:
+      return [];
+  }
+}
+
+const LOCAL_DECLARATION = lea(
+  '1-22-7(A)',
+  'A candidate for a position that will be filled at a regular local election shall file a declaration of candidacy with the proper filing officer between 9:00 a.m. and 5:00 p.m. on the seventieth day before the date of the regular local election.',
+);
+const LOCAL_WRITE_IN = lea(
+  '1-22-8.1(C)',
+  'The declaration shall be filed between 9:00 a.m. and 5:00 p.m. on the sixty-third day preceding the date of the election.',
+);
+const OFFICER_DECLARATION = lea(
+  '1-22-3.1(E)(3)',
+  'declarations of candidacy for municipal officer elections shall be filed between 9:00 a.m. and 5:00 p.m. on the fifty-sixth day before the election.',
+);
+const OFFICER_WRITE_IN = lea(
+  '1-22-3.1(E)(4)',
+  'write-in candidates for municipal officer elections shall file declarations of candidacy between 9:00 a.m. and 5:00 p.m. on the forty-ninth day before the election.',
+);
+const MUNICIPAL_CLERK = lea(
+  '1-22-3.1(D)(2)',
+  'for a municipal officer election, when the Local Election Act or the Election Code references a process or procedure to be conducted by the county clerk in the administration of a regular local election, the process or procedure shall instead be fulfilled and administered by the municipal clerk;',
+);
+const LOCAL_WITHDRAWAL = lea(
+  '1-10-6(D)',
+  "A candidate's name shall not be printed on the ballot if at least seventy days before a general election, sixty-three days before a primary election or regular local election or seven days after the filing day for declarations of candidacy for any other election:",
+);
+
+/** `unrolled`, or the next business day when it is not one (§ 1-1-22). */
+function nextBusinessDay(
+  unrolled: IsoDate,
+  rule: Citation,
+  holidays: StateHolidays,
+): Computed<IsoDate> {
+  const calendar = calendarAround(unrolled, holidays);
+  let value = unrolled;
+  while (!isBusinessDay(value, calendar)) {
+    value = addDays(value, 1);
+  }
+  return { value, citation: value === unrolled ? rule : NEXT_BUSINESS_DAY };
+}
+
+function municipalTrack(
+  kind: 'nonpartisan' | 'write_in',
+  rule: Citation,
+  day: Computed<IsoDate>,
+  whereToFile: Computed<string>,
+  withdrawalDeadline: Computed<IsoDate> | null,
+): TrackOut {
+  return {
+    track: kind,
+    // The section that sets the day states the hours (9:00 a.m. to 5:00 p.m.).
+    ...oneDay(day, rule),
+    petitionOpens: null,
+    petitionDue: null,
+    // A municipality's petition or fee, where it asks one, is set by its own ordinance (D-330).
+    fee: null,
+    signatures: null,
+    alternatives: [],
+    whereToFile,
+    withdrawalDeadline,
+  };
+}
+
+/** The declaration (`nonpartisan`) and write-in filing days of a municipal judge's election. */
+function municipalTracks(
+  office: OfficeRef,
+  contestRef: ContestRef,
+  holidays: StateHolidays,
+): readonly TrackOut[] {
+  if (contestRef.kind !== 'general' || contestRef.date < LOCAL_ELECTION_ACT) {
+    return [];
+  }
+  const before = (days: number, rule: Citation): Computed<IsoDate> =>
+    nextBusinessDay(daysBefore(contestRef.date, days), rule, holidays);
+  if (office.trackSet === NM_COURT_MUNI_LOCAL_FILING) {
+    const county: Computed<string> = { value: COUNTY_CLERK, citation: FILED_WITH_COUNTY };
+    return [
+      municipalTrack(
+        'nonpartisan',
+        LOCAL_DECLARATION,
+        before(70, LOCAL_DECLARATION),
+        county,
+        before(63, LOCAL_WITHDRAWAL),
+      ),
+      municipalTrack('write_in', LOCAL_WRITE_IN, before(63, LOCAL_WRITE_IN), county, null),
+    ];
+  }
+  const clerk: Computed<string> = { value: 'the municipal clerk', citation: MUNICIPAL_CLERK };
+  const declaration = before(56, OFFICER_DECLARATION);
+  return [
+    municipalTrack(
+      'nonpartisan',
+      OFFICER_DECLARATION,
+      declaration,
+      clerk,
+      nextBusinessDay(addDays(declaration.value, 7), LOCAL_WITHDRAWAL, holidays),
+    ),
+    municipalTrack('write_in', OFFICER_WRITE_IN, before(49, OFFICER_WRITE_IN), clerk, null),
+  ];
 }
 
 // --- the filing days ---
@@ -362,7 +558,7 @@ function primarySigners(office: OfficeRef, contestDate: IsoDate): Computed<Signa
   switch (courtOf(office)) {
     case 'appellate':
       return { value: governorVotes(2), citation: SIGNERS_STATEWIDE };
-    case 'probate':
+    case 'county_office':
       return null;
     case 'district':
     case 'metropolitan':
@@ -420,7 +616,7 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate): TrackOut {
       ? nthWeekdayOfMonth(year, 2, TUESDAY, 1)
       : nthWeekdayOfMonth(year, 3, TUESDAY, 2);
   const day: Computed<IsoDate> = { value: closes, citation: rule };
-  const probate = court === 'probate';
+  const probate = court === 'county_office';
   const fee: Computed<FeeRule> | null = !probate
     ? null
     : amended(primary)
@@ -492,7 +688,7 @@ function independentTrack(office: OfficeRef, election: IsoDate, holidays: StateH
     // § 1-8-51(E): two percent of the vote for governor in the county; a judicial office's petition
     // needs two-thirds of that, which no signature rule kind states exactly, so it is not known yet.
     signatures:
-      courtOf(office) === 'probate' && amended(election)
+      courtOf(office) === 'county_office' && amended(election)
         ? { value: governorVotes(2), citation: INDEPENDENT_SIGNERS }
         : null,
     alternatives: [],
@@ -542,6 +738,12 @@ function filingTracks(
   contestRef: ContestRef,
   holidays: StateHolidays,
 ): readonly TrackOut[] {
+  if (
+    office.trackSet === NM_COURT_MUNI_LOCAL_FILING ||
+    office.trackSet === NM_COURT_MUNI_OFFICER_FILING
+  ) {
+    return municipalTracks(office, contestRef, holidays);
+  }
   if (office.trackSet !== NM_COURT_PARTISAN) {
     throw new RangeError(`NM courts: unknown track set ${office.trackSet}`);
   }
@@ -560,7 +762,7 @@ function filingTracks(
       ];
     case 'retention': {
       const court = courtOf(office);
-      return court === 'magistrate' || court === 'probate'
+      return court === 'magistrate' || court === 'county_office'
         ? []
         : [retentionTrack(office, contestRef.date, holidays)];
     }
@@ -585,7 +787,8 @@ const STATE_CANVASS = code(
  * county is declared by its county canvassing board, on no fixed day (D-322).
  */
 function certificationDate(office: OfficeRef, contestRef: ContestRef): Computed<IsoDate> | null {
-  if (contestRef.date < FIRST_SERVED_DATE) {
+  // A municipal judge's result is the county canvassing board's (D-322): no fixed day.
+  if (contestRef.date < FIRST_SERVED_DATE || office.trackSet !== NM_COURT_PARTISAN) {
     return null;
   }
   const court = courtOf(office);
@@ -702,6 +905,10 @@ const APPELLATE_RETENTION = template({
   file_paperwork: note(RETENTION_IN_PERSON),
 });
 const TRIAL_RETENTION = APPELLATE_RETENTION;
+/** A municipal judge files a declaration of candidacy on the election's one filing day. */
+const MUNICIPAL_NONPARTISAN = template({
+  prepare_declaration: note(MUNICIPAL_TERM),
+});
 
 type Plans = {
   readonly primary: RunPlanTemplate;
@@ -740,6 +947,7 @@ function runPlan(
     case 'incumbent':
       return plans.retention;
     case 'nonpartisan':
+      return officeTypeId === 'trial-judge' ? MUNICIPAL_NONPARTISAN : null;
     case 'write_in':
       return null;
   }
@@ -747,8 +955,18 @@ function runPlan(
 
 export const nmCourtsPart: StateRulesPart = {
   family: 'courts',
-  schedules: [NM_COURT_JUDICIAL, NM_COURT_MAGISTRATE, NM_COURT_PROBATE],
-  trackSets: [NM_COURT_PARTISAN],
+  schedules: [
+    NM_COURT_JUDICIAL,
+    NM_COURT_MAGISTRATE,
+    NM_COURT_PROBATE,
+    NM_COURT_COUNTY_MUNICIPAL,
+    NM_COURT_MUNI_LOCAL,
+    NM_COURT_MUNI_LOCAL_2025,
+    NM_COURT_MUNI_LOCAL_2027,
+    NM_COURT_MUNI_OFFICER_2026,
+    NM_COURT_MUNI_UNANCHORED,
+  ],
+  trackSets: [NM_COURT_PARTISAN, NM_COURT_MUNI_LOCAL_FILING, NM_COURT_MUNI_OFFICER_FILING],
   runPlanOfficeTypes: NM_COURT_OFFICE_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: contestRef }, holidays) =>

@@ -6,6 +6,7 @@ import {
   DISTRICT_COURT_FIRST,
   MAGISTRATE_SANTA_FE,
   METROPOLITAN_COURT,
+  MUNICIPAL_LOS_ALAMOS,
   PROBATE_SANTA_FE,
 } from './offices.ts';
 
@@ -80,6 +81,13 @@ export const fixture: RulesFixture = {
       expect: [...PRIMARIES, GENERAL],
       quote: `${DAYS} … SANTA FE COUNTY … ONE PROBATE JUDGE`,
     },
+    {
+      id: 'nm-2026-municipal-los-alamos-elections',
+      office: MUNICIPAL_LOS_ALAMOS,
+      year: 2026,
+      expect: [...PRIMARIES, GENERAL],
+      quote: `${DAYS} … LOS ALAMOS COUNTY ONE MAGISTRATE JUDGE ONE MUNICIPAL JUDGE`,
+    },
   ],
   cases: [
     {
@@ -152,6 +160,20 @@ export const fixture: RulesFixture = {
     {
       id: 'nm-2026-probate-santa-fe-general',
       office: PROBATE_SANTA_FE,
+      contest: GENERAL,
+      expect: [{ track: 'independent', ...JUNE_25 }],
+      quote: COUNTY_GENERAL,
+    },
+    {
+      id: 'nm-2026-municipal-los-alamos-primary',
+      office: MUNICIPAL_LOS_ALAMOS,
+      contest: PRIMARY,
+      expect: [{ track: 'party_primary', ...MARCH_10 }],
+      quote: COUNTY_FILING,
+    },
+    {
+      id: 'nm-2026-municipal-los-alamos-general',
+      office: MUNICIPAL_LOS_ALAMOS,
       contest: GENERAL,
       expect: [{ track: 'independent', ...JUNE_25 }],
       quote: COUNTY_GENERAL,

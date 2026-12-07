@@ -5,6 +5,11 @@ import {
   DISTRICT_COURT_FIRST,
   MAGISTRATE_SANTA_FE,
   METROPOLITAN_COURT,
+  MUNICIPAL_LOCAL_2025,
+  MUNICIPAL_LOCAL_2027,
+  MUNICIPAL_LOCAL_EVERY,
+  MUNICIPAL_LOS_ALAMOS,
+  MUNICIPAL_OFFICER_2026,
   PROBATE_SANTA_FE,
 } from '../../__fixtures__/nm/courts/offices.ts';
 import { federalHolidays } from '../../dates.ts';
@@ -18,11 +23,21 @@ import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   ELECTION_CHANGES_2023,
   FIRST_SERVED_DATE,
+  NM_COURT_COUNTY_MUNICIPAL,
   NM_COURT_JUDICIAL,
   NM_COURT_MAGISTRATE,
+  NM_COURT_MUNI_LOCAL,
+  NM_COURT_MUNI_LOCAL_2025,
+  NM_COURT_MUNI_LOCAL_2027,
+  NM_COURT_MUNI_LOCAL_FILING,
+  NM_COURT_MUNI_OFFICER_2026,
+  NM_COURT_MUNI_OFFICER_FILING,
+  NM_COURT_MUNI_UNANCHORED,
   NM_COURT_PARTISAN,
   NM_COURT_PROBATE,
   isGovernorYear,
+  localElectionDay,
+  officerElectionDay,
   nmCourtsPart,
   primaryDay,
   primaryParties,
@@ -51,7 +66,36 @@ const TUESDAYS =
 const THURSDAY =
   'NMSA 1978, §§ 1-8-52(A), 1-8-66(A) and 1-26-2(C) fix the filing day on the twenty-third day after the primary, the first Tuesday after the first Monday in June (2 to 8 June): a Thursday from 25 June to 1 July, on which no holiday falls';
 
+const LOCAL_TUESDAYS =
+  'NMSA 1978, §§ 1-22-7(A) and 1-22-8.1(C) fix the filing days on the seventieth and the sixty-third day before the regular local election, the first Tuesday after the first Monday in November (2 to 8 November): Tuesdays from 24 to 30 August and from 31 August to 6 September, on which no holiday falls';
+const OFFICER_TUESDAYS =
+  'NMSA 1978, § 1-22-3.1(E)(3) and (4) fix the filing days on the fifty-sixth and the forty-ninth day before the municipal officer election, the first Tuesday in March (1 to 7 March): Tuesdays from 4 to 10 January and from 11 to 17 January, on which no holiday falls';
+
 const declaredRules: readonly RuleDeclaration[] = [
+  {
+    id: 'nm.nm_court_muni_local_filing.nonpartisan',
+    trackSet: NM_COURT_MUNI_LOCAL_FILING,
+    track: 'nonpartisan',
+    rolled: { never: true, fields: ['opensOn', 'closesOn'], reason: LOCAL_TUESDAYS },
+  },
+  {
+    id: 'nm.nm_court_muni_local_filing.write_in',
+    trackSet: NM_COURT_MUNI_LOCAL_FILING,
+    track: 'write_in',
+    rolled: { never: true, fields: ['opensOn', 'closesOn'], reason: LOCAL_TUESDAYS },
+  },
+  {
+    id: 'nm.nm_court_muni_officer_filing.nonpartisan',
+    trackSet: NM_COURT_MUNI_OFFICER_FILING,
+    track: 'nonpartisan',
+    rolled: { never: true, fields: ['opensOn', 'closesOn'], reason: OFFICER_TUESDAYS },
+  },
+  {
+    id: 'nm.nm_court_muni_officer_filing.write_in',
+    trackSet: NM_COURT_MUNI_OFFICER_FILING,
+    track: 'write_in',
+    rolled: { never: true, fields: ['opensOn', 'closesOn'], reason: OFFICER_TUESDAYS },
+  },
   {
     id: 'nm.nm_court_partisan.party_primary',
     trackSet: NM_COURT_PARTISAN,
@@ -84,7 +128,13 @@ describe('the courts part', () => {
     rules,
     fixtures: NM_COURTS_FIXTURES,
     declaredRules,
-    officialHosts: ['sos.nm.gov', 'santafecountynm.gov', 'nmonesource.com'],
+    officialHosts: [
+      'sos.nm.gov',
+      'santafecountynm.gov',
+      'nmonesource.com',
+      'taosnm.gov',
+      'rrnm.gov',
+    ],
     // Every judge is nominated at a party primary or files as an independent (§§ 1-8-21, 1-8-52).
     partisanOfficeTypes: ['state-appellate-judge', 'trial-judge'],
     partyPrimaryExempt: false,
@@ -108,6 +158,7 @@ function tracks(ref: OfficeRef, contest: ContestRef) {
   return rules.filingTracks({ office: ref, contest });
 }
 
+const COUNTY_CLERK = 'the county clerk of the county in which the candidate resides';
 const PRIMARY_2028: ContestRef = { date: '2028-06-06', kind: 'primary', party: 'democratic' };
 const GENERAL_2026: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
 
@@ -116,16 +167,26 @@ describe('New Mexico courts part', () => {
     expect(
       NM_COURTS_FIXTURES.map((f) => [new URL(f.source.url).hostname, f.source.sha256]),
     ).toEqual([
+      ['www.taosnm.gov', 'b9e149585d4f5cdfc5eba0656802839809005341de6845bc0d9e5a5752a0b6e3'],
       [
         'www.santafecountynm.gov',
         '96cd04f7fcfa908dd14248f1c5e59272b1f24e936ef8c3050e767e2f30fa834e',
       ],
+      ['www.sos.nm.gov', '336a2aca863a9132a695c8faf7b5ef96c724f5579e200d8105e8c168988ab37e'],
       ['www.sos.nm.gov', '150f3706201e20eec83f697c867f5aae306c2cf513baaedc7c344b237ca885d3'],
+      ['www.taosnm.gov', '69fc73135c925749d69192aab93380a8f2ee3e43f287a4605f3231429a9504fb'],
+      ['www.taosnm.gov', '15563ac313033bc1be9d80e6dfede8bd749ffe618ccddaff6e8cac51ad00bd06'],
       [
         'www.santafecountynm.gov',
         'd59f5749996b2bee0d4fcfbbf2aab10770a6f210563bd1f5e4c7dc13e314a89a',
       ],
+      [
+        'www.santafecountynm.gov',
+        'fc3407df3dca5be76a7b657dbcdb16e55b212b7f98c63ab208e6e7c0285366f8',
+      ],
+      ['www.sos.nm.gov', '6171458844e1099b982cbce356c5acb6d0b079b41411b6cd8de3e3818f04b954'],
       ['www.sos.nm.gov', 'a0efc2d279ebb3414ab92afee77e8e583c2cc3302026fbfc8ed5ea65ae492cc4'],
+      ['rrnm.gov', 'a087cbabb692263f1365ab820347aee2506c24a57bbb794e15110f3197485483'],
       ['www.sos.nm.gov', 'a2930bb60f45fe7cc5422d898bf9fcf3b1d81f30c4c9f682ff6d8649448b3787'],
     ]);
   });
@@ -136,12 +197,25 @@ describe('New Mexico courts part', () => {
       NM_COURT_JUDICIAL,
       NM_COURT_MAGISTRATE,
       NM_COURT_PROBATE,
+      NM_COURT_COUNTY_MUNICIPAL,
+      NM_COURT_MUNI_LOCAL,
+      NM_COURT_MUNI_LOCAL_2025,
+      NM_COURT_MUNI_LOCAL_2027,
+      NM_COURT_MUNI_OFFICER_2026,
+      NM_COURT_MUNI_UNANCHORED,
     ]);
-    expect(nmCourtsPart.trackSets).toEqual([NM_COURT_PARTISAN]);
+    expect(nmCourtsPart.trackSets).toEqual([
+      NM_COURT_PARTISAN,
+      NM_COURT_MUNI_LOCAL_FILING,
+      NM_COURT_MUNI_OFFICER_FILING,
+    ]);
     // Each id is named by an entry of data/templates/nm/courts.yaml: the pipeline's family test
     // (stages/pilots/nm.courts.test.ts) checks that, since this package reads no template.
     for (const id of [...nmCourtsPart.schedules, ...nmCourtsPart.trackSets]) {
       expect(id.startsWith('nm_court_')).toBe(true);
+      if (id === NM_COURT_MUNI_UNANCHORED) {
+        continue; // it gives no contest, so no published date can be a fixture of it
+      }
       expect(
         NM_COURTS_FIXTURES.some((f) =>
           [...f.contests, ...f.cases].some(
@@ -196,10 +270,15 @@ describe('New Mexico courts part', () => {
         }
       }
     }
-    expect(checked).toBe(8);
+    expect(checked).toBe(9);
     expect(rules.runPlan('trial-judge', 'party_primary', '2019-12-31')).toBeNull();
     expect(rules.runPlan('county-commission', 'party_primary', '2026-01-15')).toBeNull();
     expect(rules.runPlan('trial-judge', 'write_in', '2026-01-15')).toBeNull();
+    expect(rules.runPlan('state-appellate-judge', 'nonpartisan', '2026-01-15')).toBeNull();
+    const municipal = rules.runPlan('trial-judge', 'nonpartisan', '2026-01-15');
+    expect(municipal?.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
+      'NMSA 1978, § 35-14-4(A)',
+    );
   });
 
   it('run plan for a party-primary filer', () => {
@@ -495,10 +574,90 @@ describe('New Mexico courts part', () => {
     expect(tracks(appeals, { date: '2018-11-06', kind: 'general', party: null })).toEqual([]);
   });
 
+  it('municipal judges are elected at their municipality’s regular election', () => {
+    const local2025 = office(MUNICIPAL_LOCAL_2025);
+    const local2027 = office(MUNICIPAL_LOCAL_2027);
+    const every = office(MUNICIPAL_LOCAL_EVERY);
+    const officer2026 = office(MUNICIPAL_OFFICER_2026);
+    const unanchored = { ...local2025, schedule: NM_COURT_MUNI_UNANCHORED };
+    const days = (ref: OfficeRef, year: number) =>
+      rules.contests({ office: ref, year }).map((c) => [c.date, c.kind, c.party]);
+    // Worked by hand: the first Tuesday after the first Monday in November 2027 and 2029, and the
+    // first Tuesday in March 2028 and 2030.
+    expect([2027, 2029].map(localElectionDay)).toEqual(['2027-11-02', '2029-11-06']);
+    expect([2028, 2030].map(officerElectionDay)).toEqual(['2028-03-07', '2030-03-05']);
+    expect(days(local2025, 2027)).toEqual([]);
+    expect(days(local2025, 2029)).toEqual([['2029-11-06', 'general', null]]);
+    expect(days(local2027, 2027)).toEqual([['2027-11-02', 'general', null]]);
+    expect(days(local2027, 2029)).toEqual([]);
+    expect(days(every, 2027)).toEqual([['2027-11-02', 'general', null]]);
+    expect(days(every, 2028)).toEqual([]);
+    expect(days(officer2026, 2028)).toEqual([]);
+    expect(days(officer2026, 2030)).toEqual([['2030-03-05', 'general', null]]);
+    for (const year of [2026, 2027, 2028, 2029, 2030]) {
+      expect(days(unanchored, year)).toEqual([]);
+    }
+    expect(rules.contests({ office: local2027, year: 2027 })[0]?.dateCitation.citation).toBe(
+      'NMSA 1978, § 1-22-3(A)',
+    );
+  });
+
+  it('a municipal judge files on the one filing day of the election', () => {
+    const local: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+    const officer: ContestRef = { date: '2030-03-05', kind: 'general', party: null };
+    const view = (ref: OfficeRef, contestRef: ContestRef) =>
+      tracks(ref, contestRef).map((t) => [
+        t.track,
+        t.opensOn?.value,
+        t.closesOn.value,
+        t.closesTime?.value,
+        t.whereToFile?.value,
+        t.withdrawalDeadline?.value ?? null,
+        t.fee,
+        t.signatures,
+      ]);
+    // Worked by hand: 70 and 63 days before 2 November 2027; 56 and 49 days before 5 March 2030,
+    // with the withdrawal seven days after the declaration (§ 1-10-6(D)).
+    expect(view(office(MUNICIPAL_LOCAL_2027), local)).toEqual([
+      ['nonpartisan', '2027-08-24', '2027-08-24', '17:00', COUNTY_CLERK, '2027-08-31', null, null],
+      ['write_in', '2027-08-31', '2027-08-31', '17:00', COUNTY_CLERK, null, null, null],
+    ]);
+    expect(view(office(MUNICIPAL_OFFICER_2026), officer)).toEqual([
+      ['nonpartisan', '2030-01-08', '2030-01-08', '17:00', 'the municipal clerk', '2030-01-15', null, null],
+      ['write_in', '2030-01-15', '2030-01-15', '17:00', 'the municipal clerk', null, null, null],
+    ]); // prettier-ignore
+    expect(tracks(office(MUNICIPAL_LOCAL_2027), { ...local, kind: 'retention' })).toEqual([]);
+    expect(
+      rules.certificationDate({ office: office(MUNICIPAL_LOCAL_2027), contest: local }),
+    ).toBeNull();
+  });
+
+  it('Los Alamos County elects its municipal judge with its county offices', () => {
+    const losAlamos = office(MUNICIPAL_LOS_ALAMOS);
+    expect(rules.contests({ office: losAlamos, year: 2028 })).toEqual([]);
+    const contests2030 = rules.contests({ office: losAlamos, year: 2030 });
+    expect(contests2030.map((c) => [c.date, c.kind])).toEqual([
+      ['2030-06-04', 'primary'],
+      ['2030-06-04', 'primary'],
+      ['2030-11-05', 'general'],
+    ]);
+    expect(contests2030.at(-1)?.dateCitation.citation).toBe('NMSA 1978, § 35-14-4(A)');
+    const [primary] = tracks(losAlamos, {
+      date: '2030-06-04',
+      kind: 'primary',
+      party: 'democratic',
+    });
+    expect([primary?.closesOn.value, primary?.fee?.value]).toEqual([
+      '2030-03-12',
+      { kind: 'fixed', cents: 5000 },
+    ]);
+    expect(rules.certificationDate({ office: losAlamos, contest: GENERAL_2026 })).toBeNull();
+  });
+
   it('no computed 2028 date in a fixture', () => {
     // data/wave-dates.yaml gives New Mexico's first 2028 window as 2028-02-01 with basis
     // computed_from_statute: it never appears in a fixture (D-380), and no 2028 date does.
-    expect(NM_COURTS_FIXTURES).toHaveLength(5);
+    expect(NM_COURTS_FIXTURES).toHaveLength(12);
     for (const fixture of NM_COURTS_FIXTURES) {
       const text = JSON.stringify(fixture);
       expect(text).not.toContain('2028-02-01');
