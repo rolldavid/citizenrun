@@ -1,0 +1,83 @@
+# New York: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Election Law § 2-106(1): the members of the state and county committees are elected at the primary
+# election (D-318). Each party's county committee is constituted by the election in each election
+# district of at least two members and of the additional members its rules provide (§ 2-104(1)), so
+# the entry carries no count (validator rule 3's party-committee clause). County committees are
+# elected biennially, in the odd or the even year as each committee's rules keep it (§ 2-106(3)), so
+# the schedule gives an office its year only from its result-derived cycle (D-330, D-923).
+# The state committee's members are elected from the units of representation the state committee's
+# rules provide (§ 2-102(1)), the assembly districts: the party block makes its offices once per
+# county, so a member elected by a legislative district is not written here.
+schema_version: 1
+state: 'NY'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN2-106/'
+    quote: 'Members of the state and county committees shall be elected at the primary election as herein provided.'
+    citation: 'N.Y. Election Law § 2-106(1)'
+  unit: 'precinct'
+  seats_rule:
+    value: "at least two members in each election district per party, and the additional members the rules of the party's county committee provide for the district"
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN2-104/'
+    quote: 'The county committee of each party shall be constituted by the election in each election district within such county of at least two members and of such additional members as the rules of the county committee of the party within the county or the statement filed pursuant hereto may provide for such district'
+    citation: 'N.Y. Election Law § 2-104(1)'
+  term_years:
+    value: 2
+    source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN2-106/'
+    quote: 'Members of county committees shall be elected biennially, except that to effect a transition from either odd to even or even to odd number year elections, a county committee may provide by an amendment to its rules filed with the board of elections at least four months before the date of the primary election at which the two year term of such committee is expiring, that the committee elected at such election shall be elected for a single, interim one-year term for members of such committee.'
+    citation: 'N.Y. Election Law § 2-106(3)'
+  # The parties the Monroe County Board of Elections lists as the current political parties
+  # ("The current political parties are Democrat, Republican, Conservative and Working Families.").
+  parties:
+    - 'democratic'
+    - 'republican'
+    - 'conservative'
+    - 'working_families'
+  offices:
+    # The county committee members of each election district, on the party's primary ballot in the
+    # year the county committee's rules keep (§§ 2-104(1), 2-106(3)).
+    - key: 'county-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} County Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN2-106/'
+        quote: 'Members of county committees shall be elected biennially, except that to effect a transition from either odd to even or even to odd number year elections, a county committee may provide by an amendment to its rules filed with the board of elections at least four months before the date of the primary election at which the two year term of such committee is expiring, that the committee elected at such election shall be elected for a single, interim one-year term for members of such committee.'
+        citation: 'N.Y. Election Law § 2-106(3)'
+      term_limit_terms: null
+      schedule: 'ny_party_county_committee'
+      track_set: 'ny_party_county_committee'
+      partisan:
+        value: true
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN1-104/'
+        quote: 'The terms "primary" or "primary election" mean only the mandated election at which enrolled members of a party may vote for the purpose of nominating party candidates and electing party officers.'
+        citation: 'N.Y. Election Law § 1-104(9)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'an enrolled voter of the party'
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN2-104/'
+          quote: 'Each member of a county committee shall be an enrolled voter of the party residing in the county and the assembly district from which or in the assembly district containing the election district in which such member is elected'
+          citation: 'N.Y. Election Law § 2-104(1)'
+        - kind: 'residency'
+          value: 'resident of the county and of the assembly district containing the election district'
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN2-104/'
+          quote: 'Each member of a county committee shall be an enrolled voter of the party residing in the county and the assembly district from which or in the assembly district containing the election district in which such member is elected'
+          citation: 'N.Y. Election Law § 2-104(1)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
