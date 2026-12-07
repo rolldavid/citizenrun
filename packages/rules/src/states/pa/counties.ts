@@ -255,8 +255,25 @@ export function municipalPrimary(year: number): IsoDate {
 }
 
 /**
- * An office with a stagger group is elected in the years its group gives, so the part answers every
- * municipal year for it; an office with none is elected only on its result-derived cycle (D-923).
+ * The template keys whose entries carry a stagger group of cited years: the commissioners' and the
+ * auditors' 1955 cycle, and Philadelphia's four offices from their notices' years.
+ */
+const CITED_CYCLE_KEYS: ReadonlySet<string> = new Set([
+  'county-commissioners',
+  'sixth-seventh-class-auditors-a',
+  'sixth-seventh-class-auditors-b',
+  'eighth-class-auditors',
+  'philadelphia-district-attorney',
+  'philadelphia-sheriff',
+  'philadelphia-register-of-wills',
+  'philadelphia-city-commissioners',
+]);
+
+/**
+ * An office whose entry carries a stagger group of cited years is elected in the years its group
+ * gives, so the part answers every municipal year for it and the group picks the years (an at-large
+ * office reaches the rules with no stagger group of its own); any other office is elected only on
+ * its result-derived cycle (D-923).
  */
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
@@ -264,7 +281,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (year % 2 === 0) {
     return [];
   }
-  if (office.staggerGroup === null) {
+  if (office.staggerGroup === null && !CITED_CYCLE_KEYS.has(office.templateKey)) {
     const cycle = cycleOf(office, undefined);
     if (cycle === undefined || !inCycle(cycle, year)) {
       return [];

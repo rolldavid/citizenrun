@@ -23,7 +23,7 @@ government_types:
       - key: borough-mayor
         office_type: mayor
         applies_to:
-          name_pattern: ' borough$'
+          name_pattern: '^(.* borough|South New Castle CDP)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -63,7 +63,7 @@ government_types:
       - key: borough-council
         office_type: city-council
         applies_to:
-          name_pattern: ' borough$'
+          name_pattern: '^(.* borough|South New Castle CDP)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Council'
@@ -107,7 +107,7 @@ government_types:
       - key: borough-tax-collector
         office_type: city-officer
         applies_to:
-          name_pattern: ' borough$'
+          name_pattern: '^(.* borough|South New Castle CDP)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Tax Collector'
@@ -147,7 +147,7 @@ government_types:
       - key: borough-auditors
         office_type: city-officer
         applies_to:
-          name_pattern: ' borough$'
+          name_pattern: '^(.* borough|South New Castle CDP)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Auditor'
@@ -203,7 +203,7 @@ government_types:
       - key: city-mayor
         office_type: mayor
         applies_to:
-          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$).* city$
+          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -243,7 +243,7 @@ government_types:
       - key: city-council
         office_type: city-council
         applies_to:
-          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$).* city$
+          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council'
@@ -295,7 +295,7 @@ government_types:
       - key: city-controller
         office_type: city-officer
         applies_to:
-          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$).* city$
+          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Controller'
@@ -335,7 +335,7 @@ government_types:
       - key: city-treasurer
         office_type: city-officer
         applies_to:
-          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$).* city$
+          name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'
@@ -597,7 +597,11 @@ government_types:
             citation: 53 P.S. § 65402(a)
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+          quote: Except as provided in subsection (b), the electors of each township shall elect three supervisors, three auditors and one tax collector.
+          citation: 53 P.S. § 65402(a)
         stagger:
           - group: A
             seats: 1
