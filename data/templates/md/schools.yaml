@@ -1,0 +1,1683 @@
+# Maryland: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/md/).
+# Each county school system and Baltimore City's is a dependent unit of the listing; its board is written
+# as its own subtitle of Title 3 of the Education Article composes it, with only the elected seats as
+# offices. The community colleges' trustees, the State Board of Education, the State Superintendent and
+# the county superintendents are appointed, so no statewide entry, county set or calendar page is written.
+schema_version: 1
+state: 'MD'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+      quote: 'In the following counties, the members of the county board shall be elected: (1) Allegany; (2) Anne Arundel; (3) Calvert; (4) Carroll; (5) Cecil; (6) Charles; (7) Dorchester; (8) Frederick; (9) Garrett; (10) Howard; (11) Kent; (12) Montgomery; (13) Prince George’s; (14) Queen Anne’s; (15) St. Mary’s; (16) Somerset; (17) Talbot; (18) Washington; (19) Wicomico; and (20) Worcester.'
+      citation: 'Md. Code, Educ. § 3-114(a)'
+    offices:
+      - key: 'allegany-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Allegany County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-201&enactments=false'
+            quote: 'The Allegany County Board consists of: (1) Five elected members; and'
+            citation: 'Md. Code, Educ. § 3-201(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-201&enactments=false'
+          quote: 'The Allegany County Board consists of: (1) Five elected members; and'
+          citation: 'Md. Code, Educ. § 3-201(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-201&enactments=false'
+          quote: 'Each elected member serves for a term of 4 years beginning on January 2 after the member’s election and until a successor is elected and qualifies. If January 2 is a legal holiday, the term begins on the first day after January 2 that is not a legal holiday.'
+          citation: 'Md. Code, Educ. § 3-201(e)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 2, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-201&enactments=false'
+          quote: 'Each elected member serves for a term of 4 years beginning on January 2 after the member’s election and until a successor is elected and qualifies. If January 2 is a legal holiday, the term begins on the first day after January 2 that is not a legal holiday.'
+          citation: 'Md. Code, Educ. § 3-201(e)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified voter and resident of Allegany County for at least 1 year before the election'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-201&enactments=false'
+            quote: 'An individual nominated for membership as an elected member on the county board shall be a qualified voter and a resident of Allegany County for at least 1 year before the election.'
+            citation: 'Md. Code, Educ. § 3-201(c)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The subtitle elects members as terms expire and states no split (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-201&enactments=false'
+          quote: 'The terms of elected members are staggered as required by the terms of the members serving on the county board on July 1, 1978.'
+          citation: 'Md. Code, Educ. § 3-201(e)(2)'
+      - key: 'anne-arundel-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Anne Arundel County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2A-01&enactments=false'
+            quote: 'One member from each of the seven councilmanic districts in the county, elected by the voters of that district; and'
+            citation: 'Md. Code, Educ. § 3-2A-01(b)(1)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2A-01&enactments=false'
+          quote: 'The Anne Arundel County Board of Education consists of: (1) Seven nonpartisan elected members; and'
+          citation: 'Md. Code, Educ. § 3-2A-01(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2A-02&enactments=false'
+          quote: 'Subject to paragraph (2) of this subsection, an elected member of the county board serves for a term of 4 years beginning on the first Monday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-2A-02(a)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2A-02&enactments=false'
+          quote: 'May not be elected to serve on the county board for more than two consecutive terms.'
+          citation: 'Md. Code, Educ. § 3-2A-02(b)(2)'
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2A-02&enactments=false'
+          quote: 'Subject to paragraph (2) of this subsection, an elected member of the county board serves for a term of 4 years beginning on the first Monday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-2A-02(a)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 1500000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2A-07&enactments=false'
+          quote: 'The president of the county board is entitled to receive $17,000 annually as compensation, the vice president is entitled to receive $16,000 annually as compensation, and, except for the student member, the other board members are entitled to receive $15,000 each annually as compensation.'
+          citation: 'Md. Code, Educ. § 3-2A-07(a)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the councilmanic district the member is elected from'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2A-01&enactments=false'
+            quote: 'A member elected from a councilmanic district must be a resident of that district.'
+            citation: 'Md. Code, Educ. § 3-2A-01(d)(1)(ii)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'baltimore-county-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Baltimore County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2B-01&enactments=false'
+            quote: 'One member shall be elected from each of the seven councilmanic districts in the county, established by the County Council of Baltimore County, by the voters of that district; and'
+            citation: 'Md. Code, Educ. § 3-2B-01(b)(1)(i)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 11
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2B-01&enactments=false'
+          quote: 'Of the 11 elected and appointed members of the county board:'
+          citation: 'Md. Code, Educ. § 3-2B-01(b)(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2B-04&enactments=false'
+          quote: 'Except for the student member, a member serves for a term of 4 years beginning on the first Monday in December after the member’s election or appointment and until a successor is elected or appointed and qualifies.'
+          citation: 'Md. Code, Educ. § 3-2B-04(a)'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2B-01&enactments=false'
+          quote: 'A member may not be elected or appointed to serve on the county board for more than three consecutive terms.'
+          citation: 'Md. Code, Educ. § 3-2B-01(b)(4)(i)'
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2B-04&enactments=false'
+          quote: 'Except for the student member, a member serves for a term of 4 years beginning on the first Monday in December after the member’s election or appointment and until a successor is elected or appointed and qualifies.'
+          citation: 'Md. Code, Educ. § 3-2B-04(a)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'at least 21, resident of the school board district for at least 2 years, and a registered voter of the county'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2B-01&enactments=false'
+            quote: 'A member from a school board district shall be at least 21 years old, a resident of that district for at least 2 years, and a registered voter of the county before the election.'
+            citation: 'Md. Code, Educ. § 3-2B-01(b)(3)(i)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'baltimore-city-board-of-school-commissioners'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Baltimore City Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of School Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-108.1&enactments=false'
+            quote: 'The two elected voting members shall be elected at large by the voters of Baltimore City.'
+            citation: 'Md. Code, Educ. § 3-108.1(f)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        # Stagger groups: Md. Code, Educ. § 3-108.1.
+        stagger:
+          - { group: 'A', seats: 2, every: 4, first: 2022 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-108.1&enactments=false'
+          quote: 'The term of an elected member is 4 years.'
+          citation: 'Md. Code, Educ. § 3-108.1(i)(1)(ii)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-108.1&enactments=false'
+          quote: 'A voting member may not serve more than two consecutive full terms.'
+          citation: 'Md. Code, Educ. § 3-108.1(i)(5)'
+        term_start: null
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-108.1&enactments=false'
+          quote: 'Each member of the board serves without compensation.'
+          citation: 'Md. Code, Educ. § 3-108.1(k)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of Baltimore City'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-108.1&enactments=false'
+            quote: 'Each member of the board shall be a resident of Baltimore City.'
+            citation: 'Md. Code, Educ. § 3-108.1(e)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'calvert-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Calvert County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-301&enactments=false'
+            quote: 'The five voting members of the Calvert County Board shall be elected at a general election as required by subsections (d) and (f) of this section.'
+            citation: 'Md. Code, Educ. § 3-301(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-301&enactments=false'
+          quote: 'The Calvert County Board consists of five voting members and one nonvoting student member.'
+          citation: 'Md. Code, Educ. § 3-301(a)'
+        # Stagger groups: Md. Code, Educ. § 3-301.
+        stagger:
+          - { group: 'A', seats: 3, every: 4, first: 2000 }
+          - { group: 'B', seats: 2, every: 4, first: 2002 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-301&enactments=false'
+          quote: 'Except for the student member, a member serves for a term of 4 years beginning January 1 after the election of the member and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-301(e)(1)'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-301&enactments=false'
+          quote: 'An individual may not serve for more than three consecutive terms.'
+          citation: 'Md. Code, Educ. § 3-301(e)(3)(ii)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-301&enactments=false'
+          quote: 'Except for the student member, a member serves for a term of 4 years beginning January 1 after the election of the member and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-301(e)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter of the county for at least 2 years before the term begins'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-301&enactments=false'
+            quote: 'A member of the county board shall be a registered voter of the county for at least 2 years prior to the date of the beginning of the term of office of the member.'
+            citation: 'Md. Code, Educ. § 3-301(c)(3)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'caroline-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Caroline County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-3A-02&enactments=false'
+            quote: 'One elected member shall be elected from each of the three board of education districts established in Caroline County.'
+            citation: 'Md. Code, Educ. § 3-3A-02(b)(1)'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-3A-02&enactments=false'
+          quote: 'Subject to paragraph (2) of this subsection, each elected member serves for a term of 4 years beginning on the first Monday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-3A-02(g)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-3A-02&enactments=false'
+          quote: 'Subject to paragraph (2) of this subsection, each elected member serves for a term of 4 years beginning on the first Monday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-3A-02(g)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 550000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-3A-05&enactments=false'
+          quote: 'The president of the county board is entitled to receive $6,000 annually as compensation, and the other voting members are entitled to receive $5,500 each annually as compensation.'
+          citation: 'Md. Code, Educ. § 3-3A-05(a)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'at least 21, and a registered voter and resident of Caroline County for at least 3 years'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-3A-02&enactments=false'
+            quote: 'An individual elected to the county board shall be at least 21 years old and a registered voter and resident of Caroline County for at least 3 years.'
+            citation: 'Md. Code, Educ. § 3-3A-02(e)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'carroll-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Carroll County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-401&enactments=false'
+            quote: 'The Carroll County Board consists of: (1) Five voting members;'
+            citation: 'Md. Code, Educ. § 3-401(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-401&enactments=false'
+          quote: 'The Carroll County Board consists of: (1) Five voting members;'
+          citation: 'Md. Code, Educ. § 3-401(a)'
+        # Stagger groups: Md. Code, Educ. § 3-401.
+        stagger:
+          - { group: 'A', seats: 2, every: 4, first: 1994 }
+          - { group: 'B', seats: 2, every: 4, first: 1996 }
+          - { group: 'C', seats: 1, every: 4, first: 1998 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-401&enactments=false'
+          quote: 'Each voting member serves for a term of 4 years beginning the first Monday in December immediately following the voting member’s election and until a successor is elected and qualifies. The terms of the voting members are staggered as required for the elections to the county board in subsection (c)(1) of this section.'
+          citation: 'Md. Code, Educ. § 3-401(d)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-401&enactments=false'
+          quote: 'A voting member may not serve for more than two consecutive terms.'
+          citation: 'Md. Code, Educ. § 3-401(d)(2)'
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-401&enactments=false'
+          quote: 'Each voting member serves for a term of 4 years beginning the first Monday in December immediately following the voting member’s election and until a successor is elected and qualifies. The terms of the voting members are staggered as required for the elections to the county board in subsection (c)(1) of this section.'
+          citation: 'Md. Code, Educ. § 3-401(d)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 1200000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-403&enactments=false'
+          quote: 'The president of the county board is entitled to receive $13,000 annually as compensation and the other voting members are entitled to receive $12,000 each annually as compensation.'
+          citation: 'Md. Code, Educ. § 3-403(a)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Carroll County'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-401&enactments=false'
+            quote: 'A candidate elected to the county board shall be a resident and registered voter of Carroll County. Any member who no longer resides in Carroll County may not continue as a member of the board.'
+            citation: 'Md. Code, Educ. § 3-401(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cecil-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Cecil County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-4A-01&enactments=false'
+            quote: 'The five voting members of the county board shall be elected at a general election as required by subsection (c) of this section.'
+            citation: 'Md. Code, Educ. § 3-4A-01(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-4A-01&enactments=false'
+          quote: 'The five voting members of the county board shall be elected at a general election as required by subsection (c) of this section.'
+          citation: 'Md. Code, Educ. § 3-4A-01(b)'
+        # Stagger groups: Md. Code, Educ. § 3-4A-01.
+        stagger:
+          - { group: 'A', seats: 3, every: 4, first: 2006 }
+          - { group: 'B', seats: 2, every: 4, first: 2008 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-4A-01&enactments=false'
+          quote: 'Except as provided under subsection (e) of this section, each voting member serves for a term of 4 years beginning on the first Monday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-4A-01(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-4A-01&enactments=false'
+          quote: 'Except as provided under subsection (e) of this section, each voting member serves for a term of 4 years beginning on the first Monday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-4A-01(d)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter and resident of Cecil County for at least 3 years; a district member resides in the district'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-4A-01&enactments=false'
+            quote: 'A candidate elected to the county board shall be a registered voter and resident of Cecil County for at least 3 years.'
+            citation: 'Md. Code, Educ. § 3-4A-01(c)(3)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'charles-board-of-education-districts'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Charles County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+            quote: 'Two members shall: 1. Be elected from each of the four county commissioner districts;'
+            citation: 'Md. Code, Educ. § 3-501(a)(2)(i)'
+          label_pattern: 'District {n}'
+          per_district: 2
+        body_size:
+          value: 9
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+          quote: 'The Charles County Board consists of: (i) Nine elected members; and'
+          citation: 'Md. Code, Educ. § 3-501(a)(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+          quote: 'Subject to paragraph (2) of this subsection, each elected member serves for a term of 4 years beginning on the third Monday in December after the general election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-501(e)(1)(i)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+          quote: 'An elected member may not serve for more than two consecutive terms.'
+          citation: 'Md. Code, Educ. § 3-501(e)(3)'
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 3, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+          quote: 'Subject to paragraph (2) of this subsection, each elected member serves for a term of 4 years beginning on the third Monday in December after the general election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-501(e)(1)(i)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county commissioner district the member is elected from'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+            quote: 'Be a resident of the county commissioner district from which the member is elected; and'
+            citation: 'Md. Code, Educ. § 3-501(a)(2)(i)2'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'charles-board-of-education-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Charles County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+            quote: 'One member shall be elected from the county at–large.'
+            citation: 'Md. Code, Educ. § 3-501(a)(2)(ii)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+          quote: 'The Charles County Board consists of: (i) Nine elected members; and'
+          citation: 'Md. Code, Educ. § 3-501(a)(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+          quote: 'Subject to paragraph (2) of this subsection, each elected member serves for a term of 4 years beginning on the third Monday in December after the general election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-501(e)(1)(i)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+          quote: 'An elected member may not serve for more than two consecutive terms.'
+          citation: 'Md. Code, Educ. § 3-501(e)(3)'
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 3, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-501&enactments=false'
+          quote: 'Subject to paragraph (2) of this subsection, each elected member serves for a term of 4 years beginning on the third Monday in December after the general election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-501(e)(1)(i)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'dorchester-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dorchester County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5A-01&enactments=false'
+            quote: 'One member shall be elected from each of the five councilmanic districts only by the voters of that councilmanic district.'
+            citation: 'Md. Code, Educ. § 3-5A-01(b)(2)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5A-01&enactments=false'
+          quote: 'The Dorchester County Board consists of: (1) Five voting members, elected in accordance with subsection (b) of this section; and'
+          citation: 'Md. Code, Educ. § 3-5A-01(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5A-01&enactments=false'
+          quote: 'Each voting member serves for a term of 4 years beginning at noon on the first Monday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-5A-01(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5A-01&enactments=false'
+          quote: 'Each voting member serves for a term of 4 years beginning at noon on the first Monday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-5A-01(d)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the councilmanic district'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5A-01&enactments=false'
+            quote: 'A member elected from a councilmanic district shall be a resident of the district.'
+            citation: 'Md. Code, Educ. § 3-5A-01(c)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'frederick-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Frederick County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5B-01&enactments=false'
+            quote: 'Seven members elected from the county at large; and'
+            citation: 'Md. Code, Educ. § 3-5B-01(a)(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5B-01&enactments=false'
+          quote: 'Seven members elected from the county at large; and'
+          citation: 'Md. Code, Educ. § 3-5B-01(a)(1)'
+        # Stagger groups: Md. Code, Educ. § 3-5B-01.
+        stagger:
+          - { group: 'A', seats: 3, every: 4, first: 2000 }
+          - { group: 'B', seats: 4, every: 4, first: 2002 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5B-01&enactments=false'
+          quote: 'A voting member serves for a term of 4 years beginning the first Tuesday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-5B-01(c)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'tue' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5B-01&enactments=false'
+          quote: 'A voting member serves for a term of 4 years beginning the first Tuesday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-5B-01(c)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 1400000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5B-03&enactments=false'
+          quote: 'After the election of members of the county board at the general election of 2022 and the commencement of their terms on December 6, 2022, following the election, the president of the county board is entitled to receive $15,000 annually as compensation, and each other voting member of the county board is entitled to receive $14,000 annually as compensation.'
+          citation: 'Md. Code, Educ. § 3-5B-03(a)(2)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Frederick County'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-5B-01&enactments=false'
+            quote: 'A candidate elected to the county board shall be a resident and registered voter of Frederick County.'
+            citation: 'Md. Code, Educ. § 3-5B-01(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'garrett-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Garrett County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-105&enactments=false'
+            quote: 'If a county school system has an enrollment of less than 50,000 students, the county board shall have five members, except that:'
+            citation: 'Md. Code, Educ. § 3-105(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-105&enactments=false'
+          quote: 'If a county school system has an enrollment of less than 50,000 students, the county board shall have five members, except that:'
+          citation: 'Md. Code, Educ. § 3-105(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-601&enactments=false'
+          quote: 'Each elected member serves for a term of 4 years beginning on January 1 after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-601(e)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-601&enactments=false'
+          quote: 'Each elected member serves for a term of 4 years beginning on January 1 after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-601(e)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter of the county; a district member resides in the district'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-601&enactments=false'
+            quote: 'A candidate for the county board shall be a registered voter of the county.'
+            citation: 'Md. Code, Educ. § 3-601(c)(3)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The subtitle elects members as terms expire and states no split (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-601&enactments=false'
+          quote: 'The terms for elected members are staggered as required by the terms of the members serving on January 1, 1985.'
+          citation: 'Md. Code, Educ. § 3-601(e)(2)'
+      - key: 'harford-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Harford County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-6A-01&enactments=false'
+            quote: 'One member shall be elected from each of the six councilmanic districts only by the voters of that councilmanic district; and'
+            citation: 'Md. Code, Educ. § 3-6A-01(d)(1)(i)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-6A-01&enactments=false'
+          quote: 'Of the nine voting members of the county board elected or appointed under this subsection:'
+          citation: 'Md. Code, Educ. § 3-6A-01(d)(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-6A-01&enactments=false'
+          quote: 'An elected member serves for a term of 4 years beginning on the first Monday in December after the election of the member and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-6A-01(e)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-6A-01&enactments=false'
+          quote: 'An elected member serves for a term of 4 years beginning on the first Monday in December after the election of the member and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-6A-01(e)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter of the county for at least 3 years before the term begins; resident of the councilmanic district'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-6A-01&enactments=false'
+            quote: 'A member of the county board shall be a registered voter of the county for at least 3 years prior to the date of the beginning of the term of office of the member.'
+            citation: 'Md. Code, Educ. § 3-6A-01(c)(2)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'howard-board-of-education-districts'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Howard County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
+            quote: 'One member from each of the five councilmanic districts in the county, elected by the voters of that district; and'
+            citation: 'Md. Code, Educ. § 3-701(a)(2)(i)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
+          quote: 'The Howard County Board consists of: (i) Seven elected members; and'
+          citation: 'Md. Code, Educ. § 3-701(a)(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
+          quote: 'The term of office of each member elected from a councilmanic district, beginning at the 2020 election, is 4 years.'
+          citation: 'Md. Code, Educ. § 3-701(d)(2)(i)1'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
+          quote: 'The term of office of each member elected from a councilmanic district, beginning at the 2020 election, is 4 years.'
+          citation: 'Md. Code, Educ. § 3-701(d)(2)(i)1'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 1600000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-703&enactments=false'
+          quote: 'The chair of the county board is entitled to receive $18,000 annually as compensation and the other elected members are entitled to receive $16,000 each annually as compensation.'
+          citation: 'Md. Code, Educ. § 3-703(a)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Howard County'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
+            quote: 'A candidate who becomes an elected member of the county board shall be a resident and registered voter of Howard County.'
+            citation: 'Md. Code, Educ. § 3-701(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'howard-board-of-education-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Howard County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
+            quote: 'Two members at large, elected by the voters of the county.'
+            citation: 'Md. Code, Educ. § 3-701(a)(2)(ii)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
+          quote: 'The Howard County Board consists of: (i) Seven elected members; and'
+          citation: 'Md. Code, Educ. § 3-701(a)(1)'
+        # Stagger groups: Md. Code, Educ. § 3-701.
+        stagger:
+          - { group: 'A', seats: 2, every: 4, first: 2022 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
+          quote: 'The term of office of each member elected at large, beginning at the 2022 election, is 4 years.'
+          citation: 'Md. Code, Educ. § 3-701(d)(2)(i)2'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
+          quote: 'The term of office of each member elected at large, beginning at the 2022 election, is 4 years.'
+          citation: 'Md. Code, Educ. § 3-701(d)(2)(i)2'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 1600000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-703&enactments=false'
+          quote: 'The chair of the county board is entitled to receive $18,000 annually as compensation and the other elected members are entitled to receive $16,000 each annually as compensation.'
+          citation: 'Md. Code, Educ. § 3-703(a)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Howard County'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
+            quote: 'A candidate who becomes an elected member of the county board shall be a resident and registered voter of Howard County.'
+            citation: 'Md. Code, Educ. § 3-701(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kent-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Kent County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-801&enactments=false'
+            quote: 'The Kent County Board consists of: (1) Five voting members; and'
+            citation: 'Md. Code, Educ. § 3-801(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-801&enactments=false'
+          quote: 'The Kent County Board consists of: (1) Five voting members; and'
+          citation: 'Md. Code, Educ. § 3-801(a)'
+        # Stagger groups: Md. Code, Educ. § 3-801.
+        stagger:
+          - { group: 'A', seats: 2, every: 4, first: 2012 }
+          - { group: 'B', seats: 3, every: 4, first: 2014 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-801&enactments=false'
+          quote: 'Each voting member serves for a term of 4 years beginning on January 1 after his election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-801(e)(1)(i)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-801&enactments=false'
+          quote: 'Each voting member serves for a term of 4 years beginning on January 1 after his election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-801(e)(1)(i)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 200000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-803&enactments=false'
+          quote: 'The chairman of the county board is entitled to receive $2,400 annually as compensation and the other voting members are entitled to receive $2,000 each annually as compensation.'
+          citation: 'Md. Code, Educ. § 3-803(a)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Kent County'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-801&enactments=false'
+            quote: 'A candidate elected to the county board shall be a resident and registered voter of Kent County.'
+            citation: 'Md. Code, Educ. § 3-801(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'montgomery-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Montgomery County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-901&enactments=false'
+            quote: 'Each elected member serves for a term of 4 years beginning on December 1 after the member’s election and until a successor is elected and qualifies. The terms of elected members are staggered as required by the terms of the members serving on the county board as of July 1, 1978, so that 4 members are elected in gubernatorial election years and 3 members are elected in presidential election years.'
+            citation: 'Md. Code, Educ. § 3-901(f)(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-901&enactments=false'
+          quote: 'Each elected member serves for a term of 4 years beginning on December 1 after the member’s election and until a successor is elected and qualifies. The terms of elected members are staggered as required by the terms of the members serving on the county board as of July 1, 1978, so that 4 members are elected in gubernatorial election years and 3 members are elected in presidential election years.'
+          citation: 'Md. Code, Educ. § 3-901(f)(1)'
+        # Stagger groups: Md. Code, Educ. § 3-901.
+        stagger:
+          - { group: 'A', seats: 4, every: 4, first: 1990 }
+          - { group: 'B', seats: 3, every: 4, first: 1992 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-901&enactments=false'
+          quote: 'Each elected member serves for a term of 4 years beginning on December 1 after the member’s election and until a successor is elected and qualifies. The terms of elected members are staggered as required by the terms of the members serving on the county board as of July 1, 1978, so that 4 members are elected in gubernatorial election years and 3 members are elected in presidential election years.'
+          citation: 'Md. Code, Educ. § 3-901(f)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-901&enactments=false'
+          quote: 'Each elected member serves for a term of 4 years beginning on December 1 after the member’s election and until a successor is elected and qualifies. The terms of elected members are staggered as required by the terms of the members serving on the county board as of July 1, 1978, so that 4 members are elected in gubernatorial election years and 3 members are elected in presidential election years.'
+          citation: 'Md. Code, Educ. § 3-901(f)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter of Montgomery County'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-901&enactments=false'
+            quote: 'An elected member of the county board shall be a registered voter of Montgomery County.'
+            citation: 'Md. Code, Educ. § 3-901(c)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prince-georges-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Prince George''s County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1002&enactments=false'
+            quote: 'One member of the county board shall be elected from each of the nine school board districts described in § 3–1001 of this subtitle.'
+            citation: 'Md. Code, Educ. § 3-1002(c)(1)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1002&enactments=false'
+          quote: 'The Prince George’s County Board consists of 10 members as follows: (1) Nine elected members, each of whom resides in a different school board district; and'
+          citation: 'Md. Code, Educ. § 3-1002(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1002&enactments=false'
+          quote: 'An elected member serves for a term of 4 years beginning on the first Monday in December after the member’s election and until the member’s successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-1002(g)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1002&enactments=false'
+          quote: 'An elected member serves for a term of 4 years beginning on the first Monday in December after the member’s election and until the member’s successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-1002(g)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 2700000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1003&enactments=false'
+          quote: 'From and after December 7, 2026, the chair of the county board is entitled to receive $30,000 annually as compensation and the other elected members are each entitled to receive $27,000 annually as compensation.'
+          citation: 'Md. Code, Educ. § 3-1003(a)(1)'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'queen-annes-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Queen Annes County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-10A-01&enactments=false'
+            quote: 'The five voting, nonpartisan, elected members shall be elected by the voters of the entire county at a general election in accordance with subsection (c) of this section.'
+            citation: 'Md. Code, Educ. § 3-10A-01(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-10A-01&enactments=false'
+          quote: 'The Queen Anne’s County Board consists of: (1) Five voting, nonpartisan, elected members; and'
+          citation: 'Md. Code, Educ. § 3-10A-01(a)'
+        # Stagger groups: Md. Code, Educ. § 3-10A-01.
+        stagger:
+          - { group: 'A', seats: 2, every: 4, first: 2012 }
+          - { group: 'B', seats: 3, every: 4, first: 2014 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-10A-01&enactments=false'
+          quote: 'Subject to paragraph (2) of this subsection, each elected voting member serves for a term of 4 years beginning on the first Monday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-10A-01(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-10A-01&enactments=false'
+          quote: 'Subject to paragraph (2) of this subsection, each elected voting member serves for a term of 4 years beginning on the first Monday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-10A-01(d)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter and resident of Queen Anne’s County for at least 3 years'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-10A-01&enactments=false'
+            quote: 'A candidate elected to the county board shall be a registered voter and resident of Queen Anne’s County for at least 3 years.'
+            citation: 'Md. Code, Educ. § 3-10A-01(c)(3)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-marys-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^St\. Marys County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1101&enactments=false'
+            quote: 'The St. Mary’s County Board consists of five voting members who shall be elected as follows:'
+            citation: 'Md. Code, Educ. § 3-1101(e)(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1101&enactments=false'
+          quote: 'The St. Mary’s County Board consists of five voting members who shall be elected as follows:'
+          citation: 'Md. Code, Educ. § 3-1101(e)(1)'
+        # Stagger groups: Md. Code, Educ. § 3-1101.
+        stagger:
+          - { group: 'A', seats: 2, every: 4, first: 1998 }
+          - { group: 'B', seats: 3, every: 4, first: 2000 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1101&enactments=false'
+          quote: 'Except as specified in this section, an elected member shall serve for a term of 4 years. The term of each member shall commence on the first Monday in December after the member’s election and shall continue until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-1101(g)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1101&enactments=false'
+          quote: 'Except as specified in this section, an elected member shall serve for a term of 4 years. The term of each member shall commence on the first Monday in December after the member’s election and shall continue until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-1101(g)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of St. Mary’s County'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1101&enactments=false'
+            quote: 'A candidate elected to the county board shall be a resident and registered voter of St. Mary’s County.'
+            citation: 'Md. Code, Educ. § 3-1101(d)(1)(i)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'somerset-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Somerset County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1201&enactments=false'
+            quote: 'The members elected at the 2004 election from commissioner districts 1, 3, and 5 shall serve an initial term of 2 years.'
+            citation: 'Md. Code, Educ. § 3-1201(d)(2)(ii)1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        # Stagger groups: Md. Code, Educ. § 3-1201.
+        stagger:
+          - { group: 'A', seats: 3, every: 4, first: 2006 }
+          - { group: 'B', seats: 2, every: 4, first: 2008 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1201&enactments=false'
+          quote: 'Except as provided in subsection (f) of this section, and subject to the provisions of paragraph (2) of this subsection, each member serves for a term of 4 years beginning on January 1 after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-1201(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1201&enactments=false'
+          quote: 'Except as provided in subsection (f) of this section, and subject to the provisions of paragraph (2) of this subsection, each member serves for a term of 4 years beginning on January 1 after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-1201(d)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 500000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1203&enactments=false'
+          quote: 'Annual compensation for the board is as follows: (1) Chairman – $6,000; and (2) Member – $5,000.'
+          citation: 'Md. Code, Educ. § 3-1203(a)(2)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter of the county; a district member resides in the district'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1201&enactments=false'
+            quote: 'A candidate for the county board shall be a registered voter of the county.'
+            citation: 'Md. Code, Educ. § 3-1201(b)(2)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'talbot-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Talbot County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-12A-01&enactments=false'
+            quote: 'Seven voting members, one member elected from each of the seven election districts for the county board established in accordance with this subtitle; and'
+            citation: 'Md. Code, Educ. § 3-12A-01(a)(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-12A-01&enactments=false'
+          quote: 'Seven voting members, one member elected from each of the seven election districts for the county board established in accordance with this subtitle; and'
+          citation: 'Md. Code, Educ. § 3-12A-01(a)(1)'
+        # Stagger groups: Md. Code, Educ. § 3-12A-01.
+        stagger:
+          - { group: 'A', seats: 4, every: 4, first: 2006 }
+          - { group: 'B', seats: 3, every: 4, first: 2008 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-12A-01&enactments=false'
+          quote: 'Each voting member serves for a term of 4 years beginning on December 1 after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-12A-01(e)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-12A-01&enactments=false'
+          quote: 'Each voting member serves for a term of 4 years beginning on December 1 after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-12A-01(e)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the board election district'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-12A-01&enactments=false'
+            quote: 'A member elected from a district shall be a resident of the district.'
+            citation: 'Md. Code, Educ. § 3-12A-01(c)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'washington-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Washington County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1301&enactments=false'
+            quote: 'The Washington County Board consists of seven members.'
+            citation: 'Md. Code, Educ. § 3-1301(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1301&enactments=false'
+          quote: 'The Washington County Board consists of seven members.'
+          citation: 'Md. Code, Educ. § 3-1301(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1301&enactments=false'
+          quote: 'Each member serves for a term of 4 years beginning on the first Tuesday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-1301(c)(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'tue' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1301&enactments=false'
+          quote: 'Each member serves for a term of 4 years beginning on the first Tuesday in December after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-1301(c)(1)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of Washington County for at least 6 months and of the State for at least 12 months before taking office'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1301&enactments=false'
+            quote: 'Immediately preceding the date the member takes office, each member of the county board shall be: (i) A resident of Washington County for at least 6 months; and (ii) A resident of the State for at least 12 months.'
+            citation: 'Md. Code, Educ. § 3-1301(d)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The subtitle elects members as terms expire and states no split (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1301&enactments=false'
+          quote: 'The terms of members are staggered as required by the terms of the members serving on the county board as of July 1, 1986.'
+          citation: 'Md. Code, Educ. § 3-1301(c)(2)'
+      - key: 'wicomico-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Wicomico County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-13A-01&enactments=false'
+            quote: 'Beginning with the general election in 2026, the seven elected members shall be elected from each of the seven councilmanic districts in the county, elected by the voters of that district.'
+            citation: 'Md. Code, Educ. § 3-13A-01(a)(2)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-13A-01&enactments=false'
+          quote: 'The Wicomico County Board consists of: (i) Seven nonpartisan elected voting members; and'
+          citation: 'Md. Code, Educ. § 3-13A-01(a)(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-13A-02&enactments=false'
+          quote: 'The term of office of each member is 4 years.'
+          citation: 'Md. Code, Educ. § 3-13A-02(b)(3)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-13A-02&enactments=false'
+          quote: 'The term of office of each member is 4 years.'
+          citation: 'Md. Code, Educ. § 3-13A-02(b)(3)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident and registered voter of Wicomico County; resident of the councilmanic district'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-13A-01&enactments=false'
+            quote: 'A candidate who becomes an elected member of the county board must be a resident and registered voter of Wicomico County.'
+            citation: 'Md. Code, Educ. § 3-13A-01(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'worcester-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Worcester County Public Schools$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1401&enactments=false'
+            quote: 'The seven voting members of the Worcester County Board shall be elected at a general election.'
+            citation: 'Md. Code, Educ. § 3-1401(b)(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1401&enactments=false'
+          quote: 'The Worcester County Board consists of seven voting members and one nonvoting student member from each public high school in the county.'
+          citation: 'Md. Code, Educ. § 3-1401(a)'
+        # Stagger groups: Md. Code, Educ. § 3-1401.
+        stagger:
+          - { group: 'A', seats: 4, every: 4, first: 2002 }
+          - { group: 'B', seats: 3, every: 4, first: 2004 }
+        term_years:
+          value: 4
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1401&enactments=false'
+          quote: 'A member serves for a term of 4 years beginning on the January 1 after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-1401(e)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1401&enactments=false'
+          quote: 'A member serves for a term of 4 years beginning on the January 1 after the member’s election and until a successor is elected and qualifies.'
+          citation: 'Md. Code, Educ. § 3-1401(e)'
+        schedule: 'md_school_board'
+        track_set: 'md_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
+          quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
+          citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county commissioner district'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1401&enactments=false'
+            quote: 'A member from a county commissioner district shall be a resident of the district.'
+            citation: 'Md. Code, Educ. § 3-1401(c)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be subject to the authority of the county board'
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-114&enactments=false'
+            quote: 'An individual subject to the authority of the county board may not serve as a member of the county board.'
+            citation: 'Md. Code, Educ. § 3-114(f)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'community-college'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=16-101&enactments=false'
+      quote: 'Except as provided in Subtitle 4 of this title, each board is composed of seven members appointed by the Governor, with the advice and consent of the Senate.'
+      citation: 'Md. Code, Educ. § 16-101(c)'
+    offices: []
