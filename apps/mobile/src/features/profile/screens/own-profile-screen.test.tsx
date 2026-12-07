@@ -219,6 +219,14 @@ function nativeWords(part: HTMLElement): string {
   return copy.textContent;
 }
 
+/** The plain text a Text's children make, where they are strings and nothing else. */
+function textOf(children: unknown): string | null {
+  if (typeof children === 'string') return children;
+  if (!Array.isArray(children)) return null;
+  const parts = children.flat().filter((child: unknown) => child !== null && child !== undefined);
+  return parts.every((part: unknown) => typeof part === 'string') ? parts.join('') : null;
+}
+
 /** What a screen reader calls an element: its label, or the words in it. */
 function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
@@ -308,10 +316,14 @@ describe('OwnProfileScreenView', () => {
 
   it('the app bar', () => {
     const root = draw(fixtures.ownProfileRunning);
-    // The handle stands in the bar, above the header, and is no heading.
-    const handle = screen.getByText('@test_fixture');
+    // The handle stands in the bar, above the header, and is no heading. The header draws it once
+    // more under the name, so the bar's is the one outside the header.
     const header = screen.getByTestId('profile.header');
-    expect(header.contains(handle)).toBe(false);
+    const outside = screen
+      .getAllByText('@test_fixture')
+      .filter((element) => !header.contains(element));
+    expect(outside).toHaveLength(1);
+    const handle = outside[0] as HTMLElement;
     expect(before(handle, header)).toBe(true);
     expect(handle.getAttribute('role')).not.toBe('heading');
     expect(root.querySelector('h1')?.textContent ?? 'Fixture Person').toBe('Fixture Person');
@@ -606,7 +618,8 @@ describe('OwnProfileScreenView', () => {
       draw(vm, [360, 740], { textScale: scale });
       // The bio is drawn whole: no line limit and no fixed height, at any text size.
       const drawn = screen.getByText(bio);
-      const given = texts.props.find((props) => props['children'] === bio);
+      // The bio is drawn as C-LinkifiedText: its text is the C-Text's children, after an empty lead.
+      const given = texts.props.find((props) => textOf(props['children']) === bio);
       expect(given, String(scale)).toBeDefined();
       expect(given?.['numberOfLines'], String(scale)).toBeUndefined();
       expect(drawn.style.height, String(scale)).toBe('');
