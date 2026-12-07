@@ -935,6 +935,47 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'coroner-first-class'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?:Cape Girardeau|Christian|Cole|Jasper|St\. Francois|Taney) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=58.020'
+            quote: 'At the general election in the year 1948, and every four years thereafter, the qualified electors of the county at large in each county in this state in which a coroner is to be elected shall elect a coroner who shall be commissioned by the governor, and who shall hold his office for a term of four years and until his successor is duly elected or appointed and qualified.'
+            citation: 'RSMo 58.020'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=58.020'
+          quote: 'At the general election in the year 1948, and every four years thereafter, the qualified electors of the county at large in each county in this state in which a coroner is to be elected shall elect a coroner who shall be commissioned by the governor, and who shall hold his office for a term of four years and until his successor is duly elected or appointed and qualified.'
+          citation: 'RSMo 58.020'
+        term_limit_terms: null
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'surveyor'
         office_type: 'county-row-other'
         applies_to:

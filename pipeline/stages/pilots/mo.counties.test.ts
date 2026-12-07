@@ -245,6 +245,25 @@ describe('Missouri counties fragment', () => {
     }
   });
 
+  it('a first-class county elects a coroner only where its commission kept the office', () => {
+    const entry = template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'coroner-first-class');
+    const pattern = new RegExp(entry?.applies_to?.name_pattern ?? '^$');
+    expect(
+      ['Cape Girardeau', 'Christian', 'Cole', 'Jasper', 'St. Francois', 'Taney'].map((c) =>
+        pattern.test(`${c} County`),
+      ),
+    ).toEqual([true, true, true, true, true, true]);
+    expect(['Boone', 'Platte', 'Greene', 'Adair'].map((c) => pattern.test(`${c} County`))).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(entry?.schedule).toBe(MO_COUNTY_PRESIDENTIAL);
+  });
+
   it('a second-class county with a medical examiner takes no coroner', () => {
     const c = 'Callaway County';
     expect(unitOffices(generalLaw, CALLAWAY)).toEqual(
