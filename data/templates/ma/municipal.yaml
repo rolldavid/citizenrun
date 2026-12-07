@@ -1,0 +1,686 @@
+# Massachusetts: municipalities and townships (the municipal fragment, D-950). Cities (UNIT_TYPE 2)
+# and the towns the listing holds as township-kind units (UNIT_TYPE 3). A city's offices are its
+# charter's or special acts'; the five most populous cities' charters are written here, and every
+# other city takes the council's placeholder office (PIPE-expand step 2).
+schema_version: 1
+state: MA
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter50/Section1
+      quote: 'shall apply to any election held in a city at which a city officer is to be chosen by the voters'
+      citation: 'M.G.L. c. 50, § 1'
+    offices:
+      # Boston (St. 1948, c. 452 and St. 1951, c. 376 as amended, compiled by the city).
+      - key: boston-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Boston city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+            quote: 'a mayor shall be elected at-large to hold office for the four municipal years following the municipal year in which he is elected'
+            citation: 'Boston City Charter § 12'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'a mayor shall be elected at-large to hold office for the four municipal years following the municipal year in which he is elected'
+          citation: 'Boston City Charter § 12'
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan:
+          value: false
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark'
+          citation: 'Boston City Charter § 32'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: boston-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Boston city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+            quote: 'provided that four of the Councillors shall be elected at-large while nine of the Councillors shall be elected from equally populous districts'
+            citation: 'Boston City Charter, introduction (St. 1982, c. 605)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 13
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'increased the number of City Councillors from nine to thirteen'
+          citation: 'Boston City Charter, introduction (St. 1982, c. 605)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'hold office for the two municipal years following the municipal year in which he is elected.'
+          citation: 'Boston City Charter § 14'
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan:
+          value: false
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark'
+          citation: 'Boston City Charter § 32'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: boston-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Boston city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+            quote: 'There shall be in the city of Boston, a city council to consist of nine members elected from equally populous districts'
+            citation: 'Boston City Charter § 14'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 13
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'increased the number of City Councillors from nine to thirteen'
+          citation: 'Boston City Charter, introduction (St. 1982, c. 605)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'hold office for the two municipal years following the municipal year in which he is elected.'
+          citation: 'Boston City Charter § 14'
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan:
+          value: false
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark'
+          citation: 'Boston City Charter § 32'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Worcester (its home rule charter, published by the city clerk).
+      - key: worcester-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Worcester city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: 'The candidate elected to the office of councilor at large and receiving the highest number of votes for the office of mayor shall be mayor.'
+            citation: 'Worcester City Charter § 2-2(b)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: worcester-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Worcester city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: 'Six of these members, to be known as councilors at-large, shall be nominated and elected by and from the voters at large.'
+            citation: 'Worcester City Charter § 2-1(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+          quote: 'There shall be a city council of eleven members which shall exercise the legislative powers of the city.'
+          citation: 'Worcester City Charter § 2-1(a)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+          quote: 'City councilors shall be elected for terms of two years each'
+          citation: 'Worcester City Charter § 2-1(b)'
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: worcester-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Worcester city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: 'one such district councilor to be elected from each of the five council districts into which the city is divided in accordance with section 7-6 of this charter.'
+            citation: 'Worcester City Charter § 2-1(a)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 11
+          source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+          quote: 'There shall be a city council of eleven members which shall exercise the legislative powers of the city.'
+          citation: 'Worcester City Charter § 2-1(a)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+          quote: 'City councilors shall be elected for terms of two years each'
+          citation: 'Worcester City Charter § 2-1(b)'
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Springfield (St. 2007, c. 125, which the city's voters accepted in 2007).
+      - key: springfield-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Springfield city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
+            quote: '5 councilors shall be elected at large by the voters of the city'
+            citation: 'St. 2007, c. 125, § 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 13
+          source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
+          quote: 'there shall be 13 city councilors who shall constitute the city council of the city of Springfield'
+          citation: 'St. 2007, c. 125, § 1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
+          quote: 'Each member shall be elected for a term of 2 years'
+          citation: 'St. 2007, c. 125, § 1'
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: springfield-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Springfield city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
+            quote: '1 councilor shall be elected from each of the 8 wards within the city of Springfield, as defined in the ordinances of the city.'
+            citation: 'St. 2007, c. 125, § 1'
+          label_pattern: 'Ward {n}'
+        body_size:
+          value: 13
+          source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
+          quote: 'there shall be 13 city councilors who shall constitute the city council of the city of Springfield'
+          citation: 'St. 2007, c. 125, § 1'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
+          quote: 'Each member shall be elected for a term of 2 years'
+          citation: 'St. 2007, c. 125, § 1'
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Cambridge: the council elects one of its members mayor, so the voters elect no mayor.
+      - key: cambridge-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Cambridge city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
+            quote: 'Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.'
+            citation: 'Cambridge Election Commission, Cambridge Municipal Elections'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
+          quote: 'Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.'
+          citation: 'Cambridge Election Commission, Cambridge Municipal Elections'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
+          quote: 'Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.'
+          citation: 'Cambridge Election Commission, Cambridge Municipal Elections'
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Lowell (St. 2020, c. 225, the hybrid system); its council elects one of its members mayor.
+      - key: lowell-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Lowell city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
+            quote: 'Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.'
+            citation: 'St. 2020, c. 225, § 3'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
+          quote: 'Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.'
+          citation: 'St. 2020, c. 225, § 3'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.lowellma.gov/517/City-Council
+          quote: "By charter, the City of Lowell follows a Plan E Form of government, in which the popular vote of the City of Lowell's residents elects eleven members to the City Council to serve a two year term of office."
+          citation: 'City of Lowell, City Council'
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lowell-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Lowell city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
+            quote: 'Under the hybrid system, the city of Lowell shall be divided into 8 districts'
+            citation: 'St. 2020, c. 225, § 2'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 11
+          source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
+          quote: 'Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.'
+          citation: 'St. 2020, c. 225, § 3'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.lowellma.gov/517/City-Council
+          quote: "By charter, the City of Lowell follows a Plan E Form of government, in which the popular vote of the City of Lowell's residents elects eleven members to the City Council to serve a two year term of office."
+          citation: 'City of Lowell, City Council'
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Every other city: its council is its charter's or special act's, with no general-law size,
+      # so it takes this entry's placeholder office (PIPE-expand step 2).
+      - key: city-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: town
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+      quote: 'Every town at its annual meeting shall in every year when the term of office of any incumbent expires, and except when other provision is made by law or by charter, choose by ballot from its registered voters the following town officers for the following terms of office:'
+      citation: 'M.G.L. c. 41, § 1'
+    offices:
+      # "Three or more selectmen": each town sets the number, with no general-law default, so every
+      # town takes this entry's placeholder office (PIPE-expand step 2).
+      - key: town-select-board
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Select Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: town-clerk
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Town Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'A town clerk for the term of one or more years.'
+            citation: 'M.G.L. c. 41, § 1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the town'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: 'M.G.L. c. 41, § 1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-treasurer
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Town Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'A town treasurer for the term of one or more years.'
+            citation: 'M.G.L. c. 41, § 1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the town'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: 'M.G.L. c. 41, § 1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-tree-warden
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Tree Warden'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'A tree warden for the term of one or more years, unless the town by vote or by-law provides that he shall be appointed.'
+            citation: 'M.G.L. c. 41, § 1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the town'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            citation: 'M.G.L. c. 41, § 1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-moderator
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Moderator'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter39/Section14
+            quote: 'The election of a moderator at a meeting for the choice of town officers shall be by ballot, and the voting list shall be used thereat.'
+            citation: 'M.G.L. c. 39, § 14'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+calendar_pages:
+  - url: https://www.boston.gov/departments/elections
+    scope: city
+    notes: "The City of Boston's Election Department: its municipal elections and candidate information."
+  - url: https://www.worcesterma.gov/elections
+    scope: city
+    notes: "The City of Worcester's Election Commission: its municipal elections and candidate information."
+  - url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
+    scope: city
+    notes: "The City of Cambridge's Election Commission: its municipal elections under the city charter."
