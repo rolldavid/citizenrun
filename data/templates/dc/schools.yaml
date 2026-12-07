@@ -26,7 +26,7 @@ government_types:
       quote: 'Eleven members shall be appointed by the Mayor with the advice and consent of the Council.'
       citation: 'D.C. Code § 38-1202.01(c)(1)'
     offices: []
-  - key: 'city'
+  - key: 'municipality'
     offices:
       - key: 'state-board-of-education-ward-1'
         office_type: 'state-education-board'

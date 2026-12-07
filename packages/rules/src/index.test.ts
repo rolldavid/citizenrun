@@ -9,6 +9,13 @@ import { coPartyPart } from './states/co/party.ts';
 import { coSchoolsPart } from './states/co/schools.ts';
 import { coSpecialDistrictsPart } from './states/co/special-districts.ts';
 import { coStatewidePart } from './states/co/statewide.ts';
+import { dcCountiesPart } from './states/dc/counties.ts';
+import { dcCourtsPart } from './states/dc/courts.ts';
+import { dcMunicipalPart } from './states/dc/municipal.ts';
+import { dcPartyPart } from './states/dc/party.ts';
+import { dcSchoolsPart } from './states/dc/schools.ts';
+import { dcSpecialDistrictsPart } from './states/dc/special-districts.ts';
+import { dcStatewidePart } from './states/dc/statewide.ts';
 import { inCountiesPart } from './states/in/counties.ts';
 import { inCourtsPart } from './states/in/courts.ts';
 import { inMunicipalPart } from './states/in/municipal.ts';
@@ -97,7 +104,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(20);
+      expect(STATE_MODULES.size).toBe(21);
     });
   });
 
@@ -114,6 +121,8 @@ describe('@citizenrun/rules', () => {
       expect([...STATE_MODULES.keys()]).toEqual([
         'CA',
         'CO',
+
+        'DC',
         'IL',
         'IN',
         'LA',
@@ -492,6 +501,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('pa_primary_general');
       expect(rules?.trackSets).toContain('pa_partisan');
+    });
+  });
+
+  it('rulesFor returns DC', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('DC');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('DC');
+      expect(STATE_MODULES.get('DC')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...dcStatewidePart.schedules,
+        ...dcCountiesPart.schedules,
+        ...dcMunicipalPart.schedules,
+        ...dcSchoolsPart.schedules,
+        ...dcSpecialDistrictsPart.schedules,
+        ...dcCourtsPart.schedules,
+        ...dcPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...dcStatewidePart.trackSets,
+        ...dcCountiesPart.trackSets,
+        ...dcMunicipalPart.trackSets,
+        ...dcSchoolsPart.trackSets,
+        ...dcSpecialDistrictsPart.trackSets,
+        ...dcCourtsPart.trackSets,
+        ...dcPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('dc_council_ward');
+      expect(rules?.trackSets).toContain('dc_muni_anc_petition');
     });
   });
 

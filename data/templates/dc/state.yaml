@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'DC'
+name: 'District of Columbia'
+rules_module: 'dc'
+notes: 'The Council ward members are the one legislative chamber on the ward layer; the Chairman, the at-large Council members, the Attorney General, the at-large State Board of Education member and the Retirement Board trustees are District-wide offices; the ward State Board of Education members and the Advisory Neighborhood Commissioners are offices of the city government, on the city until a ward or single-member-district layer is loaded.'

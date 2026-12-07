@@ -2,19 +2,32 @@
 // `data/templates/dc/municipal.yaml` checked alone and read through `fragmentTemplateForTest`. Its
 // one government type holds the Advisory Neighborhood Commissioners, one entry per commission and
 // one fixed-label entry per single-member district numbered 10 or above, labelled with the official
-// ids. Every expected value below is written by hand from the Office of Advisory Neighborhood
-// Commissions' published list, never computed by the code under test.
-import { readFile } from 'node:fs/promises';
+// ids. It is expanded over the saved general-purpose unit of the District with the family's part on
+// the District's holidays. Every expected value below is written by hand from the Office of Advisory
+// Neighborhood Commissions' published list and the cited sections, never computed by the code under
+// test.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { composeStateRules } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { dcHolidays } from '@citizenrun/rules/states/dc/holidays';
 import { dcMunicipalPart } from '@citizenrun/rules/states/dc/municipal';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'dc', 'municipal.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'dc', 'municipal');
+const TODAY = '2026-01-15';
+const NOW = new Date('2026-01-15T12:00:00.000Z');
+/** The listing's one general-purpose unit of the District, CITY OF WASHINGTON DC. */
+const CITY = 'census:124214';
 
 /** Each commission with the number of its single-member districts, from its published list. */
 const COMMISSIONS: readonly (readonly [id: string, smds: number])[] = [
@@ -70,10 +83,50 @@ const COMMISSIONS: readonly (readonly [id: string, smds: number])[] = [
 const SMD_TOTAL = 345;
 
 let fragment: FragmentTemplate;
+let run: PilotRun;
+let units: PilotUnits;
+let dir: string;
+
+/**
+ * The fixture sections `fragmentTemplateForTest` adds (the chambers, the federal block and the
+ * party committee) answered with no contest and no track: no assertion reads them.
+ */
+function stubPart(template: FragmentTemplate['template']): StateRulesPart {
+  const entries = [
+    ...template.legislature,
+    ...template.party_committee.offices,
+    template.federal.us_house,
+    template.federal.us_senate,
+  ];
+  return {
+    family: 'fixture-sections',
+    schedules: [...new Set(entries.map((e) => e.schedule))],
+    trackSets: [...new Set(entries.map((e) => e.track_set))],
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+}
 
 beforeAll(async () => {
   fragment = await fragmentTemplateForTest(FRAGMENT);
-}, 60_000);
+  const rules: StateRules = composeStateRules({
+    state: 'DC',
+    holidays: dcHolidays,
+    parts: [dcMunicipalPart, stubPart(fragment.template)],
+  });
+  dir = await mkdtemp(join(tmpdir(), 'dc-municipal-'));
+  const templatePath = join(dir, 'dc.yaml');
+  await writeFile(templatePath, fragment.text);
+  units = await loadPilotUnits(UNITS);
+  run = await runPilotExpansion({ templatePath, rules, units, today: TODAY, now: NOW });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
 
 function municipality() {
   const type = fragment.template.government_types.find((t) => t.key === 'municipality');
@@ -172,5 +225,76 @@ describe('District of Columbia municipal family', () => {
       const last = labelsOf(o.seats.label_pattern, count?.value ?? 0).at(-1);
       expect(count?.quote, o.key).toBe(last);
     }
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // The saved unit is the District's one city: kind city, the type every entry applies to.
+    expect(units.jurisdictions.map((j) => [j.source_key, j.kind])).toEqual([
+      [CITY, 'city'],
+      ['state:DC', 'state'],
+    ]);
+    const offices = officesOf(run, CITY);
+    // One office of one seat per single-member district, on a district that falls back to the
+    // District (no single-member-district layer is loaded), labelled with its official id.
+    expect(offices).toHaveLength(SMD_TOTAL);
+    const official = COMMISSIONS.flatMap(([id, smds]) =>
+      Array.from({ length: smds }, (_, i) => `${id}${String(i + 1).padStart(2, '0')}`),
+    );
+    const prefix = 'Advisory Neighborhood Commissioner, Single Member District ';
+    expect(offices.map((o) => o.title.slice(prefix.length)).sort()).toEqual([...official].sort());
+    for (const o of offices) {
+      const label = o.title.slice(prefix.length);
+      expect(o.title.startsWith(prefix), o.title).toBe(true);
+      expect(
+        [o.office_type_id, o.seats, o.placeholder, o.seats_up_next, o.district_key],
+        o.title,
+      ).toEqual([
+        'city-council',
+        1,
+        false,
+        1,
+        `parent_fallback:${CITY}:${label.toLowerCase().replace('/', '-')}`,
+      ]);
+    }
+    expect(officesOf(run, 'state:DC')).toEqual([]);
+  });
+
+  it('ANC elections follow the schedule', () => {
+    // The window runs from 400 days before 15 January 2026 to 1,095 days after it: the generals of
+    // 3 November 2026 and 7 November 2028, no party (D.C. Code §§ 1-309.04(b), 1-309.06(a)).
+    for (const o of officesOf(run, CITY)) {
+      expect(
+        electionsOf(run, o.slug).map((e) => [e.election_date, e.kind, e.party]),
+        o.title,
+      ).toEqual([
+        ['2026-11-03', 'general', null],
+        ['2028-11-07', 'general', null],
+      ]);
+    }
+    // 2026: the petition of 25 electors is filed with the Board by 5:00 p.m. on Wednesday
+    // 5 August, the 90th day before the election.
+    const smd = officesOf(run, CITY).find((o) => o.title.endsWith(' 6/8F05'));
+    const general = electionsOf(run, smd?.slug ?? '').find((e) => e.election_date === '2026-11-03');
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [
+        t.track,
+        t.petition_opens,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.signatures,
+        t.where_to_file,
+      ]),
+    ).toEqual([
+      [
+        'nonpartisan',
+        null,
+        null,
+        '2026-08-05',
+        '17:00',
+        25,
+        'District of Columbia Board of Elections',
+      ],
+    ]);
   });
 });

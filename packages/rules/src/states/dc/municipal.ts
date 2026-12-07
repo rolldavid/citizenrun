@@ -1,7 +1,7 @@
 // The District of Columbia's municipal family part (D-950, D-671): the Advisory Neighborhood
 // Commissioners of the single-member districts, elected without party at the general election of
 // every even-numbered year and nominated by a petition of 25 electors of the district, filed with the
-// Board of Elections by 5:00 p.m. on the 90th day before the election.
+// Board of Elections on the 90th day before the election (by 5:00 p.m. under the regulation read).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
 import { daysBefore, novemberElectionDay } from '../../dates.ts';
@@ -98,6 +98,12 @@ const SIGNERS = cite(
   LAW_19_137_FROM,
 );
 const SIGNERS_REQUIRED = 25;
+const PRESENTED_TO_BOARD = cite(
+  'D.C. Code § 1-309.05(b)(1)(A)',
+  CODE_1_309_05,
+  'Prepared and presented to the Board in accordance with regulations of the Board',
+  LAW_19_137_FROM,
+);
 const WHERE = cite(
   '3 DCMR § 1605.2',
   DCMR_16,
@@ -130,22 +136,28 @@ function filingTracks(input: {
     throw new RangeError(`dc municipal: unknown track set ${input.office.trackSet}`);
   }
   const { contest } = input;
-  if (!isRegularGeneral(contest) || contest.date < IN_FORCE_2024) {
+  if (!isRegularGeneral(contest) || contest.date < LAW_19_137_FROM) {
     return [];
   }
   const due = ancPetitionDue(contest.date);
+  // Before 2024 the regulation's text in force is not read (3 DCMR 1605 was amended in December
+  // 2023 and April 2024), so the hour is not known and the place to file is the statute's.
+  const current = contest.date >= IN_FORCE_2024;
   return [
     {
       track: 'nonpartisan',
       opensOn: null,
       closesOn: due,
-      closesTime: computed('17:00', FIVE_PM),
+      closesTime: current ? computed('17:00', FIVE_PM) : null,
       petitionOpens: null,
       petitionDue: due,
       fee: null,
       signatures: computed({ kind: 'fixed', count: SIGNERS_REQUIRED }, SIGNERS),
       alternatives: [],
-      whereToFile: computed('District of Columbia Board of Elections', WHERE),
+      whereToFile: computed(
+        'District of Columbia Board of Elections',
+        current ? WHERE : PRESENTED_TO_BOARD,
+      ),
       withdrawalDeadline: null,
     },
   ];
