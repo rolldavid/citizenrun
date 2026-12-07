@@ -30,6 +30,13 @@ import { nePartyPart } from './states/ne/party.ts';
 import { neSchoolsPart } from './states/ne/schools.ts';
 import { neSpecialDistrictsPart } from './states/ne/special-districts.ts';
 import { neStatewidePart } from './states/ne/statewide.ts';
+import { paCountiesPart } from './states/pa/counties.ts';
+import { paCourtsPart } from './states/pa/courts.ts';
+import { paMunicipalPart } from './states/pa/municipal.ts';
+import { paPartyPart } from './states/pa/party.ts';
+import { paSchoolsPart } from './states/pa/schools.ts';
+import { paSpecialDistrictsPart } from './states/pa/special-districts.ts';
+import { paStatewidePart } from './states/pa/statewide.ts';
 import { sdCountiesPart } from './states/sd/counties.ts';
 import { sdCourtsPart } from './states/sd/courts.ts';
 import { sdMunicipalPart } from './states/sd/municipal.ts';
@@ -62,7 +69,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(15);
+      expect(STATE_MODULES.size).toBe(16);
     });
   });
 
@@ -86,6 +93,7 @@ describe('@citizenrun/rules', () => {
         'NC',
         'NE',
         'OH',
+        'PA',
         'SD',
         'TN',
         'TX',
@@ -303,6 +311,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ut_legislature');
       expect(rules?.trackSets).toContain('ut_qpp');
+    });
+  });
+
+  it('rulesFor returns PA', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('PA');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('PA');
+      expect(STATE_MODULES.get('PA')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...paStatewidePart.schedules,
+        ...paCountiesPart.schedules,
+        ...paMunicipalPart.schedules,
+        ...paSchoolsPart.schedules,
+        ...paSpecialDistrictsPart.schedules,
+        ...paCourtsPart.schedules,
+        ...paPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...paStatewidePart.trackSets,
+        ...paCountiesPart.trackSets,
+        ...paMunicipalPart.trackSets,
+        ...paSchoolsPart.trackSets,
+        ...paSpecialDistrictsPart.trackSets,
+        ...paCourtsPart.trackSets,
+        ...paPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('pa_primary_general');
+      expect(rules?.trackSets).toContain('pa_partisan');
     });
   });
 
