@@ -178,10 +178,12 @@ describe('MD school and education rules', () => {
     expect(n2030?.withdrawalDeadline?.value).toBe('2030-03-08');
   });
 
-  it('a board elected by district in one cycle has contests only in its years', () => {
+  it('an entry elected in one cycle has contests only in its years', () => {
     // Educ. 3-2B-01(b)(2)(i): Baltimore County's seven district members in gubernatorial years;
-    // Educ. 3-701(d)(2)(i)1: Howard's district members from 2020, every 4 years; Educ. 3-13A-02:
-    // Wicomico's from 2018, every 4 years.
+    // Educ. 3-701(d)(2)(i)1: Howard's district members from 2020, every 4 years, and (d)(2)(i)2 its
+    // two at-large members from 2022; Educ. 3-108.1(i)(7)(i): Baltimore City's two elected members
+    // at the November 2022 general election and every 4 years; Educ. 3-13A-02: Wicomico's from
+    // 2018, every 4 years.
     const years = (key: string) =>
       [2022, 2024, 2026, 2028, 2030].filter(
         (year) => rules.contests({ office: office(key), year }).length > 0,
@@ -189,10 +191,14 @@ describe('MD school and education rules', () => {
     expect(years('baltimore-county-board-of-education')).toEqual([2022, 2026, 2030]);
     expect(years('wicomico-board-of-education')).toEqual([2022, 2026, 2030]);
     expect(years('howard-board-of-education-districts')).toEqual([2024, 2028]);
+    expect(years('howard-board-of-education-at-large')).toEqual([2022, 2026, 2030]);
+    expect(years('baltimore-city-board-of-school-commissioners')).toEqual([2022, 2026, 2030]);
     // A board the table does not name is asked about every even year (its stagger groups decide).
     expect(years('montgomery-board-of-education')).toEqual([2022, 2024, 2026, 2028, 2030]);
     expect(Object.keys(KEYED_CYCLES).sort()).toEqual([
+      'baltimore-city-board-of-school-commissioners',
       'baltimore-county-board-of-education',
+      'howard-board-of-education-at-large',
       'howard-board-of-education-districts',
       'wicomico-board-of-education',
     ]);

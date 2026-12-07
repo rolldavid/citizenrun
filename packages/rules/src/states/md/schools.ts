@@ -59,8 +59,7 @@ function computed<T>(value: T, citation: Citation): Computed<T> {
 /** The State Board of Elections' 2022 calendar, which publishes the dates the Court of Appeals set. */
 const CALENDAR_2022 =
   'https://elections.maryland.gov/elections/archive/2022/2022%20Election%20Calendar.pdf';
-const CHAPTER_152_OF_2023 =
-  'https://mgaleg.maryland.gov/2023RS/Chapters_noln/CH_152_sb0379e.pdf';
+const CHAPTER_152_OF_2023 = 'https://mgaleg.maryland.gov/2023RS/Chapters_noln/CH_152_sb0379e.pdf';
 
 /** Md. Code, Elec. Law § 8-201(a)(2): the primary in a gubernatorial and a presidential year. */
 export const GUBERNATORIAL_PRIMARY = cite(
@@ -179,11 +178,20 @@ const WRITE_IN_DAYS = 19;
 type KeyCycle = { readonly first: number; readonly every: number; readonly citation: Citation };
 
 /**
- * The by-district boards whose subtitle elects every district's member in the same years. A board
- * not listed is asked about every even year: its stagger groups or `elected_in_part` say which are
- * its own, and a by-district board with neither has years not known yet (D-923).
+ * The entries whose subtitle elects every seat of the entry in the same years. An entry not listed
+ * is asked about every even year: its stagger groups or `elected_in_part` say which are its own,
+ * and an entry with neither has years not known yet (D-923).
  */
 export const KEYED_CYCLES: Readonly<Record<string, KeyCycle>> = {
+  'baltimore-city-board-of-school-commissioners': {
+    first: 2022,
+    every: 4,
+    citation: cite(
+      'Md. Code, Educ. § 3-108.1(i)(7)(i)',
+      statute('ged', '3-108.1'),
+      'At the general election in November 2022 and every 4 years thereafter; and',
+    ),
+  },
   'baltimore-county-board-of-education': {
     first: 2022,
     every: 4,
@@ -200,6 +208,15 @@ export const KEYED_CYCLES: Readonly<Record<string, KeyCycle>> = {
       'Md. Code, Educ. § 3-701(d)(2)(i)1',
       statute('ged', '3-701'),
       'The term of office of each member elected from a councilmanic district, beginning at the 2020 election, is 4 years.',
+    ),
+  },
+  'howard-board-of-education-at-large': {
+    first: 2022,
+    every: 4,
+    citation: cite(
+      'Md. Code, Educ. § 3-701(d)(2)(i)2',
+      statute('ged', '3-701'),
+      'The term of office of each member elected at large, beginning at the 2022 election, is 4 years.',
     ),
   },
   'wicomico-board-of-education': {
@@ -280,7 +297,11 @@ function rolled(date: Computed<IsoDate>, cal: HolidayCalendar): Computed<IsoDate
   return computed(roll(date.value, 'next_business_day', cal), date.citation);
 }
 
-function primaryTracks(year: number, contest: ContestRef, cal: HolidayCalendar): readonly TrackOut[] {
+function primaryTracks(
+  year: number,
+  contest: ContestRef,
+  cal: HolidayCalendar,
+): readonly TrackOut[] {
   const closes = rolled(certificateDue(year, contest.date), cal);
   const withdrawal =
     year === 2022

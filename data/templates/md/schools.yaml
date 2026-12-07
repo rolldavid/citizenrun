@@ -231,9 +231,8 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
-        # Stagger groups: Md. Code, Educ. § 3-108.1.
-        stagger:
-          - { group: 'A', seats: 2, every: 4, first: 2022 }
+        # Both elected members are elected together in one cycle, which the rules part keys.
+        stagger: []
         term_years:
           value: 4
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-108.1&enactments=false'
@@ -998,9 +997,8 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
           quote: 'The Howard County Board consists of: (i) Seven elected members; and'
           citation: 'Md. Code, Educ. § 3-701(a)(1)'
-        # Stagger groups: Md. Code, Educ. § 3-701.
-        stagger:
-          - { group: 'A', seats: 2, every: 4, first: 2022 }
+        # Both at-large members are elected together in one cycle, which the rules part keys.
+        stagger: []
         term_years:
           value: 4
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-701&enactments=false'
@@ -1177,7 +1175,7 @@ government_types:
       - key: 'prince-georges-board-of-education'
         office_type: 'school-board'
         applies_to:
-          name_pattern: '^Prince George''s County Public Schools$'
+          name_pattern: "^Prince George's County Public Schools$"
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Education, {label}'
@@ -1374,7 +1372,12 @@ government_types:
             citation: 'Md. Code, Educ. § 3-1201(d)(2)(ii)1'
           district_count: null
           label_pattern: null
-        body_size: null
+        # Five members: § 3-1201(d)(2)(ii) and (iii) name commissioner districts 1, 3 and 5, and 2 and 4.
+        body_size:
+          value: 5
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-1201&enactments=false'
+          quote: 'The Somerset County Board consists of: (1) One member elected from each commissioner district in the county; and'
+          citation: 'Md. Code, Educ. § 3-1201(a)(1)'
         # Stagger groups: Md. Code, Educ. § 3-1201.
         stagger:
           - { group: 'A', seats: 3, every: 4, first: 2006 }
