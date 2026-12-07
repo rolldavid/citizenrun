@@ -1,0 +1,701 @@
+# District of Columbia: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/dc/).
+# The ward members are an extension of the District's city government type (08 section 5.6 rule 11),
+# one fixed-label entry per ward so the rules give each ward its cited cycle by key (D-894).
+schema_version: 1
+state: 'DC'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-172'
+      quote: 'The Mayor shall govern the public schools in the District of Columbia.'
+      citation: 'D.C. Code § 38-172(a)'
+    offices: []
+  - key: 'university'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-1202.01'
+      quote: 'Eleven members shall be appointed by the Mayor with the advice and consent of the Council.'
+      citation: 'D.C. Code § 38-1202.01(c)(1)'
+    offices: []
+  - key: 'city'
+    offices:
+      - key: 'state-board-of-education-ward-1'
+        office_type: 'state-education-board'
+        applies_to: null
+        title: 'State Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+            citation: 'D.C. Code § 38-2651(b)'
+          label_pattern: 'Ward 1'
+        body_size:
+          value: 9
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+          citation: 'D.C. Code § 38-2651(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Except as provided in paragraph (3)(B) of this subsection, the term of office of a member of the Board, including the at-large member, shall be 4 years.'
+          citation: 'D.C. Code § 38-2651(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The term of office of a member elected in a general election shall commence at 12:01 p.m. on January 2 of the year following the election.'
+          citation: 'D.C. Code § 38-2651(d)(3)(A)'
+        schedule: 'dc_school_sboe'
+        track_set: 'dc_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
+          citation: 'D.C. Code § 38-2651(f)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the District'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'residency'
+            value: 'bona fide resident of the District continuously for the 90 days ending on election day'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+            quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+            citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+          - kind: 'residency'
+            value: 'resides within the school election ward represented'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'other'
+            value: 'holds no other elective office except as a political party official'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Not hold another elective office, other than as an official of a political party, as described in § 1-1001.01(1) through (4); and'
+            citation: 'D.C. Code § 38-2651(e)(1)(C)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an officer or employee of the District government other than of the District of Columbia Public Schools'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'With the exception of employees of the District of Columbia Public Schools, the District of Columbia government.'
+            citation: 'D.C. Code § 38-2651(e)(1)(D)(ii)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'state-board-of-education-ward-2'
+        office_type: 'state-education-board'
+        applies_to: null
+        title: 'State Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+            citation: 'D.C. Code § 38-2651(b)'
+          label_pattern: 'Ward 2'
+        body_size:
+          value: 9
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+          citation: 'D.C. Code § 38-2651(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Except as provided in paragraph (3)(B) of this subsection, the term of office of a member of the Board, including the at-large member, shall be 4 years.'
+          citation: 'D.C. Code § 38-2651(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The term of office of a member elected in a general election shall commence at 12:01 p.m. on January 2 of the year following the election.'
+          citation: 'D.C. Code § 38-2651(d)(3)(A)'
+        schedule: 'dc_school_sboe'
+        track_set: 'dc_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
+          citation: 'D.C. Code § 38-2651(f)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the District'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'residency'
+            value: 'bona fide resident of the District continuously for the 90 days ending on election day'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+            quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+            citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+          - kind: 'residency'
+            value: 'resides within the school election ward represented'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'other'
+            value: 'holds no other elective office except as a political party official'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Not hold another elective office, other than as an official of a political party, as described in § 1-1001.01(1) through (4); and'
+            citation: 'D.C. Code § 38-2651(e)(1)(C)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an officer or employee of the District government other than of the District of Columbia Public Schools'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'With the exception of employees of the District of Columbia Public Schools, the District of Columbia government.'
+            citation: 'D.C. Code § 38-2651(e)(1)(D)(ii)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'state-board-of-education-ward-3'
+        office_type: 'state-education-board'
+        applies_to: null
+        title: 'State Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+            citation: 'D.C. Code § 38-2651(b)'
+          label_pattern: 'Ward 3'
+        body_size:
+          value: 9
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+          citation: 'D.C. Code § 38-2651(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Except as provided in paragraph (3)(B) of this subsection, the term of office of a member of the Board, including the at-large member, shall be 4 years.'
+          citation: 'D.C. Code § 38-2651(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The term of office of a member elected in a general election shall commence at 12:01 p.m. on January 2 of the year following the election.'
+          citation: 'D.C. Code § 38-2651(d)(3)(A)'
+        schedule: 'dc_school_sboe'
+        track_set: 'dc_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
+          citation: 'D.C. Code § 38-2651(f)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the District'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'residency'
+            value: 'bona fide resident of the District continuously for the 90 days ending on election day'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+            quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+            citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+          - kind: 'residency'
+            value: 'resides within the school election ward represented'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'other'
+            value: 'holds no other elective office except as a political party official'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Not hold another elective office, other than as an official of a political party, as described in § 1-1001.01(1) through (4); and'
+            citation: 'D.C. Code § 38-2651(e)(1)(C)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an officer or employee of the District government other than of the District of Columbia Public Schools'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'With the exception of employees of the District of Columbia Public Schools, the District of Columbia government.'
+            citation: 'D.C. Code § 38-2651(e)(1)(D)(ii)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'state-board-of-education-ward-4'
+        office_type: 'state-education-board'
+        applies_to: null
+        title: 'State Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+            citation: 'D.C. Code § 38-2651(b)'
+          label_pattern: 'Ward 4'
+        body_size:
+          value: 9
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+          citation: 'D.C. Code § 38-2651(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Except as provided in paragraph (3)(B) of this subsection, the term of office of a member of the Board, including the at-large member, shall be 4 years.'
+          citation: 'D.C. Code § 38-2651(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The term of office of a member elected in a general election shall commence at 12:01 p.m. on January 2 of the year following the election.'
+          citation: 'D.C. Code § 38-2651(d)(3)(A)'
+        schedule: 'dc_school_sboe'
+        track_set: 'dc_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
+          citation: 'D.C. Code § 38-2651(f)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the District'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'residency'
+            value: 'bona fide resident of the District continuously for the 90 days ending on election day'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+            quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+            citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+          - kind: 'residency'
+            value: 'resides within the school election ward represented'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'other'
+            value: 'holds no other elective office except as a political party official'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Not hold another elective office, other than as an official of a political party, as described in § 1-1001.01(1) through (4); and'
+            citation: 'D.C. Code § 38-2651(e)(1)(C)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an officer or employee of the District government other than of the District of Columbia Public Schools'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'With the exception of employees of the District of Columbia Public Schools, the District of Columbia government.'
+            citation: 'D.C. Code § 38-2651(e)(1)(D)(ii)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'state-board-of-education-ward-5'
+        office_type: 'state-education-board'
+        applies_to: null
+        title: 'State Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+            citation: 'D.C. Code § 38-2651(b)'
+          label_pattern: 'Ward 5'
+        body_size:
+          value: 9
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+          citation: 'D.C. Code § 38-2651(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Except as provided in paragraph (3)(B) of this subsection, the term of office of a member of the Board, including the at-large member, shall be 4 years.'
+          citation: 'D.C. Code § 38-2651(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The term of office of a member elected in a general election shall commence at 12:01 p.m. on January 2 of the year following the election.'
+          citation: 'D.C. Code § 38-2651(d)(3)(A)'
+        schedule: 'dc_school_sboe'
+        track_set: 'dc_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
+          citation: 'D.C. Code § 38-2651(f)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the District'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'residency'
+            value: 'bona fide resident of the District continuously for the 90 days ending on election day'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+            quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+            citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+          - kind: 'residency'
+            value: 'resides within the school election ward represented'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'other'
+            value: 'holds no other elective office except as a political party official'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Not hold another elective office, other than as an official of a political party, as described in § 1-1001.01(1) through (4); and'
+            citation: 'D.C. Code § 38-2651(e)(1)(C)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an officer or employee of the District government other than of the District of Columbia Public Schools'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'With the exception of employees of the District of Columbia Public Schools, the District of Columbia government.'
+            citation: 'D.C. Code § 38-2651(e)(1)(D)(ii)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'state-board-of-education-ward-6'
+        office_type: 'state-education-board'
+        applies_to: null
+        title: 'State Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+            citation: 'D.C. Code § 38-2651(b)'
+          label_pattern: 'Ward 6'
+        body_size:
+          value: 9
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+          citation: 'D.C. Code § 38-2651(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Except as provided in paragraph (3)(B) of this subsection, the term of office of a member of the Board, including the at-large member, shall be 4 years.'
+          citation: 'D.C. Code § 38-2651(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The term of office of a member elected in a general election shall commence at 12:01 p.m. on January 2 of the year following the election.'
+          citation: 'D.C. Code § 38-2651(d)(3)(A)'
+        schedule: 'dc_school_sboe'
+        track_set: 'dc_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
+          citation: 'D.C. Code § 38-2651(f)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the District'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'residency'
+            value: 'bona fide resident of the District continuously for the 90 days ending on election day'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+            quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+            citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+          - kind: 'residency'
+            value: 'resides within the school election ward represented'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'other'
+            value: 'holds no other elective office except as a political party official'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Not hold another elective office, other than as an official of a political party, as described in § 1-1001.01(1) through (4); and'
+            citation: 'D.C. Code § 38-2651(e)(1)(C)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an officer or employee of the District government other than of the District of Columbia Public Schools'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'With the exception of employees of the District of Columbia Public Schools, the District of Columbia government.'
+            citation: 'D.C. Code § 38-2651(e)(1)(D)(ii)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'state-board-of-education-ward-7'
+        office_type: 'state-education-board'
+        applies_to: null
+        title: 'State Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+            citation: 'D.C. Code § 38-2651(b)'
+          label_pattern: 'Ward 7'
+        body_size:
+          value: 9
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+          citation: 'D.C. Code § 38-2651(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Except as provided in paragraph (3)(B) of this subsection, the term of office of a member of the Board, including the at-large member, shall be 4 years.'
+          citation: 'D.C. Code § 38-2651(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The term of office of a member elected in a general election shall commence at 12:01 p.m. on January 2 of the year following the election.'
+          citation: 'D.C. Code § 38-2651(d)(3)(A)'
+        schedule: 'dc_school_sboe'
+        track_set: 'dc_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
+          citation: 'D.C. Code § 38-2651(f)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the District'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'residency'
+            value: 'bona fide resident of the District continuously for the 90 days ending on election day'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+            quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+            citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+          - kind: 'residency'
+            value: 'resides within the school election ward represented'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'other'
+            value: 'holds no other elective office except as a political party official'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Not hold another elective office, other than as an official of a political party, as described in § 1-1001.01(1) through (4); and'
+            citation: 'D.C. Code § 38-2651(e)(1)(C)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an officer or employee of the District government other than of the District of Columbia Public Schools'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'With the exception of employees of the District of Columbia Public Schools, the District of Columbia government.'
+            citation: 'D.C. Code § 38-2651(e)(1)(D)(ii)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'state-board-of-education-ward-8'
+        office_type: 'state-education-board'
+        applies_to: null
+        title: 'State Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+            citation: 'D.C. Code § 38-2651(b)'
+          label_pattern: 'Ward 8'
+        body_size:
+          value: 9
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+          citation: 'D.C. Code § 38-2651(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'Except as provided in paragraph (3)(B) of this subsection, the term of office of a member of the Board, including the at-large member, shall be 4 years.'
+          citation: 'D.C. Code § 38-2651(d)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The term of office of a member elected in a general election shall commence at 12:01 p.m. on January 2 of the year following the election.'
+          citation: 'D.C. Code § 38-2651(d)(3)(A)'
+        schedule: 'dc_school_sboe'
+        track_set: 'dc_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+          quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
+          citation: 'D.C. Code § 38-2651(f)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the District'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'residency'
+            value: 'bona fide resident of the District continuously for the 90 days ending on election day'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+            quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+            citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+          - kind: 'residency'
+            value: 'resides within the school election ward represented'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+            citation: 'D.C. Code § 38-2651(e)(1)(A)'
+          - kind: 'other'
+            value: 'holds no other elective office except as a political party official'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'Not hold another elective office, other than as an official of a political party, as described in § 1-1001.01(1) through (4); and'
+            citation: 'D.C. Code § 38-2651(e)(1)(C)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an officer or employee of the District government other than of the District of Columbia Public Schools'
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+            quote: 'With the exception of employees of the District of Columbia Public Schools, the District of Columbia government.'
+            citation: 'D.C. Code § 38-2651(e)(1)(D)(ii)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+statewide:
+  - key: 'state-board-of-education-at-large'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, At-large Member'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+        quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+        citation: 'D.C. Code § 38-2651(b)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+      quote: 'Beginning at 12:01 p.m. on January 2, 2009, the Board shall consist of 9 elected members. One member shall be elected from each of the 8 school election wards created pursuant to § 1-1011.01 and one member shall be elected at-large.'
+      citation: 'D.C. Code § 38-2651(b)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+      quote: 'Except as provided in paragraph (3)(B) of this subsection, the term of office of a member of the Board, including the at-large member, shall be 4 years.'
+      citation: 'D.C. Code § 38-2651(d)(1)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 2
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+      quote: 'The term of office of a member elected in a general election shall commence at 12:01 p.m. on January 2 of the year following the election.'
+      citation: 'D.C. Code § 38-2651(d)(3)(A)'
+    schedule: 'dc_school_sboe'
+    track_set: 'dc_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+      quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
+      citation: 'D.C. Code § 38-2651(f)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the District'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+        quote: 'Be a qualified elector, as that term is defined in § 1-1001.02, and, except for the at-large member, reside within the school election ward he or she represents;'
+        citation: 'D.C. Code § 38-2651(e)(1)(A)'
+      - kind: 'residency'
+        value: 'bona fide resident of the District continuously for the 90 days ending on election day'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+        quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+        citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
+      - kind: 'other'
+        value: 'holds no other elective office except as a political party official'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+        quote: 'Not hold another elective office, other than as an official of a political party, as described in § 1-1001.01(1) through (4); and'
+        citation: 'D.C. Code § 38-2651(e)(1)(C)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an officer or employee of the District government other than of the District of Columbia Public Schools'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
+        quote: 'With the exception of employees of the District of Columbia Public Schools, the District of Columbia government.'
+        citation: 'D.C. Code § 38-2651(e)(1)(D)(ii)'
+    district: null
+    wikidata_position: 'Q23134660'
+    roster_url: 'https://sboe.dc.gov/page/board-biographies'
