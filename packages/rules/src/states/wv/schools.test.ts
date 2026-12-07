@@ -174,7 +174,9 @@ describe('WV school and education rules', () => {
       for (const fixtureCase of fixture.cases) {
         for (const track of tracksFor(fixtureCase.contest)) {
           if (track.closesTime !== null) {
-            expect(track.closesTime.citation.quote, fixtureCase.id).toMatch(/\d{1,2}:\d{2} [ap]\.m\./);
+            expect(track.closesTime.citation.quote, fixtureCase.id).toMatch(
+              /\d{1,2}:\d{2} [ap]\.m\./,
+            );
           } else {
             expect(track.closesOn.citation.quote, fixtureCase.id).not.toMatch(/\d{1,2}:\d{2}/);
           }
