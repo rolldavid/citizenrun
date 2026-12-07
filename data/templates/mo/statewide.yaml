@@ -50,7 +50,7 @@ statewide:
     partisan:
       value: true
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
-      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
     powers: []
     pay: null
@@ -110,7 +110,7 @@ statewide:
     partisan:
       value: true
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
-      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
     powers: []
     pay: null
@@ -175,7 +175,7 @@ statewide:
     partisan:
       value: true
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
-      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
     powers: []
     pay: null
@@ -220,7 +220,7 @@ statewide:
     partisan:
       value: true
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
-      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
     powers: []
     pay: null
@@ -289,7 +289,7 @@ statewide:
     partisan:
       value: true
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
-      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
     powers: []
     pay: null
@@ -334,7 +334,7 @@ statewide:
     partisan:
       value: true
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
-      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
     powers: []
     pay: null
@@ -703,7 +703,13 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.809'
+      quote: "The board of trustees shall serve without compensation for their services as such; except that each trustee shall be paid from the system's funds for any necessary expenses incurred in the performance of duties authorized by the board."
+      citation: 'RSMo 56.809.7'
     pay_range: null
     benefits: null
     eligibility:
@@ -745,7 +751,13 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.958'
+      quote: 'The board of directors shall serve without compensation for their services as such; except that each director shall be paid for any necessary expenses incurred in the performance of duties authorized by the board.'
+      citation: 'RSMo 57.958.6'
     pay_range: null
     benefits: null
     eligibility:
@@ -784,7 +796,7 @@ legislature:
     partisan:
       value: true
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
-      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
     pay: null
     schedule: 'mo_senate'
@@ -828,7 +840,7 @@ legislature:
     partisan:
       value: true
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
-      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
     pay: null
     schedule: 'mo_primary'
