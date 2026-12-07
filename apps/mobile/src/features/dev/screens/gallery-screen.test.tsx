@@ -25,6 +25,8 @@ import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
 import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
+import * as composerFixtures from '@/ui/components/composer.fixtures';
+import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
@@ -36,6 +38,7 @@ import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
 import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
+import * as dropZoneFixtures from '@/ui/components/drop-zone.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
@@ -72,6 +75,7 @@ import * as heroFixtures from '@/ui/components/hero.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
+import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
@@ -119,12 +123,14 @@ import * as switchFixtures from '@/ui/components/switch.fixtures';
 import * as systemScreenFixtures from '@/ui/components/system-screen.fixtures';
 import * as tableFixtures from '@/ui/components/table.fixtures';
 import * as tabsFixtures from '@/ui/components/tabs.fixtures';
+import * as tagPickerFixtures from '@/ui/components/tag-picker.fixtures';
 import * as tagFixtures from '@/ui/components/tag.fixtures';
 import * as textFieldFixtures from '@/ui/components/text-field.fixtures';
 import * as textFixtures from '@/ui/components/text.fixtures';
 import * as toastFixtures from '@/ui/components/toast.fixtures';
 import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
+import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixtures';
 import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import * as appBarFixtures from '@/ui/shells/app-bar.fixtures';
@@ -333,6 +339,15 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     slug: 'post-state-block',
     states: Object.keys(postStateBlockFixtures.STATES),
   },
+  {
+    id: 'C-UploadProgress',
+    slug: 'upload-progress',
+    states: Object.keys(uploadProgressFixtures.STATES),
+  },
+  { id: 'C-Cropper', slug: 'cropper', states: Object.keys(cropperFixtures.STATES) },
+  { id: 'C-DropZone', slug: 'drop-zone', states: Object.keys(dropZoneFixtures.STATES) },
+  { id: 'C-MediaStrip', slug: 'media-strip', states: Object.keys(mediaStripFixtures.STATES) },
+  { id: 'C-Composer', slug: 'composer', states: Object.keys(composerFixtures.STATES) },
   { id: 'C-CommentRow', slug: 'comment-row', states: Object.keys(commentRowFixtures.STATES) },
   { id: 'C-AvatarStack', slug: 'avatar-stack', states: Object.keys(avatarStackFixtures.STATES) },
   {
@@ -346,6 +361,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(sharedItemCardFixtures.STATES),
   },
   { id: 'C-ReportSheet', slug: 'report-sheet', states: Object.keys(reportSheetFixtures.STATES) },
+  { id: 'C-TagPicker', slug: 'tag-picker', states: Object.keys(tagPickerFixtures.STATES) },
   { id: 'C-MapSheet', slug: 'map-sheet', states: Object.keys(mapSheetFixtures.STATES) },
   { id: 'C-FilterSheet', slug: 'filter-sheet', states: Object.keys(filterSheetFixtures.STATES) },
   { id: 'MiniMapStill', slug: 'mini-map-still', states: Object.keys(miniMapStillFixtures.STATES) },
@@ -663,11 +679,17 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-VideoPlayer',
       'C-MediaGrid',
       'C-PostStateBlock',
+      'C-UploadProgress',
+      'C-Cropper',
+      'C-DropZone',
+      'C-MediaStrip',
+      'C-Composer',
       'C-CommentRow',
       'C-AvatarStack',
       'C-NotificationRow',
       'C-SharedItemCard',
       'C-ReportSheet',
+      'C-TagPicker',
       'C-MapSheet',
       'C-FilterSheet',
       'MiniMapStill',

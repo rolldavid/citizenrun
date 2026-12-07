@@ -107,6 +107,14 @@ export * from './video-player';
 export { MediaGrid } from './media-grid';
 export type { MediaGridProps } from './media-grid';
 export * from './post-state-block';
+export * from './upload-progress';
+// C-Cropper and C-Composer load on demand: `@/ui` takes their props types and the two wrappers,
+// and never either component as a value (D-164).
+export { LazyCropper, LazyComposer } from './lazy-media-input';
+export type { CropperProps } from './cropper';
+export * from './drop-zone';
+export * from './media-strip';
+export type { ComposerProps } from './composer';
 export * from './comment-row';
 // C-AvatarStack's file also exports the ground it shares with C-NotificationRow; `@/ui` takes the
 // stack alone.
@@ -115,6 +123,7 @@ export type { AvatarStackProps } from './avatar-stack';
 export * from './notification-row';
 export * from './shared-item-card';
 export * from './report-sheet';
+export * from './tag-picker';
 export * from './map-sheet';
 export * from './filter-sheet';
 export * from './mini-map-still';

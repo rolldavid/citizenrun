@@ -408,5 +408,14 @@ export const common = {
       photoOf: 'Photo {{current}} of {{total}}',
     },
     video: { mute: 'Mute', unmute: 'Unmute', play: 'Play video' },
+    crop: {
+      hint: 'Move the photo with the arrow keys. Zoom with plus and minus.',
+      ratio: 'Crop shape',
+      square: 'Square',
+      portrait: '4:5',
+      frame: 'Crop area',
+    },
+    composer: { send: 'Send' },
+    tagPicker: { remove: 'Remove {{label}}' },
   },
 } as const;

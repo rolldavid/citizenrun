@@ -37,6 +37,7 @@ import { DeadlineRing } from '@/ui/components/deadline-ring';
 import { DealLine } from '@/ui/components/deal-line';
 import { Dialog } from '@/ui/components/dialog';
 import { EligibilityRow } from '@/ui/components/eligibility-row';
+import { DropZone } from '@/ui/components/drop-zone';
 import { EmptyChair } from '@/ui/components/empty-chair';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FactRow } from '@/ui/components/fact-row';
@@ -64,11 +65,13 @@ import { IssueGrid } from '@/ui/components/issue-grid';
 import { IssueTile } from '@/ui/components/issue-tile';
 import { LeanBar } from '@/ui/components/lean-bar';
 import { LabelChangeRow } from '@/ui/components/label-change-row';
+import { LazyComposer, LazyCropper } from '@/ui/components/lazy-media-input';
 import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
 import { ListRow } from '@/ui/components/list-row';
 import { MediaCarousel } from '@/ui/components/media-carousel';
 import { MediaGrid } from '@/ui/components/media-grid';
+import { MediaStrip } from '@/ui/components/media-strip';
 import { Menu } from '@/ui/components/menu';
 import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
@@ -120,11 +123,13 @@ import { SystemScreen } from '@/ui/components/system-screen';
 import { Table } from '@/ui/components/table';
 import { Tabs } from '@/ui/components/tabs';
 import { Tag } from '@/ui/components/tag';
+import { TagPicker } from '@/ui/components/tag-picker';
 import { Text } from '@/ui/components/text';
 import { TextField } from '@/ui/components/text-field';
 import { showToast, ToastOutlet } from '@/ui/components/toast';
 import { Tooltip } from '@/ui/components/tooltip';
 import { UnderReview } from '@/ui/components/under-review';
+import { UploadProgress } from '@/ui/components/upload-progress';
 import { VideoPlayer } from '@/ui/components/video-player';
 import { Wordmark } from '@/ui/components/wordmark';
 import { useElevation } from '@/ui/elevation';
@@ -143,6 +148,8 @@ import type {
   ChipProps,
   ChipRowProps,
   CodeFieldProps,
+  ComposerProps,
+  CropperProps,
   DialogProps,
   ElevationStep,
   FactTileProps,
@@ -181,6 +188,7 @@ import type {
   StickyFooterProps,
   SwitchProps,
   TabsProps,
+  TagPickerProps,
   TextFieldProps,
   VideoPlayerProps,
 } from '@/ui';
@@ -199,6 +207,8 @@ import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
 import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
+import * as composerFixtures from '@/ui/components/composer.fixtures';
+import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
@@ -210,6 +220,7 @@ import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
 import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
+import * as dropZoneFixtures from '@/ui/components/drop-zone.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
@@ -246,6 +257,7 @@ import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
+import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
@@ -293,12 +305,14 @@ import * as switchFixtures from '@/ui/components/switch.fixtures';
 import * as systemScreenFixtures from '@/ui/components/system-screen.fixtures';
 import * as tableFixtures from '@/ui/components/table.fixtures';
 import * as tabsFixtures from '@/ui/components/tabs.fixtures';
+import * as tagPickerFixtures from '@/ui/components/tag-picker.fixtures';
 import * as tagFixtures from '@/ui/components/tag.fixtures';
 import * as textFieldFixtures from '@/ui/components/text-field.fixtures';
 import * as textFixtures from '@/ui/components/text.fixtures';
 import * as toastFixtures from '@/ui/components/toast.fixtures';
 import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
+import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixtures';
 import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import { motion, ReducedMotionOverride } from '@/ui/motion';
@@ -380,6 +394,8 @@ function section<P extends object>(
 const SHELL_FRAME = size.listRowMin * 8;
 /** The height of the frame a list is drawn in: a list fills a parent that has a height. */
 const LIST_FRAME = size.listRowMin * 6;
+/** The height of the frame a drop zone is drawn in: it fills the block a screen gives it. */
+const DROP_FRAME = size.listRowMin * 8;
 /** The height of the frame a labeled rail is drawn in, so its foot sits at the bottom. */
 const RAIL_FRAME = size.listRowMin * 10;
 /**
@@ -853,6 +869,51 @@ function SwitchSpecimen({ fixture }: { fixture: SwitchProps }): JSX.Element {
 function SegmentedControlSpecimen({ fixture }: { fixture: SegmentedControlProps }): JSX.Element {
   const [value, setValue] = useState(fixture.value);
   return <SegmentedControl {...fixture} value={value} onChange={setValue} />;
+}
+
+/**
+ * One state of C-Cropper, holding its ratio. The cropper arrives on demand, as it does in the app:
+ * a canvas skeleton stands in its place until then.
+ */
+function CropperSpecimen({ fixture }: { fixture: CropperProps }): JSX.Element {
+  const [ratio, setRatio] = useState(fixture.ratio);
+  return <LazyCropper {...fixture} ratio={ratio} onRatioChange={setRatio} />;
+}
+
+/**
+ * One state of C-Composer, holding what is typed into it. The bar arrives on demand, as it does in
+ * the app. Whether there is something to send stays the fixture's.
+ */
+function ComposerSpecimen({ fixture }: { fixture: ComposerProps }): JSX.Element {
+  const [value, setValue] = useState(fixture.value);
+  return <LazyComposer {...fixture} value={value} onChangeText={setValue} />;
+}
+
+/**
+ * One state of C-TagPicker, holding what is typed and what is chosen. The results stay the
+ * fixture's: they are the caller's to fetch, and the gallery fetches nothing.
+ */
+function TagPickerSpecimen({ fixture }: { fixture: TagPickerProps }): JSX.Element {
+  const [query, setQuery] = useState(fixture.query);
+  const [chosen, setChosen] = useState(fixture.chosen);
+  const toggle = (id: string): void => {
+    setChosen((held) => {
+      if (held.some((tag) => tag.id === id)) {
+        return held.filter((tag) => tag.id !== id);
+      }
+      const result = fixture.results.find((each) => each.id === id);
+      return result === undefined ? held : [...held, { id, label: result.title }];
+    });
+  };
+  return (
+    <TagPicker
+      {...fixture}
+      query={query}
+      onQueryChange={setQuery}
+      chosen={chosen}
+      onToggle={toggle}
+    />
+  );
 }
 
 /** One state of C-Tabs, holding its active tab. */
@@ -2095,6 +2156,16 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   ),
   mediaGridSection(),
   section('C-PostStateBlock', 'post-state-block', 'wide', PostStateBlock, postStateBlockFixtures),
+  section('C-UploadProgress', 'upload-progress', 'wide', UploadProgress, uploadProgressFixtures),
+  // The pictures are in the web app's public folder: a phone shows the well under the frame.
+  fixtureSection<CropperProps>('C-Cropper', 'cropper', 'wide', cropperFixtures, (fixture) => (
+    <CropperSpecimen fixture={fixture} />
+  )),
+  section('C-DropZone', 'drop-zone', 'wide', DropZone, dropZoneFixtures, () => DROP_FRAME),
+  section('C-MediaStrip', 'media-strip', 'wide', MediaStrip, mediaStripFixtures),
+  fixtureSection<ComposerProps>('C-Composer', 'composer', 'wide', composerFixtures, (fixture) => (
+    <ComposerSpecimen fixture={fixture} />
+  )),
   section('C-CommentRow', 'comment-row', 'wide', CommentRow, commentRowFixtures),
   section('C-AvatarStack', 'avatar-stack', 'narrow', AvatarStack, avatarStackFixtures),
   section(
@@ -2111,6 +2182,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     'wide',
     reportSheetFixtures,
     (fixture, state) => <ReportSheetSpecimen state={state} fixture={fixture} />,
+  ),
+  fixtureSection<TagPickerProps>(
+    'C-TagPicker',
+    'tag-picker',
+    'wide',
+    tagPickerFixtures,
+    (fixture) => <TagPickerSpecimen fixture={fixture} />,
   ),
   mapSheetSection(),
   fixtureSection<FilterSheetProps>(
