@@ -4,7 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { InferenceSession } from 'onnxruntime-node';
 import sharp from 'sharp';
-import type { SharpOptions } from 'sharp';
+import type { Sharp, SharpOptions } from 'sharp';
 import { z } from 'zod';
 import {
   CLASSIFIER_CHUNK,
@@ -14,7 +14,7 @@ import {
 } from './classifier-thresholds.ts';
 
 // The image classifier of D-279: two vendored ONNX models whose files are pinned by
-// `models.json`, scored on the letterboxed whole and, for a long image, three square crops.
+// `models.json`, scored on the edge-padded whole and, for a long image, three square crops.
 
 /** s_nsfw and s_nsfl of one image or one view, each a probability from 0 to 1. */
 export type ClassifierScores = { nsfw: number; nsfl: number };
@@ -72,7 +72,6 @@ const MANIFEST_FILE = 'models.json';
 // Decoding limits of the photo function (D-250): a warning is a failure, and a bomb is refused.
 const INPUT_OPTIONS: SharpOptions = { failOn: 'warning', limitInputPixels: 50_000_000 };
 
-const LETTERBOX = { r: 0, g: 0, b: 0, alpha: 1 } as const;
 const CHANNELS = 3;
 
 const Positive = z.number().positive();
@@ -236,7 +235,7 @@ export async function verifyModelFiles(
 }
 
 /**
- * The views an image of this size is scored on (D-279): the letterboxed whole, and, when the long
+ * The views an image of this size is scored on (D-279): the edge-padded whole, and, when the long
  * side is at least CROP_RATIO times the short side, three squares of the short side's length at
  * the start, the centre and the end of the long side.
  */
@@ -330,16 +329,37 @@ function throwIfAborted(signal: AbortSignal | undefined): void {
   }
 }
 
+/**
+ * The whole image fitted inside the input square and padded to it by repeating its edge pixels.
+ * A black letterbox reads to the primary model as dark skin-adjacent area and raised false holds,
+ * so the padding copies the image's own edges instead (D-279 as amended for the whole view).
+ */
+async function wholeView(bytes: Uint8Array): Promise<Sharp> {
+  const { data, info } = await sharp(bytes, INPUT_OPTIONS)
+    .resize(CLASSIFIER_INPUT_SIZE, CLASSIFIER_INPUT_SIZE, { fit: 'inside' })
+    .removeAlpha()
+    .toColourspace('srgb')
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const left = Math.floor((CLASSIFIER_INPUT_SIZE - info.width) / 2);
+  const top = Math.floor((CLASSIFIER_INPUT_SIZE - info.height) / 2);
+  return sharp(data, {
+    raw: { width: info.width, height: info.height, channels: info.channels },
+  }).extend({
+    left,
+    right: CLASSIFIER_INPUT_SIZE - info.width - left,
+    top,
+    bottom: CLASSIFIER_INPUT_SIZE - info.height - top,
+    extendWith: 'copy',
+  });
+}
+
 /** One view as 224 by 224 RGB bytes, row by row, three bytes a pixel. */
 async function renderView(bytes: Uint8Array, view: CropView): Promise<Buffer> {
-  const image = sharp(bytes, INPUT_OPTIONS);
   const sized =
     view.kind === 'whole'
-      ? image.resize(CLASSIFIER_INPUT_SIZE, CLASSIFIER_INPUT_SIZE, {
-          fit: 'contain',
-          background: LETTERBOX,
-        })
-      : image
+      ? await wholeView(bytes)
+      : sharp(bytes, INPUT_OPTIONS)
           .extract({ left: view.left, top: view.top, width: view.side, height: view.side })
           .resize(CLASSIFIER_INPUT_SIZE, CLASSIFIER_INPUT_SIZE, { fit: 'fill' });
   // sharp writes sRGB by default, so a greyscale image also gives three channels; checked below.
