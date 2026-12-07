@@ -1,0 +1,176 @@
+// Hawaii's special-district fragment checked alone, and every special district of the Census 2026
+// listing for Hawaii (LISTING_URL: 16 soil and water conservation districts and the Office of
+// Hawaiian Affairs) classified against it with the expand stage's own matcher (PIPE-expand steps
+// 1 and 3), before the folder is the state (D-950). The units are built from the listing rows'
+// PID6, UNIT_NAME, FUNCTION_NAME and county; the classifier reads only the kind, the name and the
+// function. Every expected value below is worked by hand from the fragment and those rows.
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { hiSpecialDistrictsPart } from '@citizenrun/rules/states/hi/special-districts';
+import { describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { titleCaseUnitName } from '../base/listing.ts';
+import { matchUnit } from '../expand/match.ts';
+import { placeholderOffice } from '../expand/offices.ts';
+import type { ExpandUnit } from '../expand/units.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'hi', 'special-districts.yaml');
+
+const SWCD = '88 - SOIL AND WATER CONSERVATION';
+const OTHER = '99 - OTHER MULTI-FUNCTION DISTRICTS';
+
+/** Hawaii's special districts in the 2026 listing: PID6, UNIT_NAME, FUNCTION_NAME, FIPS_COUNTY. */
+const LISTING: readonly (readonly [string, string, string, string])[] = [
+  ['124631', "KA'U SOIL AND WATER CONSERVATION DISTRICT", SWCD, '001'],
+  ['102360', 'KONA SOIL AND WATER CONSERVATION DISTRICT', SWCD, '001'],
+  ['144968', 'MAUNA KEA SOIL AND WATER CONSERVATION DISTRICT', SWCD, '001'],
+  ['144969', 'PUNA SOIL AND WATER CONSERVATION DISTRICT', SWCD, '001'],
+  ['144970', 'WAIAKEA SOIL AND WATER CONSERVATION DISTRICT', SWCD, '001'],
+  ['124632', 'HAMAKUA SOIL AND WATER CONSERVATION DISTRICT', SWCD, '001'],
+  ['137838', 'OFFICE OF HAWAIIAN AFFAIRS', OTHER, '003'],
+  ['124633', 'SOUTH OAHU SOIL AND WATER CONSERVATION DISTRICT', SWCD, '003'],
+  ['144971', 'WEST OAHU SOIL AND WATER CONSERVATION DISTRICT', SWCD, '003'],
+  ['144972', 'WINDWARD OAHU SOIL AND WATER CONSERVATION DISTRICT', SWCD, '003'],
+  ['144973', 'EAST KAUAI SOIL AND WATER CONSERVATION DISTRICT', SWCD, '007'],
+  ['124634', 'WEST KAUAI SOIL AND WATER CONSERVATION DISTRICT', SWCD, '007'],
+  ['102361', 'HANA SOIL AND WATER CONSERVATION DISTRICT', SWCD, '009'],
+  ['206261', 'MOLOKAI-LANAI SOIL AND WATER CONSERVATION DISTRICT', SWCD, '009'],
+  ['124635', 'OLINDA KULA SOIL AND WATER CONSERVATION DISTRICT', SWCD, '009'],
+  ['144974', 'WEST MAUI SOIL AND WATER CONSERVATION DISTRICT', SWCD, '009'],
+  ['206262', 'CENTRAL MAUI SOIL AND WATER CONSERVATION DISTRICT', SWCD, '009'],
+];
+
+function unit([pid6, name, functionName, county]: readonly [
+  string,
+  string,
+  string,
+  string,
+]): ExpandUnit {
+  const key = `census:${pid6}`;
+  return {
+    key,
+    kind: 'special_district',
+    name: titleCaseUnitName(name),
+    population: null,
+    censusActive: true,
+    timezone: null,
+    unitTypeCode: null,
+    functionName,
+    schoolLevel: null,
+    countyGeoid: `15${county}`,
+    placeGeoid: null,
+    // A special district's own district is its county approximation (PIPE-base-load step 5).
+    ownDistrictKey: `county_approx:${key}`,
+    exactViaKeys: [],
+  };
+}
+
+const UNITS = LISTING.map(unit);
+
+async function fragment(): Promise<StateTemplate> {
+  return (await fragmentTemplateForTest(FRAGMENT)).template;
+}
+
+/** What PIPE-expand gives a unit: no office for a board the template marks not elected, the
+ * placeholder for a unit no block classifies. */
+function outcome(template: StateTemplate, u: ExpandUnit): string {
+  const match = matchUnit(u, template);
+  if (match.kind !== 'special_district') {
+    return 'placeholder';
+  }
+  const block = template.special_districts[match.index];
+  return block?.elected.value === false
+    ? `not elected: ${block.key}`
+    : `block: ${String(block?.key)}`;
+}
+
+describe('Hawaii special districts', () => {
+  it('the fragment checks alone', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const result = checkFragment(text, 'special-districts', { officeTypeIds }, { state: 'HI' });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it('names exactly the schedules and track sets the part exports', async () => {
+    const template = await fragment();
+    const entries = template.special_districts.flatMap((b) => b.offices);
+    expect([...new Set(entries.map((o) => o.schedule))]).toEqual([
+      ...hiSpecialDistrictsPart.schedules,
+    ]);
+    expect([...new Set(entries.map((o) => o.track_set))]).toEqual([
+      ...hiSpecialDistrictsPart.trackSets,
+    ]);
+    expect(template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
+      ['soil-and-water-conservation-district', false],
+    ]);
+  });
+
+  it('a soil and water conservation district gets no office: its directors are elected by land occupiers', async () => {
+    // HRS 180-12: "Land occupiers representing individual farms, ranches, or plantations are
+    // eligible to have one vote for each one hundred acres or less lying within a district." The
+    // block is `elected: false`, so every district of the kind, on every island, gets no office
+    // and no placeholder.
+    const template = await fragment();
+    const swcd = UNITS.filter((u) => u.functionName === SWCD);
+    expect(swcd).toHaveLength(16);
+    for (const u of swcd) {
+      expect(outcome(template, u), u.name).toBe(
+        'not elected: soil-and-water-conservation-district',
+      );
+    }
+    expect(swcd.find((u) => u.key === 'census:206261')?.name).toBe(
+      'Molokai-lanai Soil and Water Conservation District',
+    );
+  });
+
+  it('an unclassified special district gets a placeholder', async () => {
+    // No block classifies `99 - OTHER MULTI-FUNCTION DISTRICTS`: the Office of Hawaiian Affairs'
+    // trustees are statewide offices of another family, so the listing unit gets PIPE-expand step
+    // 3's placeholder office.
+    const template = await fragment();
+    const oha = UNITS.find((u) => u.functionName === OTHER);
+    expect(oha?.name).toBe('Office of Hawaiian Affairs');
+    if (oha === undefined) {
+      return;
+    }
+    expect(outcome(template, oha)).toBe('placeholder');
+    const office = placeholderOffice(oha).office;
+    expect([
+      office.title,
+      office.office_type_id,
+      office.seats,
+      office.placeholder,
+      office.district_key,
+      office.term_years,
+      office.pay_annual_cents,
+    ]).toEqual([
+      'Office of Hawaiian Affairs',
+      'special-district-other',
+      1,
+      true,
+      'county_approx:census:137838',
+      null,
+      null,
+    ]);
+  });
+
+  it("the family's share of the full-state check: every listed special district is classified or a placeholder", async () => {
+    // 17 special districts: 16 classified by the one block (not elected), 1 placeholder; no
+    // active unit of a kind not `elected: false` is left without an office.
+    const template = await fragment();
+    const tally = new Map<string, number>();
+    for (const u of UNITS) {
+      const o = outcome(template, u);
+      tally.set(o, (tally.get(o) ?? 0) + 1);
+    }
+    expect(Object.fromEntries(tally)).toEqual({
+      'not elected: soil-and-water-conservation-district': 16,
+      placeholder: 1,
+    });
+  });
+});

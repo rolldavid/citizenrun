@@ -1,0 +1,19 @@
+schema_version: 1
+state: 'HI'
+special_districts:
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'HRS chapter 180 (Soil and Water Conservation Districts)'
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol03_Ch0121-0200D/HRS0180/HRS_0180-0001.htm'
+      quote: '"District" or "soil and water conservation district" means a governmental subdivision of this State, and a public body corporate and politic, organized in accordance with this chapter.'
+      citation: 'HRS § 180-1'
+    elected:
+      value: false
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol03_Ch0121-0200D/HRS0180/HRS_0180-0012.htm'
+      quote: 'Land occupiers representing individual farms, ranches, or plantations are eligible to have one vote for each one hundred acres or less lying within a district.'
+      citation: 'HRS § 180-12'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices: []
