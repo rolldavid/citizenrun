@@ -318,6 +318,7 @@ describe('Nebraska courts family', () => {
       termYears: 6,
       payAnnualCents: 23185765,
       population: null,
+      derivedCycle: null,
     };
     expect(rules.contests({ office, year: 2026 }).map((c) => [c.date, c.kind, c.party])).toEqual([
       ['2026-11-03', 'general', null],

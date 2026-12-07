@@ -1,9 +1,17 @@
 import { newId } from '@citizenrun/shared';
 import type { Db } from '../../client.ts';
-import { clientErrors, rateLimits, usageCounters, workerHeartbeats } from '../../schema/ops.ts';
+import {
+  aiSpend,
+  clientErrors,
+  rateLimits,
+  usageCounters,
+  workerHeartbeats,
+} from '../../schema/ops.ts';
 import type {
+  AiSpendRow,
   ClientErrorInsert,
   ClientErrorRow,
+  NewAiSpendRow,
   NewRateLimitRow,
   NewUsageCounterRow,
   RateLimitRow,
@@ -12,6 +20,8 @@ import type {
   WorkerHeartbeatRow,
 } from '../../schema/ops.ts';
 import { idAt } from '../ids.ts';
+import { defaultFactoryContext } from './context.ts';
+import type { FactoryContext } from './context.ts';
 
 /** A complete `client_errors` row with fixture values; `id` follows `createdAt` when it is given. */
 export function makeClientError(overrides: Partial<ClientErrorInsert> = {}): ClientErrorInsert {
@@ -114,6 +124,51 @@ export async function insertUsageCounter(
   const [row] = await db.insert(usageCounters).values(makeUsageCounter(overrides)).returning();
   if (row === undefined) {
     throw new Error('The usage_counters insert returned no row.');
+  }
+  return row;
+}
+
+/** The overrides of the AiSpend factory: any column, and `settled` for a reservation settled at its estimate. */
+export type AiSpendOverrides = Partial<NewAiSpendRow> & { settled?: boolean };
+
+const FIXTURE_RESERVED_MICRO_USD = 1000;
+
+/**
+ * An unsettled text-screening reservation of 1,000 micro-dollars by `fixture-model` in the UTC
+ * month of `ctx.now` (`YYYY-MM-01`), with no target, cost or token counts. With `settled` the cost
+ * is the reserved amount and `settled_at` is `ctx.now`.
+ */
+export function makeAiSpend(
+  overrides: AiSpendOverrides = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): NewAiSpendRow {
+  const { settled = false, ...columns } = overrides;
+  const reservedMicroUsd = columns.reservedMicroUsd ?? FIXTURE_RESERVED_MICRO_USD;
+  return {
+    month: `${ctx.now.toISOString().slice(0, 7)}-01`,
+    kind: 'text_screen',
+    targetType: null,
+    targetId: null,
+    model: 'fixture-model',
+    costMicroUsd: settled ? reservedMicroUsd : null,
+    inputTokens: null,
+    outputTokens: null,
+    settledAt: settled ? ctx.now : null,
+    ...columns,
+    id: columns.id ?? (columns.createdAt === undefined ? newId() : idAt(columns.createdAt)),
+    reservedMicroUsd,
+  };
+}
+
+/** Writes makeAiSpend(overrides) and returns the stored row. */
+export async function insertAiSpend(
+  db: Db,
+  overrides: AiSpendOverrides = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<AiSpendRow> {
+  const [row] = await db.insert(aiSpend).values(makeAiSpend(overrides, ctx)).returning();
+  if (row === undefined) {
+    throw new Error('The ai_spend insert returned no row.');
   }
   return row;
 }

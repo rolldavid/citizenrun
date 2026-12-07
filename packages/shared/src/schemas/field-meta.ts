@@ -69,6 +69,10 @@ export function toFieldMeta(row: unknown, opts: FieldMetaOptions): FieldMeta | n
             sourceUrl: item.source_url,
             checkedAt: item.checked_at,
           })),
+    // The rule and the number of its inputs; the key is absent when the stored row has no mark (D-942 O-A).
+    ...(stored.derived === undefined
+      ? {}
+      : { derived: { rule: stored.derived.rule, inputCount: stored.derived.inputs.length } }),
   };
 }
 

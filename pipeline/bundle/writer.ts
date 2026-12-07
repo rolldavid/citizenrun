@@ -60,6 +60,7 @@ import { s07Money } from '../stages/s07-money.ts';
 import { s07Registration } from '../stages/s07-registration.ts';
 import { s07Results } from '../stages/s07-results.ts';
 import { s09People } from '../stages/s09-people.ts';
+import { s10Derive } from '../stages/s10-derive.ts';
 import { s11Lean } from '../stages/s11-lean.ts';
 import { loadReferenceIds } from '../stages/shared/reference.ts';
 import { rulesFixtureInfo } from '../stages/shared/rules-fixtures.ts';
@@ -115,6 +116,8 @@ export type BundleDeps = {
     readonly s03: StageModule;
     readonly s04: StageModule;
     readonly s05: StageModule;
+    /** PIPE-derived, run after stages 3 to 5 of each state (D-945); a writer without it derives nothing. */
+    readonly s10?: StageModule;
   };
   /** states with a data/templates/<st>.yaml file */
   readonly templateStates: () => Promise<readonly string[]>;
@@ -343,7 +346,7 @@ export function defaultBundleDeps(): BundleDeps {
       return sha;
     },
     runStage: runStageForBundle,
-    stages: { s03: s03Templates, s04: s04Expand, s05: s05Deadlines },
+    stages: { s03: s03Templates, s04: s04Expand, s05: s05Deadlines, s10: s10Derive },
     templateStates: async () =>
       (await listTemplateFiles(defaultTemplatesDir())).map((file) => file.state),
     rulesFor: registeredRules,
@@ -510,7 +513,8 @@ export async function runBundle(
   if (loader.kind === 'missing') return stop('loader_missing', []);
   if (loader.kind === 'too_old') return stop('loader_too_old', []);
 
-  // 3. Stages 3, 4 and 5 for every state with a template; then the inputs.
+  // 3. Stages 3, 4 and 5 for every state with a template, then PIPE-derived over their outputs
+  // (D-945); then the inputs.
   const failed: string[] = [];
   const templateStates = await deps.templateStates();
   if (opts.kind === 'full') {
@@ -523,6 +527,14 @@ export async function runBundle(
         for (const name of result.failedChecks) stateFailed.add(`${name}:${state}`);
       }
       failed.push(...stateFailed);
+      // A state whose derivation fails keeps its last good derived output; the bundle goes on.
+      const derive = deps.stages.s10;
+      if (derive !== undefined) {
+        const derived = await deps.runStage(ctx, derive, state, opts.dryRun);
+        if (derived.failedChecks.length > 0) {
+          ctx.log.warn('bundle.derive_failed', { state, failed: [...derived.failedChecks] });
+        }
+      }
       for (const name of ['template_valid', 'rules_plausible']) {
         if (![...stateFailed].some((f) => f.startsWith(`${name}:`))) {
           checks.push({ name: `${name}:${state}`, passed: true, detail: 'passed' });

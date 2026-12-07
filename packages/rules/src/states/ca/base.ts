@@ -37,6 +37,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 
@@ -328,20 +329,25 @@ function countyOfficers(year: number, citation: Citation): readonly ContestOut[]
 /**
  * The general election schedules give the day of an election and the parity of its year, never
  * which of those years an office is elected in: that follows from the office's term and its
- * template's stagger groups (PIPE-expand step 8). An office with no stated term gets no contest and
- * its next election reads "not known yet" (D-923).
+ * template's stagger groups (PIPE-expand step 8). An office with no stated term is elected only in
+ * its derived cycle's years (D-942); with none it gets no contest and its next election reads "not
+ * known yet" (D-923).
  */
-function electedOnCycle(office: OfficeRef): boolean {
-  return office.termYears !== null;
+function electedOnCycle(office: OfficeRef, year: number): boolean {
+  if (office.termYears !== null) {
+    return true;
+  }
+  const cycle = cycleOf(office, undefined);
+  return cycle !== undefined && inCycle(cycle, year);
 }
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   switch (office.schedule) {
     case STATEWIDE_PRIMARY:
-      return electedOnCycle(office) ? topTwo(year) : [];
+      return electedOnCycle(office, year) ? topTwo(year) : [];
     case NONPARTISAN_PRIMARY:
-      return electedOnCycle(office) ? nonpartisan(year) : [];
+      return electedOnCycle(office, year) ? nonpartisan(year) : [];
     case STATEWIDE_GENERAL:
       return isGubernatorialYear(year)
         ? [contest(novemberElectionDay(year), 'general', null, APPELLATE_RETENTION_DAY, false)]
@@ -366,9 +372,9 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
         : [];
     case SUPERVISOR:
     case JUDICIAL:
-      return electedOnCycle(office) ? nonpartisan(year) : [];
+      return electedOnCycle(office, year) ? nonpartisan(year) : [];
     case UDEL_ODD:
-      if (year % 2 === 0 || !electedOnCycle(office)) {
+      if (year % 2 === 0 || !electedOnCycle(office, year)) {
         return [];
       }
       return [

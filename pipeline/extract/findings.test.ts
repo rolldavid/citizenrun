@@ -1,6 +1,7 @@
 import type { ExtractionParse, SecondPassParse } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
+import { OFFICE_COLUMN } from './canonical.ts';
 import { FindingsFileSchema } from './findings-file.ts';
 import { keptFindings } from './findings.ts';
 import type { PlausibilityContext } from './findings.ts';
@@ -273,6 +274,83 @@ describe('keptFindings', () => {
     );
     expect(long.length).toBeGreaterThan(2000);
     expect(kept).toEqual({ findings: [], dropped: { quote_too_long: 1 } });
+  });
+
+  it('a grounded vacancy on a single-seat office is a fact', () => {
+    const text = 'Notice of vacancy. One seat is vacant now: the office of mayor.';
+    const offices = [officeRef('fixture-mayor', { seats: 1, body_size: 1 })];
+    const kept = keptFindings(
+      passA([{ field: 'o2.vacant_seats', value: '1', quote: 'One seat is vacant now' }]),
+      'A',
+      text,
+      context(offices),
+    );
+    expect(kept).toEqual({
+      findings: [
+        {
+          ref: 'o2',
+          field: 'vacant_seats',
+          value: 1,
+          quote: 'One seat is vacant now',
+          scanned: false,
+        },
+      ],
+      dropped: {},
+    });
+    // Stage 6 turns the kept finding into the office's column.
+    expect(OFFICE_COLUMN.vacant_seats).toBe('vacant_seats_up_next');
+    const file = fixtureFindingsFile(fixtureEntry({ refs: [...REFS] }), kept.findings);
+    expect(FindingsFileSchema.safeParse(file).success).toBe(true);
+  });
+
+  it('on a multi-seat office it is dropped and counted', () => {
+    const text = 'Two seats on the council are vacant. The mayor seat is vacant (1).';
+    const kept = keptFindings(
+      passA([
+        { field: 'o1.vacant_seats', value: '2', quote: 'Two seats on the council are vacant.' },
+        // An office the state's refs do not hold has no known seat count either.
+        { field: 'o2.vacant_seats', value: '1', quote: 'The mayor seat is vacant (1).' },
+      ]),
+      'A',
+      text,
+      context([officeRef('fixture-council')]),
+    );
+    expect(kept).toEqual({ findings: [], dropped: { vacancy_seat_unknown: 2 } });
+  });
+
+  it('a value of 2 on a single seat is capped at 1', () => {
+    const text = 'There are 2 vacant seats on the fixture board.';
+    const kept = keptFindings(
+      passA([{ field: 'o2.vacant_seats', value: '2', quote: 'There are 2 vacant seats' }]),
+      'A',
+      text,
+      context([officeRef('fixture-mayor', { seats: 1, body_size: 1 })]),
+    );
+    expect(kept.findings.map((f) => [f.field, f.value])).toEqual([['vacant_seats', 1]]);
+    expect(kept.dropped).toEqual({});
+  });
+
+  it('a resignation that does not say the seat is vacant states no vacancy', () => {
+    const text = 'The mayor resigned on 1 June. Members: 1 mayor.';
+    const offices = [officeRef('fixture-mayor', { seats: 1, body_size: 1 })];
+    const kept = keptFindings(
+      passA([
+        { field: 'o2.vacant_seats', value: '1', quote: 'The mayor resigned on 1 June.' },
+        // A quote that is not in the text never reaches the vacancy rule.
+        { field: 'o2.vacant_seats', value: '1', quote: 'One seat is vacant now.' },
+        // Over 50 is not a canonical value.
+        { field: 'o2.vacant_seats', value: '51', quote: 'Members: 1 mayor.' },
+      ]),
+      'A',
+      text,
+      context(offices),
+    );
+    expect(kept.findings).toEqual([]);
+    expect(kept.dropped).toEqual({
+      vacancy_not_stated: 1,
+      not_grounded: 1,
+      value_format: 1,
+    });
   });
 
   it('a native PDF finding is kept as scanned', () => {

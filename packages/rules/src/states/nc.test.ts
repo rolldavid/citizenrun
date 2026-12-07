@@ -15,6 +15,14 @@ import { runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration } from '../testing/check-fixtures.ts';
 import type { ContestOut, OfficeRef } from '../types.ts';
 import { ncRules } from './nc.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears as generalYearsOf,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const declaredRules: readonly RuleDeclaration[] = [
   {
@@ -120,6 +128,7 @@ function office(
     termYears: null,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...overrides,
   };
 }
@@ -805,6 +814,64 @@ describe('NC trial judges by template key (D-923)', () => {
       expect(
         ncRules.certificationDate({ office: DISTRICT_COURT_21, contest: general })?.value,
       ).toBe('2026-11-24');
+    });
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('NC', {
+        templateKey: 'register-of-deeds',
+        officeTypeId: 'county-row-other',
+        jurisdictionKind: 'county',
+        partisan: true,
+        schedule: 'nc_state_general',
+        trackSet: 'nc_partisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYearsOf(ncRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYearsOf(ncRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of ncRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('NC', {
+        templateKey: 'sheriff',
+        officeTypeId: 'sheriff',
+        jurisdictionKind: 'county',
+        partisan: true,
+        schedule: 'nc_state_general',
+        trackSet: 'nc_partisan',
+        termYears: 4,
+      });
+      const years = [2026, 2028, 2030];
+      expect(generalYearsOf(ncRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(ncRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(ncRules, cited, years),
+        );
+      }
+    });
+  });
+});
+
+describe('result-derived cycles in the other uncited branches (D-942)', () => {
+  it('a trial court key with no cited cycle is elected in its derived cycle', async () => {
+    await eachZone(() => {
+      const office = fixtureRef('NC', {
+        templateKey: 'fixture-district-court-district',
+        officeTypeId: 'trial-judge',
+        jurisdictionKind: 'state',
+        partisan: true,
+        schedule: 'nc_trial_court',
+        trackSet: 'nc_partisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(office, fixtureDerivedCycle(2024, 4));
+      expect(generalYearsOf(ncRules, office, [2026, 2028])).toEqual([]);
+      expect(generalYearsOf(ncRules, derived, [2026, 2028])).toEqual([2028]);
     });
   });
 });

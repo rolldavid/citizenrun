@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { BallotLineSchema } from '../bundle/common.ts';
 import { PartyLabelSchema } from '../party/label.ts';
+import { FieldMetaSchema } from './common.ts';
 import {
   BALLOT_LINE_PATTERN,
   CandidacyViewSchema,
@@ -62,10 +63,13 @@ import {
   runPlanFixture,
 } from './civic.fixtures.ts';
 
-/** The dot paths of every optional or defaulted key, walking into objects, arrays and nullables; a `fieldMeta` object's own keys are skipped. */
+/** The dot paths of every optional or defaulted key, walking into objects, arrays and nullables; a `fieldMeta` object's own keys and the keys inside a FieldMeta object are skipped (D-988). */
 function optionalKeys(schema: z.core.$ZodType, path = ''): string[] {
   if (schema instanceof z.ZodNullable) {
     return optionalKeys(schema.unwrap(), path);
+  }
+  if (schema === FieldMetaSchema) {
+    return [];
   }
   if (schema instanceof z.ZodArray) {
     return optionalKeys(schema.element, `${path}[]`);

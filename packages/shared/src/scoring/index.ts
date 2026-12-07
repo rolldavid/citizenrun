@@ -18,6 +18,8 @@ export {
   EFFORT_PAPERWORK_HOURS,
 } from './effort-constants.ts';
 export { entrenched } from './entrenched.ts';
+export { ENGAGEMENT_LOG_DIVISOR, ENGAGEMENT_WEIGHTS, engagementTerm } from './engagement.ts';
+export type { RankedCounts } from './engagement.ts';
 export { pivot, scale, SINGLE_PERSON_OFFICE_TYPES, termFactor } from './factors.ts';
 export { headlineIssue, headlinePower } from './headline-issue.ts';
 export type { IssueRef } from './headline-issue.ts';

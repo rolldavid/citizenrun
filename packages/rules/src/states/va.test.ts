@@ -6,6 +6,14 @@ import { runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { NotYetRolled, RuleDeclaration } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef } from '../types.ts';
 import { vaRules } from './va.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 /**
  * The § 24.2-507 deadline, 7:00 p.m. on the third Tuesday in June, of the va_partisan independent
@@ -110,6 +118,7 @@ function office(overrides: Partial<OfficeRef>): OfficeRef {
     termYears: 4,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...overrides,
   };
 }
@@ -679,6 +688,47 @@ describe('VA by-district offices by template key (D-894)', () => {
         }),
       );
       expect(keyed).toEqual(plain);
+    });
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('VA', {
+        templateKey: 'fixture-board-of-supervisors-district',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        countyGeoid: '51087',
+        partisan: true,
+        schedule: 'va_june_primary',
+        trackSet: 'va_partisan',
+        termYears: 4,
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(vaRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(vaRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of vaRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('VA', {
+        templateKey: 'henrico-board-of-supervisors-brookland',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        countyGeoid: '51087',
+        partisan: true,
+        schedule: 'va_june_primary',
+        trackSet: 'va_partisan',
+        termYears: 4,
+      });
+      const years = [2026, 2027, 2028, 2031];
+      expect(generalYears(vaRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(vaRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(vaRules, cited, years),
+        );
+      }
     });
   });
 });

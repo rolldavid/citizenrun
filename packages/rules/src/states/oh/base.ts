@@ -31,9 +31,10 @@ import type {
   StateRules,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
-import { charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
+import { CHARTER_KEY_CYCLES, charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
 
 const STATE = 'OH';
 
@@ -570,6 +571,9 @@ function committeeContests(schedule: string, year: number): ContestOut[] {
  * the text that names the year (D-894). None for any other year or key (D-923).
  */
 function charterCityContests(office: OfficeRef, year: number): ContestOut[] {
+  if (!CHARTER_KEY_CYCLES.has(office.templateKey)) {
+    return derivedCharterCityContests(office, year);
+  }
   const cycle = charterCycle(office.templateKey, year);
   if (cycle === null) {
     return [];
@@ -581,6 +585,19 @@ function charterCityContests(office: OfficeRef, year: number): ContestOut[] {
   }
   out.push(contest(novemberElectionDay(year), 'general', null, cycle.citation));
   return out;
+}
+
+/**
+ * A charter city council whose key no cited text gives years: the general of its derived cycle's
+ * years, citing the day of the general of that year's parity (D-942). The charter's primary is not
+ * read, so none is given; with no derived cycle, no contest (D-923).
+ */
+function derivedCharterCityContests(office: OfficeRef, year: number): ContestOut[] {
+  const cycle = cycleOf(office, undefined);
+  if (cycle === undefined || !inCycle(cycle, year)) {
+    return [];
+  }
+  return [general(year, year % 2 === 0 ? STATE_GENERAL : MUNICIPAL_GENERAL)];
 }
 
 function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
