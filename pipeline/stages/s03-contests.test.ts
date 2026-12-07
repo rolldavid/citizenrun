@@ -1,0 +1,271 @@
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { parse as parseSync } from 'csv-parse/sync';
+import { describe, expect, it } from 'vitest';
+import { loadEnv } from '../env.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { NO_FETCHER, createRunContext, readStageMeta, runStage } from '../lib/runner.ts';
+import type { RunContext } from '../lib/runner.ts';
+import type { MedslYearSource } from '../sources/medsl.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import type { MemoryBucket } from '../testing/memory-bucket.ts';
+import { readSavedSample } from '../testing/saved-sample.ts';
+import { InventoryRowSchema } from './contests/inventory.ts';
+import { foldUnitName } from './contests/resolve.ts';
+import type { UnitIndexEntry } from './contests/resolve.ts';
+import { LocalContestRulesSchema } from './contests/rules.ts';
+import { S03_CONTESTS_FILES, UnplacedRowSchema, makeS03Contests } from './s03-contests.ts';
+import type { S03ContestsDeps } from './s03-contests.ts';
+import { loadStageRows } from './shared/stage-io.ts';
+
+const VA_EXCERPT = join(
+  import.meta.dirname,
+  '..',
+  'sources',
+  '__fixtures__',
+  'medsl-local',
+  'medsl-2024-va-local-excerpt.csv',
+);
+const SOURCE_URL = 'https://doi.org/10.7910/DVN/NYTPDU';
+
+const ENV = {
+  DATA_BUCKET: 'fixture-bucket',
+  DATA_ENDPOINT: 'http://localhost:8333',
+  DATA_REGION: 'us-east-1',
+  DATA_ACCESS_KEY_ID: 'fixture-access-id',
+  DATA_SECRET_ACCESS_KEY: 'fixture-secret-value',
+  S3_FORCE_PATH_STYLE: 'true',
+};
+
+// A fixture rule file: a mayor rule, a by-district council rule for one city, and an at-large one.
+const RULES = LocalContestRulesSchema.parse([
+  {
+    state: 'VA',
+    source: 'medsl',
+    office_pattern: '^(?<unit>.+) CITY MAYOR$',
+    office_type_id: 'mayor',
+    unit_kind: 'city',
+    unit_from: 'unit',
+    strip_words: ['city'],
+    district_from: 'none',
+    title: 'Mayor',
+  },
+  {
+    state: 'VA',
+    source: 'medsl',
+    office_pattern: '^(?<unit>VIRGINIA BEACH) CITY COUNCIL MEMBER$',
+    office_type_id: 'city-council',
+    unit_kind: 'city',
+    unit_from: 'unit',
+    strip_words: ['city'],
+    district_from: 'district',
+    title: 'City Council',
+  },
+  {
+    state: 'VA',
+    source: 'medsl',
+    office_pattern: '^(?<unit>.+) CITY COUNCIL MEMBER$',
+    office_type_id: 'city-council',
+    unit_kind: 'city',
+    unit_from: 'unit',
+    strip_words: ['city'],
+    district_from: 'none',
+    title: 'City Council',
+  },
+]);
+
+function city(key: string, name: string): UnitIndexEntry {
+  return {
+    key,
+    kind: 'city',
+    name,
+    folded: foldUnitName(name, []),
+    countyGeoids: [],
+    active: true,
+  };
+}
+
+// Two of the excerpt's three cities; Manassas Park is left out, so its contests have no unit.
+const UNITS = [
+  city('census:990101', 'Martinsville city'),
+  city('census:990102', 'Virginia Beach city'),
+];
+
+async function excerpt(): Promise<string> {
+  return Buffer.from((await readSavedSample(VA_EXCERPT)).bytes).toString('utf8');
+}
+
+function context(bucket: MemoryBucket): RunContext {
+  const { log } = captureLogger();
+  return createRunContext({
+    env: loadEnv(ENV, log),
+    now: new Date('2026-12-05T12:00:00Z'),
+    bucket,
+    fetcher: NO_FETCHER,
+    log,
+  });
+}
+
+function deps(text: string, overrides: Partial<S03ContestsDeps> = {}): Partial<S03ContestsDeps> {
+  return {
+    loadRules: () => Promise.resolve(RULES),
+    loadMedslYear: (_ctx, year) =>
+      Promise.resolve<MedslYearSource>(
+        year === 2024
+          ? {
+              status: 'ok',
+              datasetId: 'medsl-precinct-2024',
+              edition: '2026-05-01',
+              sourceUrl: SOURCE_URL,
+              lines: async function* lines() {
+                await Promise.resolve();
+                yield* text.trimEnd().split('\n');
+              },
+            }
+          : {
+              status: 'needs_seed',
+              datasetId: `medsl-precinct-${String(year)}`,
+              detail: 'guestbook',
+            },
+      ),
+    resultsSources: () => [],
+    loadUnits: () => Promise.resolve(UNITS),
+    hasTemplate: () => Promise.resolve(true),
+    ...overrides,
+  };
+}
+
+function detail(meta: Awaited<ReturnType<typeof readStageMeta>>, name: string): string {
+  return meta?.checks.find((check) => check.name === name)?.detail ?? '';
+}
+
+describe('s03-contests', () => {
+  it('places the excerpt by the fixture rules and counts every reason', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = context(bucket);
+    const stage = makeS03Contests(deps(await excerpt()));
+    const result = await runStage(stage, ctx, ['VA'], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+
+    const meta = await readStageMeta(bucket, 's03-contests', 'VA');
+    // Eight LOCAL contests: Martinsville's council, Virginia Beach's council seat 005 and mayor are
+    // placed; Manassas Park's council and mayor have no unit; two school board contests and the
+    // sheriff have no rule. The federal rows are not LOCAL rows.
+    const counts = detail(meta, 'contests');
+    for (const part of [
+      'groups=8',
+      'placed=3',
+      'no_rule=3',
+      'unit_not_found=2',
+      'unit_ambiguous=0',
+      'label_unreadable=0',
+      'no_template=0',
+      'rows=3',
+      'medsl_years=1',
+    ]) {
+      expect(counts.split(' ')).toContain(part);
+    }
+    expect(meta?.checks.find((check) => check.name === 'inventory_valid')?.passed).toBe(true);
+
+    const rows =
+      (await loadStageRows(
+        ctx,
+        's03-contests',
+        'VA',
+        S03_CONTESTS_FILES.inventory,
+        InventoryRowSchema,
+      )) ?? [];
+    expect(rows.map((row) => [row.key, row.title, row.magnitudes])).toEqual([
+      ['VA|census:990101|city-council|all', 'Martinsville city City Council', [3]],
+      ['VA|census:990102|city-council|005', 'Virginia Beach city City Council, 005', [1]],
+      ['VA|census:990102|mayor|all', 'Virginia Beach city Mayor', [1]],
+    ]);
+    expect(rows[0]?.contests).toEqual([
+      {
+        source: 'medsl',
+        election_date: '2024-11-05',
+        kind: 'general',
+        office_text: 'MARTINSVILLE CITY COUNCIL MEMBER',
+        district_text: 'MARTINSVILLE CITY',
+        source_url: SOURCE_URL,
+      },
+    ]);
+
+    const unplaced =
+      (await loadStageRows(
+        ctx,
+        's03-contests',
+        'VA',
+        S03_CONTESTS_FILES.unplaced,
+        UnplacedRowSchema,
+      )) ?? [];
+    expect(
+      unplaced.map((row) => [row.office_text, row.district_text, row.reason, row.rows]),
+    ).toEqual([
+      ['MANASSAS PARK CITY COUNCIL MEMBER', 'MANASSAS PARK CITY', 'unit_not_found', 5],
+      ['MANASSAS PARK CITY MAYOR', null, 'unit_not_found', 2],
+      ['SCHOOL BOARD MEMBER', '005', 'no_rule', 3],
+      ['SCHOOL BOARD MEMBER', 'VIRGINIA BEACH CITY', 'no_rule', 3],
+      ['VIRGINIA BEACH CITY SHERIFF', 'VIRGINIA BEACH CITY', 'no_rule', 3],
+    ]);
+  });
+
+  it('the unplaced file holds no candidate name', async () => {
+    const text = await excerpt();
+    const records: Record<string, string>[] = parseSync(text, { columns: true });
+    const names = [...new Set(records.map((record) => record['candidate'] ?? ''))].filter(
+      (name) => name.length > 3,
+    );
+    expect(names.length).toBeGreaterThan(5);
+    const bucket = createMemoryBucket();
+    await runStage(makeS03Contests(deps(text)), context(bucket), ['VA'], { dryRun: false });
+    const found = await bucket.getBytes(
+      bucketKeys.stageOut('s03-contests', 'VA', `${S03_CONTESTS_FILES.unplaced}.ndjson.gz`),
+    );
+    const written = gunzipSync(found ?? new Uint8Array()).toString('utf8');
+    expect(written.split('\n').filter((line) => line !== '')).toHaveLength(5);
+    for (const name of names) {
+      expect(written).not.toContain(name);
+    }
+  });
+
+  it('a state with no template still writes its rows and counts every group no_template', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = context(bucket);
+    const stage = makeS03Contests(
+      deps(await excerpt(), { hasTemplate: () => Promise.resolve(false) }),
+    );
+    expect((await runStage(stage, ctx, ['VA'], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's03-contests', 'VA');
+    expect(detail(meta, 'contests').split(' ')).toContain('no_template=8');
+    expect(meta?.files.find((file) => file.name === 'inventory')?.rows).toBe(3);
+  });
+
+  it('a year that is not ok counts nothing and the guestbook years wait for their seed', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = context(bucket);
+    const stage = makeS03Contests(
+      deps('', {
+        loadMedslYear: (_ctx, year) =>
+          Promise.resolve({
+            status: 'needs_seed',
+            datasetId: `medsl-precinct-${String(year)}`,
+            detail: 'guestbook',
+          }),
+      }),
+    );
+    expect((await runStage(stage, ctx, ['VA'], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's03-contests', 'VA');
+    expect(detail(meta, 'contests').split(' ')).toEqual(
+      expect.arrayContaining(['groups=0', 'placed=0', 'medsl_years=0', 'rows=0']),
+    );
+  });
+
+  it('a dry run writes nothing', async () => {
+    const bucket = createMemoryBucket({ dryRun: true });
+    const stage = makeS03Contests(deps(await excerpt()));
+    expect((await runStage(stage, context(bucket), ['VA'], { dryRun: true })).exitCode).toBe(0);
+    expect(await readStageMeta(bucket, 's03-contests', 'VA')).toBeNull();
+  });
+});

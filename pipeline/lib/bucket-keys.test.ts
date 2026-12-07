@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { BucketKeyError, bucketKeys, describeKey, isPrivateKey, loggedKey } from './bucket.ts';
+import { StageMetaSchema } from './runner.ts';
 
 describe('the AI key builders', () => {
   it('give the exact keys', () => {
@@ -129,6 +130,73 @@ describe('private keys', () => {
     expect(all).not.toContain('C00797670');
     expect(all).not.toContain('2032495');
     expect(bucket.keys()).toEqual([]);
+  });
+});
+
+describe('the registration stage keys', () => {
+  it('give the exact keys of s07-registration', () => {
+    expect(bucketKeys.stageOut('s07-registration', 'MI', 'district_registrations.ndjson.gz')).toBe(
+      'stage-out/s07-registration/MI/district_registrations.ndjson.gz',
+    );
+    expect(bucketKeys.stageMeta('s07-registration', 'MI')).toBe(
+      'stage-out/s07-registration/MI/_meta.json',
+    );
+    expect(bucketKeys.stageOutPrefix('s07-registration', 'MI')).toBe(
+      'stage-out/s07-registration/MI/',
+    );
+    expect(bucketKeys.stageFailed('s07-registration', 'MI', 'run-1')).toBe(
+      'stage-out/s07-registration/MI/_failed-run-1.json',
+    );
+    expect(bucketKeys.conflictsReport('s07-registration', 'MI')).toBe(
+      'reports/conflicts/s07-registration/MI.ndjson.gz',
+    );
+    expect(isPrivateKey(bucketKeys.stageOut('s07-registration', 'MI', 'coverage.json'))).toBe(
+      false,
+    );
+  });
+
+  it('a stage meta of s07-registration parses', () => {
+    const meta = {
+      stage: 's07-registration',
+      state: 'MI',
+      run_id: 'run-1',
+      started_at: '2027-01-15T05:00:00.000Z',
+      finished_at: '2027-01-15T05:01:00.000Z',
+      git_sha: null,
+      files: [],
+      checks: [],
+      datasets: {},
+    };
+    expect(StageMetaSchema.safeParse(meta).success).toBe(true);
+    expect(StageMetaSchema.safeParse({ ...meta, stage: 's07-registrations' }).success).toBe(false);
+  });
+
+  it('refuse a lower-case state under s07-registration', () => {
+    expect(() => bucketKeys.stageMeta('s07-registration', 'mi')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.conflictsReport('s07-registration', 'MI/..')).toThrow(BucketKeyError);
+  });
+});
+
+describe('the pay stage keys', () => {
+  it('give the exact keys', () => {
+    expect(bucketKeys.stageOut('s03-pay', 'WA', 'register_pay.ndjson.gz')).toBe(
+      'stage-out/s03-pay/WA/register_pay.ndjson.gz',
+    );
+    expect(bucketKeys.stageOutPrefix('s03-pay', 'WA')).toBe('stage-out/s03-pay/WA/');
+    expect(bucketKeys.stageMeta('s03-pay', 'WA')).toBe('stage-out/s03-pay/WA/_meta.json');
+    expect(bucketKeys.conflictsReport('s04-expand', 'WA')).toBe(
+      'reports/conflicts/s04-expand/WA.ndjson.gz',
+    );
+    expect(isPrivateKey(bucketKeys.stageOut('s03-pay', 'WA', 'statute_pay.ndjson.gz'))).toBe(false);
+  });
+
+  it('refuse a lower-case state and a file name that is not one', () => {
+    expect(() => bucketKeys.stageOut('s03-pay', 'wa', 'register_pay.ndjson.gz')).toThrow(
+      BucketKeyError,
+    );
+    expect(() => bucketKeys.stageOut('s03-pay', 'WA', '../register_pay.ndjson.gz')).toThrow(
+      BucketKeyError,
+    );
   });
 });
 

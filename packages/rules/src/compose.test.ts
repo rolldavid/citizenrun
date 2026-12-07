@@ -89,6 +89,7 @@ function office(schedule: string, trackSet: string): OfficeRef {
     termYears: 4,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
   };
 }
 

@@ -626,6 +626,38 @@ describe('J-score.offices', () => {
     });
   });
 
+  it("a not-running holder up next gives open_seat 1 with the holder's proof", async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const { officeId } = await insertScoredOffice(db, {
+      office: { vacantSeatsUpNext: 0, fieldMeta: { vacant_seats_up_next: meta('vacancy') } },
+      elections: [{ date: days.daysAhead(400), turnoutClass: 'presidential_general' }],
+    });
+    // The derived proof of not_running: the state's candidate list, low, marked derived.
+    await insertOfficeholder(db, {
+      officeId,
+      termLimited: false,
+      notRunning: true,
+      fieldMeta: {
+        not_running: {
+          source_url: 'https://example.test/fixture-candidate-list',
+          quote: null,
+          confidence: 'low',
+          checked_at: CHECKED_AT,
+          derived: { rule: 'no_filing_after_close', inputs: ['fixture-election-key'] },
+        },
+      },
+    });
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(row(await storedScores(officeId), 'open_seat')).toMatchObject({
+      value: 1,
+      known: true,
+      source_url: 'https://example.test/fixture-candidate-list',
+      checked_at: CHECKED_AT,
+    });
+  });
+
   it('a placeholder office is scored', async () => {
     const db = getTestDb();
     const clock = new FakeClock();

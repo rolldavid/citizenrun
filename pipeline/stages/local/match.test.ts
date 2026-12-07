@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest';
+import type { LegistarBody } from '../../sources/legistar-model.ts';
+import {
+  isNonMemberRecord,
+  isVacancyRecord,
+  mainBody,
+  matchRecord,
+  officeLabel,
+  recordRole,
+  seatLabel,
+} from './match.ts';
+import type { LocalOffice } from './match.ts';
+
+function body(id: string, name: string, active = true): LegistarBody {
+  return { id, name, typeName: null, active };
+}
+
+function record(title: string | null, memberType: string | null = 'Member') {
+  return { title, memberType, personName: 'Fixture Member 1' };
+}
+
+const city = (slug: string, officeTypeId: string, label: string | null = null): LocalOffice => ({
+  slug,
+  officeTypeId,
+  jurisdictionKind: 'city',
+  label,
+});
+
+const WARDS: readonly LocalOffice[] = [
+  city('zz-fixtureville-mayor', 'mayor'),
+  city('zz-fixtureville-city-council-district-1', 'city-council', 'district-1'),
+  city('zz-fixtureville-city-council-district-2', 'city-council', 'District 2'),
+  city('zz-fixtureville-city-council-district-3', 'city-council', 'district-3'),
+];
+
+describe('mainBody', () => {
+  it('the main body is the busiest council', () => {
+    const bodies = [
+      body('10', 'Planning Commission'),
+      body('12', 'City Council'),
+      body('14', 'Finance Committee'),
+    ];
+    const counts = new Map([
+      ['10', 12],
+      ['12', 40],
+      ['14', 90],
+    ]);
+    // The committee is busier but is no council; the council is busier than the commission.
+    expect(mainBody(bodies, counts)).toBe('12');
+  });
+
+  it('an inactive body is never chosen and a tie goes to the lowest id', () => {
+    const bodies = [
+      body('30', 'City Council', false),
+      body('21', 'Board of Aldermen'),
+      body('9', 'Town Council'),
+    ];
+    const counts = new Map([
+      ['30', 100],
+      ['21', 5],
+      ['9', 5],
+    ]);
+    expect(mainBody(bodies, counts)).toBe('9');
+    expect(mainBody([body('1', 'Finance Committee')], new Map())).toBeNull();
+  });
+});
+
+describe('records', () => {
+  it('a mayor record holds the mayor office', () => {
+    expect(recordRole({ title: 'Mayor' }, 'city')).toBe('mayor');
+    expect(recordRole({ title: 'Mayor' }, 'county')).toBe('seat');
+    expect(recordRole({ title: 'County Executive.' }, 'county')).toBe('county_executive');
+    expect(recordRole({ title: 'County Judge' }, 'county')).toBe('county_executive');
+    expect(matchRecord(record('Mayor'), WARDS)).toEqual({
+      slug: 'zz-fixtureville-mayor',
+      seatLabel: null,
+    });
+  });
+
+  it('a district title gives the seat', () => {
+    expect(seatLabel(record('Councilmember, District 3'))).toBe('District 3');
+    expect(matchRecord(record('Councilmember, District 3'), WARDS)).toEqual({
+      slug: 'zz-fixtureville-city-council-district-3',
+      seatLabel: 'District 3',
+    });
+    // A label read from the member type, against an office labelled by its title.
+    expect(matchRecord(record('Councilmember', 'District 2'), WARDS)).toEqual({
+      slug: 'zz-fixtureville-city-council-district-2',
+      seatLabel: 'District 2',
+    });
+  });
+
+  it('an at-large body takes every seat record', () => {
+    const atLarge = [
+      city('zz-fixtureville-mayor', 'mayor'),
+      city('zz-fixtureville-city-council', 'city-council'),
+    ];
+    for (const title of ['Councilmember', 'Council President', 'Councilmember, Position 4']) {
+      expect(matchRecord(record(title), atLarge)).toEqual({
+        slug: 'zz-fixtureville-city-council',
+        seatLabel: null,
+      });
+    }
+  });
+
+  it('a record with no readable label is seat_unknown', () => {
+    expect(matchRecord(record('Council President', 'Chair'), WARDS)).toEqual({
+      unmatched: 'seat_unknown',
+    });
+    // A label no office has.
+    expect(matchRecord(record('Councilmember, District 9'), WARDS)).toEqual({
+      unmatched: 'seat_unknown',
+    });
+    expect(matchRecord(record('Councilmember, District 3'), [])).toEqual({
+      unmatched: 'no_office',
+    });
+    expect(
+      matchRecord(record('Mayor'), [city('zz-fixtureville-city-council', 'city-council')]),
+    ).toEqual({ unmatched: 'no_office' });
+  });
+
+  it('a vacant record is a vacancy', () => {
+    for (const name of [
+      'Vacant',
+      ' VACANCY ',
+      'vacant seat',
+      'Vacant (District 3)',
+      'Vacancy - Ward 2',
+    ]) {
+      expect(isVacancyRecord({ personName: name })).toBe(true);
+    }
+    for (const name of ['Fixture Vacanti', 'Vacantly Member', 'Fixture Member 1']) {
+      expect(isVacancyRecord({ personName: name })).toBe(false);
+    }
+  });
+
+  it('a clerk, staff or non-voting member type is no member', () => {
+    expect(isNonMemberRecord({ memberType: 'Clerk' })).toBe(true);
+    expect(isNonMemberRecord({ memberType: 'Council Staff' })).toBe(true);
+    expect(isNonMemberRecord({ memberType: 'Non-Voting Member' })).toBe(true);
+    expect(isNonMemberRecord({ memberType: 'Member' })).toBe(false);
+    expect(isNonMemberRecord({ memberType: null })).toBe(false);
+  });
+
+  it("an office's label comes from its title, else its ward or fallback district key", () => {
+    expect(officeLabel('Fixtureville City Council Ward 4', 'tiger:place:9900100')).toBe('Ward 4');
+    expect(officeLabel('Fixtureville City Council', 'ward:9900100:ward-4')).toBe('ward-4');
+    expect(officeLabel(null, 'parent_fallback:census:990002:district-1')).toBe('district-1');
+    expect(
+      officeLabel('Fixtureville City Council', 'parent_fallback:census:990002:all'),
+    ).toBeNull();
+    expect(officeLabel('Fixtureville City Council', 'tiger:place:9900100')).toBeNull();
+  });
+});

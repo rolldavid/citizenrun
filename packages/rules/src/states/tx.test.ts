@@ -7,6 +7,14 @@ import { runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef } from '../types.ts';
 import { txRules } from './tx.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears as generalYearsOf,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const declaredRules: readonly RuleDeclaration[] = [
   {
@@ -103,6 +111,7 @@ function office(
     termYears: null,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...overrides,
   };
 }
@@ -676,6 +685,43 @@ describe('TX by-district offices by template key (D-894)', () => {
           contest,
         }),
       ).toEqual(txRules.filingTracks({ office: office({ ...COUNCIL_MAY }), contest }));
+    });
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('TX', {
+        templateKey: 'fixture-council-district-1',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        partisan: false,
+        schedule: 'tx_uniform_november',
+        trackSet: 'tx_local',
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYearsOf(txRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYearsOf(txRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of txRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('TX', {
+        templateKey: 'austin-council-district-1',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        partisan: false,
+        schedule: 'tx_uniform_november',
+        trackSet: 'tx_local',
+      });
+      const years = [2026, 2027, 2028, 2030];
+      expect(generalYearsOf(txRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(txRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(txRules, cited, years),
+        );
+      }
     });
   });
 });

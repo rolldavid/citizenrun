@@ -3,21 +3,47 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   EXTRACT_V1_INSTRUCTIONS,
+  EXTRACT_V2_INSTRUCTIONS,
   NATIVE_PDF_TOKENS_PER_PAGE,
   SECOND_PASS_V1_INSTRUCTIONS,
 } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { FactSchema } from '../lib/facts.ts';
+import type { Fact } from '../lib/facts.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { readStageRows, runStage } from '../lib/runner.ts';
+import type { RunContext, StageId, StageModule } from '../lib/runner.ts';
+import { s06Extract } from '../stages/s06-extract.ts';
+import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
+import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
+import { FakeAi } from '../testing/fakes/ai.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { writeFindings } from './findings-file.ts';
+import { runCollect } from './collect.ts';
+import { readFindings, writeFindings } from './findings-file.ts';
 import {
   PassANothingKept,
   TextMissing,
   customIdFor,
   pageForEntry,
+  promptVersionForEntry,
   requestForEntry,
 } from './prompts.ts';
-import { fixtureEntry, fixtureFindingsFile, fixtureSha, storedEntry } from './queue.fixtures.ts';
+import { writeQueue } from './queue.ts';
+import type { QueueEntry } from './queue.ts';
+import {
+  FIXTURE_NOW,
+  FIXTURE_URL,
+  fixtureContext,
+  fixtureEntry,
+  fixtureFindingsFile,
+  fixtureSha,
+  storedEntry,
+} from './queue.fixtures.ts';
+import { S06_CRAWL_FILES, UnitRowSchema } from './stage6-files.ts';
+import type { UnitRow } from './stage6-files.ts';
+import { runSubmit } from './submit.ts';
 
 // A hand-written one-page statute section PDF of the ZZ fixture world.
 const FIXTURE_PDF = join(
@@ -27,6 +53,221 @@ const FIXTURE_PDF = join(
   's03',
   'zz-statute-section.pdf',
 );
+
+function unit(sha: string, pageKind: UnitRow['page_kind'], url = FIXTURE_URL): UnitRow {
+  return {
+    unit_sha256: sha,
+    page_text_sha256: sha,
+    url,
+    jurisdiction_key: 'census:000001',
+    page_kind: pageKind,
+    content: 'text',
+    part: 1,
+    parts: 1,
+  };
+}
+
+/** A stage of the made-up state ZZ that writes one file of the given rows. */
+function writingStage<T extends Readonly<Record<string, unknown>>>(
+  id: StageId,
+  name: string,
+  rows: readonly T[],
+  parse: (row: T) => T,
+): StageModule {
+  return {
+    id,
+    milestone: 3,
+    blockingChecks: [],
+    states: () => Promise.resolve(['ZZ']),
+    async run(_ctx, _state, opts) {
+      const file = await opts.out.writeRows(name, rows.map(parse));
+      return { files: [file], checks: [], datasets: {} };
+    },
+  };
+}
+
+async function writeUnits(ctx: RunContext, units: readonly UnitRow[]): Promise<void> {
+  const stage = writingStage('s06-crawl', S06_CRAWL_FILES.units, units, (u) =>
+    UnitRowSchema.parse(u),
+  );
+  expect((await runStage(stage, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+}
+
+function officeRef(slug: string): OfficeRefRow {
+  return {
+    slug,
+    identity: `fixture|${slug}`,
+    origin: 's04-expand',
+    template_key: 'fixture-clerk',
+    office_type_id: 'city-clerk',
+    jurisdiction_key: 'census:000001',
+    jurisdiction_kind: 'city',
+    district_key: 'census:000001',
+    county_geoid: null,
+    party: null,
+    party_selection: null,
+    partisan: false,
+    schedule: 'fixture_schedule',
+    track_set: 'fixture_tracks',
+    stagger: [],
+    stagger_group: null,
+    seats: 1,
+    body_size: 1,
+    term_years: 4,
+    pay_annual_cents: null,
+    pay_range: null,
+    template_seats: null,
+    population: 1000,
+  };
+}
+
+async function stored(bucket: DataBucket, seed: string): Promise<QueueEntry> {
+  return storedEntry(bucket, `Fixture page ${seed}. The council has 5 seats.`, {
+    fields: ['seats', 'holder_name', 'vacant_seats'],
+  });
+}
+
+/** The `<ref>.<field>` keys a pass A request's schema allows. */
+function schemaKeys(request: { readonly outputSchema: unknown }): unknown {
+  const schema = request.outputSchema as {
+    properties: { findings: { items: { properties: { field: { enum: unknown } } } } };
+  };
+  return schema.properties.findings.items.properties.field.enum;
+}
+
+describe('the prompt version', () => {
+  it('the version follows the page kind', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { runId: 'crawl-1' });
+    const notice = await stored(bucket, 'notice');
+    const roster = await stored(bucket, 'roster');
+    const site = await stored(bucket, 'site');
+    const calendar = await stored(bucket, 'calendar');
+    const both = await stored(bucket, 'both');
+    const unlisted = await stored(bucket, 'unlisted');
+    await writeUnits(ctx, [
+      unit(notice.text_sha256, 'notice'),
+      unit(roster.text_sha256, 'roster'),
+      unit(site.text_sha256, 'site'),
+      unit(calendar.text_sha256, 'calendar'),
+      // One text on a site page and on a notice page is asked as a notice.
+      unit(both.text_sha256, 'site', 'https://fixture.example.gov/zz/home'),
+      unit(both.text_sha256, 'notice'),
+    ]);
+    const versions = [];
+    for (const entry of [notice, roster, site, calendar, both, unlisted]) {
+      versions.push(await promptVersionForEntry(bucket, entry));
+    }
+    expect(versions).toEqual([
+      'extract-v2',
+      'extract-v2',
+      'extract-v1',
+      'extract-v1',
+      'extract-v2',
+      'extract-v1',
+    ]);
+    const asNotice = (await requestForEntry(bucket, notice)).request;
+    expect(asNotice.system).toBe(EXTRACT_V2_INSTRUCTIONS);
+    expect(schemaKeys(asNotice)).toEqual(['o1.seats', 'o1.holder_name', 'o1.vacant_seats']);
+    const asSite = (await requestForEntry(bucket, site)).request;
+    expect(asSite.system).toBe(EXTRACT_V1_INSTRUCTIONS);
+    expect(schemaKeys(asSite)).toEqual(['o1.seats', 'o1.holder_name']);
+    // Another state's entry for the same text reads its own state's units.
+    expect(await promptVersionForEntry(bucket, { ...notice, state: 'YY' })).toBe('extract-v1');
+  });
+
+  it('a units file being replaced keeps extract-v1 and a new crawl output is read again', async () => {
+    const bucket = createMemoryBucket();
+    const entry = await stored(bucket, 'replaced');
+    await writeUnits(fixtureContext(bucket, { runId: 'crawl-1' }), [
+      unit(entry.text_sha256, 'site'),
+    ]);
+    expect(await promptVersionForEntry(bucket, entry)).toBe('extract-v1');
+    // The crawl is replacing the file: its bytes no longer match its _meta.json.
+    await bucket.putBytes(
+      bucketKeys.stageOut('s06-crawl', 'ZZ', 'units.ndjson.gz'),
+      encodeNdjsonGz([unit(entry.text_sha256, 'notice')]),
+      'application/gzip',
+    );
+    expect(await promptVersionForEntry(bucket, entry)).toBe('extract-v1');
+    await writeUnits(fixtureContext(bucket, { runId: 'crawl-2' }), [
+      unit(entry.text_sha256, 'notice'),
+    ]);
+    expect(await promptVersionForEntry(bucket, entry)).toBe('extract-v2');
+  });
+
+  it('a scripted vacant_seats finding reaches the facts file', async () => {
+    const bucket = createMemoryBucket();
+    const quote = 'The office of Fixture Town Clerk is vacant; one seat is vacant now.';
+    const entry = await storedEntry(bucket, `Notice of vacancy.\n${quote}`, {
+      refs: [
+        { ref: 'o1', kind: 'office', key: 'fixture-clerk', label: 'Clerk, Fixture Town, 1 seat' },
+      ],
+      fields: ['seats', 'holder_name', 'vacant_seats'],
+    });
+    const crawl = fixtureContext(bucket, { runId: 'crawl-1' });
+    await writeUnits(crawl, [unit(entry.text_sha256, 'notice')]);
+    const refsStage = writingStage(
+      's04-expand',
+      OFFICE_REFS_FILE,
+      [officeRef('fixture-clerk')],
+      (r) => OfficeRefRowSchema.parse(r),
+    );
+    expect((await runStage(refsStage, crawl, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+
+    await writeQueue(bucket, [entry]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdFor(entry), {
+      kind: 'findings',
+      findings: [{ field: 'o1.vacant_seats', value: '1', quote }],
+    });
+    const submitted = await runSubmit(fixtureContext(bucket, { runId: 'submit-1' }), {
+      ai,
+      budgetUsd: 42,
+      purpose: 'extract',
+    });
+    expect(submitted.exitCode).toBe(0);
+    expect(ai.requests.map((r) => r.request.system)).toEqual([EXTRACT_V2_INSTRUCTIONS]);
+
+    ai.endAllBatches();
+    const collectedAt = '2026-11-20T18:00:00.000Z';
+    const collected = await runCollect(
+      fixtureContext(bucket, { now: new Date(collectedAt), runId: 'collect-1' }),
+      {
+        ai,
+        budgetUsd: 42,
+        rebuildStates: async (ctx, states) => {
+          expect((await runStage(s06Extract, ctx, states, { dryRun: false })).exitCode).toBe(0);
+        },
+      },
+    );
+    expect(collected.exitCode).toBe(0);
+    expect((await readFindings(bucket, entry.text_sha256, 'A'))?.findings).toEqual([
+      { ref: 'o1', field: 'vacant_seats', value: 1, quote, scanned: false },
+    ]);
+    const facts: Fact[] = [];
+    for await (const row of readStageRows(bucket, 's06-extract', 'ZZ', 'facts', FactSchema)) {
+      facts.push(row);
+    }
+    expect(facts).toEqual([
+      {
+        table: 'offices',
+        key: 'fixture-clerk',
+        field: 'vacant_seats_up_next',
+        value: 1,
+        evidence: {
+          kind: 'page',
+          value: 1,
+          source_url: FIXTURE_URL,
+          quote,
+          rule_citation: null,
+          checked_at: collectedAt,
+        },
+        origin: 's06-extract',
+      },
+    ]);
+  });
+});
 
 describe('requests for queue entries', () => {
   it("the custom id is the hash's first 40 characters and the pass", () => {

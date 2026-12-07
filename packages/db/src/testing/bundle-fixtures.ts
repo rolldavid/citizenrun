@@ -490,6 +490,9 @@ function office(
     pay_amount_cents: null,
     pay_period: null,
     pay_change_note: null,
+    pay_max_cents: null,
+    pay_max_period: null,
+    pay_max_annual_cents: null,
     benefits: null,
     hours_per_week: null,
     full_time: null,
@@ -586,8 +589,8 @@ export function zzBundle(
   const officeCount = options.offices ?? 20;
   const electionsPerOffice = options.electionsPerOffice ?? 2;
   const hashes = zzGeomHashes(options);
-  // No elector contests: a test that needs them adds its own rows.
-  const rows: Required<Omit<FixtureRows, 'elector_contests'>> = {
+  // No elector contests and no registrations: a test that needs them adds its own rows.
+  const rows: Required<Omit<FixtureRows, 'elector_contests' | 'district_registrations'>> = {
     jurisdictions: [
       jurisdiction(STATE_KEY, 'state', 'Fixture State', null),
       jurisdiction(ALDER_KEY, 'county', 'Fixture Alder County', null),
@@ -821,6 +824,7 @@ export async function zzPhotoJpeg(): Promise<Uint8Array> {
 const SNAPSHOT_TABLES: readonly { table: string; keys: readonly string[] }[] = [
   { table: 'jurisdictions', keys: ['id'] },
   { table: 'districts', keys: ['id'] },
+  { table: 'district_registrations', keys: ['id'] },
   { table: 'district_parts', keys: ['district_id', 'id'] },
   { table: 'district_fallbacks', keys: ['district_id', 'via_district_id'] },
   { table: 'district_display', keys: ['district_id', 'zoom_band'] },

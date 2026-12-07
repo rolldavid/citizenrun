@@ -4,6 +4,7 @@ import { BPartySchema } from '@citizenrun/shared';
 import type {
   BDistrict,
   BDistrictFallback,
+  BDistrictRegistration,
   BElection,
   BElectorContest,
   BFiling,
@@ -24,6 +25,7 @@ import type {
   BZipCentroid,
 } from '@citizenrun/shared';
 import type { PartiesFile } from '../lib/data-files.ts';
+import { factKey } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { PARTY_LABEL_RANK, normaliseParty, partyName } from '../lib/party.ts';
 import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
@@ -48,6 +50,8 @@ export type AssembledRows = {
   power_phrases: BPowerPhrases[];
   search_synonyms: BSearchSynonym[];
   forms: BForm[];
+  /** Stage 7's registered voters (B-district_registrations), written from revision 11; sorted by key. */
+  district_registrations?: BDistrictRegistration[];
 };
 
 /** The files a full bundle carries, in BundleFileNameSchema's order; a writer emits those of its revision (filesOfRevision). */
@@ -166,6 +170,7 @@ export function emptyRows(): AssembledRows {
     power_phrases: [],
     search_synonyms: [],
     forms: [],
+    district_registrations: [],
   };
 }
 
@@ -184,6 +189,8 @@ export function combineRows(
       (out[file] as unknown[]).push(...rows[file]);
     }
   }
+  const registrations = states.flatMap(({ rows }) => rows.district_registrations ?? []);
+  out.district_registrations = registrations.sort((a, b) => byteOrder(a.source_key, b.source_key));
   out.given_name_aliases.push(...givenNameAliases);
   out.power_phrases.push(...(national.powerPhrases ?? []));
   out.search_synonyms.push(...(national.searchSynonyms ?? []));
@@ -259,6 +266,10 @@ function assembleState(input: StateInputs): {
   rows.results = [...(input.results?.results ?? [])];
   // Stage 12's forms of the state, as its newest complete output wrote them (B-forms).
   rows.forms = [...(input.forms?.forms ?? [])];
+  // Stage 7's registered voters of the state, sorted by key (B-district_registrations).
+  rows.district_registrations = [...(input.registration?.district_registrations ?? [])].sort(
+    (a, b) => byteOrder(a.source_key, b.source_key),
+  );
 
   // People: stage 2's people, plus every stage 9 person a kept stage 9 holder names (statewide
   // holders and the `roster:` people of stage 6's rosters alike).
@@ -283,6 +294,55 @@ function assembleState(input: StateInputs): {
   ];
   rows.person_aliases = s09.person_aliases.filter((alias) => members.has(alias.person_key));
   rows.officeholders = [...known.officeholders, ...coops.officeholders, ...keptHolders];
+
+  // Stage 9b's local holders beside stage 9's (PIPE-local-bodies): a holder of an office in the
+  // bundle, and the person it names; a person key another stage already wrote keeps that row.
+  const local = input.local;
+  if (local !== undefined) {
+    const localHolders = local.officeholders.filter((holder) => officeKeys.has(holder.office_key));
+    counts.holder_office_missing += local.officeholders.length - localHolders.length;
+    const written = new Set(rows.people.map((person) => person.source_key));
+    const named = new Set(localHolders.map((holder) => holder.person_key));
+    const localPeople = local.people.filter(
+      (person) => named.has(person.source_key) && !written.has(person.source_key),
+    );
+    const added = new Set(localPeople.map((person) => person.source_key));
+    rows.people.push(...record(origins, 'people', localPeople, 's09-local', local.meta));
+    rows.person_aliases.push(
+      ...local.person_aliases.filter((alias) => added.has(alias.person_key)),
+    );
+    rows.officeholders.push(
+      ...record(origins, 'officeholders', localHolders, 's09-local', local.meta),
+    );
+  }
+
+  // PIPE-derived's holders (D-942 O-A): a derived holder of an office in the bundle that no other
+  // stage's current holder holds, and the person it names; a person key another stage already
+  // wrote keeps that row. Step 1 makes none beside a sourced holder; this only keeps it so.
+  const derive = input.derive;
+  let derivedSuperseded = 0;
+  if (derive !== undefined) {
+    const held = new Set(
+      rows.officeholders.filter((holder) => holder.until === null).map((h) => h.office_key),
+    );
+    const inBundle = derive.officeholders.filter((holder) => officeKeys.has(holder.office_key));
+    counts.holder_office_missing += derive.officeholders.length - inBundle.length;
+    const derivedHolders = inBundle.filter((holder) => !held.has(holder.office_key));
+    derivedSuperseded = inBundle.length - derivedHolders.length;
+    const written = new Set(rows.people.map((person) => person.source_key));
+    const named = new Set(derivedHolders.map((holder) => holder.person_key));
+    const derivedPeople = derive.people.filter(
+      (person) => named.has(person.source_key) && !written.has(person.source_key),
+    );
+    const added = new Set(derivedPeople.map((person) => person.source_key));
+    rows.people.push(...record(origins, 'people', derivedPeople, 's10-derive', derive.meta));
+    rows.person_aliases.push(
+      ...derive.person_aliases.filter((alias) => added.has(alias.person_key)),
+    );
+    rows.officeholders.push(
+      ...record(origins, 'officeholders', derivedHolders, 's10-derive', derive.meta),
+    );
+  }
 
   // Facts whose row is in the state's rows; the rest are counted and dropped.
   const keys = new Set<string>();
@@ -310,6 +370,7 @@ function assembleState(input: StateInputs): {
     ...(input.money?.facts ?? []),
     ...(input.lean?.facts ?? []),
     ...(input.filings?.facts ?? []),
+    ...(input.local?.facts ?? []),
   ]) {
     if (keys.has(`${fact.table}|${fact.key}`)) {
       facts.push(fact);
@@ -317,15 +378,60 @@ function assembleState(input: StateInputs): {
       counts.fact_row_missing += 1;
     }
   }
+  // PIPE-derived's facts with origin s10-derive: an office's stated vacancies are merged by
+  // PIPE-confidence with every other stage's facts; a holder's `not_running` and `term_limited`
+  // are set with their derived proof, unless a list's incumbency flag (stage 8) speaks.
+  const listed = new Set(
+    (input.filings?.facts ?? [])
+      .filter((fact) => fact.table === 'officeholders')
+      .map((fact) => factKey(fact)),
+  );
+  const holderAt = new Map(rows.officeholders.map((holder, at) => [holder.source_key, at]));
+  for (const derived of derive?.facts ?? []) {
+    if (!keys.has(`${derived.table}|${derived.key}`)) {
+      counts.fact_row_missing += 1;
+      continue;
+    }
+    const { meta, ...fact } = derived;
+    if (fact.table !== 'officeholders') {
+      facts.push({ ...fact, origin: 's10-derive' });
+      continue;
+    }
+    const at = holderAt.get(fact.key);
+    const holder = at === undefined ? undefined : rows.officeholders[at];
+    if (
+      at === undefined ||
+      holder === undefined ||
+      (fact.field !== 'not_running' && fact.field !== 'term_limited') ||
+      typeof fact.value !== 'boolean' ||
+      listed.has(factKey(fact))
+    ) {
+      continue;
+    }
+    rows.officeholders[at] = {
+      ...holder,
+      [fact.field]: fact.value,
+      field_meta: { ...holder.field_meta, [fact.field]: meta },
+    };
+  }
 
   const photos = new Set(
     rows.people.flatMap((person) => (person.photo === null ? [] : [person.photo.asset])),
   );
   return {
-    state: { state: input.state, rows, facts, origins, counts },
+    state: {
+      state: input.state,
+      rows,
+      facts,
+      origins,
+      counts:
+        derive === undefined ? counts : { ...counts, derived_holder_superseded: derivedSuperseded },
+    },
     geometry: [...base.geometry, ...(known.geometry ?? []), ...coops.geometry, ...expand.geometry],
     refs: [...known.office_refs, ...coops.office_refs, ...expand.office_refs],
-    assets: s09.assets.filter((asset) => photos.has(`../../${asset.path}`)),
+    assets: [...s09.assets, ...(input.local?.assets ?? [])].filter((asset) =>
+      photos.has(`../../${asset.path}`),
+    ),
   };
 }
 

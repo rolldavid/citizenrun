@@ -31,6 +31,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 
@@ -163,10 +164,15 @@ const isEven = (year: number): boolean => year % 2 === 0;
 /**
  * The schedules give the day and the parity of the year, never which of those years an office is
  * elected in: that follows from its term and its template's stagger groups (PIPE-expand step 8). An
- * office with no stated term has no year any source gives, so it gets no contest (D-923).
+ * office with no stated term has no year any source gives: it is elected only in its derived
+ * cycle's years (D-942), and with none it gets no contest (D-923).
  */
-function electedOnCycle(office: OfficeRef): boolean {
-  return office.termYears !== null;
+function electedOnCycle(office: OfficeRef, year: number): boolean {
+  if (office.termYears !== null) {
+    return true;
+  }
+  const cycle = cycleOf(office, undefined);
+  return cycle !== undefined && inCycle(cycle, year);
 }
 
 function evenYearContests(year: number, withPrimary: boolean): readonly ContestOut[] {
@@ -208,18 +214,18 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   switch (office.schedule) {
     case GENERAL:
-      return isEven(year) && electedOnCycle(office) ? evenYearContests(year, true) : [];
+      return isEven(year) && electedOnCycle(office, year) ? evenYearContests(year, true) : [];
     case JUDICIAL_RETENTION:
-      return isEven(year) && electedOnCycle(office) ? evenYearContests(year, false) : [];
+      return isEven(year) && electedOnCycle(office, year) ? evenYearContests(year, false) : [];
     case GENERAL_PRIMARY: {
-      if (!isEven(year) || !electedOnCycle(office)) {
+      if (!isEven(year) || !electedOnCycle(office, year)) {
         return [];
       }
       const primary = generalPrimaryDate(year);
       return primaries(primary.date, primary.citation);
     }
     case CONSOLIDATED_PRIMARY:
-      return isEven(year) || !electedOnCycle(office)
+      return isEven(year) || !electedOnCycle(office, year)
         ? []
         : [
             ...primaries(consolidatedPrimaryDate(year), ODD_YEAR_DATES),
@@ -227,7 +233,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
           ];
     case CONSOLIDATED:
     case TOWNSHIP:
-      return isEven(year) || !electedOnCycle(office)
+      return isEven(year) || !electedOnCycle(office, year)
         ? []
         : [general(consolidatedDate(year), ODD_YEAR_DATES)];
     case SENATE:

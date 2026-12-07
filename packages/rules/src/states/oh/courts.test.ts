@@ -106,6 +106,7 @@ const OTHER_TRACK_SET: OfficeRef = {
   termYears: 6,
   payAnnualCents: null,
   population: null,
+  derivedCycle: null,
 };
 const PRIMARY_2026: ContestRef = { date: '2026-05-05', kind: 'primary', party: 'republican' };
 const GENERAL_2026: ContestRef = { date: '2026-11-03', kind: 'general', party: null };

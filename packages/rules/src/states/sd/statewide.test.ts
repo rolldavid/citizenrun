@@ -96,6 +96,7 @@ function office(
     termYears: null,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...partial,
   };
 }

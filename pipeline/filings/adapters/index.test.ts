@@ -12,8 +12,20 @@ function built(id: string): boolean {
 
 const ids = FILING_ADAPTERS.map((adapter) => adapter.id);
 
-/** The state units with a registered list: the pilot states (D-080) and wave 1's California. */
-const UNIT_STATES: ReadonlySet<string> = new Set(['CA', 'IL', 'LA', 'NC', 'OH', 'TX', 'VA', 'WA']);
+/** The state units with a registered list: the pilot states (D-080), wave 1's California, Tennessee, and Colorado and Nebraska (owner-saved copies, D-989). */
+const UNIT_STATES: ReadonlySet<string> = new Set([
+  'CA',
+  'CO',
+  'IL',
+  'LA',
+  'NC',
+  'NE',
+  'OH',
+  'TN',
+  'TX',
+  'VA',
+  'WA',
+]);
 
 async function countyEntries(): Promise<readonly SourceEntry[]> {
   return (await loadSources()).filter(
@@ -30,9 +42,12 @@ describe('the filing adapter registry', () => {
       .map((entry) => entry.id);
     const expected = new Set([
       'ca-sos',
+      'co-sos',
       'fec',
       ...(built('la-sos') ? ['la-sos'] : []),
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
+      'ne-sos',
+      ...(built('tn-sos') ? ['tn-sos'] : []),
       ...usableCounties,
       ...(built('tx-sos') ? ['tx-sos'] : []),
       'tx-tec',
@@ -88,6 +103,9 @@ describe('the filing adapter registry', () => {
       'wa-sos': 'form_driven',
       'la-sos': 'form_driven',
       'tx-sos': 'fragmented',
+      'tn-sos': 'fragmented',
+      'co-sos': 'single_file',
+      'ne-sos': 'single_file',
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
       const adapter = adapterById(id);

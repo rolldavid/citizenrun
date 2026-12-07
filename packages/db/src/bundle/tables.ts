@@ -1,5 +1,6 @@
 import {
   BDistrictFallbackSchema,
+  BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
   BElectorContestSchema,
@@ -30,6 +31,7 @@ import type { z } from 'zod';
 const STAGING_ORDER = [
   'jurisdictions',
   'districts',
+  'district_registrations', // D-942: after districts, whose ids it names
   'district_fallbacks',
   'offices',
   'office_powers',
@@ -60,6 +62,7 @@ export type FullFile = (typeof STAGING_ORDER)[number];
 export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometry']: z.ZodType } = {
   jurisdictions: BJurisdictionSchema,
   districts: BDistrictSchema,
+  district_registrations: BDistrictRegistrationSchema,
   district_fallbacks: BDistrictFallbackSchema,
   offices: BOfficeSchema,
   office_powers: BOfficePowerSchema,
@@ -83,6 +86,7 @@ export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometr
 export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: CivicTable | null } = {
   jurisdictions: 'jurisdictions',
   districts: 'districts',
+  district_registrations: 'district_registrations',
   district_fallbacks: null,
   offices: 'offices',
   office_powers: null,

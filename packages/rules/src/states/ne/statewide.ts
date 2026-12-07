@@ -30,6 +30,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 const STATE = 'NE';
 const STATUTE = 'https://nebraskalegislature.gov/laws/statutes.php?statute=';
@@ -239,9 +240,14 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
       return isGubernatorialYear(year) ? [general(year)] : [];
     case NE_PUBLIC_SERVICE_COMMISSION: {
       const first = COMMISSIONER_FIRST_YEAR.get(office.templateKey);
-      return first !== undefined && mod(year - first, COMMISSIONER_TERM) === 0
-        ? partisanContests(year)
-        : [];
+      if (first === undefined) {
+        // A district with no cited years: its derived cycle's even years (D-942), else none (D-923).
+        const cycle = cycleOf(office, undefined);
+        return cycle !== undefined && isEven(year) && inCycle(cycle, year)
+          ? partisanContests(year)
+          : [];
+      }
+      return mod(year - first, COMMISSIONER_TERM) === 0 ? partisanContests(year) : [];
     }
     case NE_LEGISLATURE:
       return legislatureContests(office, year);

@@ -1,0 +1,19 @@
+{
+  "url": "https://goelect.txelections.civixapps.com/api-ivis-cbp/api/cbp/findQualifiedCandidates",
+  "fetchedAt": "2026-12-06T18:12:09.000Z",
+  "sha256": "1ecaa42e80a9fad3a12d8ac0c54e4825e31bc4010acb672ace85660c0d478ef0",
+  "contentType": "application/json",
+  "originalSha256": "81fe34f288bae526c5ee470207a3881ec26acb1070f25dd36e086f2a39c52b49",
+  "transformations": [
+    "the original is the combined body of the eleven saved answers (the 2026 elections and ten elections' candidate lists), one JSON line per candidate, as combineTxParts writes it",
+    "saved answers (part, time 2026-12-06, sha256 prefix): elections 18:09:41Z efbb5d7c31b9; 53814 18:11:52Z d5972b804cfb; 58314 18:11:54Z 7d79a79fd5ff",
+    "more saved answers: 53815 18:11:11Z ef7176e61827; 53813 18:11:48Z 57af79192d08; 58315 18:11:57Z db4b31faedb9; 66734 18:12:06Z 665756a2e437",
+    "more saved answers: 54612 18:12:02Z 2e85fa976b05; 54613 18:12:04Z 3820a6421528; 66618 18:12:09Z a543610c078e; 56181 18:11:59Z a018625d86e9",
+    "the elections answer kept whole",
+    "of each candidates answer kept only the records named in the test (by status, office and party), in file order",
+    "field mailingAddress overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept record",
+    "fields txEmail and txWebsiteUrl overwritten with fixture@example.test and https://example.test/ where a kept record has them",
+    "field txOccupation overwritten with FIXTURE OCCUPATION in every kept record",
+    "the kept answers wrapped as {elections, candidates by election id} and pretty-printed, not as combined lines"
+  ]
+}

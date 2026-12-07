@@ -1,0 +1,120 @@
+# Fixture statute pay file for the fixture state ZZ. Every URL is under example.test and every quote
+# is fixture text, so no value here is a real statute's. The sheriff's salary quote is the one the
+# fixture statute page of the template tests carries (https://example.test/zz/code).
+schema_version: 1
+state: ZZ
+entries:
+  - key: zz-sheriff-salary
+    office_types: [sheriff]
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 8000000
+      period: year
+      source_url: https://example.test/zz/code
+      quote: 'the sheriff receives an annual salary of 80,000 dollars.'
+      citation: 'Fixture Code 1-8'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://example.test/zz/pay-code
+      quote: 'Fixture text: the office of sheriff is a full-time office.'
+      citation: 'Fixture Code 2-1'
+    hours_per_week: null
+    note: null
+
+  - key: zz-fire-commissioner-maximum
+    office_types: [fire-district-board]
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: [fire protection]
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 12800
+      period: day
+      annual_cap_cents: 1228800
+      source_url: https://example.test/zz/pay-code
+      quote: 'Fixture text: a fire commissioner may be paid not more than 128 dollars for each day of service, and not more than 12,288 dollars in a year.'
+      citation: 'Fixture Code 2-2'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'A maximum, never pay.'
+
+  - key: zz-county-officer-benefits
+    office_types: [county-commission, county-clerk, county-treasurer]
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: null
+      population_min: 10000
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits:
+      health:
+        value: true
+        source_url: https://example.test/zz/pay-code
+        quote: 'Fixture text: the county provides group health coverage to each elected county officer.'
+        citation: 'Fixture Code 2-3'
+      retirement:
+        value: true
+        source_url: https://example.test/zz/pay-code
+        quote: 'Fixture text: each elected county officer is a member of the fixture public employees retirement system.'
+        citation: 'Fixture Code 2-4'
+    full_time: null
+    hours_per_week: null
+    note: null
+
+  - key: zz-county-executive-hours
+    office_types: [county-executive]
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://example.test/zz/pay-code
+      quote: 'Fixture text: the county executive devotes full time to the office, at least 40 hours a week.'
+      citation: 'Fixture Code 2-5'
+    hours_per_week:
+      value: 40
+      source_url: https://example.test/zz/pay-code
+      quote: 'Fixture text: the county executive devotes full time to the office, at least 40 hours a week.'
+      citation: 'Fixture Code 2-5'
+    note: null
+
+  - key: zz-village-council-unpaid
+    office_types: [city-council]
+    applies_to:
+      jurisdiction_kind: city
+      special_district_functions: null
+      name_pattern: '^Fixture .* village$'
+      population_min: null
+      population_max: 2500
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://example.test/zz/pay-code
+      quote: 'Fixture text: members of a village council serve without compensation.'
+      citation: 'Fixture Code 2-6'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

@@ -41,6 +41,7 @@ const BOE: OfficeRef = {
   staggerGroup: null,
   payAnnualCents: 18444700,
   population: null,
+  derivedCycle: null,
   termYears: 4,
   jurisdictionKind: 'state',
   ...BOARD_OF_EQUALIZATION,

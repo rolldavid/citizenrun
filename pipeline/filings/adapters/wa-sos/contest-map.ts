@@ -182,13 +182,26 @@ function ruleText(row: AllowedFilingRow): string {
   return normaliseOfficeText(`${row.office_text}${district}`);
 }
 
-/** The slug of the one s04-expand office the first matching rule places; null when no rule matches or a rule finds none or several. */
+/** The district text before the office text (VoteWA writes `CHELAN COUNTY` in its District column and `SHERIFF` as the race); null when there is no district text. */
+function districtFirstText(row: AllowedFilingRow): string | null {
+  return row.district_text === null
+    ? null
+    : normaliseOfficeText(`${row.district_text} ${row.office_text}`);
+}
+
+/**
+ * The slug of the one s04-expand office the first matching rule places; null when no rule matches
+ * or a rule finds none or several. The office text then the district text is read first; when no
+ * rule matches it, the district text then the office text is read.
+ */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
-  const text = ruleText(row);
-  for (const contestRule of WA_CONTEST_RULES) {
-    const m = contestRule.test.exec(text);
-    if (m !== null) {
-      return contestRule.resolve(m, row, parse);
+  const second = districtFirstText(row);
+  for (const text of second === null ? [ruleText(row)] : [ruleText(row), second]) {
+    for (const contestRule of WA_CONTEST_RULES) {
+      const m = contestRule.test.exec(text);
+      if (m !== null) {
+        return contestRule.resolve(m, row, parse);
+      }
     }
   }
   return null;

@@ -1,0 +1,439 @@
+{
+  "head" : {
+    "vars" : [ "unit", "kind", "code", "position", "role", "person", "personLabel", "start", "startPrecision", "image" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2020-01-01T00:00:00Z"
+      },
+      "startPrecision" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "10"
+      },
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q81875649"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q214164"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "place"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "5305210"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "mayor"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q111972824"
+      },
+      "personLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Lynne Robinson"
+      }
+    }, {
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2018-01-01T00:00:00Z"
+      },
+      "startPrecision" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "11"
+      },
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q109302642"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q392599"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "place"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "5322640"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "mayor"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q112136800"
+      },
+      "personLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Cassie Franklin"
+      }
+    }, {
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2024-01-01T00:00:00Z"
+      },
+      "startPrecision" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "11"
+      },
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q19864152"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q1510339"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "place"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "5372625"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "mayor"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q127603458"
+      },
+      "personLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Thomas McLeod"
+      }
+    }, {
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2025-01-01T00:00:00Z"
+      },
+      "startPrecision" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "11"
+      },
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q109801902"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q156459"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "county"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "53053"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "county_executive"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q135647405"
+      },
+      "personLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Ryan Mello"
+      }
+    }, {
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2026-01-01T00:00:00Z"
+      },
+      "startPrecision" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "11"
+      },
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q32945293"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q5083"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "place"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "5363000"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "mayor"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q135927619"
+      },
+      "personLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Katie Wilson"
+      },
+      "image" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/Katie%20Wilson%20Seattle%20mayoral%20candidate%20%28cropped%29.jpg"
+      }
+    }, {
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q27901951"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q110403"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "county"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "53061"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "county_executive"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q4662354"
+      },
+      "personLabel" : {
+        "type" : "literal",
+        "value" : "Q4662354"
+      },
+      "image" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/Aaronreardon.jpg"
+      }
+    }, {
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q99630753"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q187805"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "place"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "5367000"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "mayor"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q6557850"
+      },
+      "personLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Lisa Brown"
+      },
+      "image" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/Lisa%20Brown%20%28cropped%201%29.jpg"
+      }
+    }, {
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q109302604"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q234053"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "place"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "5374060"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "mayor"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16213603"
+      },
+      "personLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Tim Leavitt"
+      },
+      "image" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/Tim%20Leavitt%202009.jpg"
+      }
+    }, {
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q99630753"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q187805"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "place"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "5367000"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "mayor"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q73844446"
+      },
+      "personLabel" : {
+        "type" : "literal",
+        "value" : "Q73844446"
+      },
+      "image" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/John%20Webb%20with%20Nadine%20Woodward.jpg"
+      }
+    }, {
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q109620193"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q1074503"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "place"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "5315290"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "mayor"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q115027281"
+      },
+      "personLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Margaret Harto"
+      }
+    }, {
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q109620217"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q936768"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "place"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "5335940"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "mayor"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q126166214"
+      },
+      "personLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Kelli Curtis"
+      }
+    }, {
+      "position" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q140953489"
+      },
+      "unit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q983657"
+      },
+      "kind" : {
+        "type" : "literal",
+        "value" : "place"
+      },
+      "code" : {
+        "type" : "literal",
+        "value" : "5363960"
+      },
+      "role" : {
+        "type" : "literal",
+        "value" : "mayor"
+      },
+      "person" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q140953485"
+      },
+      "personLabel" : {
+        "type" : "literal",
+        "value" : "Q140953485"
+      },
+      "image" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/Keith%20Scully%2C%20January%202023.png"
+      }
+    } ]
+  }
+}

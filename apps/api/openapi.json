@@ -2196,6 +2196,29 @@
               ]
             },
             "maxItems": 5
+          },
+          "derived": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "string",
+                "enum": [
+                  "result_cycle",
+                  "result_winner",
+                  "no_filing_after_close",
+                  "term_count"
+                ]
+              },
+              "inputCount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "rule",
+              "inputCount"
+            ]
           }
         },
         "required": [
@@ -5605,6 +5628,21 @@
           "payPeriod": {
             "$ref": "#/components/schemas/PayPeriod"
           },
+          "payMaxCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "payMaxPeriod": {
+            "$ref": "#/components/schemas/PayMaxPeriod"
+          },
+          "payMaxAnnualCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -5830,6 +5868,15 @@
                 "$ref": "#/components/schemas/FieldMeta"
               },
               "payPeriod": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "payMaxCents": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "payMaxPeriod": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
+              "payMaxAnnualCents": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
               "benefits": {
@@ -6685,6 +6732,9 @@
           "payKind",
           "payAmountCents",
           "payPeriod",
+          "payMaxCents",
+          "payMaxPeriod",
+          "payMaxAnnualCents",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -6840,6 +6890,79 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "turnoutRate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "turnoutBasis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "registered",
+              "adults",
+              null
+            ]
+          },
+          "turnoutDenominator": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "turnoutAsOf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "turnoutPopulationYear": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "turnoutSourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "turnoutConflict": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "registered": {
+                "type": "integer"
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "state_statistics",
+                  "eavs"
+                ]
+              },
+              "asOf": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "sourceUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "registered",
+              "basis",
+              "asOf",
+              "sourceUrl"
+            ]
           }
         },
         "required": [
@@ -6852,7 +6975,14 @@
           "contested",
           "certified",
           "sourceUrl",
-          "checkedAt"
+          "checkedAt",
+          "turnoutRate",
+          "turnoutBasis",
+          "turnoutDenominator",
+          "turnoutAsOf",
+          "turnoutPopulationYear",
+          "turnoutSourceUrl",
+          "turnoutConflict"
         ]
       },
       "OfficeListPage": {
@@ -7081,6 +7211,21 @@
           "payPeriod": {
             "$ref": "#/components/schemas/PayPeriod"
           },
+          "payMaxCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "payMaxPeriod": {
+            "$ref": "#/components/schemas/PayMaxPeriod"
+          },
+          "payMaxAnnualCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -7302,6 +7447,9 @@
               "payAmountCents": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
+              "payMaxCents": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
               "hoursPerWeek": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
@@ -7375,6 +7523,9 @@
           "payKind",
           "payAmountCents",
           "payPeriod",
+          "payMaxCents",
+          "payMaxPeriod",
+          "payMaxAnnualCents",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -7600,6 +7751,19 @@
           "stipend",
           "per_meeting",
           "none",
+          null
+        ]
+      },
+      "PayMaxPeriod": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "meeting",
+          "day",
+          "month",
+          "year",
           null
         ]
       },

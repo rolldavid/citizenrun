@@ -16,6 +16,7 @@ describe('fieldFamily', () => {
   it('maps pay to official pages, a term end to holders and an unknown key to reference', () => {
     expect(fieldFamily('offices', 'pay_annual_cents')).toBe('official_pages');
     expect(fieldFamily('officeholders', 'term_end')).toBe('holders');
+    expect(fieldFamily('officeholders', 'person')).toBe('holders');
     expect(fieldFamily('offices', 'not_a_column')).toBe('reference');
     expect(fieldFamily('offices', 'constructor')).toBe('reference');
   });
@@ -29,6 +30,13 @@ describe('fieldFamily', () => {
     expect(fieldFamily('filing_tracks', 'fee_cents')).toBe('official_pages');
     expect(fieldFamily('jurisdictions', 'budget_cents')).toBe('reference');
     expect(fieldFamily('districts', 'lean')).toBe('reference');
+  });
+
+  it('not_running and term_limited are holders', () => {
+    expect(fieldFamily('officeholders', 'not_running')).toBe('holders');
+    expect(fieldFamily('officeholders', 'term_limited')).toBe('holders');
+    // A derived election date is as fresh as the result it came from: its family is unchanged.
+    expect(fieldFamily('elections', 'election_date')).toBe('official_pages');
   });
 
   it('lists the nine families', () => {

@@ -6,10 +6,13 @@
 import { z } from 'zod';
 import { EXTRACTION_MAX_TOKENS, NATIVE_PDF_TOKENS_PER_PAGE } from './config.ts';
 import { parseJsonOutput } from './messages.ts';
-import { EXTRACT_V1_INSTRUCTIONS } from './prompts/extract-v1.ts';
+import { EXTRACT_PROMPT_VERSION, EXTRACT_V1_INSTRUCTIONS } from './prompts/extract-v1.ts';
+import { EXTRACT_V2_INSTRUCTIONS, EXTRACT_V2_PROMPT_VERSION } from './prompts/extract-v2.ts';
 import { SECOND_PASS_V1_INSTRUCTIONS } from './prompts/second-pass-v1.ts';
 import { assertWithinLimit, estimateTokens } from './tokens.ts';
 import type { AiContentBlock, AiOutcome, AiRequest } from './types.ts';
+
+export { EXTRACT_V2_INSTRUCTIONS, EXTRACT_V2_PROMPT_VERSION } from './prompts/extract-v2.ts';
 
 export const EXTRACTION_FIELDS = [
   'pay_amount',
@@ -31,6 +34,7 @@ export const EXTRACTION_FIELDS = [
   'where_to_file',
   'pay_change_note',
   'holder_name',
+  'vacant_seats',
 ] as const;
 export type ExtractionField = (typeof EXTRACTION_FIELDS)[number];
 
@@ -77,7 +81,34 @@ export const FIELD_FORMATS: Readonly<Record<ExtractionField, string>> = {
   where_to_file: 'the office or place named, at most 300 characters',
   pay_change_note: 'the sentence about the next raise or pay vote, at most 300 characters',
   holder_name: "a current officeholder's full name",
+  vacant_seats: 'integer: seats the page says are vacant now',
 };
+
+/** The kinds of page the crawl keeps (PIPE-page-selection). */
+export type ExtractionPageKind = 'site' | 'notice' | 'calendar' | 'roster';
+
+/** The instruction blocks of pass A (PIPE-ai-runner prompt versions). */
+export type ExtractPromptVersion = typeof EXTRACT_PROMPT_VERSION | typeof EXTRACT_V2_PROMPT_VERSION;
+
+/** The fields only `extract-v2` asks for: `vacant_seats`, on notice and roster pages. */
+export const EXTRACT_V2_FIELDS: ReadonlySet<ExtractionField> = new Set<ExtractionField>([
+  'vacant_seats',
+]);
+
+const EXTRACT_V2_PAGE_KINDS: ReadonlySet<ExtractionPageKind> = new Set<ExtractionPageKind>([
+  'notice',
+  'roster',
+]);
+
+/** Notice and roster pages are asked with `extract-v2`; every other kind keeps `extract-v1`. */
+export function extractPromptVersionFor(kind: ExtractionPageKind): ExtractPromptVersion {
+  return EXTRACT_V2_PAGE_KINDS.has(kind) ? EXTRACT_V2_PROMPT_VERSION : EXTRACT_PROMPT_VERSION;
+}
+
+/** The fixed instruction block of a pass A prompt version. */
+export function extractInstructions(version: ExtractPromptVersion): string {
+  return version === EXTRACT_V2_PROMPT_VERSION ? EXTRACT_V2_INSTRUCTIONS : EXTRACT_V1_INSTRUCTIONS;
+}
 
 export type ExtractionRef = {
   readonly ref: string;
@@ -94,7 +125,22 @@ export type ExtractionPage = {
     | { readonly kind: 'pdf'; readonly base64: string; readonly pages: number };
   readonly refs: readonly ExtractionRef[];
   readonly fields: readonly ExtractionField[];
+  /** Pass A's instruction block; absent means `extract-v1`, which never asks the v2 fields. */
+  readonly promptVersion?: ExtractPromptVersion;
 };
+
+/** The page's prompt version, `extract-v1` when it names none. */
+export function promptVersionOf(page: ExtractionPage): ExtractPromptVersion {
+  return page.promptVersion ?? EXTRACT_PROMPT_VERSION;
+}
+
+/** The fields pass A asks of a page: its fields, less the v2 fields under `extract-v1`. */
+export function askedFields(page: ExtractionPage): readonly ExtractionField[] {
+  if (promptVersionOf(page) === EXTRACT_V2_PROMPT_VERSION) {
+    return page.fields;
+  }
+  return page.fields.filter((field) => !EXTRACT_V2_FIELDS.has(field));
+}
 
 export type Finding = { field: string; value: string; quote: string };
 
@@ -186,7 +232,7 @@ export function extractionUserText(page: ExtractionPage): string {
   for (const section of refSections(page.refs)) {
     text += `\n${section}`;
   }
-  const lines = allowedFieldKeys(page.refs, page.fields).map((key) => {
+  const lines = allowedFieldKeys(page.refs, askedFields(page)).map((key) => {
     const field = fieldOfKey(key);
     return `${key}: ${field === null ? '' : FIELD_FORMATS[field]}`;
   });
@@ -201,8 +247,9 @@ function pdfTokens(page: ExtractionPage): number {
 /** Estimated prompt tokens of pass A (PIPE-text-extract step 6). */
 export function estimateExtractionTokens(page: ExtractionPage): number {
   return (
-    estimateTokens(EXTRACT_V1_INSTRUCTIONS.length + extractionUserText(page).length) +
-    pdfTokens(page)
+    estimateTokens(
+      extractInstructions(promptVersionOf(page)).length + extractionUserText(page).length,
+    ) + pdfTokens(page)
   );
 }
 
@@ -216,10 +263,10 @@ export function buildExtractionRequest(page: ExtractionPage): AiRequest {
   }
   content.push({ type: 'text', text: extractionUserText(page) });
   return {
-    system: EXTRACT_V1_INSTRUCTIONS,
+    system: extractInstructions(promptVersionOf(page)),
     content,
     maxTokens: EXTRACTION_MAX_TOKENS,
-    outputSchema: findingsJsonSchema(allowedFieldKeys(page.refs, page.fields)),
+    outputSchema: findingsJsonSchema(allowedFieldKeys(page.refs, askedFields(page))),
     estimatedPromptTokens,
   };
 }

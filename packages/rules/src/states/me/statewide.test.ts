@@ -88,6 +88,7 @@ function office(officeTypeId: string, templateKey = officeTypeId): OfficeRef {
     termYears: officeTypeId === 'governor' ? 4 : 2,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
   };
 }
 

@@ -66,6 +66,7 @@ function office(partial: Partial<OfficeRef>): OfficeRef {
     termYears: null,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...partial,
   };
 }

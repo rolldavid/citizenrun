@@ -29,6 +29,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 const STATE = 'MN';
 const STATUTES = 'https://www.revisor.mn.gov/statutes/cite/';
@@ -225,8 +226,14 @@ function contestsFor(office: OfficeRef, year: number): readonly ContestOut[] {
   switch (office.schedule) {
     case MN_SCHOOL_GENERAL:
       return [contest(generalDate(year), 'general', GENERAL_DATE)];
-    case MN_SCHOOL_UNKNOWN:
-      return [];
+    case MN_SCHOOL_UNKNOWN: {
+      // The board's year is known only from its derived cycle (D-942); whether it holds a primary
+      // is not, so only the general is given.
+      const cycle = cycleOf(office, undefined);
+      return cycle !== undefined && inCycle(cycle, year)
+        ? [contest(generalDate(year), 'general', GENERAL_DATE)]
+        : [];
+    }
     case MN_SCHOOL_PRIMARY_GENERAL:
       return [
         contest(primaryDate(year), 'primary', PRIMARY_DATE),

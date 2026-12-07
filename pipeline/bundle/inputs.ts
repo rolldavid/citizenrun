@@ -1,6 +1,7 @@
 // Step 1 of the bundle writer: the newest complete output of every stage and state it merges.
 import {
   BDistrictFallbackSchema,
+  BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
   BElectorContestSchema,
@@ -22,6 +23,7 @@ import {
 import type {
   BDistrict,
   BDistrictFallback,
+  BDistrictRegistration,
   BElection,
   BElectorContest,
   BFilingTrack,
@@ -64,6 +66,8 @@ import { LISTING_DATASET, PARSED_LISTING_FILE, readParsedListing } from '../sour
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { loadStageRows, newestFailure } from '../stages/shared/stage-io.ts';
+import { DerivedFactSchema, S10_DERIVE_FILES } from '../stages/derive/output.ts';
+import type { DerivedFact } from '../stages/derive/output.ts';
 import { QuoteRowSchema, S03_FILES, readTemplateOutput } from '../templates/output.ts';
 import type { QuoteRow, TemplateOutput } from '../templates/output.ts';
 import type { StateFilings } from './filings-inputs.ts';
@@ -168,6 +172,23 @@ export type StateInputs = {
     /** The party labels the people's sources printed; absent or empty without the file. */
     readonly party_labels?: readonly PrintedPartyLabel[];
   };
+  /** Stage 9b's local holders (PIPE-local-bodies); absent or empty without an output. */
+  readonly local?: {
+    readonly meta: StageMeta | null;
+    readonly people: readonly BPerson[];
+    readonly person_aliases: readonly BPersonAlias[];
+    readonly officeholders: readonly BOfficeholder[];
+    readonly facts: readonly Fact[];
+    readonly assets: readonly AssetRow[];
+  };
+  /** PIPE-derived's derived holders, their people and its facts; absent or empty without an output. */
+  readonly derive?: {
+    readonly meta: StageMeta | null;
+    readonly people: readonly BPerson[];
+    readonly person_aliases: readonly BPersonAlias[];
+    readonly officeholders: readonly BOfficeholder[];
+    readonly facts: readonly DerivedFact[];
+  };
   /** Hosts marked `blocked_from_ci` whose queue names the state, and challenged quote hosts. */
   readonly blockedHosts: readonly string[];
   /** Stage 6's office facts from the newest complete `s06-extract` output; none without one. */
@@ -182,6 +203,15 @@ export type StateInputs = {
   readonly money?: { readonly meta: StageMeta | null; readonly facts: readonly Fact[] };
   /** Stage 11's lean facts on districts from the newest complete `s11-lean` output. */
   readonly lean?: { readonly meta: StageMeta | null; readonly facts: readonly Fact[] };
+  /**
+   * Stage 7's registered voters from the newest complete `s07-registration` output, with its
+   * counters (PIPE-registration); none without one.
+   */
+  readonly registration?: {
+    readonly meta: StageMeta | null;
+    readonly district_registrations: readonly BDistrictRegistration[];
+    readonly coverage: readonly CoverageRow[];
+  };
   /** Stage 12's forms from the newest complete `s12-forms` output; none without one. */
   readonly forms?: { readonly meta: StageMeta | null; readonly forms: readonly BForm[] };
   /** Stage 8's carried filing sources and their facts; read only by a writer whose revision carries filings. */
@@ -329,10 +359,13 @@ async function readState(
   const expand = await stageReader(ctx, 's04-expand', state);
   const deadlines = await stageReader(ctx, 's05-deadlines', state);
   const people = await stageReader(ctx, 's09-people', state);
+  const local = await stageReader(ctx, 's09-local', state);
+  const derive = await stageReader(ctx, 's10-derive', state);
   const extract = await stageReader(ctx, 's06-extract', state);
   const results = await stageReader(ctx, 's07-results', state);
   const money = await stageReader(ctx, 's07-money', state);
   const lean = await stageReader(ctx, 's11-lean', state);
+  const registration = await stageReader(ctx, 's07-registration', state);
   const forms = await stageReader(ctx, 's12-forms', state);
   const districts = await base.rows('districts', BDistrictSchema);
   const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
@@ -411,6 +444,21 @@ async function readState(
       assets: await people.rows('assets', AssetRowSchema),
       party_labels: await people.rows(PARTY_LABELS_FILE, PartyLabelRowSchema),
     },
+    local: {
+      meta: local.meta,
+      people: await local.rows('people', BPersonSchema),
+      person_aliases: await local.rows('person_aliases', BPersonAliasSchema),
+      officeholders: await local.rows('officeholders', BOfficeholderSchema),
+      facts: await local.rows('facts', FactSchema),
+      assets: await local.rows('assets', AssetRowSchema),
+    },
+    derive: {
+      meta: derive.meta,
+      people: await derive.rows(S10_DERIVE_FILES.people, BPersonSchema),
+      person_aliases: await derive.rows(S10_DERIVE_FILES.personAliases, BPersonAliasSchema),
+      officeholders: await derive.rows(S10_DERIVE_FILES.officeholders, BOfficeholderSchema),
+      facts: await derive.rows(S10_DERIVE_FILES.facts, DerivedFactSchema),
+    },
     blockedHosts: [...hosts].sort(byteOrder),
     extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),
     notices: await extract.rows(S06_EXTRACT_FILES.notices, NoticeRowSchema),
@@ -418,6 +466,14 @@ async function readState(
     results: { meta: results.meta, results: await results.rows('results', BResultSchema) },
     money: { meta: money.meta, facts: await money.rows('facts', FactSchema) },
     lean: { meta: lean.meta, facts: await lean.rows('facts', FactSchema) },
+    registration: {
+      meta: registration.meta,
+      district_registrations: await registration.rows(
+        'district_registrations',
+        BDistrictRegistrationSchema,
+      ),
+      coverage: await registration.rows('coverage', CoverageRowSchema),
+    },
     forms: { meta: forms.meta, forms: await forms.rows('forms', BFormSchema) },
   };
 }

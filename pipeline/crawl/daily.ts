@@ -11,6 +11,7 @@ import { Hex64Schema, IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { registrableDomain } from '../crawlers/discover.ts';
 import type { FetchedPage } from '../crawlers/discover.ts';
+import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { storeText } from '../crawlers/text-store.ts';
@@ -413,10 +414,10 @@ export async function mainText(
     }
   }
   if (HTML_TYPE.test(type) || type === '') {
-    return extractHtmlText(new TextDecoder('utf-8').decode(body));
+    return extractHtmlText(decodeHtml(body, contentType));
   }
   if (TEXT_TYPE.test(type)) {
-    return new TextDecoder('utf-8').decode(body);
+    return decodeText(body, contentType);
   }
   return null;
 }
@@ -454,7 +455,8 @@ function refusalOf(result: FetchResult): PageRefusal | null {
     case 'challenge':
       return 'challenge';
     case 'disallowed':
-      return result.reason;
+      // The election-night pace (D-945) is an election-night refusal to a crawl.
+      return result.reason === 'election_night_pace' ? 'election_night' : result.reason;
     case 'ok':
     case 'not_modified':
     case 'error':
@@ -911,7 +913,7 @@ class ShardRun {
     }
     if (home.result.kind !== 'ok' || home.body === null) return;
     if (!HTML_TYPE.test(home.result.contentType ?? '')) return;
-    const html = new TextDecoder('utf-8').decode(home.body);
+    const html = decodeHtml(home.body, home.result.contentType);
     const link = findTermsLink(html, home.result.finalUrl);
     const previous = this.hostStates.get(site.host) ?? { boilerplate: [], terms: null };
     if (link === null) {

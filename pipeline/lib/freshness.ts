@@ -13,6 +13,7 @@ import type { FreshnessFamily, FreshnessTable } from '@citizenrun/shared';
 import { z } from 'zod';
 import { readAllIndexRows } from '../crawl/daily.ts';
 import { PageIndexRowSchema } from '../extract/stage6-files.ts';
+import { PAY_FILES, StatutePageRowSchema } from '../pay/schema.ts';
 import { openWindowStates } from '../stages/s06-crawl.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 import { QuoteRowSchema, S03_FILES } from '../templates/output.ts';
@@ -95,20 +96,27 @@ export class FreshnessUsageError extends Error {
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
+/** The register ids the local bodies stage reads its holders' photos through (D-942). */
+const WIKIDATA_SOURCE = 'wikidata';
+const COMMONS_SOURCE = 'wikimedia-commons';
+
 /** The stages whose `_meta.json` can name a dataset's download (evidence a). */
 const META_STAGES = [
   's01-base',
   's02-known',
   's02-coops',
   's03-templates',
+  's03-pay',
   's04-expand',
   's05-deadlines',
   's06-crawl',
   's06-extract',
   's07-results',
   's07-money',
+  's07-registration',
   's08-filings',
   's09-people',
+  's09-local',
   's11-lean',
   's12-forms',
   's10-bundle',
@@ -223,6 +231,8 @@ export type FetchEvidence = {
   readonly snapshots: ReadonlyMap<string, string>;
   readonly hosts: ReadonlyMap<string, string>;
   readonly people: string | null;
+  /** The newest local bodies run whose Wikidata step ran, so its holders' photos were checked. */
+  readonly localPhotos: string | null;
   /** The newest `checked_at` of the daily crawl's page index: the last fetch of `crawl-daily`. */
   readonly crawl: string | null;
 };
@@ -281,6 +291,7 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
   const snapshots = new Map<string, string>();
   const hosts = new Map<string, string>();
   let people: string | null = null;
+  let localPhotos: string | null = null;
   for (const stage of META_STAGES) {
     for (const state of await listStageStates(ctx, stage)) {
       const meta = await readStageMeta(ctx.bucket, stage, state);
@@ -294,6 +305,13 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       }
       if (stage === 's09-people' && (people === null || meta.finished_at > people)) {
         people = meta.finished_at;
+      }
+      if (
+        stage === 's09-local' &&
+        meta.datasets[WIKIDATA_SOURCE] !== undefined &&
+        (localPhotos === null || meta.finished_at > localPhotos)
+      ) {
+        localPhotos = meta.finished_at;
       }
     }
   }
@@ -318,6 +336,19 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       if (host !== null && quote.checked_at !== null) newer(hosts, host, quote.checked_at);
     }
   }
+  // The pay stage's daily check of each statute page it grounds (PIPE-pay step 5, D-945).
+  for (const state of await listStageStates(ctx, 's03-pay')) {
+    for (const page of await readRowsQuietly(
+      ctx,
+      's03-pay',
+      state,
+      PAY_FILES.pages,
+      StatutePageRowSchema,
+    )) {
+      const host = hostOf(page.url);
+      if (host !== null) newer(hosts, host, page.checked_at);
+    }
+  }
   for await (const info of ctx.bucket.list(bucketKeys.pagesPrefix())) {
     const found = await ctx.bucket.getStream(info.key);
     if (found === null) continue;
@@ -339,7 +370,7 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       crawl = page.checked_at;
     }
   }
-  return { datasets, snapshots, hosts, people, crawl };
+  return { datasets, snapshots, hosts, people, localPhotos, crawl };
 }
 
 /** The register id of the daily crawl, whose fetch evidence is its page index. */
@@ -363,6 +394,7 @@ export async function lastFetch(
     for (const host of sourceHosts(entry)) add(seen.hosts.get(host));
   }
   if (entry.kind === 'photo_source') add(seen.people);
+  if (entry.id === COMMONS_SOURCE) add(seen.localPhotos);
   if (entry.id === CRAWL_DAILY_SOURCE) add(seen.crawl);
   if (candidates.length === 0) return null;
   return candidates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));

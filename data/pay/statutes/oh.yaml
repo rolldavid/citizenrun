@@ -1,0 +1,67 @@
+# Ohio statute pay (PIPE-pay, D-942): local pay maximums and unpaid offices quoted from the Ohio
+# Revised Code. County officers' salaries are computed by the state's county pay rule, not written here.
+schema_version: 1
+state: 'OH'
+entries:
+  - key: 'oh-board-of-education-maximum'
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: 'school_district'
+      special_district_functions: null
+      name_pattern: '(City|Local|Exempted Village) School District$'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 12500
+      period: 'meeting'
+      annual_cap_cents: 500000
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+      quote: 'The board of education of any city, local, or exempted village school district may provide by resolution for compensation of its members, provided that such compensation shall not exceed one hundred twenty-five dollars per member for meetings attended. No member of a school district board of education shall receive in compensation under this division a total amount greater than five thousand dollars per year for service on the board of education.'
+      citation: 'R.C. 3313.12(B)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Pay for an approved training program under division (C) is not pay for meetings and is not counted here.'
+
+  - key: 'oh-educational-service-center-maximum'
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: null
+      special_district_functions: null
+      name_pattern: 'Educational Service Center'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 12500
+      period: 'day'
+      annual_cap_cents: 500000
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+      quote: 'Each member of the educational service center governing board may be paid such compensation as the governing board provides by resolution, provided that any such compensation shall not exceed one hundred twenty-five dollars a day plus mileage both ways, at the rate per mile provided by resolution of the governing board, for attendance at any meeting of the board. No member of an educational service center governing board shall receive in compensation under this division a total amount greater than five thousand dollars per year for service on the governing board.'
+      citation: 'R.C. 3313.12(A)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+
+  - key: 'oh-soil-water-supervisor-unpaid'
+    office_types: ['soil-water-conservation-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: ['88 - SOIL AND WATER CONSERVATION']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+      quote: "A supervisor shall receive no compensation for the supervisor's services, except when both of the following occur:"
+      citation: 'R.C. 940.05(B)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: "The exception is a supervisor named to represent the district on a joint board or at another agency's request, paid from public money other than the district's own fund."

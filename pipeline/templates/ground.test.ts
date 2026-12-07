@@ -148,6 +148,25 @@ describe('groundCited', () => {
     expect([marks['a']?.reason, marks['b']?.reason]).toEqual(['not_https', 'fetch_error']);
   });
 
+  it('a windows-1252 page grounds a quote across its single-byte no-break space', async () => {
+    // The encoding is declared only by an http-equiv meta; the header carries no charset.
+    const page = Uint8Array.from(
+      '<html><head><meta http-equiv=Content-Type content="text/html; charset=windows-1252"></head>' +
+        '<body><p class=MsoNormal>Region 31:\xa0Kane County</p></body></html>',
+      (char) => char.charCodeAt(0),
+    );
+    const { ctx } = setup({ [CODE_URL]: { body: page, contentType: 'text/html' } });
+    const marks = await groundCited(ctx, [item('a', 'Region 31: Kane County')], {
+      state: 'ZZ',
+      previous: null,
+    });
+    expect(marks['a']).toMatchObject({
+      grounded: true,
+      reason: 'grounded',
+      text_sha256: textSha256('Region 31: Kane County'),
+    });
+  });
+
   it('one request per URL', async () => {
     const { ctx, fetcher } = setup(htmlPage());
     const marks = await groundCited(

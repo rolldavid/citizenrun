@@ -31,6 +31,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 /** The local boards of education: each regular primary and general (Utah Code 20A-14-202(1)(h)). */
 export const UT_SCHOOL_BOARD = 'ut_school_board';
@@ -139,9 +140,35 @@ function localBoardContests(year: number): readonly ContestOut[] {
   return [primary, general(year, GENERAL_DAY)].filter(inForce);
 }
 
+/**
+ * A district no cited text gives years: its derived cycle's even years, the general citing the
+ * general's own day (D-942); none without one (D-923).
+ */
+function derivedStateBoardContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  const cycle = cycleOf(office, undefined);
+  if (cycle === undefined || !isEven(year) || !inCycle(cycle, year)) {
+    return [];
+  }
+  const elected = general(year, GENERAL_DAY);
+  if (!inForce(elected)) {
+    return [];
+  }
+  const primaries: ContestOut[] = PRIMARY_PARTIES.map((party) => ({
+    date: regularPrimaryDate(year),
+    kind: 'primary',
+    party,
+    dateCitation: PRIMARY_DAY,
+    electsOutright: false,
+  }));
+  return [...primaries.filter(inForce), elected];
+}
+
 function stateBoardContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const district = stateBoardDistrict(office.templateKey);
-  if (district === null || !isEven(year) || !stateBoardElectedIn(district, year)) {
+  if (district === null) {
+    return derivedStateBoardContests(office, year);
+  }
+  if (!isEven(year) || !stateBoardElectedIn(district, year)) {
     return [];
   }
   const elected = general(year, STATE_BOARD_YEARS);

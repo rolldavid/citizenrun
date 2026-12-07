@@ -110,6 +110,7 @@ function baseOffice(state: string): OfficeRef {
     termYears: null,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
   };
 }
 

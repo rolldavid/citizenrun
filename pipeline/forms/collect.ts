@@ -12,7 +12,13 @@ import {
   text,
 } from '@citizenrun/shared';
 import { z } from 'zod';
+import type { TermsDecision } from '../crawl/registry-schema.ts';
+import { archiveCapture } from '../filings/seed.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { sourceHosts } from '../lib/data-files.ts';
+import type { SourceEntry } from '../lib/data-files.ts';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
+import { NEVER_FETCHED_HOSTS, hostIsOrUnder } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { dueStates } from '../stages/s06-crawl.ts';
@@ -157,15 +163,26 @@ export function readFormsState(ctx: RunContext, state: string): Promise<FormsSta
   return ctx.bucket.readIndexFile(bucketKeys.formsState(state), FormsStateSchema);
 }
 
-/** `forms/manual/<ST>/<sha256>.json`, beside the seeded PDF: no local path and no file name. */
+/**
+ * `forms/manual/<ST>/<sha256>.json`, beside the seeded PDF: no local path and no file name. A copy
+ * taken from a web archive also records the capture: `archive_url`, and `fetched_at`, the instant
+ * the archive captured the publisher's file, which is the copy's as-of date in place of `seeded_at`.
+ */
 export const ManualSeedSchema = z.strictObject({
   state: StateCodeSchema,
   source_url: SafeUrlSchema,
   sha256: Hex64Schema,
   bytes: z.int().min(1).max(FORM_MAX_BYTES),
   seeded_at: IsoInstantSchema,
+  fetched_at: IsoInstantSchema.optional(),
+  archive_url: z.string().min(1).max(4096).optional(),
 });
 export type ManualSeed = z.infer<typeof ManualSeedSchema>;
+
+/** The instant a seeded copy is as of: the archive's capture when it has one, else when it was seeded. */
+export function seedAsOf(seed: ManualSeed): string {
+  return seed.fetched_at ?? seed.seeded_at;
+}
 
 function manualPrefix(state: string): string {
   const key = bucketKeys.formsManual(state, '0'.repeat(64), 'json');
@@ -180,7 +197,7 @@ async function newestSeed(ctx: RunContext, state: string, url: string): Promise<
       continue;
     }
     const seed = await ctx.bucket.readIndexFile(object.key, ManualSeedSchema);
-    if (seed?.source_url === url && (newest === null || seed.seeded_at > newest.seeded_at)) {
+    if (seed?.source_url === url && (newest === null || seedAsOf(seed) > seedAsOf(newest))) {
       newest = seed;
     }
   }
@@ -204,6 +221,43 @@ async function assetBytes(ctx: RunContext, sha256: string): Promise<Uint8Array |
   return ctx.bucket.getBytes(bucketKeys.asset('forms', sha256, 'pdf'));
 }
 
+/**
+ * Why the stage never requests a host: a forbidden source of `data/sources.yaml` (or a never-fetched
+ * host), a link-only source, or a host a terms decision refuses (D-331, D-989).
+ */
+export type HostRefusal = 'forbidden' | 'link_only' | 'terms';
+
+/** The refusal of a host, or null when the stage may request it. */
+export type FormsRefusals = (host: string) => HostRefusal | null;
+
+/**
+ * The refusals of the source register and the terms decisions: a forbidden or link-only source
+ * refuses its hosts and their subdomains, as the fetcher does; a terms decision refuses its host.
+ */
+export function formsRefusals(
+  sources: readonly SourceEntry[],
+  termsDecisions: readonly Pick<TermsDecision, 'host' | 'decision'>[],
+): FormsRefusals {
+  const forbidden = [
+    ...sources.filter((e) => e.forbidden).flatMap(sourceHosts),
+    ...NEVER_FETCHED_HOSTS,
+  ];
+  const linkOnly = sources.filter((e) => e.link_only === true).flatMap(sourceHosts);
+  const terms = new Set(
+    termsDecisions.filter((row) => row.decision === 'refuse').map((row) => row.host.toLowerCase()),
+  );
+  return (host) => {
+    const lower = host.toLowerCase();
+    if (forbidden.some((listed) => hostIsOrUnder(lower, listed))) {
+      return 'forbidden';
+    }
+    if (linkOnly.some((listed) => hostIsOrUnder(lower, listed))) {
+      return 'link_only';
+    }
+    return terms.has(lower) ? 'terms' : null;
+  };
+}
+
 export type CollectResult = {
   /** The record to keep for the form. */
   readonly record: FormStateRecord;
@@ -211,6 +265,8 @@ export type CollectResult = {
   readonly bytes: Uint8Array | null;
   /** What this run's request came to. */
   readonly result: FormStateRecord['last_result'];
+  /** Why no request was made, when the host is refused; null when the form's host was requested. */
+  readonly refusal: HostRefusal | null;
 };
 
 type Refusal =
@@ -233,10 +289,15 @@ async function withoutNewFile(
   if (previous !== null && previous.sha256 !== null && previous.origin === 'fetched') {
     // ISO instants compare as strings.
     const seededLater =
-      seed !== null && (previous.checked_at === null || seed.seeded_at > previous.checked_at);
+      seed !== null && (previous.checked_at === null || seedAsOf(seed) > previous.checked_at);
     if (!seededLater) {
       const record = { ...previous, last_result: kind, last_attempt_at: now };
-      return { record, bytes: await assetBytes(ctx, previous.sha256), result: kind };
+      return {
+        record,
+        bytes: await assetBytes(ctx, previous.sha256),
+        result: kind,
+        refusal: null,
+      };
     }
   }
   if (seed !== null) {
@@ -247,12 +308,12 @@ async function withoutNewFile(
       etag: null,
       last_modified: null,
       validators: false,
-      checked_at: seed.seeded_at,
+      checked_at: seedAsOf(seed),
       origin: 'seeded',
       last_result: 'seeded',
       last_attempt_at: now,
     };
-    return { record, bytes: await assetBytes(ctx, seed.sha256), result: kind };
+    return { record, bytes: await assetBytes(ctx, seed.sha256), result: kind, refusal: null };
   }
   const record: FormStateRecord = {
     id: entry.id,
@@ -266,31 +327,89 @@ async function withoutNewFile(
     last_result: kind,
     last_attempt_at: now,
   };
-  return { record, bytes: null, result: kind };
+  return { record, bytes: null, result: kind, refusal: null };
+}
+
+/**
+ * A form whose host is refused: no request is made. The newest copy the owner seeded of the URL is
+ * used, as of its sidecar (the capture or save instant, D-990); a file fetched before the host was
+ * refused is never used (D-987 item 3). With no seed the form has no file and stays a link.
+ */
+async function fromSeedOnly(
+  ctx: RunContext,
+  state: string,
+  entry: FormEntry,
+  refusal: HostRefusal,
+): Promise<CollectResult> {
+  const now = ctx.now.toISOString();
+  const seed = await newestSeed(ctx, state, entry.source_url);
+  ctx.log.info('forms.host_refused', { state, formId: entry.id, refusal, seeded: seed !== null });
+  if (seed !== null) {
+    const record: FormStateRecord = {
+      id: entry.id,
+      source_url: entry.source_url,
+      sha256: seed.sha256,
+      etag: null,
+      last_modified: null,
+      validators: false,
+      checked_at: seedAsOf(seed),
+      origin: 'seeded',
+      last_result: 'seeded',
+      last_attempt_at: now,
+    };
+    return { record, bytes: await assetBytes(ctx, seed.sha256), result: 'seeded', refusal };
+  }
+  const record: FormStateRecord = {
+    id: entry.id,
+    source_url: entry.source_url,
+    sha256: null,
+    etag: null,
+    last_modified: null,
+    validators: false,
+    checked_at: null,
+    origin: null,
+    last_result: 'disallowed',
+    last_attempt_at: now,
+  };
+  return { record, bytes: null, result: 'disallowed', refusal };
 }
 
 /**
  * One form's conditional GET through the fetcher (`adapter` class): a new PDF is stored by its
  * hash, a 304 keeps the hash, and a refusal keeps the last good record or falls back to a seed.
+ * A form on a refused host (`refusal`, or a redirect the fetcher refuses) is read only from a seed.
  */
 export async function collectForm(
   ctx: RunContext,
   state: string,
   entry: FormEntry,
   previous: FormStateRecord | null,
+  refusal: HostRefusal | null,
 ): Promise<CollectResult> {
+  if (refusal !== null) {
+    return fromSeedOnly(ctx, state, entry, refusal);
+  }
   const now = ctx.now.toISOString();
   const usable = previous !== null && previous.source_url === entry.source_url ? previous : null;
   const fetched = usable?.origin === 'fetched' && usable.sha256 !== null ? usable : null;
-  const response = await ctx.fetcher.fetch({
-    url: entry.source_url,
-    class: 'adapter',
-    ...(fetched === null
-      ? {}
-      : { conditional: { etag: fetched.etag, lastModified: fetched.last_modified } }),
-    maxBytes: FORM_MAX_BYTES,
-    state,
-  });
+  let response: FetchResult;
+  try {
+    response = await ctx.fetcher.fetch({
+      url: entry.source_url,
+      class: 'adapter',
+      ...(fetched === null
+        ? {}
+        : { conditional: { etag: fetched.etag, lastModified: fetched.last_modified } }),
+      maxBytes: FORM_MAX_BYTES,
+      state,
+    });
+  } catch (error) {
+    // The fetcher refuses a forbidden host before any request to it, a redirect hop included.
+    if (error instanceof ForbiddenHostError) {
+      return fromSeedOnly(ctx, state, entry, 'forbidden');
+    }
+    throw error;
+  }
   switch (response.kind) {
     case 'ok': {
       const bytes = await ctx.bucket.getBytes(response.cacheKey);
@@ -311,7 +430,7 @@ export async function collectForm(
         last_result: 'ok',
         last_attempt_at: now,
       };
-      return { record, bytes, result: 'ok' };
+      return { record, bytes, result: 'ok', refusal: null };
     }
     case 'not_modified': {
       const sha256 = fetched?.sha256 ?? null;
@@ -324,7 +443,12 @@ export async function collectForm(
         last_result: 'not_modified',
         last_attempt_at: now,
       };
-      return { record, bytes: await assetBytes(ctx, sha256), result: 'not_modified' };
+      return {
+        record,
+        bytes: await assetBytes(ctx, sha256),
+        result: 'not_modified',
+        refusal: null,
+      };
     }
     case 'disallowed':
     case 'challenge':
@@ -358,7 +482,11 @@ export function statesForFormsRun(
 }
 
 export type FormsSeedCode =
-  'forms_seed.unknown_url' | 'forms_seed.not_pdf' | 'forms_seed.too_large';
+  | 'forms_seed.unknown_url'
+  | 'forms_seed.not_pdf'
+  | 'forms_seed.too_large'
+  | 'forms_seed.archive_mismatch'
+  | 'forms_seed.bad_fetched_at';
 
 /** A seed the command refuses before anything is written. */
 export class FormsSeedError extends Error {
@@ -377,13 +505,35 @@ export class FormsSeedError extends Error {
  */
 export async function seedForm(
   ctx: RunContext,
-  input: { file: string; sourceUrl: string; state: string },
+  input: {
+    file: string;
+    sourceUrl: string;
+    state: string;
+    archiveUrl?: string;
+    /** The instant the owner saved a live copy (not an archive capture). */
+    fetchedAt?: string;
+  },
   load: () => Promise<FormsLibrary>,
 ): Promise<{ sha256: string }> {
   const library = await load();
   const entry = library.entries.find((candidate) => candidate.source_url === input.sourceUrl);
   if (entry === undefined) {
     throw new FormsSeedError('forms_seed.unknown_url');
+  }
+  // An archive copy must be a capture of the entry's own URL; its capture instant is its as-of date.
+  const fetchedAt =
+    input.archiveUrl === undefined ? null : archiveCapture(input.archiveUrl, entry.source_url);
+  if (input.archiveUrl !== undefined && (fetchedAt === null || fetchedAt > ctx.now.toISOString())) {
+    throw new FormsSeedError('forms_seed.archive_mismatch');
+  }
+  // A live copy's save instant is its as-of date: a real instant, not after the run, never with a capture.
+  if (
+    input.fetchedAt !== undefined &&
+    (input.archiveUrl !== undefined ||
+      !IsoInstantSchema.safeParse(input.fetchedAt).success ||
+      input.fetchedAt > ctx.now.toISOString())
+  ) {
+    throw new FormsSeedError('forms_seed.bad_fetched_at');
   }
   if ((await stat(input.file)).size > FORM_MAX_BYTES) {
     throw new FormsSeedError('forms_seed.too_large');
@@ -402,6 +552,10 @@ export async function seedForm(
     sha256,
     bytes: bytes.byteLength,
     seeded_at: ctx.now.toISOString(),
+    ...(fetchedAt === null || input.archiveUrl === undefined
+      ? {}
+      : { fetched_at: fetchedAt, archive_url: input.archiveUrl }),
+    ...(input.fetchedAt === undefined ? {} : { fetched_at: input.fetchedAt }),
   };
   await ctx.bucket.putBytes(bucketKeys.formsManual(input.state, sha256, 'pdf'), bytes, PDF_TYPE);
   await ctx.bucket.putJson(
