@@ -187,14 +187,18 @@ describe('the merged Pennsylvania template', () => {
         'tiger:county:42095',
       ],
     ]);
-    // Municipal: a township on the second class entries, and Pittsburgh on the placeholders.
+    // Municipal: a township on the second class entries, and Pittsburgh on the placeholders; each
+    // with the counties family's constable placeholder (44 Pa.C.S. §§ 7111 to 7114: the number per
+    // borough, city or township is not one the template can give).
     const kilbuck = 'tiger:cousub:4200339624';
     expect(rows(family('municipal'), KILBUCK_TOWNSHIP)).toEqual([
       ['Kilbuck township Auditor', 'township-officer', 3, false, kilbuck],
       ['Kilbuck township Board of Supervisors', 'township-board', 3, false, kilbuck],
+      ['Kilbuck township Constable', 'county-row-other', 1, true, kilbuck],
       ['Kilbuck township Tax Collector', 'township-officer', 1, false, kilbuck],
     ]);
     expect(rows(family('municipal'), PITTSBURGH_CITY)).toEqual([
+      ['Pittsburgh city Constable', 'county-row-other', 1, true, 'tiger:place:4261000'],
       ['Pittsburgh city Council', 'city-council', 1, true, 'tiger:place:4261000'],
       ['Pittsburgh city Mayor', 'mayor', 1, true, 'tiger:place:4261000'],
     ]);

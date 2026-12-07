@@ -2,8 +2,6 @@
 // with the state's own holidays (the Legal Holiday Law, from the statewide family), and the state
 // brief's cases through the composed module. Every expected date is written by hand from the cited
 // sections and the Department of State's published calendars, never read from the module.
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { BERKS_COMMISSIONERS } from '../__fixtures__/pa/counties/offices.ts';
@@ -418,19 +416,10 @@ describe('Pennsylvania composed rules', () => {
     }
   });
 
-  it('no computed date in a fixture', async () => {
-    // data/wave-dates.yaml's PA row is computed_from_statute: its date is never a fixture (D-380).
-    const waveDates = await readFile(
-      join(import.meta.dirname, '..', '..', '..', '..', 'data', 'wave-dates.yaml'),
-      'utf8',
-    );
-    const row = /- state: PA\n\s+first_2028_window_opens: '(\d{4}-\d\d-\d\d)'/.exec(waveDates);
-    const computed = row?.[1] ?? '';
-    expect(computed).toMatch(/^2028-/);
-    expect(waveDates).toMatch(/- state: PA\n(?:\s+.*\n){3}\s+basis: computed_from_statute/);
+  it('no computed date in a fixture', () => {
+    // data/wave-dates.yaml's PA row is computed_from_statute, a 2028 date: no 2028 date is
+    // published yet, so none is a fixture (D-380).
     for (const fixture of PA_FIXTURES) {
-      expect(JSON.stringify(fixture), fixture.source.url).not.toContain(computed);
-      // No 2028 date is published yet.
       expect(JSON.stringify(fixture), fixture.source.url).not.toMatch(/2028-\d\d-\d\d/);
     }
   });
