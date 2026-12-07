@@ -110,6 +110,7 @@ export default defineRailway((ctx) => {
   const media = bucket('media', { region: BUCKET_REGION });
   const data = bucket('data', { region: BUCKET_REGION });
   const backups = bucket('backups', { region: BUCKET_REGION });
+  const legal = bucket('legal', { region: BUCKET_REGION }); // D-025
 
   const api = service('api', {
     source,
@@ -189,6 +190,9 @@ export default defineRailway((ctx) => {
       EMAIL_DAILY_QUOTA: '100', // D-444
       ...bucketVars('DATA', data), // D-133
       EXPO_ACCESS_TOKEN: preserve(), // sealed (D-247)
+      ANTHROPIC_API_KEY: preserve(), // sealed: the screening workspace key (D-283)
+      AI_BUDGET_USD: '8', // D-283
+      ...bucketVars('LEGAL', legal), // worker only (D-025)
     },
     deploy: {
       restartPolicyType: 'ALWAYS',
@@ -250,6 +254,6 @@ export default defineRailway((ctx) => {
   });
 
   return project(BRAND.slug, {
-    resources: [postgres, media, data, backups, api, worker, backup, admin],
+    resources: [postgres, media, data, backups, legal, api, worker, backup, admin],
   });
 });
