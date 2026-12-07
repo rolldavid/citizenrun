@@ -13,6 +13,7 @@ import {
   UploadPartCommand,
 } from '@aws-sdk/client-s3';
 import type { CompletedPart, S3Client } from '@aws-sdk/client-s3';
+import { OWNER_SAVE_FOLDER } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { createS3Client } from '@citizenrun/shared/storage';
 import type { z } from 'zod';
@@ -208,6 +209,12 @@ const ENTITY_KEY =
   /^(fec:C\d{8}|org:[a-z0-9]+(-[a-z0-9]+)*|state:[A-Z]{2}:[a-z0-9]+(-[a-z0-9]+)*)$/;
 const LABEL_PASS = /^(LA|LB|S)$/;
 const SPIKE_FILE = /^[a-z0-9][a-z0-9._-]{0,60}(\/[a-z0-9][a-z0-9._-]{0,60})?$/;
+const RECORD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const OPS_STAMP = /^\d{8}T\d{6}Z$/;
+const SAVE_ID = /^(u-[0-9a-f-]{36}|f-[0-9a-f]{24})$/;
+const SAVE_EXT = /^[a-z0-9]{1,8}$/;
+/** A sidecar is `<save id>.json`, so a saved file never takes that extension (PIPE-bucket-layout). */
+const SIDECAR_EXT = 'json';
 
 function check(value: string, pattern: RegExp, what: string): string {
   if (!pattern.test(value)) {
@@ -274,6 +281,28 @@ function spikeFile(value: string): string {
   check(value, SPIKE_FILE, 'report file');
   if (value.split('/').some((segment) => segment === '..')) {
     throw new BucketKeyError('not a valid report file');
+  }
+  return value;
+}
+
+function opsStamp(value: string): string {
+  check(value, OPS_STAMP, 'snapshot stamp');
+  const iso = `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}T${value.slice(9, 11)}:${value.slice(11, 13)}:${value.slice(13, 15)}.000Z`;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString() !== iso) {
+    throw new BucketKeyError('not a valid snapshot stamp');
+  }
+  return value;
+}
+
+const ownerFolder = (value: string): string =>
+  check(value, OWNER_SAVE_FOLDER, 'owner-saves folder');
+const saveId = (value: string): string => check(value, SAVE_ID, 'save id');
+
+function saveExt(value: string): string {
+  check(value, SAVE_EXT, 'extension');
+  if (value === SIDECAR_EXT) {
+    throw new BucketKeyError('a saved file never takes the sidecar extension');
   }
   return value;
 }
@@ -394,8 +423,26 @@ export const bucketKeys = Object.freeze({
   spikeReport: (run: string, file: string) => `reports/spike-22/${runId(run)}/${spikeFile(file)}`,
   aiLabelsTotal: (m: string) => `ai-ledger/${month(m)}/labels-total.json`,
   aiLabelsStopped: (m: string) => `ai-ledger/${month(m)}/labels-stopped.json`,
+  /** One pipeline command's run record (PIPE-run-records), under the UTC day it started. */
+  runRecord: (d: string, recordId: string) =>
+    `reports/runs/${date(d)}/${check(recordId, RECORD_ID, 'record id')}.json`,
+  /** One dated ops snapshot (PIPE-ops-snapshot); the stamp is `YYYYMMDDTHHMMSSZ`. */
+  opsSnapshot: (stamp: string) => `reports/ops/${opsStamp(stamp)}.json`,
+  /** The newest ops snapshot, written after the dated one. */
+  opsLatest: () => 'reports/ops/latest.json',
+  /** A file the owner saved by hand, byte for byte (PIPE-owner-saves); private. */
+  ownerSave: (folder: string, id: string, extension: string) =>
+    `owner-saves/${ownerFolder(folder)}/${saveId(id)}.${saveExt(extension)}`,
+  /** The sidecar of an owner-saved file (OwnerSaveSidecarSchema). */
+  ownerSaveSidecar: (folder: string, id: string) =>
+    `owner-saves/${ownerFolder(folder)}/${saveId(id)}.json`,
+  ownerSavesIndex: () => 'pipeline-state/owner-saves/index.json',
 
   // Listing prefixes.
+  runRecordsPrefix: (d?: string) =>
+    d === undefined ? 'reports/runs/' : `reports/runs/${date(d)}/`,
+  opsPrefix: () => 'reports/ops/',
+  ownerSavesPrefix: () => 'owner-saves/',
   rawFilingsPrefix: (st?: string) =>
     st === undefined ? 'raw/filings/' : `raw/filings/${state(st)}/`,
   rawFecFilingsPrefix: () => 'raw/fec-filings/',

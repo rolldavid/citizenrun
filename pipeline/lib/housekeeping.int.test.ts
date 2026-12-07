@@ -302,6 +302,46 @@ describe('housekeeping', () => {
     );
   });
 
+  it('run records and snapshots expire', async () => {
+    const { bucket } = await getTestBucket('data');
+    const recordId = '0193d2c4-7a1e-7c3b-9f00-5e1d2c3b4a59';
+    const saveId = `f-${'0a'.repeat(12)}`;
+    // NOW is 2026-11-16: 2025-10-11 is 401 days before it, 2025-10-13 399 days; 2026-10-16 is 31
+    // days before it and 2026-10-17 30 days.
+    const oldRecord = bucketKeys.runRecord('2025-10-11', recordId);
+    const keptRecord = bucketKeys.runRecord('2025-10-13', recordId);
+    const oldSnapshot = bucketKeys.opsSnapshot('20261016T104300Z');
+    const keptSnapshot = bucketKeys.opsSnapshot('20261017T104300Z');
+    const permanent = [
+      bucketKeys.opsLatest(),
+      bucketKeys.ownerSave('tn-courts', saveId, 'pdf'),
+      bucketKeys.ownerSaveSidecar('tn-courts', saveId),
+      bucketKeys.ownerSavesIndex(),
+    ];
+    await put(bucket, [oldRecord, keptRecord, oldSnapshot, keptSnapshot, ...permanent]);
+    const report = await housekeeping(bucket, NOW, captureLogger().log);
+    expect(report).toMatchObject({ runRecords: 1, opsSnapshots: 1 });
+    expect(await keysOf(bucket)).toEqual([keptRecord, keptSnapshot, ...permanent].sort());
+  });
+
+  it('owner saves and the newest snapshot are kept however old', async () => {
+    const { bucket } = await getTestBucket('data');
+    const saveId = `u-0193d2c4-7a1e-7c3b-9f00-5e1d2c3b4a59`;
+    const keys = [
+      bucketKeys.opsLatest(),
+      bucketKeys.ownerSave('tx', saveId, 'zip'),
+      bucketKeys.ownerSaveSidecar('tx', saveId),
+    ].sort();
+    await put(bucket, keys);
+    const report = await housekeeping(
+      bucket,
+      new Date(Date.now() + 2000 * DAY_MS),
+      captureLogger().log,
+    );
+    expect(report).toMatchObject({ runRecords: 0, opsSnapshots: 0 });
+    expect(await keysOf(bucket)).toEqual(keys);
+  });
+
   it("txn objects of a cycle not in the published money_scopes.cycles are deleted and the loaded cycles' are kept", async () => {
     const { bucket } = await getTestBucket('data');
     await publishMoney(bucket);

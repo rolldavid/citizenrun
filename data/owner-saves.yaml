@@ -1,0 +1,6 @@
+# The files the owner saves by hand when a host's terms or blocks keep the pipeline out. One row
+# per item: id, state, title, url (the official page), folder, save_as, also_named, name_pattern,
+# seed ({ kind: none } | { kind: dataset, dataset, edition } | { kind: form, state }), consumer
+# ({ workflow, job } | null) and closed. Validated by OwnerSavesFileSchema
+# (pipeline/lib/data-files-owner-saves.ts).
+[]

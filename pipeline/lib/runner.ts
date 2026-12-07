@@ -11,6 +11,7 @@ import type { DataBucket } from './bucket.ts';
 import type { Fetcher } from './fetch/types.ts';
 import { NdjsonGzWriter, readNdjsonGz } from './ndjson.ts';
 import { repoRoot } from './paths.ts';
+import { addRunCounts } from './run-record.ts';
 
 export type StageId =
   | 's01-base'
@@ -469,6 +470,16 @@ export async function runStage(
       errorClass: null,
     });
   }
+  const done = summaries.filter((summary) => summary.status === 'done');
+  // PIPE-run-records: the run's record counts the states and the rows kept.
+  addRunCounts({
+    states_done: done.length,
+    states_failed: summaries.length - done.length,
+    rows_written: done.reduce(
+      (sum, summary) => sum + summary.files.reduce((rows, file) => rows + file.rows, 0),
+      0,
+    ),
+  });
   const exitCode = summaries.some((summary) => summary.status === 'failed') ? 1 : 0;
   return { exitCode, summaries };
 }

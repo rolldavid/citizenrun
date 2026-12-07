@@ -11,6 +11,7 @@ import { checkoutGitSha } from '../bundle/publish.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { Fact } from '../lib/facts.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { addRunCounts } from '../lib/run-record.ts';
 import { StageMetaSchema } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
@@ -857,6 +858,16 @@ export async function runFilings(
   opts: FilingsRunOptions,
 ): Promise<FilingsRunResult> {
   const { outcomes, changedSources, publication, exitCode } = await runFilingsDetailed(ctx, opts);
+  const due = outcomes.filter((outcome) => outcome.outcome !== 'skipped');
+  // PIPE-run-records: the run's record counts the sources it ran and what they read.
+  addRunCounts({
+    sources_run: due.length,
+    sources_failed: due.filter((outcome) => outcome.outcome === 'none').length,
+    sources_not_modified: due.filter((outcome) => outcome.outcome === 'not_modified').length,
+    sources_changed: changedSources.length,
+    rows_read: due.reduce((sum, outcome) => sum + outcome.rows, 0),
+    row_errors: due.reduce((sum, outcome) => sum + outcome.errors, 0),
+  });
   return { outcomes, changedSources, publication, exitCode };
 }
 

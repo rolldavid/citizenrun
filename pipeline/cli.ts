@@ -81,6 +81,13 @@ import { repoRoot } from './lib/paths.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
 import type { ReachabilityTarget } from './lib/reachability.ts';
+import {
+  buildRunRecord,
+  checkoutSha,
+  resetRunCounts,
+  runCounts,
+  writeRunRecord,
+} from './lib/run-record.ts';
 import { NO_FETCHER, createRunContext, runStage } from './lib/runner.ts';
 import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
@@ -2936,7 +2943,35 @@ export async function main(
   const started = new Date();
   const ctx = createRunContext({ env, now: started, bucket, fetcher: fetcher ?? NO_FETCHER, log });
   log.info('cli.start', { command: name, runId: ctx.runId, dryRun: args.dryRun });
-  const exitCode = await command.run(ctx, args, fetcher);
+  // PIPE-run-records: every run but a dry run leaves one record, written after the command
+  // returns or throws; writing it never changes the exit code.
+  resetRunCounts();
+  let exitCode = 1;
+  let thrown: { error: unknown } | null = null;
+  try {
+    exitCode = await command.run(ctx, args, fetcher);
+  } catch (error) {
+    thrown = { error };
+    throw error;
+  } finally {
+    if (!args.dryRun) {
+      await writeRunRecord(
+        ctx,
+        buildRunRecord({
+          runId: ctx.runId,
+          env,
+          command: name,
+          args,
+          startedAt: started,
+          finishedAt: new Date(),
+          exitCode,
+          thrown,
+          counts: runCounts(),
+          gitSha: checkoutSha(),
+        }),
+      );
+    }
+  }
   log.info('cli.done', {
     command: name,
     runId: ctx.runId,
