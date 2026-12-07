@@ -78,7 +78,7 @@ function seedUser(n: number): SeedUser {
 export const FundingFactsSchema = z.object({
   fundingPeople: z.array(z.object({ id: z.uuid(), slug: z.string().min(1) })),
   fundingOffice: z.string().min(1).nullable(),
-  // Written from milestone 8's seed step on; read as null while the seed has no such step.
+  // Written by the seed step that claims a person; read as null while the seed has no such step.
   claimedPerson: z
     .string()
     .min(1)
