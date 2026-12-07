@@ -1,0 +1,7 @@
+# The District of Columbia has no county government and elects no county office, so this fragment
+# writes no government type, no county set and no calendar page. It carries the one key of the
+# counties family the merged template requires (D-317): no statute fixes the pay of a county
+# office, because the District has none.
+schema_version: 1
+state: 'DC'
+county_pay: 'local'
