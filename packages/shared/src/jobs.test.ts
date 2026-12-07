@@ -4,14 +4,25 @@ import { marker } from './testing/marker.ts';
 import {
   AccountNoticeKindSchema,
   AdminAlertKindSchema,
+  AiLedgerSyncPayloadSchema,
   DeadlineChangeSchema,
   GroupedPushTypeSchema,
   JOB_NAMES,
   JOB_PAYLOADS,
   JOB_POLICIES,
+  LegalDestroyPayloadSchema,
+  LegalHoldPayloadSchema,
+  MediaProcessVideoPayloadSchema,
+  ModeratePhotoPayloadSchema,
+  ModerateReleasePayloadSchema,
+  ModerateSweepPayloadSchema,
+  ModerateTextPayloadSchema,
+  ModeratedTextKindSchema,
   NotifyEventSchema,
   NotifyPushSchema,
   OpsAlertKindSchema,
+  ReplayLogPayloadSchema,
+  ReportsSlaPayloadSchema,
 } from './jobs.ts';
 import type { JobName, JobPayload } from './jobs.ts';
 
@@ -743,5 +754,131 @@ describe('the notification vocabularies', () => {
   it('the daily scan takes no data', () => {
     expect(JOB_PAYLOADS['notify.deadlines'].safeParse({}).success).toBe(true);
     expect(JOB_PAYLOADS['notify.deadlines'].safeParse({ x: 1 }).success).toBe(false);
+  });
+});
+
+describe('the moderation and compliance payloads', () => {
+  const STANDALONE = {
+    'media.process.video': MediaProcessVideoPayloadSchema,
+    'moderate.text': ModerateTextPayloadSchema,
+    'moderate.release': ModerateReleasePayloadSchema,
+    'moderate.photo': ModeratePhotoPayloadSchema,
+    'moderate.sweep': ModerateSweepPayloadSchema,
+    'legal.hold': LegalHoldPayloadSchema,
+    'legal.destroy': LegalDestroyPayloadSchema,
+    'reports.sla': ReportsSlaPayloadSchema,
+    'ai.ledger-sync': AiLedgerSyncPayloadSchema,
+    'replay.log': ReplayLogPayloadSchema,
+    ModeratedTextKind: ModeratedTextKindSchema,
+  };
+
+  it('the new payloads hold ids only', () => {
+    expect(Object.keys(STANDALONE)).toHaveLength(11);
+    for (const [name, schema] of Object.entries(STANDALONE)) {
+      const found = walkSchema(name, schema);
+      expect(found.violations, name).toEqual([]);
+    }
+    expect(
+      walkSchema('replay.log', ReplayLogPayloadSchema).leaves.map((leaf) => leaf.path),
+    ).toEqual([
+      'replay.log.kind',
+      'replay.log.targetId',
+      'replay.log.adminActionId',
+      'replay.log.reason',
+    ]);
+  });
+
+  it('no new queue name is listed yet, and reports.sla keeps its row', () => {
+    for (const name of [
+      'media.process.video',
+      'moderate.text',
+      'moderate.release',
+      'moderate.photo',
+      'moderate.sweep',
+      'legal.hold',
+      'legal.destroy',
+      'ai.ledger-sync',
+      'replay.log',
+    ]) {
+      expect(JOB_NAMES as readonly string[], name).not.toContain(name);
+    }
+    // `reports.sla` was registered early with the dispute clock (D-976): its row and the standalone
+    // schema take and refuse the same payloads.
+    for (const sample of [
+      { scope: 'hourly' },
+      { scope: 'digest' },
+      { scope: 'weekly' },
+      {},
+      { scope: 'hourly', x: 1 },
+    ]) {
+      expect(ReportsSlaPayloadSchema.safeParse(sample).success, JSON.stringify(sample)).toBe(
+        JOB_PAYLOADS['reports.sla'].safeParse(sample).success,
+      );
+    }
+  });
+
+  it('payloads are strict and exact', () => {
+    const text = { kind: 'caption', targetId: SAMPLE_ID, reason: 'keyword' };
+    expect(ModerateTextPayloadSchema.safeParse(text).success).toBe(true);
+    expect(ModerateTextPayloadSchema.safeParse({ ...text, kind: 'message' }).success).toBe(false);
+    expect(ModerateTextPayloadSchema.safeParse({ ...text, body: 'x' }).success).toBe(false);
+    expect(
+      ModerateReleasePayloadSchema.safeParse({ kind: 'bio', targetId: SAMPLE_ID }).success,
+    ).toBe(true);
+    expect(
+      ModerateReleasePayloadSchema.safeParse({
+        kind: 'bio',
+        targetId: SAMPLE_ID,
+        reason: 'keyword',
+      }).success,
+    ).toBe(false);
+    const hold = {
+      holdId: SAMPLE_ID,
+      reason: 'ncmec_report',
+      targetType: 'post_media',
+      targetId: SAMPLE_ID,
+      adminId: null,
+    };
+    expect(LegalHoldPayloadSchema.safeParse(hold).success).toBe(true);
+    expect(LegalHoldPayloadSchema.safeParse({ ...hold, adminId: SAMPLE_ID }).success).toBe(true);
+    expect(LegalHoldPayloadSchema.safeParse({ ...hold, targetType: 'office' }).success).toBe(false);
+    expect(LegalDestroyPayloadSchema.safeParse({ holdId: SAMPLE_ID, adminId: null }).success).toBe(
+      false,
+    );
+    const replay = {
+      kind: 'user_suspended',
+      targetId: SAMPLE_ID,
+      adminActionId: null,
+      reason: 'spam',
+    };
+    expect(ReplayLogPayloadSchema.safeParse(replay).success).toBe(true);
+    expect(ReplayLogPayloadSchema.safeParse({ ...replay, reason: null }).success).toBe(true);
+    expect(ReplayLogPayloadSchema.safeParse({ ...replay, reason: 'legal_hold' }).success).toBe(
+      false,
+    );
+    const photo = { target: 'post_media', mediaId: SAMPLE_ID };
+    expect(ModeratePhotoPayloadSchema.safeParse(photo).success).toBe(true);
+    expect(
+      ModeratePhotoPayloadSchema.safeParse({
+        target: 'person_photo',
+        personId: SAMPLE_ID,
+        uploadId: SAMPLE_ID,
+      }).success,
+    ).toBe(true);
+    expect(
+      ModeratePhotoPayloadSchema.safeParse({ target: 'message', messageId: SAMPLE_ID }).success,
+    ).toBe(false);
+    expect(ModeratePhotoPayloadSchema.safeParse({ ...photo, key: 'incoming/x.jpg' }).success).toBe(
+      false,
+    );
+    expect(MediaProcessVideoPayloadSchema.safeParse(photo).success).toBe(true);
+    expect(
+      MediaProcessVideoPayloadSchema.safeParse({ target: 'avatar', userId: SAMPLE_ID }).success,
+    ).toBe(false);
+    for (const schema of [ModerateSweepPayloadSchema, AiLedgerSyncPayloadSchema]) {
+      expect(schema.safeParse({}).success).toBe(true);
+      expect(schema.safeParse({ a: 1 }).success).toBe(false);
+    }
+    expect(ModeratedTextKindSchema.options).toEqual(['caption', 'comment', 'bio']);
   });
 });

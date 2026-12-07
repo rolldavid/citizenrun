@@ -642,13 +642,105 @@ describe('SetLocationBody', () => {
 
 describe('component ids', () => {
   it('component ids equal the type names', () => {
+    // The two social pieces are spread into Me and ExportFile and are not components of their own.
+    const spread = new Set(['MeSocialFieldsSchema', 'ExportFileSocialSectionsSchema']);
     const named = Object.entries(me).flatMap(([name, value]) =>
-      name.endsWith('Schema') && value instanceof z.ZodType ? [{ name, schema: value }] : [],
+      name.endsWith('Schema') && value instanceof z.ZodType && !spread.has(name)
+        ? [{ name, schema: value }]
+        : [],
     );
     expect(named.length).toBeGreaterThan(20);
     for (const { name, schema } of named) {
       expect(schema.meta()?.id).toBe(name.slice(0, -'Schema'.length));
     }
+    expect(me.MeSocialFieldsSchema.meta()?.id).toBeUndefined();
+    expect(me.ExportFileSocialSectionsSchema.meta()?.id).toBeUndefined();
+  });
+});
+
+describe('social pieces of Me and ExportFile', () => {
+  const ON = { enabled: true, message: null };
+
+  it('kill switches are the five client switches', () => {
+    expect(Object.keys(me.KillSwitchesSchema.shape)).toEqual([
+      'signupsOpen',
+      'postingOpen',
+      'uploadsOpen',
+      'webVideoOpen',
+      'dmsOpen',
+    ]);
+    expect(me.FlagStateSchema.parse(ON)).toEqual(ON);
+    const off = { enabled: false, message: 'Fixture pause message.' };
+    expect(me.FlagStateSchema.parse(off)).toEqual(off);
+    expect(me.FlagStateSchema.safeParse({ enabled: false }).success).toBe(false);
+  });
+
+  it('the social pieces stand alone', () => {
+    for (const key of ['tagPolicy', 'bioHeld', 'flags']) {
+      expect(Object.keys(MeSchema.shape), key).not.toContain(key);
+    }
+    expect(Object.keys(ExportFileSchema.shape)).not.toContain('posts');
+    const fields = {
+      tagPolicy: 'following',
+      bioHeld: false,
+      flags: {
+        signupsOpen: ON,
+        postingOpen: ON,
+        uploadsOpen: ON,
+        webVideoOpen: { enabled: false, message: null },
+        dmsOpen: ON,
+      },
+    };
+    expect(me.MeSocialFieldsSchema.parse(fields)).toEqual(fields);
+    expect(me.MeSocialFieldsSchema.safeParse({ ...fields, tagPolicy: 'friends' }).success).toBe(
+      false,
+    );
+    expect(me.TagPolicySchema.options).toEqual(['everyone', 'following', 'none']);
+    const at = '2027-01-15T10:00:00.000Z';
+    const sections = {
+      posts: [
+        {
+          id: USER_ID,
+          kind: 'post',
+          caption: null,
+          status: 'live',
+          createdAt: at,
+          repostOf: null,
+          sharedOfficeId: null,
+          tags: [{ targetType: 'user', targetId: USER_ID }],
+          mediaUrls: ['https://example.test/posts/fixture/1080.jpg'],
+        },
+      ],
+      comments: [
+        { id: USER_ID, postId: USER_ID, body: 'Fixture comment.', status: 'live', createdAt: at },
+      ],
+      likes: [{ postId: USER_ID, createdAt: at }],
+      blocks: [{ handle: null, createdAt: at }],
+      reportsFiled: [
+        {
+          targetType: 'post',
+          targetId: USER_ID,
+          reason: 'spam',
+          note: null,
+          status: 'open',
+          createdAt: at,
+        },
+      ],
+      copyrightStrikes: [{ noticeRef: 'fixture-notice-1', upheldAt: at, withdrawnAt: null }],
+    };
+    expect(me.ExportFileSocialSectionsSchema.parse(sections)).toEqual(sections);
+    const empty = {
+      posts: [],
+      comments: [],
+      likes: [],
+      blocks: [],
+      reportsFiled: [],
+      copyrightStrikes: [],
+    };
+    expect(me.ExportFileSocialSectionsSchema.parse(empty)).toEqual(empty);
+    expect(
+      me.ExportFileSocialSectionsSchema.safeParse({ ...empty, likes: undefined }).success,
+    ).toBe(false);
   });
 });
 

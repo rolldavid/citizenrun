@@ -323,13 +323,12 @@ describe('useProviders', () => {
     await waitFor(() => {
       expect(lastAppleProps()).toMatchObject({ nonceHash: 'hash-3', disabled: false });
     });
-    // signups_closed is not yet an error code of the catalog; it reads as the generic message.
     act(() => {
       authFake.emitApple({ kind: 'server_refused', reason: 'signups_closed' });
     });
     expect(onAttempt).toHaveBeenLastCalledWith({
       kind: 'refused',
-      code: 'generic',
+      code: 'signups_closed',
       retryAfterSeconds: null,
     });
     expect(stub.requests.filter((request) => request.path === '/v1/auth/apple')).toEqual([]);

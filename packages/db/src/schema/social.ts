@@ -5,9 +5,12 @@ import {
   check,
   foreignKey,
   index,
+  integer,
   jsonb,
   pgTable,
   primaryKey,
+  real,
+  smallint,
   text,
   timestamp,
   unique,
@@ -255,3 +258,283 @@ export const fieldReports = pgTable(
 
 export type FieldReportRow = typeof fieldReports.$inferSelect;
 export type NewFieldReportRow = typeof fieldReports.$inferInsert;
+
+/**
+ * Posts, reposts and shared office cards (T-posts). The three ranked counters count only actions
+ * by accounts more than 7 days old when they acted; the API never returns them.
+ */
+export const posts = pgTable(
+  'posts',
+  {
+    id: uuid('id').primaryKey(),
+    authorId: uuid('author_id').notNull(),
+    kind: text('kind').notNull().default('post'),
+    repostOf: uuid('repost_of'),
+    sharedOfficeId: uuid('shared_office_id'),
+    caption: text('caption'),
+    status: text('status').notNull().default('processing'),
+    aiScreenStatus: text('ai_screen_status'),
+    likeCount: integer('like_count').notNull().default(0),
+    commentCount: integer('comment_count').notNull().default(0),
+    repostCount: integer('repost_count').notNull().default(0),
+    rankedLikeCount: integer('ranked_like_count').notNull().default(0),
+    rankedCommentCount: integer('ranked_comment_count').notNull().default(0),
+    rankedRepostCount: integer('ranked_repost_count').notNull().default(0),
+    removedAt: timestamp('removed_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'posts_author_id_fkey',
+      columns: [table.authorId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'posts_repost_of_fkey',
+      columns: [table.repostOf],
+      foreignColumns: [table.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'posts_shared_office_id_fkey',
+      columns: [table.sharedOfficeId],
+      foreignColumns: [offices.id],
+    }),
+    check('posts_kind_check', sql`${table.kind} in ('post', 'repost')`),
+    check(
+      'posts_status_check',
+      sql`${table.status} in ('processing', 'held', 'live', 'removed', 'failed')`,
+    ),
+    check(
+      'posts_ai_screen_status_check',
+      sql`${table.aiScreenStatus} in ('ok', 'refused', 'error', 'budget')`,
+    ),
+    check(
+      'posts_repost_target_check',
+      sql`${table.kind} = 'post' or ${table.repostOf} is not null or ${table.sharedOfficeId} is not null`,
+    ),
+    check(
+      'posts_counts_check',
+      sql`${table.likeCount} >= 0 and ${table.commentCount} >= 0 and ${table.repostCount} >= 0`,
+    ),
+    check(
+      'posts_ranked_counts_check',
+      sql`${table.rankedLikeCount} between 0 and ${table.likeCount}
+    and ${table.rankedCommentCount} between 0 and ${table.commentCount}
+    and ${table.rankedRepostCount} between 0 and ${table.repostCount}`,
+    ),
+    uniqueIndex('posts_one_repost')
+      .on(table.authorId, table.repostOf)
+      .where(sql`${table.repostOf} is not null`),
+    uniqueIndex('posts_one_share')
+      .on(table.authorId, table.sharedOfficeId)
+      .where(sql`${table.sharedOfficeId} is not null`),
+    index('posts_author').on(table.authorId, table.id.desc().nullsFirst()),
+    index('posts_repost_of')
+      .on(table.repostOf)
+      .where(sql`${table.repostOf} is not null`),
+    index('posts_shared_office')
+      .on(table.sharedOfficeId)
+      .where(sql`${table.sharedOfficeId} is not null`),
+    index('posts_processing')
+      .on(table.id)
+      .where(sql`${table.status} = 'processing'`),
+    index('posts_removed')
+      .on(table.removedAt)
+      .where(sql`${table.status} = 'removed'`),
+  ],
+);
+
+export type PostRow = typeof posts.$inferSelect;
+export type NewPostRow = typeof posts.$inferInsert;
+
+/**
+ * The photos (up to ten) or the one video of a post (T-post_media). The object keys are set when
+ * the row is inserted, before the objects exist. `dhash` is the 64-bit difference hash as a
+ * signed integer, read as a JavaScript bigint.
+ */
+export const postMedia = pgTable(
+  'post_media',
+  {
+    id: uuid('id').primaryKey(),
+    postId: uuid('post_id').notNull(),
+    uploadId: uuid('upload_id'),
+    position: smallint('position').notNull(),
+    kind: text('kind').notNull(),
+    objectKey: text('object_key').notNull(),
+    thumbKey: text('thumb_key'),
+    posterKey: text('poster_key'),
+    width: integer('width'),
+    height: integer('height'),
+    durationMs: integer('duration_ms'),
+    blurhash: text('blurhash'),
+    nsfwScore: real('nsfw_score'),
+    nsflScore: real('nsfl_score'),
+    originalSha256: text('original_sha256'),
+    sha256: text('sha256'),
+    dhash: bigint('dhash', { mode: 'bigint' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'post_media_post_id_fkey',
+      columns: [table.postId],
+      foreignColumns: [posts.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'post_media_upload_id_fkey',
+      columns: [table.uploadId],
+      foreignColumns: [uploads.id],
+    }).onDelete('set null'),
+    unique('post_media_position_key').on(table.postId, table.position),
+    check('post_media_kind_check', sql`${table.kind} in ('image', 'video')`),
+    check('post_media_position_check', sql`${table.position} between 0 and 9`),
+    index('post_media_upload')
+      .on(table.uploadId)
+      .where(sql`${table.uploadId} is not null`),
+  ],
+);
+
+export type PostMediaRow = typeof postMedia.$inferSelect;
+export type NewPostMediaRow = typeof postMedia.$inferInsert;
+
+/** The offices, people and users a post tags (T-post_tags). `target_id` has no foreign key. */
+export const postTags = pgTable(
+  'post_tags',
+  {
+    postId: uuid('post_id').notNull(),
+    targetType: text('target_type').notNull(),
+    targetId: uuid('target_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'post_tags_pkey',
+      columns: [table.postId, table.targetType, table.targetId],
+    }),
+    foreignKey({
+      name: 'post_tags_post_id_fkey',
+      columns: [table.postId],
+      foreignColumns: [posts.id],
+    }).onDelete('cascade'),
+    check('post_tags_target_type_check', sql`${table.targetType} in ('person', 'office', 'user')`),
+    index('post_tags_target').on(
+      table.targetType,
+      table.targetId,
+      table.postId.desc().nullsFirst(),
+    ),
+  ],
+);
+
+export type PostTagRow = typeof postTags.$inferSelect;
+export type NewPostTagRow = typeof postTags.$inferInsert;
+
+/** Who liked which post (T-likes). A like on a repost is stored against the original. */
+export const likes = pgTable(
+  'likes',
+  {
+    userId: uuid('user_id').notNull(),
+    postId: uuid('post_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'likes_pkey', columns: [table.userId, table.postId] }),
+    foreignKey({
+      name: 'likes_user_id_fkey',
+      columns: [table.userId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'likes_post_id_fkey',
+      columns: [table.postId],
+      foreignColumns: [posts.id],
+    }).onDelete('cascade'),
+    index('likes_post').on(table.postId),
+    index('likes_user').on(table.userId, table.createdAt.desc().nullsFirst()),
+  ],
+);
+
+export type LikeRow = typeof likes.$inferSelect;
+export type NewLikeRow = typeof likes.$inferInsert;
+
+/**
+ * Comments with one level of replies (T-comments). A `pending` comment is visible to its author
+ * only until its screening verdict; a removed comment keeps no timer (D-434).
+ */
+export const comments = pgTable(
+  'comments',
+  {
+    id: uuid('id').primaryKey(),
+    postId: uuid('post_id').notNull(),
+    authorId: uuid('author_id').notNull(),
+    parentId: uuid('parent_id'),
+    body: text('body').notNull(),
+    status: text('status').notNull().default('live'),
+    aiScreenStatus: text('ai_screen_status'),
+    removedAt: timestamp('removed_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'comments_post_id_fkey',
+      columns: [table.postId],
+      foreignColumns: [posts.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'comments_author_id_fkey',
+      columns: [table.authorId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'comments_parent_id_fkey',
+      columns: [table.parentId],
+      foreignColumns: [table.id],
+    }).onDelete('cascade'),
+    check('comments_status_check', sql`${table.status} in ('live', 'held', 'removed', 'pending')`),
+    check(
+      'comments_ai_screen_status_check',
+      sql`${table.aiScreenStatus} in ('ok', 'refused', 'error', 'budget')`,
+    ),
+    index('comments_post').on(table.postId, table.id),
+    index('comments_parent')
+      .on(table.parentId)
+      .where(sql`${table.parentId} is not null`),
+    index('comments_author').on(table.authorId, table.id),
+    index('comments_pending')
+      .on(table.id)
+      .where(sql`${table.status} = 'pending'`),
+  ],
+);
+
+export type CommentRow = typeof comments.$inferSelect;
+export type NewCommentRow = typeof comments.$inferInsert;
+
+/**
+ * Who blocked whom (T-blocks). Both directions disappear for each other through the shared
+ * visibility rule.
+ */
+export const blocks = pgTable(
+  'blocks',
+  {
+    blockerId: uuid('blocker_id').notNull(),
+    blockedId: uuid('blocked_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'blocks_pkey', columns: [table.blockerId, table.blockedId] }),
+    foreignKey({
+      name: 'blocks_blocker_id_fkey',
+      columns: [table.blockerId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'blocks_blocked_id_fkey',
+      columns: [table.blockedId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    check('blocks_not_self_check', sql`${table.blockerId} <> ${table.blockedId}`),
+    index('blocks_blocked').on(table.blockedId, table.blockerId),
+  ],
+);
+
+export type BlockRow = typeof blocks.$inferSelect;
+export type NewBlockRow = typeof blocks.$inferInsert;

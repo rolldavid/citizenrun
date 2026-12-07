@@ -4,11 +4,11 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } fr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
-import { CLIENT_ERRORS_RETENTION_DAYS } from './index.ts';
+import { CLIENT_ERRORS_RETENTION_DAYS, mediaHashBlocklist, postMedia } from './index.ts';
 import { runMigrations } from './migrator.ts';
 import {
   getTestDb,
@@ -343,6 +343,19 @@ const EXPECTED_OBJECTS = {
     'notifications',
     'push_tokens',
     'push_tickets',
+    'posts',
+    'post_media',
+    'post_tags',
+    'likes',
+    'comments',
+    'blocks',
+    'reports',
+    'moderation_flags',
+    'legal_holds',
+    'media_hash_blocklist',
+    'copyright_strikes',
+    'banned_identities',
+    'ai_spend',
     ...FEATURE_TABLES,
   ],
   indexes: [
@@ -537,6 +550,35 @@ const EXPECTED_OBJECTS = {
     'push_tickets_token',
     'push_tickets_notification',
     'removal_requests_queue',
+    'posts_one_repost',
+    'posts_one_share',
+    'posts_author',
+    'posts_repost_of',
+    'posts_shared_office',
+    'posts_processing',
+    'posts_removed',
+    'post_media_upload',
+    'post_tags_target',
+    'likes_post',
+    'likes_user',
+    'comments_post',
+    'comments_parent',
+    'comments_author',
+    'comments_pending',
+    'blocks_blocked',
+    'reports_target',
+    'reports_queue',
+    'reports_decided',
+    'moderation_flags_target',
+    'moderation_flags_open',
+    'moderation_flags_resolved',
+    'legal_holds_user',
+    'legal_holds_target',
+    'legal_holds_expires',
+    'media_hash_blocklist_one_sha256',
+    'media_hash_blocklist_dhash',
+    'copyright_strikes_user',
+    'ai_spend_month',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -672,6 +714,37 @@ const EXPECTED_OBJECTS = {
     'forms_field_map_check',
     'push_tokens_platform_check',
     'notifications_type_check',
+    'posts_kind_check',
+    'posts_status_check',
+    'posts_ai_screen_status_check',
+    'posts_repost_target_check',
+    'posts_counts_check',
+    'posts_ranked_counts_check',
+    'post_media_kind_check',
+    'post_media_position_check',
+    'post_tags_target_type_check',
+    'comments_status_check',
+    'comments_ai_screen_status_check',
+    'blocks_not_self_check',
+    'reports_target_type_check',
+    'reports_reason_check',
+    'reports_status_check',
+    'moderation_flags_target_type_check',
+    'moderation_flags_field_check',
+    'moderation_flags_source_check',
+    'moderation_flags_verdict_check',
+    'moderation_flags_resolution_check',
+    'legal_holds_reason_check',
+    'legal_holds_status_check',
+    'legal_holds_target_type_check',
+    'media_hash_blocklist_hash_check',
+    'media_hash_blocklist_sha256_check',
+    'media_hash_blocklist_reason_check',
+    'banned_identities_kind_check',
+    'banned_identities_reason_check',
+    'ai_spend_kind_check',
+    'ai_spend_target_type_check',
+    'ai_spend_no_user_id_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -784,6 +857,21 @@ const EXPECTED_OBJECTS = {
     'label_changes_pkey',
     'record_notices_pkey',
     'money_records_rows_pkey',
+    'posts_pkey',
+    'post_media_pkey',
+    'post_media_position_key',
+    'post_tags_pkey',
+    'likes_pkey',
+    'comments_pkey',
+    'blocks_pkey',
+    'reports_pkey',
+    'reports_reporter_target_key',
+    'moderation_flags_pkey',
+    'legal_holds_pkey',
+    'media_hash_blocklist_pkey',
+    'copyright_strikes_pkey',
+    'banned_identities_pkey',
+    'ai_spend_pkey',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -893,6 +981,26 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   record_notices_issue_id_fkey: 'a',
   record_notices_person_id_fkey: 'a',
   record_notices_sent_by_fkey: 'n',
+  posts_author_id_fkey: 'c',
+  posts_repost_of_fkey: 'c',
+  posts_shared_office_id_fkey: 'a',
+  post_media_post_id_fkey: 'c',
+  post_media_upload_id_fkey: 'n',
+  post_tags_post_id_fkey: 'c',
+  likes_user_id_fkey: 'c',
+  likes_post_id_fkey: 'c',
+  comments_post_id_fkey: 'c',
+  comments_author_id_fkey: 'c',
+  comments_parent_id_fkey: 'c',
+  blocks_blocker_id_fkey: 'c',
+  blocks_blocked_id_fkey: 'c',
+  reports_reporter_id_fkey: 'n',
+  reports_decided_by_fkey: 'n',
+  moderation_flags_resolved_by_fkey: 'n',
+  media_hash_blocklist_request_id_fkey: 'n',
+  media_hash_blocklist_added_by_fkey: 'n',
+  copyright_strikes_user_id_fkey: 'c',
+  copyright_strikes_decided_by_fkey: 'n',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -1066,6 +1174,22 @@ describe('the migrations', () => {
           where contype = 'f' and conrelid in ('public.admin_actions'::regclass)`,
     );
     expect(unlinked?.n).toBe(0);
+    // Legal holds survive their user and the admin who made them; banned identities and the AI
+    // ledger hold no user id at all.
+    const [unlinkedCompliance] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from pg_constraint
+          where contype = 'f' and conrelid in (
+            'public.legal_holds'::regclass, 'public.banned_identities'::regclass,
+            'public.ai_spend'::regclass)`,
+    );
+    expect(unlinkedCompliance?.n).toBe(0);
+    const [postTagKeys] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from pg_constraint c
+          join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any(c.conkey)
+          where c.contype = 'f' and c.conrelid = 'public.post_tags'::regclass
+            and a.attname = 'target_id'`,
+    );
+    expect(postTagKeys?.n).toBe(0);
     const [followKeys] = await rows<{ n: number }>(
       sql`select count(*)::int as n from pg_constraint c
           join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any(c.conkey)
@@ -1881,5 +2005,580 @@ describe('the run and notification tables', () => {
       name_in_alerts: boolean;
     }>(sql`select plan_state, is_public, name_in_alerts from declarations where id = ${id}::uuid`);
     expect(row).toEqual({ plan_state: {}, is_public: false, name_in_alerts: false });
+  });
+});
+
+// The social, moderation and compliance tables: the behaviour their constraints and indexes promise.
+describe('the social and moderation tables', () => {
+  const LAUNCH_FLAGS: Readonly<Record<string, boolean>> = {
+    signups_open: true,
+    posting_open: true,
+    uploads_open: true,
+    web_video_open: true,
+    dms_open: true,
+    ai_screening_on: true,
+    feed_events_on: true,
+    feed_features_on: true,
+    safety_registrations_done: false,
+    outside_media_seen: false,
+  };
+
+  async function failureOf(attempt: Promise<unknown>): Promise<unknown> {
+    return attempt.then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+  }
+
+  async function expectViolation(
+    attempt: Promise<unknown>,
+    code: string,
+    constraint: string,
+  ): Promise<void> {
+    expect(databaseError(await failureOf(attempt))).toMatchObject({ code, constraint });
+  }
+
+  function insertPost(
+    authorId: string,
+    values: { id?: string; kind?: string; repostOf?: string | null; officeId?: string | null } = {},
+  ): Promise<unknown> {
+    return getTestDb().execute(
+      sql`insert into posts (id, author_id, kind, repost_of, shared_office_id, status)
+          values (${values.id ?? newId()}::uuid, ${authorId}::uuid, ${values.kind ?? 'post'},
+                  ${values.repostOf ?? null}::uuid, ${values.officeId ?? null}::uuid, 'live')`,
+    );
+  }
+
+  async function newPost(authorId: string): Promise<string> {
+    const id = newId();
+    await insertPost(authorId, { id });
+    return id;
+  }
+
+  function insertComment(
+    postId: string,
+    authorId: string,
+    values: { id?: string; parentId?: string | null; status?: string } = {},
+  ): Promise<unknown> {
+    return getTestDb().execute(
+      sql`insert into comments (id, post_id, author_id, parent_id, body, status)
+          values (${values.id ?? newId()}::uuid, ${postId}::uuid, ${authorId}::uuid,
+                  ${values.parentId ?? null}::uuid, 'Fixture comment', ${values.status ?? 'live'})`,
+    );
+  }
+
+  function insertReport(
+    reporterId: string | null,
+    values: { targetType?: string; targetId?: string; reason?: string } = {},
+  ): Promise<unknown> {
+    return getTestDb().execute(
+      sql`insert into reports (id, reporter_id, target_type, target_id, reason)
+          values (${newId()}::uuid, ${reporterId}::uuid, ${values.targetType ?? 'post'},
+                  ${values.targetId ?? newId()}::uuid, ${values.reason ?? 'spam'})`,
+    );
+  }
+
+  it('app flags hold their launch values', async () => {
+    const flags = await rows<{
+      key: string;
+      enabled: boolean;
+      message: string | null;
+      updated_by: string | null;
+    }>(sql`select key, enabled, message, updated_by::text from app_flags order by key`);
+    const launch = flags.filter((flag) => flag.key in LAUNCH_FLAGS);
+    expect(Object.fromEntries(launch.map((flag) => [flag.key, flag.enabled]))).toEqual(
+      LAUNCH_FLAGS,
+    );
+    // The one other row is the funding switch MIG-M14-04 inserts off.
+    expect(flags.filter((flag) => !(flag.key in LAUNCH_FLAGS))).toEqual([
+      { key: 'funding_on', enabled: false, message: null, updated_by: null },
+    ]);
+    expect(flags.every((flag) => flag.message === null && flag.updated_by === null)).toBe(true);
+  });
+
+  it('app flags refuse other keys', async () => {
+    for (const key of ['not_a_flag', 'Posting_open']) {
+      await expectViolation(
+        getTestDb().execute(sql`insert into app_flags (key) values (${key})`),
+        CHECK_VIOLATION,
+        'app_flags_key_check',
+      );
+    }
+  });
+
+  it('the first outside upload is recorded once', async () => {
+    const before = await rows<{ enabled: boolean; updated_at: Date }>(
+      sql`select enabled, updated_at from app_flags where key = 'safety_registrations_done'`,
+    );
+    // The statement J-media.process runs (D-556).
+    const record = (): Promise<{ key: string }[]> =>
+      rows<{ key: string }>(
+        sql`update app_flags set enabled = true, updated_by = null, updated_at = now()
+            where key = 'outside_media_seen' and not enabled
+            returning key`,
+      );
+    expect(await record()).toEqual([{ key: 'outside_media_seen' }]);
+    expect(await record()).toEqual([]);
+    const [seen] = await rows<{ enabled: boolean; updated_by: string | null }>(
+      sql`select enabled, updated_by::text from app_flags where key = 'outside_media_seen'`,
+    );
+    expect(seen).toEqual({ enabled: true, updated_by: null });
+    expect(
+      await rows(
+        sql`select enabled, updated_at from app_flags where key = 'safety_registrations_done'`,
+      ),
+    ).toEqual(before);
+  });
+
+  it('one repost and one share per author', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const other = await insertUser(db);
+    const original = await newPost(author.id);
+    const office = await insertOffice(db);
+    await insertPost(author.id, { kind: 'repost', repostOf: original });
+    await expectViolation(
+      insertPost(author.id, { kind: 'repost', repostOf: original }),
+      UNIQUE_VIOLATION,
+      'posts_one_repost',
+    );
+    await insertPost(other.id, { kind: 'repost', repostOf: original });
+    await insertPost(author.id, { kind: 'repost', officeId: office.id });
+    await expectViolation(
+      insertPost(author.id, { kind: 'repost', officeId: office.id }),
+      UNIQUE_VIOLATION,
+      'posts_one_share',
+    );
+    const [reposts] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from posts where repost_of = ${original}::uuid`,
+    );
+    expect(reposts?.n).toBe(2);
+  });
+
+  it('a repost needs its target', async () => {
+    const author = await insertUser(getTestDb());
+    await expectViolation(
+      insertPost(author.id, { kind: 'repost' }),
+      CHECK_VIOLATION,
+      'posts_repost_target_check',
+    );
+  });
+
+  it('ranked counts never exceed the plain counts', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const id = await newPost(author.id);
+    await expectViolation(
+      db.execute(sql`update posts set ranked_like_count = like_count + 1 where id = ${id}::uuid`),
+      CHECK_VIOLATION,
+      'posts_ranked_counts_check',
+    );
+    await expectViolation(
+      db.execute(sql`update posts set like_count = -1 where id = ${id}::uuid`),
+      CHECK_VIOLATION,
+      'posts_counts_check',
+    );
+  });
+
+  it('post statuses are the five', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const insert = (status: string, screen: string | null): Promise<unknown> =>
+      db.execute(
+        sql`insert into posts (id, author_id, status, ai_screen_status)
+            values (${newId()}::uuid, ${author.id}::uuid, ${status}, ${screen})`,
+      );
+    for (const status of ['processing', 'held', 'live', 'removed', 'failed']) {
+      await insert(status, null);
+    }
+    await expectViolation(insert('deleted', null), CHECK_VIOLATION, 'posts_status_check');
+    await insert('live', 'budget');
+    await expectViolation(
+      insert('live', 'pending'),
+      CHECK_VIOLATION,
+      'posts_ai_screen_status_check',
+    );
+  });
+
+  it('a post holds at most ten media items at distinct positions', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const postId = await newPost(author.id);
+    const insert = (position: number, kind = 'image'): Promise<unknown> =>
+      db.execute(
+        sql`insert into post_media (id, post_id, position, kind, object_key)
+            values (${newId()}::uuid, ${postId}::uuid, ${position}, ${kind},
+                    ${`posts/${postId}/fixture-${String(position)}/1080.jpg`})`,
+      );
+    await insert(0);
+    await insert(9);
+    await expectViolation(insert(10), CHECK_VIOLATION, 'post_media_position_check');
+    await expectViolation(insert(0), UNIQUE_VIOLATION, 'post_media_position_key');
+    await expectViolation(insert(1, 'gif'), CHECK_VIOLATION, 'post_media_kind_check');
+  });
+
+  it('a 64-bit difference hash round-trips', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const postId = await newPost(author.id);
+    const hashes = [-9223372036854775808n, 9223372036854775807n];
+    for (const [position, dhash] of hashes.entries()) {
+      const id = newId();
+      await db.insert(postMedia).values({
+        id,
+        postId,
+        position,
+        kind: 'image',
+        objectKey: `posts/${postId}/${id}/1080.jpg`,
+        dhash,
+      });
+      const [row] = await db
+        .select({ dhash: postMedia.dhash })
+        .from(postMedia)
+        .where(eq(postMedia.id, id));
+      expect(row?.dhash).toBe(dhash);
+    }
+  });
+
+  it('comments take the pending status', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const postId = await newPost(author.id);
+    await insertComment(postId, author.id, { status: 'pending' });
+    await expectViolation(
+      insertComment(postId, author.id, { status: 'deleted' }),
+      CHECK_VIOLATION,
+      'comments_status_check',
+    );
+    const parent = newId();
+    await insertComment(postId, author.id, { id: parent });
+    await insertComment(postId, author.id, { parentId: parent });
+    await insertComment(postId, author.id, { parentId: parent });
+    await db.execute(sql`delete from comments where id = ${parent}::uuid`);
+    const [replies] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from comments where parent_id = ${parent}::uuid`,
+    );
+    expect(replies?.n).toBe(0);
+    const [left] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from comments where post_id = ${postId}::uuid`,
+    );
+    expect(left?.n).toBe(1);
+  });
+
+  it('nobody blocks themselves', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await expectViolation(
+      db.execute(
+        sql`insert into blocks (blocker_id, blocked_id) values (${user.id}::uuid, ${user.id}::uuid)`,
+      ),
+      CHECK_VIOLATION,
+      'blocks_not_self_check',
+    );
+  });
+
+  it('one report per reporter and target, and deleted reporters never collide', async () => {
+    const db = getTestDb();
+    const first = await insertUser(db);
+    const second = await insertUser(db);
+    const target = newId();
+    await insertReport(first.id, { targetId: target });
+    await expectViolation(
+      insertReport(first.id, { targetId: target }),
+      UNIQUE_VIOLATION,
+      'reports_reporter_target_key',
+    );
+    await insertReport(second.id, { targetId: target });
+    await db.execute(sql`update reports set reporter_id = null where target_id = ${target}::uuid`);
+    const [left] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from reports
+          where target_id = ${target}::uuid and reporter_id is null`,
+    );
+    expect(left?.n).toBe(2);
+    const [defaults] = await rows<{ status: string; counts_toward_hide: boolean }>(
+      sql`select status, counts_toward_hide from reports where target_id = ${target}::uuid limit 1`,
+    );
+    expect(defaults).toEqual({ status: 'open', counts_toward_hide: false });
+  });
+
+  it('report reasons are the fourteen', async () => {
+    const reasons = [
+      'harassment',
+      'threat',
+      'doxxing',
+      'impersonation',
+      'sexual',
+      'violence',
+      'voting_misinfo',
+      'spam',
+      'copyright',
+      'intimate_image',
+      'under_18',
+      'child_safety',
+      'manipulated_media',
+      'other',
+    ];
+    for (const reason of reasons) {
+      await insertReport(null, { reason });
+    }
+    for (const reason of ['misinformation', 'votingMisinfo']) {
+      await expectViolation(
+        insertReport(null, { reason }),
+        CHECK_VIOLATION,
+        'reports_reason_check',
+      );
+    }
+    const targetTypes = [
+      'post',
+      'comment',
+      'user',
+      'message',
+      'person',
+      'conversation',
+      'declaration',
+      'candidacy',
+    ];
+    for (const targetType of targetTypes) {
+      await insertReport(null, { targetType });
+    }
+    await expectViolation(
+      insertReport(null, { targetType: 'office' }),
+      CHECK_VIOLATION,
+      'reports_target_type_check',
+    );
+  });
+
+  it('moderation flag vocabularies', async () => {
+    const db = getTestDb();
+    const insert = (values: {
+      field?: string | null;
+      source?: string;
+      verdict?: string;
+      resolution?: string | null;
+    }): Promise<unknown> =>
+      db.execute(
+        sql`insert into moderation_flags (id, target_type, target_id, field, source, verdict, resolution)
+            values (${newId()}::uuid, 'person', ${newId()}::uuid, ${values.field ?? null},
+                    ${values.source ?? 'image'}, ${values.verdict ?? 'hold'},
+                    ${values.resolution ?? null})`,
+      );
+    await insert({ field: 'photo', source: 'hash' });
+    await expectViolation(
+      insert({ resolution: 'kept' }),
+      CHECK_VIOLATION,
+      'moderation_flags_resolution_check',
+    );
+    await expectViolation(
+      insert({ verdict: 'review' }),
+      CHECK_VIOLATION,
+      'moderation_flags_verdict_check',
+    );
+    const [blurred] = await rows<{ blurred: boolean }>(
+      sql`select blurred from moderation_flags limit 1`,
+    );
+    expect(blurred?.blurred).toBe(false);
+  });
+
+  it('the hash block-list needs a hash', async () => {
+    const db = getTestDb();
+    const insert = (sha256: string | null, dhash: string | null): Promise<unknown> =>
+      db.execute(
+        sql`insert into media_hash_blocklist (id, sha256, dhash)
+            values (${newId()}::uuid, ${sha256}, ${dhash}::bigint)`,
+      );
+    await expectViolation(insert(null, null), CHECK_VIOLATION, 'media_hash_blocklist_hash_check');
+    await expectViolation(
+      insert('A'.repeat(64), null),
+      CHECK_VIOLATION,
+      'media_hash_blocklist_sha256_check',
+    );
+    await expectViolation(
+      insert('a'.repeat(63), null),
+      CHECK_VIOLATION,
+      'media_hash_blocklist_sha256_check',
+    );
+    await insert('a'.repeat(64), null);
+    await expectViolation(
+      insert('a'.repeat(64), null),
+      UNIQUE_VIOLATION,
+      'media_hash_blocklist_one_sha256',
+    );
+    const zero = newId();
+    await db.insert(mediaHashBlocklist).values({ id: zero, dhash: 0n });
+    const [row] = await rows<{ reason: string }>(
+      sql`select reason from media_hash_blocklist where id = ${zero}::uuid`,
+    );
+    expect(row?.reason).toBe('intimate_image');
+    // The Hamming-distance test of J-media.process: 15 differs from 0 in four bits, 31 in five.
+    const near = (upload: bigint): Promise<{ id: string }[]> =>
+      rows<{ id: string }>(
+        sql`select id::text as id from media_hash_blocklist
+            where dhash is not null
+              and bit_count((dhash # ${upload.toString()}::bigint)::bit(64)) <= 4`,
+      );
+    expect(await near(15n)).toEqual([{ id: zero }]);
+    expect(await near(31n)).toEqual([]);
+  });
+
+  it('AI spend never names a user', async () => {
+    const db = getTestDb();
+    const insert = (
+      kind: string,
+      targetType: string | null,
+      targetId: string | null,
+    ): Promise<unknown> =>
+      db.execute(
+        sql`insert into ai_spend (id, month, kind, target_type, target_id, model, reserved_micro_usd)
+            values (${newId()}::uuid, '2026-12-01', ${kind}, ${targetType}, ${targetId}::uuid,
+                    'fixture-model', 1200)`,
+      );
+    await expectViolation(
+      insert('text_screen', 'user', newId()),
+      CHECK_VIOLATION,
+      'ai_spend_no_user_id_check',
+    );
+    await insert('text_screen', 'user', null);
+    await insert('photo_screen', 'post_media', newId());
+    await expectViolation(insert('label', 'post', newId()), CHECK_VIOLATION, 'ai_spend_kind_check');
+  });
+
+  it('legal holds survive their user', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const id = newId();
+    await db.execute(
+      sql`insert into legal_holds (id, reason, target_type, target_id, user_id, expires_at)
+          values (${id}::uuid, 'preservation_request', 'user', ${user.id}::uuid, ${user.id}::uuid,
+                  now() + interval '365 days')`,
+    );
+    await db.execute(sql`delete from users where id = ${user.id}::uuid`);
+    const [hold] = await rows<{ user_id: string; object_keys: string[]; status: string }>(
+      sql`select user_id::text, object_keys, status from legal_holds where id = ${id}::uuid`,
+    );
+    expect(hold).toEqual({ user_id: user.id, object_keys: [], status: 'active' });
+  });
+
+  it('removal requests keep the requester until decided', async () => {
+    const insert = (
+      kind: string,
+      requesterName: string | null,
+      decidedAt: Date | null,
+    ): Promise<{ number: string }[]> =>
+      rows<{ number: string }>(
+        sql`insert into removal_requests (id, kind, requester_name, requester_contact, due_at, decided_at)
+            values (${newId()}::uuid, ${kind}, ${requesterName}, 'fixture@example.test',
+                    now() + interval '48 hours', ${decidedAt?.toISOString() ?? null}::timestamptz)
+            returning number::text as number`,
+      );
+    await expectViolation(
+      insert('photo', null, null),
+      CHECK_VIOLATION,
+      'removal_requests_requester_check',
+    );
+    await insert('photo', null, new Date());
+    const [first] = await insert('intimate_image', 'Fixture Requester', null);
+    const [second] = await insert('address', 'Fixture Requester', null);
+    expect(BigInt(second?.number ?? '0')).toBeGreaterThan(BigInt(first?.number ?? '0'));
+    await expectViolation(
+      insert('not_a_kind', 'Fixture Requester', null),
+      CHECK_VIOLATION,
+      'removal_requests_kind_check',
+    );
+  });
+
+  it('suppressions are unique per field', async () => {
+    const db = getTestDb();
+    const insert = (table: string, field: string): Promise<unknown> =>
+      db.execute(
+        sql`insert into suppressions (id, target_table, target_key, field, reason)
+            values (${newId()}::uuid, ${table}, 'k', ${field}, 'photo_removal')`,
+      );
+    await insert('people', 'photo_key');
+    await expectViolation(
+      insert('people', 'photo_key'),
+      UNIQUE_VIOLATION,
+      'suppressions_target_key',
+    );
+    await insert('people', '*');
+    await expectViolation(insert('users', '*'), CHECK_VIOLATION, 'suppressions_target_table_check');
+  });
+
+  it('deleting a user cascades and unlinks', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const other = await insertUser(db);
+    const own = await newPost(user.id);
+    await db.execute(
+      sql`insert into post_media (id, post_id, position, kind, object_key)
+          values (${newId()}::uuid, ${own}::uuid, 0, 'image', ${`posts/${own}/fixture/1080.jpg`})`,
+    );
+    await db.execute(
+      sql`insert into post_tags (post_id, target_type, target_id)
+          values (${own}::uuid, 'user', ${other.id}::uuid)`,
+    );
+    await db.execute(
+      sql`insert into likes (user_id, post_id) values (${other.id}::uuid, ${own}::uuid)`,
+    );
+    await insertComment(own, other.id);
+    const theirs = await newPost(other.id);
+    await db.execute(
+      sql`insert into likes (user_id, post_id) values (${user.id}::uuid, ${theirs}::uuid)`,
+    );
+    await insertComment(theirs, user.id);
+    await db.execute(
+      sql`insert into blocks (blocker_id, blocked_id)
+          values (${user.id}::uuid, ${other.id}::uuid), (${other.id}::uuid, ${user.id}::uuid)`,
+    );
+    await db.execute(
+      sql`insert into copyright_strikes (id, user_id, notice_ref)
+          values (${newId()}::uuid, ${user.id}::uuid, 'fixture-notice')`,
+    );
+    await insertReport(user.id, { targetId: theirs });
+    const flag = newId();
+    await db.execute(
+      sql`insert into moderation_flags
+            (id, target_type, target_id, source, verdict, resolved_at, resolved_by, resolution)
+          values (${flag}::uuid, 'post', ${theirs}::uuid, 'keyword', 'hold', now(),
+                  ${user.id}::uuid, 'released')`,
+    );
+    await db.execute(
+      sql`update app_flags set updated_by = ${user.id}::uuid where key = 'posting_open'`,
+    );
+
+    await db.execute(sql`delete from users where id = ${user.id}::uuid`);
+
+    const [counts] = await rows<Record<string, number>>(
+      sql`select
+            (select count(*)::int from posts where id = ${own}::uuid) as own_post,
+            (select count(*)::int from post_media where post_id = ${own}::uuid) as media,
+            (select count(*)::int from post_tags where post_id = ${own}::uuid) as tags,
+            (select count(*)::int from likes) as likes,
+            (select count(*)::int from comments) as comments,
+            (select count(*)::int from blocks) as blocks,
+            (select count(*)::int from copyright_strikes) as strikes,
+            (select count(*)::int from posts where id = ${theirs}::uuid) as their_post`,
+    );
+    expect(counts).toEqual({
+      own_post: 0,
+      media: 0,
+      tags: 0,
+      likes: 0,
+      comments: 0,
+      blocks: 0,
+      strikes: 0,
+      their_post: 1,
+    });
+    const reports = await rows<{ reporter_id: string | null }>(
+      sql`select reporter_id::text from reports where target_id = ${theirs}::uuid`,
+    );
+    expect(reports).toEqual([{ reporter_id: null }]);
+    const flags = await rows<{ resolved_by: string | null }>(
+      sql`select resolved_by::text from moderation_flags where id = ${flag}::uuid`,
+    );
+    expect(flags).toEqual([{ resolved_by: null }]);
+    const switches = await rows<{ updated_by: string | null }>(
+      sql`select updated_by::text from app_flags where key = 'posting_open'`,
+    );
+    expect(switches).toEqual([{ updated_by: null }]);
   });
 });
