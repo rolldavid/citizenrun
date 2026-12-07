@@ -1,13 +1,15 @@
 // Pennsylvania's courts family (D-950): its fragment checked alone, merged with the fixture template's
-// other sections and validated with the family's rules part. Every expected value is written by hand
-// from data/templates/pa/courts.yaml, the sections it cites (42 Pa.C.S. §§ 901 and 911, Pa. Const.
-// art. V) and the part.
-import { readFile } from 'node:fs/promises';
+// other sections, validated with the family's rules part and expanded over two saved county units
+// (Allegheny, a one-county judicial district, and Snyder, of a two-county district). Every expected
+// value is written by hand from data/templates/pa/courts.yaml, the sections it cites (42 Pa.C.S.
+// §§ 901 and 911, Pa. Const. art. V), the saved units and the part.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { paCourtsPart } from '@citizenrun/rules/states/pa/courts';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -15,8 +17,13 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'pa', 'courts.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'pa', 'courts');
+const ALLEGHENY = 'census:193970';
+const SNYDER = 'census:111857';
 
 /** Pennsylvania's 67 counties by GEOID; Philadelphia (42101) is a city in the listing, not a county unit. */
 const COUNTY_GEOIDS = [
@@ -79,6 +86,8 @@ function stubPart(fragment: FragmentTemplate, module: StateRules): StateRulesPar
 
 let fragment: FragmentTemplate;
 let rules: StateRules;
+let run: PilotRun;
+let dir: string;
 
 beforeAll(async () => {
   fragment = await fragmentTemplateForTest(FRAGMENT);
@@ -87,7 +96,33 @@ beforeAll(async () => {
     holidays: (year) => ({ state: 'PA', year, holidays: federalHolidays(year) }),
     parts: [paCourtsPart, stubPart(fragment, PART_RULES)],
   });
-}, 60_000);
+  dir = await mkdtemp(join(tmpdir(), 'pa-courts-'));
+  const templatePath = join(dir, 'pa.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(UNITS),
+    today: '2026-12-07',
+    now: new Date('2026-12-07T12:00:00.000Z'),
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+/** The court offices of one jurisdiction: title, type, seats, district, placeholder. */
+function courtOffices(key: string) {
+  return officesOf(run, key)
+    .filter((o) => (FAMILY_OFFICE_TYPES.courts as readonly string[]).includes(o.office_type_id))
+    .map((o) => [o.title, o.office_type_id, o.seats, o.district_key, o.placeholder]);
+}
+
+const dates = (slug: string): readonly string[] =>
+  electionsOf(run, slug).map(
+    (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+  );
 
 const COURT_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES.courts);
 
@@ -329,5 +364,113 @@ describe('Pennsylvania courts family', () => {
       'primary',
       'general',
     ]);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // The state: the three appellate courts (Pa. Const. art. V, § 2(b); 42 Pa.C.S. §§ 541, 561:
+    // 7, 15 and 9) on the state's district, and the courts of common pleas of the two captured
+    // judicial districts on their county unions (§ 911(a): the Fifth, Allegheny, 43 judges; the
+    // Seventeenth, Snyder and Union, 2). The narrowing keeps only the captured counties' sets.
+    expect(courtOffices('state:PA')).toEqual([
+      [
+        'Judge of the Commonwealth Court of Pennsylvania',
+        'state-appellate-judge',
+        9,
+        'tiger:state:42',
+        false,
+      ],
+      [
+        'Judge of the Superior Court of Pennsylvania',
+        'state-appellate-judge',
+        15,
+        'tiger:state:42',
+        false,
+      ],
+      [
+        'Justice of the Supreme Court of Pennsylvania',
+        'state-appellate-judge',
+        7,
+        'tiger:state:42',
+        false,
+      ],
+      [
+        'Judge of the Court of Common Pleas of Allegheny County',
+        'trial-judge',
+        43,
+        'county_union:PA:court-district-5',
+        false,
+      ],
+      [
+        'Judge of the Court of Common Pleas of the Seventeenth Judicial District',
+        'trial-judge',
+        2,
+        'county_union:PA:court-district-17',
+        false,
+      ],
+    ]);
+  });
+
+  it('every county gets one magisterial district judge office from the placeholder entry', () => {
+    // No county has a sourced count of magisterial districts, so each takes the placeholder entry's
+    // office: one seat titled for the county, placeholder true, every act-on field null, on the
+    // county's own district (08 section 5.6 rule 2, PIPE-expand step 2).
+    expect(courtOffices(ALLEGHENY)).toEqual([
+      [
+        'Allegheny County Magisterial District Judge',
+        'justice-of-the-peace',
+        1,
+        'tiger:county:42003',
+        true,
+      ],
+    ]);
+    expect(courtOffices(SNYDER)).toEqual([
+      [
+        'Snyder County Magisterial District Judge',
+        'justice-of-the-peace',
+        1,
+        'tiger:county:42109',
+        true,
+      ],
+    ]);
+    for (const key of [ALLEGHENY, SNYDER]) {
+      const [office] = officesOf(run, key).filter(
+        (o) => o.office_type_id === 'justice-of-the-peace',
+      );
+      expect([office?.term_years, office?.seats_up_next, office?.pay_annual_cents], key).toEqual([
+        null,
+        null,
+        null,
+      ]);
+    }
+  });
+
+  it('the saved units take the elections of their schedules', () => {
+    // pa_court_magisterial: the municipal primary per party and the municipal election of each odd
+    // year in the window (2 November 2025 to 6 December 2029); a placeholder office takes each.
+    const [office] = officesOf(run, SNYDER).filter(
+      (o) => o.office_type_id === 'justice-of-the-peace',
+    );
+    expect(dates(office?.slug ?? '')).toEqual([
+      '2025-11-04 general',
+      '2027-05-18 primary democratic',
+      '2027-05-18 primary republican',
+      '2027-11-02 general',
+      '2029-05-15 primary democratic',
+      '2029-05-15 primary republican',
+      '2029-11-06 general',
+    ]);
+    // The 2027 primary: petitions from the 13th to the 10th Tuesday before 18 May (16 February to
+    // 9 March), cross-filed in each party's primary.
+    const primary = electionsOf(run, office?.slug ?? '').find(
+      (e) => e.election_date === '2027-05-18' && e.party === 'democratic',
+    );
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [t.track, t.petition_opens, t.closes_on]),
+    ).toEqual([['party_primary', '2027-02-16', '2027-03-09']]);
+    // The appellate and common pleas seats have ten-year terms and no cited years: the odd-year
+    // schedule would elect a seat more often than its term, so no year is guessed (D-923).
+    for (const o of officesOf(run, 'state:PA')) {
+      expect(electionsOf(run, o.slug), o.title).toEqual([]);
+    }
   });
 });
