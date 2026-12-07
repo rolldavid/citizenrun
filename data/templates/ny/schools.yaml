@@ -3,11 +3,12 @@ schema_version: 1
 state: 'NY'
 government_types:
   # Level 02 units are the central high school districts, whose boards the component boards appoint.
-  # Listed before the general type, which a unit of any level would otherwise match first.
+  # Listed before the general type, which a unit of any level would otherwise match first. The
+  # listing's unit type code is read for general purpose units only, so school districts are told
+  # apart by level and, inside a type, by name.
   - key: 'central-high-school-district'
     kind: 'school_district'
-    unit_type_codes:
-      - 5
+    unit_type_codes: null
     school_levels:
       - '02 - SECONDARY ONLY'
     elected:
@@ -16,13 +17,24 @@ government_types:
       quote: 'The board of education of each union free school district in each such central high school district shall appoint the number of persons so designated by the commissioner to represent such district as members of the board of education of such central high school district.'
       citation: 'N.Y. Educ. Law § 1901(1)'
     offices: []
-  # Independent districts: union free, central, common and small city school districts. Board sizes
-  # are set district by district (§§ 1602, 1702, 1804, 2502), so a unit with no sourced count gets
-  # the placeholder entry of its kind (08 section 5.6 rule 2).
+  # Community colleges (level 04): trustees are appointed.
+  - key: 'community-college'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN6306/'
+      quote: 'Each community college, except in the city of New York, shall be administered by a board of trustees of ten members, nine of whom shall be appointed for terms of seven years in annual rotation, and one member elected as herein provided'
+      citation: 'N.Y. Educ. Law § 6306(1)'
+    offices: []
+  # Every other level: union free, central, common and city school districts. Board sizes are set
+  # district by district (§§ 1602, 1702, 1804, 2502), so a unit with no sourced count gets the
+  # placeholder entry of its kind (08 section 5.6 rule 2).
   - key: 'school-district'
     kind: 'school_district'
-    unit_type_codes:
-      - 5
+    unit_type_codes: null
     school_levels: null
     elected:
       value: true
@@ -191,7 +203,7 @@ government_types:
       - key: 'city-board-of-education'
         office_type: 'school-board'
         applies_to:
-          name_pattern: '(City School District$|^Mount Vernon School District$)'
+          name_pattern: '^(?!Yonkers City School District$)(.*City School District|Mount Vernon School District)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Education'
@@ -255,35 +267,8 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
-  # Community colleges (county and municipal dependent agencies): trustees are appointed.
-  - key: 'community-college'
-    kind: 'school_district'
-    unit_type_codes:
-      - 1
-      - 2
-    school_levels:
-      - '04 - POST-SECONDARY'
-    elected:
-      value: false
-      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN6306/'
-      quote: 'Each community college, except in the city of New York, shall be administered by a board of trustees of ten members, nine of whom shall be appointed for terms of seven years in annual rotation, and one member elected as herein provided'
-      citation: 'N.Y. Educ. Law § 6306(1)'
-    offices: []
-  # The city school districts of the cities of 125,000 or more (Article 52), which the listing
-  # carries as dependent municipal systems. New York City's and Yonkers's boards are appointed and
-  # have no entry here.
-  - key: 'large-city-school-district'
-    kind: 'school_district'
-    unit_type_codes:
-      - 2
-    school_levels:
-      - '03 - ELEMENTARY AND SECONDARY'
-    elected:
-      value: true
-      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
-      quote: 'In the city school districts of the cities of Rochester and Syracuse the members of such board of education shall be chosen by the voters at large at either a general or municipal election, or at both.'
-      citation: 'N.Y. Educ. Law § 2553(2)'
-    offices:
+      # The city school districts of the cities of 125,000 or more (Article 52). New York City's
+      # and Yonkers's boards are appointed (§§ 2590-b, 2553(3)) and have no entry.
       - key: 'buffalo-board-at-large'
         office_type: 'school-board'
         applies_to:
