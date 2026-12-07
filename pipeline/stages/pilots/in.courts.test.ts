@@ -1,6 +1,6 @@
 // Indiana's courts family (D-950): its fragment checked alone and its court offices expanded in
-// process over the saved units of Dearborn (18029), Ohio (18115) and Marion (18097) counties and
-// three cities, with the family's rules part. Every expected value is
+// process over the saved units of Dearborn (18029), Ohio (18115) and Marion (18097) counties, Marion
+// County's nine townships and three cities, with the family's rules part. Every expected value is
 // written by hand from data/templates/in/courts.yaml, the sections it cites and the part.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -266,9 +266,9 @@ describe('Indiana courts family', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // The appellate courts statewide, and the courts on the Dearborn, Ohio and Marion unions: the
-    // pilot harness keeps a union only for the counties the saved units hold (and no township union,
-    // so the Marion County small claims courts are left to the rules test).
+    // The appellate courts statewide, and the courts on the Dearborn, Ohio and Marion unions and on
+    // Marion County's nine township unions (the small claims courts): the pilot harness keeps a
+    // union only for the counties and county subdivisions the saved units hold.
     expect(view(STATE_KEY)).toEqual(EXPECTED_STATE_OFFICES);
     // The county units carry no court office: the courts family writes no county entry.
     expect(view(DEARBORN)).toEqual([]);
@@ -295,6 +295,10 @@ describe('Indiana courts family', () => {
       ],
       ['county_union:IN:court-dearborn', 'Dearborn County'],
       ['county_union:IN:court-marion', 'Marion County'],
+      ...SMALL_CLAIMS_TOWNSHIPS.map(([id, name]) => [
+        `county_union:IN:court-small-claims-${id}`,
+        `${name} Township, Marion County`,
+      ]),
     ]);
   });
 
@@ -323,8 +327,32 @@ describe('Indiana courts family', () => {
     ]) {
       expect(electionView(officeSlug(STATE_KEY, title)), title).toEqual([]);
     }
+    // The Marion County township small claims judges: the Election Division's 2026 calendar names
+    // them, so each is nominated at the 5 May 2026 primary of each major party and elected on
+    // 3 November 2026.
+    for (const [, name] of SMALL_CLAIMS_TOWNSHIPS) {
+      const title = `Judge, Marion County Small Claims Court, ${name} Township`;
+      expect(electionView(officeSlug(STATE_KEY, title)), title).toEqual([
+        ['2026-05-05', 'primary', 'democratic'],
+        ['2026-05-05', 'primary', 'republican'],
+        ['2026-11-03', 'general', null],
+      ]);
+    }
   });
 });
+
+/** Marion County's nine township small claims courts: each union's id and township name. */
+const SMALL_CLAIMS_TOWNSHIPS: readonly (readonly [string, string])[] = [
+  ['center', 'Center'],
+  ['decatur', 'Decatur'],
+  ['franklin', 'Franklin'],
+  ['lawrence', 'Lawrence'],
+  ['perry', 'Perry'],
+  ['pike', 'Pike'],
+  ['warren', 'Warren'],
+  ['washington', 'Washington'],
+  ['wayne', 'Wayne'],
+];
 
 const EXPECTED_STATE_OFFICES: readonly (readonly unknown[])[] = [
   [
@@ -352,6 +380,14 @@ const EXPECTED_STATE_OFFICES: readonly (readonly unknown[])[] = [
     'county_union:IN:court-dearborn',
   ],
   ['Judge, Marion Circuit Court', 'trial-judge', 1, 6, true, 'county_union:IN:court-marion'],
+  ...SMALL_CLAIMS_TOWNSHIPS.map(([id, name]) => [
+    `Judge, Marion County Small Claims Court, ${name} Township`,
+    'trial-judge',
+    1,
+    null,
+    true,
+    `county_union:IN:court-small-claims-${id}`,
+  ]),
   ['Judge, Marion Superior Court', 'trial-judge', 36, 6, null, 'county_union:IN:court-marion'],
   [
     'Judge, Court of Appeals of Indiana, Fifth District',

@@ -12,9 +12,9 @@
   "census_gus_edition": "2026",
   "rows": {
     "jurisdictions": 6,
-    "districts": 7,
+    "districts": 16,
     "district_fallbacks": 0,
-    "geometry": 7,
+    "geometry": 16,
     "listing": 5,
     "known_refs": 0
   },
@@ -23,6 +23,7 @@
     "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
     "Cut for the courts family: the state, and the Dearborn, Ohio and Marion county districts, on which court unions stand.",
     "Kept the Dearborn and Ohio county units, and the Lawrenceburg, Greendale and Beech Grove city units with their place districts.",
-    "Kept no stage 2 office ref: the court offices read none."
+    "Kept no stage 2 office ref: the court offices read none.",
+    "Added the county subdivision districts of Marion County's nine townships (stage 1's tiger:cousub: rows of the same run), on which the township small claims court unions stand."
   ]
 }
