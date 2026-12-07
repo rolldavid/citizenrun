@@ -27,6 +27,15 @@ const rules = partRulesForTest('MT', mtStatewidePart, mtHolidays);
  * after the first Monday in June (June 2 to 8), so the close is a Monday from March 9 to 15 or a
  * Wednesday from March 4 to 10. MCA 1-1-216 names no holiday in March, so 1-1-307 never moves it.
  */
+const WRITE_IN_STATUTE = {
+  citation: 'MCA 13-10-211(1)',
+  sourceUrl:
+    'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0110/0130-0100-0020-0110.html',
+  quote: 'the declaration must be filed no later than 5 p.m. on the 90th day before the election',
+  validFrom: '2025-01-01',
+  validTo: null,
+};
+
 const declaredRules: readonly RuleDeclaration[] = [
   {
     id: 'mt.mt_partisan.party_primary',
@@ -39,6 +48,40 @@ const declaredRules: readonly RuleDeclaration[] = [
         'The declaration closes on a Monday, March 9 to 15 (to 2024), or a Wednesday, March 4 to 10 (from 2025); MCA 1-1-216 names no holiday in March.',
     },
   },
+  {
+    // The petitions' week-before day is the Monday a week before the day before the primary, the
+    // last Monday in May: Memorial Day (1-1-216), so 1-1-307 always moves it to the Tuesday. The
+    // 2026 calendar marks the move; the 2024 calendar prints the unmoved Monday, so its cases state
+    // only the declaration's day (D-962: the newest calendar governs).
+    id: 'mt.mt_partisan.independent',
+    trackSet: 'mt_partisan',
+    track: 'independent',
+    rolled: {
+      caseId: 'mt-2026-general-house-independent',
+      field: 'petitionDue',
+      unrolled: '2026-05-25',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'mt.mt_partisan.write_in',
+    trackSet: 'mt_partisan',
+    track: 'write_in',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'MCA 13-10-211(1) since Ch. 643, L. 2025: the 90th day before the election, a Wednesday: March 4 to 10 before the June primary and August 4 to 10 before the November general. No Montana holiday of MCA 1-1-216 falls there.',
+    },
+    years: {
+      newRegime: true,
+      since: '2025-01-01',
+      statute: WRITE_IN_STATUTE,
+      fields: ['closesOn'],
+      reason:
+        'Ch. 643, L. 2025 set the 90-day write-in deadline; its first contests are the 2026 primary and general, both fixtured from the 2026 calendar.',
+    },
+  },
 ];
 
 runStateRulesSuite({
@@ -46,7 +89,13 @@ runStateRulesSuite({
   rules,
   fixtures: MT_STATEWIDE_FIXTURES,
   declaredRules,
-  officialHosts: ['legmt.gov', 'sosmt.gov', 'yellowstonecountymt.gov', 'bighorncountymt.gov'],
+  officialHosts: [
+    'legmt.gov',
+    'sosmt.gov',
+    'yellowstonecountymt.gov',
+    'bighorncountymt.gov',
+    'beaverheadcountymt.gov',
+  ],
   // Every office of this family is nominated at a party primary (13-10-601 (1)) and may be
   // nominated by an independent petition (13-10-501).
   partisanOfficeTypes: [

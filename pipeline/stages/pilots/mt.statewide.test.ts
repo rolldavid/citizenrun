@@ -1,13 +1,15 @@
-// Montana's statewide family (D-950): its fragment checked alone and validated with the family's
-// rules part. Every expected value is written by hand from the fragment and the cited sections,
-// never computed by the code under test. The test asserts only on this family's entries.
-import { readFile } from 'node:fs/promises';
+// Montana's statewide family (D-950): its fragment checked alone, validated with the family's rules
+// part and expanded over the saved state unit and stage 2's office refs. Every expected value is
+// written by hand from the fragment and the cited sections, never computed by the code under test.
+// The test asserts only on this family's entries.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { mtHolidays } from '@citizenrun/rules/states/mt/holidays';
 import { mtStatewidePart } from '@citizenrun/rules/states/mt/statewide';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -15,8 +17,14 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mt', 'statewide.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'mt', 'statewide');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+const STATE = 'state:MT';
 
 /**
  * The ids of the sections `fragmentTemplateForTest` takes from the fixture template (its
@@ -36,6 +44,8 @@ const stubSections: StateRulesPart = {
 
 let fragment: FragmentTemplate;
 let rules: StateRules;
+let run: PilotRun;
+let dir: string;
 
 beforeAll(async () => {
   fragment = await fragmentTemplateForTest(FRAGMENT);
@@ -44,7 +54,55 @@ beforeAll(async () => {
     holidays: mtHolidays,
     parts: [mtStatewidePart, stubSections],
   });
+  dir = await mkdtemp(join(tmpdir(), 'mt-statewide-'));
+  const templatePath = join(dir, 'mt.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
 });
+
+function office(title: string) {
+  const found = officesOf(run, STATE).filter((o) => o.title === title);
+  expect(found, title).toHaveLength(1);
+  const [only] = found;
+  if (only === undefined) {
+    throw new Error(`no office ${title}`);
+  }
+  return only;
+}
+
+function dates(title: string): readonly string[] {
+  return electionsOf(run, office(title).slug).map(
+    (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+  );
+}
+
+function deadlines(title: string, kind: string, party: string | null) {
+  const election = electionsOf(run, office(title).slug).find(
+    (e) => e.kind === kind && e.party === party,
+  );
+  if (election === undefined) {
+    throw new Error(`no ${kind} election of ${title}`);
+  }
+  return tracksOf(run, election.source_key).map((t) => [
+    t.track,
+    t.opens_on,
+    t.closes_on,
+    t.closes_time,
+    t.petition_due,
+  ]);
+}
+
+const COMMISSIONER = 'Montana Public Service Commissioner, District';
 
 function entry(key: string) {
   const found = fragment.template.statewide.filter((e) => e.key === key);
@@ -205,6 +263,101 @@ describe('MT statewide family', () => {
     expect(fragment.template.federal.us_senate.track_set).toBe('mt_partisan');
     expect(fragment.template.eligibility_common.map((e) => [e.kind, e.citation])).toEqual([
       ['registered_voter', 'Mont. Const. art. IV, § 4'],
+    ]);
+  });
+  it('each saved unit expands to its offices', () => {
+    // The statewide entries on the state's own district; each commissioner on its district, which
+    // no boundary layer draws yet (a parent fallback of the state).
+    expect(
+      officesOf(run, STATE)
+        .map((o) => [o.title, o.office_type_id, o.seats, o.placeholder, o.district_key])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+    ).toEqual([
+      ['Attorney General of Montana', 'attorney-general', 1, false, 'tiger:state:30'],
+      [
+        'Clerk of the Montana Supreme Court',
+        'statewide-executive-other',
+        1,
+        false,
+        'tiger:state:30',
+      ],
+      ['Governor of Montana', 'governor', 1, false, 'tiger:state:30'],
+      ['Lieutenant Governor of Montana', 'statewide-executive-other', 1, false, 'tiger:state:30'],
+      ...[1, 2, 3, 4, 5].map((n) => [
+        `${COMMISSIONER} ${String(n)}`,
+        'utility-commission',
+        1,
+        false,
+        `parent_fallback:state:MT:public-service-commission-district-${String(n)}`,
+      ]),
+      ['Montana Secretary of State', 'secretary-of-state', 1, false, 'tiger:state:30'],
+      ['Montana State Auditor', 'statewide-executive-other', 1, false, 'tiger:state:30'],
+    ]);
+    expect(officesOf(run, STATE).every((o) => o.partisan === true)).toBe(true);
+  });
+
+  it('stage 2 holds both chambers and the federal offices', async () => {
+    // 50 senators and 100 representatives (Mont. Const. art. V; the districting plan), two members
+    // of Congress and two senators. The saved refs come from stage 2.
+    const units = await loadPilotUnits(UNITS);
+    const count = (type: string) => units.knownRefs.filter((r) => r.office_type_id === type).length;
+    expect([
+      count('state-senate'),
+      count('state-house'),
+      count('us-house'),
+      count('us-senate'),
+    ]).toEqual([50, 100, 2, 2]);
+  });
+
+  it('elections follow the schedules', () => {
+    // The window runs from 2025-11-02 to 2029-12-06. The executive officers in 2024 and every
+    // four years: the three parties' primaries on 6 June 2028 (the first Tuesday after the first
+    // Monday in June, 13-1-107 (1)) and the general on 7 November 2028 (13-1-104).
+    const executive2028 = [
+      '2028-06-06 primary democratic',
+      '2028-06-06 primary libertarian',
+      '2028-06-06 primary republican',
+      '2028-11-07 general',
+    ];
+    for (const title of [
+      'Governor of Montana',
+      'Lieutenant Governor of Montana',
+      'Montana Secretary of State',
+      'Attorney General of Montana',
+      'Montana State Auditor',
+    ]) {
+      expect(dates(title), title).toEqual(executive2028);
+    }
+    // Commissioners of districts 1 and 5 in 2022 and every four years (2 June and 3 November 2026);
+    // districts 2, 3 and 4 in 2024 and every four years.
+    const commission2026 = [
+      '2026-06-02 primary democratic',
+      '2026-06-02 primary libertarian',
+      '2026-06-02 primary republican',
+      '2026-11-03 general',
+    ];
+    expect(dates(`${COMMISSIONER} 1`)).toEqual(commission2026);
+    expect(dates(`${COMMISSIONER} 5`)).toEqual(commission2026);
+    for (const n of [2, 3, 4]) {
+      expect(dates(`${COMMISSIONER} ${String(n)}`)).toEqual(executive2028);
+    }
+    // The clerk was elected in 2024 for six years (3-2-401): next in 2030, outside the window.
+    expect(dates('Clerk of the Montana Supreme Court')).toEqual([]);
+  });
+
+  it('the 2028 filing tracks', () => {
+    // 105 and 90 days before 6 June 2028 are 22 February and 8 March (2028 is a leap year); the
+    // write-in by 5 p.m. on the 90th day (13-10-211 (1)).
+    expect(deadlines('Governor of Montana', 'primary', 'republican')).toEqual([
+      ['party_primary', '2028-02-22', '2028-03-08', '17:00', null],
+      ['write_in', null, '2028-03-08', '17:00', null],
+    ]);
+    // The independent petition is filed by the day before the primary, Monday 5 June; its
+    // signatures a week earlier, Monday 29 May, Memorial Day (1-1-216), so Tuesday 30 May
+    // (1-1-307). The general's write-in: the 90th day before 7 November is 9 August.
+    expect(deadlines('Governor of Montana', 'general', null)).toEqual([
+      ['independent', null, '2028-06-05', null, '2028-05-30'],
+      ['write_in', null, '2028-08-09', '17:00', null],
     ]);
   });
 });
