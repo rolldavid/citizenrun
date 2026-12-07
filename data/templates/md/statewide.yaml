@@ -1,0 +1,557 @@
+schema_version: 1
+state: 'MD'
+calendar_pages:
+  - url: 'https://elections.maryland.gov/elections/2026/index.html'
+    scope: 'state'
+    notes: 'State Board of Elections: the current election page, which links the election calendar of the cycle'
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Maryland'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=1&enactments=false'
+        quote: 'The executive power of the State shall be vested in a Governor, whose term of office shall commence on the third Wednesday of January next ensuing his election, and continue for four years, and until his successor shall have qualified;'
+        citation: 'Md. Const. art. II, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=1&enactments=false'
+      quote: 'The executive power of the State shall be vested in a Governor, whose term of office shall commence on the third Wednesday of January next ensuing his election, and continue for four years, and until his successor shall have qualified;'
+      citation: 'Md. Const. art. II, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=1&enactments=false'
+      quote: 'The executive power of the State shall be vested in a Governor, whose term of office shall commence on the third Wednesday of January next ensuing his election, and continue for four years, and until his successor shall have qualified;'
+      citation: 'Md. Const. art. II, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=1&enactments=false'
+      quote: 'a person who has served two consecutive popular elective terms of office as Governor shall be ineligible to succeed himself as Governor for the term immediately following the second of said two consecutive popular elective terms.'
+      citation: 'Md. Const. art. II, § 1'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=1&enactments=false'
+      quote: 'The executive power of the State shall be vested in a Governor, whose term of office shall commence on the third Wednesday of January next ensuing his election, and continue for four years, and until his successor shall have qualified;'
+      citation: 'Md. Const. art. II, § 1'
+    schedule: 'md_gubernatorial'
+    track_set: 'md_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+      quote: '(a) A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+      citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=5&enactments=false'
+        quote: 'A person to be eligible for the office of Governor or Lieutenant Governor must have attained the age of thirty years, and must have been a resident and registered voter of the State for five years next immediately preceding his election.'
+        citation: 'Md. Const. art. II, § 5'
+      - kind: 'residency'
+        value: 'a resident and registered voter of Maryland for the five years before the election'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=5&enactments=false'
+        quote: 'A person to be eligible for the office of Governor or Lieutenant Governor must have attained the age of thirty years, and must have been a resident and registered voter of the State for five years next immediately preceding his election.'
+        citation: 'Md. Const. art. II, § 5'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Maryland'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=1A&enactments=false'
+        quote: 'There shall be a Lieutenant Governor, who shall have only the duties delegated to him by the Governor'
+        citation: 'Md. Const. art. II, § 1A'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=1A&enactments=false'
+      quote: 'There shall be a Lieutenant Governor, who shall have only the duties delegated to him by the Governor'
+      citation: 'Md. Const. art. II, § 1A'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=1B&enactments=false'
+      quote: 'and the election of Governor, or the nomination of a candidate for Governor, also shall constitute the election for the same term, or the nomination, of the Lieutenant Governor who was listed on the ballot or was being considered jointly with him.'
+      citation: 'Md. Const. art. II, § 1B'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=3&enactments=false'
+      quote: 'the persons having the highest number of votes for these offices, and being constitutionally eligible, shall be the Governor and Lieutenant Governor, and shall qualify, in the manner herein prescribed, on the third Wednesday of January next ensuing his election, or as soon thereafter as may be practicable.'
+      citation: 'Md. Const. art. II, § 3'
+    schedule: 'md_gubernatorial'
+    track_set: 'md_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=1B&enactments=false'
+      quote: 'Each candidate who shall seek a nomination for Governor, under any method provided by law for such nomination, including primary elections, shall at the time of filing for said office designate a candidate for Lieutenant Governor, and the names of the said candidate for Governor and Lieutenant Governor shall be listed on the primary election ballot, or otherwise considered for nomination jointly with each other.'
+      citation: 'Md. Const. art. II, § 1B'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=5&enactments=false'
+        quote: 'A person to be eligible for the office of Governor or Lieutenant Governor must have attained the age of thirty years, and must have been a resident and registered voter of the State for five years next immediately preceding his election.'
+        citation: 'Md. Const. art. II, § 5'
+      - kind: 'residency'
+        value: 'a resident and registered voter of Maryland for the five years before the election'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=5&enactments=false'
+        quote: 'A person to be eligible for the office of Governor or Lieutenant Governor must have attained the age of thirty years, and must have been a resident and registered voter of the State for five years next immediately preceding his election.'
+        citation: 'Md. Const. art. II, § 5'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q383699'
+    roster_url: null
+  - key: 'comptroller'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Comptroller of Maryland'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c6&section=1&enactments=false'
+        quote: '(a) There shall be a Treasury Department, consisting of a Comptroller chosen by the qualified electors of the State, who shall receive such salary as may be fixed by law;'
+        citation: 'Md. Const. art. VI, § 1(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c6&section=1&enactments=false'
+      quote: '(a) There shall be a Treasury Department, consisting of a Comptroller chosen by the qualified electors of the State, who shall receive such salary as may be fixed by law;'
+      citation: 'Md. Const. art. VI, § 1(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c6&section=1&enactments=false'
+      quote: '(b) The terms of office of the Comptroller and Treasurer shall be for four years, and until their successors shall qualify;'
+      citation: 'Md. Const. art. VI, § 1(b)'
+    term_limit_terms: null
+    schedule: 'md_gubernatorial'
+    track_set: 'md_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+      quote: '(a) A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+      citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q5157197'
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Maryland'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c5&section=1&enactments=false'
+        quote: 'There shall be an Attorney–General elected by the qualified voters of the State, on general ticket, on the Tuesday next after the first Monday in the month of November, nineteen hundred and fifty–eight, and on the same day, in every fourth year thereafter, who shall hold his office for four years from the time of his election and qualification, and until his successor is elected and qualified,'
+        citation: 'Md. Const. art. V, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c5&section=1&enactments=false'
+      quote: 'There shall be an Attorney–General elected by the qualified voters of the State, on general ticket, on the Tuesday next after the first Monday in the month of November, nineteen hundred and fifty–eight, and on the same day, in every fourth year thereafter, who shall hold his office for four years from the time of his election and qualification, and until his successor is elected and qualified,'
+      citation: 'Md. Const. art. V, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c5&section=1&enactments=false'
+      quote: 'There shall be an Attorney–General elected by the qualified voters of the State, on general ticket, on the Tuesday next after the first Monday in the month of November, nineteen hundred and fifty–eight, and on the same day, in every fourth year thereafter, who shall hold his office for four years from the time of his election and qualification, and until his successor is elected and qualified,'
+      citation: 'Md. Const. art. V, § 1'
+    term_limit_terms: null
+    schedule: 'md_gubernatorial'
+    track_set: 'md_partisan'
+    partisan:
+      value: true
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+      quote: '(a) A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+      citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a citizen and qualified voter of Maryland who has resided and practiced law in the State for at least ten years'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c5&section=4&enactments=false'
+        quote: 'No person shall be eligible to the office of Attorney General, who is not a citizen of this State, and a qualified voter therein, and has not resided and practiced Law in this State for at least ten years.'
+        citation: 'Md. Const. art. V, § 4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'srps-trustee-employees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'State Retirement and Pension System Board of Trustees, Employee Systems Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+        quote: '(i) The trustees who are members or retirees of the Correctional Officers’ Retirement System, the Employees’ Pension System, the Employees’ Retirement System, the Judges’ Retirement System, the Legislative Pension Plan, the Local Fire and Police System, or the Law Enforcement Officers’ Pension Plan shall be elected by the active members and the retirees of those State systems.'
+        citation: 'Md. Code, State Personnel and Pensions § 21-104(a)(4)(i), (ii) and (b)(1)(i)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 15
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+      quote: '(a) The Board of Trustees consists of the following 15 trustees:'
+      citation: 'Md. Code, State Personnel and Pensions § 21-104(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+      quote: '(d) (1) (i) The term of an appointed or elected trustee is 4 years.'
+      citation: 'Md. Code, State Personnel and Pensions § 21-104(d)(1)(i)'
+    term_limit_terms: null
+    schedule: 'md_pension_board'
+    track_set: 'md_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'one an active member and one a retiree of the employee systems the section names, neither an employee of the State Retirement Agency'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+        quote: '(i) one trustee who is an active member of the Correctional Officers’ Retirement System, the Employees’ Pension System, the Employees’ Retirement System, the Judges’ Retirement System, the Legislative Pension Plan, the Local Fire and Police System, or the Law Enforcement Officers’ Pension Plan, who shall be elected as provided in subsection (b) of this section and may not be an employee of the State Retirement Agency;'
+        citation: 'Md. Code, State Personnel and Pensions § 21-104(a)(4)(i)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'srps-trustee-teachers'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'State Retirement and Pension System Board of Trustees, Teacher Systems Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+        quote: '(ii) The trustees who are members or retirees of the Teachers’ Pension System or the Teachers’ Retirement System shall be elected by the active members and the retirees of those State systems.'
+        citation: 'Md. Code, State Personnel and Pensions § 21-104(a)(4)(iii), (iv) and (b)(1)(ii)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 15
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+      quote: '(a) The Board of Trustees consists of the following 15 trustees:'
+      citation: 'Md. Code, State Personnel and Pensions § 21-104(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+      quote: '(d) (1) (i) The term of an appointed or elected trustee is 4 years.'
+      citation: 'Md. Code, State Personnel and Pensions § 21-104(d)(1)(i)'
+    term_limit_terms: null
+    schedule: 'md_pension_board'
+    track_set: 'md_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'one an active member and one a retiree of the teacher systems, neither an employee of the State Retirement Agency'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+        quote: '(iii) one trustee who is an active member of the Teachers’ Pension System or the Teachers’ Retirement System, who shall be elected as provided in subsection (b) of this section and may not be an employee of the State Retirement Agency;'
+        citation: 'Md. Code, State Personnel and Pensions § 21-104(a)(4)(iii)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'srps-trustee-state-police'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'State Retirement and Pension System Board of Trustees, State Police Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+        quote: '(v) one trustee who is either an active member or retiree of the State Police Retirement System, who shall be elected as provided in subsection (b) of this section and may not be an employee of the State Retirement Agency;'
+        citation: 'Md. Code, State Personnel and Pensions § 21-104(a)(4)(v)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 15
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+      quote: '(a) The Board of Trustees consists of the following 15 trustees:'
+      citation: 'Md. Code, State Personnel and Pensions § 21-104(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+      quote: '(d) (1) (i) The term of an appointed or elected trustee is 4 years.'
+      citation: 'Md. Code, State Personnel and Pensions § 21-104(d)(1)(i)'
+    term_limit_terms: null
+    schedule: 'md_pension_board'
+    track_set: 'md_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an active member or retiree of the State Police Retirement System, elected by its active members and retirees'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+        quote: '(iii) The trustee who is a member or retiree of the State Police Retirement System shall be elected by the active members and the retirees of that State system.'
+        citation: 'Md. Code, State Personnel and Pensions § 21-104(b)(1)(iii)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=6&enactments=false'
+      quote: 'A member of the General Assembly shall be elected by the registered voters of the legislative or delegate district from which he seeks election, to serve for a term of four years beginning on the second Wednesday of January following his election.'
+      citation: 'Md. Const. art. III, § 6'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=6&enactments=false'
+      quote: 'A member of the General Assembly shall be elected by the registered voters of the legislative or delegate district from which he seeks election, to serve for a term of four years beginning on the second Wednesday of January following his election.'
+      citation: 'Md. Const. art. III, § 6'
+    partisan:
+      value: true
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+      quote: '(a) A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+      citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+    pay:
+      kind: 'salary'
+      amount_cents: 5663600
+      period: 'year'
+      source_url: 'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf'
+      quote: 'Item 1A – Members 2023 52,343 2024 54,437 2025 55,526 2026 56,636'
+      citation: 'Md. Const. art. III, § 15(2); General Assembly Compensation Commission, 2022 Resolution, Item 1A'
+    schedule: 'md_gubernatorial'
+    track_set: 'md_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
+        quote: 'A person is eligible to serve as a Senator, if the person has attained the age of twenty–five years, or as a Delegate, if the person has attained the age of twenty–one years, on the date of the person’s election.'
+        citation: 'Md. Const. art. III, § 9'
+      - kind: 'residency'
+        value: 'a citizen of Maryland, resident of the State for one year and of the district for six months before the election'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
+        quote: 'A person is eligible to serve as a Senator or Delegate, who on the date of the person’s election, (1) is a citizen of the State of Maryland, (2) has resided therein for at least one year next preceding that date, and (3) if the district that the person has been chosen to represent has been established for at least six months prior to the date of the person’s election, has resided in that district for six months next preceding that date'
+        citation: 'Md. Const. art. III, § 9'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be a member of Congress or hold a civil or military office under the United States, or a civil office of profit or trust under the State'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=11&enactments=false'
+        quote: 'No person holding any civil office of profit, or trust, under this State shall be eligible as Senator or Delegate; however, a Senator or Delegate may be a nonelected law enforcement officer or a fire or rescue squad worker.'
+        citation: 'Md. Const. art. III, §§ 10, 11'
+  - office_type: 'state-house'
+    title: 'Delegate, District {label}'
+    seats_per_district:
+      count:
+        value: 3
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=3&enactments=false'
+        quote: 'Each legislative district shall contain one (1) Senator and three (3) Delegates.'
+        citation: 'Md. Const. art. III, § 3'
+      arrangement: 'together'
+      position_label_pattern: null
+    seats_by_district:
+      - districts: ['2A', '7A', '9A', '11B', '12A', '30A', '34A', '35A', '37B', '43A', '44B', '47A']
+        count:
+          value: 2
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsg&section=2-202&enactments=false'
+          quote: 'delegate district 2A (two member delegate district)'
+          citation: 'Md. Code, State Government § 2-202(2)(a), (7)(a), (9)(a), (11)(b), (12)(a), (30)(a), (34)(a), (35)(a), (37)(b), (43)(a), (44)(b), (47)(a)'
+      - districts:
+          [
+            '1A',
+            '1B',
+            '1C',
+            '2B',
+            '7B',
+            '9B',
+            '11A',
+            '12B',
+            '27A',
+            '27B',
+            '27C',
+            '29A',
+            '29B',
+            '29C',
+            '30B',
+            '33A',
+            '33B',
+            '33C',
+            '34B',
+            '35B',
+            '37A',
+            '38A',
+            '38B',
+            '38C',
+            '42A',
+            '42B',
+            '42C',
+            '43B',
+            '44A',
+            '47B',
+          ]
+        count:
+          value: 1
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsg&section=2-202&enactments=false'
+          quote: 'delegate district 1A (single member delegate district)'
+          citation: 'Md. Code, State Government § 2-202(1), (2)(b), (7)(b), (9)(b), (11)(a), (12)(b), (27), (29), (30)(b), (33), (34)(b), (35)(b), (37)(a), (38), (42), (43)(b), (44)(a), (47)(b)'
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=6&enactments=false'
+      quote: 'A member of the General Assembly shall be elected by the registered voters of the legislative or delegate district from which he seeks election, to serve for a term of four years beginning on the second Wednesday of January following his election.'
+      citation: 'Md. Const. art. III, § 6'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=6&enactments=false'
+      quote: 'A member of the General Assembly shall be elected by the registered voters of the legislative or delegate district from which he seeks election, to serve for a term of four years beginning on the second Wednesday of January following his election.'
+      citation: 'Md. Const. art. III, § 6'
+    partisan:
+      value: true
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+      quote: '(a) A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+      citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+    pay:
+      kind: 'salary'
+      amount_cents: 5663600
+      period: 'year'
+      source_url: 'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf'
+      quote: 'Item 1A – Members 2023 52,343 2024 54,437 2025 55,526 2026 56,636'
+      citation: 'Md. Const. art. III, § 15(2); General Assembly Compensation Commission, 2022 Resolution, Item 1A'
+    schedule: 'md_gubernatorial'
+    track_set: 'md_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
+        quote: 'A person is eligible to serve as a Senator, if the person has attained the age of twenty–five years, or as a Delegate, if the person has attained the age of twenty–one years, on the date of the person’s election.'
+        citation: 'Md. Const. art. III, § 9'
+      - kind: 'residency'
+        value: 'a citizen of Maryland, resident of the State for one year and of the district for six months before the election'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
+        quote: 'A person is eligible to serve as a Senator or Delegate, who on the date of the person’s election, (1) is a citizen of the State of Maryland, (2) has resided therein for at least one year next preceding that date, and (3) if the district that the person has been chosen to represent has been established for at least six months prior to the date of the person’s election, has resided in that district for six months next preceding that date'
+        citation: 'Md. Const. art. III, § 9'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be a member of Congress or hold a civil or military office under the United States, or a civil office of profit or trust under the State'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=11&enactments=false'
+        quote: 'No person holding any civil office of profit, or trust, under this State shall be eligible as Senator or Delegate; however, a Senator or Delegate may be a nonelected law enforcement officer or a fire or rescue squad worker.'
+        citation: 'Md. Const. art. III, §§ 10, 11'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+      quote: '(a) A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+      citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+    schedule: 'md_federal'
+    track_set: 'md_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
+      quote: '(a) A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
+      citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
+    schedule: 'md_federal'
+    track_set: 'md_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'a registered voter in Maryland on the date of election or appointment and through the term'
+    source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c1&section=12&enactments=false'
+    quote: 'Except as otherwise specifically provided herein, a person is ineligible to enter upon the duties of, or to continue to serve in, an elective office created by or pursuant to the provisions of this Constitution if the person was not a registered voter in this State on the date of the person’s election or appointment to that term or if, at any time thereafter and prior to completion of the term, the person ceases to be a registered voter.'
+    citation: 'Md. Const. art. I, § 12'
