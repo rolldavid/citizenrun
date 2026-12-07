@@ -242,7 +242,7 @@ describe('Montana counties fragment', () => {
         .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1)),
     ).toEqual([
       ['Butte-Silver Bow Chief Executive', 'county-executive', 1, false],
-      ...Array.from({ length: 12 }, (_, i) => [
+      ...Array.from({ length: 12 }, () => [
         'Butte-Silver Bow Council of Commissioners',
         'county-commission',
         1,
