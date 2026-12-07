@@ -1,7 +1,7 @@
 // Utah's status and party labels (PIPE-filings). The Lieutenant Governor's list has a Status column
 // and the page carries no legend of its labels, so each label is mapped by what its words say, label
 // by label, and a label the map lacks throws UnmappedStatusError: it is noticed, never defaulted.
-// `won` and `lost` come only from certified results (R-060), so a label that ends a run at the
+// `won` and `lost` come only from certified results, so a label that ends a run at the
 // convention or the primary keeps the furthest stage the run reached.
 import type { CandidacyStatusFromFiling } from '@citizenrun/shared';
 import { filingParty } from '../../status-map.ts';
