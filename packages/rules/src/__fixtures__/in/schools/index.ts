@@ -1,0 +1,6 @@
+// Every fixture of Indiana's school and education family, in file-name order (PIPE-rules-fixtures rule 1).
+import type { RulesFixture } from '../../../types.ts';
+import { fixture as general2024 } from './2024-general.fixtures.ts';
+import { fixture as general2026 } from './2026-general.fixtures.ts';
+
+export const IN_SCHOOLS_FIXTURES: readonly RulesFixture[] = [general2024, general2026];

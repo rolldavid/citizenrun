@@ -1,0 +1,207 @@
+// Indiana's school and education boards fragment (D-950): checked alone, and expanded over saved
+// units of counties 18003, 18089 and 18097 with the family's rules part. Every expected value below
+// is written by hand from the fragment, the saved units and the cited sections, never computed by
+// the code under test. Only this family's offices are asserted on.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { inSchoolsPart } from '@citizenrun/rules/states/in/schools';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import type { FragmentTemplate } from '../../templates/testing.ts';
+import { templateOfficeEntries } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun, PilotUnits } from './harness.ts';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'in', 'schools.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'in', 'schools');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+
+/** This family's office keys. */
+const OWN_KEYS: ReadonlySet<string> = new Set(['school-board']);
+
+const FORT_WAYNE = 'census:212733'; // Fort Wayne Community Schools (Allen)
+const INDIANAPOLIS = 'census:104290'; // Indianapolis Public Schools (Marion)
+const EAST_CHICAGO = 'census:179287'; // City of East Chicago School District (Lake, Central time)
+
+let fragment: FragmentTemplate;
+let units: PilotUnits;
+let run: PilotRun;
+let scratch: string;
+
+/**
+ * The schedule and track-set ids of the sections `fragmentTemplateForTest` stubbed from the
+ * fixture template, which the part does not export: answered with no contests and no tracks, so
+ * the stubbed offices add no election to the ones asserted here.
+ */
+function stubbedSectionsPart(template: StateTemplate, rules: StateRulesPart): StateRulesPart {
+  const schedules = new Set<string>();
+  const trackSets = new Set<string>();
+  for (const { entry } of templateOfficeEntries(template)) {
+    schedules.add(entry.schedule);
+    trackSets.add(entry.track_set);
+  }
+  for (const chamber of template.legislature) {
+    schedules.add(chamber.schedule);
+    trackSets.add(chamber.track_set);
+  }
+  for (const federal of [template.federal.us_house, template.federal.us_senate]) {
+    schedules.add(federal.schedule);
+    trackSets.add(federal.track_set);
+  }
+  return {
+    family: 'stubbed-sections',
+    schedules: [...schedules].filter((id) => !rules.schedules.includes(id)),
+    trackSets: [...trackSets].filter((id) => !rules.trackSets.includes(id)),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+}
+
+function composed(template: StateTemplate): StateRules {
+  return composeStateRules({
+    state: 'IN',
+    holidays: (year) => ({ state: 'IN', year, holidays: federalHolidays(year) }),
+    parts: [inSchoolsPart, stubbedSectionsPart(template, inSchoolsPart)],
+  });
+}
+
+beforeAll(async () => {
+  fragment = await fragmentTemplateForTest(FRAGMENT);
+  units = await loadPilotUnits(FIXTURE);
+  scratch = await mkdtemp(join(tmpdir(), 'in-schools-'));
+  const templatePath = join(scratch, 'in.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules: composed(fragment.template),
+    units,
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(scratch, { recursive: true, force: true });
+});
+
+/** This family's offices of a unit: [office type, title, seats, placeholder], by title. */
+function own(key: string): readonly (readonly [string, string, number, boolean])[] {
+  const templateKey = new Map(run.expand.officeRefs.map((ref) => [ref.slug, ref.template_key]));
+  return officesOf(run, key)
+    .filter((o) => {
+      const k = templateKey.get(o.slug);
+      return k === null || k === undefined || OWN_KEYS.has(k);
+    })
+    .map((o) => [o.office_type_id, o.title, o.seats, o.placeholder] as const)
+    .sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+}
+
+function officeTitled(title: string) {
+  const found = run.expand.offices.find((o) => o.title === title);
+  if (found === undefined) {
+    throw new Error(`no office ${title}`);
+  }
+  return found;
+}
+
+/** The unit's own district: the one district stage 1 gives the unit. */
+function unitDistrict(key: string): string {
+  const own = units.districts.filter((d) => d.jurisdiction_key === key);
+  expect(own, key).toHaveLength(1);
+  return own[0]?.source_key ?? '';
+}
+
+describe('IN school and education boards', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const result = checkFragment(
+      await readFile(FRAGMENT, 'utf8'),
+      'schools',
+      { officeTypeIds },
+      { state: 'IN' },
+    );
+    expect(result.ok ? [] : result.errors).toEqual([]);
+  });
+
+  it('the fragment names exactly the ids the part exports', async () => {
+    const mine = parseYaml(await readFile(FRAGMENT, 'utf8'), 'schools.yaml') as {
+      government_types: readonly { offices: readonly { schedule: string; track_set: string }[] }[];
+    };
+    const offices = mine.government_types.flatMap((type) => type.offices);
+    expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
+      [...inSchoolsPart.schedules].sort(),
+    );
+    expect([...new Set(offices.map((o) => o.track_set))].sort()).toEqual(
+      [...inSchoolsPart.trackSets].sort(),
+    );
+  });
+
+  it('the fragment template stubs only the sections this family does not write', () => {
+    expect(fragment.stubbed).toContain('statewide');
+    expect(fragment.stubbed).not.toContain('government_types:school-corporation');
+    expect(
+      fragment.template.government_types.map((type) => [type.key, type.elected.value]),
+    ).toEqual(expect.arrayContaining([['school-corporation', true]]));
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // No section read sizes a board: each corporation's plan does (IC 20-23-4-28), so every unit
+    // gets the board's placeholder office, one seat (08 section 5.6 rule 2; PIPE-expand step 2).
+    expect(own(FORT_WAYNE)).toEqual([
+      ['school-board', 'Fort Wayne Community Schools School Board', 1, true],
+    ]);
+    expect(own(INDIANAPOLIS)).toEqual([
+      ['school-board', 'Indianapolis Public Schools School Board', 1, true],
+    ]);
+    expect(own(EAST_CHICAGO)).toEqual([
+      ['school-board', 'City of East Chicago School District School Board', 1, true],
+    ]);
+  });
+
+  it('a body each unit sets gets its placeholder entry', () => {
+    for (const [key, title] of [
+      [FORT_WAYNE, 'Fort Wayne Community Schools School Board'],
+      [INDIANAPOLIS, 'Indianapolis Public Schools School Board'],
+      [EAST_CHICAGO, 'City of East Chicago School District School Board'],
+    ] as const) {
+      const board = officeTitled(title);
+      expect(board.office_type_id, title).toBe('school-board');
+      expect(board.placeholder, title).toBe(true);
+      expect(board.seats, title).toBe(1);
+      expect(board.body_size, title).toBeNull();
+      expect(board.term_years, title).toBeNull();
+      expect(board.partisan, title).toBe(true);
+      expect(board.pay_annual_cents, title).toBeNull();
+      expect(board.seats_up_next, title).toBeNull();
+      expect(board.district_key, title).toBe(unitDistrict(key));
+      expect(
+        run.expand.officePowers.filter((p) => p.office_key === board.slug),
+        title,
+      ).toEqual([]);
+    }
+  });
+
+  it('no election year is guessed', () => {
+    // A board's seats are on the general elections its plan sets, which no free statewide source
+    // gives: with no cycle from a result, the schedule gives no contest (D-923).
+    for (const title of [
+      'Fort Wayne Community Schools School Board',
+      'Indianapolis Public Schools School Board',
+      'City of East Chicago School District School Board',
+    ]) {
+      expect(electionsOf(run, officeTitled(title).slug), title).toEqual([]);
+    }
+  });
+});

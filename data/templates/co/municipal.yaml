@@ -1,0 +1,2223 @@
+# Colorado: municipalities (the municipal fragment, D-950). Colorado has no township government.
+# Statutory towns and cities follow C.R.S. title 31; a home rule or territorial charter municipality
+# that no entry names gets its placeholder office (PIPE-expand step 3).
+schema_version: 1
+state: CO
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://olls.info/crs/crs2026-title-31.htm
+      quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+      citation: 'C.R.S. 31-4-301(2)'
+    offices:
+      - key: denver-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Denver city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf
+            quote: 'The Mayor shall be elected for a term of four (4) years, and until a successor is elected and qualified.'
+            citation: 'Denver Charter § 2.1.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf
+          quote: 'The Mayor shall be elected for a term of four (4) years, and until a successor is elected and qualified.'
+          citation: 'Denver Charter § 2.1.1'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works
+          quote: 'A non-partisan elected mayor, auditor, clerk and recorder, and 13-member city council govern Denver.'
+          citation: 'City and County of Denver, How City Government Works'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: denver-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Denver city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 11
+            source_url: https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf
+            quote: 'There shall be elected one Councilmember by the voters of each of the eleven Council Districts, and two to be elected at-large by the qualified electors of the City and County of Denver, all for a term of four (4) years'
+            citation: 'Denver Charter § 3.1.1'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 13
+          source_url: https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works
+          quote: 'A non-partisan elected mayor, auditor, clerk and recorder, and 13-member city council govern Denver.'
+          citation: 'City and County of Denver, How City Government Works'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf
+          quote: 'There shall be elected one Councilmember by the voters of each of the eleven Council Districts, and two to be elected at-large by the qualified electors of the City and County of Denver, all for a term of four (4) years'
+          citation: 'Denver Charter § 3.1.1'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works
+          quote: 'A non-partisan elected mayor, auditor, clerk and recorder, and 13-member city council govern Denver.'
+          citation: 'City and County of Denver, How City Government Works'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: denver-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Denver city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf
+            quote: 'There shall be elected one Councilmember by the voters of each of the eleven Council Districts, and two to be elected at-large by the qualified electors of the City and County of Denver, all for a term of four (4) years'
+            citation: 'Denver Charter § 3.1.1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 13
+          source_url: https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works
+          quote: 'A non-partisan elected mayor, auditor, clerk and recorder, and 13-member city council govern Denver.'
+          citation: 'City and County of Denver, How City Government Works'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf
+          quote: 'There shall be elected one Councilmember by the voters of each of the eleven Council Districts, and two to be elected at-large by the qualified electors of the City and County of Denver, all for a term of four (4) years'
+          citation: 'Denver Charter § 3.1.1'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works
+          quote: 'A non-partisan elected mayor, auditor, clerk and recorder, and 13-member city council govern Denver.'
+          citation: 'City and County of Denver, How City Government Works'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: denver-auditor
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Denver city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf
+            quote: 'the general election shall be held for the purpose of electing a Mayor, an Auditor, thirteen Councilmembers, and the Clerk and Recorder'
+            citation: 'Denver Charter § 8.2.2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works
+          quote: 'A non-partisan elected mayor, auditor, clerk and recorder, and 13-member city council govern Denver.'
+          citation: 'City and County of Denver, How City Government Works'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: colorado-springs-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Colorado Springs city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://coloradosprings.gov/CandidateInformation
+            quote: 'Candidate filing packets for Mayor, three At-Large City Council members and the unexpired term for District 2 council member will be available beginning on January 5, 2027'
+            citation: 'City of Colorado Springs, City Clerk, April 6, 2027 General Municipal Election'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: colorado-springs-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Colorado Springs city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://coloradosprings.gov/get-know-your-councilmembers
+            quote: 'City Council consists of nine Councilmembers, one Councilmember from each of the six Council districts and three At Large Councilmembers.'
+            citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'City Council consists of nine Councilmembers, one Councilmember from each of the six Council districts and three At Large Councilmembers.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'Each Councilmember serves a four-year term.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        term_limit_terms:
+          value: 2
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'They are limited to two consecutive terms.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: colorado-springs-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Colorado Springs city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://coloradosprings.gov/get-know-your-councilmembers
+            quote: 'City Council consists of nine Councilmembers, one Councilmember from each of the six Council districts and three At Large Councilmembers.'
+            citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'City Council consists of nine Councilmembers, one Councilmember from each of the six Council districts and three At Large Councilmembers.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'Each Councilmember serves a four-year term.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        term_limit_terms:
+          value: 2
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'They are limited to two consecutive terms.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+            quote: 'Mayor: One (1) mayor who represents the entire city'
+            citation: 'City of Aurora, City Clerk, Running For Office'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-i
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward I'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward I'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-ii
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward II'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward II'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-iii
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward III'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward III'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-iv
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward IV'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward IV'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-v
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward V'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward V'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-vi
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward VI'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward VI'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+            quote: 'At-large Council Members: Four (4) members who represent the entire city'
+            citation: 'City of Aurora, City Clerk, Running For Office'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: fort-collins-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Fort Collins city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.fortcollins.gov/Government/City-Council
+            quote: 'City Council includes six district Councilmembers and a Mayor elected at-large.'
+            citation: 'City of Fort Collins, City Council'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.fortcollins.gov/Government/City-Council
+          quote: 'The Mayor serves two-year terms and can serve up to three terms.'
+          citation: 'City of Fort Collins, City Council'
+        term_limit_terms:
+          value: 3
+          source_url: https://www.fortcollins.gov/Government/City-Council
+          quote: 'The Mayor serves two-year terms and can serve up to three terms.'
+          citation: 'City of Fort Collins, City Council'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: fort-collins-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Fort Collins city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.fortcollins.gov/Government/City-Council
+            quote: 'City Council includes six district Councilmembers and a Mayor elected at-large.'
+            citation: 'City of Fort Collins, City Council'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.fortcollins.gov/Government/City-Council
+          quote: 'Councilmembers serve four-year terms and can serve up to two terms.'
+          citation: 'City of Fort Collins, City Council'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.fortcollins.gov/Government/City-Council
+          quote: 'Councilmembers serve four-year terms and can serve up to two terms.'
+          citation: 'City of Fort Collins, City Council'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lakewood-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Lakewood city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.lakewoodco.gov/Local-Government/City-Council
+            quote: 'Residents elect a Mayor at-large and 10 City Council members—two from each of the City’s five wards—to represent the community'
+            citation: 'City of Lakewood, City Council'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.lakewoodco.gov/Local-Government/Departments/City-Clerks-Office/Elections
+          quote: 'At each regular election, voters choose a Mayor (who serves a four-year term) and Councilmembers (who serve four-year terms).'
+          citation: "City of Lakewood, City Clerk's Office, Elections"
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.lakewoodco.gov/Local-Government/Departments/City-Clerks-Office/Elections
+          quote: 'All municipal elections are "nonpartisan," meaning candidates do not run for election on a designated party ticket.'
+          citation: "City of Lakewood, City Clerk's Office, Elections"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lakewood-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Lakewood city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.lakewoodco.gov/Local-Government/City-Council
+            quote: 'Residents elect a Mayor at-large and 10 City Council members—two from each of the City’s five wards—to represent the community'
+            citation: 'City of Lakewood, City Council'
+          label_pattern: 'Ward {n}'
+          per_district: 2
+        body_size:
+          value: 10
+          source_url: https://www.lakewoodco.gov/Local-Government/City-Council
+          quote: 'Residents elect a Mayor at-large and 10 City Council members—two from each of the City’s five wards—to represent the community'
+          citation: 'City of Lakewood, City Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.lakewoodco.gov/Local-Government/Departments/City-Clerks-Office/Elections
+          quote: 'At each regular election, voters choose a Mayor (who serves a four-year term) and Councilmembers (who serve four-year terms).'
+          citation: "City of Lakewood, City Clerk's Office, Elections"
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.lakewoodco.gov/Local-Government/Departments/City-Clerks-Office/Elections
+          quote: 'All municipal elections are "nonpartisan," meaning candidates do not run for election on a designated party ticket.'
+          citation: "City of Lakewood, City Clerk's Office, Elections"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: thornton-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Thornton city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+            quote: "The city council consists of the Mayor, who is elected at large, and eight council members, two elected from each of the city's four wards."
+            citation: 'City of Thornton, Running For & Serving Council'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+          quote: 'The Mayor and council members serve staggered four-year terms, beginning on the first city council meeting following their election.'
+          citation: 'City of Thornton, Running For & Serving Council'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: thornton-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Thornton city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+            quote: "The city council consists of the Mayor, who is elected at large, and eight council members, two elected from each of the city's four wards."
+            citation: 'City of Thornton, Running For & Serving Council'
+          label_pattern: 'Ward {n}'
+          per_district: 2
+        body_size:
+          value: 9
+          source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+          quote: 'Serving the community as one of nine Thornton city council members'
+          citation: 'City of Thornton, Running For & Serving Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+          quote: 'The Mayor and council members serve staggered four-year terms, beginning on the first city council meeting following their election.'
+          citation: 'City of Thornton, Running For & Serving Council'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: broomfield-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Broomfield city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.broomfield.org/1069/Candidate-and-Campaign-Information
+            quote: 'The Mayor shall be elected from the City and County at large for a two-year term, and can be elected up to three (3) consecutive 2-year terms.'
+            citation: 'Broomfield Charter, as stated by the City and County of Broomfield'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.broomfield.org/1069/Candidate-and-Campaign-Information
+          quote: 'The Mayor shall be elected from the City and County at large for a two-year term, and can be elected up to three (3) consecutive 2-year terms.'
+          citation: 'Broomfield Charter, as stated by the City and County of Broomfield'
+        term_limit_terms:
+          value: 3
+          source_url: https://www.broomfield.org/1069/Candidate-and-Campaign-Information
+          quote: 'The Mayor shall be elected from the City and County at large for a two-year term, and can be elected up to three (3) consecutive 2-year terms.'
+          citation: 'Broomfield Charter, as stated by the City and County of Broomfield'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: broomfield-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Broomfield city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.broomfield.org/128/Broomfield-Council
+            quote: 'The council is composed of ten council members elected from five wards, with two representatives from each ward, along with a mayor elected at large by the entire community.'
+            citation: 'City and County of Broomfield, Broomfield Council'
+          label_pattern: 'Ward {n}'
+          per_district: 2
+        body_size:
+          value: 10
+          source_url: https://www.broomfield.org/128/Broomfield-Council
+          quote: 'The council is composed of ten council members elected from five wards, with two representatives from each ward, along with a mayor elected at large by the entire community.'
+          citation: 'City and County of Broomfield, Broomfield Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.broomfield.org/1069/Candidate-and-Campaign-Information
+          quote: 'Councilmembers elected from each of the five (5) wards of the city shall be elected for a four-year term, and can be elected up to three (3) consecutive 4-year terms.'
+          citation: 'Broomfield Charter, as stated by the City and County of Broomfield'
+        term_limit_terms:
+          value: 3
+          source_url: https://www.broomfield.org/1069/Candidate-and-Campaign-Information
+          quote: 'Councilmembers elected from each of the five (5) wards of the city shall be elected for a four-year term, and can be elected up to three (3) consecutive 4-year terms.'
+          citation: 'Broomfield Charter, as stated by the City and County of Broomfield'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-mayor-1
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Aguilar|Akron|Alma|Antonito|Arriba|Ault|Bayfield|Bennett|Berthoud|Bethune|Blanca|Blue River|Bonanza|Boone|Bow Mar|Branson|Brookside|Buena Vista|Calhan|Campo|Carbonate|Center|Cheraw) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-trustees-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Aguilar|Akron|Alma|Antonito|Arriba|Ault|Bayfield|Bennett|Berthoud|Bethune|Blanca|Blue River|Bonanza|Boone|Bow Mar|Branson|Brookside|Buena Vista|Calhan|Campo|Carbonate|Center|Cheraw) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-mayor-2
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Cheyenne Wells|City of Creede|Coal Creek|Cokedale|Collbran|Columbine Valley|Crawford|Crestone|Crook|Crowley|De Beque|Deer Trail|Del Norte|Dinosaur|Dolores|Dove Creek|Eads|Eaton|Eckley) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-trustees-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Cheyenne Wells|City of Creede|Coal Creek|Cokedale|Collbran|Columbine Valley|Crawford|Crestone|Crook|Crowley|De Beque|Deer Trail|Del Norte|Dinosaur|Dolores|Dove Creek|Eads|Eaton|Eckley) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-mayor-3
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Elizabeth|Empire|Estes Park|Fairplay|Firestone|Flagler|Fleming|Fowler|Foxfield|Fraser|Frederick|Garden City|Genoa|Gilcrest|Granada|Granby|Grand Lake|Green Mountain Falls|Grover|Hartman) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-trustees-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Elizabeth|Empire|Estes Park|Fairplay|Firestone|Flagler|Fleming|Fowler|Foxfield|Fraser|Frederick|Garden City|Genoa|Gilcrest|Granada|Granby|Grand Lake|Green Mountain Falls|Grover|Hartman) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-mayor-4
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Haswell|Haxtun|Hillrose|Holly|Hooper|Hot Sulphur Springs|Hotchkiss|Hudson|Hugo|Ignacio|Iliff|Jamestown|Julesburg|Keenesburg|Kersey|Kim|Kit Carson|Kremmling|La Jara|La Salle|La Veta) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-trustees-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Haswell|Haxtun|Hillrose|Holly|Hooper|Hot Sulphur Springs|Hotchkiss|Hudson|Hugo|Ignacio|Iliff|Jamestown|Julesburg|Keenesburg|Kersey|Kim|Kit Carson|Kremmling|La Jara|La Salle|La Veta) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-mayor-5
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Lake City|Lakeside|Limon|Lochbuie|Log Lane Village|Lyons|Manassa|Mancos|Manzanola|Marble|Mead|Meeker|Merino|Milliken|Moffat|Montezuma|Monument|Naturita|Nederland|Norwood|Nucla|Nunn) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-trustees-5
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Lake City|Lakeside|Limon|Lochbuie|Log Lane Village|Lyons|Manassa|Mancos|Manzanola|Marble|Mead|Meeker|Merino|Milliken|Moffat|Montezuma|Monument|Naturita|Nederland|Norwood|Nucla|Nunn) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-mayor-6
+        office_type: mayor
+        applies_to:
+          name_pattern: "^(?:Oak Creek|Olathe|Olney Springs|Orchard City|Ordway|Otis|Ovid|Palisade|Palmer Lake|Paoli|Paonia|Peetz|Pierce|Pitkin|Platteville|Poncha Springs|Pritchett|Ramah|Rangely|Raymer \\(New Raymer\\)) town$"
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-trustees-6
+        office_type: city-council
+        applies_to:
+          name_pattern: "^(?:Oak Creek|Olathe|Olney Springs|Orchard City|Ordway|Otis|Ovid|Palisade|Palmer Lake|Paoli|Paonia|Peetz|Pierce|Pitkin|Platteville|Poncha Springs|Pritchett|Ramah|Rangely|Raymer \\(New Raymer\\)) town$"
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-mayor-7
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Red Cliff|Rockvale|Romeo|Rye|Saguache|San Luis|Sawpit|Sedgwick|Seibert|Severance|Sheridan Lake|Silver Cliff|Silver Plume|Silverton|Simla|South Fork|Springfield|Starkville|Stratton) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-trustees-7
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Red Cliff|Rockvale|Romeo|Rye|Saguache|San Luis|Sawpit|Sedgwick|Seibert|Severance|Sheridan Lake|Silver Cliff|Silver Plume|Silverton|Simla|South Fork|Springfield|Starkville|Stratton) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-mayor-8
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Sugar City|Swink|Two Buttes|Vilas|Vona|Walden|Walsh|Wellington|Westcliffe|Wiggins|Wiley|Williamsburg|Yampa) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-trustees-8
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Sugar City|Swink|Two Buttes|Vilas|Vona|Walden|Walsh|Wellington|Westcliffe|Wiggins|Wiley|Williamsburg|Yampa) town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The legislative and corporate authority of towns shall be vested in a board of trustees, consisting of one mayor and six trustees'
+            citation: 'C.R.S. 31-4-301(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'At the regular election, there shall be elected a mayor for a term of two years and six trustees for terms of two years.'
+          citation: 'C.R.S. 31-4-301(2)'
+        term_limit_terms: null
+        schedule: co_muni_town
+        track_set: co_muni_town_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'who shall be registered electors who have resided within the limits of the town for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-301(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: statutory-city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Brush|Cripple Creek|Florence|Fort Lupton|Idaho Springs|Las Animas|Leadville|Rocky Ford|Salida|Victor|Walsenburg) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The registered electors of each city shall elect, at the regular election, a mayor, a clerk, and a city treasurer from the city at large.'
+            citation: 'C.R.S. 31-4-105'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'The officers shall hold their respective offices for terms of two years'
+          citation: 'C.R.S. 31-4-105'
+        term_limit_terms: null
+        schedule: co_muni_city
+        track_set: co_muni_city_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'He or she shall be a registered elector who has resided within the limits of the city for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-102(1)'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'He or she shall be a registered elector who has resided within the limits of the city for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-4-102(1)'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: statutory-city-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(?:Brush|Cripple Creek|Florence|Fort Lupton|Idaho Springs|Las Animas|Leadville|Rocky Ford|Salida|Victor|Walsenburg) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The registered electors of each city shall elect, at the regular election, a mayor, a clerk, and a city treasurer from the city at large.'
+            citation: 'C.R.S. 31-4-105'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'The officers shall hold their respective offices for terms of two years'
+          citation: 'C.R.S. 31-4-105'
+        term_limit_terms: null
+        schedule: co_muni_city
+        track_set: co_muni_city_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'if he or she has resided in the municipality or municipality and ward, as the case may be, from which he or she is to be elected for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-10-301'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'if he or she has resided in the municipality or municipality and ward, as the case may be, from which he or she is to be elected for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-10-301'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: statutory-city-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(?:Brush|Cripple Creek|Florence|Fort Lupton|Idaho Springs|Las Animas|Leadville|Rocky Ford|Salida|Victor|Walsenburg) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'The registered electors of each city shall elect, at the regular election, a mayor, a clerk, and a city treasurer from the city at large.'
+            citation: 'C.R.S. 31-4-105'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'The officers shall hold their respective offices for terms of two years'
+          citation: 'C.R.S. 31-4-105'
+        term_limit_terms: null
+        schedule: co_muni_city
+        track_set: co_muni_city_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'if he or she has resided in the municipality or municipality and ward, as the case may be, from which he or she is to be elected for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-10-301'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'if he or she has resided in the municipality or municipality and ward, as the case may be, from which he or she is to be elected for a period of at least twelve consecutive months immediately preceding the date of the election'
+            citation: 'C.R.S. 31-10-301'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: statutory-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Brush|Cripple Creek|Florence|Fort Lupton|Idaho Springs|Las Animas|Leadville|Rocky Ford|Salida|Victor|Walsenburg) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'The officers shall hold their respective offices for terms of two years'
+          citation: 'C.R.S. 31-4-105'
+        term_limit_terms: null
+        schedule: co_muni_city
+        track_set: co_muni_city_petition
+        partisan:
+          value: false
+          source_url: https://olls.info/crs/crs2026-title-31.htm
+          quote: 'Candidates for municipal offices shall be nominated, without regard to affiliation, by petition on forms supplied by the clerk.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Every registered elector eighteen years of age or older on the date of the election may circulate a nominating petition and hold office in any municipality, unless another age is required by local charter or ordinance'
+            citation: 'C.R.S. 31-10-301'
+          - kind: registered_voter
+            value: 'registered elector of the municipality'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Each councilman shall have resided in the ward in which he is a candidate for a period of at least twelve consecutive months immediately preceding the date of the election and shall be a registered elector therein'
+            citation: 'C.R.S. 31-4-106'
+          - kind: residency
+            value: 'resided in the municipality (or the ward) for the 12 consecutive months before the election'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'Each councilman shall have resided in the ward in which he is a candidate for a period of at least twelve consecutive months immediately preceding the date of the election and shall be a registered elector therein'
+            citation: 'C.R.S. 31-4-106'
+          - kind: other
+            value: 'may not be a candidate for two municipal offices at one election or hold two elective municipal offices'
+            source_url: https://olls.info/crs/crs2026-title-31.htm
+            quote: 'No person may be a candidate for two municipal offices at the same election nor hold two elective municipal offices simultaneously'
+            citation: 'C.R.S. 31-10-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: https://www.wellingtoncolorado.gov/458/Elections
+    scope: city
+    notes: "The Town of Wellington's elections page: each regular municipal election's date and results."
+  - url: https://www.townoflyons.com/330/Elections
+    scope: city
+    notes: "The Town of Lyons's elections page: the regular municipal election's date, ballot and results."

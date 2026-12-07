@@ -1,0 +1,390 @@
+import { eachZone } from '@citizenrun/shared/testing';
+import { describe, expect, it } from 'vitest';
+import { IN_MUNICIPAL_FIXTURES } from '../../__fixtures__/in/municipal/index.ts';
+import { MUNICIPAL_OFFICES } from '../../__fixtures__/in/municipal/offices.ts';
+import {
+  checkCitesStatute,
+  checkMatchesCalendar,
+  checkOfficialSource,
+  checkPartyAndIndependent,
+  checkThreeYearsAndRoll,
+  checkValidFrom,
+  checkZoneProof,
+} from '../../testing/check-fixtures.ts';
+import type {
+  RuleDeclaration,
+  StateSuiteInput,
+  SuiteProblem,
+} from '../../testing/check-fixtures.ts';
+import { partRulesForTest } from '../../testing/part.ts';
+import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
+import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import {
+  IN_MUNI_MUNICIPAL,
+  IN_MUNI_PARTISAN,
+  IN_MUNI_TOWN,
+  IN_MUNI_TOWNSHIP,
+  IN_MUNI_TOWN_PARTISAN,
+  inMunicipalPart,
+  isSmallTown,
+  primaryDate,
+} from './municipal.ts';
+
+// The family test runs on the federal holiday list (D-950). Every published roll of these fixtures
+// is over a weekend or Independence Day, which the federal list holds, so no case is left to the
+// state test.
+const rules = partRulesForTest('IN', inMunicipalPart);
+
+const declaredRules: readonly RuleDeclaration[] = [
+  {
+    id: 'in.in_muni_partisan.party_primary',
+    trackSet: IN_MUNI_PARTISAN,
+    track: 'party_primary',
+    rolled: {
+      never: true,
+      fields: ['opensOn', 'closesOn'],
+      reason:
+        'The primary is the first Tuesday after the first Monday in May (May 2 to 8), so the declaration opens on the Wednesday 118 days before (January 4 to 10) and closes on the Friday 88 days before (February 3 to 9); no holiday of the state (IC 1-1-9-1) or the nation falls on a Wednesday from January 4 to 10 or on a Friday from February 3 to 9',
+    },
+  },
+  {
+    id: 'in.in_muni_partisan.independent',
+    trackSet: IN_MUNI_PARTISAN,
+    track: 'independent',
+    rolled: {
+      caseId: 'in-2023-independent-city-mayor',
+      field: 'closesOn',
+      unrolled: '2023-07-15',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'in.in_muni_partisan.write_in',
+    trackSet: IN_MUNI_PARTISAN,
+    track: 'write_in',
+    rolled: {
+      caseId: 'in-2022-write-in-township-trustee',
+      field: 'closesOn',
+      unrolled: '2022-07-03',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'in.in_muni_town_partisan.party_primary',
+    trackSet: IN_MUNI_TOWN_PARTISAN,
+    track: 'party_primary',
+    rolled: {
+      caseId: 'in-2027-convention-town-council-small',
+      field: 'closesOn',
+      unrolled: '2027-08-01',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'in.in_muni_town_partisan.independent',
+    trackSet: IN_MUNI_TOWN_PARTISAN,
+    track: 'independent',
+    rolled: {
+      caseId: 'in-2023-independent-town-council-large',
+      field: 'closesOn',
+      unrolled: '2023-07-15',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'in.in_muni_town_partisan.write_in',
+    trackSet: IN_MUNI_TOWN_PARTISAN,
+    track: 'write_in',
+    rolled: {
+      caseId: 'in-2027-write-in-town-council-large',
+      field: 'closesOn',
+      unrolled: '2027-07-03',
+      direction: 'next_business_day',
+    },
+  },
+];
+
+const suite: StateSuiteInput = {
+  state: 'IN',
+  rules,
+  fixtures: IN_MUNICIPAL_FIXTURES,
+  declaredRules,
+  officialHosts: ['in.gov'],
+  // Every office of the family is nominated at a party primary (or, in a small town's municipal
+  // year, on a declaration for the party's town convention).
+  partisanOfficeTypes: [
+    'mayor',
+    'city-council',
+    'city-officer',
+    'township-board',
+    'township-officer',
+  ],
+  partyPrimaryExempt: false,
+};
+
+function office(overrides: Partial<OfficeRef>): OfficeRef {
+  return {
+    state: 'IN',
+    derivedCycle: null,
+    ...MUNICIPAL_OFFICES.cityMayor,
+    ...overrides,
+  };
+}
+
+const MAYOR = office({});
+const TRUSTEE = office({ ...MUNICIPAL_OFFICES.townshipTrustee });
+const BOARD = office({ ...MUNICIPAL_OFFICES.townshipBoard });
+const LARGE_TOWN = office({ ...MUNICIPAL_OFFICES.townCouncilLarge });
+const SMALL_TOWN = office({ ...MUNICIPAL_OFFICES.townCouncilSmall });
+
+function contestsOf(target: OfficeRef, year: number) {
+  return rules.contests({ office: target, year }).map((c) => [c.date, c.kind, c.party]);
+}
+
+function tracksOf(target: OfficeRef, contest: ContestRef) {
+  return rules.filingTracks({ office: target, contest });
+}
+
+function general(date: string): ContestRef {
+  return { date, kind: 'general', party: null };
+}
+
+function primary(date: string): ContestRef {
+  return { date, kind: 'primary', party: 'democratic' };
+}
+
+describe('Indiana municipal family', () => {
+  const checks: readonly [string, (input: StateSuiteInput) => readonly SuiteProblem[]][] = [
+    ['matches the official calendar', checkMatchesCalendar],
+    ['cites its statute', checkCitesStatute],
+    ['respects valid_from', checkValidFrom],
+    ['three years per rule, one with a roll', checkThreeYearsAndRoll],
+    ['the source is official', checkOfficialSource],
+    ['a party-primary and an independent filer per partisan office type', checkPartyAndIndependent],
+  ];
+  describe('fixtures reproduce the published calendars', () => {
+    for (const [name, check] of checks) {
+      it(name, async () => {
+        await eachZone(() => {
+          expect(check(suite)).toEqual([]);
+        });
+      });
+    }
+    it('zone-proof', async () => {
+      expect(await checkZoneProof(suite)).toEqual([]);
+    });
+  });
+
+  it('the published 2026 calendar is present and 2024 has no contest of this family', () => {
+    // The township offices are elected in 2026 (and 2022); cities and towns in 2023 and 2027. The
+    // 2024 calendar elects none of this family's offices, so its fixture is the statewide
+    // family's; the state test checks both years over every family's fixtures.
+    const years = new Set(
+      IN_MUNICIPAL_FIXTURES.flatMap((f) => f.cases.map((c) => Number(c.contest.date.slice(0, 4)))),
+    );
+    expect([...years].sort()).toEqual([2022, 2023, 2026, 2027]);
+    for (const target of [MAYOR, TRUSTEE, BOARD, LARGE_TOWN, SMALL_TOWN]) {
+      expect(contestsOf(target, 2024)).toEqual([]);
+    }
+  });
+
+  it('ids carry the family prefix', () => {
+    // That each id is named by an entry of data/templates/in/municipal.yaml is asserted where the
+    // fragment is read: pipeline/stages/pilots/in.municipal.test.ts.
+    expect(inMunicipalPart.family).toBe('municipal');
+    const ids = [...inMunicipalPart.schedules, ...inMunicipalPart.trackSets];
+    expect(ids).toEqual([
+      IN_MUNI_MUNICIPAL,
+      IN_MUNI_TOWN,
+      IN_MUNI_TOWNSHIP,
+      IN_MUNI_PARTISAN,
+      IN_MUNI_TOWN_PARTISAN,
+    ]);
+    for (const id of ids) {
+      expect(id.startsWith('in_muni_'), id).toBe(true);
+    }
+  });
+
+  it('one track of each kind', () => {
+    const cases = IN_MUNICIPAL_FIXTURES.flatMap((f) => f.cases);
+    expect(cases.length).toBeGreaterThan(0);
+    for (const c of cases) {
+      const kinds = tracksOf(office({ ...c.office }), c.contest).map((t) => t.track);
+      expect(new Set(kinds).size, c.id).toBe(kinds.length);
+    }
+    expect(tracksOf(MAYOR, primary('2027-05-04')).map((t) => t.track)).toEqual(['party_primary']);
+    expect(tracksOf(MAYOR, general('2027-11-02')).map((t) => t.track)).toEqual([
+      'independent',
+      'write_in',
+    ]);
+    expect(tracksOf(SMALL_TOWN, general('2027-11-02')).map((t) => t.track)).toEqual([
+      'party_primary',
+      'independent',
+      'write_in',
+    ]);
+  });
+
+  it('run plans pass the shared check', () => {
+    expect(inMunicipalPart.runPlanOfficeTypes).toEqual([
+      'mayor',
+      'city-council',
+      'city-officer',
+      'township-board',
+      'township-officer',
+    ]);
+    const kinds: readonly TrackKind[] = ['party_primary', 'independent', 'write_in'];
+    for (const type of inMunicipalPart.runPlanOfficeTypes) {
+      for (const kind of kinds) {
+        const t = inMunicipalPart.runPlan(type, kind, '2027-01-06');
+        expect(t, `${type} ${kind}`).not.toBeNull();
+        if (t === null) continue;
+        assertRunPlanTemplate(t, 'IN');
+        expect(t.steps.map((s) => [s.id, s.anchor])).toEqual([
+          ['check_eligibility', null],
+          ['choose_ballot_line', null],
+          ['collect_signatures', 'petition_due'],
+          ['prepare_declaration', 'closes_on'],
+          ['pay_filing_fee', 'closes_on'],
+          ['file_paperwork', 'closes_on'],
+          ['confirm_on_ballot', null],
+        ]);
+      }
+      expect(inMunicipalPart.runPlan(type, 'nonpartisan', '2027-01-06')).toBeNull();
+      expect(inMunicipalPart.runPlan(type, null, '2027-01-06')).toBeNull();
+    }
+    expect(inMunicipalPart.runPlan('county-clerk', 'party_primary', '2027-01-06')).toBeNull();
+  });
+
+  it('the 2026 declaration window closes at the stated hour', () => {
+    // A township trustee's declaration for the May 5, 2026 primary: January 7 to noon, February 6.
+    const [declaration] = tracksOf(TRUSTEE, primary('2026-05-05'));
+    expect([
+      declaration?.track,
+      declaration?.opensOn?.value,
+      declaration?.closesOn.value,
+      declaration?.closesTime?.value,
+      declaration?.withdrawalDeadline?.value,
+    ]).toEqual(['party_primary', '2026-01-07', '2026-02-06', '12:00', '2026-02-13']);
+    expect(declaration?.closesTime?.citation.quote).toContain('noon (prevailing local time)');
+    expect(declaration?.closesOn.citation.citation).toBe('IC 3-8-2-4; IC 3-8-2-5; IC 3-8-2-6');
+    expect(declaration?.signatures?.value).toEqual({ kind: 'none' });
+    expect(declaration?.whereToFile?.value).toBe('the county election board');
+  });
+
+  it('the odd-year municipal primary', () => {
+    // Cities and large towns elect in 2023 and 2027 (the brief's 2025 is no municipal year:
+    // municipal elections fall in the odd year between the non-presidential and presidential ones).
+    const cycle: [string, string, string | null][] = [
+      ['2027-05-04', 'primary', 'democratic'],
+      ['2027-05-04', 'primary', 'republican'],
+      ['2027-11-02', 'general', null],
+    ];
+    const council = office({ ...MUNICIPAL_OFFICES.cityCommonCouncil });
+    expect(contestsOf(council, 2027)).toEqual(cycle);
+    expect(contestsOf(LARGE_TOWN, 2027)).toEqual(cycle);
+    for (const year of [2024, 2025, 2026, 2028, 2029, 2030]) {
+      expect(contestsOf(council, year), String(year)).toEqual([]);
+    }
+    expect(contestsOf(council, 2031)[0]).toEqual(['2031-05-06', 'primary', 'democratic']);
+    expect(primaryDate(2023)).toBe('2023-05-02');
+  });
+
+  it("a small town's municipal year has no primary, and its candidates declare for the convention", () => {
+    expect(contestsOf(SMALL_TOWN, 2027)).toEqual([['2027-11-02', 'general', null]]);
+    const [convention] = tracksOf(SMALL_TOWN, general('2027-11-02'));
+    expect([
+      convention?.track,
+      convention?.closesOn.value,
+      convention?.closesTime?.value,
+      convention?.whereToFile?.value,
+    ]).toEqual(['party_primary', '2027-08-02', '12:00', 'the county clerk']);
+    expect(convention?.closesOn.citation.citation).toBe('IC 3-8-5-10.5; IC 3-5-4-1.5');
+    // August 1, 2023 was a Tuesday.
+    expect(tracksOf(SMALL_TOWN, general('2023-11-07'))[0]?.closesOn.value).toBe('2023-08-01');
+    // In an even year a small town that elects then nominates at the primary.
+    expect(tracksOf(SMALL_TOWN, general('2026-11-03')).map((t) => t.track)).toEqual([
+      'independent',
+      'write_in',
+    ]);
+  });
+
+  it('a town in Marion County holds a primary whatever its population', () => {
+    const marion = office({ ...MUNICIPAL_OFFICES.townCouncilSmall, countyGeoid: '18097' });
+    expect(isSmallTown(marion)).toBe(false);
+    expect(isSmallTown(SMALL_TOWN)).toBe(true);
+    expect(isSmallTown(LARGE_TOWN)).toBe(false);
+    expect(isSmallTown(office({ ...MUNICIPAL_OFFICES.townCouncilSmall, population: 3500 }))).toBe(
+      false,
+    );
+    expect(isSmallTown(office({ ...MUNICIPAL_OFFICES.townCouncilSmall, population: null }))).toBe(
+      false,
+    );
+    expect(contestsOf(marion, 2027).map((c) => c[1])).toEqual(['primary', 'primary', 'general']);
+  });
+
+  it('township offices are elected every fourth even year; Marion boards from 2028', () => {
+    const cycle = (year: number, may: string, nov: string): [string, string, string | null][] => [
+      [may, 'primary', 'democratic'],
+      [may, 'primary', 'republican'],
+      [nov, 'general', null],
+    ];
+    expect(contestsOf(TRUSTEE, 2026)).toEqual(cycle(2026, '2026-05-05', '2026-11-03'));
+    expect(contestsOf(BOARD, 2030)).toEqual(cycle(2030, '2030-05-07', '2030-11-05'));
+    for (const year of [2023, 2024, 2027, 2028]) {
+      expect(contestsOf(TRUSTEE, year), String(year)).toEqual([]);
+    }
+    const marionBoard = office({ ...MUNICIPAL_OFFICES.townshipBoard, countyGeoid: '18097' });
+    expect(contestsOf(marionBoard, 2026)).toEqual([]);
+    expect(contestsOf(marionBoard, 2028)).toEqual(cycle(2028, '2028-05-02', '2028-11-07'));
+    // A Marion County trustee is elected with every other trustee.
+    const marionTrustee = office({ ...MUNICIPAL_OFFICES.townshipTrustee, countyGeoid: '18097' });
+    expect(contestsOf(marionTrustee, 2026).length).toBe(3);
+  });
+
+  it('petitions and write-ins roll off a closed day', () => {
+    const petition = (target: OfficeRef, date: string) =>
+      tracksOf(target, general(date)).find((t) => t.track === 'independent');
+    // July 15, 2023 was a Saturday; June 30, 2024 a Sunday (a town that elects in 2024).
+    expect(petition(MAYOR, '2023-11-07')?.closesOn.value).toBe('2023-07-17');
+    expect(petition(LARGE_TOWN, '2024-11-05')?.petitionDue?.value).toBe('2024-07-01');
+    // The petition nominee's July 15 withdrawal is first published for 2023.
+    expect(petition(TRUSTEE, '2022-11-08')?.withdrawalDeadline).toBeNull();
+    expect(petition(TRUSTEE, '2026-11-03')?.withdrawalDeadline?.value).toBe('2026-07-15');
+    const writeIn = (date: string) =>
+      tracksOf(TRUSTEE, general(date)).find((t) => t.track === 'write_in')?.closesOn.value;
+    // July 3, 2026 is the observed Independence Day.
+    expect(writeIn('2026-11-03')).toBe('2026-07-06');
+    expect(writeIn('2030-11-05')).toBe('2030-07-03');
+  });
+
+  it('a Central county keeps local dates', () => {
+    // Lake County (Central zone): the same calendar dates as an Eastern county (00 section 4.3).
+    const central = office({ ...MUNICIPAL_OFFICES.townshipTrustee, countyGeoid: '18089' });
+    const dates = (target: OfficeRef) =>
+      tracksOf(target, primary('2026-05-05')).map((t) => [t.opensOn?.value, t.closesOn.value]);
+    expect(dates(central)).toEqual(dates(TRUSTEE));
+    expect(dates(central)).toEqual([['2026-01-07', '2026-02-06']]);
+  });
+
+  it('a contest before the texts read takes no papers', () => {
+    expect(tracksOf(MAYOR, primary('2019-05-07'))).toEqual([]);
+    expect(tracksOf(MAYOR, { date: '2027-05-25', kind: 'primary_runoff', party: null })).toEqual(
+      [],
+    );
+  });
+
+  it('certification is the second Monday after the election', () => {
+    const at = (contest: ContestRef) =>
+      rules.certificationDate({ office: MAYOR, contest })?.value ?? null;
+    expect(at(general('2027-11-02'))).toBe('2027-11-15');
+    expect(at(primary('2027-05-04'))).toBe('2027-05-17');
+    expect(at({ date: '2027-05-04', kind: 'primary_runoff', party: null })).toBeNull();
+  });
+
+  it('no computed date in a fixture', () => {
+    // data/wave-dates.yaml's Indiana row (basis computed_from_statute) opens 2028-01-05.
+    const text = JSON.stringify(IN_MUNICIPAL_FIXTURES);
+    expect(text).not.toContain('2028-01-05');
+    expect(text.match(/202[89]-\d\d-\d\d/g)).toBeNull();
+  });
+});

@@ -81,6 +81,16 @@ export const PipelineEnvSchema = z.object({
     .max(MAX_VALUE_LENGTH)
     .optional(),
   LOCAL_LLM_MODEL: z.string().min(1).max(100).optional(),
+  // PIPE-run-records: set by GitHub Actions; absent on a run by hand.
+  GITHUB_WORKFLOW_REF: z.string().max(MAX_VALUE_LENGTH).optional(),
+  GITHUB_JOB: z.string().max(MAX_VALUE_LENGTH).optional(),
+  GITHUB_EVENT_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
+  GITHUB_RUN_ATTEMPT: z
+    .string()
+    .regex(/^[1-9]\d{0,5}$/)
+    .optional(),
+  // PIPE-owner-saves: the owner's folder of files saved by hand; absent on GitHub Actions.
+  OWNER_SAVES_DIR: z.string().max(MAX_VALUE_LENGTH).optional(),
 });
 
 export type PipelineEnv = Readonly<{
@@ -107,6 +117,16 @@ export type PipelineEnv = Readonly<{
   LOCAL_LLM_ENDPOINT?: string | undefined;
   /** The local model's name (OI-local-model). */
   LOCAL_LLM_MODEL?: string | undefined;
+  /** `<owner>/<repo>/.github/workflows/<file>@<ref>` on GitHub Actions; only the run record reads it, for the file name. */
+  GITHUB_WORKFLOW_REF?: string | undefined;
+  /** The workflow job's id on GitHub Actions. */
+  GITHUB_JOB?: string | undefined;
+  /** The event that started the workflow on GitHub Actions (`schedule`, `workflow_dispatch`, ...). */
+  GITHUB_EVENT_NAME?: string | undefined;
+  /** The run's attempt number on GitHub Actions. */
+  GITHUB_RUN_ATTEMPT?: number | undefined;
+  /** An absolute path outside the repository: the folder `owner-saves load --from dir` reads (PIPE-owner-saves). */
+  OWNER_SAVES_DIR?: string | undefined;
 }>;
 
 /**
@@ -146,6 +166,12 @@ export function loadEnv(
     isCi: parsed.CI === 'true',
     LOCAL_LLM_ENDPOINT: parsed.LOCAL_LLM_ENDPOINT,
     LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,
+    GITHUB_WORKFLOW_REF: parsed.GITHUB_WORKFLOW_REF,
+    GITHUB_JOB: parsed.GITHUB_JOB,
+    GITHUB_EVENT_NAME: parsed.GITHUB_EVENT_NAME,
+    GITHUB_RUN_ATTEMPT:
+      parsed.GITHUB_RUN_ATTEMPT === undefined ? undefined : Number(parsed.GITHUB_RUN_ATTEMPT),
+    OWNER_SAVES_DIR: parsed.OWNER_SAVES_DIR,
   });
   const missing: { variable: string; ownerInput: string }[] = [];
   if (env.FEC_API_KEY === null) {

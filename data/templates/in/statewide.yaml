@@ -1,0 +1,503 @@
+schema_version: 1
+state: 'IN'
+calendar_pages:
+  - url: 'https://www.in.gov/sos/elections/candidate-information/'
+    scope: 'state'
+    notes: 'Election Division: candidate information, with the candidate guide and the calendar brochure'
+  - url: 'https://www.in.gov/sos/elections/election-administrators-portal/'
+    scope: 'state'
+    notes: "Election Division: the election calendar, Election Administrator's Edition"
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Indiana'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
+        quote: 'At the state level, the constitutional office holders are governor and lieutenant governor, secretary of state, auditor of state, and treasurer of state.'
+        citation: 'Ind. Const. art. 5, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
+      quote: 'At the state level, the constitutional office holders are governor and lieutenant governor, secretary of state, auditor of state, and treasurer of state.'
+      citation: 'Ind. Const. art. 5, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.in.gov/core/democracy.html'
+      quote: 'The Governor, elected for a four-year term, heads the executive branch.'
+      citation: 'Ind. Const. art. 5, sec. 1'
+    term_limit_terms: null
+    schedule: 'in_primary'
+    track_set: 'in_partisan'
+    partisan:
+      value: true
+      source_url: 'https://enr.indianavoters.in.gov/archive/2024General/data/statewideElectionsC_A.json'
+      quote: 'The two major political parties nominate their party’s candidate for governor in a primary election.'
+      citation: 'IC 3-10-1-3'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(3) must be thirty (30) years old upon taking office; and'
+        citation: 'IC 3-8-1-9'
+      - kind: 'residency'
+        value: 'resided in Indiana for at least five years before the election'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(2) must have resided in the state for at least five (5) years before the election;'
+        citation: 'IC 3-8-1-9'
+      - kind: 'other'
+        value: 'United States citizen for at least five years before the election'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(1) must have been a United States citizen for at least five (5) years before the election;'
+        citation: 'IC 3-8-1-9'
+      - kind: 'other'
+        value: 'may hold no other office of the United States or of Indiana upon taking office'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(4) may not hold any other office of the United States or of this state upon taking office;'
+        citation: 'IC 3-8-1-9'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Indiana'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
+        quote: 'At the state level, the constitutional office holders are governor and lieutenant governor, secretary of state, auditor of state, and treasurer of state.'
+        citation: 'Ind. Const. art. 5, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
+      quote: 'At the state level, the constitutional office holders are governor and lieutenant governor, secretary of state, auditor of state, and treasurer of state.'
+      citation: 'Ind. Const. art. 5, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://enr.indianavoters.in.gov/archive/2024General/data/statewideElectionsC_A.json'
+      quote: 'The lieutenant governor serves the same four-year term as the governor.'
+      citation: 'Ind. Const. art. 5, sec. 1'
+    term_limit_terms: null
+    schedule: 'in_convention'
+    track_set: 'in_convention_office'
+    partisan:
+      value: true
+      source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+      quote: 'In 2024, major party candidates for statewide office – Lieutenant Governor and Attorney General – are nominated at their party’s convention and will not appear on the primary election ballot held in May.'
+      citation: 'IC 3-8-4-2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(3) must be thirty (30) years old upon taking office; and'
+        citation: 'IC 3-8-1-9'
+      - kind: 'residency'
+        value: 'resided in Indiana for at least five years before the election'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(2) must have resided in the state for at least five (5) years before the election;'
+        citation: 'IC 3-8-1-9'
+      - kind: 'other'
+        value: 'United States citizen for at least five years before the election'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(1) must have been a United States citizen for at least five (5) years before the election;'
+        citation: 'IC 3-8-1-9'
+      - kind: 'other'
+        value: 'may hold no other office of the United States or of Indiana upon taking office'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(4) may not hold any other office of the United States or of this state upon taking office;'
+        citation: 'IC 3-8-1-9'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Indiana Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: 'Candidates for the office of attorney general from the Democratic or Republican Party will be nominated at their respective state conventions. (IC 3-8-4-2)'
+        citation: 'IC 3-8-4-2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+      quote: 'Candidates for the office of attorney general from the Democratic or Republican Party will be nominated at their respective state conventions. (IC 3-8-4-2)'
+      citation: 'IC 3-8-4-2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years: null
+    term_limit_terms: null
+    schedule: 'in_convention'
+    track_set: 'in_convention_office'
+    partisan:
+      value: true
+      source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+      quote: 'In 2024, major party candidates for statewide office – Lieutenant Governor and Attorney General – are nominated at their party’s convention and will not appear on the primary election ballot held in May.'
+      citation: 'IC 3-8-4-2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resided in Indiana for at least two years before the election'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(1) have resided in Indiana for at least two (2) years before the election; and'
+        citation: 'IC 3-8-1-10'
+      - kind: 'other'
+        value: 'admitted to the practice of law in Indiana for at least five years upon taking office'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(2) have been admitted to the practice of law in Indiana for at least five (5) years upon taking office.'
+        citation: 'IC 3-8-1-10'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Indiana Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: 'There shall be elected, by the voters of the state, a Secretary, an Auditor [State Comptroller] and a Treasurer of State, who shall, severally, hold their offices for four years.'
+        citation: 'Ind. Const. art. 6, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'There shall be elected, by the voters of the state, a Secretary, an Auditor [State Comptroller] and a Treasurer of State, who shall, severally, hold their offices for four years.'
+      citation: 'Ind. Const. art. 6, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'There shall be elected, by the voters of the state, a Secretary, an Auditor [State Comptroller] and a Treasurer of State, who shall, severally, hold their offices for four years.'
+      citation: 'Ind. Const. art. 6, sec. 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'no person shall be eligible to either of said offices, more than eight years in any period of twelve years.'
+      citation: 'Ind. Const. art. 6, sec. 1'
+    schedule: 'in_convention'
+    track_set: 'in_convention_office'
+    partisan:
+      value: true
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'In 2026, major party candidates for statewide office – Secretary of State, State Comptroller, and Treasurer of State – are nominated at their party’s convention and will not appear on the primary election ballot held in May.'
+      citation: 'IC 3-8-4-2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-comptroller'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Indiana State Comptroller'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: 'There shall be elected, by the voters of the state, a Secretary, an Auditor [State Comptroller] and a Treasurer of State, who shall, severally, hold their offices for four years.'
+        citation: 'Ind. Const. art. 6, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'There shall be elected, by the voters of the state, a Secretary, an Auditor [State Comptroller] and a Treasurer of State, who shall, severally, hold their offices for four years.'
+      citation: 'Ind. Const. art. 6, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'There shall be elected, by the voters of the state, a Secretary, an Auditor [State Comptroller] and a Treasurer of State, who shall, severally, hold their offices for four years.'
+      citation: 'Ind. Const. art. 6, sec. 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'no person shall be eligible to either of said offices, more than eight years in any period of twelve years.'
+      citation: 'Ind. Const. art. 6, sec. 1'
+    schedule: 'in_convention'
+    track_set: 'in_convention_office'
+    partisan:
+      value: true
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'In 2026, major party candidates for statewide office – Secretary of State, State Comptroller, and Treasurer of State – are nominated at their party’s convention and will not appear on the primary election ballot held in May.'
+      citation: 'IC 3-8-4-2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.in.gov/comptroller/'
+  - key: 'treasurer-of-state'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Indiana Treasurer of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: 'There shall be elected, by the voters of the state, a Secretary, an Auditor [State Comptroller] and a Treasurer of State, who shall, severally, hold their offices for four years.'
+        citation: 'Ind. Const. art. 6, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'There shall be elected, by the voters of the state, a Secretary, an Auditor [State Comptroller] and a Treasurer of State, who shall, severally, hold their offices for four years.'
+      citation: 'Ind. Const. art. 6, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'There shall be elected, by the voters of the state, a Secretary, an Auditor [State Comptroller] and a Treasurer of State, who shall, severally, hold their offices for four years.'
+      citation: 'Ind. Const. art. 6, sec. 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'no person shall be eligible to either of said offices, more than eight years in any period of twelve years.'
+      citation: 'Ind. Const. art. 6, sec. 1'
+    schedule: 'in_convention'
+    track_set: 'in_convention_office'
+    partisan:
+      value: true
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'In 2026, major party candidates for statewide office – Secretary of State, State Comptroller, and Treasurer of State – are nominated at their party’s convention and will not appear on the primary election ballot held in May.'
+      citation: 'IC 3-8-4-2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6023523'
+    roster_url: 'https://www.in.gov/tos/'
+legislature:
+  - office_type: 'state-senate'
+    title: 'Indiana State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts:
+          [
+            '1',
+            '4',
+            '6',
+            '11',
+            '14',
+            '15',
+            '17',
+            '19',
+            '21',
+            '22',
+            '23',
+            '25',
+            '26',
+            '27',
+            '29',
+            '31',
+            '38',
+            '39',
+            '41',
+            '43',
+            '45',
+            '46',
+            '47',
+            '48',
+            '49',
+          ]
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts:
+          [
+            '2',
+            '3',
+            '5',
+            '7',
+            '8',
+            '9',
+            '10',
+            '12',
+            '13',
+            '16',
+            '18',
+            '20',
+            '24',
+            '28',
+            '30',
+            '32',
+            '33',
+            '34',
+            '35',
+            '36',
+            '37',
+            '40',
+            '42',
+            '44',
+            '50',
+          ]
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://enr.indianavoters.in.gov/archive/2024General/data/statewideElectionsC_A.json'
+      quote: 'Indiana Senators serve four-year terms without term limits.'
+      citation: 'Ind. Const. art. 4, sec. 3'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'Candidates for a state legislative office from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+      citation: 'IC 3-8-2-5'
+    pay: null
+    schedule: 'in_primary'
+    track_set: 'in_partisan'
+    powers: []
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen at the time of the election'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(1) Be a United States citizen at the time of election;'
+        citation: 'IC 3-8-1-13'
+      - kind: 'residency'
+        value: 'resided in Indiana for at least two years and in the senate district for at least one year before the election'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(2) Have resided in the state for at least two (2) years and in the senate district for at least one (1) year before the election; and'
+        citation: 'IC 3-8-1-13'
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(3) Be at least twenty-five (25) years old upon taking office;'
+        citation: 'IC 3-8-1-13'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'Indiana State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://enr.indianavoters.in.gov/archive/2024General/data/statewideElectionsC_A.json'
+      quote: 'Members are elected to two-year terms without term limits.'
+      citation: 'Ind. Const. art. 4, sec. 3'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'Candidates for a state legislative office from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+      citation: 'IC 3-8-2-5'
+    pay: null
+    schedule: 'in_primary'
+    track_set: 'in_partisan'
+    powers: []
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen at the time of the election'
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: '(1) Be a United States citizen at the time of the election;'
+        citation: 'IC 3-8-1-14'
+      - kind: 'residency'
+        value: 'resided in Indiana for at least two years and in the house district for at least one year before the election'
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: '(2) Have resided in the state for at least two (2) years and in the house district for at least one (1) year before the election; and'
+        citation: 'IC 3-8-1-14'
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: '(3) Be at least twenty-one (21) years old upon taking office;'
+        citation: 'IC 3-8-1-14'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://enr.indianavoters.in.gov/archive/2024General/data/statewideElectionsC_A.json'
+      quote: 'The two major political parties nominate their party’s district candidates,'
+      citation: 'IC 3-10-1-3'
+    schedule: 'in_primary'
+    track_set: 'in_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://enr.indianavoters.in.gov/archive/2024General/data/statewideElectionsC_A.json'
+      quote: "The two major political parties nominate their party's candidate in the primary election."
+      citation: 'IC 3-10-1-3'
+    schedule: 'in_primary'
+    track_set: 'in_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'registered to vote in the election district by the deadline for filing the declaration, petition or certificate of nomination'
+    source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+    quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+    citation: 'IC 3-8-1-1(b)'

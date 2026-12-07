@@ -188,6 +188,34 @@ describe('officeContests: the years a cited source gives (D-923)', () => {
     ]);
   });
 
+  it('a body elected in part with no stated split is elected at each regular election, seats up unknown (D-993)', () => {
+    // A five-member board with four-year terms on the two-year county schedule, which the law
+    // elects in parts at each regular election without saying which seats when.
+    const board = ref({ stagger: [], elected_in_part: true });
+    const office = officeContests(board, 'ZZ', ZZ_RULES, TODAY);
+    expect(office.yearsUnknown).toBe(false);
+    expect(summary(office.contests)).toEqual([
+      ['2026-05-05', 'primary', 'democratic', null],
+      ['2026-05-05', 'primary', 'republican', null],
+      ['2026-11-03', 'general', null, null],
+      ['2028-05-02', 'primary', 'democratic', null],
+      ['2028-05-02', 'primary', 'republican', null],
+      ['2028-11-07', 'general', null, null],
+    ]);
+    expect(nextElecting(office.contests, TODAY)?.seatsUp).toBeNull();
+    // The same board without the mark keeps D-923's term check: no year is guessed.
+    expect(officeContests(ref({ stagger: [] }), 'ZZ', ZZ_RULES, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: true,
+    });
+    // A board whose stagger groups state the split keeps them, as before.
+    expect(
+      summary(officeContests({ ...ref({}), elected_in_part: true }, 'ZZ', ZZ_RULES, TODAY).contests)
+        .filter((c) => c[1] === 'general')
+        .map((c) => c[3]),
+    ).toEqual([3, 2]);
+  });
+
   it('a four-year office with a stagger group is elected only in the years the group names', () => {
     const anchored = officeContests(
       sheriff({ term_years: 4, stagger: [{ group: 'A', seats: 1, every: 4, first: 2022 }] }),
@@ -236,6 +264,36 @@ describe('officeContests: the years a cited source gives (D-923)', () => {
     ]);
   });
 
+  it('a Senate district has two seats and one up', () => {
+    // Two seats, a four-year term, one seat elected every two years: each seat once a term.
+    const senate = ref({
+      template_key: null,
+      office_type_id: 'state-senate',
+      jurisdiction_kind: 'state',
+      schedule: 'zz_state_general',
+      stagger: [{ group: 'A', seats: 1, every: 2, first: 2022 }],
+      stagger_group: null,
+      seats: 2,
+      body_size: null,
+      term_years: 4,
+    });
+    const contests = officeContests(senate, 'ZZ', ZZ_RULES, TODAY);
+    expect(contests.yearsUnknown).toBe(false);
+    expect(summary(contests.contests).filter((c) => c[1] === 'general')).toEqual([
+      ['2026-11-03', 'general', null, 1],
+      ['2028-11-07', 'general', null, 1],
+    ]);
+    // A cycle that does not divide the term still anchors nothing.
+    expect(
+      officeContests(
+        { ...senate, stagger: [{ group: 'A', seats: 1, every: 3, first: 2022 }] },
+        'ZZ',
+        ZZ_RULES,
+        TODAY,
+      ),
+    ).toEqual({ contests: [], yearsUnknown: true });
+  });
+
   it('an office whose next contest is past the window keeps its years known', () => {
     const senator = ref({
       template_key: null,
@@ -270,6 +328,52 @@ describe('officeContests: the years a cited source gives (D-923)', () => {
     expect(
       officeContests(sheriff({ term_years: 4, template_key: 'other' }), 'ZZ', keyed, TODAY),
     ).toEqual({ contests: [], yearsUnknown: true });
+  });
+
+  it('a key that only cites its own section for the same contests gives no years of its own', () => {
+    // A module that dates one key's election with its own section (the same day, another citation)
+    // says nothing more about which years are the office's: the term check stands (D-923).
+    const recited: StateRules = {
+      ...ZZ_RULES,
+      contests: (input) =>
+        ZZ_RULES.contests(input).map((contest) =>
+          input.office.templateKey === 'sheriff'
+            ? {
+                ...contest,
+                dateCitation: { ...contest.dateCitation, citation: 'ZZ Fixture Code 99' },
+              }
+            : contest,
+        ),
+    };
+    expect(officeContests(sheriff({ term_years: 4 }), 'ZZ', recited, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: true,
+    });
+    // Nor does that section's coming into force after the schedule's own: the years before it have
+    // no contest under the key, and the same contests after.
+    const later: StateRules = {
+      ...ZZ_RULES,
+      contests: (input) =>
+        input.office.templateKey === 'sheriff' && input.year < 2024 ? [] : recited.contests(input),
+    };
+    expect(officeContests(sheriff({ term_years: 4 }), 'ZZ', later, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: true,
+    });
+    // A key whose contests differ in what decides the years (here, a primary that elects outright)
+    // still gives years of its own.
+    const outright: StateRules = {
+      ...ZZ_RULES,
+      contests: (input) =>
+        ZZ_RULES.contests(input).map((contest) =>
+          input.office.templateKey === 'sheriff' && contest.kind === 'primary'
+            ? { ...contest, electsOutright: true }
+            : contest,
+        ),
+    };
+    expect(officeContests(sheriff({ term_years: 4 }), 'ZZ', outright, TODAY).yearsUnknown).toBe(
+      false,
+    );
   });
 
   it('an office the rules never elect has unknown years', () => {

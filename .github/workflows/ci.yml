@@ -57,6 +57,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      # The integration projects' parallel files open more connections than the default 100.
+      - uses: ./.github/actions/postgres-connections
+        with:
+          container: ${{ job.services.postgres.id }}
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"

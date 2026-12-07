@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'CO'
+name: 'Colorado'
+rules_module: 'co'
+notes: null

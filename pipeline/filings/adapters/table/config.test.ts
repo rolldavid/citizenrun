@@ -1,0 +1,248 @@
+import { readFileSync } from 'node:fs';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { DataFileError, parseYaml } from '../../../lib/yaml.ts';
+import {
+  TableAdapterConfigSchema,
+  checkTableAdapterConfig,
+  loadTableAdapterConfigs,
+  parseTableAdapterConfig,
+} from './config.ts';
+
+const FIXTURES = join(import.meta.dirname, '__fixtures__');
+
+function fixtureText(name: string): string {
+  return readFileSync(join(FIXTURES, name), 'utf8');
+}
+
+/** A fixture configuration as plain data, to change one field at a time. */
+function raw(name: 'zz-fixture-county.yaml' | 'zz-fixture-state.yaml'): Record<string, unknown> {
+  return structuredClone(parseYaml(fixtureText(name), name) as Record<string, unknown>);
+}
+
+/** The paths of the schema's problems with `value`; empty when it is accepted. */
+function problems(value: unknown): string[] {
+  const result = TableAdapterConfigSchema.safeParse(value);
+  return result.success ? [] : result.error.issues.map((issue) => issue.path.join('.'));
+}
+
+function columnsOf(config: Record<string, unknown>): Record<string, unknown> {
+  return config['columns'] as Record<string, unknown>;
+}
+
+function rulesOf(config: Record<string, unknown>): Record<string, unknown>[] {
+  return config['contest_rules'] as Record<string, unknown>[];
+}
+
+describe('TableAdapterConfigSchema', () => {
+  it('accepts both fixture configurations', () => {
+    const county = parseTableAdapterConfig(fixtureText('zz-fixture-county.yaml'), 'county');
+    expect(county.format).toBe('html');
+    expect(county.contest_rules.map((rule) => rule.jurisdiction)).toEqual([
+      'list',
+      'list',
+      'list',
+      'list',
+      'row',
+    ]);
+    const state = parseTableAdapterConfig(fixtureText('zz-fixture-state.yaml'), 'state');
+    expect(state.presence_status).toBe('filed');
+    expect(state.status_map).toEqual({});
+    expect(state.contest_rules[0]?.case.district_text).toBe('DISTRICT 12');
+  });
+
+  it('refuses a configuration with a required field unmapped', () => {
+    const noOffice = raw('zz-fixture-county.yaml');
+    delete columnsOf(noOffice)['office'];
+    expect(problems(noOffice)).toContain('columns.office');
+    const noName = raw('zz-fixture-county.yaml');
+    delete columnsOf(noName)['name'];
+    expect(problems(noName)).toContain('columns.name');
+    // The parts without the last name do not name the candidate.
+    const noLast = raw('zz-fixture-state.yaml');
+    delete columnsOf(noLast)['last_name'];
+    expect(problems(noLast)).toContain('columns.name');
+  });
+
+  it('refuses an empty header or an empty heading', () => {
+    const empty = raw('zz-fixture-county.yaml');
+    empty['header'] = [];
+    expect(problems(empty)).toContain('header');
+    const blank = raw('zz-fixture-county.yaml');
+    (blank['header'] as string[])[7] = '  ';
+    expect(problems(blank)).toContain('header.7');
+  });
+
+  it('refuses a contest rule without a fixture case', () => {
+    const config = raw('zz-fixture-county.yaml');
+    delete rulesOf(config)[1]?.['case'];
+    expect(problems(config)).toContain('contest_rules.1.case');
+  });
+
+  it('refuses a case another rule places first, or places as another key', () => {
+    const shadowed = raw('zz-fixture-county.yaml');
+    // A broad first rule takes the sheriff's case before the sheriff rule can.
+    rulesOf(shadowed).unshift({
+      id: 'everything',
+      office_text: '.*',
+      office_key: 'county-row-other',
+      case: { office_text: 'Coroner', office_key: 'county-row-other' },
+    });
+    expect(problems(shadowed)).toEqual(
+      expect.arrayContaining(['contest_rules.1.case', 'contest_rules.2.case']),
+    );
+    const otherKey = raw('zz-fixture-county.yaml');
+    (rulesOf(otherKey)[1]?.['case'] as Record<string, unknown>)['office_key'] = 'county-clerk';
+    expect(problems(otherKey)).toContain('contest_rules.1.case.office_key');
+    const district = raw('zz-fixture-county.yaml');
+    // The commission rule needs a district text its pattern matches.
+    (rulesOf(district)[0]?.['case'] as Record<string, unknown>)['district_text'] = 'At-Large';
+    expect(problems(district)).toContain('contest_rules.0.case');
+  });
+
+  it('refuses a pattern that does not compile', () => {
+    const config = raw('zz-fixture-county.yaml');
+    (rulesOf(config)[0] as Record<string, unknown>)['office_text'] = '^board of (county';
+    expect(problems(config)).toContain('contest_rules.0.office_text');
+  });
+
+  it('maps only allow-listed fields, to headings of the header, never a contact column', () => {
+    const unknownField = raw('zz-fixture-county.yaml');
+    columnsOf(unknownField)['email'] = 'Email';
+    expect(problems(unknownField)).toContain('columns');
+    const notInHeader = raw('zz-fixture-county.yaml');
+    columnsOf(notInHeader)['party'] = 'Party Affiliation';
+    expect(problems(notInHeader)).toContain('columns.party');
+    const contact = raw('zz-fixture-county.yaml');
+    columnsOf(contact)['jurisdiction'] = 'Mailing Address';
+    expect(problems(contact)).toContain('columns.jurisdiction');
+    const twice = raw('zz-fixture-county.yaml');
+    columnsOf(twice)['jurisdiction'] = 'Office';
+    expect(problems(twice)).toContain('columns.jurisdiction');
+    const repeated = raw('zz-fixture-county.yaml');
+    (repeated['header'] as string[]).push('OFFICE');
+    expect(problems(repeated)).toContain('header');
+  });
+
+  it('takes the full name or its parts, the parts last name first', () => {
+    const both = raw('zz-fixture-county.yaml');
+    columnsOf(both)['last_name'] = 'District';
+    delete columnsOf(both)['district'];
+    expect(problems(both)).toContain('columns.name');
+    const order = raw('zz-fixture-state.yaml');
+    order['name_format'] = 'first_last';
+    expect(problems(order)).toContain('name_format');
+  });
+
+  it('takes a status column with its map, or the presence status', () => {
+    const noMap = raw('zz-fixture-county.yaml');
+    noMap['status_map'] = {};
+    expect(problems(noMap)).toContain('status_map');
+    const noPresence = raw('zz-fixture-state.yaml');
+    delete noPresence['presence_status'];
+    expect(problems(noPresence)).toContain('presence_status');
+    const strayMap = raw('zz-fixture-state.yaml');
+    strayMap['status_map'] = { Active: 'filed' };
+    expect(problems(strayMap)).toContain('status_map');
+    const badStatus = raw('zz-fixture-county.yaml');
+    badStatus['status_map'] = { Active: 'won' };
+    expect(problems(badStatus)).toContain('status_map.Active');
+    const twice = raw('zz-fixture-county.yaml');
+    twice['status_map'] = { Active: 'filed', ' active ': 'filed' };
+    expect(problems(twice)).toContain('status_map');
+  });
+
+  it('finds the election in a mapped column or a fixed date', () => {
+    const noColumn = raw('zz-fixture-state.yaml');
+    delete columnsOf(noColumn)['election_date'];
+    expect(problems(noColumn)).toContain('columns.election_date');
+    const fixedWithColumn = raw('zz-fixture-state.yaml');
+    fixedWithColumn['election'] = { from: 'fixed', date: '2027-05-04', kind: 'primary' };
+    expect(problems(fixedWithColumn)).toContain('columns.election_date');
+  });
+
+  it('names the list by one https url, or a page with its link pattern', () => {
+    const both = raw('zz-fixture-county.yaml');
+    both['page'] = 'https://elections.example.test/fixture-county/';
+    both['link_pattern'] = 'candidates';
+    expect(problems(both)).toContain('url');
+    const neither = raw('zz-fixture-county.yaml');
+    delete neither['url'];
+    expect(problems(neither)).toContain('url');
+    const noPattern = raw('zz-fixture-state.yaml');
+    delete noPattern['link_pattern'];
+    expect(problems(noPattern)).toContain('link_pattern');
+    const plain = raw('zz-fixture-county.yaml');
+    plain['url'] = 'http://elections.example.test/fixture-county/candidates.html';
+    expect(problems(plain)).toContain('url');
+  });
+
+  it('refuses another state jurisdiction key', () => {
+    const config = raw('zz-fixture-county.yaml');
+    config['jurisdiction_key'] = 'state:NC';
+    expect(problems(config)).toContain('jurisdiction_key');
+    config['jurisdiction_key'] = 'state:ZZ';
+    expect(problems(config)).toEqual([]);
+  });
+});
+
+describe('checkTableAdapterConfig', () => {
+  const ids = new Set(['county-commission', 'sheriff', 'school-board', 'county-row-other']);
+
+  it('checks the file name, the state and the office keys', () => {
+    const config = parseTableAdapterConfig(fixtureText('zz-fixture-county.yaml'), 'county');
+    expect(checkTableAdapterConfig(config, 'zz-fixture-county.yaml', ids)).toEqual([
+      'zz-fixture-county.yaml: state is not one of the 50 states or DC',
+      'zz-fixture-county.yaml: contest_rules[4].office_key is not an office type of data/office-types.yaml',
+    ]);
+    expect(
+      checkTableAdapterConfig(
+        { ...config, state: 'NC' },
+        'other.yaml',
+        new Set([...ids, 'city-council']),
+      ),
+    ).toEqual(['other.yaml: the file is not named after its source']);
+  });
+});
+
+describe('loadTableAdapterConfigs', () => {
+  let dir: string | null = null;
+
+  afterEach(async () => {
+    if (dir !== null) {
+      await rm(dir, { recursive: true, force: true });
+      dir = null;
+    }
+  });
+
+  it('loads every configuration of the repository', async () => {
+    const configs = await loadTableAdapterConfigs();
+    for (const config of configs) {
+      expect(TableAdapterConfigSchema.parse(config)).toEqual(config);
+    }
+  });
+
+  it('reads a folder of configurations in name order and refuses a wrong one', async () => {
+    dir = await mkdtemp(join(tmpdir(), 'table-adapters-'));
+    expect(await loadTableAdapterConfigs(dir)).toEqual([]);
+    const folder = join(dir, 'filings', 'table-adapters');
+    await mkdir(folder, { recursive: true });
+    await writeFile(
+      join(dir, 'office-types.yaml'),
+      ['county-commission', 'sheriff', 'school-board', 'county-row-other', 'city-council']
+        .map((id) => `- id: ${id}`)
+        .join('\n'),
+    );
+    const county = fixtureText('zz-fixture-county.yaml')
+      .replace('source: zz-fixture-county', 'source: nc-fixture-county')
+      .replace('state: ZZ', 'state: NC');
+    await writeFile(join(folder, 'nc-fixture-county.yaml'), county);
+    await writeFile(join(folder, 'README.md'), 'not a configuration');
+    const configs = await loadTableAdapterConfigs(dir);
+    expect(configs.map((config) => config.source)).toEqual(['nc-fixture-county']);
+    await writeFile(join(folder, 'nc-other.yaml'), county);
+    await expect(loadTableAdapterConfigs(dir)).rejects.toThrow(DataFileError);
+  });
+});

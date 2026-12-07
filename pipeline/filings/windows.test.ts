@@ -1,0 +1,282 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import type { StageId } from '../lib/runner.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { filingsRunContext, memoryBucket, writeStageOutput } from '../testing/filings.ts';
+import { dueThisRun, isOpen, openWindows, stateWindows, windowsFromTracks } from './windows.ts';
+import type { FilingWindow, OpenWindows } from './windows.ts';
+
+// Fixture tracks of two states and one county: WA (Pacific) and NC (Eastern) each have a statewide
+// window from 2027-01-13 to 2027-02-12; NC's county `census:999001` has its own window from
+// 2027-07-05 to 2027-07-16. VA has no stage 5 output.
+const FIXTURES = join(import.meta.dirname, '__fixtures__', 'windows');
+const ZONES: Readonly<Record<string, string>> = {
+  WA: 'America/Los_Angeles',
+  NC: 'America/New_York',
+  VA: 'America/New_York',
+};
+const zoneOf = (state: string): string | null => ZONES[state] ?? null;
+const COUNTY = 'census:999001';
+const OTHER_COUNTY = 'census:999002';
+
+type FixtureFile = Readonly<Record<string, Readonly<Record<string, Record<string, unknown>[]>>>>;
+
+function fixture(name: string): FixtureFile {
+  return JSON.parse(readFileSync(join(FIXTURES, `zz-${name}.json`), 'utf8')) as FixtureFile;
+}
+
+async function fixtureBucket(): Promise<ReturnType<typeof memoryBucket>> {
+  const bucket = memoryBucket();
+  for (const state of ['WA', 'NC']) {
+    for (const [stage, files] of Object.entries(fixture(state.toLowerCase()))) {
+      await writeStageOutput(bucket, stage as StageId, state, files);
+    }
+  }
+  return bucket;
+}
+
+async function openAt(at: string): Promise<OpenWindows> {
+  const bucket = await fixtureBucket();
+  const now = new Date(at);
+  return openWindows(filingsRunContext({ bucket, now }), now, { zoneOf });
+}
+
+/** The UTC instant of `date` at `hour`:29. */
+function runAt(date: string, hour: number): Date {
+  return new Date(`${date}T${String(hour).padStart(2, '0')}:29:00.000Z`);
+}
+
+const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+
+function window(overrides: Partial<FilingWindow> = {}): FilingWindow {
+  return {
+    state: 'WA',
+    jurisdictionKey: null,
+    opensOn: '2027-01-13',
+    closesOn: '2027-02-12',
+    electionDate: '2027-08-03',
+    ...overrides,
+  };
+}
+
+describe('filing windows', () => {
+  it('the day before opening is open', async () => {
+    expect(isOpen(window(), '2027-01-12')).toBe(true);
+    expect(isOpen(window(), '2027-01-11')).toBe(false);
+    // 2027-01-12T20:00Z is noon on 2027-01-12 in WA; 2027-01-11T20:00Z is noon the day before.
+    expect((await openAt('2027-01-12T20:00:00.000Z')).states).toEqual(new Set(['WA', 'NC']));
+    expect((await openAt('2027-01-11T20:00:00.000Z')).states).toEqual(new Set());
+  });
+
+  it('a week after closing is open, the eighth day is not', async () => {
+    expect(isOpen(window(), '2027-02-19')).toBe(true);
+    expect(isOpen(window(), '2027-02-20')).toBe(false);
+    expect((await openAt('2027-02-19T20:00:00.000Z')).states.has('WA')).toBe(true);
+    expect((await openAt('2027-02-20T20:00:00.000Z')).states.has('WA')).toBe(false);
+  });
+
+  it('the zone decides the day', async () => {
+    // 22:00 on 2027-02-19 in WA, 01:00 on 2027-02-20 in NC: the UTC date would close both.
+    const open = await openAt('2027-02-20T06:00:00.000Z');
+    expect(open.states.has('WA')).toBe(true);
+    expect(open.states.has('NC')).toBe(false);
+  });
+
+  it('a county window opens only its county', async () => {
+    const open = await openAt('2027-07-08T14:29:00.000Z');
+    expect(open.jurisdictions).toEqual(new Set([COUNTY]));
+    expect(open.states).toEqual(new Set());
+    const county = { state: 'NC', jurisdictionKey: COUNTY };
+    const otherCounty = { state: 'NC', jurisdictionKey: OTHER_COUNTY };
+    const statewide = { state: 'NC', jurisdictionKey: null };
+    for (const hour of HOURS) {
+      const now = runAt('2027-07-08', hour);
+      expect(dueThisRun(county, open, now)).toBe(true);
+      expect(dueThisRun(statewide, open, now)).toBe(hour === 9);
+      expect(dueThisRun(otherCounty, open, now)).toBe(hour === 9);
+    }
+  });
+
+  it('no tracks, daily', async () => {
+    // WA's and NC's statewide windows are open; VA has no stage 5 output.
+    const open = await openAt('2027-01-20T14:29:00.000Z');
+    expect(open.states).toEqual(new Set(['WA', 'NC']));
+    const adapters = [
+      { state: 'VA' },
+      { state: 'VA', jurisdictionKey: null },
+      { state: 'VA', jurisdictionKey: 'census:999003' },
+    ];
+    for (const adapter of adapters) {
+      for (const hour of HOURS) {
+        expect(dueThisRun(adapter, open, runAt('2027-01-20', hour))).toBe(hour === 9);
+      }
+    }
+    // WA's statewide adapter is due on every run of the same day.
+    for (const hour of HOURS) {
+      expect(dueThisRun({ state: 'WA' }, open, runAt('2027-01-20', hour))).toBe(true);
+    }
+  });
+
+  it('national sources daily', async () => {
+    const open = await openAt('2027-01-20T14:29:00.000Z');
+    for (const id of ['fec', 'fec-f2']) {
+      const source = { id, state: 'US', jurisdictionKey: null };
+      for (const hour of HOURS) {
+        expect(dueThisRun(source, open, runAt('2027-01-20', hour)), `${id} ${String(hour)}`).toBe(
+          hour === 9,
+        );
+      }
+    }
+  });
+});
+
+describe('windowsFromTracks', () => {
+  const offices = [
+    { slug: 'zz-governor', jurisdictionKey: 'state:ZZ' },
+    { slug: 'zz-county-clerk', jurisdictionKey: 'census:999001' },
+  ];
+
+  it('gives one window per jurisdiction and dates, with the earliest election date', () => {
+    const windows = windowsFromTracks(
+      'ZZ',
+      [
+        {
+          officeSlug: 'zz-governor',
+          electionDate: '2027-11-02',
+          opensOn: '2027-06-01',
+          closesOn: '2027-06-15',
+        },
+        {
+          officeSlug: 'zz-governor',
+          electionDate: '2027-08-03',
+          opensOn: '2027-06-01',
+          closesOn: '2027-06-15',
+        },
+        {
+          officeSlug: 'zz-county-clerk',
+          electionDate: '2027-11-02',
+          opensOn: '2027-06-01',
+          closesOn: '2027-06-15',
+        },
+        {
+          officeSlug: 'zz-county-clerk',
+          electionDate: '2027-11-02',
+          opensOn: '2027-07-01',
+          closesOn: '2027-07-15',
+        },
+      ],
+      offices,
+    );
+    expect(windows).toEqual([
+      {
+        state: 'ZZ',
+        jurisdictionKey: null,
+        opensOn: '2027-06-01',
+        closesOn: '2027-06-15',
+        electionDate: '2027-08-03',
+      },
+      {
+        state: 'ZZ',
+        jurisdictionKey: 'census:999001',
+        opensOn: '2027-06-01',
+        closesOn: '2027-06-15',
+        electionDate: '2027-11-02',
+      },
+      {
+        state: 'ZZ',
+        jurisdictionKey: 'census:999001',
+        opensOn: '2027-07-01',
+        closesOn: '2027-07-15',
+        electionDate: '2027-11-02',
+      },
+    ]);
+  });
+
+  it('gives no window for a track with an unknown date or an unlisted office', () => {
+    expect(
+      windowsFromTracks(
+        'ZZ',
+        [
+          {
+            officeSlug: 'zz-governor',
+            electionDate: '2027-11-02',
+            opensOn: null,
+            closesOn: '2027-06-15',
+          },
+          {
+            officeSlug: 'zz-governor',
+            electionDate: '2027-11-02',
+            opensOn: '2027-06-01',
+            closesOn: null,
+          },
+          {
+            officeSlug: 'zz-unlisted',
+            electionDate: '2027-11-02',
+            opensOn: '2027-06-01',
+            closesOn: '2027-06-15',
+          },
+        ],
+        offices,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('stateWindows', () => {
+  it('joins the tracks to their elections and offices across stages 2 and 4', async () => {
+    const bucket = await fixtureBucket();
+    const ctx = filingsRunContext({ bucket, now: '2027-01-20T14:29:00.000Z' });
+    expect(await stateWindows(ctx, 'WA')).toEqual([
+      {
+        state: 'WA',
+        jurisdictionKey: null,
+        opensOn: '2027-01-13',
+        closesOn: '2027-02-12',
+        electionDate: '2027-08-03',
+      },
+    ]);
+    expect(await stateWindows(ctx, 'NC')).toEqual([
+      {
+        state: 'NC',
+        jurisdictionKey: null,
+        opensOn: '2027-01-13',
+        closesOn: '2027-02-12',
+        electionDate: '2027-03-02',
+      },
+      {
+        state: 'NC',
+        jurisdictionKey: COUNTY,
+        opensOn: '2027-07-05',
+        closesOn: '2027-07-16',
+        electionDate: '2027-11-02',
+      },
+    ]);
+    expect(await stateWindows(ctx, 'VA')).toEqual([]);
+  });
+
+  it('reads an incomplete stage 5 output as no window, and says so', async () => {
+    const bucket = await fixtureBucket();
+    // The tracks file no longer matches the hash its _meta.json lists.
+    await bucket.putBytes(
+      bucketKeys.stageOut('s05-deadlines', 'WA', 'filing_tracks.ndjson.gz'),
+      encodeNdjsonGz([]),
+      'application/gzip',
+    );
+    const { log, lines } = captureLogger();
+    const now = new Date('2027-01-20T14:29:00.000Z');
+    const open = await openWindows(filingsRunContext({ bucket, now, log }), now, { zoneOf });
+    expect(open.states).toEqual(new Set(['NC']));
+    expect(lines.map((line) => line.parsed.event)).toContain('filings.windows_incomplete');
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-wa');
+  });
+
+  it("takes each state's zone from data/timezones.yaml by default", async () => {
+    const bucket = await fixtureBucket();
+    const now = new Date('2027-02-20T06:00:00.000Z');
+    const open = await openWindows(filingsRunContext({ bucket, now }), now);
+    expect(open.states).toEqual(new Set(['WA']));
+  });
+});

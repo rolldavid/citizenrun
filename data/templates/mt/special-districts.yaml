@@ -1,0 +1,278 @@
+schema_version: 1
+state: 'MT'
+special_districts:
+  - key: 'rural-fire-district'
+    enabling_statute:
+      value: 'MCA Title 7, chapter 33, part 21 (rural fire districts)'
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0040/0070-0330-0210-0040.html'
+      quote: 'When a board of county commissioners establishes a fire district in any unincorporated territory or incorporated second-class or third-class city or town, the commissioners:'
+      citation: 'MCA 7-33-2104'
+    elected:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0060/0070-0330-0210-0060.html'
+      quote: 'Trustee elections must be conducted in accordance with Title 13, chapter 1, part 5.'
+      citation: 'MCA 7-33-2106(2)'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['^(?!.*service (area|board)).*\bfire\b.*\bdist(rict)?\b']
+    offices:
+      - key: 'rural-fire-district-trustees'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0060/0070-0330-0210-0060.html'
+            quote: 'The five trustees initially appointed by the county commissioners hold staggered terms of office until their successors are elected or appointed and qualified as provided in this section.'
+            citation: 'MCA 7-33-2106(1)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0040/0070-0330-0210-0040.html'
+          quote: 'shall appoint five qualified trustees to govern and manage the fire district.'
+          citation: 'MCA 7-33-2104(2)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0060/0070-0330-0210-0060.html'
+          quote: 'Upon expiration of the terms provided in subsection (1)(b), each subsequent trustee shall serve a 3-year term of office.'
+          citation: 'MCA 7-33-2106(1)(c)'
+        term_limit_terms: null
+        schedule: 'mt_district_may'
+        track_set: 'mt_district_may'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'eligible to vote in the trustee election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0060/0070-0330-0210-0060.html'
+            quote: 'Any person eligible to vote in the election may file a declaration of candidacy for the office of trustee.'
+            citation: 'MCA 7-33-2106(5)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'county-water-sewer-district'
+    enabling_statute:
+      value: 'MCA Title 7, chapter 13, parts 22 and 23 (county water and/or sewer districts)'
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0220/0070-0130-0220-0220.html'
+      quote: 'The provisions of Title 13, chapter 1, part 5, govern all district elections provided for under this part and part 23.'
+      citation: 'MCA 7-13-2222'
+    elected:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0310/0070-0130-0220-0310.html'
+      quote: 'The district shall elect a board of directors, except as provided in subsection (2).'
+      citation: 'MCA 7-13-2231(1)'
+    classifier:
+      function_names:
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '91 - WATER SUPPLY UTILITY'
+        - '80 - SEWERAGE'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '59 - OTHER NATURAL RESOURCES'
+      name_patterns:
+        [
+          '^(?!.*(maintenance|resort area|authority)).*\b(water|sewer)\b.*\b(district|distict|dist|dt)\b',
+        ]
+    offices:
+      - key: 'county-water-sewer-district-directors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0320/0070-0130-0220-0320.html'
+            quote: 'Except as provided in subsection (4), the board of directors must consist of five elected members or three elected members if there are 10 or fewer qualified electors in the district.'
+            citation: 'MCA 7-13-2232(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0320/0070-0130-0220-0320.html'
+          quote: 'Except as provided in subsection (4), the board of directors must consist of five elected members or three elected members if there are 10 or fewer qualified electors in the district.'
+          citation: 'MCA 7-13-2232(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0340/0070-0130-0220-0340.html'
+          quote: 'Except as provided in subsection (3), the term of office of a director must be 4 years.'
+          citation: 'MCA 7-13-2234(2)'
+        term_limit_terms: null
+        schedule: 'mt_district_may'
+        track_set: 'mt_district_may'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered to vote'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0330/0070-0130-0220-0330.html'
+            quote: 'To be eligible for election or appointment to a board of directors, an individual must be: (a) registered to vote as required by law;'
+            citation: 'MCA 7-13-2233(1)(a)'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0330/0070-0130-0220-0330.html'
+            quote: '(b) 18 years of age or older;'
+            citation: 'MCA 7-13-2233(1)(b)'
+          - kind: 'residency'
+            value: 'a resident of the district, or an owner of real property in the district who is a resident of Montana'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0330/0070-0130-0220-0330.html'
+            quote: '(d) a resident of the district or an owner of real property in the district who is a resident of the state of Montana.'
+            citation: 'MCA 7-13-2233(1)(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'MCA Title 85, chapter 7 (irrigation districts)'
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0850/chapter_0070/part_0170/section_0020/0850-0070-0170-0020.html'
+      quote: 'The election for commissioners in each district must be held annually in accordance with Title 13, chapter 1, part 5.'
+      citation: 'MCA 85-7-1702(1)'
+    elected:
+      value: false
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0850/chapter_0070/part_0170/section_0100/0850-0070-0170-0100.html'
+      quote: 'In all elections held under this part, each elector is permitted to cast one vote for each acre of irrigable land or major fraction of an acre owned by the elector within the district'
+      citation: 'MCA 85-7-1710(2)'
+    classifier:
+      function_names: ['64 - IRRIGATION']
+      name_patterns: ['\birrig?ation dist(rict)?\b']
+    offices: []
+  - key: 'drainage-district'
+    enabling_statute:
+      value: 'MCA Title 85, chapter 8 (drainage districts)'
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0850/chapter_0080/part_0030/section_0020/0850-0080-0030-0020.html'
+      quote: 'After the election of the initial commissioners, one commissioner must be elected each year.'
+      citation: 'MCA 85-8-302(3)'
+    elected:
+      value: false
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0850/chapter_0080/part_0030/section_0050/0850-0080-0030-0050.html'
+      quote: 'In all elections each elector shall be permitted to cast one vote for each 40 acres of land or major fraction thereof in the district owned by such elector, but any elector owning 20 acres or less shall be entitled to one vote.'
+      citation: 'MCA 85-8-305(2)'
+    classifier:
+      function_names: ['51 - DRAINAGE', '64 - IRRIGATION', '63 - FLOOD CONTROL']
+      name_patterns: ['\bdrainage district\b']
+    offices: []
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'MCA Title 76, chapter 15 (conservation districts)'
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0150/part_0030/section_0030/0760-0150-0030-0030.html'
+      quote: 'An election for supervisors must be conducted in accordance with Title 13, chapter 1, part 5.'
+      citation: 'MCA 76-15-303(1)'
+    elected:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0150/part_0030/section_0030/0760-0150-0030-0030.html'
+      quote: 'All qualified electors within the district are eligible to vote in the election.'
+      citation: 'MCA 76-15-303(2)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '64 - IRRIGATION'
+      name_patterns: ['\bconservation district\b']
+    offices:
+      - key: 'conservation-district-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0150/part_0030/section_0110/0760-0150-0030-0110.html'
+            quote: 'If there are no incorporated municipalities that are completely within the boundaries of the district, the governing body of the district must consist of five elected supervisors unless the district has been reorganized pursuant to'
+            citation: 'MCA 76-15-311(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0150/part_0030/section_0120/0760-0150-0030-0120.html'
+          quote: 'The term of office of each supervisor is 4 years, except as provided in subsection (1)(b).'
+          citation: 'MCA 76-15-312(1)(a)'
+        term_limit_terms: null
+        schedule: 'mt_district_conservation'
+        track_set: 'mt_district_conservation'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0150/part_0030/section_0110/0760-0150-0030-0110.html'
+            quote: 'An elected supervisor must reside within the boundaries of the district.'
+            citation: 'MCA 76-15-311(5)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'resort-area-district'
+    enabling_statute:
+      value: 'MCA Title 7, chapter 6, part 15 (resort area districts)'
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0150/section_0440/0070-0060-0150-0440.html'
+      quote: 'The first election of the board of directors and each succeeding election must be held in accordance with Title 13, chapter 1, part 5.'
+      citation: 'MCA 7-6-1544(1)'
+    elected:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0150/section_0430/0070-0060-0150-0430.html'
+      quote: 'The board of directors is the governing body of the resort area district and is composed of five members, to be elected as provided in 7-6-1544.'
+      citation: 'MCA 7-6-1543(1)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS', '80 - SEWERAGE']
+      name_patterns: ['\bresort area district\b']
+    offices:
+      - key: 'resort-area-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0150/section_0430/0070-0060-0150-0430.html'
+            quote: 'The board of directors is the governing body of the resort area district and is composed of five members, to be elected as provided in 7-6-1544.'
+            citation: 'MCA 7-6-1543(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0150/section_0430/0070-0060-0150-0430.html'
+          quote: 'The board of directors is the governing body of the resort area district and is composed of five members, to be elected as provided in 7-6-1544.'
+          citation: 'MCA 7-6-1543(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0150/section_0430/0070-0060-0150-0430.html'
+          quote: 'Directors shall serve for a term of 4 years from the date of their election, except, of the directors elected at the first election, three directors shall serve for a term of 2 years and two shall serve for a term of 4 years.'
+          citation: 'MCA 7-6-1543(3)'
+        term_limit_terms: null
+        schedule: 'mt_district_may'
+        track_set: 'mt_district_may'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the resort area district'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0150/section_0430/0070-0060-0150-0430.html'
+            quote: 'To qualify for the board of directors, a person must be a resident of the resort area district.'
+            citation: 'MCA 7-6-1543(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

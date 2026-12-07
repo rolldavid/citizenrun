@@ -1,0 +1,26 @@
+{
+  "state": "IN",
+  "counties": [
+    "18003",
+    "18089",
+    "18097"
+  ],
+  "captured_at": "2026-12-07T15:46:24.485Z",
+  "stage1_finished_at": "2026-12-06T18:18:20.908Z",
+  "stage2_finished_at": "2026-12-04T11:38:13.858Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 8,
+    "districts": 8,
+    "district_fallbacks": 0,
+    "geometry": 8,
+    "listing": 7,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 18003, 18089, 18097 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut the counties to the state and 7 units: 207957, 126057, 183879, 163465, 163466, 204408, 126202.",
+    "Kept no stage 2 office ref: the municipal and township offices read none."
+  ]
+}

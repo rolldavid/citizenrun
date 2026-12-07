@@ -14,6 +14,22 @@ const OFFICE = {
   itemKey: 'fixture-office',
 } as const;
 
+/** What every post state shares: one fixture post with 48 likes, 12 comments and no reposts. */
+const POST = {
+  kind: 'post',
+  liked: false,
+  likeCount: 48,
+  commentCount: 12,
+  reposted: false,
+  repostCount: 0,
+  canRepost: false,
+  onToggleLike: () => undefined,
+  onOpenComments: () => undefined,
+  onToggleRepost: () => undefined,
+  onShare: () => undefined,
+  itemKey: 'fixture-post',
+} as const;
+
 // Run cannot be taken: the button says why.
 const CLOSED = { state: 'unavailable', label: 'Filing closed' } as const satisfies RunSlot;
 const NO_ELECTION = {
@@ -132,6 +148,35 @@ export const STATES = {
       bookmark: 'office.bookmark-button',
     },
     testID: 'office.actions',
+  },
+  // A post's row: like, comment, repost and share from the left, and the empty slot at the right.
+  // Reposting cannot be taken yet, so its control is drawn disabled in its place.
+  postIdle: { ...POST, testID: 'gallery.action-row-post-idle' },
+  postLiked: { ...POST, liked: true, likeCount: 49, testID: 'gallery.action-row-post-liked' },
+  // A count of 0 is not drawn.
+  postNoCounts: {
+    ...POST,
+    likeCount: 0,
+    commentCount: 0,
+    testID: 'gallery.action-row-post-no-counts',
+  },
+  // Counts from ten thousand are compact.
+  postLargeCounts: {
+    ...POST,
+    likeCount: 12_400,
+    commentCount: 10_250,
+    testID: 'gallery.action-row-post-large-counts',
+  },
+  // The ids the post page names for three of the parts.
+  postPagePartIds: {
+    ...POST,
+    repostCount: 3,
+    partTestIDs: {
+      like: 'gallery.post-like',
+      repost: 'gallery.post-repost-button',
+      repostCount: 'gallery.post-repost-count',
+    },
+    testID: 'gallery.action-row-post-page-part-ids',
   },
 } as const satisfies Readonly<Record<string, ActionRowProps>>;
 

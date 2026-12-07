@@ -1,0 +1,212 @@
+import type { JSX, ReactElement } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import { playHaptic } from '@/ui/haptic';
+
+import { ActionRow } from './action-row';
+import type { ActionRowProps } from './action-row';
+import { Avatar } from './avatar';
+import { CardShell } from './card-shell';
+import { Link } from './link';
+import { LinkifiedText } from './linkified-text';
+import { ListRow } from './list-row';
+import { OfficeTile } from './office-tile';
+import { Text } from './text';
+
+export type PostCardProps = {
+  author: {
+    image: { key: string; url: string } | null;
+    name: string | null;
+    handle: string;
+    href: string;
+  };
+  /** "Running for City Council, Ward 3", a place, or null. */
+  context: string | null;
+  /** A C-MediaCarousel, a C-VideoPlayer or a C-PostStateBlock. */
+  media: ReactElement;
+  /** The post page; null on the post page itself. */
+  href: string | null;
+  /** Null while the post is processing: no action row is drawn (D-642). */
+  actions: Extract<ActionRowProps, { kind: 'post' }> | null;
+  caption: string | null;
+  /** 3 in the feed; without it the whole caption is drawn. */
+  captionLines?: number;
+  taggedOffice: { illustration: string | null; title: string; href: string } | null;
+  /** "and 2 more tags" */
+  moreTagsLabel: string | null;
+  /** "View all 12 comments" */
+  commentsLabel: string | null;
+  /** How long ago it was posted, in words. */
+  ageLabel: string;
+  onOpenMenu: () => void;
+  itemKey: string;
+  testID: string;
+};
+
+/** A handle as it is written. */
+const AT = '@';
+/** Between two facts on one line. */
+const DOT = ' · ';
+
+const LAST_LINE: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' };
+
+type PostCaptionProps = {
+  handle: string;
+  text: string;
+  lines: number | undefined;
+  resetKey: string;
+  testID: string;
+};
+
+/** What a person wrote under a post: their handle, then the words, with their links. */
+function PostCaption({ handle, text, lines, resetKey, testID }: PostCaptionProps): JSX.Element {
+  const { t } = useTranslation('common');
+  return (
+    <LinkifiedText
+      role="body"
+      prefix={<Text role="meta">{AT + handle}</Text>}
+      text={text}
+      {...(lines === undefined ? {} : { numberOfLines: lines })}
+      moreLabel={t('ui.post.more')}
+      resetKey={resetKey}
+      testID={testID}
+    />
+  );
+}
+
+/**
+ * C-PostCard: a post in the feed and at the top of its own page. One C-CardShell with the post's
+ * media in the box, the post's action row and its meta rows: the caption, the office it tags, and
+ * one line with the comments and the age. The header is the author: the name, then the handle and
+ * what they are doing on one line; an author with no name is known by the handle alone, and nothing
+ * repeats it. A double tap on the media likes and never takes a like back. A post that is not live
+ * yet draws no action row. Nothing is ever drawn over the media.
+ */
+export function PostCard({
+  author,
+  context,
+  media,
+  href,
+  actions,
+  caption,
+  captionLines,
+  taggedOffice,
+  moreTagsLabel,
+  commentsLabel,
+  ageLabel,
+  onOpenMenu,
+  itemKey,
+  testID,
+}: PostCardProps): JSX.Element {
+  const handle = AT + author.handle;
+  const named = author.name !== null;
+  // Under a name: the handle, then the context. Under a handle: the context alone.
+  const subtitle =
+    !named && context === null ? null : (
+      <Text role="caption" tone="secondary" numberOfLines={1}>
+        {named ? <Text role="meta">{handle}</Text> : null}
+        {context === null ? null : named ? DOT + context : context}
+      </Text>
+    );
+  const age = (
+    <Text role="caption" tone="secondary" testID={`${testID}-age-live`}>
+      {ageLabel}
+    </Text>
+  );
+  const comments =
+    commentsLabel === null ? null : (
+      <Text role="caption" tone="secondary">
+        {commentsLabel}
+      </Text>
+    );
+
+  return (
+    <CardShell
+      header={{
+        leading: (
+          <Avatar
+            size="sm"
+            image={author.image}
+            name={author.name}
+            handle={author.handle}
+            decorative={true}
+          />
+        ),
+        title: author.name ?? handle,
+        titleHref: author.href,
+        subtitle,
+        onOpenMenu,
+      }}
+      box={{ kind: 'media', media }}
+      {...(href === null ? {} : { href })}
+      {...(actions === null
+        ? {}
+        : {
+            onDoubleTap: () => {
+              // A double tap likes; it never takes a like back.
+              if (!actions.liked) {
+                actions.onToggleLike();
+                playHaptic('light');
+              }
+            },
+          })}
+      actions={actions === null ? null : <ActionRow {...actions} />}
+      meta={
+        <>
+          {caption === null ? null : (
+            <PostCaption
+              handle={author.handle}
+              text={caption}
+              lines={captionLines}
+              resetKey={itemKey}
+              testID={`${testID}-caption`}
+            />
+          )}
+          {taggedOffice === null ? (
+            moreTagsLabel === null ? null : (
+              <Text role="caption" tone="secondary">
+                {moreTagsLabel}
+              </Text>
+            )
+          ) : (
+            <ListRow
+              size="compact"
+              leading={<OfficeTile illustration={taggedOffice.illustration} size="sm" />}
+              title={taggedOffice.title}
+              {...(moreTagsLabel === null ? {} : { subtitle: moreTagsLabel })}
+              trailing={{ kind: 'chevron' }}
+              href={taggedOffice.href}
+              divider={false}
+              testID={`${testID}-office`}
+            />
+          )}
+          {comments === null ? (
+            age
+          ) : (
+            <View style={LAST_LINE}>
+              {href === null ? (
+                comments
+              ) : (
+                <Link
+                  variant="bare"
+                  href={href}
+                  label={commentsLabel ?? ''}
+                  testID={`${testID}-comments`}
+                >
+                  {comments}
+                </Link>
+              )}
+              <Text role="caption" tone="secondary">
+                {DOT}
+              </Text>
+              {age}
+            </View>
+          )}
+        </>
+      }
+      testID={testID}
+    />
+  );
+}

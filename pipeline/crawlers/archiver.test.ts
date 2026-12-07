@@ -13,7 +13,16 @@ import type { RunContext } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
-import { SnapshotSidecarSchema, isDue, runSnapshots, snapshotsExitCode } from './archiver.ts';
+import { mergeRunRecord, readRunRecord } from '../filings/run.ts';
+import type { OpenWindows } from '../filings/windows.ts';
+import {
+  SnapshotSidecarSchema,
+  changedSources,
+  hourlyEntries,
+  isDue,
+  runSnapshots,
+  snapshotsExitCode,
+} from './archiver.ts';
 import type { SnapshotOutcome } from './archiver.ts';
 
 const ENV: PipelineEnv = Object.freeze({
@@ -609,5 +618,77 @@ describe('runSnapshots', () => {
     );
     expect(outcomes.map((outcome) => outcome.source)).toEqual(['va-elections']);
     expect(fetcher.requests).toHaveLength(1);
+  });
+});
+
+describe('the hourly run (PIPE-snapshot-archiver)', () => {
+  const NC_OPEN: OpenWindows = { states: new Set(['NC']), jurisdictions: new Set() };
+  const entries = [
+    // An adapter reads nc-sbe's list: never archived by the hourly run.
+    getEntry(),
+    getEntry({ source: 'nc-list-fixture' }),
+    getEntry({ source: 'nc-blocked-fixture', blocked: true }),
+    getEntry({
+      source: 'nc-window-fixture',
+      always: false,
+      windows: [{ from: '2027-03-01', to: '2027-03-31' }],
+    }),
+    getEntry({ source: 'va-list-fixture', state: 'VA' }),
+  ];
+  const select = (now: string, open: OpenWindows) =>
+    hourlyEntries(entries, {
+      adapterIds: new Set(['nc-sbe']),
+      open,
+      now: new Date(now),
+      today: now.slice(0, 10),
+    }).map((entry) => entry.source);
+
+  it('an hourly run archives only open-window entries without an adapter', () => {
+    expect(select('2027-01-20T14:29:00.000Z', NC_OPEN)).toEqual(['nc-list-fixture']);
+    // No window and not the 09:29 run: nothing.
+    const none: OpenWindows = { states: new Set(), jurisdictions: new Set() };
+    expect(select('2027-01-20T14:29:00.000Z', none)).toEqual([]);
+    // The 09:29 run takes every entry without an adapter once a day, its own windows allowing.
+    expect(select('2027-01-20T09:29:00.000Z', none)).toEqual([
+      'nc-list-fixture',
+      'va-list-fixture',
+    ]);
+    expect(select('2027-03-02T09:29:00.000Z', none)).toEqual([
+      'nc-list-fixture',
+      'nc-window-fixture',
+      'va-list-fixture',
+    ]);
+  });
+
+  it('a changed copy records registration_list_changed; a first or unchanged copy does not', async () => {
+    const { ctx, bucket } = setup({ now: '2027-01-20T14:29:00.000Z' });
+    const listed = [
+      getEntry({ source: 'nc-list-fixture' }),
+      getEntry({ source: 'nc-same-fixture' }),
+      getEntry({ source: 'nc-first-fixture' }),
+    ];
+    await seedPrevious(
+      bucket,
+      'raw/filings/NC/2027-01-20/nc-list-fixture/132900Z.csv',
+      'raw/filings/NC/2027-01-20/nc-list-fixture/132900Z.json',
+      'county,contest,name\n',
+    );
+    await seedPrevious(
+      bucket,
+      'raw/filings/NC/2027-01-20/nc-same-fixture/132900Z.csv',
+      'raw/filings/NC/2027-01-20/nc-same-fixture/132900Z.json',
+      LIST_BODY,
+    );
+    const outcomes = await run(ctx, listed);
+    expect(outcomes.map((outcome) => [outcome.source, outcome.result, outcome.changed])).toEqual([
+      ['nc-list-fixture', 'saved', true],
+      ['nc-same-fixture', 'unchanged', undefined],
+      ['nc-first-fixture', 'saved', undefined],
+    ]);
+    expect(changedSources(outcomes)).toEqual(['nc-list-fixture']);
+    await mergeRunRecord(bucket, 'hourly-run', 'NC', { listChanged: changedSources(outcomes) });
+    const record = await readRunRecord(bucket, 'hourly-run', 'NC');
+    expect(record?.registration_list_changed).toEqual(['nc-list-fixture']);
+    expect(record?.sources).toEqual([]);
   });
 });

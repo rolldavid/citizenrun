@@ -1,0 +1,215 @@
+import { eachZone } from '@citizenrun/shared/testing';
+import { describe, expect, it } from 'vitest';
+import { WV_MUNICIPAL_FIXTURES } from '../../__fixtures__/wv/municipal/index.ts';
+import {
+  checkCitesStatute,
+  checkMatchesCalendar,
+  checkOfficialSource,
+  checkPartyAndIndependent,
+  checkThreeYearsAndRoll,
+  checkValidFrom,
+  checkZoneProof,
+} from '../../testing/check-fixtures.ts';
+import type { StateSuiteInput, SuiteProblem } from '../../testing/check-fixtures.ts';
+import { partRulesForTest } from '../../testing/part.ts';
+import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
+import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import {
+  WV_MUNI_LOCAL_DATE,
+  WV_MUNI_LOCAL_FILING,
+  WV_MUNI_RUN_PLAN_FROM,
+  WV_MUNI_RUN_PLAN_TYPES,
+  wvMunicipalPart,
+} from './municipal.ts';
+
+// The family test runs on the federal list; the state's holidays are the statewide family's.
+const rules = partRulesForTest('WV', wvMunicipalPart);
+
+const suite: StateSuiteInput = {
+  state: 'WV',
+  rules,
+  fixtures: WV_MUNICIPAL_FIXTURES,
+  // No (track set, track) pair is exercised: the track set gives no track (rule 7).
+  declaredRules: [],
+  officialHosts: ['code.wvlegislature.gov', 'sos.wv.gov'],
+  // Whether a municipality's offices are partisan is its charter's or ordinance's choice (the
+  // Secretary of State's Municipal Elections Guide, "Nomination of Candidates"); the fragment leaves
+  // `partisan` not known.
+  partisanOfficeTypes: [],
+  partyPrimaryExempt: false,
+};
+
+function office(overrides: Partial<OfficeRef>): OfficeRef {
+  return {
+    state: 'WV',
+    templateKey: 'municipal-mayor',
+    officeTypeId: 'mayor',
+    jurisdictionKind: 'city',
+    countyGeoid: '54039',
+    partisan: null,
+    schedule: WV_MUNI_LOCAL_DATE,
+    trackSet: WV_MUNI_LOCAL_FILING,
+    staggerGroup: null,
+    termYears: null,
+    payAnnualCents: null,
+    population: 46482,
+    derivedCycle: null,
+    ...overrides,
+  };
+}
+
+const MAYOR = office({});
+const RECORDER = office({ templateKey: 'municipal-recorder', officeTypeId: 'city-officer' });
+const COUNCIL = office({ templateKey: 'municipal-council', officeTypeId: 'city-council' });
+const OFFICES = [MAYOR, RECORDER, COUNCIL];
+
+describe('West Virginia municipal family', () => {
+  const checks: readonly [string, (input: StateSuiteInput) => readonly SuiteProblem[]][] = [
+    ['matches the official calendar', checkMatchesCalendar],
+    ['cites its statute', checkCitesStatute],
+    ['respects valid_from', checkValidFrom],
+    ['three years per rule, one with a roll', checkThreeYearsAndRoll],
+    ['the source is official', checkOfficialSource],
+    ['a party-primary and an independent filer per partisan office type', checkPartyAndIndependent],
+  ];
+  describe('fixtures reproduce the published calendars', () => {
+    it('has no fixture, because no contest is computed', () => {
+      expect(WV_MUNICIPAL_FIXTURES).toEqual([]);
+    });
+    for (const [name, check] of checks) {
+      it(name, async () => {
+        await eachZone(() => {
+          expect(check(suite)).toEqual([]);
+        });
+      });
+    }
+    it('zone-proof', async () => {
+      expect(await checkZoneProof(suite)).toEqual([]);
+    });
+  });
+
+  it('ids carry the family prefix', () => {
+    expect(wvMunicipalPart.family).toBe('municipal');
+    for (const id of [...wvMunicipalPart.schedules, ...wvMunicipalPart.trackSets]) {
+      expect(id.startsWith('wv_muni_'), id).toBe(true);
+    }
+    // That each id is named by an entry of the fragment is the expansion test's case.
+  });
+
+  it('municipal offices have no computed election', () => {
+    // Each municipality sets its election day with its county commission, concurrent with a
+    // statewide primary or general election (8-5-5(a), 3-1-31(a)), or by its charter until the
+    // charter conforms (8-5-5(b)): no contest in any year (D-330).
+    for (const target of OFFICES) {
+      for (let year = 2022; year <= 2032; year += 1) {
+        expect(
+          rules.contests({ office: target, year }),
+          `${target.templateKey} ${String(year)}`,
+        ).toEqual([]);
+      }
+    }
+  });
+
+  it('one track of each kind', () => {
+    // The track set gives no track for any contest it could be asked about, so no kind repeats:
+    // the statewide primary and general days of 2026 and the Secretary of State's June 2027
+    // municipal election days.
+    const asked: readonly ContestRef[] = [
+      { date: '2026-05-12', kind: 'primary', party: null },
+      { date: '2026-11-03', kind: 'general', party: null },
+      { date: '2027-06-01', kind: 'general', party: null },
+      { date: '2027-06-08', kind: 'general', party: null },
+    ];
+    for (const target of OFFICES) {
+      for (const contest of asked) {
+        const kinds = rules.filingTracks({ office: target, contest }).map((t) => t.track);
+        expect(kinds).toEqual([]);
+        expect(new Set(kinds).size).toBe(kinds.length);
+        expect(rules.certificationDate({ office: target, contest })).toBeNull();
+      }
+    }
+  });
+
+  it('unknown ids are refused', () => {
+    const holidays = (year: number) => ({ state: 'WV', year, holidays: [] });
+    expect(() =>
+      wvMunicipalPart.contests(
+        { office: office({ schedule: 'wv_muni_other' }), year: 2026 },
+        holidays,
+      ),
+    ).toThrow(RangeError);
+    expect(() =>
+      wvMunicipalPart.filingTracks(
+        {
+          office: office({ trackSet: 'wv_muni_other' }),
+          contest: { date: '2026-11-03', kind: 'general', party: null },
+        },
+        holidays,
+      ),
+    ).toThrow(RangeError);
+  });
+
+  it('run plans pass the shared check', () => {
+    const tracks: readonly (TrackKind | null)[] = [
+      null,
+      'party_primary',
+      'independent',
+      'nonpartisan',
+      'write_in',
+    ];
+    for (const type of WV_MUNI_RUN_PLAN_TYPES) {
+      for (const track of tracks) {
+        const plan = rules.runPlan(type, track, '2026-12-07');
+        expect(plan, `${type} ${String(track)}`).not.toBeNull();
+        if (plan !== null) {
+          assertRunPlanTemplate(plan, 'WV');
+          expect(plan.steps.map((s) => s.id)).toEqual([
+            'check_eligibility',
+            'choose_ballot_line',
+            'collect_signatures',
+            'prepare_declaration',
+            'pay_filing_fee',
+            'file_paperwork',
+            'confirm_on_ballot',
+          ]);
+          // Every step keeps its generic anchor.
+          expect(plan.steps.map((s) => s.anchor)).toEqual([
+            null,
+            null,
+            'petition_due',
+            'closes_on',
+            'closes_on',
+            'closes_on',
+            null,
+          ]);
+        }
+      }
+    }
+    // Before the quoted text was in force, and for a type the part does not answer: no plan.
+    expect(WV_MUNI_RUN_PLAN_FROM).toBe('2014-06-06');
+    expect(rules.runPlan('mayor', null, '2014-06-05')).toBeNull();
+    expect(rules.runPlan('mayor', null, '2014-06-06')).not.toBeNull();
+    expect(rules.runPlan('county-commission', null, '2026-12-07')).toBeNull();
+  });
+
+  it("a municipality's run plan quotes the residence rule and the general filing law", () => {
+    const plan = rules.runPlan('city-council', 'nonpartisan', '2026-12-07');
+    const notes = Object.fromEntries(
+      (plan?.steps ?? []).map((s) => [s.id, s.note?.ruleCitation ?? null]),
+    );
+    expect(notes).toEqual({
+      check_eligibility: 'W. Va. Code § 8-5-7(c)',
+      choose_ballot_line: null,
+      collect_signatures: null,
+      prepare_declaration: null,
+      pay_filing_fee: null,
+      file_paperwork: 'W. Va. Code § 8-5-6',
+      confirm_on_ballot: null,
+    });
+    const filing = plan?.steps.find((s) => s.id === 'file_paperwork')?.note;
+    expect(filing?.quote).toContain('the filing of certificates of candidacy');
+    expect(filing?.sourceUrl).toBe('https://code.wvlegislature.gov/8-5-6/');
+    const eligibility = plan?.steps.find((s) => s.id === 'check_eligibility')?.note;
+    expect(eligibility?.quote).toContain('must be residents of the municipality');
+  });
+});

@@ -1,4 +1,4 @@
-// Parses one full local copy of the FEC all-candidates file (the text member of weball<yy>.zip) with a
+// Parses one full local copy of the FEC candidate master (cn<yy>.zip or its text member) with a
 // national parse context built from the pipeline home's stage outputs and prints counts only: never a
 // name or any other value of a row. It reads the stage outputs `loadParseContext` reads and the file it
 // is given, and writes nothing.

@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { env } from 'node:process';
 import { BRAND, EMAIL_STYLES, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { BYTES_PER_GB, COST_LINES } from '../../jobs/ops/cost-lines.ts';
@@ -22,6 +24,54 @@ function decode(text: string): string {
 function styleValues(html: string): string[] {
   return [...html.matchAll(/style="([^"]*)"/g)].map((match) => decode(match[1] ?? ''));
 }
+
+const GOLDEN_DIR = new URL('./__golden__/', import.meta.url);
+
+/**
+ * Compares `actual` with the golden file `name`. The file is written only by a run with
+ * UPDATE_GOLDEN=1 on the code it guards, and read by hand before it is committed.
+ */
+function expectGolden(name: string, actual: string): void {
+  const file = new URL(name, GOLDEN_DIR);
+  if (env['UPDATE_GOLDEN'] === '1') {
+    mkdirSync(GOLDEN_DIR, { recursive: true });
+    writeFileSync(file, actual);
+    return;
+  }
+  if (!existsSync(file)) {
+    throw new Error(`Golden file ${name} is missing; run the test once with UPDATE_GOLDEN=1`);
+  }
+  expect(actual, name).toBe(readFileSync(file, 'utf8'));
+}
+
+// A week with every section: more lines than fit, a section at zero and text that needs escaping.
+const DATA_DIGEST = {
+  kind: 'data_digest',
+  values: {
+    since: '2027-01-04',
+    failures: 7,
+    failure1: 'pipeline-crawl.yml · crawl: failure 2027-01-10',
+    failure2: 'pipeline-crawl.yml · crawl: missed 2027-01-09',
+    failure3: 'pipeline-nightly.yml · bundle: partial 2027-01-08',
+    failure4: 'pipeline-crawl.yml · crawl: missed 2027-01-07',
+    failure5: 'pipeline-filings.yml · filings: failure 2027-01-06',
+    newBlockers: 2,
+    newBlocker1: 'ZZ · Fixture courts & clerks <roster>',
+    newBlocker2: 'US · Fixture national source',
+    cleared: 0,
+    received: 3,
+    ownerOpen: 6,
+    ownerEmailed: 1,
+    ownerReceived: 0,
+    owner1: 'ZZ · Fixture item one',
+    owner2: 'ZZ · Fixture item two',
+    owner3: 'ZZ · Fixture item three',
+    owner4: 'ZZ · Fixture item four',
+    owner5: 'ZZ · Fixture item five',
+    link: 'https://admin.example.test/admin/data',
+  },
+  env: 'staging',
+} as const;
 
 const JOB_FAILED = {
   kind: 'job_failed',
@@ -343,5 +393,64 @@ describe('renderOpsAlert', () => {
       expect(part).not.toContain('{{');
       expect(part).not.toContain('opsAlert');
     }
+  });
+
+  it('data digest body', () => {
+    const rendered = renderOpsAlert(DATA_DIGEST, t);
+    expectGolden('ops-alert-data-digest.subject.txt', rendered.subject);
+    expectGolden('ops-alert-data-digest.txt', rendered.text);
+    expectGolden('ops-alert-data-digest.html', rendered.html);
+    expect(rendered.subject).toBe(
+      `[${BRAND.displayName} staging] Data collection: the week since 2027-01-04`,
+    );
+    // Escaped once in the html, plain in the text.
+    expect(rendered.html).toContain('Fixture courts &amp; clerks &lt;roster&gt;');
+    expect(rendered.html).not.toContain('&amp;amp;');
+    expect(rendered.html).not.toContain('&amp;lt;');
+    expect(rendered.text).toContain('- ZZ · Fixture courts & clerks <roster>');
+    // Five lines and the count left out; a section at zero says nothing new.
+    expect(rendered.text).toContain('- and 2 more');
+    expect(rendered.text).toContain(
+      'Things that cleared, such as sources that came back: 0\nNothing new.',
+    );
+    expect(rendered.text).toContain('Waiting on you: 6 open, 1 emailed');
+    for (const part of [rendered.subject, rendered.text, rendered.html]) {
+      expect(part).not.toContain('{{');
+      expect(part).not.toContain('opsAlert');
+    }
+  });
+
+  it('an empty data digest says nothing new in every section', () => {
+    const rendered = renderOpsAlert(
+      {
+        kind: 'data_digest',
+        values: {
+          since: '2027-01-04',
+          failures: 0,
+          newBlockers: 0,
+          cleared: 0,
+          received: 0,
+          ownerOpen: 0,
+          ownerEmailed: 0,
+          ownerReceived: 0,
+          link: 'https://admin.example.test/admin/data',
+        },
+        env: 'ci',
+      },
+      t,
+    );
+    expect(rendered.text.match(/^Nothing new\.$/gm)).toHaveLength(5);
+    expect(rendered.text).toContain(
+      'Everything is on the Data page: https://admin.example.test/admin/data',
+    );
+    expect(rendered.text).not.toContain('- ');
+  });
+
+  it('a digest line beyond the fifth is never printed', () => {
+    const rendered = renderOpsAlert(
+      { ...DATA_DIGEST, values: { ...DATA_DIGEST.values, failure6: 'fixture sixth line' } },
+      t,
+    );
+    expect(rendered.text).not.toContain('fixture sixth line');
   });
 });

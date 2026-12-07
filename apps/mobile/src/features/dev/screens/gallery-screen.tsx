@@ -1,12 +1,21 @@
-import { cloneElement, isValidElement, useEffect, useRef, useState } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { ComponentType, JSX, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { HostInstance, TextInstance, ViewStyle } from 'react-native';
 
+import { video } from '@/platform/video';
 import { ActionRow } from '@/ui/components/action-row';
 import { AddressField } from '@/ui/components/address-field';
 import { Avatar } from '@/ui/components/avatar';
 import { AvatarStack } from '@/ui/components/avatar-stack';
+import { Banner } from '@/ui/components/banner';
 import { BigNumber } from '@/ui/components/big-number';
 import { Button } from '@/ui/components/button';
 import { CalendarList } from '@/ui/components/calendar-list';
@@ -16,6 +25,7 @@ import { ChecklistStep } from '@/ui/components/checklist-step';
 import { Chip } from '@/ui/components/chip';
 import { ChipRow } from '@/ui/components/chip-row';
 import { CodeField } from '@/ui/components/code-field';
+import { CommentRow } from '@/ui/components/comment-row';
 import { ConfidenceBadge } from '@/ui/components/confidence-badge';
 import { CommitteeFacts } from '@/ui/components/committee-facts';
 import { CommitteeHeader } from '@/ui/components/committee-header';
@@ -27,6 +37,7 @@ import { DeadlineRing } from '@/ui/components/deadline-ring';
 import { DealLine } from '@/ui/components/deal-line';
 import { Dialog } from '@/ui/components/dialog';
 import { EligibilityRow } from '@/ui/components/eligibility-row';
+import { DropZone } from '@/ui/components/drop-zone';
 import { EmptyChair } from '@/ui/components/empty-chair';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FactRow } from '@/ui/components/fact-row';
@@ -45,6 +56,7 @@ import { FundingSection } from '@/ui/components/funding-section';
 import { GradientSurface } from '@/ui/components/gradient-surface';
 import { GroupCard } from '@/ui/components/group-card';
 import { HandleField } from '@/ui/components/handle-field';
+import { HeldMedia } from '@/ui/components/held-media';
 import { Hero } from '@/ui/components/hero';
 import { Icon } from '@/ui/components/icon';
 import { IconButton } from '@/ui/components/icon-button';
@@ -53,10 +65,14 @@ import { IssueGrid } from '@/ui/components/issue-grid';
 import { IssueTile } from '@/ui/components/issue-tile';
 import { LeanBar } from '@/ui/components/lean-bar';
 import { LabelChangeRow } from '@/ui/components/label-change-row';
+import { LazyComposer, LazyCropper } from '@/ui/components/lazy-media-input';
 import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
 import { ListRow } from '@/ui/components/list-row';
+import { MediaCarousel } from '@/ui/components/media-carousel';
 import { MediaGrid } from '@/ui/components/media-grid';
+import { MediaStrip } from '@/ui/components/media-strip';
+import { Menu } from '@/ui/components/menu';
 import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
 import { Meter } from '@/ui/components/meter';
@@ -75,6 +91,8 @@ import { PetitionTracker } from '@/ui/components/petition-tracker';
 import { PhotoCredit } from '@/ui/components/photo-credit';
 import { Pill } from '@/ui/components/pill';
 import { Popover } from '@/ui/components/popover';
+import { PostCard } from '@/ui/components/post-card';
+import { PostStateBlock } from '@/ui/components/post-state-block';
 import { InteractionPreview, Pressable } from '@/ui/components/pressable';
 import { ProfileHeader } from '@/ui/components/profile-header';
 import { Progress } from '@/ui/components/progress';
@@ -85,6 +103,7 @@ import { Radio } from '@/ui/components/radio';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { ReceiptLinks } from '@/ui/components/receipt-links';
 import { RecordReportSheet } from '@/ui/components/record-report-sheet';
+import { ReportSheet } from '@/ui/components/report-sheet';
 import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
 import { SearchField } from '@/ui/components/search-field';
@@ -96,17 +115,22 @@ import { Sheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
 import { SourceLink } from '@/ui/components/source-link';
 import { SourcesSheet } from '@/ui/components/sources-sheet';
+import { StatRow } from '@/ui/components/stat-row';
 import { StickyFooter } from '@/ui/components/sticky-footer';
+import { SwipeRow } from '@/ui/components/swipe-row';
 import { Switch } from '@/ui/components/switch';
 import { SystemScreen } from '@/ui/components/system-screen';
 import { Table } from '@/ui/components/table';
 import { Tabs } from '@/ui/components/tabs';
 import { Tag } from '@/ui/components/tag';
+import { TagPicker } from '@/ui/components/tag-picker';
 import { Text } from '@/ui/components/text';
 import { TextField } from '@/ui/components/text-field';
 import { showToast, ToastOutlet } from '@/ui/components/toast';
 import { Tooltip } from '@/ui/components/tooltip';
 import { UnderReview } from '@/ui/components/under-review';
+import { UploadProgress } from '@/ui/components/upload-progress';
+import { VideoPlayer } from '@/ui/components/video-player';
 import { Wordmark } from '@/ui/components/wordmark';
 import { useElevation } from '@/ui/elevation';
 import { CompactShell } from '@/ui/shells/compact-shell';
@@ -124,6 +148,8 @@ import type {
   ChipProps,
   ChipRowProps,
   CodeFieldProps,
+  ComposerProps,
+  CropperProps,
   DialogProps,
   ElevationStep,
   FactTileProps,
@@ -131,22 +157,27 @@ import type {
   FollowButtonProps,
   GradientSurfaceProps,
   HandleFieldProps,
+  HeldMediaProps,
   InteractionPreviewState,
   IssueChipProps,
   IssueGridProps,
   IssueTileProps,
   ListProps,
   MapSheetProps,
+  MediaCarouselProps,
   MediaGridProps,
+  MenuProps,
   MoneyRowDetailProps,
   MoneyRowProps,
   NamedShadow,
   OfficeCardProps,
   PopoverProps,
+  PostCardProps,
   PullToRefreshProps,
   RadioGroupProps,
   RadioProps,
   RecordReportSheetProps,
+  ReportSheetProps,
   RightColumnProps,
   SearchFieldProps,
   SegmentedControlProps,
@@ -157,12 +188,15 @@ import type {
   StickyFooterProps,
   SwitchProps,
   TabsProps,
+  TagPickerProps,
   TextFieldProps,
+  VideoPlayerProps,
 } from '@/ui';
 import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
 import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
+import * as bannerFixtures from '@/ui/components/banner.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
 import * as calendarListFixtures from '@/ui/components/calendar-list.fixtures';
@@ -172,6 +206,9 @@ import * as checklistStepFixtures from '@/ui/components/checklist-step.fixtures'
 import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
+import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
+import * as composerFixtures from '@/ui/components/composer.fixtures';
+import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
@@ -183,6 +220,7 @@ import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
 import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
+import * as dropZoneFixtures from '@/ui/components/drop-zone.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
@@ -200,6 +238,7 @@ import * as fundingSectionFixtures from '@/ui/components/funding-section.fixture
 import * as gradientSurfaceFixtures from '@/ui/components/gradient-surface.fixtures';
 import * as groupCardFixtures from '@/ui/components/group-card.fixtures';
 import * as handleFieldFixtures from '@/ui/components/handle-field.fixtures';
+import * as heldMediaFixtures from '@/ui/components/held-media.fixtures';
 import * as heroFixtures from '@/ui/components/hero.fixtures';
 import * as iconButtonFixtures from '@/ui/components/icon-button.fixtures';
 import * as iconFixtures from '@/ui/components/icon.fixtures';
@@ -216,7 +255,10 @@ import * as methodSectionFixtures from '@/ui/components/method-section.fixtures'
 import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
+import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
+import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
+import * as menuFixtures from '@/ui/components/menu.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
@@ -231,6 +273,8 @@ import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtu
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
+import * as postCardFixtures from '@/ui/components/post-card.fixtures';
+import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
@@ -242,6 +286,7 @@ import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
 import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
+import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
 import * as searchFieldFixtures from '@/ui/components/search-field.fixtures';
@@ -253,17 +298,22 @@ import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
 import * as sourcesSheetFixtures from '@/ui/components/sources-sheet.fixtures';
+import * as statRowFixtures from '@/ui/components/stat-row.fixtures';
 import * as stickyFooterFixtures from '@/ui/components/sticky-footer.fixtures';
+import * as swipeRowFixtures from '@/ui/components/swipe-row.fixtures';
 import * as switchFixtures from '@/ui/components/switch.fixtures';
 import * as systemScreenFixtures from '@/ui/components/system-screen.fixtures';
 import * as tableFixtures from '@/ui/components/table.fixtures';
 import * as tabsFixtures from '@/ui/components/tabs.fixtures';
+import * as tagPickerFixtures from '@/ui/components/tag-picker.fixtures';
 import * as tagFixtures from '@/ui/components/tag.fixtures';
 import * as textFieldFixtures from '@/ui/components/text-field.fixtures';
 import * as textFixtures from '@/ui/components/text.fixtures';
 import * as toastFixtures from '@/ui/components/toast.fixtures';
 import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
+import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixtures';
+import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import { motion, ReducedMotionOverride } from '@/ui/motion';
 import { AppBar, AppBarInset } from '@/ui/shells/app-bar';
@@ -344,6 +394,8 @@ function section<P extends object>(
 const SHELL_FRAME = size.listRowMin * 8;
 /** The height of the frame a list is drawn in: a list fills a parent that has a height. */
 const LIST_FRAME = size.listRowMin * 6;
+/** The height of the frame a drop zone is drawn in: it fills the block a screen gives it. */
+const DROP_FRAME = size.listRowMin * 8;
 /** The height of the frame a labeled rail is drawn in, so its foot sits at the bottom. */
 const RAIL_FRAME = size.listRowMin * 10;
 /**
@@ -685,6 +737,37 @@ function PopoverSpecimen({
   );
 }
 
+/**
+ * One state of C-Menu: the button that opens it, which is its anchor, and the menu, closed until
+ * then. The button stands at the end of its cell, as the `more` button of a card does.
+ */
+function MenuSpecimen({ state, fixture }: { state: string; fixture: MenuProps }): JSX.Element {
+  const anchor = useRef<HostInstance>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <View ref={anchor} style={ANCHOR_END}>
+        <Button
+          variant="secondary"
+          label={`Open ${state}`}
+          testID={`gallery.menu-open-${kebab(state)}`}
+          onPress={() => {
+            setOpen(true);
+          }}
+        />
+      </View>
+      <Menu
+        {...fixture}
+        anchor={anchor}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+}
+
 /** One state of C-TextField, holding what is typed into it: a fixture's own value never changes. */
 function TextFieldSpecimen({ fixture }: { fixture: TextFieldProps }): JSX.Element {
   const [value, setValue] = useState(fixture.value);
@@ -788,6 +871,51 @@ function SegmentedControlSpecimen({ fixture }: { fixture: SegmentedControlProps 
   return <SegmentedControl {...fixture} value={value} onChange={setValue} />;
 }
 
+/**
+ * One state of C-Cropper, holding its ratio. The cropper arrives on demand, as it does in the app:
+ * a canvas skeleton stands in its place until then.
+ */
+function CropperSpecimen({ fixture }: { fixture: CropperProps }): JSX.Element {
+  const [ratio, setRatio] = useState(fixture.ratio);
+  return <LazyCropper {...fixture} ratio={ratio} onRatioChange={setRatio} />;
+}
+
+/**
+ * One state of C-Composer, holding what is typed into it. The bar arrives on demand, as it does in
+ * the app. Whether there is something to send stays the fixture's.
+ */
+function ComposerSpecimen({ fixture }: { fixture: ComposerProps }): JSX.Element {
+  const [value, setValue] = useState(fixture.value);
+  return <LazyComposer {...fixture} value={value} onChangeText={setValue} />;
+}
+
+/**
+ * One state of C-TagPicker, holding what is typed and what is chosen. The results stay the
+ * fixture's: they are the caller's to fetch, and the gallery fetches nothing.
+ */
+function TagPickerSpecimen({ fixture }: { fixture: TagPickerProps }): JSX.Element {
+  const [query, setQuery] = useState(fixture.query);
+  const [chosen, setChosen] = useState(fixture.chosen);
+  const toggle = (id: string): void => {
+    setChosen((held) => {
+      if (held.some((tag) => tag.id === id)) {
+        return held.filter((tag) => tag.id !== id);
+      }
+      const result = fixture.results.find((each) => each.id === id);
+      return result === undefined ? held : [...held, { id, label: result.title }];
+    });
+  };
+  return (
+    <TagPicker
+      {...fixture}
+      query={query}
+      onQueryChange={setQuery}
+      chosen={chosen}
+      onToggle={toggle}
+    />
+  );
+}
+
 /** One state of C-Tabs, holding its active tab. */
 function TabsSpecimen({ fixture }: { fixture: TabsProps }): JSX.Element {
   const [active, setActive] = useState(fixture.active);
@@ -876,13 +1004,72 @@ function IssueChipSpecimen({ fixture }: { fixture: IssueChipProps }): JSX.Elemen
   );
 }
 
+type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
+type PostRowProps = Extract<ActionRowProps, { kind: 'post' }>;
+
+/**
+ * A post's actions liked by their own presses, so the stamp, the four shapes and the haptic can be
+ * seen and felt: the count follows the like.
+ */
+function useLikedActions(fixture: PostRowProps): PostRowProps {
+  const [liked, setLiked] = useState(fixture.liked);
+  return {
+    ...fixture,
+    liked,
+    likeCount: fixture.likeCount + Number(liked) - Number(fixture.liked),
+    onToggleLike: () => {
+      setLiked(!liked);
+    },
+  };
+}
+
+/** One state of a post's C-ActionRow, liked by its own presses, at the width a card gives it. */
+function PostActionRowSpecimen({ fixture }: { fixture: PostRowProps }): JSX.Element {
+  const layout = useBreakpoint();
+  const actions = useLikedActions(fixture);
+  return (
+    <View
+      style={
+        layout.breakpoint === 'compact'
+          ? { marginHorizontal: -(space.x3 + layout.gutter) }
+          : { width: size.feedColumn }
+      }
+    >
+      <ActionRow {...actions} />
+    </View>
+  );
+}
+
+/** One state of C-PostCard, liked by its own presses and by a double tap on its media. */
+function PostCardSpecimen({ fixture }: { fixture: PostCardProps }): JSX.Element {
+  return (
+    <CardSpecimen>
+      {fixture.actions === null ? (
+        <PostCard {...fixture} />
+      ) : (
+        <LikedPostCard fixture={fixture} actions={fixture.actions} />
+      )}
+    </CardSpecimen>
+  );
+}
+
+function LikedPostCard({
+  fixture,
+  actions,
+}: {
+  fixture: PostCardProps;
+  actions: PostRowProps;
+}): JSX.Element {
+  return <PostCard {...fixture} actions={useLikedActions(actions)} />;
+}
+
 /**
  * One state of C-ActionRow, followed and bookmarked by its own presses, at the width the product
  * gives it. At compact the gallery's own column is the window: a row a card or a page draws from
  * edge to edge takes back the room around its cell, the action card's row the cell's own room
  * alone. From medium up the row stands in a box as wide as the feed column or the action card.
  */
-function ActionRowSpecimen({ fixture }: { fixture: ActionRowProps }): JSX.Element {
+function ActionRowSpecimen({ fixture }: { fixture: OfficeRowProps }): JSX.Element {
   const layout = useBreakpoint();
   const [following, setFollowing] = useState(fixture.following);
   const [bookmarked, setBookmarked] = useState(fixture.bookmarked);
@@ -924,7 +1111,7 @@ const TIGHT_PAGE: ViewStyle = { flex: 1, justifyContent: 'flex-end' };
  * at that text size whatever the gallery's own, so Run has no room for its sentence and reads its
  * short label.
  */
-function TightBarSpecimen({ fixture }: { fixture: ActionRowProps }): JSX.Element {
+function TightBarSpecimen({ fixture }: { fixture: OfficeRowProps }): JSX.Element {
   const theme = useTheme();
   const [following, setFollowing] = useState(fixture.following);
   const [bookmarked, setBookmarked] = useState(fixture.bookmarked);
@@ -992,12 +1179,16 @@ function actionRowSection(): GallerySection {
       'action-row',
       'full',
       actionRowFixtures,
-      (fixture, state) =>
-        state === 'stickyTight' ? (
+      (fixture, state) => {
+        if (fixture.kind === 'post') {
+          return <PostActionRowSpecimen fixture={fixture} />;
+        }
+        return state === 'stickyTight' ? (
           <TightBarSpecimen fixture={fixture} />
         ) : (
           <ActionRowSpecimen fixture={fixture} />
-        ),
+        );
+      },
     ),
     frame: (state) => (state === 'stickyTight' ? TIGHT_FRAME : null),
     live: { label: 'Run, then Running', testID: LIVE_RUN, render: () => <LiveRunSpecimen /> },
@@ -1126,6 +1317,12 @@ const IN_RESULTS_COLUMN: ReadonlySet<string> = new Set([
   'results',
   'threeColumns',
   'loadingNarrow',
+  'photosThree',
+  'photosTwo',
+  'photosExpanded',
+  'mixedNarrow',
+  'photoNoBlurhash',
+  'photosLoading',
 ]);
 const RESULTS_COLUMN: ViewStyle = { width: size.exploreResults, maxWidth: '100%' };
 const GRID_SPECIMEN: ViewStyle = { alignSelf: 'stretch' };
@@ -1144,20 +1341,38 @@ function gridSpecimenHeight(fixture: MediaGridProps, width: number, textScale: n
   const gap = fixture.gap === 'pip' ? space.pip : space.x2;
   const cellWidth = (width - gap * (fixture.columns - 1)) / fixture.columns;
   const narrow = cellWidth < size.canvasMinCell;
+  // Where cells are narrow a canvas cell is its row card; a grid of photos alone keeps its cells.
+  const rows =
+    narrow && (fixture.cells.length === 0 || fixture.cells.some((cell) => cell.kind === 'canvas'));
   const rowCard = ROW_CARD_ROOM * textScale + gap;
   const canvasRow = cellWidth * CELL_HEIGHT_SHARE + gap;
   if (fixture.status === 'loading') {
-    return narrow ? (size.listRowMin + gap) * 3 : canvasRow * 3;
+    return rows ? (size.listRowMin + gap) * 3 : canvasRow * 3;
   }
   if (fixture.cells.length === 0) {
     return FOOTER_ROOM * textScale;
   }
-  const cells = narrow
-    ? fixture.cells.length * rowCard
-    : Math.ceil(fixture.cells.length / fixture.columns) * canvasRow;
+  // A row card takes a line of its own; cells stand `columns` to a line.
+  let cells = 0;
+  let inLine = 0;
+  for (const cell of fixture.cells) {
+    if (narrow && cell.kind === 'canvas') {
+      cells += (inLine > 0 ? canvasRow : 0) + rowCard;
+      inLine = 0;
+    } else {
+      inLine += 1;
+      if (inLine === fixture.columns) {
+        cells += canvasRow;
+        inLine = 0;
+      }
+    }
+  }
+  if (inLine > 0) {
+    cells += canvasRow;
+  }
   const more =
     fixture.status === 'loadingMore'
-      ? narrow
+      ? rows
         ? rowCard * 2
         : canvasRow
       : fixture.status === 'moreFailed'
@@ -1217,6 +1432,90 @@ function mediaGridSection(): GallerySection {
       return fixture === undefined ? null : <MediaGridSpecimen state={state} fixture={fixture} />;
     },
   };
+}
+
+/** The room a pager button takes beside a carousel: the button and the gap between it and the box. */
+const CAROUSEL_PAGER_ROOM = size.buttonSmall + space.x2;
+const CAROUSEL_SPECIMEN: ViewStyle = { alignSelf: 'stretch' };
+const CAROUSEL_GUTTERS: ViewStyle = { paddingHorizontal: CAROUSEL_PAGER_ROOM };
+
+/**
+ * One state of C-MediaCarousel as a post holds it: edge to edge on a phone, and from the medium
+ * shell up between the gutters its pager buttons stand in, outside the box.
+ */
+function MediaCarouselSpecimen({ fixture }: { fixture: MediaCarouselProps }): JSX.Element {
+  const layout = useBreakpoint();
+  return (
+    <View style={[CAROUSEL_SPECIMEN, layout.breakpoint === 'compact' ? null : CAROUSEL_GUTTERS]}>
+      <MediaCarousel {...fixture} />
+    </View>
+  );
+}
+
+/**
+ * The one video specimen whose player may mount, as one cell of a list is the active one. It is
+ * the gallery's alone, and every video specimen reads it.
+ */
+const activeVideo = (() => {
+  let state = 'activeAutoplay';
+  const listeners = new Set<() => void>();
+  return {
+    get: (): string => state,
+    set: (next: string): void => {
+      state = next;
+      for (const listener of listeners) {
+        listener();
+      }
+    },
+    subscribe: (listener: () => void): (() => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+})();
+
+const VIDEO_SPECIMEN: ViewStyle = { alignSelf: 'stretch', gap: space.x2 };
+
+/**
+ * One state of C-VideoPlayer as a screen's view layer holds it: the sound is the app's one mute
+ * state, and one specimen at a time is the active cell. "Activate" makes this one the active cell
+ * and sets the sound as its fixture has it; a press is what lets a browser play with sound.
+ */
+function VideoPlayerSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: VideoPlayerProps;
+}): JSX.Element {
+  const sound = video.useMuted();
+  const activeState = useSyncExternalStore(activeVideo.subscribe, activeVideo.get, activeVideo.get);
+  return (
+    <View style={VIDEO_SPECIMEN}>
+      <View style={ANCHOR_START}>
+        <Button
+          variant="quiet"
+          size="sm"
+          label="Activate"
+          onPress={() => {
+            sound.setMuted(fixture.muted);
+            activeVideo.set(state);
+          }}
+          testID={`${fixture.testID}-activate`}
+        />
+      </View>
+      <VideoPlayer
+        {...fixture}
+        active={fixture.active && activeState === state}
+        muted={sound.muted}
+        onToggleMute={() => {
+          sound.setMuted(!sound.muted);
+        }}
+      />
+    </View>
+  );
 }
 
 /** C-MapSheet: every state in a frame as high as the feed column is wide, on the well. */
@@ -1342,6 +1641,48 @@ function RecordReportSheetSpecimen({
         onReasonChange={setReason}
         source={{ ...fixture.source, value: source, onChange: setSource }}
         note={{ ...fixture.note, value: note, onChange: setNote }}
+      />
+    </>
+  );
+}
+
+/**
+ * One state of C-ReportSheet: the button that opens it, and the sheet, closed until then. The
+ * specimen holds what is chosen and typed, from the state's own values, so the form can be used;
+ * nothing is sent, and closing the sheet puts the state's values back.
+ */
+function ReportSheetSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: ReportSheetProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState(fixture.reason);
+  const [detail, setDetail] = useState(fixture.detail);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.open-report-sheet-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <ReportSheet
+        {...fixture}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          setReason(fixture.reason);
+          setDetail(fixture.detail);
+        }}
+        reason={reason}
+        onReasonChange={setReason}
+        detail={detail}
+        onDetailChange={setDetail}
       />
     </>
   );
@@ -1589,6 +1930,9 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     (fixture, state) => <PopoverSpecimen state={state} fixture={fixture} />,
     POPOVER_ORDER,
   ),
+  fixtureSection<MenuProps>('C-Menu', 'menu', 'wide', menuFixtures, (fixture, state) => (
+    <MenuSpecimen state={state} fixture={fixture} />
+  )),
   section('C-Tooltip', 'tooltip', 'wide', Tooltip, tooltipFixtures),
   // A toast is drawn apart from what asks for it, so its specimen is the button that asks.
   specimenSection('C-Toast', 'toast', Object.keys(TOAST_STATES), (state) => {
@@ -1707,6 +2051,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   }),
   section('C-Prose', 'prose', 'full', Prose, proseFixtures),
   section('C-PhotoCredit', 'photo-credit', 'narrow', PhotoCredit, photoCreditFixtures),
+  section('C-StatRow', 'stat-row', 'wide', StatRow, statRowFixtures),
   section('C-BigNumber', 'big-number', 'wide', BigNumber, bigNumberFixtures),
   section('C-DealLine', 'deal-line', 'wide', DealLine, dealLineFixtures),
   section('C-Meter', 'meter', 'wide', Meter, meterFixtures),
@@ -1791,7 +2136,37 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     officeCardFixtures,
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
   ),
+  fixtureSection<PostCardProps>('C-PostCard', 'post-card', 'full', postCardFixtures, (fixture) => (
+    <PostCardSpecimen fixture={fixture} />
+  )),
+  // The pictures and the clip are in the web app's public folder: a phone shows the flat colors.
+  fixtureSection<MediaCarouselProps>(
+    'C-MediaCarousel',
+    'media-carousel',
+    'wide',
+    mediaCarouselFixtures,
+    (fixture) => <MediaCarouselSpecimen fixture={fixture} />,
+  ),
+  fixtureSection<VideoPlayerProps>(
+    'C-VideoPlayer',
+    'video-player',
+    'wide',
+    videoPlayerFixtures,
+    (fixture, state) => <VideoPlayerSpecimen state={state} fixture={fixture} />,
+  ),
   mediaGridSection(),
+  section('C-PostStateBlock', 'post-state-block', 'wide', PostStateBlock, postStateBlockFixtures),
+  section('C-UploadProgress', 'upload-progress', 'wide', UploadProgress, uploadProgressFixtures),
+  // The pictures are in the web app's public folder: a phone shows the well under the frame.
+  fixtureSection<CropperProps>('C-Cropper', 'cropper', 'wide', cropperFixtures, (fixture) => (
+    <CropperSpecimen fixture={fixture} />
+  )),
+  section('C-DropZone', 'drop-zone', 'wide', DropZone, dropZoneFixtures, () => DROP_FRAME),
+  section('C-MediaStrip', 'media-strip', 'wide', MediaStrip, mediaStripFixtures),
+  fixtureSection<ComposerProps>('C-Composer', 'composer', 'wide', composerFixtures, (fixture) => (
+    <ComposerSpecimen fixture={fixture} />
+  )),
+  section('C-CommentRow', 'comment-row', 'wide', CommentRow, commentRowFixtures),
   section('C-AvatarStack', 'avatar-stack', 'narrow', AvatarStack, avatarStackFixtures),
   section(
     'C-NotificationRow',
@@ -1801,6 +2176,20 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     notificationRowFixtures,
   ),
   section('C-SharedItemCard', 'shared-item-card', 'wide', SharedItemCard, sharedItemCardFixtures),
+  fixtureSection<ReportSheetProps>(
+    'C-ReportSheet',
+    'report-sheet',
+    'wide',
+    reportSheetFixtures,
+    (fixture, state) => <ReportSheetSpecimen state={state} fixture={fixture} />,
+  ),
+  fixtureSection<TagPickerProps>(
+    'C-TagPicker',
+    'tag-picker',
+    'wide',
+    tagPickerFixtures,
+    (fixture) => <TagPickerSpecimen fixture={fixture} />,
+  ),
   mapSheetSection(),
   fixtureSection<FilterSheetProps>(
     'C-FilterSheet',
@@ -1820,6 +2209,10 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     petitionTrackerFixtures,
   ),
   section('C-CalendarList', 'calendar-list', 'wide', CalendarList, calendarListFixtures),
+  // A banner runs from edge to edge of what holds it.
+  section('C-Banner', 'banner', 'full', Banner, bannerFixtures),
+  section<HeldMediaProps>('C-HeldMedia', 'held-media', 'wide', HeldMedia, heldMediaFixtures),
+  section('C-SwipeRow', 'swipe-row', 'wide', SwipeRow, swipeRowFixtures),
   section('C-Pill', 'pill', 'narrow', Pill, pillFixtures),
   // A hero and a featured card stand on the page's ground, never inside a card.
   section('C-Hero', 'hero', 'full', Hero, heroFixtures),

@@ -2,23 +2,44 @@
 // `full`/`none` rule, the stage outputs and change detection, one source at a time, then one
 // filings-only bundle with every changed source. A failed source keeps its last good files and
 // never stops another. No line logs a row value, a name, an office text, a raw key or a URL (D-116).
+// Due rules (D-945): every adapter of a jurisdiction with an open filing window on every hourly
+// run, every other adapter and every national source on the 09:29 UTC run (`dueThisRun`). A
+// scheduled run is planned once (`planFilings`), each state's job runs its planned sources with
+// `publish: false` and records them under `pipeline-state/filings/runs/<run id>/`, and
+// `filings publish --run` publishes once for the whole run.
 import { createHash } from 'node:crypto';
-import { BFilingSchema, BUNDLE_SCHEMA_REVISION, filingRowLooksPersonal } from '@citizenrun/shared';
+import {
+  BFilingSchema,
+  BUNDLE_SCHEMA_REVISION,
+  IsoInstantSchema,
+  SlugSchema,
+  StateCodeSchema,
+  filingRowLooksPersonal,
+} from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
+import { z } from 'zod';
 import { publishFilingsBundle, revisionWritesFilings } from '../bundle/filings-bundle.ts';
 import type { FilingsBundleSource, PublishResult } from '../bundle/filings-bundle.ts';
 import { checkoutGitSha } from '../bundle/publish.ts';
+import { hourlyEntries, isDue as snapshotIsDue } from '../crawlers/archiver.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import type { SnapshotSource } from '../lib/data-files.ts';
 import type { Fact } from '../lib/facts.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { addRunCounts } from '../lib/run-record.ts';
 import { StageMetaSchema } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { FILING_ADAPTERS } from './adapters/index.ts';
-import { hasOpenFilingWindow, loadNationalParseContext, loadParseContext } from './context.ts';
+import { fecRunChecks } from './adapters/fec/adapter.ts';
+import { f2RunCheck } from './adapters/fec-f2/adapter.ts';
+import { loadNationalParseContext, loadParseContext } from './context.ts';
 import { mergeFacts } from './cross-check.ts';
 import { filingKey } from './filing-key.ts';
+import { recordFirstSeen } from './first-seen.ts';
 import {
+  FilingSidecarSchema,
   archivedBodyOfDay,
   indexRawFilings,
   newestArchivedDay,
@@ -42,7 +63,7 @@ import {
   writeAttempts,
 } from './state-files.ts';
 import type { AttemptsFile, SourceFailure, SourceFileKind, SourceSnapshot } from './state-files.ts';
-import { FilingFetchError, FilingFormatError, isMultiPartSource } from './types.ts';
+import { FilingFetchError, FilingFormatError, NONE_REASONS, isMultiPartSource } from './types.ts';
 import type {
   FilingAdapter,
   NoneReason,
@@ -51,6 +72,8 @@ import type {
   PreviousSnapshot,
   RawSnapshot,
 } from './types.ts';
+import { dueThisRun, openWindows } from './windows.ts';
+import type { OpenWindows } from './windows.ts';
 
 export type FilingsRunOptions = {
   readonly sources: readonly string[] | null;
@@ -58,6 +81,14 @@ export type FilingsRunOptions = {
   readonly fromArchive: boolean;
   readonly dryRun: boolean;
   readonly adapters?: readonly FilingAdapter[];
+  /** The county and city adapters' jurisdictions (a registry's); none when not given. */
+  readonly jurisdictions?: ReadonlyMap<string, string>;
+  /** False for `--no-publish`: the stage outputs and records only, no bundle; default true. */
+  readonly publish?: boolean;
+  /** The run's plan (`planFilings`): when given, exactly its sources are due. */
+  readonly plan?: RunPlan | null;
+  /** The open windows; read from stage 5's outputs when not given. */
+  readonly open?: OpenWindows;
   /** BUNDLE_SCHEMA_REVISION; only tests set it. */
   readonly writerRevision?: number;
 };
@@ -70,6 +101,8 @@ export type SourceOutcome = {
   readonly rows: number;
   readonly errors: number;
   readonly changed: boolean;
+  /** Keys of a `full` snapshot not seen in an earlier one (`first-seen`); 0 otherwise. */
+  readonly newKeys: number;
 };
 
 /**
@@ -98,11 +131,6 @@ export type FilingsRunDetail = FilingsRunResult & {
   readonly states: ReadonlyMap<string, { files: FileEntry[]; checks: Check[] }>;
 };
 
-/** The hour (UTC) from which the daily and weekly runs are due (the 09:29 run, D-083). */
-const DUE_HOUR_UTC = 9;
-const MONDAY = 1;
-/** The national FEC source, due once a week whatever the window (D-324). */
-const FEC_SOURCE = 'fec';
 /** At most 1% of a list's rows may fail to parse for a `full` snapshot (P8-47). */
 const MAX_ERROR_PERCENT = 1;
 const LABELS_MAX = 1000;
@@ -128,36 +156,39 @@ function errorClass(error: unknown): string {
 
 export { checkoutGitSha } from '../bundle/publish.ts';
 
+/** Why a source is due on a run, or null when it is not. */
+export type DueReason = 'forced' | 'planned' | 'window' | 'daily';
+
 /**
- * Whether a source is due (D-083): `forced` when named in `--source`; with an open filing window a
- * conditional single-file source every run (`hourly`, D-083) and any other once a day on the first
- * run at or after 09:00 UTC with no attempt that UTC day (`daily`); with no window, and always for
- * the FEC, on the first Monday run at or after 09:00 UTC with no attempt since Monday 00:00 UTC
- * (`weekly`); else null.
+ * Whether a source is due (D-945): `forced` when named in `--source`; with a plan, `planned` for
+ * exactly its sources; else by `dueThisRun`: `window` while its jurisdiction's filing window is
+ * open (a county or city adapter by its jurisdiction, any other by its state), `daily` on the
+ * 09:29 UTC run (a national source only then).
  */
 export function dueReason(input: {
-  adapter: FilingAdapter;
-  parse: ParseContext;
+  adapter: Pick<FilingAdapter, 'id' | 'state'>;
+  jurisdictionKey: string | null;
+  open: OpenWindows;
   now: Date;
-  lastAttemptAt: string | null;
   forced: boolean;
-}): 'forced' | 'hourly' | 'daily' | 'weekly' | null {
+  planned: ReadonlySet<string> | null;
+}): DueReason | null {
   if (input.forced) {
     return 'forced';
   }
-  const today = input.now.toISOString().slice(0, 10);
-  const startOfToday = `${today}T00:00:00.000Z`;
-  const afterNine = input.now.getUTCHours() >= DUE_HOUR_UTC;
-  const attemptedToday = input.lastAttemptAt !== null && input.lastAttemptAt >= startOfToday;
-  const weekly = (): 'weekly' | null =>
-    input.now.getUTCDay() === MONDAY && afterNine && !attemptedToday ? 'weekly' : null;
-  if (input.adapter.id === FEC_SOURCE || !hasOpenFilingWindow(input.parse, today)) {
-    return weekly();
+  if (input.planned !== null) {
+    return input.planned.has(input.adapter.id) ? 'planned' : null;
   }
-  if (input.adapter.class === 'single_file' && input.adapter.conditional) {
-    return 'hourly';
+  const subject = { state: input.adapter.state, jurisdictionKey: input.jurisdictionKey };
+  if (!dueThisRun(subject, input.open, input.now)) {
+    return null;
   }
-  return afterNine && !attemptedToday ? 'daily' : null;
+  const windowOpen =
+    input.adapter.state !== NATIONAL_STATE &&
+    (input.jurisdictionKey === null
+      ? input.open.states.has(input.adapter.state)
+      : input.open.jurisdictions.has(input.jurisdictionKey));
+  return windowOpen ? 'window' : 'daily';
 }
 
 /**
@@ -219,17 +250,20 @@ export function buildFilingRows(
 
 /**
  * The snapshot status (P8-47): `full` when errors are at most 1% of rows plus errors and there
- * is a row, or the previous published snapshot also had 0 rows; else `none` with its reason.
+ * is a row, or the previous published snapshot also had 0 rows, or the adapter read records it
+ * withheld by its own rules and none failed; else `none` with its reason.
  */
 export function snapshotStatus(input: {
   rows: number;
   errors: number;
   previousRows: number | null;
+  withheld?: number;
 }): { snapshot: 'full' } | { snapshot: 'none'; reason: 'parse_errors' | 'empty' } {
   if (input.errors * 100 > MAX_ERROR_PERCENT * (input.rows + input.errors)) {
     return { snapshot: 'none', reason: 'parse_errors' };
   }
-  if (input.rows === 0 && input.previousRows !== 0) {
+  const readButWithheld = (input.withheld ?? 0) > 0 && input.errors === 0;
+  if (input.rows === 0 && input.previousRows !== 0 && !readButWithheld) {
     return { snapshot: 'none', reason: 'empty' };
   }
   return { snapshot: 'full' };
@@ -321,6 +355,33 @@ async function fetchSource(
     return { kind: 'body', body: stored, snapshot };
   }
   return { kind: 'body', body: await readRawBody(ctx.bucket, snapshot.bodyKey), snapshot };
+}
+
+/**
+ * D-945: a body whose SHA-256 equals the last `full` snapshot's is not modified. Its stored copy is
+ * removed and its sidecar marked `unchanged`, as the archiver does, so an unchanged list costs one
+ * fetch and one sidecar. The copy is kept when the earlier body it repeats is no longer stored.
+ */
+async function keptAsUnchanged(
+  ctx: RunContext,
+  snapshot: RawSnapshot,
+  previous: PreviousSnapshot,
+): Promise<boolean> {
+  if (
+    snapshot.sha256 !== previous.sha256 ||
+    snapshot.bodyKey === previous.rawKey ||
+    (await ctx.bucket.head(previous.rawKey)) === null
+  ) {
+    return false;
+  }
+  const sidecarKey = snapshot.bodyKey.replace(/\.[a-z0-9]+$/, '.json');
+  const sidecar = await ctx.bucket.readIndexFile(sidecarKey, FilingSidecarSchema);
+  if (sidecar === null) {
+    return false;
+  }
+  await ctx.bucket.putJson(sidecarKey, { ...sidecar, unchanged: true }, FilingSidecarSchema);
+  await ctx.bucket.delete([snapshot.bodyKey]);
+  return true;
 }
 
 function sha256(bytes: Uint8Array): string {
@@ -508,6 +569,8 @@ type SourceRun = {
   outcome: SourceOutcome;
   files: FileEntry[];
   checks: Check[];
+  /** A `full` snapshot's fetch time and the source's `Last-Modified`, for the run record. */
+  fetched?: { fetchedAt: string; lastModified: string | null };
   /** A national source's files and checks by the state they were written to. */
   byState?: Map<string, FileEntry[]>;
 };
@@ -539,6 +602,7 @@ async function runSource(
     rows: rest.rows ?? 0,
     errors: rest.errors ?? 0,
     changed: rest.changed ?? false,
+    newKeys: rest.newKeys ?? 0,
   });
   const log = (outcome: SourceOutcome, extra: Record<string, string> = {}): void => {
     const fields = {
@@ -549,6 +613,7 @@ async function runSource(
       rows: outcome.rows,
       errors: outcome.errors,
       changed: outcome.changed,
+      newKeys: outcome.newKeys,
       durationMs: Date.now() - started,
       ...extra,
     };
@@ -562,8 +627,11 @@ async function runSource(
     if (opts.dryRun) {
       return;
     }
-    attempts[source] = { state, attempted_at: ctx.now.toISOString(), outcome };
-    await writeAttempts(ctx.bucket, attempts);
+    const entry = { state, attempted_at: ctx.now.toISOString(), outcome };
+    attempts[source] = entry;
+    // Re-read just before the write: the jobs of one run write attempts.json side by side, and
+    // `filings publish` puts back any entry a concurrent write lost (mergeRunAttempts).
+    await writeAttempts(ctx.bucket, { ...(await readAttempts(ctx.bucket)), [source]: entry });
   };
   const fail = async (
     reason: NoneReason,
@@ -613,6 +681,17 @@ async function runSource(
   if (fetched.kind === 'none') {
     return fail(fetched.reason, fetched.detail, { rows: 0, errors: 0 });
   }
+  if (
+    !opts.fromArchive &&
+    !ctx.bucket.dryRun &&
+    previous !== null &&
+    (await keptAsUnchanged(ctx, fetched.snapshot, previous))
+  ) {
+    await recordAttempt('not_modified');
+    const outcome = outcomeOf('not_modified');
+    log(outcome, { body: 'unchanged' });
+    return { outcome, files: [], checks: [] };
+  }
 
   let result: ParseResult;
   try {
@@ -630,7 +709,12 @@ async function runSource(
   const rows = built.rows.length;
   const errors = result.errors + built.dropped;
   const detail = `rows ${String(rows)}, errors ${String(errors)}`;
-  const status = snapshotStatus({ rows, errors, previousRows: published[source]?.rows ?? null });
+  const status = snapshotStatus({
+    rows,
+    errors,
+    previousRows: published[source]?.rows ?? null,
+    withheld: result.withheld ?? 0,
+  });
   const personal = personalRowCount(built.rows);
   const checks: Check[] = [
     { name: `filings_snapshot:${source}`, passed: status.snapshot === 'full', detail },
@@ -683,10 +767,26 @@ async function runSource(
       startedAt,
     });
   }
+  // Each key of the snapshot not seen before is recorded with the snapshot's fetch time (D-945).
+  const newKeys = opts.dryRun
+    ? 0
+    : (
+        await recordFirstSeen(ctx.bucket, {
+          source,
+          keys: built.rows.map((row) => row.filing_key),
+          fetchedAt: fetched.snapshot.fetchedAt,
+        })
+      ).added;
   await recordAttempt('full');
-  const outcome = outcomeOf('full', { rows, errors, changed });
+  const outcome = outcomeOf('full', { rows, errors, changed, newKeys });
   log(outcome);
-  return byState === undefined ? { outcome, files, checks } : { outcome, files, checks, byState };
+  const snapshotInfo = {
+    fetchedAt: fetched.snapshot.fetchedAt,
+    lastModified: fetched.snapshot.lastModified,
+  };
+  return byState === undefined
+    ? { outcome, files, checks, fetched: snapshotInfo }
+    : { outcome, files, checks, byState, fetched: snapshotInfo };
 }
 
 /** The adapters a run selects, in `id` order: by `--source` and by `--state`. */
@@ -720,23 +820,27 @@ export async function runFilingsDetailed(
   const published = await readPublished(ctx.bucket);
   const contexts = new Map<string, ParseContext>();
   const outcomes: SourceOutcome[] = [];
+  const records = new Map<string, RunSource[]>();
+  const jurisdictions = opts.jurisdictions ?? new Map<string, string>();
+  const planned =
+    opts.plan === undefined || opts.plan === null
+      ? null
+      : new Set(Object.values(opts.plan.sources).flat());
+  let open = opts.open ?? null;
   let due = false;
   let failed = false;
   for (const adapter of selected) {
-    let parse = contexts.get(adapter.state);
-    if (parse === undefined) {
-      parse =
-        adapter.state === NATIONAL_STATE
-          ? await loadNationalParseContext(ctx, ctx.today, NATIONAL_OFFICE_TYPES)
-          : await loadParseContext(ctx, adapter.state, ctx.today);
-      contexts.set(adapter.state, parse);
+    const forced = opts.sources?.includes(adapter.id) ?? false;
+    if (open === null && !forced && planned === null) {
+      open = await openWindows(ctx, ctx.now);
     }
     const reason = dueReason({
       adapter,
-      parse,
+      jurisdictionKey: jurisdictions.get(adapter.id) ?? null,
+      open: open ?? { states: new Set(), jurisdictions: new Set() },
       now: ctx.now,
-      lastAttemptAt: attempts[adapter.id]?.attempted_at ?? null,
-      forced: opts.sources?.includes(adapter.id) ?? false,
+      forced,
+      planned,
     });
     if (reason === null) {
       ctx.log.debug('filings.source_skipped', { source: adapter.id, state: adapter.state });
@@ -748,10 +852,20 @@ export async function runFilingsDetailed(
         rows: 0,
         errors: 0,
         changed: false,
+        newKeys: 0,
       });
       continue;
     }
+    ctx.log.debug('filings.source_due', { source: adapter.id, state: adapter.state, reason });
     due = true;
+    let parse = contexts.get(adapter.state);
+    if (parse === undefined) {
+      parse =
+        adapter.state === NATIONAL_STATE
+          ? await loadNationalParseContext(ctx, ctx.today, NATIONAL_OFFICE_TYPES)
+          : await loadParseContext(ctx, adapter.state, ctx.today);
+      contexts.set(adapter.state, parse);
+    }
     let run: SourceRun;
     try {
       run = await runSource(ctx, adapter, { parse, attempts, published, opts });
@@ -773,6 +887,7 @@ export async function runFilingsDetailed(
           rows: 0,
           errors: 0,
           changed: false,
+          newKeys: 0,
         },
         files: [],
         checks: [],
@@ -780,6 +895,9 @@ export async function runFilingsDetailed(
     }
     outcomes.push(run.outcome);
     failed ||= run.outcome.outcome === 'none';
+    const recorded = records.get(adapter.state) ?? [];
+    recorded.push(runSourceRecord(ctx, run));
+    records.set(adapter.state, recorded);
     const entry = states.get(adapter.state) ?? { files: [], checks: [] };
     entry.files.push(...run.files);
     entry.checks.push(...run.checks);
@@ -792,8 +910,19 @@ export async function runFilingsDetailed(
       states.set(state, into);
     }
   }
+  if (!opts.dryRun) {
+    for (const [state, sources] of records) {
+      await mergeRunRecord(ctx.bucket, ctx.runId, state, {
+        sources,
+        ...(state === NATIONAL_STATE ? { checks: nationalChecks(ctx) } : {}),
+      });
+    }
+  }
   const changed = outcomes.filter((outcome) => outcome.outcome === 'full' && outcome.changed);
-  const publication = opts.dryRun ? { status: 'none' as const } : await publish(ctx, changed, opts);
+  const publication =
+    opts.dryRun || opts.publish === false
+      ? { status: 'none' as const }
+      : await publish(ctx, outcomes, opts);
   return {
     outcomes,
     changedSources: changed.map((outcome) => outcome.source),
@@ -806,49 +935,111 @@ export async function runFilingsDetailed(
   };
 }
 
-/**
- * One filings-only bundle with every changed source, its rows read back from its stage output and
- * checked against its record. Below the revision that carries filings nothing is published
- * and `published.json` stays as it is, so each changed source is published by the first run at
- * that revision.
- */
-async function publish(
+/** A source of a run whose stage outputs read back: its rows and its snapshot record, per state. */
+export type ReadSource = {
+  readonly source: string;
+  readonly state: string;
+  readonly national: boolean;
+  readonly parts: readonly { state: string; rows: BFiling[]; snapshot: SourceSnapshot }[];
+};
+
+/** The rows of a source as its stage outputs hold them; null when a file is missing or differs. */
+async function readSource(
   ctx: RunContext,
-  changed: readonly SourceOutcome[],
-  opts: FilingsRunOptions,
+  source: string,
+  state: string,
+): Promise<ReadSource | null> {
+  const national = state === NATIONAL_STATE;
+  const parts: { state: string; rows: BFiling[]; snapshot: SourceSnapshot }[] = [];
+  // A national source is one full source in every state (one `filing_sources` entry each).
+  for (const each of national ? NATIONAL_ROW_STATES : [state]) {
+    const read = await readSourceRows(ctx.bucket, each, source);
+    if (read === null) {
+      return null;
+    }
+    parts.push({ state: each, rows: read.rows, snapshot: read.snapshot });
+  }
+  return { source, state, national, parts };
+}
+
+/**
+ * The attempted sources (`full` or not modified) whose stage-output rows differ from their last
+ * published snapshot (PIPE-filings' change test against `published.json`), so a change a refused or
+ * deferred publication left behind is published by a later run even when the list was not
+ * modified since. A `full` source whose files do not read back is a defect (`unreadable`); a not
+ * modified one with no stage output is skipped.
+ */
+export async function changedSincePublication(
+  ctx: RunContext,
+  attempted: readonly { source: string; state: string; outcome: string }[],
+): Promise<{ toPublish: ReadSource[]; unreadable: boolean }> {
+  const published = await readPublished(ctx.bucket);
+  const toPublish: ReadSource[] = [];
+  let unreadable = false;
+  for (const entry of attempted) {
+    if (entry.outcome !== 'full' && entry.outcome !== 'not_modified') continue;
+    const read = await readSource(ctx, entry.source, entry.state);
+    if (read === null) {
+      if (entry.outcome === 'full') {
+        // The run wrote these files; a mismatch is a defect, so nothing is published.
+        ctx.log.error('filings.publish_unreadable', { source: entry.source, state: entry.state });
+        unreadable = true;
+      } else {
+        ctx.log.debug('filings.publish_no_snapshot', { source: entry.source, state: entry.state });
+      }
+      continue;
+    }
+    const digest = rowsSha256(read.parts.flatMap((part) => part.rows));
+    if (published[entry.source]?.rows_sha256 !== digest) {
+      toPublish.push(read);
+    }
+  }
+  return { toPublish, unreadable };
+}
+
+/**
+ * One filings-only bundle with every source given. Below the revision that carries filings
+ * nothing is published and `published.json` stays as it is, so each changed source is published
+ * by the first run at that revision.
+ */
+export async function publishSources(
+  ctx: RunContext,
+  toPublish: readonly ReadSource[],
+  writerRevision: number,
 ): Promise<Publication> {
-  if (changed.length === 0) {
+  if (toPublish.length === 0) {
     return { status: 'none' };
   }
-  const writerRevision = opts.writerRevision ?? BUNDLE_SCHEMA_REVISION;
   if (!revisionWritesFilings(writerRevision)) {
     ctx.log.info('filings.publish_deferred', {
       revision: writerRevision,
-      changedSources: changed.length,
+      changedSources: toPublish.length,
     });
     return { status: 'deferred' };
   }
-  const sources: FilingsBundleSource[] = [];
-  for (const outcome of changed) {
-    const national = outcome.state === NATIONAL_STATE;
-    // A national source is one full source in every state (one `filing_sources` entry each).
-    for (const state of national ? NATIONAL_ROW_STATES : [outcome.state]) {
-      const read = await readSourceRows(ctx.bucket, state, outcome.source);
-      if (read === null) {
-        // The run just wrote these files; a mismatch is a defect, so nothing is published.
-        ctx.log.error('filings.publish_unreadable', { source: outcome.source, state });
-        return { status: 'unreadable' };
-      }
-      sources.push({
-        source: outcome.source,
-        state,
-        fetchedAt: read.snapshot.fetched_at,
-        rows: read.rows,
-        ...(national ? { national: true } : {}),
-      });
-    }
-  }
+  const sources: FilingsBundleSource[] = toPublish.flatMap((read) =>
+    read.parts.map((part) => ({
+      source: read.source,
+      state: part.state,
+      fetchedAt: part.snapshot.fetched_at,
+      rows: part.rows,
+      ...(read.national ? { national: true } : {}),
+    })),
+  );
   return publishFilingsBundle(ctx, sources, { writerRevision });
+}
+
+/** The in-process publication of a run by hand: every attempted source changed since its last publication. */
+async function publish(
+  ctx: RunContext,
+  outcomes: readonly SourceOutcome[],
+  opts: FilingsRunOptions,
+): Promise<Publication> {
+  const { toPublish, unreadable } = await changedSincePublication(ctx, outcomes);
+  if (unreadable) {
+    return { status: 'unreadable' };
+  }
+  return publishSources(ctx, toPublish, opts.writerRevision ?? BUNDLE_SCHEMA_REVISION);
 }
 
 /** Runs every selected adapter that is due, one at a time; exit code 1 when any due source ended `none` (PIPE-runner rule 4). */
@@ -857,6 +1048,16 @@ export async function runFilings(
   opts: FilingsRunOptions,
 ): Promise<FilingsRunResult> {
   const { outcomes, changedSources, publication, exitCode } = await runFilingsDetailed(ctx, opts);
+  const due = outcomes.filter((outcome) => outcome.outcome !== 'skipped');
+  // PIPE-run-records: the run's record counts the sources it ran and what they read.
+  addRunCounts({
+    sources_run: due.length,
+    sources_failed: due.filter((outcome) => outcome.outcome === 'none').length,
+    sources_not_modified: due.filter((outcome) => outcome.outcome === 'not_modified').length,
+    sources_changed: changedSources.length,
+    rows_read: due.reduce((sum, outcome) => sum + outcome.rows, 0),
+    row_errors: due.reduce((sum, outcome) => sum + outcome.errors, 0),
+  });
   return { outcomes, changedSources, publication, exitCode };
 }
 
@@ -864,4 +1065,300 @@ export async function runFilings(
 export function stageResultOf(detail: FilingsRunDetail, state: string): StageResult {
   const entry = detail.states.get(state);
   return { files: entry?.files ?? [], checks: entry?.checks ?? [], datasets: {} };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The run's records (PIPE-bucket-layout, `pipeline-state/filings/runs/`): the plan, and one record
+// per state job. Each job of a run writes only its own state's record, so the jobs of one run never
+// write one object side by side; `filings publish --run` reads them all. Kept 30 days.
+
+/** The prefix of every run's records. */
+export const RUNS_PREFIX = 'pipeline-state/filings/runs/';
+
+const RunIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
+
+/** `pipeline-state/filings/runs/<run id>/`. */
+export function runRecordsPrefix(runId: string): string {
+  return `${RUNS_PREFIX}${RunIdSchema.parse(runId)}/`;
+}
+
+/** `pipeline-state/filings/runs/<run id>/plan.json`. */
+export function runPlanKey(runId: string): string {
+  return `${runRecordsPrefix(runId)}plan.json`;
+}
+
+/** `pipeline-state/filings/runs/<run id>/<ST>.json` (`US` for the national sources). */
+export function runStateKey(runId: string, state: string): string {
+  return `${runRecordsPrefix(runId)}${StateCodeSchema.parse(state)}.json`;
+}
+
+/** The plan of a run: the states with a due source, and each state's due adapters and snapshot-only lists. */
+export const RunPlanSchema = z.strictObject({
+  run_id: RunIdSchema,
+  planned_at: IsoInstantSchema,
+  /** True for the schedule's plan (`--due`); false when every source of the named states runs. */
+  due: z.boolean(),
+  states: z.array(StateCodeSchema),
+  sources: z.record(StateCodeSchema, z.array(SlugSchema)),
+  snapshot_sources: z.record(StateCodeSchema, z.array(SlugSchema)),
+});
+export type RunPlan = z.infer<typeof RunPlanSchema>;
+
+/** One attempted source of a run. */
+export const RunSourceSchema = z.strictObject({
+  source: SlugSchema,
+  state: StateCodeSchema,
+  outcome: z.enum(['full', 'not_modified', 'none']),
+  reason: z.enum(NONE_REASONS).nullable(),
+  rows: z.int().min(0),
+  errors: z.int().min(0),
+  changed: z.boolean(),
+  new_keys: z.int().min(0),
+  attempted_at: IsoInstantSchema,
+  /** A `full` snapshot's fetch time; null otherwise. */
+  fetched_at: IsoInstantSchema.nullable(),
+  /** The `Last-Modified` the source sent with a `full` snapshot; null otherwise or when it sent none. */
+  last_modified: z.string().max(200).nullable(),
+});
+export type RunSource = z.infer<typeof RunSourceSchema>;
+
+const count = z.int().min(0);
+
+/** The national sources' checks beside their rows (PIPE-adapter-fec): counts only, no name or id. */
+export const NationalChecksSchema = z.strictObject({
+  openfec: z.discriminatedUnion('status', [
+    z.strictObject({
+      status: z.literal('skipped'),
+      reason: z.enum(['no_key', 'rate_limited', 'failed']),
+    }),
+    z.strictObject({
+      status: z.literal('checked'),
+      since: z.string().max(40),
+      api_candidates: count,
+      in_api_not_in_file: count,
+      in_file_not_in_api: count,
+      disagreeing: count,
+    }),
+  ]),
+  committees: z
+    .discriminatedUnion('status', [
+      z.strictObject({ status: z.literal('written'), committees: count, added: count }),
+      z.strictObject({ status: z.literal('not_modified'), committees: count }),
+      z.strictObject({ status: z.literal('failed'), reason: z.string().max(100) }),
+    ])
+    .nullable(),
+  forms2: z
+    .strictObject({
+      forms: count,
+      new_candidates: count,
+      in_master: count,
+      agreeing: count,
+      conflicts: count,
+      master_available: z.boolean(),
+    })
+    .nullable(),
+});
+export type NationalChecks = z.infer<typeof NationalChecksSchema>;
+
+/** One state job's record of a run. */
+export const RunStateRecordSchema = z.strictObject({
+  run_id: RunIdSchema,
+  state: StateCodeSchema,
+  updated_at: IsoInstantSchema,
+  sources: z.array(RunSourceSchema),
+  /** The snapshot-only lists whose archived copy changed this run (PIPE-snapshot-archiver). */
+  registration_list_changed: z.array(SlugSchema),
+  checks: NationalChecksSchema.nullable(),
+});
+export type RunStateRecord = z.infer<typeof RunStateRecordSchema>;
+
+function runSourceRecord(ctx: RunContext, run: SourceRun): RunSource {
+  const { outcome } = run;
+  return {
+    source: outcome.source,
+    state: outcome.state,
+    // A source that is due is always attempted; `skipped` never reaches a record.
+    outcome: outcome.outcome === 'skipped' ? 'none' : outcome.outcome,
+    reason: outcome.reason,
+    rows: outcome.rows,
+    errors: outcome.errors,
+    changed: outcome.changed,
+    new_keys: outcome.newKeys,
+    attempted_at: ctx.now.toISOString(),
+    fetched_at: outcome.outcome === 'full' ? (run.fetched?.fetchedAt ?? null) : null,
+    last_modified: outcome.outcome === 'full' ? (run.fetched?.lastModified ?? null) : null,
+  };
+}
+
+/** The FEC and Forms 2 checks of this process's national run, or null when neither ran. */
+function nationalChecks(ctx: RunContext): NationalChecks | null {
+  const fec = fecRunChecks(ctx);
+  const f2 = f2RunCheck(ctx);
+  if (fec === null && f2 === null) {
+    return null;
+  }
+  const openfec: NationalChecks['openfec'] =
+    fec === null
+      ? { status: 'skipped', reason: 'failed' }
+      : fec.openfec.status === 'skipped'
+        ? { status: 'skipped', reason: fec.openfec.reason }
+        : {
+            status: 'checked',
+            since: fec.openfec.since,
+            api_candidates: fec.openfec.apiCandidates,
+            in_api_not_in_file: fec.openfec.inApiNotInFile,
+            in_file_not_in_api: fec.openfec.inFileNotInApi,
+            disagreeing: fec.openfec.disagreeing,
+          };
+  return {
+    openfec,
+    committees: fec === null ? null : { ...fec.committees },
+    forms2:
+      f2 === null
+        ? null
+        : {
+            forms: f2.forms,
+            new_candidates: f2.newCandidates,
+            in_master: f2.inMaster,
+            agreeing: f2.agreeing,
+            conflicts: f2.conflicts,
+            master_available: f2.masterAvailable,
+          },
+  };
+}
+
+/** The state's record of the run, or null when it has none or it does not read. */
+export async function readRunRecord(
+  bucket: DataBucket,
+  runId: string,
+  state: string,
+): Promise<RunStateRecord | null> {
+  return bucket.readIndexFile(runStateKey(runId, state), RunStateRecordSchema);
+}
+
+/**
+ * Merges into the state's record of the run: each given source replaces the source's earlier
+ * entry, the changed lists are added, and the checks replace the earlier ones when given.
+ */
+export async function mergeRunRecord(
+  bucket: DataBucket,
+  runId: string,
+  state: string,
+  patch: {
+    sources?: readonly RunSource[];
+    listChanged?: readonly string[];
+    checks?: NationalChecks | null;
+  },
+): Promise<void> {
+  const before = await readRunRecord(bucket, runId, state);
+  const given = new Set((patch.sources ?? []).map((entry) => entry.source));
+  const sources = [
+    ...(before?.sources ?? []).filter((entry) => !given.has(entry.source)),
+    ...(patch.sources ?? []),
+  ].sort((a, b) => byteOrder(a.source, b.source));
+  const changed = [
+    ...new Set([...(before?.registration_list_changed ?? []), ...(patch.listChanged ?? [])]),
+  ].sort(byteOrder);
+  const record: RunStateRecord = {
+    run_id: runId,
+    state,
+    updated_at: new Date().toISOString(),
+    sources,
+    registration_list_changed: changed,
+    checks: patch.checks === undefined ? (before?.checks ?? null) : patch.checks,
+  };
+  await bucket.putJson(runStateKey(runId, state), record, RunStateRecordSchema);
+}
+
+/** Every state's record of the run, in state order; a record that does not read is left out. */
+export async function readRunRecords(bucket: DataBucket, runId: string): Promise<RunStateRecord[]> {
+  const prefix = runRecordsPrefix(runId);
+  const states: string[] = [];
+  for await (const info of bucket.list(prefix)) {
+    const match = /^([A-Z]{2})\.json$/.exec(info.key.slice(prefix.length));
+    if (match?.[1] !== undefined) states.push(match[1]);
+  }
+  const records: RunStateRecord[] = [];
+  for (const state of states.sort(byteOrder)) {
+    const record = await readRunRecord(bucket, runId, state);
+    if (record !== null && record.run_id === runId) records.push(record);
+  }
+  return records;
+}
+
+/** The run's plan, or null when it has none or it does not read. */
+export async function readRunPlan(bucket: DataBucket, runId: string): Promise<RunPlan | null> {
+  const plan = await bucket.readIndexFile(runPlanKey(runId), RunPlanSchema);
+  return plan !== null && plan.run_id === runId ? plan : null;
+}
+
+/** Writes the run's plan. */
+export async function writeRunPlan(bucket: DataBucket, plan: RunPlan): Promise<void> {
+  await bucket.putJson(runPlanKey(plan.run_id), plan, RunPlanSchema);
+}
+
+/**
+ * Pure: the run's plan (PIPE-wf-filings). With `due`, each adapter that `dueReason` makes due at `now` and each
+ * snapshot-only list `hourlyEntries` selects; without, every adapter and every snapshot-only list
+ * (not blocked, its own windows allowing) of the selected states. A snapshot-only list is an entry
+ * of data/snapshot-sources.yaml no registered adapter reads. `states` is every state with a
+ * planned source, `US` with a national one, in byte order.
+ */
+export function planFilings(input: {
+  readonly runId: string;
+  readonly now: Date;
+  readonly today: string;
+  readonly adapters: readonly FilingAdapter[];
+  readonly jurisdictions: ReadonlyMap<string, string>;
+  readonly snapshots: readonly SnapshotSource[];
+  readonly open: OpenWindows;
+  readonly states: readonly string[] | null;
+  readonly due: boolean;
+}): RunPlan {
+  const inScope = (state: string): boolean => input.states === null || input.states.includes(state);
+  const sources: Record<string, string[]> = {};
+  for (const adapter of input.adapters) {
+    if (!inScope(adapter.state)) continue;
+    const reason = input.due
+      ? dueReason({
+          adapter,
+          jurisdictionKey: input.jurisdictions.get(adapter.id) ?? null,
+          open: input.open,
+          now: input.now,
+          forced: false,
+          planned: null,
+        })
+      : 'forced';
+    if (reason !== null) (sources[adapter.state] ??= []).push(adapter.id);
+  }
+  const adapterIds = new Set(input.adapters.map((adapter) => adapter.id));
+  const candidates = input.snapshots.filter(
+    (entry) => inScope(entry.state) && !adapterIds.has(entry.source) && entry.blocked !== true,
+  );
+  const listed = input.due
+    ? hourlyEntries(candidates, {
+        adapterIds,
+        open: input.open,
+        now: input.now,
+        today: input.today,
+      })
+    : candidates.filter((entry) => snapshotIsDue(entry, input.today));
+  const snapshotSources: Record<string, string[]> = {};
+  for (const entry of listed) (snapshotSources[entry.state] ??= []).push(entry.source);
+  const sortValues = (record: Record<string, string[]>): Record<string, string[]> =>
+    Object.fromEntries(
+      Object.entries(record)
+        .sort(([a], [b]) => byteOrder(a, b))
+        .map(([state, ids]) => [state, [...new Set(ids)].sort(byteOrder)]),
+    );
+  return RunPlanSchema.parse({
+    run_id: input.runId,
+    planned_at: input.now.toISOString(),
+    due: input.due,
+    states: [...new Set([...Object.keys(sources), ...Object.keys(snapshotSources)])].sort(
+      byteOrder,
+    ),
+    sources: sortValues(sources),
+    snapshot_sources: sortValues(snapshotSources),
+  });
 }

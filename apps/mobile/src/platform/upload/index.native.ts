@@ -1,21 +1,42 @@
-import { PHOTO_MAX_BYTES, UPLOAD_EXTENSIONS } from '@citizenrun/shared';
+import {
+  LIMITS,
+  PHOTO_MAX_BYTES,
+  UPLOAD_EXTENSIONS,
+  VIDEO_MAX_BYTES_PHONE,
+} from '@citizenrun/shared';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import type { ImageRef } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import { Video, getVideoMetaData } from 'react-native-compressor';
 
 import { fromExpoPermission } from '@/platform/shared';
+import type { PermissionState } from '@/platform/shared';
 
-import { PHOTO_JPEG_QUALITY, PHOTO_JPEG_QUALITY_RETRY, PHOTO_MAX_WIDTH } from './constants';
+import {
+  PHOTO_JPEG_QUALITY,
+  PHOTO_JPEG_QUALITY_RETRY,
+  PHOTO_MAX_WIDTH,
+  VIDEO_COMPRESS_OPTIONS,
+} from './constants';
+import { assetToPicked, classifyPicked } from './selection';
 import { sendWithXhr } from './send';
-import type { CropRect, PickOutcome, PickedPhoto, PrepareOutcome, UploadModule } from './types';
+import type {
+  CropRect,
+  PickOutcome,
+  PickedPhoto,
+  PickedVideo,
+  PrepareOutcome,
+  UploadModule,
+} from './types';
 
-// PM-upload on iOS and Android. The picker never crops (D-569): the caller passes the crop.
+// PM-upload and PM-upload-post-media on iOS and Android. The picker never crops (D-569): the caller
+// passes the crop. A video is compressed on the device with no location metadata (D-176).
 
 const PICKER_FAILED: PickOutcome = { kind: 'failed', code: 'upload.picker_failed' };
 const ENCODE_FAILED: PrepareOutcome = { kind: 'failed', code: 'upload.encode_failed' };
 
-/** The cache files preparePhoto wrote and release has not deleted yet. */
+/** The cache files preparePhoto and prepareVideo wrote and release has not deleted yet. */
 const written = new Set<string>();
 
 /** The members of expo-file-system's File this module uses. */
@@ -62,6 +83,19 @@ function isPermissionError(error: unknown): boolean {
   return typeof error.code === 'string' && error.code.includes('PERMISSION');
 }
 
+/** A pick that failed: denied with the library's permission state when it says one is missing. */
+async function pickFailure(error: unknown): Promise<PickOutcome> {
+  if (!isPermissionError(error)) {
+    return PICKER_FAILED;
+  }
+  try {
+    const permission = await ImagePicker.getMediaLibraryPermissionsAsync();
+    return { kind: 'denied', state: fromExpoPermission(permission, false) };
+  } catch {
+    return PICKER_FAILED;
+  }
+}
+
 async function pickAvatarPhoto(): Promise<PickOutcome> {
   try {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -92,15 +126,68 @@ async function pickAvatarPhoto(): Promise<PickOutcome> {
       truncated: false,
     };
   } catch (error: unknown) {
-    if (!isPermissionError(error)) {
+    return pickFailure(error);
+  }
+}
+
+async function pickPostMedia(): Promise<PickOutcome> {
+  try {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images', 'videos'],
+      allowsMultipleSelection: true,
+      selectionLimit: LIMITS.photosPerPost,
+      orderedSelection: true,
+      quality: 1,
+      exif: false,
+    });
+    if (result.canceled) {
+      return { kind: 'cancelled' };
+    }
+    return classifyPicked(result.assets.map(assetToPicked));
+  } catch (error: unknown) {
+    return pickFailure(error);
+  }
+}
+
+async function getCameraPermission(): Promise<PermissionState> {
+  try {
+    return fromExpoPermission(await ImagePicker.getCameraPermissionsAsync(), false);
+  } catch {
+    return 'unsupported';
+  }
+}
+
+async function requestCameraPermission(): Promise<PermissionState> {
+  try {
+    return fromExpoPermission(await ImagePicker.requestCameraPermissionsAsync(), false);
+  } catch {
+    return 'unsupported';
+  }
+}
+
+async function capture(mode: 'photo' | 'video'): Promise<PickOutcome> {
+  // The caller asks with requestCameraPermission first; capture never prompts.
+  const state = await getCameraPermission();
+  if (state !== 'granted') {
+    return { kind: 'denied', state };
+  }
+  try {
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: [mode === 'photo' ? 'images' : 'videos'],
+      quality: 1,
+      exif: false,
+      videoMaxDuration: LIMITS.videoSeconds,
+    });
+    if (result.canceled) {
+      return { kind: 'cancelled' };
+    }
+    const asset = result.assets[0];
+    if (asset === undefined) {
       return PICKER_FAILED;
     }
-    try {
-      const permission = await ImagePicker.getMediaLibraryPermissionsAsync();
-      return { kind: 'denied', state: fromExpoPermission(permission, false) };
-    } catch {
-      return PICKER_FAILED;
-    }
+    return { kind: 'picked', items: [assetToPicked(asset)], truncated: false };
+  } catch {
+    return PICKER_FAILED;
   }
 }
 
@@ -172,6 +259,108 @@ async function preparePhoto(
   }
 }
 
+const VIDEO_LIMIT_MS = LIMITS.videoSeconds * 1000;
+
+/** A video's size and length; the compressor reports the duration in seconds. */
+async function videoMeta(
+  uri: string,
+): Promise<{ width: number; height: number; durationMs: number }> {
+  const meta = await getVideoMetaData(uri);
+  return { width: meta.width, height: meta.height, durationMs: Math.round(meta.duration * 1000) };
+}
+
+const COMPRESS_FAILED: PrepareOutcome = { kind: 'failed', code: 'upload.compress_failed' };
+
+/** Read at each step: the signal can abort while a step waits. */
+function aborted(signal: AbortSignal): boolean {
+  return signal.aborted;
+}
+
+async function prepareVideo(
+  item: PickedVideo,
+  opts: { onProgress: (fraction: number) => void; signal: AbortSignal },
+): Promise<PrepareOutcome> {
+  const { onProgress, signal } = opts;
+  if (signal.aborted) {
+    return { kind: 'cancelled' };
+  }
+  let durationMs = item.durationMs;
+  if (durationMs === null) {
+    try {
+      durationMs = (await videoMeta(item.previewUri)).durationMs;
+    } catch {
+      return { kind: 'failed', code: 'upload.decode_failed' };
+    }
+  }
+  // Refused before any work: there is no trimmer (D-037, D-176).
+  if (durationMs > VIDEO_LIMIT_MS) {
+    return { kind: 'rejected', reason: 'video_too_long' };
+  }
+  if (aborted(signal)) {
+    return { kind: 'cancelled' };
+  }
+
+  let cancellationId: string | null = null;
+  const onAbort = (): void => {
+    if (cancellationId !== null) {
+      Video.cancelCompression(cancellationId);
+    }
+  };
+  signal.addEventListener('abort', onAbort);
+  let outputUri: string;
+  try {
+    outputUri = await Video.compress(
+      item.previewUri,
+      {
+        ...VIDEO_COMPRESS_OPTIONS,
+        getCancellationId: (id: string) => {
+          cancellationId = id;
+        },
+      },
+      (progress: number) => {
+        onProgress(progress);
+      },
+    );
+  } catch {
+    return aborted(signal) ? { kind: 'cancelled' } : COMPRESS_FAILED;
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+  }
+  if (aborted(signal)) {
+    dropFile(outputUri);
+    return { kind: 'cancelled' };
+  }
+
+  try {
+    const size = sizeOf(outputUri);
+    if (size === null) {
+      dropFile(outputUri);
+      return COMPRESS_FAILED;
+    }
+    if (size > VIDEO_MAX_BYTES_PHONE) {
+      dropFile(outputUri);
+      return { kind: 'rejected', reason: 'video_too_large' };
+    }
+    const meta = await videoMeta(outputUri);
+    written.add(outputUri);
+    return {
+      kind: 'ready',
+      file: {
+        kind: 'video',
+        contentType: 'video/mp4',
+        size,
+        width: meta.width,
+        height: meta.height,
+        durationMs: meta.durationMs,
+        previewUri: outputUri,
+      },
+    };
+  } catch {
+    dropFile(outputUri);
+    return COMPRESS_FAILED;
+  }
+}
+
 const send: UploadModule['send'] = (file, ticket, opts) => {
   if (!exists(file.previewUri)) {
     return Promise.resolve({ kind: 'failed', code: 'upload.file_missing' });
@@ -187,7 +376,7 @@ const send: UploadModule['send'] = (file, ticket, opts) => {
 
 const release: UploadModule['release'] = (items) => {
   for (const item of items) {
-    // picked originals belong to the picker; only the files preparePhoto wrote are deleted
+    // picked originals belong to the picker; only the files this module wrote are deleted
     if (written.delete(item.previewUri)) {
       dropFile(item.previewUri);
     }
@@ -199,6 +388,16 @@ export const upload: UploadModule = {
   preparePhoto,
   send,
   release,
+  captureSupported: true,
+  dropSupported: false,
+  videoCompressionSupported: true,
+  pickPostMedia,
+  capture,
+  getCameraPermission,
+  requestCameraPermission,
+  prepareVideo,
+  // Phones have no drop; no hook state is held, so the rules of hooks are kept.
+  useFileDrop: () => ({ dragging: false }),
 };
 
 export type * from './types';

@@ -897,4 +897,25 @@ describe('Pressable', () => {
     pressKey(combobox, ' ');
     expect(onPress).toHaveBeenCalledTimes(2);
   });
+
+  it('reports focus changes', () => {
+    const onFocusChange = vi.fn();
+    const element = draw({ onFocusChange });
+    expect(onFocusChange).not.toHaveBeenCalled();
+    act(() => {
+      element.focus();
+    });
+    expect(onFocusChange.mock.calls).toEqual([[true]]);
+    act(() => {
+      element.blur();
+    });
+    expect(onFocusChange.mock.calls).toEqual([[true], [false]]);
+    // A control that is given no callback takes and loses focus as before.
+    const plain = draw();
+    act(() => {
+      plain.focus();
+      plain.blur();
+    });
+    expect(onFocusChange).toHaveBeenCalledTimes(2);
+  });
 });

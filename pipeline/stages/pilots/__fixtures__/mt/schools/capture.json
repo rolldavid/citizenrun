@@ -1,0 +1,25 @@
+{
+  "state": "MT",
+  "counties": [
+    "30001",
+    "30029"
+  ],
+  "captured_at": "2026-12-07T15:52:09.070Z",
+  "stage1_finished_at": "2026-12-06T18:19:03.670Z",
+  "stage2_finished_at": "2026-12-04T11:38:39.049Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 6,
+    "district_fallbacks": 2,
+    "geometry": 6,
+    "listing": 5,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 30001, 30029 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to 5 units: four school districts (one of each listing level) and Flathead County.",
+    "Kept no stage 2 office ref: the school offices read none."
+  ]
+}

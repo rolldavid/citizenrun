@@ -1,0 +1,42 @@
+name: postgres-connections
+description: Raise the postgres service container's max_connections and restart it
+inputs:
+  container:
+    description: The service container's id, job.services.postgres.id
+    required: true
+  max-connections:
+    description: The new max_connections
+    default: '300'
+runs:
+  using: composite
+  steps:
+    # A service container takes no command, so the setting is written with ALTER SYSTEM and the
+    # container restarted. The server is reached over TCP, which the image's init-time server does
+    # not listen on, so neither the change nor the restart can land while the image initialises.
+    - shell: bash
+      env:
+        CONTAINER: ${{ inputs.container }}
+        MAX_CONNECTIONS: ${{ inputs.max-connections }}
+      run: |
+        set -euo pipefail
+        ready() {
+          for _ in $(seq 1 60); do
+            if docker exec "$CONTAINER" pg_isready -q -h 127.0.0.1 -U citizenrun -d citizenrun; then
+              return 0
+            fi
+            sleep 1
+          done
+          echo "postgres was not ready within 60 seconds"
+          docker logs "$CONTAINER" || true
+          return 1
+        }
+        sql() {
+          docker exec "$CONTAINER" psql -h 127.0.0.1 -U citizenrun -d citizenrun -v ON_ERROR_STOP=1 -XAtc "$1"
+        }
+        ready
+        sql "alter system set max_connections = $MAX_CONNECTIONS"
+        docker restart "$CONTAINER" > /dev/null
+        ready
+        actual="$(sql 'show max_connections')"
+        echo "max_connections $actual"
+        [ "$actual" = "$MAX_CONNECTIONS" ]

@@ -1,0 +1,1923 @@
+schema_version: 1
+state: 'CO'
+county_pay: 'mixed'
+calendar_pages: []
+county_sets:
+  - id: 'co-judicial-district-1'
+    name: '1st Judicial District'
+    counties:
+      - '08047'
+      - '08059'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The first judicial district shall be composed of the counties of Gilpin and Jefferson.'
+    citation: 'C.R.S. 13-5-102(1)'
+  - id: 'co-judicial-district-2'
+    name: '2nd Judicial District'
+    counties:
+      - '08031'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The second judicial district shall be composed of the city and county of Denver.'
+    citation: 'C.R.S. 13-5-103(1)'
+  - id: 'co-judicial-district-3'
+    name: '3rd Judicial District'
+    counties:
+      - '08071'
+      - '08055'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The third judicial district shall be composed of the counties of Las Animas and Huerfano.'
+    citation: 'C.R.S. 13-5-104(1)'
+  - id: 'co-judicial-district-4'
+    name: '4th Judicial District'
+    counties:
+      - '08041'
+      - '08119'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The fourth judicial district shall be composed of the counties of El Paso and Teller.'
+    citation: 'C.R.S. 13-5-105(1)'
+  - id: 'co-judicial-district-5'
+    name: '5th Judicial District'
+    counties:
+      - '08019'
+      - '08037'
+      - '08065'
+      - '08117'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The fifth judicial district shall be composed of the counties of Clear Creek, Eagle, Lake, and Summit.'
+    citation: 'C.R.S. 13-5-106(1)'
+  - id: 'co-judicial-district-6'
+    name: '6th Judicial District'
+    counties:
+      - '08007'
+      - '08067'
+      - '08111'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The sixth judicial district shall be composed of the counties of Archuleta, La Plata, and San Juan.'
+    citation: 'C.R.S. 13-5-107(1)'
+  - id: 'co-judicial-district-7'
+    name: '7th Judicial District'
+    counties:
+      - '08029'
+      - '08051'
+      - '08053'
+      - '08085'
+      - '08091'
+      - '08113'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The seventh judicial district shall be composed of the counties of Delta, Gunnison, Hinsdale, Montrose, Ouray, and San Miguel.'
+    citation: 'C.R.S. 13-5-108(1)'
+  - id: 'co-judicial-district-8'
+    name: '8th Judicial District'
+    counties:
+      - '08069'
+      - '08057'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The eighth judicial district shall be composed of the counties of Larimer and Jackson.'
+    citation: 'C.R.S. 13-5-109(1)'
+  - id: 'co-judicial-district-9'
+    name: '9th Judicial District'
+    counties:
+      - '08045'
+      - '08097'
+      - '08103'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The ninth judicial district shall be composed of the counties of Garfield, Pitkin, and Rio Blanco.'
+    citation: 'C.R.S. 13-5-110(1)'
+  - id: 'co-judicial-district-10'
+    name: '10th Judicial District'
+    counties:
+      - '08101'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The tenth judicial district shall be composed of the county of Pueblo.'
+    citation: 'C.R.S. 13-5-111(1)'
+  - id: 'co-judicial-district-11'
+    name: '11th Judicial District'
+    counties:
+      - '08015'
+      - '08027'
+      - '08043'
+      - '08093'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The eleventh judicial district shall be composed of the counties of Chaffee, Custer, Fremont, and Park.'
+    citation: 'C.R.S. 13-5-112(1)'
+  - id: 'co-judicial-district-12'
+    name: '12th Judicial District'
+    counties:
+      - '08003'
+      - '08021'
+      - '08023'
+      - '08079'
+      - '08105'
+      - '08109'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The twelfth judicial district shall be composed of the counties of Alamosa, Conejos, Costilla, Mineral, Rio Grande, and Saguache.'
+    citation: 'C.R.S. 13-5-113(1)'
+  - id: 'co-judicial-district-13'
+    name: '13th Judicial District'
+    counties:
+      - '08063'
+      - '08075'
+      - '08087'
+      - '08095'
+      - '08115'
+      - '08121'
+      - '08125'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The thirteenth judicial district shall be composed of the counties of Kit Carson, Logan, Morgan, Phillips, Sedgwick, Washington, and Yuma.'
+    citation: 'C.R.S. 13-5-114(1)'
+  - id: 'co-judicial-district-14'
+    name: '14th Judicial District'
+    counties:
+      - '08049'
+      - '08081'
+      - '08107'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The fourteenth judicial district shall be composed of the counties of Grand, Moffat, and Routt.'
+    citation: 'C.R.S. 13-5-115(1)'
+  - id: 'co-judicial-district-15'
+    name: '15th Judicial District'
+    counties:
+      - '08009'
+      - '08017'
+      - '08061'
+      - '08099'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The fifteenth judicial district shall be composed of the counties of Baca, Cheyenne, Kiowa, and Prowers.'
+    citation: 'C.R.S. 13-5-116(1)'
+  - id: 'co-judicial-district-16'
+    name: '16th Judicial District'
+    counties:
+      - '08011'
+      - '08025'
+      - '08089'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The sixteenth judicial district shall be composed of the counties of Bent, Crowley, and Otero.'
+    citation: 'C.R.S. 13-5-117(1)'
+  - id: 'co-judicial-district-17'
+    name: '17th Judicial District'
+    counties:
+      - '08001'
+      - '08014'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The seventeenth judicial district shall be composed of the county of Adams and the city and county of Broomfield.'
+    citation: 'C.R.S. 13-5-118(1)'
+  - id: 'co-judicial-district-18'
+    name: '18th Judicial District'
+    counties:
+      - '08005'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The eighteenth judicial district shall be composed of Arapahoe county.'
+    citation: 'C.R.S. 13-5-119(1)'
+  - id: 'co-judicial-district-19'
+    name: '19th Judicial District'
+    counties:
+      - '08123'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The nineteenth judicial district shall be composed of the county of Weld.'
+    citation: 'C.R.S. 13-5-120(1)'
+  - id: 'co-judicial-district-20'
+    name: '20th Judicial District'
+    counties:
+      - '08013'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The twentieth judicial district shall be composed of the county of Boulder.'
+    citation: 'C.R.S. 13-5-121(1)'
+  - id: 'co-judicial-district-21'
+    name: '21st Judicial District'
+    counties:
+      - '08077'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The twenty-first judicial district shall be composed of the county of Mesa.'
+    citation: 'C.R.S. 13-5-122(1)'
+  - id: 'co-judicial-district-22'
+    name: '22nd Judicial District'
+    counties:
+      - '08033'
+      - '08083'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The twenty-second judicial district shall be composed of the counties of Dolores and Montezuma.'
+    citation: 'C.R.S. 13-5-123(1)'
+  - id: 'co-judicial-district-23'
+    name: '23rd Judicial District'
+    counties:
+      - '08035'
+      - '08039'
+      - '08073'
+    source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+    quote: 'The twenty-third judicial district shall be composed of the counties of Douglas, Elbert, and Lincoln.'
+    citation: 'C.R.S. 13-5-123.1(1)'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+      quote: 'one county surveyor; and one county assessor shall be elected in each county, excluding a city and county.'
+      citation: 'C.R.S. 1-4-206'
+    offices:
+      - key: 'county-commission'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!Pitkin County$).*$'
+          population_min: null
+          population_max: 69999
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+            quote: 'Each county having a population of less than seventy thousand shall have three county commissioners, any two of whom shall constitute a quorum for the transaction of business.'
+            citation: 'C.R.S. 1-4-205(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'Each county having a population of less than seventy thousand shall have three county commissioners, any two of whom shall constitute a quorum for the transaction of business.'
+          citation: 'C.R.S. 1-4-205(2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+          - group: 'B'
+            seats: 2
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'Members of the board of county commissioners shall be elected in each county, excluding a city and county, for a term of four years.'
+          citation: 'C.R.S. 1-4-205(1)(a)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered elector'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+            quote: 'No person shall be a county commissioner unless that person is a registered elector and has resided in the district for at least one year prior to the election.'
+            citation: 'C.R.S. 1-4-205(1)(b)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district for at least one year before the election'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+            quote: 'No person shall be a county commissioner unless that person is a registered elector and has resided in the district for at least one year prior to the election.'
+            citation: 'C.R.S. 1-4-205(1)(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-adams'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Adams County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://adamscountyco.gov/our-county/elected-officials/board-of-county-commissioners/'
+            quote: 'In Adams County there are five members of the Board of County Commissioners.'
+            citation: 'Adams County Board of County Commissioners'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://adamscountyco.gov/our-county/elected-officials/board-of-county-commissioners/'
+          quote: 'In Adams County there are five members of the Board of County Commissioners.'
+          citation: 'Adams County Board of County Commissioners'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'Members of the board of county commissioners shall be elected in each county, excluding a city and county, for a term of four years.'
+          citation: 'C.R.S. 1-4-205(1)(a)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered elector'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+            quote: 'No person shall be a county commissioner unless that person is a registered elector and has resided in the district for at least one year prior to the election.'
+            citation: 'C.R.S. 1-4-205(1)(b)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district for at least one year before the election'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+            quote: 'No person shall be a county commissioner unless that person is a registered elector and has resided in the district for at least one year prior to the election.'
+            citation: 'C.R.S. 1-4-205(1)(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-el-paso'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^El Paso County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://bocc.elpasoco.com/'
+            quote: 'In 1976 the voters of El Paso County chose to have a board of five commissioners, each elected to represent a district.'
+            citation: 'El Paso County Board of County Commissioners'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://bocc.elpasoco.com/'
+          quote: 'In 1976 the voters of El Paso County chose to have a board of five commissioners, each elected to represent a district.'
+          citation: 'El Paso County Board of County Commissioners'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'Members of the board of county commissioners shall be elected in each county, excluding a city and county, for a term of four years.'
+          citation: 'C.R.S. 1-4-205(1)(a)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered elector'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+            quote: 'No person shall be a county commissioner unless that person is a registered elector and has resided in the district for at least one year prior to the election.'
+            citation: 'C.R.S. 1-4-205(1)(b)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district for at least one year before the election'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+            quote: 'No person shall be a county commissioner unless that person is a registered elector and has resided in the district for at least one year prior to the election.'
+            citation: 'C.R.S. 1-4-205(1)(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-other'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'Members of the board of county commissioners shall be elected in each county, excluding a city and county, for a term of four years.'
+          citation: 'C.R.S. 1-4-205(1)(a)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'county-clerk-and-recorder'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk and Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A county clerk shall be elected in each county of this state for the term of four years'
+            citation: 'C.R.S. 30-10-401(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+          quote: 'A county clerk shall be elected in each county of this state for the term of four years'
+          citation: 'C.R.S. 30-10-401(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The term of office of all such officials shall be four years.'
+          citation: 'C.R.S. 1-4-206'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A county treasurer shall be elected in each county for the term of four years'
+            citation: 'C.R.S. 30-10-701(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+          quote: 'A county treasurer shall be elected in each county for the term of four years'
+          citation: 'C.R.S. 30-10-701(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The term of office of all such officials shall be four years.'
+          citation: 'C.R.S. 1-4-206'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A county assessor shall be elected in each county at a general election'
+            citation: 'C.R.S. 30-10-801(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+          quote: 'A county assessor shall be elected in each county at a general election'
+          citation: 'C.R.S. 30-10-801(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The term of office of all such officials shall be four years.'
+          citation: 'C.R.S. 1-4-206'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A sheriff shall be elected in each county for the term of four years'
+            citation: 'C.R.S. 30-10-501(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+          quote: 'A sheriff shall be elected in each county for the term of four years'
+          citation: 'C.R.S. 30-10-501(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The term of office of all such officials shall be four years.'
+          citation: 'C.R.S. 1-4-206'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'citizen of the United States and of Colorado'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'Is a citizen of the United States, is a citizen of the state of Colorado, and is a resident of the county to which the person is to be appointed or elected;'
+            citation: 'C.R.S. 30-10-501.5(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'Is a citizen of the United States, is a citizen of the state of Colorado, and is a resident of the county to which the person is to be appointed or elected;'
+            citation: 'C.R.S. 30-10-501.5(1)(a)'
+          - kind: 'other'
+            value: 'a high school diploma or its equivalent or a college degree'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'Possesses a high school diploma or its equivalent or a college degree;'
+            citation: 'C.R.S. 30-10-501.5(1)(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-coroner'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A coroner shall be elected in each county for the term of four years'
+            citation: 'C.R.S. 30-10-601(1)(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+          quote: 'A coroner shall be elected in each county for the term of four years'
+          citation: 'C.R.S. 30-10-601(1)(b)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The term of office of all such officials shall be four years.'
+          citation: 'C.R.S. 1-4-206'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of Colorado and of the county'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'Is a citizen of the United States and a resident of the state of Colorado and of the county in which the person will hold the office of coroner;'
+            citation: 'C.R.S. 30-10-601.5(1)(a)'
+          - kind: 'other'
+            value: 'a high school diploma or its equivalent or a college degree'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'Has earned a high school diploma or its equivalent or a college degree;'
+            citation: 'C.R.S. 30-10-601.5(1)(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-surveyor'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A county surveyor shall be elected for a term of four years'
+            citation: 'C.R.S. 30-10-901(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+          quote: 'A county surveyor shall be elected for a term of four years'
+          citation: 'C.R.S. 30-10-901(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The term of office of all such officials shall be four years.'
+          citation: 'C.R.S. 1-4-206'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a professional land surveyor'
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A county surveyor shall be elected for a term of four years, shall be a professional land surveyor as provided in part 3 of article 120 of title 12'
+            citation: 'C.R.S. 30-10-901(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-1'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Gilpin County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 1st Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-1'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-3'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Las Animas County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 3rd Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-3'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-4'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^El Paso County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 4th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-4'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-5'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Clear Creek County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 5th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-5'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-6'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Archuleta County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 6th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-6'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-7'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Delta County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 7th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-7'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-8'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Larimer County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 8th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-8'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-9'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Garfield County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 9th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-9'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-10'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Pueblo County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 10th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-10'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-11'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Chaffee County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 11th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-11'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-12'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Alamosa County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 12th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-12'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-13'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Kit Carson County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 13th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-13'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-14'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Grand County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 14th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-14'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-15'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Baca County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 15th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-15'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-16'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Bent County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 16th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-16'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-17'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Adams County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 17th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-17'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-18'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Arapahoe County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 18th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-18'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-19'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Weld County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 19th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-19'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-20'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Boulder County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 20th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-20'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-21'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Mesa County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 21st Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-21'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-22'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Dolores County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 22nd Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-22'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-23'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Douglas County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 23rd Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-23'
+        wikidata_position: null
+        roster_url: null
+  - key: 'municipality'
+    offices:
+      - key: 'district-attorney-2'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Denver city$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 2nd Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+            quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+            citation: 'C.R.S. 20-1-301(1)(a)(V)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'Effective January 1, 2012, and for each year thereafter, in every judicial district the district attorney shall receive as compensation for his or her services the sum of not less than one hundred thirty thousand dollars per annum.'
+          citation: 'C.R.S. 20-1-301(1)(a)(V)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-20.pdf'
+          quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
+          citation: 'C.R.S. 20-1-301(1)(a)(VI)'
+        term_limit_terms: null
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
+          citation: 'C.R.S. 1-4-101(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'co-judicial-district-2'
+        wikidata_position: null
+        roster_url: null
+      - key: 'denver-clerk-and-recorder'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^Denver city$'
+          population_min: null
+          population_max: null
+        title: 'Denver Clerk and Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/operations-division/compliance/2025/2027_denver_municipal_candidate_information_packet_11.21.pdf'
+            quote: 'In 2027, a Municipal General Election will be held on April 6 for the purpose of electing the Mayor, Auditor, Clerk and Recorder, and thirteen City Council members'
+            citation: 'Denver Charter § 8.2.2, as stated by the Denver Elections Division'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/operations-division/compliance/2025/2027_denver_municipal_candidate_information_packet_11.21.pdf'
+          quote: 'In 2027, a Municipal General Election will be held on April 6 for the purpose of electing the Mayor, Auditor, Clerk and Recorder, and thirteen City Council members'
+          citation: 'Denver Charter § 8.2.2, as stated by the Denver Elections Division'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+          quote: 'The term of all elective offices shall commence on the third Monday of July following the election and the office-holders shall hold their respective office for a term of four (4) years or until their successors are duly qualified as in the Charter provided.'
+          citation: 'Denver Charter § 8.2.5'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+          quote: 'Elected officers shall serve no more than three consecutive four-year terms in their respective offices.'
+          citation: 'Denver Charter § 8.2.6'
+        schedule: 'co_county_denver'
+        track_set: 'co_county_denver'
+        partisan:
+          value: false
+          source_url: 'https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works'
+          quote: 'A non-partisan elected mayor, auditor, clerk and recorder, and 13-member city council govern Denver.'
+          citation: 'City and County of Denver, How City Government Works'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '25'
+            source_url: 'https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/operations-division/compliance/2025/2027_denver_municipal_candidate_information_packet_11.21.pdf'
+            quote: 'Clerk and Recorder: Must be a citizen of the United States, a resident of the City and County of Denver for the two (2) years immediately preceding the election, a qualified elector of the City and County of Denver, and at least twenty-five (25) years of age by the date of the election.'
+            citation: 'Denver Charter § 8.1.1, as stated by the Denver Elections Division'
+          - kind: 'residency'
+            value: 'resident of the City and County of Denver for the two years before the election'
+            source_url: 'https://www.denvergov.org/files/assets/public/v/1/clerk-and-recorder/documents/operations-division/compliance/2025/2027_denver_municipal_candidate_information_packet_11.21.pdf'
+            quote: 'Clerk and Recorder: Must be a citizen of the United States, a resident of the City and County of Denver for the two (2) years immediately preceding the election, a qualified elector of the City and County of Denver, and at least twenty-five (25) years of age by the date of the election.'
+            citation: 'Denver Charter § 8.1.1, as stated by the Denver Elections Division'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

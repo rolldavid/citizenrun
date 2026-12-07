@@ -1,0 +1,815 @@
+schema_version: 1
+state: 'CO'
+special_districts:
+  - key: 'fire-protection-district'
+    enabling_statute:
+      value: 'C.R.S. 32-1 (Special District Act): fire protection districts'
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Fire protection district" means a special district which provides protection against fire by any available means and which may supply ambulance and emergency medical and rescue services.'
+      citation: 'C.R.S. 32-1-103(7)'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Regular special district election" means the election on the Tuesday succeeding the first Monday of May in every odd-numbered year, held for the purpose of electing members to the boards of special districts and for submission of other public questions, if any.'
+      citation: 'C.R.S. 32-1-103(17)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bfire (and |& )?(rescue )?(protection |protect |prot\. |prot )?dist'
+    offices:
+      - key: 'fire-protection-district-board'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+            citation: 'C.R.S. 32-1-305(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+          citation: 'C.R.S. 32-1-305(5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
+          citation: 'C.R.S. 32-1-305.5(3)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'co_district_regular'
+        track_set: 'co_district_self_nomination'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
+          citation: 'C.R.S. 1-13.5-102(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 240000
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: "For directors serving a term of office commencing on or after January 1, 2018, each director may receive as compensation for the director's service a sum not in excess of two thousand four hundred dollars per annum, payable not to exceed one hundred dollars per meeting attended."
+          citation: 'C.R.S. 32-1-902(3)(a)(II)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'eligible elector of the special district'
+            source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+            quote: 'On the date of signing the self-nomination and acceptance form or letter, a candidate for director shall be an eligible elector of the special district.'
+            citation: 'C.R.S. 1-13.5-303(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
+  - key: 'water-and-sanitation-district'
+    enabling_statute:
+      value: 'C.R.S. 32-1 (Special District Act): water and sanitation districts'
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Water and sanitation district" means a special district which provides both water district and sanitation district services.'
+      citation: 'C.R.S. 32-1-103(24)'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Regular special district election" means the election on the Tuesday succeeding the first Monday of May in every odd-numbered year, held for the purpose of electing members to the boards of special districts and for submission of other public questions, if any.'
+      citation: 'C.R.S. 32-1-103(17)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bwater (and|&) sanitation dist'
+        - '\bw ?& ?s dist'
+    offices:
+      - key: 'water-and-sanitation-district-board'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+            citation: 'C.R.S. 32-1-305(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+          citation: 'C.R.S. 32-1-305(5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
+          citation: 'C.R.S. 32-1-305.5(3)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'co_district_regular'
+        track_set: 'co_district_self_nomination'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
+          citation: 'C.R.S. 1-13.5-102(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 240000
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: "For directors serving a term of office commencing on or after January 1, 2018, each director may receive as compensation for the director's service a sum not in excess of two thousand four hundred dollars per annum, payable not to exceed one hundred dollars per meeting attended."
+          citation: 'C.R.S. 32-1-902(3)(a)(II)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'eligible elector of the special district'
+            source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+            quote: 'On the date of signing the self-nomination and acceptance form or letter, a candidate for director shall be an eligible elector of the special district.'
+            citation: 'C.R.S. 1-13.5-303(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
+  - key: 'water-district'
+    enabling_statute:
+      value: 'C.R.S. 32-1 (Special District Act): water districts'
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Water district" means a special district which supplies water for domestic and other public and private purposes by any available means and provides all necessary or proper reservoirs, treatment works and facilities, equipment, and appurtenances incident thereto.'
+      citation: 'C.R.S. 32-1-103(25)'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Regular special district election" means the election on the Tuesday succeeding the first Monday of May in every odd-numbered year, held for the purpose of electing members to the boards of special districts and for submission of other public questions, if any.'
+      citation: 'C.R.S. 32-1-103(17)'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+        - '91 - WATER SUPPLY UTILITY'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_patterns:
+        - '^(?!.*\bconservancy\b).*\bwater dist'
+    offices:
+      - key: 'water-district-board'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+            citation: 'C.R.S. 32-1-305(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+          citation: 'C.R.S. 32-1-305(5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
+          citation: 'C.R.S. 32-1-305.5(3)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'co_district_regular'
+        track_set: 'co_district_self_nomination'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
+          citation: 'C.R.S. 1-13.5-102(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 240000
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: "For directors serving a term of office commencing on or after January 1, 2018, each director may receive as compensation for the director's service a sum not in excess of two thousand four hundred dollars per annum, payable not to exceed one hundred dollars per meeting attended."
+          citation: 'C.R.S. 32-1-902(3)(a)(II)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'eligible elector of the special district'
+            source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+            quote: 'On the date of signing the self-nomination and acceptance form or letter, a candidate for director shall be an eligible elector of the special district.'
+            citation: 'C.R.S. 1-13.5-303(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
+  - key: 'sanitation-district'
+    enabling_statute:
+      value: 'C.R.S. 32-1 (Special District Act): sanitation districts'
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Sanitation district" means a special district that provides for storm or sanitary sewers, or both, flood and surface drainage, treatment and disposal works and facilities, or solid waste disposal facilities or waste services, and all necessary or proper equipment and appurtenances incident thereto.'
+      citation: 'C.R.S. 32-1-103(18)'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Regular special district election" means the election on the Tuesday succeeding the first Monday of May in every odd-numbered year, held for the purpose of electing members to the boards of special districts and for submission of other public questions, if any.'
+      citation: 'C.R.S. 32-1-103(17)'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+        - '80 - SEWERAGE'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bsanitation dist'
+    offices:
+      - key: 'sanitation-district-board'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+            citation: 'C.R.S. 32-1-305(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+          citation: 'C.R.S. 32-1-305(5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
+          citation: 'C.R.S. 32-1-305.5(3)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'co_district_regular'
+        track_set: 'co_district_self_nomination'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
+          citation: 'C.R.S. 1-13.5-102(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 240000
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: "For directors serving a term of office commencing on or after January 1, 2018, each director may receive as compensation for the director's service a sum not in excess of two thousand four hundred dollars per annum, payable not to exceed one hundred dollars per meeting attended."
+          citation: 'C.R.S. 32-1-902(3)(a)(II)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'eligible elector of the special district'
+            source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+            quote: 'On the date of signing the self-nomination and acceptance form or letter, a candidate for director shall be an eligible elector of the special district.'
+            citation: 'C.R.S. 1-13.5-303(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
+  - key: 'water-conservancy-district'
+    enabling_statute:
+      value: 'C.R.S. 37-45 (Water Conservancy Act): water conservancy districts'
+      source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+      quote: 'Within thirty days after entering the decree incorporating said district, the court shall appoint a board of directors of the district with backgrounds reflecting the agricultural, municipal, industrial, and other interests in the beneficial use of water within the district.'
+      citation: 'C.R.S. 37-45-114(1)(a)'
+    elected:
+      value: false
+      source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+      quote: 'Within thirty days after entering the decree incorporating said district, the court shall appoint a board of directors of the district with backgrounds reflecting the agricultural, municipal, industrial, and other interests in the beneficial use of water within the district.'
+      citation: 'C.R.S. 37-45-114(1)(a)'
+    classifier:
+      function_names:
+        - '59 - OTHER NATURAL RESOURCES'
+        - '63 - FLOOD CONTROL'
+        - '64 - IRRIGATION'
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '91 - WATER SUPPLY UTILITY'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bwater conservancy dist'
+    offices: []
+  - key: 'health-service-district'
+    enabling_statute:
+      value: 'C.R.S. 32-1 (Special District Act): health service districts'
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Health service district" means a special district that may establish, maintain, or operate, directly or indirectly through lease to or from other parties or other arrangement, public hospitals, convalescent centers, nursing care facilities, intermediate care facilities, emergency facilities, community clinics, or other facilities licensed or certified pursuant to section 25-1.'
+      citation: 'C.R.S. 32-1-103(9)'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Regular special district election" means the election on the Tuesday succeeding the first Monday of May in every odd-numbered year, held for the purpose of electing members to the boards of special districts and for submission of other public questions, if any.'
+      citation: 'C.R.S. 32-1-103(17)'
+    classifier:
+      function_names:
+        - '32 - HEALTH'
+        - '40 - HOSPITALS'
+        - '77 - PUBLIC WELFARE INSTITUTIONS'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bhealth (services?|svc\.?) dist'
+        - '\bhospital dist'
+        - '\bhealth(care)? dist'
+    offices:
+      - key: 'health-service-district-board'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+            citation: 'C.R.S. 32-1-305(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+          citation: 'C.R.S. 32-1-305(5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
+          citation: 'C.R.S. 32-1-305.5(3)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'co_district_regular'
+        track_set: 'co_district_self_nomination'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
+          citation: 'C.R.S. 1-13.5-102(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 240000
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: "For directors serving a term of office commencing on or after January 1, 2018, each director may receive as compensation for the director's service a sum not in excess of two thousand four hundred dollars per annum, payable not to exceed one hundred dollars per meeting attended."
+          citation: 'C.R.S. 32-1-902(3)(a)(II)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'eligible elector of the special district'
+            source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+            quote: 'On the date of signing the self-nomination and acceptance form or letter, a candidate for director shall be an eligible elector of the special district.'
+            citation: 'C.R.S. 1-13.5-303(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'C.R.S. 35-70 (Soil Conservation Act): conservation districts'
+      source_url: 'https://olls.info/crs/crs2026-title-35.htm'
+      quote: 'The governing body of the district shall consist of a board of supervisors, who shall be elected by the qualified electors of the district at an election conducted as provided in section 35-70-105.'
+      citation: 'C.R.S. 35-70-107(1)(a)(I)'
+    elected:
+      value: false
+      source_url: 'https://olls.info/crs/crs2026-title-35.htm'
+      quote: 'Every person who is a qualified elector of this state and who owns land within the proposed or existing district is entitled to vote at any election of a proposed or existing district on any matter concerning the organization, operation, consolidation, or dissolution of such district.'
+      citation: 'C.R.S. 35-70-104(3)'
+    classifier:
+      function_names:
+        - '59 - OTHER NATURAL RESOURCES'
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+      name_patterns:
+        - '^(?!.*\bwater\b).*\bconservation dist'
+    offices: []
+  - key: 'metropolitan-district'
+    enabling_statute:
+      value: 'C.R.S. 32-1 (Special District Act): metropolitan districts'
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Metropolitan district" means a special district that provides for the inhabitants thereof any two or more of the following services:'
+      citation: 'C.R.S. 32-1-103(10)'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Regular special district election" means the election on the Tuesday succeeding the first Monday of May in every odd-numbered year, held for the purpose of electing members to the boards of special districts and for submission of other public questions, if any.'
+      citation: 'C.R.S. 32-1-103(17)'
+    classifier:
+      function_names:
+        - '03 - MISCELLANEOUS COMMERCIAL ACTIVITIES'
+        - '32 - HEALTH'
+        - '44 - HIGHWAYS'
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+        - '60 - PARKING FACILITIES'
+        - '61 - PARKS AND RECREATION'
+        - '64 - IRRIGATION'
+        - '80 - SEWERAGE'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '91 - WATER SUPPLY UTILITY'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bmetro(politan)?\.? dist'
+        - '\bmetropolitan\b'
+    offices:
+      - key: 'metropolitan-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+            citation: 'C.R.S. 32-1-305(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+          citation: 'C.R.S. 32-1-305(5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
+          citation: 'C.R.S. 32-1-305.5(3)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'co_district_regular'
+        track_set: 'co_district_self_nomination'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
+          citation: 'C.R.S. 1-13.5-102(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 240000
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: "For directors serving a term of office commencing on or after January 1, 2018, each director may receive as compensation for the director's service a sum not in excess of two thousand four hundred dollars per annum, payable not to exceed one hundred dollars per meeting attended."
+          citation: 'C.R.S. 32-1-902(3)(a)(II)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'eligible elector of the special district'
+            source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+            quote: 'On the date of signing the self-nomination and acceptance form or letter, a candidate for director shall be an eligible elector of the special district.'
+            citation: 'C.R.S. 1-13.5-303(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
+  - key: 'park-and-recreation-district'
+    enabling_statute:
+      value: 'C.R.S. 32-1 (Special District Act): park and recreation districts'
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Park and recreation district" means a special district which provides parks or recreational facilities or programs within said district.'
+      citation: 'C.R.S. 32-1-103(14)'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Regular special district election" means the election on the Tuesday succeeding the first Monday of May in every odd-numbered year, held for the purpose of electing members to the boards of special districts and for submission of other public questions, if any.'
+      citation: 'C.R.S. 32-1-103(17)'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - '\bpark (and|&) rec'
+        - '\brecreation dist'
+        - '\brec\.? dist'
+        - '\brecreation (and|&) parks? dist'
+    offices:
+      - key: 'park-and-recreation-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+            citation: 'C.R.S. 32-1-305(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+          citation: 'C.R.S. 32-1-305(5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
+          citation: 'C.R.S. 32-1-305.5(3)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'co_district_regular'
+        track_set: 'co_district_self_nomination'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
+          citation: 'C.R.S. 1-13.5-102(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 240000
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: "For directors serving a term of office commencing on or after January 1, 2018, each director may receive as compensation for the director's service a sum not in excess of two thousand four hundred dollars per annum, payable not to exceed one hundred dollars per meeting attended."
+          citation: 'C.R.S. 32-1-902(3)(a)(II)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'eligible elector of the special district'
+            source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+            quote: 'On the date of signing the self-nomination and acceptance form or letter, a candidate for director shall be an eligible elector of the special district.'
+            citation: 'C.R.S. 1-13.5-303(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
+  - key: 'cemetery-district'
+    enabling_statute:
+      value: 'C.R.S. 30-20 part 8: cemetery districts'
+      source_url: 'https://olls.info/crs/crs2026-title-30.htm'
+      quote: 'Immediately after the creation of a cemetery district, the board of county commissioners shall appoint a board of directors for the cemetery district, consisting of the three members recommended in the petition filed with the board of county commissioners.'
+      citation: 'C.R.S. 30-20-803(1)'
+    elected:
+      value: false
+      source_url: 'https://olls.info/crs/crs2026-title-30.htm'
+      quote: 'Immediately after the creation of a cemetery district, the board of county commissioners shall appoint a board of directors for the cemetery district, consisting of the three members recommended in the petition filed with the board of county commissioners.'
+      citation: 'C.R.S. 30-20-803(1)'
+    classifier:
+      function_names:
+        - '02 - CEMETERIES'
+      name_patterns:
+        - '\bcemetery dist'
+    offices: []
+  - key: 'library-district'
+    enabling_statute:
+      value: 'C.R.S. 24-90 part 1: public library districts'
+      source_url: 'https://olls.info/crs/crs2026-title-24.htm'
+      quote: 'In a library district established by more than one governmental unit, the legislative body of each participating governmental unit shall appoint two of its members to a committee that shall appoint the initial board of trustees.'
+      citation: 'C.R.S. 24-90-108(2)(c)'
+    elected:
+      value: false
+      source_url: 'https://olls.info/crs/crs2026-title-24.htm'
+      quote: 'Trustee appointments shall be ratified by a two-thirds majority of the legislative body; except that the failure of a legislative body to act within sixty days upon a recommendation shall be considered a ratification of such appointment.'
+      citation: 'C.R.S. 24-90-108(2)(c)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\blibrary dist'
+    offices: []
+  - key: 'ambulance-district'
+    enabling_statute:
+      value: 'C.R.S. 32-1 (Special District Act): ambulance districts'
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Ambulance district" means a special district which provides emergency medical services and the transportation of sick, disabled, or injured persons by motor vehicle, aircraft, or other form of transportation to and from facilities providing medical services.'
+      citation: 'C.R.S. 32-1-103(1)'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: '"Regular special district election" means the election on the Tuesday succeeding the first Monday of May in every odd-numbered year, held for the purpose of electing members to the boards of special districts and for submission of other public questions, if any.'
+      citation: 'C.R.S. 32-1-103(17)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+        - '32 - HEALTH'
+      name_patterns:
+        - '\bambulance dist'
+    offices:
+      - key: 'ambulance-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+            citation: 'C.R.S. 32-1-305(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'At such election the voter shall vote for or against the organization of the special district and for five electors of the district who shall constitute the board of the special district, if organized.'
+          citation: 'C.R.S. 32-1-305(5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
+          citation: 'C.R.S. 32-1-305.5(3)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'co_district_regular'
+        track_set: 'co_district_self_nomination'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
+          citation: 'C.R.S. 1-13.5-102(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 240000
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: "For directors serving a term of office commencing on or after January 1, 2018, each director may receive as compensation for the director's service a sum not in excess of two thousand four hundred dollars per annum, payable not to exceed one hundred dollars per meeting attended."
+          citation: 'C.R.S. 32-1-902(3)(a)(II)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'eligible elector of the special district'
+            source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+            quote: 'On the date of signing the self-nomination and acceptance form or letter, a candidate for director shall be an eligible elector of the special district.'
+            citation: 'C.R.S. 1-13.5-303(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
+  - key: 'power-authority'
+    enabling_statute:
+      value: 'C.R.S. 29-1-204: power authorities'
+      source_url: 'https://olls.info/crs/crs2026-title-29.htm'
+      quote: 'Any combination of cities and towns of this state which are authorized to own and operate electric systems may, by contract with each other or with cities and towns of any adjoining state, establish a separate governmental entity, to be known as a power authority, to be used by such contracting municipalities to effect the development of electric energy resources or production and transmission of electric energy in whole or in part for the benefit of the inhabitants of such contracting municipalities.'
+      citation: 'C.R.S. 29-1-204(1)'
+    elected:
+      value: false
+      source_url: 'https://olls.info/crs/crs2026-title-29.htm'
+      quote: 'The number of directors, their manner of appointment, their terms of office, their compensation if any, and the procedure for filling vacancies on the board;'
+      citation: 'C.R.S. 29-1-204(2)(b)(I)'
+    classifier:
+      function_names:
+        - '92 - ELECTRIC POWER UTILITY'
+      name_patterns:
+        - '^(?!.*\bwater\b).*\bpower authority$'
+    offices: []
+  - key: 'regional-transportation-district'
+    enabling_statute:
+      value: 'C.R.S. 32-9 (Regional Transportation District Act)'
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: 'Effective beginning January 1, 1983, and ending December 31, 2028, the governing body of the district is a board of directors consisting of fifteen persons, each of whom is an eligible elector residing within a director district.'
+      citation: 'C.R.S. 32-9-109.5(1)(a)'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: 'Each director shall be elected by the eligible electors residing within the director district.'
+      citation: 'C.R.S. 32-9-111(3)'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns:
+        - '^regional transportation district$'
+    offices:
+      - key: 'rtd-director'
+        office_type: 'transit-board'
+        applies_to: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 15
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'Effective beginning January 1, 1983, and ending December 31, 2028, the governing body of the district is a board of directors consisting of fifteen persons, each of whom is an eligible elector residing within a director district.'
+            citation: 'C.R.S. 32-9-109.5(1)(a)'
+          label_pattern: 'District {letter}'
+        body_size:
+          value: 15
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Effective beginning January 1, 1983, and ending December 31, 2028, the governing body of the district is a board of directors consisting of fifteen persons, each of whom is an eligible elector residing within a director district.'
+          citation: 'C.R.S. 32-9-109.5(1)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Except as provided in this subsection (4), the regular term of office of directors shall be four years.'
+          citation: 'C.R.S. 32-9-111(4)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'co_district_rtd'
+        track_set: 'co_district_rtd_petition'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'eligible elector residing within the director district'
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'Effective beginning January 1, 1983, and ending December 31, 2028, the governing body of the district is a board of directors consisting of fifteen persons, each of whom is an eligible elector residing within a director district.'
+            citation: 'C.R.S. 32-9-109.5(1)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

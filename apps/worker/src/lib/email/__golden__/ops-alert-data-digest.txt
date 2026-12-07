@@ -1,0 +1,30 @@
+What the data pipeline ran since 2027-01-04, what broke, and what still waits on you.
+
+Runs that failed or did not start: 7
+- pipeline-crawl.yml · crawl: failure 2027-01-10
+- pipeline-crawl.yml · crawl: missed 2027-01-09
+- pipeline-nightly.yml · bundle: partial 2027-01-08
+- pipeline-crawl.yml · crawl: missed 2027-01-07
+- pipeline-filings.yml · filings: failure 2027-01-06
+- and 2 more
+
+New things the pipeline cannot collect on its own: 2
+- ZZ · Fixture courts & clerks <roster>
+- US · Fixture national source
+
+Things that cleared, such as sources that came back: 0
+Nothing new.
+
+Files you saved that arrived: 3
+
+Waiting on you: 6 open, 1 emailed and waiting for an answer, 0 received and not loaded yet
+- ZZ · Fixture item one
+- ZZ · Fixture item two
+- ZZ · Fixture item three
+- ZZ · Fixture item four
+- ZZ · Fixture item five
+- and 2 more
+
+Everything is on the Data page: https://admin.example.test/admin/data
+
+Operational alert for the CitizenRun staging environment.

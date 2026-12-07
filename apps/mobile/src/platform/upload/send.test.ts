@@ -30,6 +30,10 @@ vi.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: vi.fn(),
   getMediaLibraryPermissionsAsync: vi.fn(),
 }));
+vi.mock('react-native-compressor', () => ({
+  Video: { compress: vi.fn(), cancelCompression: vi.fn() },
+  getVideoMetaData: vi.fn(),
+}));
 vi.mock('expo-image-manipulator', () => ({
   SaveFormat: { JPEG: 'jpeg' },
   ImageManipulator: { manipulate: vi.fn() },
@@ -322,6 +326,28 @@ describe('send on each platform', () => {
     expect(form.entries.at(-1)).toEqual([
       'file',
       { uri: PREPARED.previewUri, name: 'upload.jpg', type: 'image/jpeg' },
+    ]);
+    xhr.respond(204);
+    await expect(pending).resolves.toEqual({ kind: 'sent', key: TICKET.key });
+  });
+
+  it('a video part is named upload.mp4', async () => {
+    const upload = await nativeUpload();
+    const clip: PreparedFile = {
+      kind: 'video',
+      contentType: 'video/mp4',
+      size: 19_000_000,
+      width: 1280,
+      height: 720,
+      durationMs: 59_400,
+      previewUri: 'file:///cache/fixture-compressed.mp4',
+    };
+    const pending = upload.send(clip, { ...TICKET, maxBytes: 62_914_560 }, options());
+    const xhr = only();
+    const form = xhr.body as FakeFormData; // the fake FormData stubbed in beforeEach
+    expect(form.entries.at(-1)).toEqual([
+      'file',
+      { uri: clip.previewUri, name: 'upload.mp4', type: 'video/mp4' },
     ]);
     xhr.respond(204);
     await expect(pending).resolves.toEqual({ kind: 'sent', key: TICKET.key });

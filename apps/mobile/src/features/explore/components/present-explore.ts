@@ -25,7 +25,7 @@ import { EXPLORE_TEST_IDS } from './explore-test-ids';
 
 export type ExploreSort = ExploreFilters['sort'];
 export type ExploreScope = NonNullable<ExploreFilters['scope']>;
-export type ExploreGridCell = MediaGridProps['cells'][number];
+export type ExploreGridCell = Extract<MediaGridProps['cells'][number], { kind: 'canvas' }>;
 
 /** The sorts in the order the filter sheet lists them. */
 export const EXPLORE_SORTS: readonly ExploreSort[] = [

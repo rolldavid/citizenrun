@@ -778,6 +778,8 @@ describe('the worker smoke', () => {
       'record-reports.export',
       'record-overrides.export',
       'record-reports.sla',
+      'data-ops.ingest',
+      'data-ops.digest',
     ]);
     expect(workerQueuesFailure(rows)).toBeNull();
     const clock = { name: '__pgboss__send-it', policy: 'standard', scheduled: false };

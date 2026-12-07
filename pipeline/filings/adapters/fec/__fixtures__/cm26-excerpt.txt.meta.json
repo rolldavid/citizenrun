@@ -1,0 +1,12 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/cm26.zip",
+  "fetchedAt": "2026-12-07T03:40:25.000Z",
+  "sha256": "3fc428cbc26b41a9649f1688f42b77e5f983170636e298edc4d13a67a365103b",
+  "contentType": "text/plain",
+  "originalSha256": "eb72bf36cd2441f73f6ccdd27b4aeed1624adc454bc2b4d35d81ec192abd571a",
+  "transformations": [
+    "cm.txt taken from the zip archive",
+    "kept the 14 lines of 21,162 whose CMTE_ID is a committee of ccl26-excerpt.txt, in file order",
+    "the treasurer's name replaced with Fixture Person; CMTE_ST1, CMTE_ST2, CMTE_CITY, CMTE_ST and CMTE_ZIP with 123 Fixture St, empty, Testville, ZZ and 00000"
+  ]
+}

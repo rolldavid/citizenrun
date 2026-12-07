@@ -85,6 +85,8 @@ export const OfficeRefRowSchema = z.strictObject({
   // Set by stage 4 from stage 7's results (D-942 O-A); absent in a row written before it or by
   // another stage, which reads as null.
   derived_cycle: DerivedCycleRowSchema.nullable().optional(),
+  // D-993 item 1: the template entry's `elected_in_part`; absent: not elected in part.
+  elected_in_part: z.literal(true).optional(),
 });
 export type OfficeRefRow = z.infer<typeof OfficeRefRowSchema>;
 

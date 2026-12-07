@@ -1,10 +1,15 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { createElement, useContext, useEffect } from 'react';
+import type { JSX, ReactElement, ReactNode } from 'react';
+import { View } from 'react-native';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { heartFilledPath } from '@/ui/icons/heart-filled';
+import { motion } from '@/ui/motion';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
-import { color, radius, size, space } from '@/ui/tokens';
+import { color, fixed, gesture, radius, rule, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
@@ -12,6 +17,35 @@ import { FIXTURE_ALT_TEXT } from './__fixtures__/fixture-canvas';
 import { CardShell } from './card-shell';
 import type { CardShellProps } from './card-shell';
 import { GROUND, PREVIEW, STATES } from './card-shell.fixtures';
+import { MediaBoxContext, MediaTapLayer } from './media-tap-layer';
+import type { MediaBoxContextValue } from './media-tap-layer';
+
+// The router: `push` is recorded, and the link stand-in is the one every other test draws, so a
+// case sees the anchor a browser would get. `useRouter` is what a media box with an address and a
+// double tap asks for.
+const router = vi.hoisted(() => ({ push: vi.fn<(href: string) => void>() }));
+
+vi.mock('expo-router', async () => {
+  const { TestLink } = await import('@/test/router');
+  return { Link: TestLink, useRouter: (): { push: (href: string) => void } => router };
+});
+
+// The image library draws nothing in jsdom: a picture is a box that says its key.
+vi.mock('expo-image', () => {
+  const Image = (props: Record<string, unknown>): ReactElement =>
+    createElement('div', { 'data-photo': props['recyclingKey'] });
+  Image.prefetch = (): Promise<boolean> => Promise.resolve(true);
+  return { Image };
+});
+
+// The gesture library draws nothing in jsdom either.
+vi.mock('react-native-gesture-handler', () => ({
+  GestureHandlerRootView: (props: { children: ReactNode }): ReactElement =>
+    createElement('div', { 'data-gesture-root': '' }, props.children),
+  GestureDetector: (props: { children: ReactNode }): ReactElement =>
+    createElement('div', null, props.children),
+  useTapGesture: (): object => ({}),
+}));
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -40,8 +74,7 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
   };
 });
 
-type StateName = keyof typeof STATES;
-
+/** The states whose box holds a canvas. */
 const STATE_NAMES = [
   'canvas',
   'withMenu',
@@ -52,13 +85,22 @@ const STATE_NAMES = [
   'loading',
 ] as const;
 
-const ALL: Readonly<Record<StateName, CardShellProps>> = STATES;
+/** The states whose box holds media. */
+const MEDIA_STATE_NAMES = ['mediaBox', 'mediaBoxNoLink'] as const;
+
+type StateName = (typeof STATE_NAMES)[number];
+type CanvasShellProps = CardShellProps & { box: { kind: 'canvas' } };
+
+const ALL: Readonly<Record<StateName, CanvasShellProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const OFFICE_PAGE = '/office/fixture-county-treasurer';
 const REASON = 'In your county';
 const MATCH = 'Matches Property taxes';
 const CLOSING = 'Filing closes Fri, Nov 27. Confirm with your election office.';
+const POST_PAGE = '/p/fixture-1';
+const MEDIA_CARD = 'probe.card';
+const PICTURE = 'probe.picture';
 const PHONE = { width: 390, height: 844 } as const;
 const DESKTOP = { width: 1440, height: 900 } as const;
 
@@ -118,6 +160,57 @@ function groundOf(card: HTMLElement): HTMLElement {
   return ground;
 }
 
+/** What the media of the last card drawn was told by its box. */
+const told: { box: MediaBoxContextValue | null } = { box: null };
+
+/** Media as a card holds them: a picture under the one press layer every media component draws. */
+function ProbeMedia(): JSX.Element {
+  const box = useContext(MediaBoxContext);
+  useEffect(() => {
+    told.box = box;
+  });
+  return (
+    <MediaTapLayer label="Photo by Dana Okafor" testID="probe.media">
+      <View testID={PICTURE} />
+    </MediaTapLayer>
+  );
+}
+
+/** A card whose box holds the probe media, in place of whatever was drawn before. */
+function drawMedia(
+  given: Partial<Pick<CardShellProps, 'href' | 'onDoubleTap'>>,
+  options: RenderWithProvidersOptions = {},
+  at: { width: number; height: number } = PHONE,
+): HTMLElement {
+  told.box = null;
+  const { box: _box, href: _href, onDoubleTap: _onDoubleTap, ...rest } = STATES.mediaBox;
+  return draw(
+    { ...rest, ...given, box: { kind: 'media', media: <ProbeMedia /> }, testID: MEDIA_CARD },
+    options,
+    at,
+  );
+}
+
+/** What the box told its media. */
+function context(): MediaBoxContextValue {
+  if (told.box === null) {
+    throw new Error('no media was drawn in a box');
+  }
+  return told.box;
+}
+
+/** The large heart, while it is drawn: the filled heart's path in the fixed white. */
+function largeHeart(card: HTMLElement): SVGPathElement | null {
+  return card.querySelector<SVGPathElement>(
+    `path[d="${heartFilledPath}"][fill="${fixed.doubleTapHeartFill}"]`,
+  );
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+  router.push.mockClear();
+});
+
 describe('CardShell', () => {
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
@@ -161,8 +254,17 @@ describe('CardShell', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the seven states', () => {
-    expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
+  it('the fixtures hold the seven canvas states, then the media states', () => {
+    expect(Object.keys(STATES)).toEqual([...STATE_NAMES, ...MEDIA_STATE_NAMES]);
+    expect(STATES.mediaBox.box.kind).toBe('media');
+    expect(STATES.mediaBox.href).toBe(POST_PAGE);
+    expect(STATES.mediaBox.onDoubleTap).toBeTypeOf('function');
+    expect(STATES.mediaBoxNoLink.box.kind).toBe('media');
+    expect('href' in STATES.mediaBoxNoLink).toBe(false);
+    expect(STATES.mediaBoxNoLink.onDoubleTap).toBeTypeOf('function');
+    for (const state of MEDIA_STATE_NAMES) {
+      expect(STATES[state].testID, state).toBe(`gallery.card-shell-${kebab(state)}`);
+    }
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.card-shell-${kebab(state)}`);
       expect(ALL[state].box.altText, state).toBe(FIXTURE_ALT_TEXT.known);
@@ -454,5 +556,228 @@ describe('CardShell', () => {
         expect(part.contains(block), name).toBe(false);
       }
     }
+  });
+
+  it('renders the media states', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    for (const theme of ['light', 'dark'] as const) {
+      for (const at of [PHONE, DESKTOP]) {
+        for (const state of MEDIA_STATE_NAMES) {
+          const card = draw(STATES[state], { theme }, at);
+          const name = `${state} ${theme} ${String(at.width)}`;
+          expect(card.getAttribute('role'), name).toBe('group');
+          // The box: 4:5 on the well, with no rule round it and no rounded mask over its media.
+          const ground = groundOf(card);
+          expect(ground.style.backgroundColor, name).toBe(written(color[theme].well));
+          expect(ground.style.borderWidth, name).toBe('');
+          expect(ground.style.borderRadius, name).toBe('');
+          expect(card.style.borderRadius, name).toBe(`${String(radius.card)}px`);
+          // No canvas, and no link of the box's own.
+          expect(screen.queryByTestId(`${STATES[state].testID}-box`), name).toBeNull();
+          expect(within(card).getByText('Dana Okafor'), name).toBeTruthy();
+        }
+      }
+    }
+    cleanup();
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
+  });
+
+  it('the media box gives its context', () => {
+    const onDoubleTap = vi.fn();
+    drawMedia({ href: POST_PAGE, onDoubleTap });
+    expect(context().href).toBe(POST_PAGE);
+    expect(context().testID).toBe(`${MEDIA_CARD}-media`);
+    expect(context().onOpen).toBeNull();
+    expect(context().onDoubleTap).toBeTypeOf('function');
+    // The press layer takes the box's id in place of its own.
+    expect(screen.getByTestId(`${MEDIA_CARD}-media`).contains(screen.getByTestId(PICTURE))).toBe(
+      true,
+    );
+    expect(screen.queryByTestId('probe.media')).toBeNull();
+
+    // Nowhere to go: no address, and the double tap still.
+    drawMedia({ onDoubleTap });
+    expect(context().href).toBeNull();
+    expect(context().onDoubleTap).toBeTypeOf('function');
+    // No double tap: an address alone.
+    drawMedia({ href: POST_PAGE });
+    expect(context().href).toBe(POST_PAGE);
+    expect(context().onDoubleTap).toBeNull();
+    // Neither.
+    drawMedia({});
+    expect(context()).toEqual({
+      href: null,
+      onDoubleTap: null,
+      onOpen: null,
+      testID: `${MEDIA_CARD}-media`,
+    });
+  });
+
+  it('the media box is no press target', () => {
+    for (const at of [PHONE, DESKTOP]) {
+      const card = drawMedia({ href: POST_PAGE, onDoubleTap: vi.fn() }, {}, at);
+      // The box itself is a plain view: the one target inside it is the layer its media draw.
+      expect(screen.queryByTestId(`${MEDIA_CARD}-box`)).toBeNull();
+      const ground = groundOf(card);
+      expect(ground.getAttribute('role')).toBeNull();
+      expect(ground.hasAttribute('tabindex')).toBe(false);
+      expect(ground.hasAttribute('href')).toBe(false);
+      expect(ground.hasAttribute('aria-hidden')).toBe(false);
+      expect(within(ground).getAllByRole('link')).toEqual([
+        screen.getByTestId(`${MEDIA_CARD}-media`),
+      ]);
+      // As wide as the card, 4:5, on the well, and not cut: a pager stands outside its edges.
+      expect(ground.style.width).toBe(card.style.width);
+      expect(ground.style.backgroundColor).toBe(written(color.light.well));
+      expect(ground.style.overflow).toBe('');
+      expect(ground.style.borderWidth).toBe('');
+      // The media come first in it; nothing lies over them while no heart plays.
+      expect(ground.childElementCount).toBe(1);
+    }
+  });
+
+  it('one press on the media opens the card, after the wait for a second', () => {
+    vi.useFakeTimers();
+    drawMedia({ href: POST_PAGE, onDoubleTap: vi.fn() });
+    fireEvent.click(screen.getByTestId(`${MEDIA_CARD}-media`));
+    act(() => {
+      vi.advanceTimersByTime(gesture.doubleTapMs - 1);
+    });
+    expect(router.push).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(router.push.mock.calls).toEqual([[POST_PAGE]]);
+  });
+
+  it('a double tap shows the heart', () => {
+    vi.useFakeTimers();
+    const onDoubleTap = vi.fn();
+    const card = drawMedia({ href: POST_PAGE, onDoubleTap });
+    expect(largeHeart(card)).toBeNull();
+
+    // Two presses inside the window: the card's own handler runs once, and the heart is drawn.
+    const media = screen.getByTestId(`${MEDIA_CARD}-media`);
+    fireEvent.click(media);
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    fireEvent.click(media);
+    expect(onDoubleTap).toHaveBeenCalledTimes(1);
+    expect(router.push).not.toHaveBeenCalled();
+    const heart = largeHeart(card);
+    expect(heart?.getAttribute('d')).toBe(heartFilledPath);
+    expect(heart?.getAttribute('stroke')).toBe(fixed.doubleTapHeartKeyline);
+    // The keyline is its width on the screen, in the units of the heart's grid.
+    expect(Number(heart?.getAttribute('stroke-width'))).toBeCloseTo(
+      (rule.heartKeyline * 24) / size.doubleTapHeart,
+    );
+    const drawing = heart?.closest('svg');
+    expect(drawing?.getAttribute('width')).toBe(String(size.doubleTapHeart));
+    expect(drawing?.getAttribute('viewBox')).toBe('0 0 24 24');
+    // Over the box, at its middle, never in the way of a press and hidden from screen readers.
+    const layer = groundOf(card).lastElementChild;
+    expect(layer instanceof HTMLElement && layer.contains(heart)).toBe(true);
+    if (!(layer instanceof HTMLElement)) {
+      throw new Error('the heart lies in no layer');
+    }
+    expect(layer.getAttribute('aria-hidden')).toBe('true');
+    expect(layer.style.position).toBe('absolute');
+    expect(layer.style.pointerEvents).toBe('none');
+    expect(layer.style.alignItems).toBe('center');
+    expect(layer.style.justifyContent).toBe('center');
+    // It lands from the like scale.
+    const stamped = layer.firstElementChild;
+    const scales: number[] = [];
+    for (let elapsed = 0; elapsed < motion.duration.heartHold - 20; elapsed += 10) {
+      act(() => {
+        vi.advanceTimersByTime(10);
+      });
+      const found = /^scale\(([0-9.]+)\)$/.exec(
+        stamped instanceof HTMLElement ? stamped.style.transform : '',
+      );
+      scales.push(found?.[1] === undefined ? 1 : Number(found[1]));
+    }
+    expect(Math.max(...scales)).toBeGreaterThan(1);
+    expect(Math.max(...scales)).toBeLessThanOrEqual(motion.scale.like);
+    expect(scales.at(-1)).toBe(1);
+    // Still there just before the hold ends, and cut when it does.
+    expect(largeHeart(card)).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(20);
+    });
+    expect(largeHeart(card)).toBeNull();
+    expect(groundOf(card).childElementCount).toBe(1);
+
+    // The next double tap plays it again.
+    act(() => {
+      context().onDoubleTap?.();
+    });
+    expect(onDoubleTap).toHaveBeenCalledTimes(2);
+    expect(largeHeart(card)).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.heartHold);
+    });
+    expect(largeHeart(card)).toBeNull();
+  });
+
+  it('the heart fades in and out under reduced motion', () => {
+    vi.useFakeTimers();
+    const card = drawMedia({ onDoubleTap: vi.fn() }, { reducedMotion: true });
+    act(() => {
+      context().onDoubleTap?.();
+    });
+    const stamped = largeHeart(card)?.closest('svg')?.parentElement;
+    if (!(stamped instanceof HTMLElement)) {
+      throw new Error('the heart is not drawn');
+    }
+    const fades: number[] = [];
+    for (let elapsed = 0; elapsed < motion.duration.heartHold - 10; elapsed += 10) {
+      act(() => {
+        vi.advanceTimersByTime(10);
+      });
+      fades.push(Number(stamped.style.opacity));
+      // Nothing is scaled.
+      expect(stamped.style.transform).toBe('');
+    }
+    // In over the one short fade, held, then out again.
+    expect(Math.max(...fades)).toBe(1);
+    expect(fades.at(0)).toBeLessThan(1);
+    expect(fades.at(-1)).toBeLessThan(1);
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(largeHeart(card)).toBeNull();
+  });
+
+  it('a card with no double tap draws no heart', () => {
+    const card = drawMedia({ href: POST_PAGE });
+    expect(context().onDoubleTap).toBeNull();
+    expect(largeHeart(card)).toBeNull();
+    // The media's layer is a real link to the card's address.
+    const media = screen.getByTestId(`${MEDIA_CARD}-media`);
+    expect(media.tagName).toBe('A');
+    expect(media.getAttribute('href')).toBe(POST_PAGE);
+  });
+
+  it('canvas boxes are unchanged', () => {
+    const card = draw(STATES.canvas);
+    const box = screen.getByTestId('gallery.card-shell-canvas-box');
+    expect(box.tagName).toBe('A');
+    expect(box.getAttribute('href')).toBe(OFFICE_PAGE);
+    expect(box.getAttribute('aria-label')).toBe(FIXTURE_ALT_TEXT.known);
+    const ground = groundOf(card);
+    expect(ground.style.backgroundColor).toBe(written(color.light.surface));
+    expect(ground.style.overflow).toBe('hidden');
+    expect(ground.getAttribute('aria-hidden')).toBe('true');
+    // A canvas box tells nothing to what it holds, and takes no double tap.
+    expect(screen.queryByTestId('gallery.card-shell-canvas-media')).toBeNull();
+    const plain = draw(STATES.noHref);
+    expect(screen.getByTestId('gallery.card-shell-no-href-box').getAttribute('role')).toBe('img');
+    expect(largeHeart(plain)).toBeNull();
   });
 });

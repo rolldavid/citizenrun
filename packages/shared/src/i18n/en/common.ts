@@ -162,6 +162,9 @@ export const common = {
       outputFailed: "We couldn't open the form. Try again.",
       rememberFailed: "We couldn't save your details on this device.",
     },
+    video: {
+      failed: "This video can't play right now.",
+    },
   },
   geo: {
     creditGeoapify: 'Powered by Geoapify',
@@ -348,7 +351,15 @@ export const common = {
       unfollowHint: 'Press to stop following',
       bookmark: 'Bookmark',
       bookmarked: 'Bookmarked',
+      like_one: 'Like, {{count}} like',
+      like_other: 'Like, {{count}} likes',
+      comments_one: 'Comments, {{count}} comment',
+      comments_other: 'Comments, {{count}} comments',
+      repost_one: 'Repost, {{count}} repost',
+      repost_other: 'Repost, {{count}} reposts',
+      share: 'Share',
     },
+    post: { more: 'more' },
     optimistic: {
       follow: 'Follow did not go through. Try again.',
       unfollow: 'Unfollow did not go through. Try again.',
@@ -391,5 +402,20 @@ export const common = {
       signatures_other: 'signatures',
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
+    carousel: { previous: 'Previous', next: 'Next' },
+    media: {
+      counter: '{{current}} / {{total}}',
+      photoOf: 'Photo {{current}} of {{total}}',
+    },
+    video: { mute: 'Mute', unmute: 'Unmute', play: 'Play video' },
+    crop: {
+      hint: 'Move the photo with the arrow keys. Zoom with plus and minus.',
+      ratio: 'Crop shape',
+      square: 'Square',
+      portrait: '4:5',
+      frame: 'Crop area',
+    },
+    composer: { send: 'Send' },
+    tagPicker: { remove: 'Remove {{label}}' },
   },
 } as const;
