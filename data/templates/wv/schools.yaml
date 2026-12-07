@@ -1,0 +1,92 @@
+# West Virginia: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/wv/).
+schema_version: 1
+state: 'WV'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://code.wvlegislature.gov/18-5-1/'
+      quote: 'Each county school district shall be under the supervision and control of a county board of education, which shall be composed of five members, nominated and elected by the voters of the respective county without reference to political party affiliation.'
+      citation: 'W. Va. Code § 18-5-1'
+    offices:
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://code.wvlegislature.gov/18-5-1/'
+            quote: 'Each county school district shall be under the supervision and control of a county board of education, which shall be composed of five members, nominated and elected by the voters of the respective county without reference to political party affiliation.'
+            citation: 'W. Va. Code § 18-5-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://code.wvlegislature.gov/18-5-1/'
+          quote: 'Each county school district shall be under the supervision and control of a county board of education, which shall be composed of five members, nominated and elected by the voters of the respective county without reference to political party affiliation.'
+          citation: 'W. Va. Code § 18-5-1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://code.wvlegislature.gov/18-5-1b/'
+          quote: 'As the terms of county school board members who presently hold office expire, members shall be elected for four-year terms at the time of each regular primary election commencing with the year one thousand nine hundred ninety.'
+          citation: 'W. Va. Code § 18-5-1b'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://code.wvlegislature.gov/18-5-1b/'
+          quote: 'The terms of such members shall begin on July 1, next following the primary election at which they were elected.'
+          citation: 'W. Va. Code § 18-5-1b'
+        schedule: 'wv_school_board'
+        track_set: 'wv_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://code.wvlegislature.gov/3-5-6/'
+          quote: 'An election for the purpose of electing members of the county board of education shall be held on the same date as the primary elections, as provided by law, but upon a nonpartisan ballot printed for the purpose.'
+          citation: 'W. Va. Code § 3-5-6(a)'
+        powers: []
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 26000
+          period: 'meeting'
+          source_url: 'https://code.wvlegislature.gov/18-5-4/'
+          quote: 'Board members shall receive compensation at the rate of $260 per meeting attended, unless the Board votes to approve a lower rate, but they may not receive pay for more than 40 meetings in any one fiscal year.'
+          citation: 'W. Va. Code § 18-5-4(e)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'citizen and resident of the county'
+            source_url: 'https://code.wvlegislature.gov/18-5-1a/'
+            quote: 'A person who is a candidate for membership on a county board or who is a member-elect of a county board shall be a citizen and resident in the county in which he or she seeks to serve on the county board;'
+            citation: 'W. Va. Code § 18-5-1a(a)(1)'
+          - kind: 'other'
+            value: 'at least a high school diploma or a GED diploma'
+            source_url: 'https://code.wvlegislature.gov/18-5-1a/'
+            quote: 'To be eligible for election or appointment as a member of a county board, a person shall possess at least a high school diploma or a general educational development (GED) diploma.'
+            citation: 'W. Va. Code § 18-5-1a(c)'
+          - kind: 'other'
+            value: 'no more than two members from the same magisterial district'
+            source_url: 'https://code.wvlegislature.gov/18-5-1/'
+            quote: 'No more than two members shall be elected from the same magisterial district.'
+            citation: 'W. Va. Code § 18-5-1'
+          - kind: 'other'
+            value: 'may not be a candidate for or hold any other public office'
+            source_url: 'https://code.wvlegislature.gov/18-5-1a/'
+            quote: 'Become a candidate for or hold any other public office, other than to succeed himself or herself as a member of a county board subject to the following:'
+            citation: 'W. Va. Code § 18-5-1a(a)(3)(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the county board, including as a teacher or service person'
+            source_url: 'https://code.wvlegislature.gov/18-5-1a/'
+            quote: 'May not be employed by the county board on which he or she serves, including employment as a teacher or service person;'
+            citation: 'W. Va. Code § 18-5-1a(a)(2)'
+        district: null
+        wikidata_position: null
+        roster_url: null
