@@ -118,17 +118,24 @@ describe('the legal bucket', () => {
     }
   });
 
-  it('LEGAL_ appears only where the worker reads it or another service refuses it', () => {
-    expect(committed.length).toBeGreaterThan(1000);
-    const holding = holdingLegalVariable(committed);
-    // The scan finds the files it must, so it cannot pass on an empty result.
-    expect(holding).toContain('apps/worker/src/env.ts');
-    expect(holding).toContain('apps/api/src/env.ts');
-    const offending = holding.filter((path) => !isAllowed(path));
-    expect(offending, `a legal variable outside the allow-list: ${offending.join(', ')}`).toEqual(
-      [],
-    );
-  });
+  // Reads every committed file, as the hygiene scans do; their 60 s budget applies.
+  it(
+    'LEGAL_ appears only where the worker reads it or another service refuses it',
+    {
+      timeout: 60_000,
+    },
+    () => {
+      expect(committed.length).toBeGreaterThan(1000);
+      const holding = holdingLegalVariable(committed);
+      // The scan finds the files it must, so it cannot pass on an empty result.
+      expect(holding).toContain('apps/worker/src/env.ts');
+      expect(holding).toContain('apps/api/src/env.ts');
+      const offending = holding.filter((path) => !isAllowed(path));
+      expect(offending, `a legal variable outside the allow-list: ${offending.join(', ')}`).toEqual(
+        [],
+      );
+    },
+  );
 
   it('no workflow holds a legal value', () => {
     const workflows = committed.filter((path) => path.startsWith('.github/'));
