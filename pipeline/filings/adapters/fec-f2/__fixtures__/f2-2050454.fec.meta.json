@@ -1,0 +1,11 @@
+{
+  "url": "https://docquery.fec.gov/dcdev/posted/2050454.fec",
+  "fetchedAt": "2026-12-07T03:38:31.000Z",
+  "sha256": "b468f1c89854218a432d943e47d92f2ff530ec76bd32dada8bbd13c5859f079c",
+  "contentType": "binary/octet-stream",
+  "originalSha256": "a75b65a2980a9ae52c8daa5b13ea651ab971f9a141908f387fedc52d9b9e0ea0",
+  "transformations": [
+    "the F2 line's candidate, committee and authorized committee street, city, address state and zip fields replaced with 123 Fixture St, empty, Testville, ZZ, 00000",
+    "the candidate's signature name replaced with Fixture Person, its middle name, prefix and suffix emptied"
+  ]
+}

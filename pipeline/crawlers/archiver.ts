@@ -14,6 +14,8 @@ import type { FetchResult } from '../lib/fetch/types.ts';
 import { chooseListLink, listExtension } from '../lib/reachability.ts';
 import { decodeHtml } from './text-decode.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { dueThisRun } from '../filings/windows.ts';
+import type { OpenWindows } from '../filings/windows.ts';
 
 // The archiver reads no fixed source: its ids are the `source` values of data/snapshot-sources.yaml.
 export const SOURCE_IDS = [] as const;
@@ -36,6 +38,8 @@ export type SnapshotOutcome = {
   result: 'saved' | 'unchanged' | 'refused' | 'disallowed' | 'challenge' | 'error' | 'skipped';
   reason: string | null;
   bytes: number | null;
+  /** Set on a stored copy whose SHA-256 differs from the previous copy's (`registration_list_changed`, PIPE-snapshot-archiver). */
+  changed?: true;
 };
 
 const ELECTION_ID = '{election_id}';
@@ -54,6 +58,37 @@ export function isDue(entry: SnapshotSource, today: string): boolean {
     return true;
   }
   return (entry.windows ?? []).some((window) => window.from <= today && today <= window.to);
+}
+
+/**
+ * Pure: the entries of an hourly run (PIPE-snapshot-archiver): those no registered adapter reads, not blocked, due by
+ * their own `always` or windows, and due on this run by `dueThisRun` (every run while their
+ * state's filing window is open, else the 09:29 UTC run). An entry has no county or city
+ * jurisdiction of its own, so its window is its state's.
+ */
+export function hourlyEntries(
+  entries: readonly SnapshotSource[],
+  opts: {
+    readonly adapterIds: ReadonlySet<string>;
+    readonly open: OpenWindows;
+    readonly now: Date;
+    readonly today: string;
+  },
+): SnapshotSource[] {
+  return entries.filter(
+    (entry) =>
+      !opts.adapterIds.has(entry.source) &&
+      entry.blocked !== true &&
+      isDue(entry, opts.today) &&
+      dueThisRun({ state: entry.state, jurisdictionKey: null }, opts.open, opts.now),
+  );
+}
+
+/** The sources of the outcomes whose stored copy differs from the previous one, in byte order. */
+export function changedSources(outcomes: readonly SnapshotOutcome[]): string[] {
+  return [
+    ...new Set(outcomes.filter((outcome) => outcome.changed === true).map((o) => o.source)),
+  ].sort(byteOrder);
 }
 
 /** 0 when no entry ended `error`; a refused, disallowed or challenged entry is an outcome, not a failure. */
@@ -207,6 +242,8 @@ async function finishSnapshot(ctx: RunContext, stored: Stored): Promise<Snapshot
     result: unchanged ? 'unchanged' : 'saved',
     reason: null,
     bytes: stored.bytes,
+    // A first copy has no previous one to differ from.
+    ...(previous !== null && !unchanged ? { changed: true as const } : {}),
   };
 }
 
@@ -398,7 +435,7 @@ export async function runSnapshots(
     states: readonly string[] | 'all';
     browser: () => Promise<BrowserSession>;
   },
-): Promise<readonly SnapshotOutcome[]> {
+): Promise<SnapshotOutcome[]> {
   let opened: Promise<BrowserSession> | null = null;
   const browser = (): Promise<BrowserSession> => {
     opened ??= opts.browser();

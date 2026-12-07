@@ -1,0 +1,12 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip",
+  "fetchedAt": "2026-12-07T03:40:20.000Z",
+  "sha256": "5a4b2e4dcc86205bea9a3ccd462e8ebba0bf59c6e974d814d113b876f7d52ffb",
+  "contentType": "text/plain",
+  "originalSha256": "9cbf60e76f482fbc65c3e5d3613145bb1353840e7cb1171d272dc987ff509ad4",
+  "transformations": [
+    "cn.txt taken from the zip archive",
+    "kept lines 79, 242, 245, 407, 413, 430, 431, 670, 852, 853, 860, 1453, 1911, 1917, 1936, 2465, 5892, 7490, 7559 and 7666 of 8,979, in file order",
+    "the address fields CAND_ST1, CAND_ST2, CAND_CITY, CAND_ST and CAND_ZIP of every kept line replaced with 123 Fixture St, empty, Testville, ZZ and 00000"
+  ]
+}

@@ -35,13 +35,30 @@ import {
   buildSample,
 } from './bundle/sample.ts';
 import type { SampleOptions, SampleResult } from './bundle/sample.ts';
+import { SampleError, SampleKindsSchema, buildSampleKinds } from './bundle/sample-kinds.ts';
 import { PromotableVersionSchema } from './bundle/promote-artifact.ts';
 import { promoteFromDir } from './bundle/promote.ts';
 import type { PromoteResult } from './bundle/promote.ts';
-import { runSnapshots, snapshotsExitCode } from './crawlers/archiver.ts';
-import { FILING_ADAPTERS } from './filings/adapters/index.ts';
+import {
+  changedSources,
+  hourlyEntries,
+  runSnapshots,
+  snapshotsExitCode,
+} from './crawlers/archiver.ts';
+import { FILING_ADAPTERS, buildFilingRegistry } from './filings/adapters/index.ts';
+import type { FilingRegistry } from './filings/adapters/index.ts';
+import { loadTableAdapterConfigs } from './filings/adapters/table/config.ts';
+import type { TableAdapterConfig } from './filings/adapters/table/config.ts';
+import { publishRun } from './filings/publish.ts';
 import { runReplay } from './filings/replay.ts';
-import { runFilings } from './filings/run.ts';
+import {
+  mergeRunRecord,
+  planFilings,
+  readRunPlan,
+  runFilings,
+  writeRunPlan,
+} from './filings/run.ts';
+import { openWindows } from './filings/windows.ts';
 import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
 import type { FilingAdapter } from './filings/types.ts';
 import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
@@ -176,6 +193,8 @@ export type CliDeps = {
   readonly bundleDeps: () => BundleDeps;
   /** `sample-bundle`: the builder of B-sample. */
   readonly buildSample: (ctx: RunContext, opts: SampleOptions) => Promise<SampleResult>;
+  /** `sample-bundle --kinds`: the builder of the sample `money` folder (PIPE-sample-money-records). */
+  readonly buildSampleKinds: typeof buildSampleKinds;
   readonly loadEnv: (log: Logger) => PipelineEnv;
   readonly makeLogger: (level: LogLevel) => Logger;
   /** Every data file validated at the start of every command; throws DataFileError. */
@@ -188,6 +207,8 @@ export type CliDeps = {
   ) => Promise<PipelineFetcher | null>;
   /** `filings`: the registered filing adapters. */
   readonly filingAdapters: readonly FilingAdapter[];
+  /** `filings`, `snapshots --hourly`: the table configurations, each one more adapter; none when absent. */
+  readonly tableAdapterConfigs?: () => Promise<readonly TableAdapterConfig[]>;
   /** `derive` (PIPE-derived): s10Derive unless a test gives another. */
   readonly derive?: StageModule;
   /** `registration`: the stage with the command's `--fetch`; makeS07Registration unless a test gives another. */
@@ -538,19 +559,87 @@ function bundleCommand(deps: CliDeps): Command {
 }
 
 const ALLOW_LINK_ONLY_FORMS = 'allow-link-only-forms';
-const SAMPLE_USAGE = `sample-bundle --out <dir> [--${ALLOW_LINK_ONLY_FORMS}]`;
+const KINDS = 'kinds';
+const SAMPLE_USAGE = `sample-bundle --out <dir> [--${ALLOW_LINK_ONLY_FORMS}] | sample-bundle --${KINDS} money --out <dir>`;
+
+/** `--kinds <list>`: the zod message of a bad list, or null when it parses. */
+function kindsProblem(value: string): string | null {
+  const parsed = SampleKindsSchema.safeParse(value);
+  return parsed.success ? null : parsed.error.issues.map((issue) => issue.message).join('; ');
+}
+
+/**
+ * `sample-bundle --kinds money --out <dir>`: the sample `money` folder from the published `money`
+ * bundle, for the people of `<dir>/full/` (PIPE-sample-money-records). Exit 1 on a SampleError.
+ */
+async function sampleKindsRun(deps: CliDeps, ctx: RunContext, args: ParsedArgs): Promise<number> {
+  const out = args.flags.get('out') ?? '';
+  const kinds = SampleKindsSchema.parse(args.flags.get(KINDS));
+  const root = repoRoot();
+  try {
+    const result = await deps.buildSampleKinds({
+      store: ctx.bucket,
+      outDir: isAbsolute(out) ? out : resolve(root, out),
+      kinds,
+      now: ctx.now,
+      gitSha: await deps.bundleDeps().gitSha(root),
+      log: ctx.log,
+    });
+    ctx.log.info('sample.result', {
+      status: 'built',
+      kinds,
+      moneyVersion: result.money?.version ?? null,
+    });
+    return 0;
+  } catch (error) {
+    if (error instanceof SampleError) {
+      // The error's message is its code and detail: a file, a line number or a gate, never a row.
+      console.error(error.message);
+      ctx.log.error('sample.result', { status: error.code });
+      return 1;
+    }
+    throw error;
+  }
+}
 
 /**
  * `sample-bundle --out <dir> [--allow-link-only-forms]`: B-sample's builder over the pipeline's
  * home. A relative `--out` is resolved against the repository root. Exit 1 when the folder is too
- * large, the source missing, or no kept form is fillable without the option.
+ * large, the source missing, or no kept form is fillable without the option. With `--kinds`, the
+ * sample folders of the other bundle kinds instead (`sampleKindsRun`).
  */
 function sampleCommand(deps: CliDeps): Command {
   return {
     name: 'sample-bundle',
     usage: SAMPLE_USAGE,
     needsFetcher: () => false,
+    beforeEnv(args) {
+      const kinds = args.flags.get(KINDS);
+      if (kinds === undefined) {
+        return Promise.resolve(null);
+      }
+      const problem = kindsProblem(kinds);
+      if (problem !== null) {
+        console.error(`--${KINDS}: ${problem}`);
+        return Promise.resolve(2);
+      }
+      const out = args.flags.get('out');
+      if (
+        out === undefined ||
+        out === '' ||
+        args.states !== null ||
+        args.dryRun ||
+        [...args.flags.keys()].some((flag) => flag !== 'out' && flag !== KINDS)
+      ) {
+        console.error(`usage: pnpm run pipeline ${SAMPLE_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
     async run(ctx, args) {
+      if (args.flags.has(KINDS)) {
+        return sampleKindsRun(deps, ctx, args);
+      }
       const out = args.flags.get('out');
       if (
         out === undefined ||
@@ -848,7 +937,10 @@ const wavesCommand: Command = {
 };
 
 const FILINGS_USAGE =
-  'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--dry-run]';
+  'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--no-publish] [--dry-run] | filings [--state <ST,ST|all>] [--due] --plan-out <path> [--dry-run]';
+const FILINGS_PUBLISH_USAGE = 'filings publish --run <run id> [--dry-run]';
+const NO_PUBLISH = 'no-publish';
+const HOURLY = 'hourly';
 const FROM_ARCHIVE = 'from-archive';
 
 const FILINGS_SEED_USAGE = 'filings seed --source <id> --manifest <path>';
@@ -1068,46 +1160,91 @@ function sourceList(args: ParsedArgs): readonly string[] | null | undefined {
     : undefined;
 }
 
+/** The coded adapters and one per table configuration (the configured table adapter). */
+async function filingRegistry(deps: CliDeps): Promise<FilingRegistry> {
+  const configs = deps.tableAdapterConfigs === undefined ? [] : await deps.tableAdapterConfigs();
+  return buildFilingRegistry(configs, { base: deps.filingAdapters });
+}
+
+/** The `--state` selection of a filings command: null for all. */
+function filingsStates(args: ParsedArgs): readonly string[] | null {
+  return args.states === null || args.states === 'all' ? null : args.states;
+}
+
 /**
  * `filings` (PIPE-filings): every registered adapter that is due, or the `--source` ids forced;
- * `--from-archive` parses each source's newest archived body instead of fetching it. With no
+ * `--from-archive` parses each source's newest archived body instead of fetching it. With
+ * `--no-publish` it writes the stage outputs and the run's records only, running exactly the run's
+ * planned sources when the run has a plan. With `--plan-out` it fetches nothing: it plans the run
+ * (with `--due`, the sources due this hour; without, every source of the named states), writes the
+ * plan to the home and `{ states }` to the path, and prints `states=<JSON array>` (PIPE-wf-filings). With no
  * adapter registered it prints so and exits 0 without reading the environment.
  */
 function filingsCommand(deps: CliDeps): Command {
+  const allowed = new Set(['source', FROM_ARCHIVE, NO_PUBLISH, DUE, PLAN_OUT]);
   return {
     name: 'filings',
     usage: FILINGS_USAGE,
-    needsFetcher: (args) => !args.flags.has(FROM_ARCHIVE) && deps.filingAdapters.length > 0,
-    beforeEnv(args) {
+    needsFetcher: (args) =>
+      !args.flags.has(FROM_ARCHIVE) && !args.flags.has(PLAN_OUT) && deps.filingAdapters.length > 0,
+    async beforeEnv(args) {
       const sources = sourceList(args);
+      const switches = [FROM_ARCHIVE, NO_PUBLISH, DUE].map((name) => args.flags.get(name));
+      const planning = args.flags.has(PLAN_OUT);
       if (
-        [...args.flags.keys()].some((flag) => flag !== 'source' && flag !== FROM_ARCHIVE) ||
-        (args.flags.get(FROM_ARCHIVE) ?? SWITCH_ON) !== SWITCH_ON ||
-        sources === undefined
+        [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+        switches.some((value) => value !== undefined && value !== SWITCH_ON) ||
+        sources === undefined ||
+        (args.flags.has(DUE) && !planning) ||
+        (planning &&
+          (sources !== null || args.flags.has(FROM_ARCHIVE) || args.flags.has(NO_PUBLISH)))
       ) {
         console.error(`usage: pnpm run pipeline ${FILINGS_USAGE}`);
-        return Promise.resolve(2);
+        return 2;
       }
-      const known = new Set(deps.filingAdapters.map((adapter) => adapter.id));
+      const registry = await filingRegistry(deps);
+      const known = new Set(registry.adapters.map((adapter) => adapter.id));
       const unknown = (sources ?? []).filter((id) => !known.has(id));
       if (unknown.length > 0) {
         console.error(`filings: not a registered adapter: ${unknown.join(', ')}`);
-        return Promise.resolve(2);
+        return 2;
       }
-      if (deps.filingAdapters.length === 0) {
+      if (registry.adapters.length === 0 && !planning) {
         console.log('filings: no adapter is registered');
-        return Promise.resolve(0);
+        return 0;
       }
-      return Promise.resolve(null);
+      return null;
     },
     async run(ctx, args) {
-      const states = args.states;
+      const registry = await filingRegistry(deps);
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        const plan = planFilings({
+          runId: ctx.runId,
+          now: ctx.now,
+          today: ctx.today,
+          adapters: registry.adapters,
+          jurisdictions: registry.jurisdictions,
+          snapshots: await loadSnapshotSources(),
+          open: await openWindows(ctx, ctx.now),
+          states: filingsStates(args),
+          due: args.flags.has(DUE),
+        });
+        await writeRunPlan(ctx.bucket, plan);
+        writeFileSync(planOut, `${JSON.stringify({ states: plan.states })}\n`);
+        console.log(`states=${JSON.stringify(plan.states)}`);
+        return 0;
+      }
+      const noPublish = args.flags.has(NO_PUBLISH);
       const result = await runFilings(ctx, {
         sources: sourceList(args) ?? null,
-        states: states === null || states === 'all' ? null : states,
+        states: filingsStates(args),
         fromArchive: args.flags.has(FROM_ARCHIVE),
         dryRun: args.dryRun,
-        adapters: deps.filingAdapters,
+        adapters: registry.adapters,
+        jurisdictions: registry.jurisdictions,
+        publish: !noPublish,
+        plan: noPublish ? await readRunPlan(ctx.bucket, ctx.runId) : null,
       });
       if (args.dryRun) {
         for (const o of result.outcomes) {
@@ -1121,6 +1258,38 @@ function filingsCommand(deps: CliDeps): Command {
     },
   };
 }
+
+/**
+ * `filings publish --run <id>` (PIPE-wf-filings): the run's one filings-only bundle from every state job's
+ * record, then the run's report under `reports/filings/`. Exit 1 when the publication was refused
+ * or a changed source did not read back.
+ */
+const filingsPublishCommand: Command = {
+  name: 'filings publish',
+  usage: FILINGS_PUBLISH_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const run = args.flags.get('run');
+    if (
+      [...args.flags.keys()].some((flag) => flag !== 'run') ||
+      args.states !== null ||
+      run === undefined ||
+      !/^[A-Za-z0-9-]{1,64}$/.test(run)
+    ) {
+      console.error(`usage: pnpm run pipeline ${FILINGS_PUBLISH_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const result = await publishRun(ctx, args.flags.get('run') ?? '');
+    const published = result.report.sources.filter((entry) => entry.published).length;
+    console.log(
+      `${args.dryRun ? 'dry run ' : ''}filings publish: ${result.publication.status}, ${String(result.report.sources.length)} sources attempted, ${String(published)} published, ${String(result.report.registration_list_changed.length)} lists changed, ${String(result.report.registration_page_changed.length)} pages changed`,
+    );
+    return result.exitCode;
+  },
+};
 
 const REPLAY_USAGE =
   'filings replay --state <ST> --from <YYYY-MM-DD> --to <YYYY-MM-DD> --out <dir> [--publish]';
@@ -2181,14 +2350,35 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     },
     {
       name: 'snapshots',
-      usage: 'snapshots [--state <ST,ST|all>] [--dry-run]',
+      usage: 'snapshots [--state <ST,ST|all>] [--hourly] [--dry-run]',
       needsFetcher: () => true,
       async run(ctx, args, fetcher) {
-        if (args.flags.size !== 0) {
-          console.error('usage: pnpm run pipeline snapshots [--state <ST,ST|all>]');
+        const hourly = args.flags.get(HOURLY);
+        if (
+          [...args.flags.keys()].some((flag) => flag !== HOURLY) ||
+          (hourly !== undefined && hourly !== SWITCH_ON)
+        ) {
+          console.error('usage: pnpm run pipeline snapshots [--state <ST,ST|all>] [--hourly]');
           return 2;
         }
-        const entries = await loadSnapshotSources();
+        let entries = await loadSnapshotSources();
+        if (hourly !== undefined) {
+          // PIPE-snapshot-archiver: the lists no adapter reads, due this hour, or exactly the run's planned ones.
+          const plan = await readRunPlan(ctx.bucket, ctx.runId);
+          if (plan === null) {
+            const registry = await filingRegistry(deps);
+            entries = hourlyEntries(entries, {
+              adapterIds: new Set(registry.adapters.map((adapter) => adapter.id)),
+              open: await openWindows(ctx, ctx.now),
+              now: ctx.now,
+              today: ctx.today,
+            });
+          } else {
+            entries = entries.filter(
+              (entry) => plan.snapshot_sources[entry.state]?.includes(entry.source) === true,
+            );
+          }
+        }
         const browser = lazyBrowser(requireFetcher(fetcher), ctx.log);
         try {
           const outcomes = await runSnapshots(ctx, entries, {
@@ -2196,6 +2386,15 @@ function buildCommands(deps: CliDeps): readonly Command[] {
             states: args.states ?? 'all',
             browser: browser.open,
           });
+          if (hourly !== undefined && !args.dryRun) {
+            // Each changed copy is the run's `registration_list_changed`, by state (PIPE-snapshot-archiver).
+            for (const state of [...new Set(outcomes.map((outcome) => outcome.state))].sort()) {
+              const changed = changedSources(outcomes.filter((outcome) => outcome.state === state));
+              if (changed.length > 0) {
+                await mergeRunRecord(ctx.bucket, ctx.runId, state, { listChanged: changed });
+              }
+            }
+          }
           return snapshotsExitCode(outcomes);
         } finally {
           await browser.close();
@@ -2279,6 +2478,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     freshnessCommand,
     contestsMeasureCommand,
     filingsCommand(deps),
+    filingsPublishCommand,
     replayCommand(deps),
     filingsSeedCommand(deps),
     coverageCommand,
@@ -2667,6 +2867,7 @@ export function defaultCliDeps(): CliDeps {
     runBundle,
     bundleDeps: defaultBundleDeps,
     buildSample,
+    buildSampleKinds,
     loadEnv: () => loadEnv(),
     makeLogger: (level) => createLogger({ service: 'pipeline', level }),
     validateDataFiles: () => validateDataFiles(),
@@ -2692,6 +2893,7 @@ export function defaultCliDeps(): CliDeps {
       });
     },
     filingAdapters: FILING_ADAPTERS,
+    tableAdapterConfigs: () => loadTableAdapterConfigs(),
     derive: s10Derive,
   };
 }
@@ -2817,7 +3019,9 @@ export async function main(
   const resume = spendingOnly === null ? null : takeSwitch(spendingOnly.argv, RESUME);
   const merge = resume === null ? null : takeSwitch(resume.argv, MERGE);
   const fetchSwitch = merge === null ? null : takeSwitch(merge.argv, FETCH_SWITCH);
-  const replayState = fetchSwitch === null ? null : takeReplayState(fetchSwitch.argv);
+  const noPublish = fetchSwitch === null ? null : takeSwitch(fetchSwitch.argv, NO_PUBLISH);
+  const hourlySwitch = noPublish === null ? null : takeSwitch(noPublish.argv, HOURLY);
+  const replayState = hourlySwitch === null ? null : takeReplayState(hourlySwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -2833,6 +3037,8 @@ export async function main(
     resume === null ||
     merge === null ||
     fetchSwitch === null ||
+    noPublish === null ||
+    hourlySwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -2873,6 +3079,8 @@ export async function main(
       [resume.on, RESUME],
       [merge.on, MERGE],
       [fetchSwitch.on, FETCH_SWITCH],
+      [noPublish.on, NO_PUBLISH],
+      [hourlySwitch.on, HOURLY],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

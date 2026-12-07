@@ -55,6 +55,12 @@ export type ParseResult = {
   readonly errors: number; // rows that could not be parsed
   readonly partyLabels: readonly string[]; // distinct raw party labels seen
   readonly statusLabels: readonly string[]; // distinct raw status labels seen
+  /**
+   * Records the snapshot holds that the adapter read and, by its own rules, gives no row (a Form 2
+   * whose candidate the candidate master lists; a finance registration with no office): counted,
+   * not written. A snapshot of 0 rows with such records is a read list, not an empty one.
+   */
+  readonly withheld?: number;
 };
 
 export type ContestJurisdiction = {
