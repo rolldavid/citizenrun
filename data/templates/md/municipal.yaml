@@ -565,6 +565,47 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: bowie-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Bowie city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Members At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, four persons respectively from Council Districts 1, 2, 3, and 4 shall be elected by the duly qualified and registered voters of said District and two persons from any Council District shall be elected at large.
+            citation: Bowie City Charter, § 30
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+          quote: Such Councilmembers shall be elected as provided in this charter and, beginning with the officials elected in 2015, shall hold office for a term of four years or until Councilmembers elected to succeed them take office, whichever is later.
+          citation: Bowie City Charter, § 3
+        term_limit_terms: null
+        schedule: md_muni_charter_date
+        track_set: md_muni_charter_filing
+        partisan:
+          value: false
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+          quote: All municipal elections in the City shall be conducted on a nonpartisan basis, and no ballot shall carry any party affiliation.
+          citation: Bowie City Charter, § 31A
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: bowie-council
         office_type: city-council
         applies_to:
@@ -573,12 +614,8 @@ government_types:
           population_max: null
         title: '{jurisdiction} Council Member, {label}'
         seats:
-          arrangement: mixed
-          count:
-            value: 2
-            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
-            quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, four persons respectively from Council Districts 1, 2, 3, and 4 shall be elected by the duly qualified and registered voters of said District and two persons from any Council District shall be elected at large.
-            citation: Bowie City Charter, § 30
+          arrangement: by_district
+          count: null
           district_count:
             value: 4
             source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
