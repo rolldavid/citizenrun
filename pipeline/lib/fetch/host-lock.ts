@@ -8,7 +8,7 @@ import type { Clock } from './clock.ts';
 
 /** Request starts to one host are at least this far apart (D-331). */
 export const MIN_GAP_MS = 2000;
-/** Requests to one host in one UTC day (D-331). */
+/** Requests to one host in one UTC day (D-331), unless PIPELINE_HOST_DAILY_CAP sets another (D-996). */
 export const DAILY_CAP = 2000;
 /** A lock folder with no owner file is taken once it is this old. */
 export const OWNERLESS_LOCK_MS = 60_000;
@@ -67,10 +67,16 @@ export function readDayCount(dir: string, host: string, today: string): Promise<
 export class HostLock {
   readonly #dir: string;
   readonly #clock: Clock;
+  readonly #dailyCap: number;
 
-  constructor(dir: string, clock: Clock) {
+  /** `dailyCap` is the requests to one host in one UTC day; 0 means no cap (D-996). */
+  constructor(dir: string, clock: Clock, dailyCap: number = DAILY_CAP) {
+    if (!Number.isInteger(dailyCap) || dailyCap < 0) {
+      throw new Error('not a daily cap');
+    }
     this.#dir = dir;
     this.#clock = clock;
+    this.#dailyCap = dailyCap;
   }
 
   /** The shared state folder this lock lives in. */
@@ -80,9 +86,9 @@ export class HostLock {
 
   /**
    * Takes the host's lock and adds one to the day's count; `'daily_cap'` (with the lock given
-   * back) when the count has reached DAILY_CAP, unless `capped` is false: a keyed API request,
-   * which its API's hourly limit governs instead (D-981). The lock is given back `gapMs` after the
-   * request ends: MIN_GAP_MS, or a keyed API's longer gap (D-981).
+   * back) when the count has reached the daily cap, unless the cap is 0 (D-996) or `capped` is
+   * false: a keyed API request, which its API's hourly limit governs instead (D-981). The lock is
+   * given back `gapMs` after the request ends: MIN_GAP_MS, or a keyed API's longer gap (D-981).
    */
   async take(
     host: string,
@@ -98,7 +104,7 @@ export class HostLock {
     try {
       const countFile = join(await this.#dayFolder(today), name);
       const count = await readCount(countFile);
-      if (capped && count >= DAILY_CAP) {
+      if (capped && this.#dailyCap > 0 && count >= this.#dailyCap) {
         await rm(lockDir, { recursive: true, force: true });
         return 'daily_cap';
       }

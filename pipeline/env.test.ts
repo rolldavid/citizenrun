@@ -367,6 +367,29 @@ describe('loadEnv', () => {
     expect(lines.some((line) => line.parsed.variable === 'OWNER_SAVES_DIR')).toBe(false);
   });
 
+  it('the host daily cap is unset by default, 0 in the example, and read when set', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).PIPELINE_HOST_DAILY_CAP).toBeUndefined();
+    expect(
+      loadEnv({ ...BASE, PIPELINE_HOST_DAILY_CAP: '' }, log).PIPELINE_HOST_DAILY_CAP,
+    ).toBeUndefined();
+    expect(loadEnv(readExample(), log).PIPELINE_HOST_DAILY_CAP).toBe(0);
+    expect(loadEnv({ ...BASE, PIPELINE_HOST_DAILY_CAP: '0' }, log).PIPELINE_HOST_DAILY_CAP).toBe(0);
+    expect(loadEnv({ ...BASE, PIPELINE_HOST_DAILY_CAP: '5000' }, log).PIPELINE_HOST_DAILY_CAP).toBe(
+      5000,
+    );
+  });
+
+  it('a host daily cap that is not a whole number of zero or more fails naming it', () => {
+    const { log } = captureLogger();
+    for (const value of ['-1', 'many', '1.5', ' 10', '1e3', '9999999999']) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, PIPELINE_HOST_DAILY_CAP: value }, log),
+      );
+      expect(message).toContain('PIPELINE_HOST_DAILY_CAP');
+    }
+  });
+
   it('a run attempt that is not a positive whole number fails naming it', () => {
     const { log } = captureLogger();
     for (const value of ['0', 'x', '1.5']) {
