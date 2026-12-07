@@ -264,12 +264,12 @@ describe('the owner-saves commands', () => {
   it("load --from dir stores the real file's matches and list prints them", async () => {
     const { bucket, config } = await getTestBucket('data');
     await put('Citizen/tn-courts/tncourts-retention.pdf', 'a retention fixture');
-    await put('Citizen/me/me-guide-2026.pdf ', 'a guide fixture');
+    await put('Citizen/me/unlisted-notes-2026.pdf ', 'an unlisted fixture');
     const deps = depsFor(config, join(root, 'Citizen'));
     expect(await main(['owner-saves', 'load', '--from', 'dir'], deps)).toBe(0);
     const index = await bucket.getJson(bucketKeys.ownerSavesIndex(), OwnerSavesIndexSchema);
     expect(index?.saves.map((save) => save.item_id)).toEqual(['tn-courts-retention']);
-    expect(index?.unmatched_local.map((file) => file.name)).toEqual(['me-guide-2026.pdf ']);
+    expect(index?.unmatched_local.map((file) => file.name)).toEqual(['unlisted-notes-2026.pdf ']);
     const records: string[] = [];
     for await (const info of bucket.list(bucketKeys.runRecordsPrefix())) {
       records.push(info.key);
@@ -278,6 +278,6 @@ describe('the owner-saves commands', () => {
     printed = [];
     expect(await main(['owner-saves', 'list'], deps)).toBe(0);
     expect(printed).toContain('  items: tn-courts-retention');
-    expect(printed).toContain('  unmatched: "me-guide-2026.pdf "');
+    expect(printed).toContain('  unmatched: "unlisted-notes-2026.pdf "');
   });
 });
