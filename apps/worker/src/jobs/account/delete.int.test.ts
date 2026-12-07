@@ -85,6 +85,8 @@ const COVERED: readonly string[] = [
   'record_holds',
   'record_overrides',
   'record_notices',
+  'person_replies',
+  'record_scope_rules',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -139,6 +141,20 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   money_person_cycles: 'public civic record; no user column',
   money_comparisons: 'public civic record; no user column',
   label_changes: 'public civic record; no user column',
+  record_bodies: 'public civic record; no user column',
+  issue_families: 'public civic record; no user column',
+  measures: 'public civic record; no user column',
+  measure_versions: 'public civic record; no user column',
+  measure_labels: 'public civic record; no user column',
+  measure_sponsors: 'public civic record; no user column',
+  roll_calls: 'public civic record; no user column',
+  member_votes: 'public civic record; no user column',
+  position_claims: 'public civic record; no user column',
+  position_claim_evidence: 'public civic record; no user column',
+  record_body_members: 'public civic record; no user column',
+  person_quotes: 'public civic record; no user column',
+  entity_topic_links: 'public civic record; no user column',
+  issue_money_lists: 'public civic record; no user column',
   app_flags: 'switches with no user data; the admin column is cleared by its foreign key',
   removal_requests:
     'requests from the public forms, which hold no user id; the admin column is cleared by its foreign key',
@@ -417,6 +433,37 @@ describe('J-account.delete', () => {
       'objects',
     );
     expect(kept[0]).toEqual({ holds: 1, overrides: 2, notices: 1 });
+  });
+
+  it('replies go with their author', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    const replies = await getTestDb().execute<{ author: string; body: string }>(
+      sql`select author_id::text as author, body from person_replies order by id`,
+      'objects',
+    );
+    expect(replies.map((reply) => reply.author)).toEqual([kind.other.id]);
+    expect(replies.map((reply) => reply.body)).toEqual([kind.civic.otherReplyBody]);
+    const person = await getTestDb().execute<{ n: number }>(
+      sql`select count(*)::int as n from people where id = ${kind.civic.replyPersonId}`,
+      'objects',
+    );
+    expect(person[0]?.n).toBe(1);
+    // The scope rule the user last changed as an admin stays, with the admin column cleared.
+    const rule = await getTestDb().execute<{ updated_by: string | null; lists: string }>(
+      sql`select updated_by::text, lists from record_scope_rules where scope = 'NC'`,
+      'objects',
+    );
+    expect(rule).toEqual([{ updated_by: null, lists: 'on' }]);
   });
 
   it('reserves the handle for ninety days', async () => {

@@ -18,8 +18,9 @@ import {
 } from 'drizzle-orm/pg-core';
 import { elections, offices } from './civic.ts';
 import { people } from './people.ts';
+import { issues } from './reference.ts';
 
-// The funding tables (T-entity_groups to T-money_comparisons). Not re-exported by schema/index.ts:
+// The funding tables (T-entity_groups to T-issue_money_lists). Not re-exported by schema/index.ts:
 // they are reached only through the records entry (CTL-109). Every table is loaded from a `money`
 // bundle; ids are civicId(table, source_key), except the composite-key `donor_entity_names` and
 // `money_filings`, keyed by the file number.
@@ -951,3 +952,118 @@ export const moneyComparisons = pgTable(
 
 export type MoneyComparisonRow = typeof moneyComparisons.$inferSelect;
 export type NewMoneyComparisonRow = typeof moneyComparisons.$inferInsert;
+
+/** A committee's place on an issue's list, by its name or its own published words (T-entity_topic_links). */
+export const entityTopicLinks = pgTable(
+  'entity_topic_links',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    entityId: uuid('entity_id').notNull(),
+    issueId: text('issue_id').notNull(),
+    basis: text('basis'),
+    term: text('term'),
+    quote: text('quote'),
+    quoteUrl: text('quote_url'),
+    quoteReadOn: date('quote_read_on', { mode: 'string' }),
+    savedCopySha256: text('saved_copy_sha256'),
+    connectedOrgName: text('connected_org_name'),
+    connectedOrgSource: text('connected_org_source'),
+    status: text('status').notNull(),
+    method: text('method').notNull(),
+    reviewedOn: date('reviewed_on', { mode: 'string' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'entity_topic_links_entity_id_fkey',
+      columns: [table.entityId],
+      foreignColumns: [donorEntities.id],
+    }),
+    foreignKey({
+      name: 'entity_topic_links_issue_id_fkey',
+      columns: [table.issueId],
+      foreignColumns: [issues.id],
+    }),
+    unique('entity_topic_links_source_key_key').on(table.sourceKey),
+    unique('entity_topic_links_entity_issue_key').on(table.entityId, table.issueId),
+    check(
+      'entity_topic_links_basis_check',
+      sql`basis in ('name', 'own_statement', 'connected_org_statement')`,
+    ),
+    check(
+      'entity_topic_links_status_check',
+      sql`status in ('queued', 'listed', 'rejected', 'withdrawn')`,
+    ),
+    check(
+      'entity_topic_links_method_check',
+      sql`method in ('term_scan', 'registration_queue', 'owner')`,
+    ),
+    check(
+      'entity_topic_links_listed_check',
+      sql`status <> 'listed' or (basis is not null and reviewed_on is not null)`,
+    ),
+    check(
+      'entity_topic_links_basis_shape_check',
+      sql`basis is null
+    or (basis = 'name' and term is not null and quote is null and quote_url is null and quote_read_on is null
+        and saved_copy_sha256 is null and connected_org_name is null and connected_org_source is null)
+    or (basis = 'own_statement' and term is null and quote is not null and quote_url is not null
+        and quote_read_on is not null and saved_copy_sha256 is not null
+        and connected_org_name is null and connected_org_source is null)
+    or (basis = 'connected_org_statement' and term is null and quote is not null and quote_url is not null
+        and quote_read_on is not null and saved_copy_sha256 is not null
+        and connected_org_name is not null and connected_org_source is not null)`,
+    ),
+    check(
+      'entity_topic_links_connected_org_source_check',
+      sql`connected_org_source in ('bulk_cm', 'form1', 'api')`,
+    ),
+    check('entity_topic_links_quote_url_check', sql`quote_url like 'https://%'`),
+    check('entity_topic_links_saved_copy_sha256_check', sql`saved_copy_sha256 ~ '^[0-9a-f]{64}$'`),
+    index('entity_topic_links_issue').on(table.issueId, table.status, table.entityId),
+  ],
+);
+
+export type EntityTopicLinkRow = typeof entityTopicLinks.$inferSelect;
+export type NewEntityTopicLinkRow = typeof entityTopicLinks.$inferInsert;
+
+/** Each issue's money subject, scan terms, exclusions and queue counts (T-issue_money_lists). */
+export const issueMoneyLists = pgTable(
+  'issue_money_lists',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    issueId: text('issue_id').notNull(),
+    subject: text('subject').notNull(),
+    scanTerms: text('scan_terms').array().notNull(),
+    exclusions: text('exclusions').array().notNull(),
+    queuedCount: integer('queued_count').notNull(),
+    listedCount: integer('listed_count').notNull(),
+    rejectedCount: integer('rejected_count').notNull(),
+    equalTreatment: jsonb('equal_treatment'),
+    approvedOn: date('approved_on', { mode: 'string' }),
+    rubricVersion: text('rubric_version').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'issue_money_lists_issue_id_fkey',
+      columns: [table.issueId],
+      foreignColumns: [issues.id],
+    }),
+    unique('issue_money_lists_source_key_key').on(table.sourceKey),
+    unique('issue_money_lists_issue_key').on(table.issueId),
+    check('issue_money_lists_key_check', sql`source_key = issue_id`),
+    check(
+      'issue_money_lists_counts_check',
+      sql`queued_count >= 0 and listed_count >= 0 and rejected_count >= 0`,
+    ),
+    check('issue_money_lists_scan_terms_check', sql`cardinality(scan_terms) > 0`),
+    check('issue_money_lists_rubric_version_check', sql`rubric_version ~ '^[0-9]{4}\\.[0-9]+$'`),
+  ],
+);
+
+export type IssueMoneyListRow = typeof issueMoneyLists.$inferSelect;
+export type NewIssueMoneyListRow = typeof issueMoneyLists.$inferInsert;

@@ -6,4 +6,5 @@ export const KEEP_TABLES: readonly string[] = [
   'office_types',
   'state_rules',
   'app_flags',
+  'record_scope_rules',
 ];

@@ -25,7 +25,18 @@ export type CivicTable =
   | 'money_receipts'
   | 'money_person_cycles'
   | 'money_comparisons'
-  | 'label_changes';
+  | 'label_changes'
+  | 'entity_topic_links'
+  | 'issue_money_lists'
+  | 'record_bodies'
+  | 'issue_families'
+  | 'measures'
+  | 'measure_versions'
+  | 'measure_labels'
+  | 'roll_calls'
+  | 'position_claims'
+  | 'person_quotes'
+  | 'record_body_members';
 
 /** The id of a civic row (L-civic-id). Same inputs, same id, in every environment; the key is used exactly as given. */
 export function civicId(table: CivicTable, key: string): string {

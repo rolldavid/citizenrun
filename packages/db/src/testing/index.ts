@@ -50,6 +50,7 @@ export { registerScanValue, registerScanSource, scanForLeaks, PrivacyLeakError }
 export { KEEP_TABLES } from './keep-tables.ts';
 export * from './factories/index.ts';
 export * from './factories-money.ts';
+export * from './factories-records.ts';
 export {
   MONEY_GATE_CASES,
   baseMoneyRows,

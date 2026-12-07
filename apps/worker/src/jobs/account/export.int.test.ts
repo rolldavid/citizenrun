@@ -84,6 +84,7 @@ describe('J-account.export', () => {
       'generatedAt',
       'issues',
       'recordReportsFiled',
+      'repliesWritten',
       'signInMethods',
     ]);
     expect(file.account.id).toBe(kind.user.id);
@@ -114,6 +115,16 @@ describe('J-account.export', () => {
         status: 'open',
       }),
     ]);
+    expect(file.repliesWritten).toEqual([
+      {
+        personSlug: kind.civic.replyPersonSlug,
+        issueId: expect.any(String) as string,
+        body: kind.civic.replyBody,
+        createdAt: clock.now().toISOString(),
+        updatedAt: clock.now().toISOString(),
+      },
+    ]);
+    expect(file.repliesWritten[0]?.body).toContain(marker());
     expect(lines('account.exported')).toEqual([
       expect.objectContaining({ bytes: new TextEncoder().encode(text ?? '').length }),
     ]);
@@ -185,6 +196,19 @@ describe('J-account.export', () => {
       },
     ]);
     expect(text).not.toContain(kind.civic.decidedRecordReportId);
+  });
+
+  it("a reply written by another user is in no one else's export", async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const exportId = await queuedExport(kind.user.id);
+
+    expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+
+    const text = (await objectText(exportKey(kind.user.id, exportId))) ?? '';
+    const file = ExportFileSchema.parse(JSON.parse(text));
+    expect(file.repliesWritten.map((reply) => reply.body)).toEqual([kind.civic.replyBody]);
+    expect(text).not.toContain(kind.civic.otherReplyBody);
   });
 
   it("it never holds the admin's id or note", async () => {

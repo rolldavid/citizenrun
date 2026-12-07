@@ -22,6 +22,8 @@ import {
   insertFollow,
   insertNotification,
   insertOffice,
+  insertPerson,
+  insertPersonReply,
   insertPushTicket,
   insertPushToken,
   insertRateCounter,
@@ -44,7 +46,7 @@ import {
 } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { avatarKeys } from '@citizenrun/shared/storage';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { putObject } from '../lib/bucket-ops.ts';
 import type { Bucket } from '../lib/storage.ts';
 
@@ -69,6 +71,11 @@ export type EveryKind = {
     unmatchedFilingId: string;
     recordReportId: string;
     decidedRecordReportId: string;
+    /** The person the user replied about, the reply's text, and the other user's reply's text. */
+    replyPersonId: string;
+    replyPersonSlug: string;
+    replyBody: string;
+    otherReplyBody: string;
   };
   /** The run and notification rows: the user's, and the other user's that must survive. */
   run: EveryKindRun;
@@ -110,6 +117,11 @@ type EveryKindCivic = {
   recordReportId: string;
   /** The other user's record report, which the user decided as an admin. */
   decidedRecordReportId: string;
+  /** The person the user replied about, the reply's text, and the other user's reply's text. */
+  replyPersonId: string;
+  replyPersonSlug: string;
+  replyBody: string;
+  otherReplyBody: string;
 };
 
 /** The scenario while its steps run: each step adds its rows, objects and forbidden values. */
@@ -182,6 +194,10 @@ export async function everyKindUsers(
       unmatchedFilingId: '',
       recordReportId: '',
       decidedRecordReportId: '',
+      replyPersonId: '',
+      replyPersonSlug: '',
+      replyBody: '',
+      otherReplyBody: '',
     },
     run: {
       privateDeclarationId: '',
@@ -667,6 +683,35 @@ export async function everyKindRecordReports(build: EveryKindBuild): Promise<voi
   build.civic.decidedRecordReportId = decided.id;
 }
 
+/**
+ * `person_replies`, `record_scope_rules`: the user's reply on a person's record, the text carrying
+ * the run marker, and the other user's reply on another person; and, as if the user were an
+ * admin, the `NC` scope rule last changed by the user.
+ */
+export async function everyKindPersonReplies(build: EveryKindBuild): Promise<void> {
+  const person = await insertPerson(build.db);
+  const own = await insertPersonReply(build.db, {
+    person: { id: person.id, sourceKey: person.sourceKey },
+    authorId: build.user.id,
+    createdAt: build.now,
+    updatedAt: build.now,
+  });
+  const otherPerson = await insertPerson(build.db);
+  const theirs = await insertPersonReply(build.db, {
+    person: { id: otherPerson.id, sourceKey: otherPerson.sourceKey },
+    authorId: build.other.id,
+    createdAt: build.now,
+    updatedAt: build.now,
+  });
+  await build.db.execute(
+    sql`update record_scope_rules set updated_by = ${build.user.id} where scope = 'NC'`,
+  );
+  build.civic.replyPersonId = person.id;
+  build.civic.replyPersonSlug = person.slug;
+  build.civic.replyBody = own.body;
+  build.civic.otherReplyBody = theirs.body;
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -690,6 +735,7 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindPushTokens,
   everyKindPushTickets,
   everyKindRecordReports,
+  everyKindPersonReplies,
 ];
 
 /** Gives one user a row of every kind of owned data that exists, and a second user rows of their own. One step function per table. */
