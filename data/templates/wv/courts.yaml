@@ -14,7 +14,11 @@ statewide:
         citation: W. Va. Code § 51-1-1
       district_count: null
       label_pattern: null
-    body_size: null
+    body_size:
+      value: 5
+      source_url: https://code.wvlegislature.gov/51-1-1/
+      quote: The Supreme Court of Appeals shall consist of five justices, elected and qualified according to the Constitution and the laws of this state, any three of whom shall constitute a quorum.
+      citation: W. Va. Code § 51-1-1
     stagger:
       - group: A
         seats: 1
@@ -96,7 +100,11 @@ statewide:
         citation: W. Va. Code § 51-11-3(d)
       district_count: null
       label_pattern: null
-    body_size: null
+    body_size:
+      value: 3
+      source_url: https://code.wvlegislature.gov/51-11-3/
+      quote: The Intermediate Court of Appeals shall consist of three judges, initially appointed by the Governor in accordance with §51-11-6 of this code.
+      citation: W. Va. Code § 51-11-3(d)
     stagger:
       - group: A
         seats: 1
