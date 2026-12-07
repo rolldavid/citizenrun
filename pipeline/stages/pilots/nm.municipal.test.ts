@@ -1,6 +1,6 @@
 // New Mexico's municipal family (D-950): the fragment `data/templates/nm/municipal.yaml` checked
 // alone and expanded with `fragmentTemplateForTest` and the family's part over saved units of
-// Bernalillo County (35001) and Sandoval County (35043). Every expected value below is written by
+// Bernalillo County (35001), Sandoval County (35043) and Santa Fe County (35049). Every expected value below is written by
 // hand from the fragment, its cited sections and the saved listing rows, never computed by the
 // code under test. Only this family's offices are asserted.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -30,7 +30,19 @@ const RIO_RANCHO = 'census:170404'; // Rio Rancho city: municipal officer electi
 const BERNALILLO = 'census:202185'; // Bernalillo town: municipal officer election, mayor in 2026
 const CUBA = 'census:190925'; // Cuba village: on neither published list
 const JEMEZ_SPRINGS = 'census:170403'; // Jemez Springs village: no mayor on a proclamation read
-const ALL = [ALBUQUERQUE, LOS_RANCHOS, CORRALES, RIO_RANCHO, BERNALILLO, CUBA, JEMEZ_SPRINGS];
+const SANTA_FE = 'census:109329'; // Santa Fe city: regular local election, mayor in 2025
+const ALL = [
+  ALBUQUERQUE,
+  LOS_RANCHOS,
+  CORRALES,
+  RIO_RANCHO,
+  BERNALILLO,
+  CUBA,
+  JEMEZ_SPRINGS,
+  SANTA_FE,
+];
+/** The charter cities whose councils are written by district. */
+const BY_DISTRICT = new Set([ALBUQUERQUE, RIO_RANCHO]);
 
 /**
  * The stubbed legislature, federal block and party committee of `fragmentTemplateForTest` name the
@@ -159,6 +171,8 @@ describe('New Mexico municipal family', () => {
           'mayor-local-2027-3',
           'mayor-local-2027-4',
           'mayor-officer-2026-1',
+          'albuquerque-council-district',
+          'rio-rancho-council-district',
           'governing-body-local',
           'governing-body-officer',
           'governing-body-unscheduled',
@@ -172,10 +186,25 @@ describe('New Mexico municipal family', () => {
       [`${name} Governing Body`, 'city-council', 1, true],
       [`${name} Mayor`, 'mayor', 1, false],
     ];
-    expect(rows(ALBUQUERQUE)).toEqual(mayorAndBody('Albuquerque city'));
+    const mayorAndDistricts = (name: string, districts: number, seats: number): Row[] => [
+      ...Array.from({ length: districts }, (_, i): Row => [
+        `${name} Council, District ${String(i + 1)}`,
+        'city-council',
+        seats,
+        false,
+      ]),
+      [`${name} Mayor`, 'mayor', 1, false],
+    ];
+    // Nine districts, one councilor each (the City Council's own page).
+    expect(rows(ALBUQUERQUE)).toEqual(mayorAndDistricts('Albuquerque city', 9, 1));
+    // Santa Fe's four dual-member districts (Santa Fe Municipal Charter § 6.03) elect one of their
+    // two councilors at each regular election (§ 6.05), which a by-district entry cannot say: the
+    // council is held and keeps the governing body's placeholder.
+    expect(rows(SANTA_FE)).toEqual(mayorAndBody('Santa Fe city'));
+    // Six districts with one council member (the City of Rio Rancho's page).
+    expect(rows(RIO_RANCHO)).toEqual(mayorAndDistricts('Rio Rancho city', 6, 1));
     expect(rows(LOS_RANCHOS)).toEqual(mayorAndBody('Los Ranchos de Albuquerque village'));
     expect(rows(CORRALES)).toEqual(mayorAndBody('Corrales village'));
-    expect(rows(RIO_RANCHO)).toEqual(mayorAndBody('Rio Rancho city'));
     expect(rows(BERNALILLO)).toEqual(mayorAndBody('Bernalillo town'));
     // No proclamation read names a mayor for these: the governing body's placeholder alone.
     expect(rows(CUBA)).toEqual([['Cuba village Governing Body', 'city-council', 1, true]]);
@@ -188,27 +217,49 @@ describe('New Mexico municipal family', () => {
       }
     }
     expect(office(ALBUQUERQUE, 'Albuquerque city Mayor').term_years).toBe(4);
+    expect(office(ALBUQUERQUE, 'Albuquerque city Council, District 9').term_years).toBe(4);
+    expect(office(RIO_RANCHO, 'Rio Rancho city Council, District 6').term_years).toBe(4);
   });
 
   it('a body each unit sets gets its placeholder office', () => {
     // § 3-12-2(E) leaves the governing body at four to ten members: each unit's placeholder, with
     // every act-on field null.
-    for (const key of ALL) {
+    for (const key of ALL.filter((k) => !BY_DISTRICT.has(k))) {
       const body = officesOf(run, key).filter((o) => o.office_type_id === 'city-council');
       expect(body.length, key).toBe(1);
       expect(body[0]?.placeholder, key).toBe(true);
       expect(body[0]?.pay_annual_cents ?? null, key).toBeNull();
+    }
+    // No placeholder beside the enumerated districts (D-993 item 4).
+    for (const key of BY_DISTRICT) {
+      expect(
+        officesOf(run, key).filter((o) => o.placeholder),
+        key,
+      ).toEqual([]);
     }
   });
 
   it('municipalities follow their schedule', () => {
     // The window runs from 400 days before today (2025-11-02) to 1,095 days after it (2029-12-06).
     // Regular local election (§ 1-22-3(A)): November of odd years.
-    expect(dates(ALBUQUERQUE, 'Albuquerque city Governing Body')).toEqual([
+    expect(dates(SANTA_FE, 'Santa Fe city Governing Body')).toEqual([
       ['2025-11-04', 'general', null],
       ['2027-11-02', 'general', null],
       ['2029-11-06', 'general', null],
     ]);
+    expect(dates(SANTA_FE, 'Santa Fe city Mayor')).toEqual([
+      ['2025-11-04', 'general', null],
+      ['2029-11-06', 'general', null],
+    ]);
+    expect(dates(CORRALES, 'Corrales village Governing Body')).toEqual([
+      ['2025-11-04', 'general', null],
+      ['2027-11-02', 'general', null],
+      ['2029-11-06', 'general', null],
+    ]);
+    // Albuquerque's and Rio Rancho's districts: no source read gives a district's years and the
+    // saved units carry no result, so no contest (D-923).
+    expect(dates(ALBUQUERQUE, 'Albuquerque city Council, District 1')).toEqual([]);
+    expect(dates(RIO_RANCHO, 'Rio Rancho city Council, District 2')).toEqual([]);
     expect(dates(ALBUQUERQUE, 'Albuquerque city Mayor')).toEqual([
       ['2025-11-04', 'general', null],
       ['2029-11-06', 'general', null],
@@ -221,7 +272,7 @@ describe('New Mexico municipal family', () => {
       ['2027-11-02', 'general', null],
     ]);
     // Municipal officer election (§ 1-22-3.1(A)): the first Tuesday in March of even years.
-    expect(dates(RIO_RANCHO, 'Rio Rancho city Governing Body')).toEqual([
+    expect(dates(BERNALILLO, 'Bernalillo town Governing Body')).toEqual([
       ['2026-03-03', 'general', null],
       ['2028-03-07', 'general', null],
     ]);
@@ -232,12 +283,12 @@ describe('New Mexico municipal family', () => {
 
   it('the filing days of each election', () => {
     // 2027: 2 November less 70 days (§ 1-22-7(A)) and 63 days (§ 1-22-8.1(C)).
-    expect(filing(ALBUQUERQUE, 'Albuquerque city Governing Body', '2027-11-02')).toEqual([
+    expect(filing(SANTA_FE, 'Santa Fe city Governing Body', '2027-11-02')).toEqual([
       ['nonpartisan', '2027-08-24', '2027-08-24', '17:00'],
       ['write_in', '2027-08-31', '2027-08-31', '17:00'],
     ]);
     // 2028: 7 March less 56 days (§ 1-22-3.1(E)(3)) and 49 days (§ 1-22-3.1(E)(4)).
-    expect(filing(RIO_RANCHO, 'Rio Rancho city Governing Body', '2028-03-07')).toEqual([
+    expect(filing(BERNALILLO, 'Bernalillo town Governing Body', '2028-03-07')).toEqual([
       ['nonpartisan', '2028-01-11', '2028-01-11', '17:00'],
       ['write_in', '2028-01-18', '2028-01-18', '17:00'],
     ]);

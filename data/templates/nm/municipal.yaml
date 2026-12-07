@@ -545,10 +545,129 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: albuquerque-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Albuquerque city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://www.cabq.gov/council/council-history
+            quote: 'Structurally the City Council is represented by nine geographic districts.'
+            citation: 'City of Albuquerque, City Council, Structure, History, and Responsibilities of the City Council'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: https://www.cabq.gov/council/council-history
+          quote: 'Structurally the City Council is represented by nine geographic districts.'
+          citation: 'City of Albuquerque, City Council, Structure, History, and Responsibilities of the City Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.cabq.gov/council/council-history
+          quote: 'Each district elects one councilor to represent that district for four years, with elections staggered between odd-numbered districts and even-numbered districts.'
+          citation: 'City of Albuquerque, City Council, Structure, History, and Responsibilities of the City Council'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_derived
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: rio-rancho-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Rio Rancho city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://rrnm.gov/212/City-Council-Districts
+            quote: 'Rio Rancho is divided into six districts with one council member.'
+            citation: 'City of Rio Rancho, City Council Districts'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 6
+          source_url: https://rrnm.gov/29/Governing-Body
+          quote: 'The City of Rio Rancho is governed by six council members elected from six separate districts and a full-time mayor elected at-large'
+          citation: 'City of Rio Rancho, Governing Body'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English
+          quote: 'District 2 Councilor FOUR-YEAR TERM'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        term_limit_terms: null
+        schedule: nm_muni_officer_derived
+        track_set: nm_muni_officer_filing
+        partisan:
+          value: false
+          source_url: https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English
+          quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: governing-body-local
         office_type: city-council
         applies_to:
-          name_pattern: '^(?!(Artesia city|Bernalillo town|Clovis city|Cuba village|Española city|Rio Rancho city|Ruidoso village|Santa Rosa city)$)'
+          name_pattern: '^(?!(Albuquerque city|Artesia city|Bernalillo town|Clovis city|Cuba village|Española city|Rio Rancho city|Ruidoso village|Santa Rosa city)$)'
           population_min: null
           population_max: null
         title: '{jurisdiction} Governing Body'
@@ -581,7 +700,7 @@ government_types:
       - key: governing-body-officer
         office_type: city-council
         applies_to:
-          name_pattern: '^(Artesia city|Bernalillo town|Clovis city|Española city|Rio Rancho city|Ruidoso village|Santa Rosa city)$'
+          name_pattern: '^(Artesia city|Bernalillo town|Clovis city|Española city|Ruidoso village|Santa Rosa city)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Governing Body'

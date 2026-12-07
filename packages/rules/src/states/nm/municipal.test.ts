@@ -26,8 +26,10 @@ import {
   NM_MUNI_LOCAL,
   NM_MUNI_LOCAL_2025,
   NM_MUNI_LOCAL_2027,
+  NM_MUNI_LOCAL_DERIVED,
   NM_MUNI_LOCAL_FILING,
   NM_MUNI_OFFICER,
+  NM_MUNI_OFFICER_DERIVED,
   NM_MUNI_OFFICER_2026,
   NM_MUNI_OFFICER_FILING,
   NM_MUNI_UNANCHORED,
@@ -162,6 +164,31 @@ const MAYOR_2026 = office({
   trackSet: NM_MUNI_OFFICER_FILING,
   termYears: 4,
 });
+const ALBUQUERQUE_DISTRICT = office({
+  templateKey: 'albuquerque-council-district',
+  schedule: NM_MUNI_LOCAL_DERIVED,
+  termYears: 4,
+});
+const RIO_RANCHO_DISTRICT = office({
+  templateKey: 'rio-rancho-council-district',
+  schedule: NM_MUNI_OFFICER_DERIVED,
+  trackSet: NM_MUNI_OFFICER_FILING,
+  termYears: 4,
+});
+/** A result-derived cycle as stage 4 would set it (D-942): the newest regular general's year. */
+function derived(first: number): OfficeRef['derivedCycle'] {
+  return {
+    first,
+    every: 4,
+    citation: {
+      citation: 'certified result',
+      sourceUrl: 'https://www.sos.nm.gov/',
+      quote: 'certified result',
+      validFrom: `${String(first)}-01-01`,
+      validTo: null,
+    },
+  };
+}
 const UNANCHORED = office({
   templateKey: 'governing-body-unscheduled',
   schedule: NM_MUNI_UNANCHORED,
@@ -238,6 +265,8 @@ describe('New Mexico municipal family', () => {
       'nm_muni_local_2027',
       'nm_muni_officer',
       'nm_muni_officer_2026',
+      'nm_muni_local_derived',
+      'nm_muni_officer_derived',
       'nm_muni_unanchored',
       'nm_muni_local_filing',
       'nm_muni_officer_filing',
@@ -292,6 +321,24 @@ describe('New Mexico municipal family', () => {
     expect(dates(MAYOR_2027, [2023, 2025, 2027, 2029])).toEqual(['2023-11-07', '2027-11-02']);
     expect(dates(MAYOR_2026, [2024, 2026, 2028, 2030])).toEqual(['2026-03-03', '2030-03-05']);
     expect(dates(UNANCHORED, [2025, 2026, 2027, 2028])).toEqual([]);
+  });
+
+  it("a district councilor is elected only in its derived cycle's years", () => {
+    // Albuquerque's districts are staggered between odd- and even-numbered districts and Rio
+    // Rancho's elect in part; no source read gives a district's years, so none without a cycle
+    // (D-923), and with one only the regular election of its years (D-942).
+    expect(dates(ALBUQUERQUE_DISTRICT, [2023, 2025, 2027, 2029])).toEqual([]);
+    expect(dates(RIO_RANCHO_DISTRICT, [2024, 2026, 2028, 2030])).toEqual([]);
+    expect(
+      dates({ ...ALBUQUERQUE_DISTRICT, derivedCycle: derived(2023) }, [2023, 2025, 2027, 2029]),
+    ).toEqual(['2023-11-07', '2027-11-02']);
+    expect(
+      dates({ ...RIO_RANCHO_DISTRICT, derivedCycle: derived(2026) }, [2024, 2026, 2028, 2030]),
+    ).toEqual(['2026-03-03', '2030-03-05']);
+    // A cycle that falls in the other election's years gives nothing.
+    expect(dates({ ...ALBUQUERQUE_DISTRICT, derivedCycle: derived(2024) }, [2024, 2028])).toEqual(
+      [],
+    );
   });
 
   it('before the Local Election Act no contest is modelled', () => {

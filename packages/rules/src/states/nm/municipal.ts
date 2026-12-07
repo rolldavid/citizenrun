@@ -5,6 +5,7 @@
 // each, with the withdrawal deadline of § 1-10-6(D). A municipality's nominating petition and any
 // filing fee are set by its own ordinance or charter, so none is given (D-330).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 import {
   TUESDAY,
   addDays,
@@ -37,6 +38,14 @@ export const NM_MUNI_LOCAL_2027 = 'nm_muni_local_2027';
 export const NM_MUNI_OFFICER = 'nm_muni_officer';
 /** The municipal officer elections of 2026, 2030, ...: mayors elected in 2026 to a four-year term. */
 export const NM_MUNI_OFFICER_2026 = 'nm_muni_officer_2026';
+/**
+ * A district councilor of the regular local election whose district's years no source read gives
+ * (Albuquerque's, staggered between odd- and even-numbered districts): only the regular local
+ * elections of the office's result-derived cycle, else none (D-923, D-942).
+ */
+export const NM_MUNI_LOCAL_DERIVED = 'nm_muni_local_derived';
+/** As `nm_muni_local_derived`, on the municipal officer election (Rio Rancho's districts). */
+export const NM_MUNI_OFFICER_DERIVED = 'nm_muni_officer_derived';
 /** A municipality on neither published list: no contest (D-923). */
 export const NM_MUNI_UNANCHORED = 'nm_muni_unanchored';
 /** The declaration of candidacy and the write-in declaration of the regular local election. */
@@ -136,6 +145,18 @@ function contests(input: {
       return isOfficerYear(year) ? officerContest(year) : [];
     case NM_MUNI_OFFICER_2026:
       return isOfficerYear(year) && inCycleOf(year, 2026) ? officerContest(year) : [];
+    case NM_MUNI_LOCAL_DERIVED: {
+      const cycle = cycleOf(input.office, undefined);
+      return cycle !== undefined && isLocalYear(year) && inCycle(cycle, year)
+        ? localContest(year)
+        : [];
+    }
+    case NM_MUNI_OFFICER_DERIVED: {
+      const cycle = cycleOf(input.office, undefined);
+      return cycle !== undefined && isOfficerYear(year) && inCycle(cycle, year)
+        ? officerContest(year)
+        : [];
+    }
     case NM_MUNI_UNANCHORED:
       return [];
     default:
@@ -336,6 +357,8 @@ export const nmMunicipalPart: StateRulesPart = {
     NM_MUNI_LOCAL_2027,
     NM_MUNI_OFFICER,
     NM_MUNI_OFFICER_2026,
+    NM_MUNI_LOCAL_DERIVED,
+    NM_MUNI_OFFICER_DERIVED,
     NM_MUNI_UNANCHORED,
   ],
   trackSets: [NM_MUNI_LOCAL_FILING, NM_MUNI_OFFICER_FILING],
