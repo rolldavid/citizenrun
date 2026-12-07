@@ -15,7 +15,7 @@ party_committee:
     citation: 'IC 3-10-1-4.6; IC 3-10-1-5'
   unit: 'precinct'
   seats_rule:
-    value: 'the precinct committeemen of each major party, elected on that party''s primary ballot: the Democratic Party''s in 2026 and the Republican Party''s in 2028'
+    value: "the precinct committeemen of each major party, elected on that party's primary ballot: the Democratic Party's in 2026 and the Republican Party's in 2028"
     source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
     quote: 'Democratic Party precinct committeemen will be on the primary election ballot in 2026; Republican Party precinct committeemen will be on the primary election ballot in 2028.'
     citation: 'IC 3-10-1-4.5; IC 3-10-1-4.6'
@@ -54,7 +54,7 @@ party_committee:
       benefits: null
       eligibility:
         - kind: 'party_member'
-          value: 'meets every candidate requirement the Democratic state party''s rules set'
+          value: "meets every candidate requirement the Democratic state party's rules set"
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'of a political party in the state whose nominee received at least ten percent (10%) of the total vote cast for secretary of state at the last election must comply with any candidate requirement set by state party rules.'
           citation: 'IC 3-8-1-32'
@@ -93,7 +93,7 @@ party_committee:
       benefits: null
       eligibility:
         - kind: 'party_member'
-          value: 'meets every candidate requirement the Republican state party''s rules set'
+          value: "meets every candidate requirement the Republican state party's rules set"
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'of a political party in the state whose nominee received at least ten percent (10%) of the total vote cast for secretary of state at the last election must comply with any candidate requirement set by state party rules.'
           citation: 'IC 3-8-1-32'
