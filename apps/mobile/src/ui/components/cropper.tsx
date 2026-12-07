@@ -55,14 +55,15 @@ const CENTERED: CropView = { zoom: 1, offsetX: 0, offsetY: 0 };
 
 // The root of the gestures is as high as the cropper, not the screen.
 const ROOT: ViewStyle = { alignSelf: 'stretch' };
-const STAGE: ViewStyle = {
+// A drag moves the photo: it selects nothing on the page. userSelect is a web style that the
+// generated Expo types add, so the object is typed through an assertion for builds without them.
+const STAGE = {
   width: '100%',
   aspectRatio: STAGE_RATIO,
   overflow: 'hidden',
   borderRadius: radius.none,
-  // A drag moves the photo: it selects nothing on the page.
   userSelect: 'none',
-};
+} as ViewStyle;
 const PHOTO: ViewStyle = { position: 'absolute' };
 const FILL = { width: '100%', height: '100%' } as const;
 const BAND: ViewStyle = { position: 'absolute', left: 0, right: 0 };
