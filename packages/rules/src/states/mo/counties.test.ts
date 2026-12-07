@@ -285,6 +285,14 @@ describe('Missouri counties family rules', () => {
       { date: '2026-08-04', kind: 'primary', party: 'libertarian' },
       { date: '2026-11-03', kind: 'general', party: null },
     ]);
+    // The 2022 primary also carried the Constitution Party's ballot (official primary results).
+    expect(rules.contests({ office: clerk, year: 2022 }).map((c) => c.party)).toEqual([
+      'republican',
+      'democratic',
+      'libertarian',
+      'constitution',
+      null,
+    ]);
     expect(rules.contests({ office: clerk, year: 2028 })).toEqual([]);
     expect(rules.contests({ office: clerk, year: 2027 })).toEqual([]);
     const sheriff = office(SHERIFF, 'pres');

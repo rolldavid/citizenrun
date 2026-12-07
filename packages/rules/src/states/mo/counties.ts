@@ -40,8 +40,6 @@ function revisor(section: string): string {
   return `https://revisor.mo.gov/main/OneSection.aspx?section=${section}`;
 }
 
-const CANDIDATES_PAGE = 'https://www.sos.mo.gov/elections/candidates';
-
 /** The first year the part serves: the earliest published calendar its fixtures reproduce. */
 const FIRST_SERVED_YEAR = 2022;
 const LAST_SERVED_YEAR = 2100;
@@ -64,11 +62,6 @@ const PRIMARY_DAY = cite(
   'RSMo 115.121.2',
   revisor('115.121'),
   'The primary election day shall be the first Tuesday after the first Monday in August of even-numbered years.',
-);
-const PRIMARY_PARTIES_CITATION = cite(
-  'RSMo 115.121.2',
-  CANDIDATES_PAGE,
-  'The three established parties in Missouri are: Republican, Democratic, and Libertarian.',
 );
 const DECLARATION_CLOSES = cite(
   'RSMo 115.349.1',
@@ -129,8 +122,17 @@ const WRITE_IN_CLOSES_DAYS = 4 + 7;
 const COUNTY_FEE_CENTS = 10_000;
 const INDEPENDENT_SIGNATURE_CAP = 10_000;
 
-/** The established parties, each of which holds a primary (RSMo 115.121.2). */
-const PRIMARY_PARTIES = ['republican', 'democratic', 'libertarian'] as const;
+/**
+ * The parties whose ballots the August primary carries, as the Secretary of State's official primary
+ * results print them: in 2022 the Republican, Democratic, Libertarian and Constitution parties; from
+ * 2024 the three the Secretary of State lists as established ("The three established parties in
+ * Missouri are: Republican, Democratic, and Libertarian.").
+ */
+function primaryParties(year: number): readonly string[] {
+  return year === 2022
+    ? ['republican', 'democratic', 'libertarian', 'constitution']
+    : ['republican', 'democratic', 'libertarian'];
+}
 
 function assertServed(year: number): void {
   if (!Number.isInteger(year) || year < FIRST_SERVED_YEAR || year > LAST_SERVED_YEAR) {
@@ -162,11 +164,11 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   }
   const primary = moPrimaryDay(year);
   return [
-    ...PRIMARY_PARTIES.map((party): ContestOut => ({
+    ...primaryParties(year).map((party): ContestOut => ({
       date: primary,
       kind: 'primary',
       party,
-      dateCitation: party === 'republican' ? PRIMARY_DAY : PRIMARY_PARTIES_CITATION,
+      dateCitation: PRIMARY_DAY,
       electsOutright: false,
     })),
     {
