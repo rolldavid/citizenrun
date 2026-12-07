@@ -435,6 +435,10 @@ const PILOT_EXPECT: Readonly<
       { officeType: 'state-house', highest: 122 },
     ],
     pensionBoard: true,
+    // The state offices are excluded from the Secretary of State's declaration (Miss. Code Ann.
+    // 23-15-605), and 23-15-603 gives the counties ten days to send their returns with no day for a
+    // declaration of a state office.
+    certificationNotFixed: ['ms_state'],
   },
   UT: {
     name: 'Utah',
